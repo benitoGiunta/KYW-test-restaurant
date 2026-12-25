@@ -5,6 +5,7 @@ import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Horaires from '../components/Horaires.astro';
 import Methode from '../components/Methode.astro';
+import PhraseTrou from '../components/PhraseTrou.astro';
 import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
 import { SITUATIONS, phraseInclus } from '../data/situations';
 import { fr, de } from '../lib/fr';
@@ -24,7 +25,10 @@ for (const s of site.services ?? []) {
   <section class="ouverture">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <h1 class="phrase phrase--page" data-rappels={JSON.stringify(rappels)}>{fr('J’ai')} <span data-rappel>{fr('des travaux à prévoir')}</span>.</h1>
+      <div data-rappels={JSON.stringify(rappels)}>
+        <PhraseTrou groupe="d" variante="page" debut="J’ai" liste="Ce que vous avez à faire" choisi="autre"
+          items={[...SITUATIONS.map((x) => ({ cle: x.cle, libelle: fr(x.libelle) })), { cle: 'autre', libelle: fr('des travaux à prévoir') }]} />
+      </div>
       <div class="sous-phrase"><p>{fr('Ajoutez votre commune et de quoi vous joindre. Le reste peut attendre.')}</p></div>
     </div>
   </section>
@@ -44,21 +48,30 @@ for (const s of site.services ?? []) {
 </Base>
 
 <script>
-  const titre = document.querySelector<HTMLElement>('[data-rappels]');
-  if (titre) {
-    const rappels = JSON.parse(titre.dataset.rappels!) as Record<string, { phrase: string | null; travaux: string }>;
+  // La phrase-titre porte le type de travaux (JURY final) : pré-remplie depuis l'adresse, elle règle le champ « type de
+  // travaux » et la première ligne du message ; un autre choix dans la phrase les met à jour.
+  const bloc = document.querySelector<HTMLElement>('[data-rappels]');
+  if (bloc) {
+    const rappels = JSON.parse(bloc.dataset.rappels!) as Record<string, { phrase: string | null; travaux: string }>;
+    const trou = bloc.querySelector<HTMLElement>('[data-trou]');
+    const select = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    const message = document.querySelector<HTMLTextAreaElement>('textarea');
+    let auto = '';
+    const remplir = (r: { phrase: string | null; travaux: string } | null) => {
+      if (select) select.value = r?.travaux ?? '';
+      if (message && (!message.value || message.value === auto)) { auto = r?.phrase ? `J’ai ${r.phrase}. ` : ''; message.value = auto; }
+    };
     const q = new URLSearchParams(location.search);
     const service = q.get('service');
     const cle = q.get('situation') ?? (service && q.has('inclus') ? `${service}.${q.get('inclus')}` : service);
     const r = cle && Object.hasOwn(rappels, cle) ? rappels[cle] : null;
     if (r) {
-      const select = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
-      if (select) select.value = r.travaux;
-      if (r.phrase) {
-        titre.querySelector('[data-rappel]')!.textContent = r.phrase;
-        const message = document.querySelector<HTMLTextAreaElement>('textarea');
-        if (message && !message.value) message.value = `J’ai ${r.phrase}. `;
-      }
+      // Situation de l'accueil, sinon la première situation du même service, sinon « des travaux à prévoir ».
+      const sit = q.get('situation') && trou?.querySelector(`[data-valeur="${q.get('situation')}"]`) ? q.get('situation')
+        : Object.entries(rappels).find(([k, v]) => !k.includes('.') && v.phrase && v.travaux === r.travaux && trou?.querySelector(`[data-valeur="${k}"]`))?.[0];
+      if (sit) trou?.dispatchEvent(new CustomEvent('trou:choisir', { detail: sit }));
+      remplir(r);
     }
+    trou?.addEventListener('trou:choix', (ev) => remplir(rappels[(ev as CustomEvent<{ cle: string }>).detail.cle] ?? null));
   }
 </script>

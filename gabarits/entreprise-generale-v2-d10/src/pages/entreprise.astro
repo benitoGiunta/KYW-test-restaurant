@@ -1,4 +1,5 @@
 ---
+import Cliche from '../components/Cliche.astro';
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Personne from '../components/Personne.astro';
@@ -12,33 +13,56 @@ const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const onss = inscription?.detail?.match(/employeur ONSS depuis le ([^,]+)/)?.[1] ?? null;
 const statut = inscription?.detail?.match(/statut (\w+)/)?.[1] ?? null;
 const faits = [
-  ['Forme', e.forme], ['Numéro d’entreprise', e.bce ? `${e.bce}${statut ? `, statut ${statut}` : ''}` : null], ['TVA', e.tva],
-  ['Début de l’entreprise', e.fondee ? String(e.fondee) : null], ['Employeur ONSS', onss ? `depuis le ${onss}` : null],
+  ['Forme', e.forme], ['Numéro d’entreprise', e.bce ?? null], ['TVA', e.tva],
+  ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
 ].filter((f): f is [string, string] => Boolean(f[1]));
 const nomService = (id: string) => site.services?.find((s) => s.id === id)?.nom ?? null;
 // Comment se passe un chantier : les trois temps du métier (exemples.json), sans fait ajouté.
 const temps = [['La visite', 'visite-sur-place'], ['La préparation', 'preparation-chantier'], ['La fin du chantier', 'fin-de-chantier']]
   .map(([t, id]) => [t, exemple(id)] as const).filter((x): x is readonly [string, string] => Boolean(x[1]));
 const adresse = adresseLigne();
+// 25 ans d'expérience du fondateur, entreprise créée plus tard : on le dit pour que les deux chiffres ne se contredisent pas.
+const depuis = e.fondee ? `, commencée avant la création de l’entreprise en ${e.fondee}` : '';
+const chapeau = fondateur && experienceFondateur ? fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience${depuis}, et suit chaque jour le chantier.`) : null;
+// Capacités : d'abord celles qu'une page de travaux reprend, puis les autres.
+const capacitesTriees = [...capacitesEnregistrees].sort((a, b) => Number(!serviceDeCapacite(a)) - Number(!serviceDeCapacite(b)));
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
   description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les capacités enregistrées et les engagements.`)}>
   <div class="enveloppe tete">
     <FilAriane etapes={ariane} />
     <h1>{fr('L’entreprise')}</h1>
-    {fondateur && experienceFondateur && <p class="chapeau serif">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience et suit chaque jour le chantier.`)}</p>}
+    {fondateur && experienceFondateur && <p class="chapeau">{chapeau}</p>}
     <p class="chapeau">{fr('Un fondateur, deux ouvriers qualifiés et un apprenti, basés à Malonne.')}</p>
-    <dl class="releve">{faits.map(([k, v]) => <div><dt>{fr(k)}</dt><dd>{fr(v)}</dd></div>)}</dl>
   </div>
-  <section class="section section--claire">
+  <div class="enveloppe bandeau">
+    <Cliche src="photos/recadrages/exterieur-08.webp" sizes="(min-width: 1600px) 1600px, 100vw" prioritaire />
+  </div>
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe moitie">
+        <h2 class="section__titre">{fr('L’équipe')}</h2>
+        <ul class="filets">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+      </div>
+    </section>
+  )}
+  {site.engagements && (
+    <section class="section section--claire section--craie">
+      <div class="enveloppe moitie">
+        <h2 class="section__titre">{fr('Nos engagements')}</h2>
+        <ul class="filets">{site.engagements.map((x) => <li class="pile"><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
     <div class="enveloppe moitie">
       <div class="pile">
         <h2 class="section__titre">{fr('Capacités enregistrées')}</h2>
-        <p>{fr(`${capacitesEnregistrees.length} capacités entrepreneuriales inscrites à la Banque-Carrefour des Entreprises${capacitesDepuis ? ` depuis le ${capacitesDepuis}` : ''}. Chacune renvoie, quand elle existe sur ce site, à la page des travaux qu’elle couvre.`)}</p>
-        {preuveCapacites && <p class="chapeau">{fr(`Source : ${preuveCapacites}.`)}</p>}
+        <p>{fr(`${capacitesEnregistrees.length} capacités entrepreneuriales inscrites à la Banque-Carrefour des Entreprises${capacitesDepuis ? ` depuis le ${capacitesDepuis}` : ''}.`)}</p>
+        <dl class="releve">{faits.map(([k, v]) => <div><dt>{fr(k)}</dt><dd>{fr(v)}</dd></div>)}</dl>
       </div>
       <ul class="capacites">
-        {capacitesEnregistrees.map((c) => {
+        {capacitesTriees.map((c) => {
           const id = serviceDeCapacite(c);
           return (
             <li class:list={{ 'est-relie': Boolean(id) }}>
@@ -50,24 +74,8 @@ const adresse = adresseLigne();
       </ul>
     </div>
   </section>
-  {site.equipe && (
-    <section class="section">
-      <div class="enveloppe moitie">
-        <h2 class="section__titre">{fr('L’équipe')}</h2>
-        <ul class="filets">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
-      </div>
-    </section>
-  )}
-  {site.engagements && (
-    <section class="section section--claire">
-      <div class="enveloppe moitie">
-        <h2 class="section__titre">{fr('Nos engagements')}</h2>
-        <ul class="filets">{site.engagements.map((x) => <li class="pile"><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
-      </div>
-    </section>
-  )}
   {temps.length > 0 && (
-    <section class="section">
+    <section class="section section--claire">
       <div class="enveloppe moitie">
         <div class="pile">
           <h2 class="section__titre">{fr('Comment se passe un chantier')}</h2>

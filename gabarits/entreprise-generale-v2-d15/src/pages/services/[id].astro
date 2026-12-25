@@ -1,5 +1,6 @@
 ---
-// Service : résumé au niveau du sol, une bande par poste inclus (photo liée quand elle existe), capacité enregistrée.
+// Service : le niveau de la maison où il travaille (premier trait), une bande par poste photographié, nommée d'après sa
+// couche et dessinée dans sa matière, le déroulement, les autres postes en liste, les chantiers liés.
 import Base from '../../layouts/Base.astro';
 import Tete from '../../components/Tete.astro';
 import Ouvrage from '../../components/Ouvrage.astro';
@@ -8,7 +9,7 @@ import Jauge from '../../components/Jauge.astro';
 import Sol from '../../components/Sol.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { bandesDe, capacitesDe, depuisCapacites, teinte, etatLegende, serviceGrosOeuvre } from '../../data/coupe';
+import { bandesDe, teinte, etatLegende, serviceGrosOeuvre, NIVEAUX, coucheDe, estPortrait, largeurAffichee } from '../../data/coupe';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -18,55 +19,85 @@ export function getStaticPaths() {
 }
 interface Props { s: Service }
 const { s } = Astro.props;
-const bandes = bandesDe(s);
+const inclus = s.inclus ?? [];
+const bandes = bandesDe(s).filter((b) => b.photo).map((b) => ({ ...b, ...coucheDe(b.noms[0]) }));
+const aussi = bandesDe(s).filter((b) => !b.photo).flatMap((b) => b.noms);
 const liees = realisationsDe(s);
-const capacites = capacitesDe(s);
+const niveau = NIVEAUX[s.id] ?? { titre: s.nom, court: 'le service' };
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
-const premiere = bandes.findIndex((b) => b.photo);
-const numero = (i: number) => String(i + 1).padStart(2, '0');
-// Le résumé du service gros œuvre est déjà le chapeau de l'accueil : ici, un bilan calculé à sa place.
-const resumeSol = s.id === serviceGrosOeuvre?.id
-  ? fr(`${bandes.length} postes compris dans ce service${liees.length ? `, ${liees.length} chantiers en photos plus bas` : ''}.`)
-  : s.resume;
-const avecCapacite = capacites.length > 0 && Boolean(depuisCapacites);
-const n = bandes.length + (liees.length ? 1 : 0) + (avecCapacite ? 1 : 0);
-const reperes = [{ id: 'sol', libelle: 'sol' }, ...bandes.map((_, i) => ({ id: `poste-${i + 1}`, libelle: numero(i) })),
-  ...(liees.length ? [{ id: 'chantiers', libelle: 'chantiers' }] : []), ...(avecCapacite ? [{ id: 'bce', libelle: 'BCE' }] : [])];
+const minus = (x: string) => (/^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
+// Le résumé du gros œuvre est déjà le chapeau de l'accueil : ici, le compte des postes (inclus, pas des bandes).
+const resumeSol = s.id === serviceGrosOeuvre?.id ? fr(`${inclus.length} postes compris, ${minus(inclus[0] ?? '')} en premier.`) : s.resume;
+const fondateur = site.equipe?.[0]?.nom ?? null;
+// Révision 2 : deux phrases propres à chaque service (inclus et équipe lus dans les données), plus de publipostage.
+const DEROULEMENT: Record<string, (f: string) => string[]> = {
+  'construction-neuve': (f) => [
+    'Le gros œuvre commence au terrassement et à l’égouttage, passe par la dalle en béton, puis monte les murs en blocs, en briques ou en pierre, ou en ossature bois.',
+    `${f} suit chaque couche sur place, avec deux ouvriers qualifiés et un apprenti : une étape est contrôlée avant de couvrir la suivante.`,
+  ],
+  renovation: (f) => [
+    'Une rénovation part de ce qui existe déjà : une grange ou un bâtiment ancien à transformer, une baie à ouvrir, des pièces à réaménager.',
+    `Bachelier en construction, ${f} est sur le chantier chaque jour pour décider avec vous de ce qu’on garde et de ce qu’on reprend.`,
+  ],
+  extensions: (f) => [
+    'Une annexe ou un garage contre la maison existante : les chantiers photographiés ici vont du gros œuvre en blocs au bardage posé.',
+    `Le devis est gratuit, clair et détaillé ; ${f} est présent chaque jour sur le chantier, avec deux ouvriers qualifiés et un apprenti.`,
+  ],
+  'toiture-facade': (f) => [
+    'Toiture plate en EPDM, isolation, bardage en bois ou en Eternit : c’est l’enveloppe qui tient la maison au sec et au chaud.',
+    `${f} et son équipe posent ces couches sur la structure, du support de toiture jusqu’au parement de façade.`,
+  ],
+  interieur: (f) => [
+    'Carrelage, cloisons et faux plafonds, salle de bain avec douche à l’italienne, grenier aménagé, escalier en béton : la maison se finit pièce par pièce.',
+    `Présent chaque jour avec un apprenti et deux ouvriers qualifiés, ${f} enchaîne isolation, plaques, enduit et finitions.`,
+  ],
+  exterieur: (f) => [
+    'Pavage et dallage, terrasse en pierre, en klinkers ou en bois, murets en gabion, abords de piscine, carport : les abords prolongent la maison au jardin.',
+    `${f} et ses deux ouvriers qualifiés s’en chargent comme du reste : le même interlocuteur, du premier appel à la dernière dalle.`,
+  ],
+};
+const deroulement = fondateur && DEROULEMENT[s.id] ? DEROULEMENT[s.id](fondateur).map((x) => fr(x)) : [];
+const n = bandes.length + 2;
+const reperes = [{ id: 'sol', libelle: niveau.court }, ...bandes.map((b, i) => ({ id: `poste-${i + 1}`, libelle: b.couche })),
+  { id: 'deroulement', libelle: 'déroulement' }, ...(liees.length ? [{ id: 'chantiers', libelle: 'chantiers' }] : [])];
 ---
-<Base title={s.nom} type="service" ariane={ariane} image={bandes[premiere]?.photo ?? null} service={{ nom: s.nom, description: s.resume }}
+<Base title={s.nom} type="service" ariane={ariane} image={bandes[0]?.photo ?? null} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les postes compris par ${e.nom}, avec les photos de chantier correspondantes.`)}>
   <div class="coupe">
-    <Jauge reperes={reperes} nom="Postes du service" />
+    <Jauge reperes={reperes} nom="Couches du service" />
     <Tete titre={s.nom} ariane={ariane} />
-    <Sol id="sol" titre={fr('Au niveau du sol')} texte={resumeSol} />
+    <Sol id="sol" titre={fr(niveau.titre)} texte={resumeSol} />
     {bandes.map((b, i) => (
-      <section class="strate bande bande--poste" id={`poste-${i + 1}`} style={teinte(i, n)}>
+      <section class:list={['strate bande bande--poste', { 'bande--portrait': b.photo && estPortrait(b.photo) }]} id={`poste-${i + 1}`} data-matiere={b.matiere} style={`${teinte(i, n)};--lm:${b.photo ? largeurAffichee(b.photo, 1000) : 600}px`}>
         <div class="strate__int">
-          <h2 class:list={['poste__titre', { 'sans-photo': !b.photo }]} data-motion="descend"><span class="bande__repere">{`Poste ${numero(i)}`}</span>{b.noms.join(' · ')}</h2>
-          {b.photo && <Ouvrage src={b.photo} largeur={1000} statut={false} prefixe={etatLegende(b.photo)} prioritaire={i === premiere} motion={i === premiere ? undefined : 'lampe'} />}
+          <h2 class="poste__titre" data-motion="descend"><span class="bande__repere">{b.couche}</span>{b.noms.join(' · ')}</h2>
+          {b.photo && <Ouvrage src={b.photo} largeur={1000} statut={false} prefixe={etatLegende(b.photo)} prioritaire={i === 0} motion={i === 0 ? undefined : 'lampe'} />}
         </div>
       </section>
     ))}
-    {s.prix && <section class="strate strate--4"><div class="strate__int"><p>{s.prix}</p></div></section>}
+    <section class="strate bande bande--deroulement" id="deroulement" style={teinte(bandes.length, n)}>
+      <div class="strate__int colonnes">
+        <div>
+          <p class="bande__repere">Comment ça se passe</p>
+          <h2>{fr('Du premier appel à la dernière couche')}</h2>
+        </div>
+        <div>
+          {deroulement.map((p) => <p>{p}</p>)}
+          {aussi.length > 0 && (
+            <div class="aussi">
+              <h3>{fr('Compris aussi dans ce service')}</h3>
+              <ul class="aussi__liste">{aussi.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          )}
+          {s.prix && <p>{s.prix}</p>}
+        </div>
+      </div>
+    </section>
     {liees.length > 0 && (
-      <section class="strate bande bande--liees" id="chantiers" style={teinte(bandes.length, n)}>
+      <section class="strate bande bande--liees" id="chantiers" style={teinte(bandes.length + 1, n)}>
         <div class="strate__int">
           <p class="bande__repere" data-motion="descend">Chantiers liés</p>
           <ul class="couches liees__services">{liees.map((r) => <li><h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>{r.texte && <p>{r.texte}</p>}</li>)}</ul>
-        </div>
-      </section>
-    )}
-    {avecCapacite && (
-      <section class="strate strate--5 bande bande--bce" id="bce">
-        <div class="strate__int colonnes">
-          <div>
-            <p class="bande__repere">Tout au fond</p>
-            <h2>Capacité enregistrée</h2>
-          </div>
-          <div>
-            <p>{fr(`Inscrite à la Banque-Carrefour des Entreprises ${depuisCapacites}\u00A0:`)}</p>
-            <ul class="capacites">{capacites.map((c) => <li>{c}</li>)}</ul>
-          </div>
         </div>
       </section>
     )}

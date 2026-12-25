@@ -15,7 +15,8 @@ export const photosInclus: Record<string, (string | null)[]> = Object.fromEntrie
     'construction-neuve': ['garage-piscine-05', 'garage-piscine-06', 'garage-piscine-01', 'neuf-05', null],
     renovation: ['transformation-03', 'transformation-04', 'renovation-01'],
     extensions: ['annexe-03', 'garage-piscine-03'],
-    'toiture-facade': ['annexe-05', 'transformation-02', 'annexe-08'],
+    // Toiture plate : aucune photo du dossier ne montre la membrane (annexe-05 = une façade bardée) ; l'onglet reste en texte.
+    'toiture-facade': [null, 'transformation-02', 'annexe-08'],
     interieur: ['transformation-05', null, null, 'direct-2592', 'renovation-03', null],
     exterieur: ['exterieur-05', 'terrasse-02', 'exterieur-06', 'garage-piscine-08', null],
   }).map(([k, v]) => [k, v.map((n) => (n ? chemin(n) : null))]),
@@ -35,20 +36,45 @@ export function largeurMax(src: string): number {
   return /(sanitaire|renovation|direct-2592|annexe-05)/.test(src) ? Math.min(max, 640) : max;
 }
 
-/** Légende : le sujet de la photo ; « en cours » si le chantier l'est, sauf quand le sujet dit « avant travaux ». */
+/** Légende : le sujet de la photo, tel quel (aucun méta-discours sur l'état de la photo). */
+/** Légende « à remarquer » des photos de l'accueil et de l'entreprise : ce qu'il faut voir dans le travail (tiré du sujet). */
+export const remarquer: Record<string, string> = {
+  'transformation-08': 'Longère en brique : la toiture neuve en tuiles noires, percée de fenêtres de toit',
+  'transformation-01': 'La grange avant travaux : pierre et brique, jardin en friche',
+  'transformation-03': 'Grange en rénovation : parement en pierre, pignon vitré, oculus et porte en bois',
+  'exterieur-08': 'Volume neuf en brique claire monté autour d’une cour pavée',
+};
 export function legendeD10(src: string): string | null {
   const a = site.actifs[src];
   if (!a?.sujet) return null;
-  const enCours = a.phase === 'en_cours' && !/^avant travaux|en cours/i.test(a.sujet);
-  return fr(enCours ? `${a.sujet} (chantier en cours)` : a.sujet);
+  const id = src.split('/').pop()!.replace('.webp', '');
+  if (remarquer[id]) return fr(remarquer[id]);
+  return fr(a.sujet);
 }
 
 /** annexe-05 est réservée à l'onglet « Toiture plate » : elle n'entre pas dans les fiches ni l'index. */
-export const photosDe = (r: Realisation): string[] => (r.photos ?? []).filter((p) => !p.includes('annexe-05') && (site.actifs[p]?.largeur_max ?? 640) >= 400);
+// sanitaire-06 montre le photographe dans le miroir : jamais en première photo.
+const enDernier = (p: string) => (p.includes('sanitaire-06') ? 1 : 0);
+export const photosDe = (r: Realisation): string[] => (r.photos ?? []).filter((p) => !p.includes('annexe-05') && (site.actifs[p]?.largeur_max ?? 640) >= 400)
+  .sort((a, b) => enDernier(a) - enDernier(b));
+/** Couverture : une vue d'ensemble (jamais un « Détail »), finie de préférence, sinon la dernière vue d'ensemble. */
 export const couvertureDe = (r: Realisation): string | null => {
   const p = photosDe(r);
-  return p.find((x) => site.actifs[x]?.phase === 'fini') ?? p[p.length - 1] ?? null;
+  const ensemble = p.filter((x) => !/^détail/i.test(site.actifs[x]?.sujet ?? ''));
+  return ensemble.find((x) => site.actifs[x]?.phase === 'fini') ?? ensemble[ensemble.length - 1] ?? p[0] ?? null;
 };
+
+/** Légende courte (fiches, vignettes) : la première proposition du sujet, jusqu'au premier « ; » puis à la première
+ *  virgule ; le sujet entier reste dans l'alt. Aucun état ajouté (revue de collection : méta-discours). */
+export function legendeCourte(src: string): string | null {
+  const a = site.actifs[src];
+  if (!a?.sujet) return null;
+  const s = a.sujet.split(/\s*;\s*/)[0].split(/,\s+/)[0].trim();
+  const enCours = a.phase === 'en_cours' && !/avant travaux|en cours|en construction|gros œuvre|en élévation|avant coulage/i.test(s);
+  // « Grange rénovée (chantier en cours) » se contredit : « Grange en rénovation ».
+  if (enCours && /\brénovée?s?\b/.test(s)) return fr(s.replace(/\brénovée?s?\b/, 'en rénovation'));
+  return fr(s);
+}
 
 /** Note de métier propre à chaque page de service : comment se lit ce type de travaux (aucun fait sur l'entreprise). */
 export const notes: Record<string, string> = Object.fromEntries(Object.entries({
@@ -59,6 +85,13 @@ export const notes: Record<string, string> = Object.fromEntries(Object.entries({
   interieur: 'À l’intérieur, l’ordre compte : les conduites avant les chapes, les cloisons avant les enduits, le carrelage en dernier. Indiquez les pièces concernées et si la maison reste habitée pendant les travaux.',
   exterieur: 'Dehors, tout part des niveaux et de l’écoulement de l’eau : une terrasse ou un pavage se posent avec une pente qui éloigne la pluie des murs. Une photo du terrain tel qu’il est nous aide à le lire.',
 }).map(([k, v]) => [k, fr(v)]));
+
+/** Intertitre de la note de métier : il dit ce que la note explique. */
+export const titresNotes: Record<string, string> = {
+  'construction-neuve': 'Un gros œuvre se lit du sol vers le haut', renovation: 'Dans l’ancien, d’abord ce qui porte',
+  extensions: 'Une annexe se monte dehors d’abord', 'toiture-facade': 'Toit, isolant et façade se répondent',
+  interieur: 'L’ordre des travaux à l’intérieur', exterieur: 'Dehors, les niveaux et l’eau',
+};
 
 /** Sur la page du service, l'enveloppe se décrit autrement qu'à l'accueil. */
 export const explicationsService: string[] = [
@@ -83,8 +116,7 @@ export function etiquettesDe(src: string): string[] {
   if (!a?.sujet) return [];
   const morceaux = a.sujet.split(/\s*[:;,]\s+/).map((m) => m.trim()).filter(Boolean)
     .map((m) => m.charAt(0).toUpperCase() + m.slice(1));
-  const enCours = a.phase === 'en_cours' && !/^avant travaux|en cours/i.test(a.sujet);
-  return [...morceaux, ...(enCours ? ['Chantier en cours'] : [])].map(fr);
+  return morceaux.map(fr);
 }
 
 /** Capacités entrepreneuriales enregistrées (garanties[1].detail découpé) et date d'enregistrement. */
@@ -110,8 +142,7 @@ export const serviceDeCapacite = (cap: string): string | null =>
 
 /** Conseil du métier propre à chaque service (exemples.json). */
 export const conseilService: Record<string, string> = {
-  'construction-neuve': 'preparer-sa-demande', renovation: 'tva-renovation', extensions: 'vivre-pendant-les-travaux',
-  'toiture-facade': 'visite-sur-place', interieur: 'tva-renovation', exterieur: 'preparer-sa-demande',
+  extensions: 'vivre-pendant-les-travaux',
 };
 
 /** Chantiers voisins d'une réalisation : même type d'abord, puis un service commun ; 3 au plus. */

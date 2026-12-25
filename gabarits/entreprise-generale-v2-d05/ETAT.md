@@ -71,3 +71,30 @@
   sur le fond (déjà à jour de la révision). Rien de commité.
 - La bande ardoise sous le pied KYW sur les planches pleine page est un artefact de capture (bas du pied =
   `scrollHeight`, mesuré à 1024).
+
+## Révision 1 (jury p1, A_REVISER 6,4) : faite (24/12)
+- Détail et preuves : `REVISION-1.md`. `controle-gabarit` : 0 FAIL, 22 WARN (`qa/controle-revision.json`) ; apercu.png recopié. Rien de commité.
+- Nouveau : teinte neutre `bloc` (« Blocs et béton »), « Pierre bleue » → « Pierre », plafond 640 px des intérieurs dans `largeurMax`,
+  fiches sans générique (photos par état, bloc « Le chantier », flèches en fin), index en cartes 4/3, recadrage `exterieur-08-tuile.webp`.
+- Reste : transition à mi-course à recapturer en vol ; /zone/ (carte, chantiers par commune impossibles sans commune) ; gros plans de texture.
+
+## Révision 2 (jury p2) : faite (24/12)
+- Voir REVISION-2.md : 27 corrections sur 31 faites ou partielles ; controle-gabarit 0 FAIL, 28 WARN (qa/controle-revision.json).
+- Reste : grille de l’index des réalisations selon le nombre de chantiers (F2 #16), nom sur une ligne à 390, pli 1440×900.
+
+## Révision finale (revue de collection) : faite (24/12)
+- Voir REVISION-collection.md : 5 corrections faites (tuiles entières au premier écran, bandes à 1 chantier composées, comparateur avant/après
+  de la grange au doigt et au clavier, couvertures finies et exposition redressée, contraste). controle-gabarit 0 FAIL, 26 WARN. Rien de commité.
+
+## Révision final2 (jury final, A_REVISER 6,65) : partielle (24/12)
+- Voir REVISION-final2.md : F0 horaires et H1 coupé, F1 couvertures, légendes, ordre de l'accueil, F2 terrasses, équipe, table des
+  matières, fil d'Ariane, chantiers liés faits ; avant/après partiel (source 657 px). controle-gabarit 0 FAIL, 27 WARN. Rien de commité.
+- Reste : grille unique (F1 #10), carte de la zone (F2), moment signature au choix d'une matière (F2), F3 768/en-tête/phrases/capitales.
+- Disque plein en cours de session : `jury/p1/captures/` supprimé (planches p1 gardées).
+
+## Révision final3 (jury final2, A_REVISER 6,9) : faite en partie (25/12)
+- Voir REVISION-final3.md : 4 F0, 6 F1 (fiches : partiel, données null), F2 grille, carte, photos par service, fiches sur crème,
+  équipe, engagements, liste des services, marque mobile faits. controle-gabarit 0 FAIL, 26 WARN (qa/controle-revision.json). Rien de commité.
+- Reste : avant/après recomposé (F2), moment signature au choix d'une matière (F2), cahier à jour (tuile Brique = neuf-08), carte
+  de la zone centrée, F3 libellé Pierre et srcset.
+- Disque plein : captures brutes des jurys final/p2/p3 et qa/captures supprimées (ignorées par git).

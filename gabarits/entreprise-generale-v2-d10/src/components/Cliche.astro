@@ -5,12 +5,12 @@ import Photo from './Photo.astro';
 import { largeurMax, legendeD10, etiquettesDe } from '../data/d10';
 interface Props { src: string; sizes?: string; prioritaire?: boolean; legende?: boolean; titre?: string | null; motion?: string; etiquettes?: boolean }
 const { src, sizes = '(min-width: 1024px) 560px, 100vw', prioritaire = false, legende = true, titre = null, motion, etiquettes = false } = Astro.props;
-const texte = legendeD10(src);
-const etiq = etiquettes ? etiquettesDe(src) : [];
+// etiquettes (variante fiche) : une légende courte, le sujet entier reste dans l'alt.
+const texte = etiquettes ? null : legendeD10(src);
+const liste = etiquettes ? etiquettesDe(src) : [];
 ---
-<figure class:list={['cliche', { 'cliche--etiq': etiq.length > 0 }]} data-motion={motion} style={`max-width:${largeurMax(src)}px`}>
+<figure class:list={['cliche', { 'cliche--etiq': etiquettes }]} data-motion={motion} style={`max-width:${largeurMax(src)}px`}>
   <Photo src={src} sizes={sizes} prioritaire={prioritaire} />
-  {legende && etiq.length > 0 ? (
-    <figcaption><ul class="etiquettes">{etiq.map((t) => <li>{t}</li>)}</ul></figcaption>
-  ) : (legende && texte) && <figcaption>{titre && <span class="cliche__titre">{titre}. </span>}{texte}</figcaption>}
+  {legende && liste.length > 0 && <figcaption>{titre && <span class="cliche__titre">{titre}. </span>}<ul class="etiquettes">{liste.map((x) => <li>{x}</li>)}</ul></figcaption>}
+  {legende && texte && <figcaption>{titre && <span class="cliche__titre">{titre}. </span>}{texte}</figcaption>}
 </figure>

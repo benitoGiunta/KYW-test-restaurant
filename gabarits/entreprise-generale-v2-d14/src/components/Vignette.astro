@@ -1,15 +1,22 @@
 ---
 // Réalisation en vignette (320 px au plus sur l'accueil) : photo, titre lié, sujet de la photo.
 import Photo from './Photo.astro';
-import { vignette, legende } from '../data/metier';
+import { vignette, legende, parAboutissement } from '../data/metier';
 import { u } from '../lib/url';
+import { site } from '../data/site';
 import type { Realisation } from '../data/types';
-interface Props { r: Realisation }
-const { r } = Astro.props;
-const src = vignette(r);
+interface Props { r: Realisation; exclure?: string[] }
+/** `exclure` : photos déjà montrées plus haut sur la page (accueil : cadre et réponse), pour ne pas répéter une vue. */
+const { r, exclure = [] } = Astro.props;
+const nom = (p: string) => p.split('/').pop(); // un recadrage et son original sont la même vue
+const libres = (r.photos ?? []).filter((p) => !exclure.some((x) => nom(x) === nom(p)));
+// La vue la plus aboutie encore libre ; aussi les vues du même chantier rangées dans actifs.json hors de la fiche
+// (direct-2593 : l'annexe bois entière, au lieu du détail de sous-face).
+const horsFiche = Object.keys(site.actifs).filter((p) => site.actifs[p]?.chantier === r.slug && !(r.photos ?? []).some((q) => nom(q) === nom(p)));
+const src = parAboutissement([...libres, ...horsFiche.filter((p) => !exclure.some((x) => nom(x) === nom(p)))])[0] ?? vignette(r);
 ---
 <li data-motion>
-  {src && <a href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true"><Photo src={src} sizes="(min-width: 768px) 320px, 46vw" alt="" /></a>}
+  {src && <a href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true"><Photo src={src} sizes="(min-width: 1320px) 405px, (min-width: 768px) 31vw, 46vw" alt="" /></a>}
   <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
   {src && <figcaption>{legende(src)}</figcaption>}
 </li>

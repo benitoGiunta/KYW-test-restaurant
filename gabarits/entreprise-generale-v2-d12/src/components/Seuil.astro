@@ -1,18 +1,20 @@
 ---
-// Seuil des pages intérieures : la mécanique de l'accueil (titre coupé en diagonale, quelque chose entre les deux
-// moitiés) à l'échelle d'une page, jamais le héros recopié. Le h1 occupe les trois rangées en sous-grille ; le centre
-// se loge dans la rangée du milieu.
+// Seuil des pages intérieures : la mécanique de l'accueil (titre coupé en diagonale) à l'échelle d'une page, jamais le
+// héros recopié. Révision 1 : les deux moitiés du titre se suivent (lignes 1 et 2), le centre vient dessous, la colonne
+// « cote » (slot nommé) se place à côté du centre dès 900 px (photo) ou 1100 px (feuille).
 //   photo   : fiche, service. La fenêtre décalée à gauche et ancrée en bas s'ouvre au défilement, une fois (genre `seuil`).
-//   feuille : devis. Le formulaire prend la place de l'image ; « projet » se pose à côté de la feuille.
-//   texte   : entreprise. Deux mots aux bords, le centre en texte.
-//   liste   : zone. Deux mots aux bords, les entrées de zone au centre.
-//   vide    : 404. La fenêtre fermée, sans image.
+//   feuille : devis. Le formulaire prend la place de l'image ; téléphone et étapes à côté.
+//   texte   : entreprise. Deux moitiés aux bords, le centre en texte.
+//   liste   : zone. Deux moitiés aux bords, les entrées de zone au centre.
+//   vide    : 404. Le titre seul.
 interface Props { gauche: string; droite: string; variante: 'photo' | 'feuille' | 'texte' | 'liste' | 'vide' }
 const { gauche, droite, variante } = Astro.props;
+const cote = Astro.slots.has('cote');
+import { titreCourt } from '../data/metier';
+const court = titreCourt(gauche, droite);
 ---
 <div class={`seuil seuil--${variante}`} data-motion={variante === 'photo' ? 'seuil' : undefined}>
-  <h1 class="bords seuil__titre"><span>{gauche}</span>{' '}<span>{droite}</span></h1>
-  <div class="seuil__centre">
-    {variante === 'vide' ? <span class="seuil__fenetre" aria-hidden="true"></span> : <slot />}
-  </div>
+  <h1 class:list={['bords seuil__titre', { 'bords--court': court }]}><span>{gauche}</span>{' '}<span>{droite}</span></h1>
+  {variante !== 'vide' && <div class="seuil__centre"><slot /></div>}
+  {cote && <div class="seuil__cote"><slot name="cote" /></div>}
 </div>

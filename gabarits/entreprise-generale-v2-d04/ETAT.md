@@ -41,3 +41,30 @@ src/data/gabarit.ts (enseigne, photos choisies, mots du collage), src/styles/gab
 - controle-gabarit : 0 FAIL, 19 WARN (justifiés dans RAPPORT.md). FICHE.md, RAPPORT.md, apercu.png écrits ; og.jpg et favicon déjà en place.
 - Corrigé : Enseigne.astro (cadre sans largeur), colonnes .faits (18rem), .orbite__lien (26px).
 - Non fait : planche à deux avec l'étalon.
+
+## Révision 1 (jury p1) : faite le 24/12
+- Voir REVISION-1.md. Build OK, controle-gabarit 0 FAIL, 18 WARN (qa/controle-revision.json).
+- Reste : pile de départ de l'orbite (échelle bornée par l'écart du titre), signature sur zone et devis, carte de zone, horaires du socle (« fermé »), conseil TVA à trancher.
+- Piège : `Enseigne` prend `vignettes` (3 photos max) et calcule `--long` ; la fiche range ses photos dans `.collage__photos` (gravite suit ce conteneur).
+
+## Révision 2 (jury p2) : faite le 24/12
+- Voir REVISION-2.md. Build OK, controle-gabarit 0 FAIL, 18 WARN (page-pauvre 15, cliche-metier 3) → qa/controle-revision.json.
+- Reste : accueil « Ce que l'équipe prend en main » (photo liée à la carte active), carte de zone (données absentes), F3 (nom tronqué 360 menu ouvert, horaires fériés du socle), séquence vue à 390 et orbite réduite à l'image, /entreprise/ à 198 mots.
+- Pièges : `Sequence.astro` relaie les vues par IntersectionObserver (rootMargin -45 %) ; l'accueil l'appelle avec `sujets={false}` (sinon phrases-copiees-accueil sur la fiche). `appelPour(serviceId)` porte le type présélectionné (`?travaux=` = nom exact de l'option du select).
+
+## Révision finale (revue de collection) : faite le 24/12
+- Voir REVISION-collection.md. Build OK, controle-gabarit 0 FAIL, 17 WARN (page-pauvre 14, cliche-metier 3) → qa/controle-revision.json.
+- Fait : « Au départ » / « Le résultat » seulement prouvés par une photo ; renvois des postes par table `POSTES` (gabarit.ts) ; plus aucun compte de photos ; photo d'ouverture par `photoTitre` ; signature « façade assemblée » qui gravite, orbite dès 640 px.
+- Pièges : l'orbite mesure le départ depuis les places finales ; remettre à zéro la transformation des moitiés du titre avant `mesurer()` (onRefresh), getBoundingClientRect inclut les transformations.
+
+## Révision final 2 (jury final 2) : faite le 24/12
+- Voir REVISION-final2.md. Build OK, controle-gabarit 0 FAIL, 18 WARN (page-pauvre 15, cliche-metier 3) → qa/controle-revision.json.
+- Fait : horaires publiés seuls, F0 de contenu, temps du chantier (un seul lieu, une vue finie, « Dernière vue »), cadre d'ouverture 1200 px commun, liens des postes, fil d'Ariane, TVA retirée, « Qui suit » retiré des fiches et services.
+- Reste : carte active des services sans photo par poste (F2), vide sous la photo des services de l'accueil (F3), en-tête sur le toit (F3), carte de zone (données absentes).
+- Pièges : le cadre d'ouverture est `.bandeau-fond .bandeau-photo` (width min(1200px, 100% - 2 marges)) ; `tempsDe` lit `site.actifs[p].chantier`.
+
+## Révision final 3 (jury final 3) : faite le 25/12
+- Voir REVISION-final3.md. Build OK, controle-gabarit 0 FAIL, 18 WARN (page-pauvre 15, cliche-metier 3) → qa/controle-revision.json.
+- Fait : têtes alignées sur la grille (`.bandeau-fond > .enveloppe`), triptyque de la grange (Sequence.astro, gsap « triptyque », deuxième signature), services sans suivi (Cartes `suivi={false}`, conseil sous la photo), suite de fiche en vignettes, faits à la place des valeurs sur l'accueil, engagements sur /entreprise/, schéma de zone, têtes imposées (`TETES` dans gabarit.ts), « Postes du chantier » (`postesDe`).
+- Reste : portrait et données de projet (demandés au client), vide sous la photo des services de l'accueil (F3), statut des vues en cours sur la grille /realisations/ (F3).
+- Pièges : le schéma SVG de /zone/ doit garder des textes ≥ 12 px à 360 (corps 21 px pour un viewBox de 560) ; `TETES` sert aussi aux vignettes « Chantier suivant » (vueFiche).

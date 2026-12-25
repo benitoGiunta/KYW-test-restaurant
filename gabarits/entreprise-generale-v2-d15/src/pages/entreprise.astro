@@ -1,23 +1,32 @@
 ---
-// L'entreprise en strates, du plus visible au plus administratif : qui, depuis quand, engagements, capacités.
+// L'entreprise en strates : qui (avec une photo de l'équipe au travail), depuis quand, engagements, inscriptions repliées.
 import Base from '../layouts/Base.astro';
 import Tete from '../components/Tete.astro';
 import Personne from '../components/Personne.astro';
+import Ouvrage from '../components/Ouvrage.astro';
 import Appel from '../components/Appel.astro';
 import Jauge from '../components/Jauge.astro';
 import Sol from '../components/Sol.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { listeCapacites, depuisCapacites } from '../data/coupe';
+import { listeCapacites, depuisCapacites, etatLegende } from '../data/coupe';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const reperes = [site.equipe && { id: 'qui', libelle: 'qui' }, e.fondee && { id: 'depuis', libelle: 'depuis' },
-  site.engagements && { id: 'engagements', libelle: 'engagements' }, { id: 'registres', libelle: 'registres' }].filter((x): x is { id: string; libelle: string } => Boolean(x));
+  site.engagements && { id: 'engagements', libelle: 'engagements' }, { id: 'registres', libelle: 'en règle' }].filter((x): x is { id: string; libelle: string } => Boolean(x));
 // Jalons datés lus dans la garantie BCE (« assujettie à la TVA depuis le…, employeur ONSS depuis le… »).
 const jalons = (site.certifications?.find((g) => /BCE/.test(g.nom))?.detail ?? '').split(/,\s*/).filter((x) => /depuis/.test(x))
   .map((x) => fr(x.charAt(0).toUpperCase() + x.slice(1)));
-const quiSuit = site.faq?.find((q) => /qui suit/i.test(q.q))?.r ?? null;
+const photoEquipe = Object.keys(site.actifs).find((k) => k.endsWith('/transformation-02.webp')) ?? null;
+// Révision final 3 : engagements traduits en pratiques concrètes, avec les étapes de la méthode du client ; la valeur
+// sans pratique (« La passion du métier ») est retirée.
+const etape = (t: string) => site.methode?.find((m) => m.titre === t)?.texte ?? null;
+const PRATIQUE: Record<string, string | null> = {
+  'L\'écoute': etape('Échange'), 'La transparence': etape('Devis'), 'La présence sur le terrain': etape('Chantier'),
+};
+const pratiques = (site.engagements ?? []).filter((x) => !/passion/i.test(x.titre))
+  .map((x) => ({ titre: x.titre, texte: [PRATIQUE[x.titre], x.texte].filter(Boolean).join(' ') }));
 const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f is [string, string] => Boolean(f[1]));
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
@@ -25,26 +34,25 @@ const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f
   <div class="coupe">
   <Jauge reperes={reperes} nom="Couches de l’entreprise" />
   <Tete titre="L’entreprise" ariane={ariane} chapeau={fondateur ? fr(`Une équipe réduite, menée sur place par ${fondateur.nom}.`) : null} />
-  <Sol titre={fr('Du plus visible au plus administratif')} texte={null} />
+  <Sol titre={fr('Sur chaque chantier, la même équipe')} texte={null} />
   {site.equipe && (
     <section class="strate strate--1" id="qui">
       <div class="strate__int colonnes">
         <div>
           <h2>Qui travaille chez vous</h2>
-          {fondateur && experienceFondateur && <p>{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`)}</p>}
-          {quiSuit && <p class="discret">{fr(quiSuit)}</p>}
+          {experienceFondateur && <p>{fr(`${fondateur ? `${fondateur.nom}, fondateur, compte ` : ''}${experienceFondateur} ans de métier${e.fondee ? ` et travaille à son compte depuis ${e.fondee}` : ''} ; il est chaque jour sur place avec les ouvriers et l’apprenti : chaque étape est contrôlée et validée avant la suivante.`)}</p>}
         </div>
         <ul class="couches">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
       </div>
+      {photoEquipe && <div class="strate__int equipe__photo"><Ouvrage src={photoEquipe} largeur={1100} statut={false} prefixe={etatLegende(photoEquipe)} motion="lampe" /></div>}
     </section>
   )}
   {e.fondee && (
     <section class="strate strate--2" id="depuis">
       <div class="strate__int colonnes">
-        <h2>Depuis quand</h2>
+        <h2>À son compte depuis</h2>
         <div>
-          <p class="annee" data-motion="descend"><span class="annee__chiffre" aria-hidden="true">{e.fondee}</span><span>{fr(`L’entreprise a débuté en ${e.fondee}.`)}</span></p>
-          {jalons.length > 0 && <ul class="couches jalons">{jalons.map((j) => <li>{j}</li>)}</ul>}
+          <p class="annee" data-motion="descend"><span class="annee__chiffre" aria-hidden="true">{e.fondee}</span><span>{fr(`Première année d’activité, à ${e.adresse?.commune ?? 'Malonne'}.`)}</span></p>
         </div>
       </div>
     </section>
@@ -52,23 +60,25 @@ const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f
   {site.engagements && (
     <section class="strate strate--3" id="engagements">
       <div class="strate__int colonnes">
-        <h2>Ce à quoi nous tenons</h2>
-        <ul class="couches">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+        <h2>Comment nous travaillons</h2>
+        <ul class="couches">{pratiques.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{fr(x.texte)}</p>}</li>)}</ul>
       </div>
     </section>
   )}
   <section class="strate strate--5" id="registres">
     <div class="strate__int colonnes">
       <div>
-        <h2>Tout au fond, les registres</h2>
-        <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <h2>{fr('Une entreprise en règle')}</h2>
       </div>
-      {listeCapacites.length > 0 && depuisCapacites && (
-        <div>
-          <p class="discret">{fr(`Capacités entrepreneuriales enregistrées à la BCE ${depuisCapacites} :`)}</p>
-          <ul class="capacites">{listeCapacites.map((c) => <li>{c}</li>)}</ul>
-        </div>
-      )}
+      <div class="discret inscriptions">
+        <dl class="faits">{faits.map(([k, v]) => <div><dt>{k === 'BCE' ? 'Numéro d’entreprise (BCE)' : k === 'TVA' ? 'Numéro de TVA' : 'Forme juridique'}</dt><dd>{v}</dd></div>)}</dl>
+        {jalons.length > 0 && <p>{fr(jalons.join(' ; ') + '.')}</p>}
+        {listeCapacites.length > 0 && depuisCapacites && (
+          <details class="capacites__repli">
+            <summary>{fr(`Les ${listeCapacites.length} métiers du bâtiment pour lesquels l’entreprise est enregistrée, ${depuisCapacites}`)}<span class="capacites__ouvrir"> (afficher la liste)</span></summary>
+            <p>{fr(`${listeCapacites.join(' ; ')}.`)}</p>
+          </details>
+        )}
     </div>
   </section>
   <Appel profondeur={5} />

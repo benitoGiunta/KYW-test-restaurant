@@ -1,14 +1,16 @@
 ---
+import Vignettes from '../../components/Vignettes.astro';
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Onglets from '../../components/Onglets.astro';
+import TraitPhoto from '../../components/TraitPhoto.astro';
 import Appel from '../../components/Appel.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { CTA, CTA_COURT, photosInclus, explicationsService, notes, couvertureDe, capaciteService, capacitesDepuis, preuveCapacites, inscription, conseilService, exemple } from '../../data/d10';
+import { CTA, CTA_COURT, photosInclus, explicationsService, notes, couvertureDe, photosDe, capaciteService, capacitesDepuis, preuveCapacites, inscription, conseilService, exemple } from '../../data/d10';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
-import type { Service } from '../../data/types';
+import type { Service, Realisation } from '../../data/types';
 
 export function getStaticPaths() {
   return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
@@ -17,25 +19,26 @@ interface Props { s: Service }
 const { s } = Astro.props;
 const liees = realisationsDe(s);
 const toit = s.id === 'toiture-facade';
-const items = (s.inclus ?? []).map((titre, i) => ({ titre, photo: photosInclus[s.id]?.[i] ?? null, texte: toit ? explicationsService[i] : null }));
+const items = (s.inclus ?? []).map((titre, i) => ({ titre, photo: toit && i === 1 ? null : photosInclus[s.id]?.[i] ?? null, texte: toit ? explicationsService[i] : null }));
 // Capacités enregistrées à la BCE qui couvrent ce type de travaux (libellés exacts de garanties[1].detail).
 const caps = (capaciteService[s.id] ?? []).map(fr);
 const conseil = conseilService[s.id] ? exemple(conseilService[s.id]) : null;
 const autres = (site.services ?? []).filter((x) => x.id !== s.id);
+const vues = new Set(items.map((x) => x.photo).filter(Boolean).map((x) => String(x).split('/').pop()));
+const vignetteDe = (r: Realisation) => { const c = couvertureDe(r); return c && vues.has(c.split('/').pop()) ? photosDe(r).find((x) => !vues.has(x.split('/').pop())) ?? c : c; };
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const image = items.find((x) => x.photo)?.photo ?? null;
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={image} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} par ${e.nom}, à Malonne : ce qui est compris, photos de chantier et demande de devis.`)}>
-  <div class="enveloppe tete">
-    <FilAriane etapes={ariane} />
-    <h1>{s.nom}</h1>
-    {s.resume && <p class="chapeau">{s.resume}</p>}
-    <dl class="releve">
-      {(s.inclus?.length ?? 0) > 0 && <div><dt>{fr('Postes compris')}</dt><dd>{s.inclus!.length}</dd></div>}
-      {liees.length > 0 && <div><dt>{fr('Chantiers en photo')}</dt><dd>{liees.length}</dd></div>}
-      {caps.length > 0 && <div><dt>{fr('Capacité enregistrée')}</dt><dd>{caps.map((c, i) => <><span class="souligne">{c}</span>{i < caps.length - 1 ? ' · ' : ''}</>)}</dd></div>}
-    </dl>
+  {/* Jury final 2 : sur la page toiture, le relevé passe en tête, en deux colonnes (premier écran entier, photo à la largeur du dessin). */}
+  <div class:list={['enveloppe tete', { 'tete--trait': toit }]}>
+    <div class="tete__texte">
+      <FilAriane etapes={ariane} />
+      <h1>{s.nom}</h1>
+      {s.resume && <p class="chapeau">{s.resume}</p>}
+    </div>
+    {toit && <TraitPhoto etiquettes />}
   </div>
   {items.length > 0 && (
     <section class="section section--claire">
@@ -47,29 +50,19 @@ const image = items.find((x) => x.photo)?.photo ?? null;
   )}
   {liees.length > 0 && (
     <section class="section">
-      <div class="enveloppe moitie">
+      <div class="enveloppe pile">
         <h2 class="section__titre">{fr('Sur nos chantiers')}</h2>
-        <ul class="filets">
-          {liees.map((r) => <li class="pile"><h3><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>{r.texte && <p>{r.texte}</p>}</li>)}
-        </ul>
+        <Vignettes items={liees.map((r) => ({ href: u(`/realisations/${r.slug}/`), titre: r.titre, photo: vignetteDe(r), texte: r.texte ?? null }))} />
       </div>
     </section>
   )}
   <section class="section section--claire">
-    <div class="enveloppe moitie">
+    <div class="enveloppe pile">
       <div class="pile">
         <h2 class="section__titre">{fr('Avant de nous écrire')}</h2>
         {notes[s.id] && <p>{notes[s.id]}</p>}
-        {conseil && <p class="citation">{conseil}</p>}
+        {conseil && <p>{conseil}</p>}
       </div>
-      {caps.length > 0 && (
-        <div class="pile">
-          <h2 class="section__titre">{fr('Ce qui est enregistré')}</h2>
-          <p>{fr(`Pour ces travaux, ${e.nom} a fait enregistrer ${caps.length > 1 ? 'les capacités' : 'la capacité'} « ${caps.join(' », « ')} »${capacitesDepuis ? `, depuis le ${capacitesDepuis}` : ''}.`)}</p>
-          {inscription?.detail && <p>{fr(`Inscription à la Banque-Carrefour des Entreprises : ${inscription.detail}.`)}</p>}
-          {preuveCapacites && <p class="chapeau">{fr(`Source : ${preuveCapacites}.`)}</p>}
-        </div>
-      )}
     </div>
   </section>
   {autres.length > 0 && (
@@ -82,5 +75,5 @@ const image = items.find((x) => x.photo)?.photo ?? null;
       </div>
     </section>
   )}
-  <Appel titre={toit ? 'Votre toit, vos murs' : 'Parlez-nous de la maison'} libelle={toit ? CTA : CTA_COURT} />
+  <Appel titre={toit ? 'Votre toit, vos murs' : 'Parlez-nous de la maison'} libelle={toit ? CTA : CTA_COURT} travaux={s.id} />
 </Base>

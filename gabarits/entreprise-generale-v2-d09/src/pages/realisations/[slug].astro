@@ -1,12 +1,12 @@
 ---
-// Fiche : triptyque ouvert, puis toutes les photos légendées en grille.
+// Fiche : triptyque déjà ouvert, puis, en grille, les seules photos qu'il ne montre pas.
 import Base from '../../layouts/Base.astro';
 import Triptyque from '../../components/Triptyque.astro';
 import Figure from '../../components/Figure.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { enCours, libelleType, servicesDe, vignette } from '../../data/metier';
-import { jeuRealisation, photosDe } from '../../data/d09';
+import { libelleType, servicesDe, vignette } from '../../data/metier';
+import { avantTravaux, etape, jeuRealisation, photosDe, rangEtape, sujetCourt } from '../../data/d09';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
@@ -24,17 +24,40 @@ const jeu = jeuRealisation(r);
 const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
 const dit = (n: number) => NOMBRES[n] ?? String(n);
 const photos = r.photos ?? [];
-const nEnCours = photos.filter(enCours).length;
-const nFini = photos.length - nEnCours;
+// Trois étapes distinctes : « avant travaux » (sujet), chantier en cours (phase), ouvrage fini (phase).
+const nAvant = photos.filter(avantTravaux).length;
+const nEnCours = photos.filter((p) => etape(p) === 'chantier en cours').length;
+const nFin = photos.filter((p) => etape(p) === 'fin de chantier').length;
+const nFini = photos.length - nEnCours - nAvant - nFin;
+const suite = photos.filter((p) => !jeu?.photos.includes(p));
+// Ouvrages du chantier, lus dans le sujet de chaque photo (début, avant la première virgule) : un récit court tiré des
+// seuls faits du dossier, à la place du décompte des photos retiré (revue de collection, méta-discours).
+const ouvrages = [...new Set([...photos].filter((p) => !avantTravaux(p)).sort((a, b) => rangEtape(b) - rangEtape(a)).map((p) => (site.actifs[p]?.sujet ?? '').split(/\s*[,:;]\s*/)[0]).filter(Boolean))]
+  .map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)));
 const pluriel = (n: number, un: string, plusieurs: string) => `${dit(n)} ${n > 1 ? plusieurs : un}`;
+// Ensemble : photos rattachées à plusieurs chantiers dans actifs.json (jamais présenté comme un seul ouvrage).
+const chantiers = [...new Set(photos.map((p) => (site.actifs[p] as { chantier?: string } | undefined)?.chantier).filter(Boolean))];
+const ensemble = chantiers.length > 1;
+const ici = ensemble ? 'cet ensemble' : 'ce chantier';
+const morceaux = [
+  nAvant ? `${pluriel(nAvant, 'montre', 'montrent')} l'état avant travaux` : '',
+  nEnCours ? `${pluriel(nEnCours, 'est prise', 'sont prises')} en cours de chantier` : '',
+  nFini ? `${pluriel(nFini, 'montre', 'montrent')} ${ensemble ? 'des ouvrages terminés' : "l'ouvrage fini"}` : '',
+].filter(Boolean);
 const etat = photos.length === 0 ? null
-  : nEnCours === 0 ? `${pluriel(photos.length, 'photo', 'photos')}, toutes de l'ouvrage fini.`
-  : nFini === 0 ? `${pluriel(photos.length, 'photo', 'photos')}, toutes prises en cours de chantier.`
-  : `${pluriel(photos.length, 'photo', 'photos')} : ${pluriel(nEnCours, 'prise', 'prises')} en cours de chantier, ${pluriel(nFini, 'montre', 'montrent')} l'ouvrage fini.`;
+  : `${pluriel(photos.length, 'photo', 'photos')}${ensemble ? ` de ${dit(chantiers.length)} chantiers` : ''} : ${morceaux.join(', ').replace(/, ([^,]*)$/, morceaux.length > 1 ? ' et $1' : ', $1')}.`;
+const etapes = [nAvant ? 'avant travaux' : '', nEnCours ? 'en cours de chantier' : '', nFin ? 'fin de chantier' : '', nFini ? 'terminé' : ''].filter(Boolean).join(', puis ');
+// La fiche (jury final 3, F1) : les travaux (services rattachés), les étapes montrées et le résultat (sujet de la photo
+// la plus avancée), avec les seuls faits du dossier ; la demande du client n'y est pas (a-demander-au-client.md).
+const minus = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+const travaux = services.map((x) => minus(x.nom)).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const fini = [...photos].filter((p) => !avantTravaux(p)).sort((a, b) => rangEtape(a) - rangEtape(b))[0];
+const resultat = fini ? minus(sujetCourt(fini)) : '';
+const avecAvant = jeu?.photos.some(avantTravaux) ?? false;
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
-  description={fr(`${r.titre}, par ${e.nom} : les photos de cet ouvrage et les travaux qu'il rassemble.`)}>
+  description={fr(`${r.titre}, par ${e.nom} : les photos de ${ensemble ? 'cet ensemble de chantiers' : 'cet ouvrage'} et les travaux qu'il rassemble.`)}>
   <section class="bande">
     <div class="enveloppe">
       <div class="tete">
@@ -42,16 +65,25 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
         <h1>{r.titre}</h1>
         {r.type && <p class="chapeau">{libelleType(r.type)}</p>}
         {r.texte && <p class="fiche__texte">{r.texte}</p>}
-        {etat && <p>{fr(etat.charAt(0).toUpperCase() + etat.slice(1))}</p>}
       </div>
-      {jeu && <Triptyque id="tete" jeu={jeu} etat="ouvert" legendes={false} prioritaire />}
+      {jeu && <Triptyque id="tete" jeu={jeu} etat={avecAvant ? 'entrouvert' : 'ouvert'} largeur={1400} nom="" prioritaire voletsMobile={avecAvant} />}
     </div>
   </section>
   {r.photos && (
-    <section class="bande">
+    <section class="bande bande--chaux">
       <div class="enveloppe">
-        <div class="tete"><h2>{fr('Photo par photo')}</h2></div>
-        <div class="photos">{r.photos.map((p) => <Figure src={p} />)}</div>
+        <div class="tete"><h2>La fiche</h2></div>
+        <dl class="fiche fiche--recit">
+          {travaux && <div><dt>{fr('Travaux réalisés')}</dt><dd>{fr(travaux.charAt(0).toUpperCase() + travaux.slice(1))}</dd></div>}
+          {etapes && <div><dt>{fr('Étapes en photo')}</dt><dd>{fr(etapes.charAt(0).toUpperCase() + etapes.slice(1))}</dd></div>}
+          {resultat && <div><dt>{fr('Résultat')}</dt><dd>{fr(resultat.charAt(0).toUpperCase() + resultat.slice(1))}</dd></div>}
+        </dl>
+        <dl class="fiche">
+          {r.type && <div><dt>Type</dt><dd>{libelleType(r.type)}</dd></div>}
+          {ensemble && <div><dt>Chantiers</dt><dd>{dit(chantiers.length)}</dd></div>}
+        </dl>
+        {suite.length > 0 && <div class="tete"><h2>{fr(ensemble ? 'Autres vues de ces chantiers' : 'Autres vues du chantier')}</h2></div>}
+        {suite.length > 0 && <div class="photos photos--trois">{suite.map((p) => <Figure src={p} projet={false} />)}</div>}
       </div>
     </section>
   )}
@@ -59,19 +91,29 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
     <div class="enveloppe">
       {services.length > 0 && (
         <>
-          <div class="tete"><h2>Services liés à ce chantier</h2></div>
+          <div class="tete"><h2>{fr(`Services liés à ${ici}`)}</h2></div>
           <ul class="liste">{services.map((s) => (
-            <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span><span>{fr(`${pluriel(photosDe(r, s), 'photo', 'photos')} de cet ouvrage`)}</span></a></li>
+            <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span><span>{fr('Voir le service')}</span></a>
+            {s.inclus && <p class="lie__inclus">{fr(`Le service comprend : ${s.inclus.map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(', ')}.`)}</p>}</li>
           ))}</ul>
         </>
       )}
       <p class="suites">
         <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
-        {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr('Ouvrage suivant')}</a>}
+        {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr('Réalisation suivante')}</a>}
       </p>
     </div>
   </section>
 </Base>
 <style>
   .fiche__texte { font-size: var(--t-m); max-width: 40ch; }
+  .fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem 2rem; margin-bottom: 2rem; padding-block: 1rem; border-block: 1px solid var(--c-ligne); }
+  .fiche dt { color: var(--c-discret); font-size: var(--t-petit); }
+  .fiche dd { font-weight: 600; }
+  .fiche--recit dd { font-weight: 400; font-size: var(--t-m); }
+  .fiche__recit { font-size: var(--t-m); max-width: 60ch; margin-bottom: 1.5rem; }
+  .photos--trois:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .photos--trois > :only-child { margin-inline: auto; width: 100%; }
+  .lie__inclus { padding-bottom: 0.75rem; color: var(--c-discret); font-size: 0.9375rem; max-width: 70ch; }
+  @media (min-width: 900px) { .photos--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

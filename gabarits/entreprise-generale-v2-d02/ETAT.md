@@ -72,3 +72,38 @@
 - Les fiches sont à la limite du FAIL page-pauvre (≥ 100 mots) : ne pas retirer le récit, le résumé des services
   liés ni la liste « Ce que montrent les photos ».
 - WARN formulaire-envoi-rempli sur /devis/ (repli des champs facultatifs du socle) à vérifier.
+
+## Fait (révision 2, 24/12/2026)
+- JURY-2.md recopié ; REVISION-2.md : 19 corrections faites ou en partie, 6 non faites (C5, C19, C20, C24, C25 ; C7 en partie).
+- Emboîtement : volet depuis le bord gauche, précédente effacée si la suivante est plus étroite, snap sur les repos,
+  150 vh, même scène collante au téléphone. Fiche : même volet, photos avant le texte, récit `RECITS`.
+- `couverture()`, `legende()`, `RECITS` dans `data/chantier.ts` ; listes `.filets` dans base.css.
+## Reste
+- /zone/ (tuiles, pas de carte faute de données), vides à 768, nom de l'en-tête, pile en réduit.
+- Contrôle : 0 FAIL, 27 WARN.
+
+## Fait (révision finale, revue de collection, 24/12/2026)
+- 3 corrections faites (REVISION-collection.md) : note interne retirée du récit de batiment-en-pierre ; scène d'accueil à
+  4 étapes pleines (photo 600 px laissée à la fiche), galerie des fiches par étapes (photos en hauteur dans leur format,
+  deux petites côte à côte) ; code sable/béton/eau = phase de la photo partout (`codePhase`, repères nommés sur
+  l'accueil, aplats et liserés des fiches), couleurs retirées des tuiles, services, entreprise, zone (liste à filets).
+- `controle-gabarit` : 0 FAIL, 27 WARN (page-pauvre 17, cliche-metier 8, phrases-copiees-accueil 2). Non commité.
+
+## Fait (révision final 2, 24/12/2026)
+- JURY-final2.md recopié ; REVISION-final2.md : 25 corrections, 17 faites, 3 en partie (C9, C14, C16), 5 non faites
+  (C3, C4, C23, C24 ; C16 deux colonnes et éclaircissement). F0 horaires : seuls les jours publiés, plus de statut.
+- `components/SuitePhases.astro` (photos par phase sur leurs aplats) en tête des services, sur /entreprise/ et /zone/ ;
+  fiche : photo bornée (`--h-photo`), barre vignettes + commandes, légende en texte simple, une vignette par photo.
+- transformation-02 retirée de la série (site.ts) en attendant la réponse du client.
+- `controle-gabarit` : 0 FAIL, 27 WARN (`qa/controle-revision.json`) ; `apercu.png` recopiée. Non commité.
+## Reste
+- Liseré de la photo voisine aux repos 2/4 et 3/4 de l'accueil (à mesurer), « 4 étapes » / « 1/5 », nom de l'en-tête à 390.
+
+## Fait (révision final 3, 25/12/2026)
+- JURY-final3.md recopié ; REVISION-final3.md : 26 corrections, 19 faites, 3 en partie (C7, C13 ; C24/C25 partielles), 4 non faites (C5, C14, C18, C22), C26 vérifiée.
+- `libellePhase`/`codePhase` lisent la `phase` d'actifs.json ; `SuitePhases` = une seule réalisation nommée (`suiteDe`) ;
+  `SERIES` + avant/après à curseur sur la grange ; emboîtement en case 2/1 pleine largeur, volet montant ; ouverture neuf-01 ;
+  photos des services ; schéma de zone ; vignettes « Sur nos chantiers ».
+- `controle-gabarit` : 0 FAIL, 28 WARN (`qa/controle-revision.json`) ; `apercu.png` recopiée. Non commité.
+## Reste
+- Filtre « Extérieur » (catégorie dérivée des services), nom de l'en-tête sur une ligne à 390, formulaire du devis à 1440, métiers groupés.

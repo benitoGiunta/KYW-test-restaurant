@@ -6,8 +6,8 @@ import FilAriane from '../../components/FilAriane.astro';
 import CarteRealisation from '../../components/CarteRealisation.astro';
 import Demande from '../../components/Demande.astro';
 import { site, e } from '../../data/site';
-import { legende, realisationsDe } from '../../data/metier';
-import { capacite, photoService } from '../../data/demande';
+import { legende, realisationsDe, vignette } from '../../data/metier';
+import { capacite, photoService, serieService } from '../../data/demande';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -20,6 +20,12 @@ const { s } = Astro.props;
 const liees = realisationsDe(s);
 const photo = photoService(s.id);
 const registre = capacite(s.id);
+// Rappel de la demande : une photo du service qui n'est ni la photo de tête ni une couverture de carte.
+const deja = new Set([photo, ...liees.map((r) => vignette(r))]);
+const unique = liees.flatMap((r) => r.photos ?? []).find((p) => !deja.has(p) && site.actifs[p]?.services?.includes(s.id)) ?? null;
+// De la question 2 à la 6, l'encart suit un chantier du service (série de demande.ts), sans les photos déjà sur la page.
+const serie = serieService(s.id).filter((p) => !deja.has(p));
+const rappel = serie.length > 1 ? serie : unique;
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
@@ -27,8 +33,9 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
+      <h1 class="centre">{s.nom}</h1>
       <nav class="rang" aria-label="Les types de travaux">
-        <p class="rang__question" aria-hidden="true">{fr('Quels travaux ?')}</p>
+        <p class="rang__question" aria-hidden="true">{fr(`Nos ${(site.services ?? []).length === 6 ? 'six' : (site.services ?? []).length} types de travaux`)}</p>
         <ul class="mosaique">
           {(site.services ?? []).map((x) => (
             <li><a class="mosaique__bloc" href={u(`/services/${x.id}/`)} aria-current={x.id === s.id ? 'page' : undefined}>{x.nom}</a></li>
@@ -37,7 +44,6 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
       </nav>
       <div class="duo">
         <div class="pile">
-          <h1>{s.nom}</h1>
           {s.resume && <p class="chapeau">{s.resume}</p>}
           {s.inclus && (
             <>
@@ -45,11 +51,11 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
               <ul class="lignes">{s.inclus.map((i) => <li>{i}</li>)}</ul>
             </>
           )}
-          {registre && <p class="legende">{fr(`Capacité entrepreneuriale enregistrée à la BCE : ${registre}.`)}</p>}
+          {registre && <p class="legende">{fr(`Accès à la profession reconnu pour ces travaux (${registre}), inscrit à la Banque-Carrefour des Entreprises.`)}</p>}
         </div>
         {photo && (
-          <figure style="max-width: 500px; width: 100%">
-            <div class="cadre"><Photo src={photo} sizes="(min-width: 900px) 500px, 100vw" prioritaire /></div>
+          <figure class="duo__photo">
+            <div class="cadre"><Photo src={photo} sizes="(min-width: 900px) 640px, 100vw" prioritaire /></div>
             <figcaption class="legende">{legende(photo)}</figcaption>
           </figure>
         )}
@@ -65,7 +71,7 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
     </section>
   )}
   <section class="section">
-    <Demande reponse={s.nom}>
+    <Demande reponse={s.nom} photo={rappel}>
       <h2 class="section__titre">{fr('La première réponse est déjà là')}</h2>
     </Demande>
   </section>

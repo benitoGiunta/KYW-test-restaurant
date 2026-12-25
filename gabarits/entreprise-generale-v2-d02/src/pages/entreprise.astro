@@ -5,28 +5,40 @@ import Base from '../layouts/Base.astro';
 import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Cadre from '../components/Cadre.astro';
-import { sujet } from '../data/chantier';
+import { legende, RECITS, suiteDe, couverture, SLUG_CHANTIER } from '../data/chantier';
+import SuitePhases from '../components/SuitePhases.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+// Jury final 3 : une phrase relie les années d'expérience et le début de l'entreprise.
+const lancement = e.fondee ? ' ; il a lancé l\'entreprise en ' + e.fondee : '';
+const chapeau = fondateur && experienceFondateur ? fr(fondateur.nom + ', fondateur, compte ' + experienceFondateur + ' ans d\'expérience du métier' + lancement + '.') : null;
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+// Jury final 2 : plus de formules d'engagement ni de recopie du registre. Des faits de chantier (le résultat de chaque
+// réalisation, rédigé depuis le dossier) et l'identité réduite au numéro, au début et aux métiers enregistrés.
+// Jury final 3 : la suite photographique d'un seul chantier, nommé (consigne 5).
+const suiteEntreprise = suiteDe(site.realisations ?? [], [SLUG_CHANTIER]);
+const faitsChantier = (site.realisations ?? []).filter((r) => RECITS[r.slug] && r.slug !== suiteEntreprise?.slug).slice(0, 5).map((r) => ({ r, fait: RECITS[r.slug].resultat }));
+const metiers = site.certifications?.find((c) => /capacit/i.test(c.nom))?.detail ?? null;
+const metiersListe = metiers ? metiers.slice(metiers.indexOf(':') + 1).split(';').map((x) => x.trim()).filter(Boolean) : [];
 const faits = [
-  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+  // Révision 2 : le numéro d'entreprise une seule fois (la TVA belge reprend le même numéro).
+  ['Forme', e.forme], ['Numéro d’entreprise', e.bce], ['TVA', e.tva && e.bce && e.tva.replace(/\D/g, '').endsWith(e.bce.replace(/\D/g, '')) ? null : e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
 ].filter((f): f is [string, string] => Boolean(f[1]));
 /** Photo d'équipe au travail : la première photo du dossier qui montre des ouvriers (aucun visage reconnaissable). */
 const auTravail = Object.keys(site.actifs).find((k) => /ouvriers?/i.test(site.actifs[k]?.sujet ?? '') && !site.actifs[k]?.visage) ?? null;
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
-  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les données de l'entreprise.`)}>
-  <section class="section" data-aplat="sable">
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les chantiers et les données de l'entreprise.`)}>
+  <section class="section" data-aplat="blanc">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>L’entreprise</h1>
     </div>
     <div class="enveloppe duo duo--haut entreprise__tete">
       <div class="pile">
-        {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+        {fondateur && experienceFondateur && <p class="chapeau">{chapeau}</p>}
         {e.presentation && <p>{e.presentation}</p>}
         {site.equipe && (
           <>
@@ -38,30 +50,31 @@ const auTravail = Object.keys(site.actifs).find((k) => /ouvriers?/i.test(site.ac
       {auTravail && (
         <figure class="entreprise__photo">
           <Cadre src={auTravail} prioritaire sizes="(min-width: 900px) 600px, 100vw" ratio="4 / 3" />
-          <figcaption>{fr(`Sur un chantier de l’entreprise : ${sujet(auTravail).charAt(0).toLowerCase()}${sujet(auTravail).slice(1)}`)}</figcaption>
+          <figcaption>{fr(`Sur un chantier de l’entreprise : ${legende(auTravail).charAt(0).toLowerCase()}${legende(auTravail).slice(1)}`)}</figcaption>
         </figure>
       )}
     </div>
   </section>
-  {site.engagements && (
+  <SuitePhases realisation={suiteEntreprise} />
+  {faitsChantier.length > 0 && (
     <section class="section" data-aplat="blanc">
       <div class="enveloppe">
-        <h2 class="section__titre">Nos engagements</h2>
-        <ol class="engagements">{site.engagements.map((x, i) => <li><span class="engagements__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ol>
+        <h2 class="section__titre">{fr('Sur nos chantiers')}</h2>
+        <ol class="engagements">{faitsChantier.map(({ r, fait }, i) => <li>{couverture(r) && <Cadre src={couverture(r)!} ratio="4 / 3" sizes="(min-width: 900px) 240px, 100vw" class="engagements__photo" />}<h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3><p>{fr(fait)}</p></li>)}</ol>
         <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
       </div>
     </section>
   )}
-  <section class="section section--legal" data-aplat="beton">
+  <section class="section section--legal section--filet" data-aplat="blanc">
     <div class="enveloppe pile">
       <h2 class="entreprise__h2">{fr('Identité de l’entreprise')}</h2>
       <table class="legal">
         <tbody>
           {faits.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
-          {site.certifications?.map((c) => <tr><th scope="row">{c.nom}</th><td>{c.detail}</td></tr>)}
+          {metiersListe.length > 0 && <tr><th scope="row">{fr('Métiers enregistrés')}</th><td>{fr(metiersListe.join(', '))}</td></tr>}
         </tbody>
       </table>
-      {!site.engagements && <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>}
+      {!faitsChantier.length && <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>}
     </div>
   </section>
 </Base>
@@ -70,8 +83,9 @@ const auTravail = Object.keys(site.actifs).find((k) => /ouvriers?/i.test(site.ac
   .entreprise__tete { margin-top: calc(var(--u) * 2); }
   .entreprise__h2 { font-size: var(--t-l); margin-top: calc(var(--u) * 1.5); }
   .entreprise__photo figcaption { margin-top: 0.5rem; font-size: var(--t-petit); }
-  .engagements { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); margin-bottom: calc(var(--u) * 3); }
+  .engagements { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); margin-bottom: calc(var(--u) * 3); }
   .engagements li { border-top: 2px solid var(--encre); padding-top: var(--u); }
+  .engagements :global(.engagements__photo) { margin-bottom: 0.75rem; max-width: 320px; }
   .engagements__num { display: block; font-family: var(--f-titre); font-weight: 800; font-size: var(--t-l); margin-bottom: 0.5rem; }
   .engagements h3 { font-size: var(--t-m); margin-bottom: 0.4rem; }
   .section--legal { padding-block: calc(var(--u) * 3); }

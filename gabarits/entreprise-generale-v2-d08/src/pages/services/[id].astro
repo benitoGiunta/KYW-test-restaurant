@@ -4,8 +4,8 @@ import Base from '../../layouts/Base.astro';
 import PhotoReperee from '../../components/PhotoReperee.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { capacites, capacitesDepuis, realisationsDe, srcDe, bilanStatuts, vignette } from '../../data/metier';
-import { CAPACITES, NOTES, SERVICES_PHOTO } from '../../data/reperes';
+import { capacites, capacitesDepuis, realisationsDe, srcDe, vignette, libelleType } from '../../data/metier';
+import { NOTES, SERVICES_PHOTO, SERVICES_PLUS } from '../../data/reperes';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -18,7 +18,7 @@ const { s } = Astro.props;
 const photo = SERVICES_PHOTO[s.id];
 const src = photo ? srcDe(photo.src) : null;
 const lies = realisationsDe(s);
-const capacite = capacites.find((c) => c === CAPACITES[s.id]) ?? null;
+const plus = (SERVICES_PLUS[s.id] ?? []).map((x) => ({ ...x, src: srcDe(x.src) })).filter((x): x is { src: string; reperes: typeof x.reperes } => Boolean(x.src));
 const numeros = new Set(photo?.reperes.map((r) => r.n) ?? []);
 const autres = (site.services ?? []).map((x, i) => ({ s: x, rang: i + 1 })).filter((a) => a.s.id !== s.id);
 const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
@@ -33,23 +33,35 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
         {s.resume && <p class="chapeau">{s.resume}</p>}
       </div>
       <div class="regard">
-        <div>{src && <PhotoReperee src={src} reperes={photo.reperes} prioritaire sizes="(min-width: 1024px) 62vw, 100vw" />}</div>
+        <div class="pile">
+          {src && <PhotoReperee src={src} reperes={photo.reperes} prioritaire sizes="(min-width: 1024px) 62vw, 100vw" />}
+          {src && <p class="renvoi">{fr('Le numéro sur la photo est celui du poste dans la liste.')}</p>}
+        </div>
         <div class="pile">
           {s.inclus && (
             <>
               <h2 class="etiquette">{fr('Postes du lot')}</h2>
               <ol class="postes">
-                {s.inclus.map((x, j) => <li class:list={[numeros.has(j + 1) && 'postes__repere']}><span class="postes__num">{j + 1}</span><span>{x}</span></li>)}
+                {s.inclus.map((x, j) => <li class:list={[numeros.has(j + 1) && 'postes__repere']} data-poste={j + 1}><span class="postes__num">{j + 1}</span><span>{x}</span></li>)}
               </ol>
             </>
           )}
           {NOTES[s.id] && <p>{fr(NOTES[s.id])}</p>}
-          {capacite && <p class="cartouche__pied">{fr(`Capacité inscrite à la BCE : ${capacite}${capacitesDepuis ? `, ${capacitesDepuis.toLowerCase()}` : ''}.`)}</p>}
           <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
         </div>
       </div>
     </div>
   </section>
+  {plus.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le lot sur d’autres chantiers')}</h2>
+        <ul class="planches planches--trois-egal">
+          {plus.map((x) => <li data-motion="vue"><PhotoReperee src={x.src} reperes={x.reperes} sizes="(min-width: 1024px) 30vw, (min-width: 720px) 50vw, 100vw" /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
   {lies.length > 0 && (
     <section class="section">
       <div class="enveloppe">
@@ -59,7 +71,7 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
             <li class="fiche">
               <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
               {r.texte && <p>{r.texte}</p>}
-              <p class="etiquette">{fr(`Photos : ${bilanStatuts(r.photos ?? [])}`)}</p>
+              {r.type && <p class="etiquette">{libelleType(r.type)}</p>}
             </li>
           ))}
         </ul>

@@ -73,3 +73,46 @@
   service relues : premier écran en photo pleine tenu de 1440 à 360, normal et réduit.
 - controle-gabarit (`qa/controle-heros.json`) : 0 FAIL, 19 WARN (les mêmes : page-pauvre 17, cliche-metier 2).
 - apercu.png recopié depuis `qa/captures/accueil/1440-normal-p0.jpg` ; FICHE.md et RAPPORT.md à jour. Non commité.
+
+## Fait (révision 1, jury p1, 24/12/2026)
+- 27 corrections sur 29 (voir REVISION-1.md) : matières dessinées par bande (`data-matiere`, coupe.css), niveaux et
+  couches des services (`NIVEAUX`, `coucheDe`), « Nous faisons aussi », déroulement, fiches avec faits et photos triées
+  avant/pendant/fini, vitrine de 4 chantiers à l'accueil, photo d'équipe et inscriptions repliées sur Entreprise, plan
+  schématique de la zone, photo de fouille en 404.
+- controle-gabarit : 0 FAIL, 23 WARN (qa/controle-revision.json).
+## Reste
+- Pièces jointes au devis et état actif du menu sur les sous-pages (F3, socle) ; données à demander (commune, année,
+  délais, photo d'Eric, communes) dans client/a-demander-au-client.md.
+
+## Fait (révision 2, 24/12/2026)
+- JURY-2.md recopié ; REVISION-2.md : 20 corrections faites ou en partie, carte de zone non faite (pas de contours au dossier).
+- Rail ≥ 1280 seulement (barre dessous, « n/N »), retiré de l'index et des fiches ; coupe SVG allumée dans le rail de l'accueil.
+- Fiches : photo maîtresse puis phases ; titres et chapeau calculés sur les phases ; services réécrits ; devis en deux colonnes.
+- controle-gabarit : 0 FAIL, 19 WARN (`qa/controle-revision.json`).
+
+## Fait (révision finale, revue de collection, 24/12/2026)
+- REVISION-collection.md : 6 corrections sur 6. Comptes de photos retirés (fiches, index) ; rail rendu à l'index et aux
+  fiches (un repère par chantier, par photo) ; parts du rail proportionnelles aux parties de page (`jauge-proportion.ts`) ;
+  devis : libellés du rail = titres des blocs, un seul aplat ; photo étroite → légende en cote / texte à droite ;
+  `.faits` sans coupure de mot ; 390 : photo d'ouverture plein cadre derrière le titre. DESIGN.md à jour.
+- controle-gabarit : 0 FAIL, 18 WARN (`qa/controle-revision.json`). Non commité.
+
+## Fait (révision final 2, jury final, 24/12/2026)
+- JURY-final2.md recopié ; REVISION-final2.md : 19 corrections faites, 4 en partie, 5 non faites (données absentes,
+  services en deux colonnes, index en grille).
+- Rail ≥ 1280 : colonne opaque, sommaire compact (parts proportionnelles retirées) ; barre < 1280 de 48 px sans « n/N »,
+  libellé entier sur plusieurs lignes ; /devis/ sans rail. Vitrine sans annexe-05, bornée par largeur_max ; `Photo.astro`
+  plafonne toute image (`max-width`, `data-lmax`) ; légendes de fiche situées sur la coupe (`niveauPhoto`) ; voile opaque
+  derrière le titre du premier écran ; textes discrets, filets et champs éclaircis ; fil d'Ariane réduit au parent < 480.
+- Reste : services en deux colonnes (texte en regard), index en grille ≥ 768, pièces jointes au devis. Non commité.
+
+## Fait (révision final 3, jury final 3, 25/12/2026)
+- JURY-final3.md recopié ; REVISION-final3.md : 11 corrections faites, 5 en partie, 8 non faites (carte de zone sans
+  contours, jauge de l'accueil à refaire en coupe lisible, données absentes, F3).
+- Niveaux de coupe des fiches : table vérifiée photo par photo (`NIVEAUX_PHOTO` de coupe.ts), plus de mot-clé.
+- Premier écran sans voile ni cartouche : titre en colonne de terre (≥ 1024) ou au-dessus (< 1024), photo entière en 4:3.
+- Services ≥ 1024 : deux gabarits d'image (paysage 4:3 ≤ 600, portrait 3:4 ≤ 340, bornés par largeur_max), côté alterné.
+- Index sans rail ; titres exacts (accueil, index, fiches) ; pratiques concrètes sur /entreprise/ ; statut « pendant les travaux ».
+- controle-gabarit : 0 FAIL, 17 WARN (`qa/controle-revision.json`). apercu.png recopié. Non commité.
+- Reste : jauge de l'accueil en vraie coupe lisible (F1 créativité), fiche combles (portraits 200 px), carte de zone,
+  repère de coupe sur devis/entreprise/zone, pièces jointes, en-tête 390, titre de la 404.

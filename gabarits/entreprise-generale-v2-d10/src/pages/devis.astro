@@ -10,7 +10,9 @@ const conseil = exemple('preparer-sa-demande');
 import { u } from '../lib/url';
 const p = parcoursPrincipal();
 const champs = p?.formulaire?.map((c) => c.nom === 'type_travaux'
-  ? { ...c, type: 'radio' as const, options: ['Toiture', 'Isolation', 'Bardage', 'Autre'] } : c) ?? null;
+  ? { ...c, type: 'radio' as const, options: [...(site.services ?? []).map((s) => s.nom), 'Autre'] } : c) ?? null;
+// Présélection selon la page d'origine (?travaux=<id du service>), sans toucher au Formulaire du socle.
+const metiers = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
 const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
 const adresse = adresseLigne();
 ---
@@ -19,17 +21,24 @@ const adresse = adresseLigne();
   <div class="enveloppe tete">
     <FilAriane etapes={ariane} />
     <h1>{fr('Décrire mon projet')}</h1>
-    <p class="chapeau">{fr('Commencez par la partie de la maison concernée. Pour un autre type de travaux, choisissez « Autre » et racontez-le en quelques lignes.')}</p>
+    <p class="chapeau">{fr('Commencez par le type de travaux. Si votre projet n’entre dans aucun, choisissez « Autre » et racontez-le en quelques lignes.')}</p>
+    {e.email && <p class="devis__mode">{fr(`Ce formulaire prépare un e-mail adressé à ${e.email} : rien ne part tant que vous ne l’envoyez pas depuis votre messagerie.`)}</p>}
   </div>
   <section class="section section--claire">
     <div class="enveloppe moitie">
-      {champs && <Formulaire champs={champs} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
-      <aside class="pile" aria-label="Autres moyens de contact">
+      {champs && (
+        <div class="pile">
+          <Formulaire champs={champs} envoyer={fr('Préparer l’e-mail de ma demande')} titreSucces={fr('Votre e-mail est prêt : il reste à l’envoyer.')} />
+          {/* Jury final 3 (F0) : pas de champ fichier (rien ne peut le transmettre) ; les photos se joignent à l'e-mail. */}
+          {e.email && <p class="champ__aide devis__photos" data-fichier>{fr('Photos ou plans de la maison : joignez-les à l’e-mail qui s’ouvrira dans votre messagerie.')}</p>}
+        </div>
+      )}
+      <aside class="pile colle" aria-label="Autres moyens de contact">
         {tel && <p><a class="lien serif" href={tel.href}>{tel.texte}</a></p>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
         {adresse && <address>{adresse}</address>}
         <Horaires />
-        {conseil && <p class="citation">{conseil}</p>}
+        {conseil && <p>{conseil}</p>}
       </aside>
     </div>
   </section>
@@ -43,4 +52,30 @@ const adresse = adresseLigne();
       </div>
     </section>
   )}
+  <script define:vars={{ metiers, email: e.email }}>
+    // Jury final 3 (F0) : le succès du formulaire prépare un vrai brouillon d'e-mail (mailto), ouvert au clic du visiteur.
+    document.addEventListener('formulaire:succes', (ev) => {
+      if (!email) return;
+      const zone = document.querySelector('.formulaire__succes');
+      const resume = [...(zone?.querySelectorAll('.formulaire__resume dt') ?? [])].map((dt) => `${dt.textContent} : ${dt.nextElementSibling?.textContent ?? ''}`).join('\n');
+      const corps = `Bonjour,\n\n${resume}\n\n(Photos ou plans en pièces jointes.)`;
+      const href = `mailto:${email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+      let bloc = zone?.querySelector('.devis__brouillon');
+      if (!bloc && zone) {
+        bloc = document.createElement('div'); bloc.className = 'devis__brouillon pile';
+        bloc.innerHTML = `<p>Rien n\u2019est encore parti\u00a0: ouvrez l\u2019e-mail dans votre messagerie, joignez vos photos puis envoyez-le à ${email}.</p><p><a class="bouton bouton--principal" data-brouillon>Ouvrir l\u2019e-mail dans ma messagerie</a></p>`;
+        zone.querySelector('.formulaire__titre')?.after(bloc);
+      }
+      bloc?.querySelector('[data-brouillon]')?.setAttribute('href', href);
+    });
+    const id = new URLSearchParams(location.search).get('travaux');
+    const nom = id && metiers[id];
+    const r = nom && [...document.querySelectorAll('input[name="type_travaux"]')].find((x) => x.value === nom);
+    if (r) r.checked = true;
+  </script>
 </Base>
+<script>
+  const champ = document.querySelector('[data-fichier]');
+  const envoi = document.querySelector('#formulaire button[type="submit"], #formulaire [type="submit"]');
+  if (champ && envoi) envoi.before(champ);
+</script>

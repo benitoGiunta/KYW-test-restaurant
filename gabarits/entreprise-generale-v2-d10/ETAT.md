@@ -46,3 +46,33 @@
 - Build OK ; `qa/controle-build.json` : 21 pages, 0 FAIL, 4 WARN (justifiés dans RAPPORT.md).
 - Corrigé : notes internes des sujets (`charger.ts`), intertitre des fiches ; FICHE.md, RAPPORT.md, apercu.png écrits.
 - Reste : rien pour le build.
+
+## Révision 1 (jury p1, 24/12/2026) : faite
+- Voir REVISION-1.md : 8 F1 traitées (entreprise : photo de chantier, portrait demandé au client), 11 F2 faites ou en partie, 2 non faites (longère / EPDM sans photo au dossier, retouche avant/après).
+- Nouvelle page `/services/` (menu « Travaux »), composant `Vignettes`, `legendeCourte()`, signature au défilement sous 1024 px, 1er rang visible au repos.
+- controle-gabarit : 0 FAIL, 18 WARN (page-pauvre 15 à justifier ou compenser en finition, cliche-metier 3).
+
+## Révision 2 (jury p2, 24/12/2026) : faite
+- Voir REVISION-2.md et JURY-2.md : 2 F0 et 4 F1 traitées (toiture : en partie, rien au dossier), F2 faites ou en partie sauf zone (carte sans données) et variante onglets/étiquettes (contraire aux F1 du jury p1).
+- Signature : fantôme de la photo sous le relevé, faîtage prolongé hors cadre (`trait__faite`), course 80 vh ; trait-photo ajouté sur `/services/toiture-facade/`.
+- Devis : 6 métiers + Autre, présélection `?travaux=<id>` (Appel `travaux`).
+- controle-gabarit : 0 FAIL, 13 WARN (page-pauvre 10, cliche-metier 3).
+- Reste (finition) : carte de zone si communes fournies, trait sur d'autres métiers, portrait.
+
+## Fait (révision finale, revue de collection, 24/12/2026)
+- Voir `REVISION-collection.md` : faîte hors cadre retiré (SVG `overflow: hidden`), deux rangs du bas en photo dès le départ (paliers 54,88 / 37,58 / 0), fantôme 0,3 ; « (chantier en cours) », « Chantier en cours » et comptes de photos retirés ; « Ce qui a été fait » supprimé ; devis en une colonne sous 400 px.
+- controle-gabarit : 0 FAIL, 18 WARN (page-pauvre 15, cliche-metier 3) → `qa/controle-revision.json`. `apercu.png` recopié.
+- Piège : le pignon de la grange n'est sur aucune photo (original blanc au-dessus du toit) : ne pas le redessiner hors de la boîte.
+
+## Révision finale 2 (jury final 2, A_REVISER 6,45, 24/12/2026) : faite en partie
+- Voir `REVISION-final2.md` et `JURY-final2.md` : F0 horaires fait ; F1 faits : toiture au pixel (relevé en tête 5/7), plafond `--lmax` des photos, trait d'union (unicode-range), CTA court hors pages toiture, champ fichier du devis ; F1 en partie : fantôme et trait au téléphone ; F1 non faits : relevé sur chaque chantier, blocs répétés des fiches (données null).
+- F2 faits : toiture premier écran et réduit, course 50 vh, preuve humaine sur l'accueil, statut horaire ; F3 : relevé des services, chapeau entreprise, 404, horaires répétés.
+- controle-gabarit : 0 FAIL, 20 WARN (page-pauvre 16, cliche-metier 3, formulaire-champ-fichier 1 : champ demandé par le jury) → `qa/controle-revision.json`. apercu.png inchangé (haut de l'accueil identique).
+- Reste (priorité) : relevé annoté sur la photo de tête des fiches et les cartes (F1 créativité), /realisations/ en onglets (F2), paire Avant / En cours, fiches à demi-colonne, photo à fond perdu et section contrastée, en-tête à 390, compteurs de l'index, grange répétée sur rénovation.
+
+## Révision finale 3 (jury final 3, A_REVISER 6,25, 25/12/2026) : faite en partie
+- Voir `REVISION-final3.md` et `JURY-final3.md` : F0 devis (brouillon d'e-mail mailto, plus de champ fichier) fait ; F1 colonnes remplies, photo visible sous le relevé, ouvrages finis à l'accueil faits ; F1 signature et récit des fiches en partie.
+- F2 faits : réalisations en onglets, étiquettes reliées sur les fiches, duo de la grange, longère retirée, phrases méta, conseils recopiés, signe + des onglets, filet isolant, comptes en phrase ; aplat craie entreprise/zone (en partie).
+- controle-gabarit : 0 FAIL, 19 WARN (page-pauvre 16, cliche-metier 3) → `qa/controle-revision.json`. apercu.png recopié.
+- Reste (priorité) : signature pleine largeur (refondre la condition de piste de `trait.ts`), relevé tracé sur d'autres chantiers (`outils/trace.py`), portrait et carte (données client).
+- Piège : un `define:vars` crée des `const` : une variable nommée comme une `const` du script (ici `nom`) casse tout le script en silence (présélection `?travaux=` comprise).

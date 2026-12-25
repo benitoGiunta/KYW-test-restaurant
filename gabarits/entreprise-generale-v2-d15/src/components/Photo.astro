@@ -37,6 +37,7 @@ if (meta) {
 }
 if (src && !meta) console.warn(`Photo.astro : ${src} introuvable dans src/photos/ (rien n'est rendu)`);
 const texteAlt = alt ?? actif?.sujet ?? '';
+const plafondPx = meta ? Math.min(meta.width, actif?.largeur_max ?? Infinity, actif?.cadre === 'exclure_grand_format' ? 480 : Infinity) : null;
 const ratio = meta ? { width: meta.width, height: meta.height } : null;
 ---
 {img && ratio && (
@@ -51,6 +52,7 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}
-    style={position ? `object-position:${position}` : undefined}
+    style={[position ? `object-position:${position}` : '', plafondPx ? `max-width:min(100%,${plafondPx}px)` : ''].filter(Boolean).join(';') || undefined}
+    data-lmax={plafondPx ?? undefined}
   />
 )}

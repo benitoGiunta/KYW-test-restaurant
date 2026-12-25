@@ -51,3 +51,56 @@
   `document.getAnimations()` + `currentTime` ; une animation finie sans `forwards` n'est plus listée.
 - Le trait plein est caché (`opacity: 0`) sous `html.motion` tant que `.trace-ok` manque : si le script ne tourne pas,
   restent les pointillés (lisibles), jamais rien.
+
+## Fait (révision 1, 24/12 : JURY-1 A_REVISER 6,05)
+- 22 corrections traitées (détail et preuves dans `REVISION-1.md`) : légendes en container query, traits courts au seul
+  repère actif, repère 1 actif par défaut et légende sous la photo (cadrage 3:1, `POS_Y` 0,55 dans Ouverture et CSS),
+  repères de terrain retirés, postes par chantier (`POSTES`) et récit, typo agrandie, portraits par paires, entreprise
+  (fondateur, BCE une fois, source sans date), transition de vue carte → fiche, zone de dépôt au devis, cartes de
+  réalisations recomposées, accueil raccourci (2 vues, postes repliés, 6 chantiers), plan de zone SVG, photos de lot
+  (`SERVICES_PLUS`), 404 « ? » sur plan, renvoi numéro → poste.
+- Non fait : comparateur avant/en cours (cahier : pas d'avant/après) ; photo du fondateur et demande/solution/commune/
+  année des chantiers (null, ajoutés à `client/a-demander-au-client.md`).
+- Build OK ; `controle-gabarit` 0 FAIL, 26 WARN. `apercu.png` recopié. Aucun commit.
+
+## Pièges (révision 1)
+- `stroke-dasharray` du trait court dépend de `--c` posé par `Reperage.astro` après recalage : sans JS, aucun trait.
+- Les vignettes à étiquette sur photo exigent `overflow: clip` sur le cadre (débordement à 360/390).
+- Texte composé avec apostrophes dans un gabarit littéral imbriqué en JSX : le parseur Astro échoue ; composer dans le frontmatter.
+
+## Fait (révision 2, 24/12 : JURY-2 A_REVISER 6,7)
+- Détail et preuves : `REVISION-2.md`. Horaires : seuls les jours publiés, statut seulement si 7 jours publiés
+  (`Horaires.astro`). Héros sur l'annexe finie `annexe-05` (3 repères, nom de l'ouvrage contre le repère actif, plus
+  de trait), ratio lu dans `OUVERTURE.ratio`. Récits des fiches en une phrase, postes sans numéro, textes « maquette »
+  retirés, entreprise recomposée (photo de chantier, équipe en 3 colonnes, registre en une ligne), « Appeler » en
+  en-tête mobile (nom sur deux lignes sous 480 px), étiquettes centrées sous le repère entre 38 et 62 %.
+- Build OK ; `controle-gabarit` 0 FAIL, 26 WARN (`qa/controle-revision.json`). `apercu.png` recopié. Aucun commit.
+- Reste : services enrichis (déroulé, points avant devis), index des services et état actif, carte de zone réelle,
+  404 photo, grand blanc des réalisations à 1024/1440, portraits appariés au bureau, lien mentions légales.
+
+## Fait (révision de collection, 24/12 : REVUE-COLLECTION § d08)
+- Détail et preuves : `REVISION-collection.md`. F0 méta-discours photo retiré (fiches, relevé, cartes de lot) ; héros sur
+  `annexe-06` (cahier) avec 3 repères réannotés (structure métallique, étais, murs en blocs), section Annexes sur
+  annexe-02/03 ; fiche technique collante partout (défilement interne, actions en tête) ; portraits centrés dans un
+  cadre commun, par paires ; carte de zone en contours réels des provinces ; /entreprise/ : identité dite une fois,
+  photo d'annexe et liste d'équipe redondante retirées ; photos groupées par `chantier` (terrasses-et-allees : 4
+  chantiers titrés), « Réalisation suivante ».
+- Build OK ; `controle-gabarit` 0 FAIL, 26 WARN (`qa/controle-revision.json`). `apercu.png` recopié. Aucun commit.
+
+## Fait (révision final2, 24/12 : JURY-final2 A_REVISER 6,6)
+- Détail et preuves : `REVISION-final2.md`. NOTES non sourcées et TVA retirées (capacités BCE) ; 4e repère du héros ; traits
+  de rappel repère → case du cartouche calculés sur le DOM ; ronde automatique du premier écran (mouvement seulement) ;
+  annexe-05 retirée de l'accueil ; réalisations avant les lots ; /entreprise/ en cartouche de plan + faits vérifiables ;
+  titre « Terrasses et allées » ; rubrique active ; textes ≥ 14 px.
+- Build OK ; `controle-gabarit` 0 FAIL, 28 WARN. `apercu.png` recopié. Aucun commit.
+- Reste : diptyques des photos verticales, photo des services élargie, trou de /realisations/, étiquettes à 390,
+  entrées garage-piscine nommées, carte de zone nommée, repères collés annexe brique, numéro réemployé sur rénovation.
+
+## Fait (révision final3, 25/12 : JURY-final3 A_REVISER 6,75)
+- Détail et preuves : `REVISION-final3.md`. Grilles pleines 3 x 2 / 3 x 3, vignettes à 2-3 repères listés sous l'image ;
+  héros : ordre portique, murs, étais, assise de la baie courbe, une phrase par repère, quatre traits au repos (390 compris) ;
+  section annexe à 4 vues ; phrases copiées 10 → 0 ; portraits avec légende à côté ; phases avant / en cours / terminé ;
+  relevé nommé ; garage-piscine-03 ajoutée (`PHOTOS_PLUS`) ; /entreprise/ avec photo d'équipe, redite retirée ; carte nommée ;
+  notes de service réécrites ; fiche technique collante à partir de 1280 seulement.
+- Build OK ; `controle-gabarit` 0 FAIL, 18 WARN. `apercu.png` recopié. Aucun commit.
+- Reste : 404 photo, devis (cartes orphelines, moitié droite), epinglage annexe-bois (151 vh), repères de garage-piscine-03.

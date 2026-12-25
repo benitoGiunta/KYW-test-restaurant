@@ -1,4 +1,5 @@
 ---
+// JURY-final2 (F1) : chaque photo porte le titre de sa réalisation (chantiers différents côte à côte).
 // Panneau d'une partie : nom, ce que l'entreprise y fait (inclus du service), deux ou trois photos, devis pré-rempli.
 import Cliche from './Cliche.astro';
 import { serviceDe, type Partie } from '../data/parties';
@@ -9,24 +10,26 @@ const { partie: p, actif = false } = Astro.props;
 const s = serviceDe(p);
 ---
 <article class:list={['panneau', 'aplat', `aplat--${p.id}`, { 'est-actif': actif }]} id={`partie-${p.id}`} data-panneau={p.id} aria-labelledby={`titre-${p.id}`}>
-  <p class="panneau__partie">{p.num}. {p.nom}</p>
+  <p class="panneau__partie">{p.num}. {p.court}</p>
   {s && <h2 class="panneau__titre" id={`titre-${p.id}`}>{s.nom}</h2>}
-  {s?.inclus && <ul class="panneau__inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+  {s?.inclus && <ul class="panneau__inclus">{s.inclus.slice(0, 5).map((i) => <li>{i}</li>)}</ul>}
   <div class="panneau__photos">
-    {p.photos.map((src) => <Cliche src={src} sizes="(min-width: 1100px) 200px, (min-width: 640px) 30vw, 45vw" ratio="1 / 1" />)}
+    {p.photos.slice(0, 2).map((src) => <Cliche src={src} sizes="(min-width: 1100px) 300px, (min-width: 640px) 30vw, 45vw" ratio="1 / 1" />)}
   </div>
   <p class="panneau__actions">
-    <a class="bouton bouton--selection" href={u(`/devis/?partie=${p.id}`)}>{fr('Décrire ces travaux')}</a>
+    <a class="bouton bouton--principal" href={u(`/devis/?partie=${p.id}`)}>{fr('Décrire ces travaux')}</a>
     {s && <a class="lien" href={u(`/services/${s.id}/`)}>{fr('Le détail')}<span class="sr-only">{` : ${s.nom}`}</span></a>}
   </p>
 </article>
 <style>
   .panneau { display: grid; gap: calc(var(--u) * 1.5); align-content: start; min-width: 0; }
-  /* Onglet de sélection : le vert d'eau relie le panneau à la partie choisie (pastille et bouton) ; le corps garde l'aplat. */
-  .panneau__partie { font-weight: 600; font-size: var(--t-petit); margin: calc(var(--u) * -2.5) calc(var(--u) * -2.5) 0; padding: calc(var(--u) * 1.1) calc(var(--u) * 2.5); border-radius: var(--rayon) var(--rayon) 0 0; background: var(--c-selection); color: var(--c-sur-selection); border-bottom: 1.5px solid var(--c-texte); }
+  /* Bandeau : l'aplat de la partie assombri (jury 1 : bandeau, bouton et pastille suivent la partie ; le vert ne marque que l'action). */
+  .panneau__partie { font-weight: 600; font-size: var(--t-petit); margin: calc(var(--u) * -2.5) calc(var(--u) * -2.5) 0; padding: calc(var(--u) * 1.1) calc(var(--u) * 2.5); border-radius: var(--rayon) var(--rayon) 0 0; background: color-mix(in srgb, var(--aplat) 45%, var(--c-texte)); color: #fff; border-bottom: 1.5px solid var(--c-texte); }
   .panneau__titre { font-size: var(--t-l); }
   .panneau__inclus { display: grid; }
   .panneau__inclus li { border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-block: 0.3rem; line-height: 1.35; }
-  .panneau__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--u); align-items: start; }
+  .panneau__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u); align-items: start; }
+  .panneau__photos :global(.cliche) { max-width: none !important; }
+  .panneau__photos :global(figcaption) { font-size: 0.875rem; }
   .panneau__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); }
 </style>

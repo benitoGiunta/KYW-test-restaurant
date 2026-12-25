@@ -24,8 +24,14 @@ interface Props {
   /** Cadre imposé (largeur / hauteur), recadrage centré : les repères sont convertis en conséquence. */
   cadre?: number | null;
   niveau?: 2 | 3;
+  /** Vignette : le nom du repère est écrit sur la photo, sans liste de légende. */
+  surPhoto?: boolean;
+  /** Type de chantier, écrit avec l'état sur la ligne du titre. */
+  type?: string | null;
+  /** Nom de transition de vue posé d'emblée (photo d'arrivée d'une fiche). */
+  vt?: string | null;
 }
-const { src, reperes, sizes, prioritaire = false, titre = null, statut = true, legende = true, class: classe, href = null, cadre = null, niveau = 3 } = Astro.props;
+const { src, reperes, sizes, prioritaire = false, titre = null, statut = true, legende = true, class: classe, href = null, cadre = null, niveau = 3, surPhoto = false, type = null, vt = null } = Astro.props;
 const H = `h${niveau}` as 'h3';
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.webp', { eager: true });
 const meta = fichiers[`../${src}`]?.default;
@@ -43,20 +49,20 @@ const col = (i: number) => ((i + 0.5) / liste.length) * 100;
 const etroit = max < 400;
 const traits = !imposes && !etroit;
 ---
-<figure class:list={['rep', etroit && 'rep--etroit', classe]} style={`max-width:${max}px`} data-reperee>
-  <div class:list={['rep__image', cadre && 'rep__image--cadre']} style={cadre ? `aspect-ratio:${cadre}` : undefined}>
+<figure class:list={['rep', etroit && 'rep--etroit', classe]} style={`max-width:${max}px; --lmax:${max}px`} data-reperee>
+  <div class:list={['rep__image', cadre && 'rep__image--cadre']} style={[cadre ? `aspect-ratio:${cadre}` : '', vt ? `view-transition-name:${vt}` : ''].filter(Boolean).join(';') || undefined} data-vt={vt ?? undefined}>
     <Photo src={src} sizes={tailles} prioritaire={prioritaire} />
     {traits && (
       <svg class="rep__traits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {places.map((r, i) => <polyline class="rep__attente" points={`${r.x},${r.y} ${col(i)},100`} />)}
         {places.map((r, i) => <polyline class={`rep__trait rep__trait--${r.n}`} points={`${r.x},${r.y} ${col(i)},100`} style={`--i:${i}`} />)}
       </svg>
     )}
     {places.map((r, i) => <span class={`rep__rond rep__rond--${r.n}`} style={`--x:${r.x}%; --y:${r.y}%; --i:${i}`} aria-hidden="true" data-n={r.n}>{r.n}</span>)}
+    {surPhoto && places.map((r) => <span class:list={['rep__nom', r.x > 62 && 'rep__nom--gauche', r.x >= 38 && r.x <= 62 && 'rep__nom--dessous']} style={`--x:${r.x}%; --y:${r.y}%`}>{fr(r.t)}</span>)}
   </div>
   <figcaption class="cartouche">
-    {liste.length > 0 && (
-      <ol class="cartouche__liste" style={`--col:${liste.length}`}>
+    {liste.length > 0 && !surPhoto && (
+      <ol class="cartouche__liste" data-col={liste.length}>
         {liste.map((r, i) => (
           <li><button type="button" class="cartouche__ligne" data-r={r.n} aria-pressed="false" style={`--i:${i}`}><span class="cartouche__num">{r.n}</span><span>{fr(r.t)}</span></button></li>
         ))}
@@ -65,7 +71,7 @@ const traits = !imposes && !etroit;
     {legende && sujet(src) && <p class="cartouche__sujet">{fr(sujet(src)!)}</p>}
     <div class="cartouche__pied">
       {titre && <H class="cartouche__titre">{href ? <a href={href}>{titre}</a> : titre}</H>}
-      {statut && <span class="cartouche__statut">{statutPhoto(src)}</span>}
+      {statut && <span class="cartouche__statut">{type ? `${type} · ${statutPhoto(src)}` : statutPhoto(src)}</span>}
     </div>
   </figcaption>
 </figure>

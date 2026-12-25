@@ -15,6 +15,13 @@ const donnees = client['./client/donnees.json'];
 const brut: Site = donnees ? charger(donnees, client['./client/actifs.json'], client['./client/fiche.json']) : demo;
 
 export const site: Site = frProfond(brut);
+// d14 (JURY-2, F0) : les données ne donnent que des horaires de bureau du lundi au vendredi. Aucune semaine calculée
+// (elle affichait « samedi et dimanche fermé ») ni statut d'ouverture (il supposait aussi les jours fériés fermés).
+if (site.horaires?.lignes) {
+  const h = (t: string) => t.replace(/0?(\d{1,2}):(\d{2})/g, (_, a, m) => (m === '00' ? `${a}\u00a0h` : `${a}\u00a0h\u00a0${m}`));
+  site.horaires = { ...site.horaires, semaine: null, mention: site.horaires.mention ?? null, // « Horaires de bureau. » retiré (JURY final3 : remplissage)
+    lignes: site.horaires.lignes.map((l) => ({ jours: /^du /i.test(l.jours) ? l.jours : `Du ${l.jours}`, heures: h(l.heures) })) };
+}
 export const e = site.entreprise;
 
 /** Adresse sur une ligne, sans les morceaux inconnus ; null si rien n'est connu. */

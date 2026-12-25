@@ -2,36 +2,38 @@
 // Index : une bande de terre par réalisation, sa première photo nette entre deux bandes ; jauge = numéro de bande.
 import Base from '../../layouts/Base.astro';
 import Tete from '../../components/Tete.astro';
-import Jauge from '../../components/Jauge.astro';
 import Ouvrage from '../../components/Ouvrage.astro';
 import Sol from '../../components/Sol.astro';
 import Appel from '../../components/Appel.astro';
 import { site, e } from '../../data/site';
 import { libelleType } from '../../data/metier';
-import { photoBande, teinte, etatLegende } from '../../data/coupe';
+import { photoBande, teinte, etatLegende, matiereType, chapeauIndex, largeurAffichee, coupeMots } from '../../data/coupe';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const liste = site.realisations ?? [];
+// Rail (révision finale) : un repère par chantier, nommé par le début de son titre.
+const COTE = 860; // photo plus étroite : texte à droite de la photo (≥ 1024)
 const numero = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? photoBande(liste[0]) : null}
   description={fr(`Neuf, rénovation, extensions, intérieurs et abords : les chantiers ${de(e.nom)} en photos, l’un après l’autre.`)}>
-  <div class="coupe">
-    <Jauge reperes={liste.map((r, i) => ({ id: r.slug, libelle: numero(i) }))} nom="Chantiers" />
-    <Tete titre="Réalisations" ariane={ariane} chapeau={fr('Chaque bande est un chantier. Descendez, puis ouvrez celui qui ressemble au vôtre.')} />
-    <Sol titre={fr('Sous le trait, un chantier par couche')} texte={null} />
+  {/* Révision final 3 : pas de rail ici, il ne listait que des noms de chantiers (aucune profondeur). */}
+  <div class="coupe coupe--sans-jauge">
+    <Tete titre="Réalisations" ariane={ariane} chapeau={chapeauIndex(liste)} />
+    <Sol titre={fr('Chantier par chantier')} texte={null} />
     {liste.map((r, i) => {
       const p = photoBande(r);
       return (
-        <section class="strate bande bande--chantier" id={r.slug} style={teinte(i, liste.length)}>
-          <div class="strate__int">
+        <section class:list={['strate bande bande--chantier', { 'bande--cote': p && largeurAffichee(p, 1200) <= COTE }]} id={r.slug} data-matiere={matiereType(r.type)} style={teinte(i, liste.length)}>
+          <div class="strate__int" style={p ? `--max:${largeurAffichee(p, 1200)}px` : undefined}>
             <div class="strate__texte" data-motion="descend">
-              <p class="bande__repere">{`Bande ${numero(i)}`}{r.type && <span>{libelleType(r.type)}</span>}</p>
+              <p class="bande__repere">{`Chantier ${numero(i)}`}{r.type && <span>{libelleType(r.type)}</span>}</p>
               <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
               {r.texte && <p>{r.texte}</p>}
+              <p class="voir"><a class="lien voir__lien" href={u(`/realisations/${r.slug}/`)} aria-label={fr(`Voir le chantier : ${r.titre}`)}>Voir le chantier<span aria-hidden="true"> →</span></a></p>
             </div>
-            {p && <Ouvrage src={p} titreRealisation={false} statut={false} prefixe={etatLegende(p) ?? (r.type ? libelleType(r.type) : null)} prioritaire={i === 0} largeur={1200} motion={i === 0 ? undefined : 'lampe'} />}
+            {p && <a class="bande__vue" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true"><Ouvrage src={p} titreRealisation={false} statut={false} prefixe={etatLegende(p) ?? (r.type ? libelleType(r.type) : null)} prioritaire={i === 0} largeur={1200} motion={i === 0 ? undefined : 'lampe'} /></a>}
           </div>
         </section>
       );

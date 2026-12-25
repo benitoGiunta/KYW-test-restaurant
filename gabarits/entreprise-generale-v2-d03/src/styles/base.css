@@ -306,7 +306,7 @@ a.rang__corps:hover { background: var(--c-papier); }
 .pied__nom, .pied__titre { font-weight: 600; margin-bottom: 0.5rem; }
 .pied a { display: inline-flex; align-items: center; min-height: 32px; }
 /* Le nom tient sur deux lignes à 390 (il n'est jamais tronqué). */
-@media (max-width: 599px) { .entete__nom { white-space: normal; line-height: 1.15; font-size: 0.9375rem; } .entete__rang { gap: 0.5rem; } }
+@media (max-width: 599px) { .entete__nom { white-space: nowrap; line-height: 1.15; font-size: 0.9375rem; } .entete__rang { gap: 0.5rem; } }
 
 /* ---------- Phase 2 : signature, états, mouvement (verbe « écarter ») ---------- */
 /* FLIP en cours (Ouvrir.astro) : pas de transition CSS concurrente, chaque ligne couvre celle d'avant pendant qu'elle
@@ -502,3 +502,220 @@ a.rang__corps:focus-visible .ligne__titre { translate: 0.5rem 0; text-decoration
 /* Logotype compact sur une ligne : carré olive + nom. */
 .entete__logo::before { content: ''; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.5rem; background: var(--c-accent); }
 @media (max-width: 479px) { .entete__nom { font-size: 0.875rem; } }
+
+/* ===== Révision jury 2 (24/12/2026) ===== */
+/* En-tête : le nom tient sur une ligne à 390 et 360 (boutons resserrés). */
+@media (max-width: 479px) { .entete__nom { font-size: 0.8125rem; } .entete__logo::before { margin-right: 0.35rem; } .entete__appel, .entete__action, .entete__menu { padding-inline: 0.55em; } }
+/* Ligne ouverte : la bande remplit la largeur de la grille en bureau (--c = colonnes de paires) ; la grande vue
+   domine le premier écran ; le lien se range sous la description. */
+@media (min-width: 900px) {
+  .bande__piste { --s: clamp(112px, (min(100vw - 2 * var(--marge), var(--largeur)) - 2.5rem - 6px * var(--c, 2)) / (3 + 1.5 * var(--c, 2)), 200px); }
+  .ligne__contenu--chantier { grid-template-columns: minmax(0, 46rem); }
+  .ligne__contenu--chantier .ligne__liens { justify-content: start; }
+}
+/* Colonne d'état : terminé (pastille pleine) / en cours (pastille ouverte) et la part des vues finies. */
+.ligne__etat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; font-size: var(--t-petit); line-height: 1.35; }
+.ligne__etat-mot { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--c-texte); }
+.ligne__etat-mot::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 2px solid var(--c-accent); }
+.ligne__etat[data-etat='termine'] .ligne__etat-mot::before { background: var(--c-accent); }
+.ligne__etat-detail { color: var(--c-discret); }
+@media (min-width: 900px) {
+  .ligne--chantier .ligne__titre { grid-column: 2 / 7; }
+  .ligne--chantier .ligne__meta { grid-column: 7 / 9; grid-row: 1; }
+  .ligne__etat { grid-column: 9 / 11; grid-row: 1; flex-direction: column; gap: 0.1rem; }
+}
+/* Vignette d'une ligne fermée : 88 x 58 puis 144 x 96, recadrée sur son sujet, éclaircie pour les intérieurs sombres. */
+.js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] { width: 88px; }
+.js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] img { width: 88px; height: 58px; }
+.js .ligne--chantier:not([data-ouverte]) .bande__vue[data-eclaircir] img { filter: brightness(1.22) contrast(1.06); }
+.js .ligne--chantier:not([data-ouverte]) .ligne__bouton { padding-right: calc(var(--marge) + 100px); }
+@media (min-width: 900px) {
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] { width: 144px; }
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] img { width: 144px; height: 96px; }
+  .js .ligne--chantier:not([data-ouverte]) .ligne__bouton { min-height: 112px; padding-right: max(var(--marge), (100% - var(--largeur)) / 2); }
+}
+/* Ligne 10 « Votre projet » : une ligne à remplir (filet pointillé, emplacement de vignette vide) qui mène au devis. */
+.rang--projet { border-bottom: 1px dashed var(--c-accent); background: var(--c-papier); }
+.rang--projet .ligne__titre::after { content: ''; display: inline-block; width: 5em; margin-left: 0.6em; border-bottom: 2px dashed var(--c-accent); vertical-align: 0.15em; }
+.rang--projet .rang__texte { color: var(--c-texte); }
+@media (min-width: 900px) {
+  .rang--projet .rang__corps { min-height: 112px; }
+  .rang--projet .ligne__titre { grid-column: 2 / 7; }
+  .rang--projet .rang__texte { grid-column: 7 / 11; }
+  .rang--projet .rang__corps::after { content: '+'; grid-column: 11 / -1; grid-row: 1; justify-self: end; display: grid; place-items: center; width: 144px; height: 96px; border: 1px dashed var(--c-accent); color: var(--c-accent); font-size: var(--t-l); }
+}
+/* Filtres : à la ligne sous 900 px (aucun onglet coupé). */
+@media (max-width: 899px) { .filtres__rang { flex-wrap: wrap; overflow: visible; row-gap: 0; column-gap: calc(var(--u) * 1.5); } .filtres button { min-height: 48px; } }
+/* Fiche (revue de collection, F1) : rangée d'ouverture pleine largeur, vues à hauteur égale (largeur ∝ ratio),
+   hauteur bornée à l'écran sous l'en-tête ; le récit en colonnes dessous ; puis les autres photos. */
+.chantier { display: grid; gap: calc(var(--u) * 2); padding-block: var(--u) calc(var(--u) * 2); }
+.chantier__rangee { display: flex; gap: var(--u); align-items: start; }
+.chantier__rangee > li { flex: var(--r) 1 0; min-width: 0; }
+.chantier__rangee img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; max-height: calc(100svh - var(--entete-h) - 3.5rem); }
+.chantier__rangee figcaption { font-size: var(--t-petit); color: var(--c-discret); line-height: 1.35; margin-top: 0.4rem; }
+.chantier__rangee .chantier__tete figcaption { font-size: var(--t-texte); color: var(--c-texte); font-weight: 500; }
+.chantier__recit { display: grid; gap: calc(var(--u) * 1.25); align-content: start; }
+.chantier__recit > div { border-top: 1px solid var(--c-filet); padding-top: 0.6rem; }
+.chantier__recit dt { color: var(--c-accent); font-size: var(--t-petit); font-weight: 600; }
+.chantier__recit dd { margin: 0.25rem 0 0; }
+.chantier__recit li + li { margin-top: 0.2rem; }
+@media (max-width: 599px) { .chantier__rangee { flex-direction: column; } .chantier__rangee > li { flex: none; width: 100%; max-width: var(--max); } }
+@media (min-width: 900px) {
+  .chantier__recit { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: clamp(1rem, 2vw, 2rem); }
+}
+.galerie { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5) var(--u); padding-block: 0 calc(var(--u) * 3); }
+.galerie > li { flex: var(--r) 1 calc(var(--r) * 15rem); max-width: var(--max); }
+.galerie img { aspect-ratio: var(--r); }
+@media (max-width: 599px) { .galerie > li { flex-basis: 100%; } }
+.suivant__vue img { width: 72px; height: 54px; }
+/* Services : une photo seule s'affiche en grand ; un poste isolé rejoint l'introduction. */
+.planche--seule { grid-template-columns: minmax(0, 1fr); }
+.planche--seule > li { max-width: min(var(--max), 760px); }
+.tete__aussi { color: var(--c-discret); margin-top: 0.5rem; }
+/* Entreprise : la photo de chantier agrandie, l'administratif condensé. */
+@media (min-width: 900px) { .fondateur__vue { grid-column: 1 / 8 !important; } .fondateur__texte { grid-column: 8 / -1 !important; } }
+.admin { display: grid; gap: var(--u); }
+.admin > div { border-top: 1px solid var(--c-filet); padding-top: 0.6rem; }
+.admin dt { font-weight: 600; }
+.admin dd { margin: 0.2rem 0 0; color: var(--c-discret); font-size: var(--t-petit); line-height: 1.5; }
+@media (min-width: 900px) { .admin { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 2); } }
+/* ===== Jury final 2 (24/12/2026) ===== */
+/* Numéros réservés aux chantiers : services, méthode, zones, siège et champs portent un trait lichen. */
+.ligne__num--trait { align-self: center; width: 1.25rem; height: 0; border-top: 2px solid var(--c-lichen); }
+.formulaire .champ::before { content: ''; width: 1.25rem; height: 0; top: 1.5rem; border-bottom: 3px solid var(--c-ligne); }
+/* Ligne ouverte (bureau) : la bande à gauche, le texte et le lien dans l'espace restant à droite ; la grande vue
+   bornée à la hauteur de l'écran pour qu'une ligne suivante reste visible (signature lisible sur image fixe). */
+@media (min-width: 900px) {
+  .js .ligne--chantier[data-ouverte] { grid-template-columns: minmax(0, max-content) minmax(17rem, 1fr); }
+  .js .ligne--chantier[data-ouverte] > .ligne__h { grid-column: 1 / -1; }
+  .js .ligne--chantier[data-ouverte] > .bande { grid-column: 1; grid-row: 2; }
+  .js .ligne--chantier[data-ouverte] .bande__piste { padding-right: 0; scroll-padding-right: 0; }
+  .js .ligne--chantier[data-ouverte] .bande__jauge { margin-right: 0; }
+  .js .ligne--chantier[data-ouverte] > .ligne__panneau { grid-column: 2; grid-row: 2; }
+  .js .ligne--chantier[data-ouverte] .ligne__corps { display: block; padding: 0 max(var(--marge), (100vw - var(--largeur)) / 2) var(--u) clamp(1rem, 2vw, 2rem); }
+  .js .ligne--chantier[data-ouverte] .ligne__contenu--chantier { grid-template-columns: minmax(0, 1fr); padding-top: 0; gap: var(--u); }
+  .js .ligne--chantier[data-ouverte] .ligne__liens { flex-wrap: wrap; justify-content: start; }
+  .bande__piste { --s: clamp(112px, min((min(100vw - 2 * var(--marge), var(--largeur)) - 20rem - 6px * var(--c, 2)) / (3 + 1.5 * var(--c, 2)), (100svh - 640px) / 2), 200px); }
+  .js .ligne--chantier[data-ouverte] .bande__piste { --s: clamp(96px, min((min(100vw - 2 * var(--marge), var(--largeur)) - 20rem - 6px * var(--c, 2)) / (3 + 1.5 * var(--c, 2)), (100svh - 640px) / 2), 200px); }
+}
+/* Légendes : trois lignes au lieu de deux (aucune coupure à 768) ; galerie plus grande entre 600 et 899 px. */
+.bande__piste { --cap: 3.3rem; }
+.bande__vue figcaption { -webkit-line-clamp: 3; }
+@media (min-width: 600px) and (max-width: 899px) { .bande__piste { --s: 112px; } }
+/* Vignettes des lignes fermées : 240 x 160 puis 288 x 192 (double de 144 x 96). */
+@media (min-width: 900px) {
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] { width: 240px; }
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] img { width: 240px; height: 160px; }
+  .js .ligne--chantier:not([data-ouverte]) .ligne__bouton { min-height: 184px; }
+  .rang--projet .rang__corps { min-height: 184px; }
+  .rang--projet .rang__corps::after { width: 240px; height: 160px; }
+}
+@media (min-width: 1200px) {
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] { width: 288px; }
+  .js .ligne--chantier:not([data-ouverte]) .bande__vue[data-vignette] img { width: 288px; height: 192px; }
+  .js .ligne--chantier:not([data-ouverte]) .ligne__bouton { min-height: 216px; }
+  .rang--projet .rang__corps { min-height: 216px; }
+  .rang--projet .rang__corps::after { width: 288px; height: 192px; }
+}
+/* Ligne 10 en mobile : un bouton visible. */
+@media (max-width: 899px) {
+  .rang--projet .rang__corps::after { content: 'Remplir ma ligne'; grid-column: 2 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; margin-top: 0.5rem; background: var(--c-accent); color: var(--c-sur-accent); font-weight: 600; }
+}
+/* Filtres en mobile : une rangée défilante. */
+@media (max-width: 899px) {
+  .filtres { position: relative; }
+  .filtres__rang { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: none; column-gap: calc(var(--u) * 1.5); }
+  .filtres__rang::-webkit-scrollbar { display: none; }
+  .filtres button { position: relative; }
+}
+/* Fiches : intérieurs sombres éclaircis ; portraits côte à côte en mobile. */
+.chantier--sombre img, .chantier--sombre ~ .galerie img { filter: brightness(1.2) contrast(1.05); }
+@media (max-width: 599px) {
+  .chantier__rangee { flex-direction: row; flex-wrap: wrap; }
+  .chantier__rangee > li[data-portrait] { width: calc(50% - var(--u) / 2); }
+  .chantier__rangee > li[data-portrait] img { max-height: none; }
+  .galerie > li[data-portrait] { flex-basis: calc(50% - var(--u) / 2); }
+}
+/* Devis : la fiche « 10 · Votre projet » qui se remplit, reprise dans la confirmation. */
+.fiche-projet { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; padding: 1rem 0; margin-bottom: var(--u); background: var(--c-papier); border-top: 2px solid var(--c-lichen); border-bottom: 1px dashed var(--c-accent); }
+.fiche-projet .ligne__num { padding-left: 0.25rem; color: var(--c-accent); font-weight: 600; }
+.fiche-projet__titre { font-size: var(--t-m); font-weight: 600; }
+.fiche-projet__champs { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 0.4rem; }
+.fiche-projet__champs dt { font-size: var(--t-petit); color: var(--c-discret); }
+.fiche-projet__champs dd { margin: 0; color: var(--c-discret); font-style: italic; }
+.fiche-projet__champs dd[data-rempli] { color: var(--c-texte); font-style: normal; font-weight: 500; }
+.fiche-projet[data-rempli] { border-bottom-style: solid; }
+/* Entreprise : capacités en liste courte, lisibles. */
+.admin dd { color: var(--c-texte); font-size: var(--t-texte); }
+.admin__liste { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.admin__liste li { padding: 0.15rem 0.6rem; border: 1px solid var(--c-filet); font-size: var(--t-petit); }
+@media (min-width: 900px) { .fondateur__texte { align-self: end; } }
+/* Services : liens « Voir le chantier » espacés. */
+.planche__liens { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+@media (min-width: 900px) { .fondateur > .grille12 { display: flex; align-items: end; gap: clamp(2rem, 4vw, 4rem); } .fondateur__vue { flex: 0 1 var(--max); } .fondateur__texte { flex: 1 1 22rem; max-width: 40rem; } }
+
+/* ===== Révision jury final 3 (25/12/2026) ===== */
+/* Ligne 10 : texte borné avant le cadre « + » (texte et cadre dans la même zone, réserve à droite). */
+@media (min-width: 900px) {
+  .rang--projet .rang__texte { grid-column: 7 / -1; padding-right: calc(240px + 1.5rem); }
+  .rang--projet .rang__corps::after { grid-column: 7 / -1; }
+}
+@media (min-width: 1200px) { .rang--projet .rang__texte { padding-right: calc(288px + 1.5rem); } }
+/* Ligne ouverte (bureau) : la grande vue au format 2:1, la moitié au moins de la rangée, même hauteur. */
+@media (min-width: 900px) {
+  .js .ligne--chantier[data-ouverte] { grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem); }
+  .js .ligne--chantier[data-ouverte] .bande__vue:first-child { width: min(var(--max), calc((var(--s) * 2 + var(--cap) + 0.4rem + 6px) * 2)); }
+  .js .ligne--chantier[data-ouverte] .bande__vue:first-child img { object-fit: cover; }
+}
+/* 600 à 899 px : la bande tient dans la largeur (grande vue et paires calculées sur l'écran). */
+@media (min-width: 600px) and (max-width: 899px) {
+  .bande__piste { --s: clamp(64px, (100vw - 2 * var(--marge) - 6px * var(--c, 2) - 6px - 1.5 * (var(--cap) + 0.4rem + 6px)) / (3 + 1.5 * var(--c, 2)), 140px); }
+}
+/* Méta d'une ligne : groupes insécables. */
+.insecable { white-space: nowrap; }
+/* Fil d'Ariane : le séparateur suit son mot, jamais seul en tête de ligne. */
+.fil li { white-space: nowrap; }
+/* Filtres en mobile : sur deux lignes, aucun onglet coupé. */
+@media (max-width: 899px) {
+  .filtres__rang { flex-wrap: wrap; overflow: visible; column-gap: calc(var(--u) * 1.25); }
+  .filtres button { font-size: var(--t-texte); min-height: 44px; }
+}
+/* Signe d'ouverture explicite des lignes ouvrantes (services, entreprise). */
+.ligne__bouton { position: relative; }
+.ligne__signe { position: absolute; right: max(var(--marge), (100% - var(--largeur)) / 2); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--c-accent); color: var(--c-accent); font-size: var(--t-m); line-height: 1; }
+.ligne__signe::before { content: '+'; }
+[aria-expanded='true'] > .ligne__signe::before { content: '−'; }
+.ligne:has(.ligne__signe) .ligne__bouton { padding-right: calc(max(var(--marge), (100% - var(--largeur)) / 2) + 3rem); }
+/* Services : la planche à gauche, le texte et les liens à droite ; chaque photo titrée par sa réalisation. */
+.inclus { display: grid; gap: var(--u) calc(var(--u) * 2); }
+@media (min-width: 900px) { .inclus { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); align-items: start; } .inclus .planche { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); } .inclus .planche--seule { grid-template-columns: minmax(0, 1fr); } }
+.inclus .planche--seule > li { max-width: min(var(--max), 100%); }
+.planche__chantier { display: block; color: var(--c-texte); font-weight: 600; }
+.inclus__texte .planche__liens { flex-direction: column; gap: 0; margin-top: 0.5rem; }
+/* Lignes d'index avec vignette (services, 404) : la vignette du registre reste à droite. */
+.rang--vue .rang__corps { position: relative; padding-right: calc(var(--marge) + 88px); }
+.rang__vue { position: absolute; right: var(--marge); top: 50%; translate: 0 -50%; width: 72px; }
+.rang__vue img { width: 72px; height: 48px; object-fit: cover; }
+@media (min-width: 900px) {
+  .rang--vue .rang__corps { min-height: 120px; padding-right: max(var(--marge), (100% - var(--largeur)) / 2); }
+  .rang--vue .rang__texte { grid-column: 8 / 11; }
+  .rang__vue { position: static; translate: none; grid-column: 11 / -1; grid-row: 1; justify-self: end; width: 144px; }
+  .rang__vue img { width: 144px; height: 96px; }
+}
+/* Listes de texte de l'accueil (services, déroulé) : blocs compacts en colonnes, sans la rangée à filet du registre. */
+@media (min-width: 900px) {
+  .section :is(.index[data-motion], .index--texte) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1rem, 2vw, 2rem); width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; border-top: 0; }
+  .section :is(.index[data-motion], .index--texte) > .rang { border-bottom: 0; border-top: 2px solid var(--c-lichen); }
+  .section :is(.index[data-motion], .index--texte) .rang__corps { display: block; min-height: 0; padding: 0.75rem 0 1.5rem; }
+  .section :is(.index[data-motion], .index--texte) .ligne__titre { font-size: var(--t-m); }
+  .section :is(.index[data-motion], .index--texte) .rang__texte { display: block; margin-top: 0.4rem; }
+  .section :is(.index[data-motion], .index--texte) .ligne__num--trait { display: none; }
+}
+/* Fiches : une grande vue d'ouverture dominante ; en mobile, la tête en pleine largeur et les portraits appariés. */
+@media (min-width: 900px) {
+  .chantier__rangee[data-vues='3'] > .chantier__tete, .chantier__rangee[data-vues='4'] > .chantier__tete, .chantier__rangee[data-vues='5'] > .chantier__tete { flex-grow: calc(var(--r) * 2.2); max-width: var(--max); }
+}
+@media (max-width: 599px) {
+  .chantier__rangee > li.chantier__tete { width: 100%; }
+  .chantier__rangee > li[data-portrait]:nth-child(even):last-child { width: 100%; }
+}

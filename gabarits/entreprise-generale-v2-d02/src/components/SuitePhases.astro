@@ -1,0 +1,53 @@
+---
+// Jury final 3 (F0, consigne 5) : la suite photographique d'UNE réalisation, nommée, dans l'ordre de ses photos.
+// Plus jamais trois chantiers différents numérotés comme un seul. Chaque photo garde l'aplat et le libellé de son état
+// (lu dans actifs.json) ; le titre de la réalisation et le lien vers sa fiche sont au-dessus.
+import Cadre from './Cadre.astro';
+import { codePhase, libellePhase, legende, largeurMax } from '../data/chantier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { realisation: { slug: string; titre: string; photos?: string[] | null } | null; max?: number }
+const { realisation: r, max = 3 } = Astro.props;
+const toutes = r ? [...new Set(r.photos ?? [])].filter((p) => largeurMax(p) >= 500) : [];
+// Une photo par état d'abord, dans l'ordre du dossier ; l'ordre du chantier est gardé.
+const vus = new Set<string>();
+const choix = toutes.filter((p) => { const l = libellePhase(p); if (vus.has(l)) return false; vus.add(l); return true; });
+for (const p of toutes) if (choix.length < max && !choix.includes(p)) choix.push(p);
+const suite = toutes.filter((p) => choix.slice(0, max).includes(p));
+---
+{r && suite.length > 1 && (
+  <section class="phases" aria-labelledby={`suite-${r.slug}`}>
+    <div class="phases__tete">
+      <h2 class="phases__titre" id={`suite-${r.slug}`}>{fr(`Un même chantier : ${r.titre}`)}</h2>
+      <a class="phases__lien" href={u(`/realisations/${r.slug}/`)}>{fr(`Voir le chantier, ${(r.photos ?? []).length} photos`)}</a>
+    </div>
+    <ol class:list={['phases__liste', `phases__liste--${suite.length}`]}>
+      {suite.map((p, i) => (
+        <li class="phases__item" data-aplat={codePhase(p)}>
+          <span class="phases__pastille"><span class="phases__n">{i + 1}</span>{fr(libellePhase(p))}</span>
+          <Cadre src={p} ratio="4 / 3" sizes={`(min-width: 900px) ${Math.round(100 / suite.length)}vw, 100vw`} prioritaire={i === 0} />
+          <p class="phases__leg">{legende(p)}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .phases { background: var(--blanc); }
+  .phases__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem var(--u); padding: calc(var(--u) * 1.5) var(--marge) var(--u); }
+  .phases__titre { font-size: var(--t-l); max-width: 30ch; }
+  .phases__lien { font-weight: 500; }
+  .phases__liste { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+  .phases__item { background: var(--aplat); padding: calc(var(--u) * 1.5) var(--marge) calc(var(--u) * 2); display: grid; align-content: start; gap: 0.6rem; }
+  .phases__item :global(.gigogne) { width: 100%; }
+  .phases__pastille { justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding: 0 0.9em 0 0.35em; border-radius: 999px; background: var(--encre); color: var(--blanc); font-size: var(--t-petit); font-weight: 500; }
+  .phases__n { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--aplat); color: var(--encre); font-size: 0.8rem; }
+  .phases__leg { font-size: var(--t-petit); max-width: 36ch; }
+  @media (min-width: 900px) {
+    .phases__liste--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phases__liste--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .phases__item { padding-inline: calc(var(--u) * 1.5); }
+    .phases__tete { padding-inline: calc(var(--u) * 1.5); }
+  }
+</style>

@@ -36,7 +36,17 @@
       entres.filter(function (el) { return !el.classList.contains('coche'); }).forEach(function (el) { poser(el, t); t += 160; io.unobserve(el); });
     }, { rootMargin: mobile ? '0px 0px -30% 0px' : '0px 0px -20% 0px' });
     var debut = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    debut.then(function () { setTimeout(function () { els.forEach(function (el) { io.observe(el); }); }, 150); });
+    // Révision 2 : tout ce qui est dans l'écran au chargement se pose aussitôt (une case vide au premier écran se
+    // lisait comme une option non cochée), coches d'abord dans l'ordre de lecture, puis les tampons.
+    debut.then(function () { setTimeout(function () {
+      var h = innerHeight, n = 0, reste = [];
+      var vus = els.filter(function (el) { var b = el.getBoundingClientRect(); var v = b.top < h && b.bottom > 0 && b.width > 0; if (!v) reste.push(el); return v; });
+      vus.filter(function (el) { return el.classList.contains('coche'); }).forEach(function (el) { poser(el, 60 + Math.min(n++, 14) * 45); });
+      var t = 60 + Math.min(n, 14) * 45 + 80;
+      vus.filter(function (el) { return !el.classList.contains('coche'); }).forEach(function (el) { poser(el, t); t += 160; });
+      premier = false;
+      reste.forEach(function (el) { io.observe(el); });
+    }, 120); });
     // Saut (ancre, touche Fin) : ce qui est passé au-dessus de l'écran sans être vu est posé sans animation.
     var attente = false;
     addEventListener('scroll', function () {

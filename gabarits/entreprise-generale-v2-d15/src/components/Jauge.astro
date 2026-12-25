@@ -2,18 +2,30 @@
 // Jauge de profondeur : repères en liens d'ancre (aucune cote). Avec le mouvement, une sonde descend au scrub
 // (motion/gsap.ts, genre « jauge ») ; sans, le repère courant suit le défilement par ce script.
 import type { Repere } from '../data/coupe';
-interface Props { reperes: Repere[]; nom?: string }
-const { reperes, nom = 'Profondeur' } = Astro.props;
+interface Props { reperes: Repere[]; nom?: string; coupe?: boolean }
+const { reperes, nom = 'Profondeur', coupe = false } = Astro.props;
+const N = reperes.length;
 ---
-<nav class="jauge" aria-label={nom} data-jauge data-motion="jauge">
+<nav class:list={['jauge', { 'jauge--coupe': coupe }]} aria-label={nom} data-jauge data-motion="jauge">
+  {coupe && N === 5 && (
+    // Coupe dessinée de la maison (révision 2) : une bande par repère, la bande du repère courant s'allume (CSS :has).
+    <svg class="jauge__dessin" viewBox="0 0 40 500" preserveAspectRatio="none" aria-hidden="true">
+      <g class="c c1"><path d="M6 100V48L20 30L34 48V100" /><path d="M2 52L20 26L38 52" /><rect x="16" y="76" width="8" height="24" /></g>
+      <g class="c c2"><rect x="6" y="112" width="28" height="80" /><path d="M6 132H34M6 152H34M6 172H34M20 112V132M13 132V152M27 132V152M20 152V172M13 172V192M27 172V192" /></g>
+      <g class="c c3"><path class="sol-trait" d="M0 250H40" /><path d="M2 262L10 254M10 262L18 254M18 262L26 254M26 262L34 254M34 262L40 256" /></g>
+      <g class="c c4"><rect x="4" y="318" width="32" height="14" /><path d="M12 332V352M28 332V352" /></g>
+      <g class="c c5"><path d="M4 412L10 476H30L36 412" /><rect x="12" y="444" width="16" height="32" /></g>
+    </svg>
+  )}
   <span class="jauge__sonde" aria-hidden="true"></span><span class="jauge__plomb" aria-hidden="true"></span>
   <ol>
     {reperes.map((r, i) => (
-      <li><a href={`#${r.id}`} aria-current={i === 0 ? 'true' : undefined}><span class="jauge__nom">{r.libelle}</span></a></li>
+      <li><a href={`#${r.id}`} aria-current={i === 0 ? 'true' : undefined}><span class="jauge__nom"><span class="jauge__rang" aria-hidden="true">{`${i + 1}/${reperes.length}`}</span>{r.libelle}</span></a></li>
     ))}
   </ol>
 </nav>
 <script>
+  import { proportionner } from './jauge-proportion';
   // Repère courant (mouvement réduit) : la dernière cible dont le haut a passé 70 % de la hauteur d'écran.
   document.querySelectorAll<HTMLElement>('[data-jauge]').forEach((j) => {
     const liens = [...j.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
@@ -31,7 +43,8 @@ const { reperes, nom = 'Profondeur' } = Astro.props;
     };
     const demander = () => { if (!attente) { attente = true; requestAnimationFrame(maj); } };
     addEventListener('scroll', demander, { passive: true });
-    addEventListener('resize', demander);
+    addEventListener('resize', () => { proportionner(j); demander(); });
+    proportionner(j);
     maj();
   });
 </script>

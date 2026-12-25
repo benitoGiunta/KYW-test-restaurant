@@ -7,7 +7,6 @@ import Horaires from '../components/Horaires.astro';
 import { site, e, adresseLigne, tel } from '../data/site';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
-import { visiteSurPlace, conseilDemande } from '../data/conseils';
 const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
 const adresse = adresseLigne();
 const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
@@ -22,13 +21,29 @@ const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(
       {reponse && <p class="texte-large">{reponse}</p>}
     </div>
     <div class="enveloppe">
-      {site.zone?.communes && <ul class="dalles">{site.zone.communes.map((c, i) => <li class="dalle"><span class="chapeau" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="dalle__nom">{c}</span></li>)}</ul>}
+      {/* Révision 2 : schéma des zones citées autour de Malonne (positions relatives, sans échelle), dalles sans numéro. */}
+      <figure>
+        {/* Jury final 3 : carte simplifiée, trois provinces en aplats d'une seule teinte, étiquettes hors des formes du siège. */}
+        <svg class="zone__carte" viewBox="0 0 480 300" role="img" aria-labelledby="zone-carte-titre">
+          <title id="zone-carte-titre">{fr('Carte simplifiée : Malonne dans la province de Namur, le Hainaut à l’ouest et le Brabant wallon au nord')}</title>
+          <g stroke="#F1EBE2" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M24 118 L92 96 L176 104 L214 150 L206 214 L150 252 L70 246 L30 200 Z" fill="#F1EBE2" fill-opacity="0.08" />
+            <path d="M176 104 L190 52 L290 40 L372 58 L384 96 L300 112 L214 150 Z" fill="#F1EBE2" fill-opacity="0.08" />
+            <path d="M214 150 L300 112 L384 96 L444 132 L456 214 L400 272 L290 282 L206 214 Z" fill="#F1EBE2" fill-opacity="0.2" />
+          </g>
+          <g fill="#F1EBE2" font-size="17" text-anchor="middle" font-family="inherit" paint-order="stroke" stroke="#4F5A62" stroke-width="4">
+            <text x="118" y="182">Hainaut</text>
+            <text x="282" y="84">Brabant wallon</text>
+            <text x="350" y="242">Province de Namur</text>
+          </g>
+          <circle cx="292" cy="170" r="6" fill="#F1EBE2" stroke="#4F5A62" stroke-width="2" />
+          <text x="304" y="176" fill="#F1EBE2" font-size="19" font-weight="500" paint-order="stroke" stroke="#4F5A62" stroke-width="4">Malonne</text>
+        </svg>
+        <figcaption class="zone__legende">{fr('Malonne et environs, la province de Namur, le Hainaut et le Brabant wallon : carte sans échelle.')}</figcaption>
+      </figure>
     </div>
     <div class="enveloppe duo zone__bas">
       <div class="pile">
-        <h2 class="section__titre">{fr('Venir voir la maison')}</h2>
-        <p>{visiteSurPlace}</p>
-        <p>{conseilDemande.texte}</p>
         {site.services && (<>
           <h2 class="section__titre">{fr('Les travaux dans la zone')}</h2>
           <ul class="zone__travaux">{site.services.map((x) => <li><a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>

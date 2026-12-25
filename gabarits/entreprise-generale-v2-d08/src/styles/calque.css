@@ -2,15 +2,15 @@
 
 h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0.02em; }
 .entete__logo, .entete__nav a, .entete__action, .entete__menu, .bouton, .fil ol, .horaires__titre, .pied__nom, .pied__titre, .faq__item summary { font-family: var(--f-titre); }
-.entete__nav a[aria-current='page'] { color: var(--bleu); }
+.entete__nav a[aria-current] { color: var(--bleu); }
 .bouton { font-size: 0.9375rem; font-weight: 500; }
 .lien, .fil a:hover, .pied a:hover, .entete__nav a:hover { color: var(--bleu); }
-.etiquette { font: 500 0.8125rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
+.etiquette { font: 500 0.875rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
 .section__tete { display: grid; gap: var(--u); margin-bottom: calc(var(--u) * 4); }
 .section__tete .section__titre { margin: 0; }
 
 /* Titre d'ouverture et bouton des réalisations */
-.intro { display: grid; gap: var(--u); padding-block: calc(var(--u) * 2) calc(var(--u) * 1.75); }
+.intro { display: grid; gap: var(--u); padding-block: calc(var(--u) * 1.5) calc(var(--u) * 1.5); }
 .intro p { color: var(--c-discret); }
 .intro .bouton { justify-self: start; }
 @media (min-width: 900px) {
@@ -24,27 +24,37 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0.02em; }
 .rep__traits, .ouv__traits { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 .rep__trait { fill: none; stroke: var(--bleu); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 [data-actif='1'] .rep__rond--1, [data-actif='2'] .rep__rond--2, [data-actif='3'] .rep__rond--3, [data-actif='4'] .rep__rond--4, [data-actif='5'] .rep__rond--5, [data-actif='6'] .rep__rond--6 { background: var(--bleu); color: #fff; }
-[data-actif='1'] .rep__trait--1, [data-actif='2'] .rep__trait--2, [data-actif='3'] .rep__trait--3, [data-actif='4'] .rep__trait--4 { stroke-width: 3px; }
+/* Traits courts : aucun au repos ; celui du repère actif part du rond sur quelques pixels, vers sa ligne de légende. */
+.rep__trait { opacity: 0; stroke-width: 2px; stroke-linecap: round; }
+.est-cale .rep__trait { stroke-dasharray: calc(var(--c, 0) * 1px) 100000px; }
+[data-actif='1'] .rep__trait--1, [data-actif='2'] .rep__trait--2, [data-actif='3'] .rep__trait--3, [data-actif='4'] .rep__trait--4 { opacity: 1; }
+html.motion [data-actif='1'] .rep__trait--1, html.motion [data-actif='2'] .rep__trait--2, html.motion [data-actif='3'] .rep__trait--3, html.motion [data-actif='4'] .rep__trait--4 { animation: court 0.3s cubic-bezier(0.55, 0, 0.3, 1) backwards; }
+@keyframes court { from { stroke-dashoffset: calc(var(--c, 0) * 1px); } }
+/* Nom du repère écrit sur la photo (vignettes) */
+.rep__nom { position: absolute; left: var(--x); top: var(--y); z-index: 2; translate: 22px -50%; max-width: 60%; padding: 0.2rem 0.45rem; background: var(--c-fond); color: var(--c-texte); font: 500 0.875rem/1.3 var(--f-titre); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+.rep__nom--gauche { translate: calc(-100% - 22px) -50%; }
+@media (max-width: 719px) { .rep__nom { max-width: 55%; } }
 
 /* Cartouche de légende */
 .cartouche__liste { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--c-fond); }
-.cartouche__ligne { display: flex; align-items: center; gap: 0.6rem; width: 100%; height: 100%; min-height: 44px; padding: 0.35rem 0.6rem; border: 0; background: transparent; text-align: left; cursor: pointer; font: 500 0.8125rem/1.35 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; }
+.cartouche__ligne { display: flex; align-items: center; gap: 0.6rem; width: 100%; height: 100%; min-height: 44px; padding: 0.35rem 0.6rem; border: 0; background: transparent; text-align: left; cursor: pointer; font: 500 0.875rem/1.35 var(--f-titre); letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: break-word; hyphens: auto; }
 .cartouche__ligne:hover, .cartouche__ligne[aria-pressed='true'] { color: var(--bleu); }
 .cartouche__num { flex: none; min-width: 1.25em; color: var(--bleu); font-family: var(--f-titre); font-weight: 500; }
-.rep { width: 100%; min-width: 0; }
+.rep { width: 100%; min-width: 0; container: rep / inline-size; }
 .rep__image { position: relative; }
 .rep__image > img { width: 100%; }
 .rep__image--cadre > img { height: 100%; object-fit: cover; }
+.rep__image--cadre { overflow: clip; }
 .rep .cartouche { border: 1px solid var(--c-ligne); border-top: 0; }
-.rep .cartouche__liste li + li { border-top: 1px solid var(--c-ligne); }
+.rep .cartouche__liste { gap: 1px; background: var(--c-ligne); }
+.rep .cartouche__liste li { background: var(--c-fond); }
 .cartouche__pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; padding: 0.5rem 0.6rem; border-top: 1px solid var(--c-ligne); }
 .cartouche__titre { font-size: var(--t-texte); }
 .cartouche__titre a { display: inline-block; min-height: 24px; text-decoration-color: var(--bleu); }
-.cartouche__statut { margin-left: auto; font: 500 0.8125rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
-@media (min-width: 640px) {
-  .rep .cartouche__liste { grid-template-columns: repeat(var(--col), minmax(0, 1fr)); }
-  .rep .cartouche__liste li + li { border-top: 0; border-left: 1px solid var(--c-ligne); }
-}
+.cartouche__statut { margin-left: auto; font: 500 0.875rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
+/* Légende en colonnes selon la largeur de la carte, pas de l'écran (768 : cartes étroites = liste à une colonne). */
+@container rep (min-width: 30rem) { .rep .cartouche__liste:not([data-col='1']) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rep .cartouche__liste[data-col='3'] li:last-child { grid-column: 1 / -1; } }
+@container rep (min-width: 46rem) { .rep .cartouche__liste[data-col='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rep .cartouche__liste[data-col='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rep .cartouche__liste[data-col='3'] li:last-child { grid-column: auto; } }
 @media (max-width: 639px) { .rep__traits { display: none; } }
 
 /* Ouverture */
@@ -53,22 +63,20 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0.02em; }
 .ouv__image { position: relative; aspect-ratio: 4 / 3; overflow: clip; }
 .ouv__image > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .ouv__image .rep__rond { left: var(--xe); top: var(--ye); }
-.ouv__traits { display: none; }
 .ouv__liste { border-bottom: 1px solid var(--c-ligne); }
 .ouv__liste li { border-top: 1px solid var(--c-ligne); }
 .ouv__legende { display: grid; gap: var(--u); padding-block: var(--u) 0; }
 .ouv__statut { font-size: var(--t-petit); color: var(--c-discret); }
-.ouv__inclus { display: grid; min-height: 3rem; }
+.ouv__inclus { display: grid; min-height: 3rem; font-size: var(--t-m); }
 .ouv__inclus > p { grid-area: 1 / 1; display: flex; gap: 0.6rem; max-width: 80ch; }
 .ouv__fiche { visibility: hidden; }
-[data-actif] .ouv__invite { visibility: hidden; }
 [data-actif='1'] .ouv__fiche--1, [data-actif='2'] .ouv__fiche--2, [data-actif='3'] .ouv__fiche--3, [data-actif='4'] .ouv__fiche--4 { visibility: visible; }
 @media (min-width: 900px) {
-  .ouv__image { aspect-ratio: 2.5; }
-  .ouv__image > img { object-position: 50% 62.3%; }
+  .ouv__image { aspect-ratio: 3; }
+  .ouv__image > img { object-position: 50% 55%; }
   .ouv__image .rep__rond { left: var(--x); top: var(--y); }
   .ouv__traits { display: block; }
-  .ouv__liste { position: absolute; inset: 84% var(--marge) 0; z-index: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--c-texte); border-bottom: 0; }
+  .ouv__liste { width: min(100% - 2 * var(--marge), 82rem); margin-inline: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--c-texte); border-top: 0; }
   .ouv__liste li { border: 0; }
   .ouv__liste li + li { border-left: 1px solid var(--c-ligne); }
 }
@@ -79,6 +87,8 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0.02em; }
 .planches__texte { margin-top: var(--u); }
 @media (min-width: 720px) { .planches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .planches--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Neuf chantiers : le premier en grand, aucune carte orpheline à deux colonnes. */
+@media (min-width: 720px) and (max-width: 1023px) { .planches--neuf > li:first-child { grid-column: 1 / -1; } }
 
 /* Fiches techniques sur papier millimétré à 3 % */
 .fiches { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--c-texte); }
@@ -96,7 +106,7 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0.02em; }
 .plan { display: grid; grid-template-columns: minmax(0, 1fr); border: 1.5px solid var(--c-texte); }
 .plan > div { padding: var(--u) calc(var(--u) * 1.5); border-top: 1px solid var(--c-ligne); min-width: 0; }
 .plan > div:first-child { border-top: 0; }
-.plan dt { font: 500 0.8125rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
+.plan dt { font: 500 0.875rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
 .plan dd { font-family: var(--f-titre); }
 .plan ul { font-family: var(--f-titre); font-size: var(--t-petit); }
 @media (min-width: 720px) { .plan { grid-template-columns: repeat(4, minmax(0, 1fr)); } .plan > div { border-top: 0; border-left: 1px solid var(--c-ligne); } .plan > div:first-child { border-left: 0; } .plan > .plan__large { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--c-ligne); } .plan__large ul { columns: 2; column-gap: 2rem; } }
@@ -147,15 +157,15 @@ fieldset.champ legend + * { clear: both; }
 
 /* Chorégraphie d'entrée : pour le repère i, le numéro du cartouche s'allume, le trait part du cartouche et se trace
    en 300 ms jusqu'au repère, qui marque l'arrivée par un anneau ; repère suivant 150 ms après (pas de 450 ms). */
-html.motion [data-reperee]:not(.trace-ok) .rep__trait { opacity: 0; }
 html.motion [data-motion='trace']:not(.est-visible) { opacity: 1; translate: none; }
-html.motion .trace-ok .rep__trait { animation: tracer 0.3s cubic-bezier(0.55, 0, 0.3, 1) calc(0.2s + var(--i, 0) * 0.45s) backwards; }
-html.motion .trace-ok .rep__rond::after { animation: pointer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.5s + var(--i, 0) * 0.45s) backwards; }
-html.motion .trace-ok .cartouche__ligne .cartouche__num { animation: allumer 0.5s linear calc(0.2s + var(--i, 0) * 0.45s); }
-@keyframes tracer {
-  from { stroke-dasharray: calc(var(--l, 0) * 1px) calc(var(--l, 0) * 1px); stroke-dashoffset: calc(var(--l, 0) * -1px); }
-  to { stroke-dasharray: calc(var(--l, 0) * 1px) calc(var(--l, 0) * 1px); stroke-dashoffset: 0; }
-}
+/* Repérage à l'arrivée : les repères se posent l'un après l'autre (pas de 160 ms), l'anneau marque la pose, puis le
+   trait court du repère 1 de l'ouverture part une fois la série posée. */
+html.motion .trace-ok .rep__rond { animation: poser 0.4s cubic-bezier(0.2, 0.7, 0.2, 1.2) calc(0.15s + var(--i, 0) * 0.16s) backwards; }
+html.motion .trace-ok .rep__rond::after { animation: pointer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.4s + var(--i, 0) * 0.16s) backwards; }
+html.motion .trace-ok .cartouche__ligne .cartouche__num { animation: allumer 0.4s linear calc(0.15s + var(--i, 0) * 0.16s); }
+html.motion .ouv.trace-ok:not(.touche) .rep__trait--1 { animation-delay: 0.95s; }
+html.motion .ouv:not(.trace-ok) .rep__trait { opacity: 0; }
+@keyframes poser { from { scale: 0.4; } }
 @keyframes pointer { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.9; } }
 @keyframes allumer { 0%, 100% { background: var(--bleu); color: #fff; } }
 
@@ -168,7 +178,14 @@ html.motion [data-motion='vue']:not(.est-visible) { opacity: 1; translate: none;
 @supports (animation-timeline: view()) {
   html.motion [data-motion='vue'] { animation: monter linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
 }
-@keyframes monter { from { opacity: 0.2; translate: 0 2rem; } to { opacity: 1; translate: none; } }
+@keyframes monter { from { translate: 0 1.5rem; } to { translate: none; } }
+
+/* Transition de vue entre la carte d'un chantier et sa fiche (nom posé au clic) ; rien en mouvement réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(chantier) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+}
 
 /* États par rôle : action principale (bleu plus dense), action secondaire (filet et texte bleus), liens, lignes. */
 .bouton { transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
@@ -190,7 +207,7 @@ html.motion [data-motion='vue']:not(.est-visible) { opacity: 1; translate: none;
 .releve li:first-child { border-top: 0; }
 .releve a { min-height: 24px; display: inline-flex; align-items: center; text-underline-offset: 0.2em; }
 .releve a:hover { color: var(--bleu); text-decoration-thickness: 2px; }
-.releve__statut { font: 500 0.8125rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; }
+.releve__statut { font: 500 0.875rem/1.4 var(--f-titre); letter-spacing: 0.08em; text-transform: uppercase; }
 /* Service : les autres lots, en nomenclature mono */
 .lots { border-top: 1.5px solid var(--c-texte); }
 .lots li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 1.5); border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); }
@@ -219,3 +236,136 @@ html.motion [data-motion='vue']:not(.est-visible) { opacity: 1; translate: none;
 .plan__source dd { font-size: var(--t-petit); color: var(--c-discret); }
 @media (min-width: 1024px) { .plan--page .plan__source dd { font-size: var(--t-petit); } }
 .situation__texte { max-width: 60ch; margin-bottom: calc(var(--u) * 3); }
+
+/* ===== Révision 1 ===== */
+/* Accueil : postes repliés sous chaque lot */
+.replie summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font: 500 0.875rem/1.3 var(--f-titre); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bleu); }
+.replie[open] summary { margin-bottom: calc(var(--u) * 0.5); }
+/* Fiche : récit court tiré des sujets des photos */
+.recit { display: grid; gap: var(--u); max-width: 70ch; margin-bottom: calc(var(--u) * 4); font-size: var(--t-m); }
+.recit .etiquette { display: inline; margin-right: 0.4rem; color: var(--bleu); }
+.planches__texte { color: var(--c-discret); }
+/* Service : renvoi numéro → poste, surligné au survol du repère */
+.renvoi { font-size: var(--t-petit); color: var(--c-discret); }
+.postes li[data-poste] { transition: background-color 0.18s ease; }
+.regard:has(.rep__rond--1:hover, [data-actif='1']) [data-poste='1'], .regard:has(.rep__rond--2:hover, [data-actif='2']) [data-poste='2'],
+.regard:has(.rep__rond--3:hover, [data-actif='3']) [data-poste='3'], .regard:has(.rep__rond--4:hover, [data-actif='4']) [data-poste='4'],
+.regard:has(.rep__rond--5:hover, [data-actif='5']) [data-poste='5'], .regard:has(.rep__rond--6:hover, [data-actif='6']) [data-poste='6'] { background: rgb(36 66 184 / 0.08); border-top-color: var(--bleu); }
+@media (min-width: 1024px) { .planches--trois-egal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Entreprise : le fondateur avant le cartouche */
+.fondateur { display: grid; gap: var(--u); max-width: 62ch; padding-left: calc(var(--u) * 2); border-left: 2px solid var(--bleu); }
+/* Zone : plan de situation schématique dans le langage des repères */
+.carte-zone { width: 100%; height: auto; border: 1.5px solid var(--c-texte); font-family: var(--f-titre); }
+.carte-zone__fond { fill: var(--c-fond); }
+.carte-zone__aire { fill: rgb(36 66 184 / 0.04); stroke: var(--bleu); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.carte-zone__aire--namur { fill: rgb(36 66 184 / 0.08); }
+.carte-zone__rayon { fill: rgb(36 66 184 / 0.12); stroke: var(--bleu); stroke-width: 1.5; }
+.carte-zone text { fill: var(--bleu); font-size: 22px; font-weight: 500; paint-order: stroke; stroke: var(--c-fond); stroke-width: 4px; }
+.carte-zone .carte-zone__nom { fill: var(--c-texte); font-size: 16px; letter-spacing: 0.02em; text-anchor: middle; }
+.carte-zone__ville { fill: var(--c-texte); }
+.carte-zone__siege { fill: var(--bleu); }
+.carte-zone .carte-zone__un { fill: #fff; stroke: none; font-size: 16px; text-anchor: middle; }
+/* 404 : le repère « ? » posé sur un plan vide */
+.perdu__plan { position: relative; display: grid; place-items: center; width: min(100%, 22rem); aspect-ratio: 4 / 3; border: 1.5px solid var(--c-texte);
+  background-image: linear-gradient(rgb(36 66 184 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(36 66 184 / 0.07) 1px, transparent 1px); background-size: 16px 16px; }
+.perdu__plan .vide { width: 72px; height: 72px; background: var(--c-fond); font: 500 2.25rem/1 var(--f-titre); }
+/* Devis : zone de dépôt des plans et photos */
+.depot { position: relative; }
+.depot__zone { display: grid; gap: var(--u); justify-items: start; padding: calc(var(--u) * 2.5); border: 1.5px dashed var(--bleu); background: rgb(36 66 184 / 0.03); cursor: pointer; transition: background-color 0.18s ease; }
+.depot__zone:hover, .depot__zone--survol, .depot:focus-within .depot__zone { background: rgb(36 66 184 / 0.08); }
+.depot:focus-within .depot__zone { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.depot__titre { font: 500 var(--t-l)/1.3 var(--f-titre); }
+.depot__champ { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.depot__liste:empty { display: none; }
+.depot__liste { margin-top: var(--u); font-size: var(--t-petit); }
+
+/* Révision 2 */
+.rep__nom--dessous { translate: -50% 18px; text-align: center; }
+.ouv__nom { position: absolute; left: 100%; top: 50%; translate: 10px -50%; display: none; white-space: nowrap; padding: 0.2rem 0.45rem; background: var(--c-fond); color: var(--c-texte); font: 500 0.875rem/1.3 var(--f-titre); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+.ouv__nom--gauche { left: auto; right: 100%; translate: -10px -50%; }
+[data-actif='1'] .rep__rond--1 .ouv__nom, [data-actif='2'] .rep__rond--2 .ouv__nom, [data-actif='3'] .rep__rond--3 .ouv__nom, [data-actif='4'] .rep__rond--4 .ouv__nom { display: block; }
+.postes--libres { list-style: square; padding-left: 1.1em; }
+.postes--libres > li { display: list-item; }
+@media (max-width: 719px) { .planches--fiche > li { flex-basis: 100%; } }
+.entreprise__tete { display: grid; gap: calc(var(--u) * 3); align-items: start; }
+@media (min-width: 1024px) { .entreprise__tete { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.entreprise__photo figcaption { margin-top: var(--u); font: 500 0.875rem/1.4 var(--f-titre); color: var(--c-discret); }
+.registre { font-family: var(--f-titre); font-size: var(--t-petit); color: var(--c-discret); border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+.registre details { margin-top: calc(var(--u) * 0.5); }
+.equipe { display: grid; gap: var(--u); border-top: 1px solid var(--c-texte); padding-top: var(--u); }
+@media (min-width: 720px) { .equipe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .fiches--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 720px) and (max-width: 1099px) { .fiches--5 > :last-child { grid-column: 1 / -1; } }
+.devis__donnees { font-size: var(--t-petit); color: var(--c-discret); max-width: 62ch; }
+/* Révision 2 : « Appeler » dans l'en-tête mobile, le nom se réduit (points de suspension) au lieu de passer dessous. */
+.entete__logo { overflow: hidden; flex: 1 1 auto; }
+.entete__nom { display: block; min-width: 0; }
+@media (max-width: 479px) { .entete__rang { gap: 0.5rem; } }
+@media (max-width: 479px) { .entete__nom { white-space: normal; overflow: visible; font-size: 0.9375rem; line-height: 1.1; } .entete__logo { overflow: visible; } }
+
+/* Revue de collection (24/12) */
+/* Fiche : la fiche technique reste collante quelle que soit sa hauteur (défilement interne au-delà de l'écran). */
+@media (min-width: 1024px) {
+  .regard__colle { max-height: calc(100vh - var(--entete-h) - 2rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 0.25rem; }
+}
+/* Fiche en série : un intertitre par chantier, sur toute la largeur. */
+.planches--fiche > .planches__chantier { flex: 0 0 100%; padding-top: var(--u); border-top: 1px solid var(--c-texte); }
+.planches--fiche > .planches__chantier:first-child { padding-top: 0; border-top: 0; }
+.planches__chantier h2 { color: var(--bleu); }
+/* Portraits : un cadre commun où la photo est centrée (pleine rangée au téléphone, par paires au bureau). */
+.planches--fiche > .planche--portrait { display: flex; justify-content: center; padding: calc(var(--u) * 1.5); background: rgb(36 66 184 / 0.04); border: 1px solid var(--c-ligne); }
+.planches--fiche > .planche--portrait > .rep { width: 100%; }
+@media (min-width: 720px) { .planches--fiche > .planche--portrait { flex: 1 1 calc(50% - var(--u) * 1.5); max-width: calc(50% - var(--u) * 1.5); } }
+@media (max-width: 719px) { .planches--fiche > .planche--portrait { flex-basis: 100%; max-width: 100%; } }
+/* Entreprise : le fondateur et le registre côte à côte, sans photo à la place des personnes. */
+.entreprise__tete > .registre { align-self: start; }
+.registre summary { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; cursor: pointer; list-style: none; }
+.registre summary::-webkit-details-marker { display: none; }
+.registre summary::before { content: '+'; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 1px solid currentColor; font-weight: 600; }
+.registre details[open] summary::before { content: '−'; }
+/* Fiche : les actions en tête de la colonne collante, toujours à l'écran. */
+.regard__colle > .actions:first-child { margin-top: 0; padding-bottom: var(--u); border-bottom: 1px solid var(--c-ligne); }
+/* Héros sous 900 px : le nom du repère actif au-dessus du rond (à droite, il couvrait le repère voisin). */
+@media (max-width: 899px) {
+  .ouv__nom { left: 50%; top: auto; bottom: 100%; translate: -50% -6px; }
+  .ouv__nom--gauche { left: auto; right: 0; translate: 0 -6px; }
+}
+
+/* Révision final2 : traits de rappel du premier écran (repère → case du cartouche), tracés à chaque changement de repère. */
+html.motion .ouv[data-actif] .rep__trait { animation-duration: 0.7s; }
+.ouv .rep__trait { stroke-width: 1.5px; }
+.ouv .cartouche__ligne[aria-pressed='true'] { box-shadow: inset 0 3px 0 var(--bleu); }
+.ouv__liste { position: relative; z-index: 2; }
+.presence { max-width: 46ch; margin-top: calc(var(--u) * 1.5); font-family: var(--f-titre); color: var(--c-texte); }
+/* Entreprise : cartouche agrandi à la page */
+.entreprise__presence { max-width: 30ch; font: 500 var(--t-xl)/1.2 var(--f-titre); color: var(--bleu); }
+.plan--page dd { font-size: var(--t-l); }
+.plan--page .plan__capacites ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: var(--t-texte); }
+@media (min-width: 720px) { .plan--page { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plan--page > div { border-top: 1px solid var(--c-ligne); } .plan--page > div:nth-child(-n+2) { border-top: 0; } .plan--page > .plan__large { grid-column: 1 / -1; border-left: 0; } }
+.fiches--preuves { display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+
+/* Révision final3 */
+/* Signature : les quatre traits de rappel du premier écran sont tracés au repos (le repère actif plus épais), à toutes les largeurs. */
+.ouv .rep__trait { opacity: 0.55; }
+.ouv[data-actif='1'] .rep__trait--1, .ouv[data-actif='2'] .rep__trait--2, .ouv[data-actif='3'] .rep__trait--3, .ouv[data-actif='4'] .rep__trait--4 { opacity: 1; stroke-width: 3px; }
+.ouv__fiche strong { font-weight: 600; }
+/* Vignettes : grille pleine, repères listés sous la photo (plus d'étiquette posée sur le sujet). */
+.rep--vignette .cartouche__liste { grid-template-columns: minmax(0, 1fr) !important; }
+.rep--vignette .cartouche__liste li { grid-column: auto !important; }
+.rep--vignette .cartouche__ligne { min-height: 36px; }
+.fiche__chantiers { font-size: var(--t-petit); }
+/* Fiches : photos portrait sans boîte grise, légende à côté de la photo (les petites par deux, les grandes sur toute la ligne). */
+.planches--fiche > .planche--portrait { padding: 0; background: none; border: 0; }
+@media (min-width: 720px) and (max-width: 1279px) { .planches--fiche > .planche--portrait { flex-basis: 100%; max-width: 100%; } }
+.planche--portrait .cartouche__liste { grid-template-columns: minmax(0, 1fr) !important; }
+.planche--portrait .cartouche__liste li { grid-column: auto !important; border-left: 0 !important; }
+@media (min-width: 720px) {
+  .planche--portrait > .rep { display: grid; grid-template-columns: minmax(0, var(--lmax)) minmax(12rem, 1fr); gap: calc(var(--u) * 1.5); align-items: end; max-width: none !important; }
+  .planche--portrait > .rep .cartouche { border-top: 1px solid var(--c-texte); }
+  .planches--fiche > .planche--portrait:has(> .rep:not(.rep--etroit)) { flex-basis: 100%; max-width: 100%; }
+}
+.planches--fiche > .planches__phase { flex: 0 0 100%; margin-bottom: calc(var(--u) * -2.5); }
+.planches--fiche > .planches__phase .etiquette { color: var(--bleu); }
+.entreprise__devis { max-width: 60ch; }
+/* Fiche technique : collante à partir de 1280 px seulement (à 1024, garage et piscine : la colonne passait sur « Du même lot »). */
+@media (max-width: 1279px) { .regard__colle { position: static !important; max-height: none !important; overflow: visible !important; } }

@@ -1,6 +1,6 @@
 // Valeurs du bordereau, toutes lues dans les données au build (aucune valeur en dur).
 import { site, e } from './site';
-import { enCours, sujet } from './metier';
+import { etatPhoto, sujet } from './metier';
 import { fr } from '../lib/fr';
 
 const [inscription, capacites] = site.certifications ?? [];
@@ -36,6 +36,10 @@ export const servicesDeCapacite = (c: string) =>
   (site.services ?? []).filter((s) => (LIENS[s.id] ?? []).some((m) => c.startsWith(m)));
 export const capacitesDe = (id: string) => listeCapacites.filter((c) => (LIENS[id] ?? []).some((m) => c.startsWith(m)));
 
-export const legendePhoto = (src: string) => [sujet(src), enCours(src) ? 'en cours' : null].filter(Boolean).join(' · ');
+export const legendePhoto = (src: string) => {
+  const s = sujet(src)?.split(/\s*;/)[0] ?? null;
+  const etat = etatPhoto(src)?.toLowerCase() ?? null;
+  return [s, etat && !(s ?? '').toLowerCase().includes(etat) ? etat : null].filter(Boolean).join(' · ');
+};
 
 export const numero = (n: number) => String(n).padStart(2, '0');

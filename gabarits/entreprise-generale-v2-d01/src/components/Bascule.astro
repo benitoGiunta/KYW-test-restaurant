@@ -1,56 +1,80 @@
 ---
-// Bascule « Avant · Pendant · Après » : trois photos réelles d'un même chantier (ou du même type, dit dans la légende),
-// une seule visible, choisie sur une règle à trois crans (boutons radio, sans JS). Mouvement : fondu de 200 ms,
-// filet brique qui glisse sous le cran choisi ; réduit : bascule instantanée. Rien n'est rendu s'il manque une étape.
+// « Avant, après » en volet superposé (jury final 2 : le passage du gros œuvre au fini, piloté par le visiteur).
+// Deux photos réelles du même pignon, même point de vue (vérifié à l'œil : transformation-01 / -03), empilées dans
+// le même cadre ; un curseur (input range, clavier et toucher) découvre l'après sur l'avant. Chaque photo reste
+// bornée à sa largeur utile (largeur_max d'actifs.json) : le volet ne dépasse jamais 500 px ; la colonne de droite
+// porte les deux légendes. Sans JS : volet figé à mi-course (les deux états visibles). Réduit : aucun mouvement
+// automatique (le volet ne bouge que sous le doigt). Rien n'est rendu s'il manque un état.
 import Photo from './Photo.astro';
 import { legende } from '../data/metier';
+import { site } from '../data/site';
 export interface Etape { src: string; etape: string; note?: string | null }
-interface Props { etapes: Etape[]; nom: string; titre?: string }
-const { etapes, nom, titre = 'Avant, pendant, après' } = Astro.props;
-const ok = etapes.length === 3 && etapes.every((x) => x.src);
+interface Props { etapes: Etape[]; titre?: string; lien?: { href: string; libelle: string } | null; court?: boolean; mode?: string }
+// Jury final 3 : consigne propre à chaque page (accueil, service, fiche), pour ne pas répéter le bloc en entier.
+const { etapes, titre = 'Avant, après', lien = null, mode = 'Faites glisser le volet sur la photo\u00a0: le même pignon, avant puis après les travaux.' } = Astro.props;
+const ok = etapes.length >= 2 && etapes.every((x) => x.src);
+const [a, b] = etapes;
+const largeur = ok ? Math.min(...etapes.slice(0, 2).map((x) => site.actifs[x.src]?.largeur_max ?? 640), 720) : 0;
 ---
 {ok && (
-  <div class="bascule-chantier" style="--n:3">
-    <h2 class="section__titre">{titre}</h2>
-    <fieldset class="bascule-chantier__regle">
-      <legend class="sr-only">Étape du chantier</legend>
-      {etapes.map((x, i) => (
-        <label class="cond"><input type="radio" name={nom} value={String(i)} checked={i === 2} /><span>{x.etape}</span></label>
-      ))}
-    </fieldset>
-    <div class="bascule-chantier__scene">
-      {etapes.map((x, i) => (
-        <figure class="bascule-chantier__vue" data-i={i}>
-          <Photo src={x.src} sizes="(min-width: 768px) 640px, 100vw" />
-          <figcaption><span class="coord">{x.etape}</span> {x.note ?? legende(x.src)}</figcaption>
-        </figure>
-      ))}
+  <div class="avant-apres-cadre"><div class="avant-apres" style={`--l:${largeur}px`}>
+    <div class="volet" data-volet style="--pos:50%">
+      <Photo src={a.src} class="volet__img" sizes={`(min-width: 560px) ${largeur}px, 100vw`} />
+      <div class="volet__apres"><Photo src={b.src} class="volet__img" sizes={`(min-width: 560px) ${largeur}px, 100vw`} /></div>
+      <span class="volet__filet" aria-hidden="true"></span>
+      <span class="volet__etiquette volet__etiquette--a cond" aria-hidden="true">{a.etape}</span>
+      <span class="volet__etiquette volet__etiquette--b cond" aria-hidden="true">{b.etape}</span>
+      <input class="volet__curseur" type="range" min="0" max="100" value="50" aria-label={`Faire glisser de l’état ${a.etape.toLowerCase()} à l’état ${b.etape.toLowerCase()}`} />
     </div>
-  </div>
+    <div class="avant-apres__texte">
+      <h2 class="section__titre">{titre}</h2>
+      <p class="avant-apres__mode">{mode}</p>
+      {lien && <a class="lien" href={lien.href}>{lien.libelle}</a>}
+    </div>
+    <dl class="avant-apres__legendes">
+      {etapes.slice(0, 2).map((x, i) => <div class:list={['avant-apres__legende', `avant-apres__legende--${i ? 'b' : 'a'}`]}><dt class="cond">{x.etape}</dt><dd>{x.note ?? legende(x.src)}</dd></div>)}
+    </dl>
+    </div></div>
 )}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-volet]').forEach((v) => {
+    const c = v.querySelector<HTMLInputElement>('input');
+    const poser = () => v.style.setProperty('--pos', `${c!.value}%`);
+    c?.addEventListener('input', poser);
+    poser();
+  });
+</script>
 <style>
-  .bascule-chantier { display: grid; gap: 1.25rem; }
-  .bascule-chantier__regle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 40rem; border: 0; padding: 0; margin: 0; position: relative;
-    background: linear-gradient(var(--c-ligne), var(--c-ligne)) left bottom / 100% 1px no-repeat; }
-  .bascule-chantier__regle::after { content: ''; position: absolute; left: 0; bottom: 0; width: calc(100% / 3); height: 3px; background: var(--c-accent); translate: calc(var(--cran, 2) * 100%) 0; transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .bascule-chantier__regle:has(input[value='0']:checked) { --cran: 0; }
-  .bascule-chantier__regle:has(input[value='1']:checked) { --cran: 1; }
-  .bascule-chantier label { display: flex; align-items: center; min-height: 48px; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); cursor: pointer; color: var(--c-discret); }
-  .bascule-chantier label:has(:checked) { color: var(--c-texte); }
-  .bascule-chantier label:has(:focus-visible) { outline: 2px solid var(--c-texte); outline-offset: 2px; }
-  .bascule-chantier input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .bascule-chantier__scene { display: grid; max-width: 40rem; }
-  .bascule-chantier__vue { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
-  .bascule-chantier__vue :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .bascule-chantier__vue figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--c-discret); }
-  .bascule-chantier__vue figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
-  .bascule-chantier:has(input[value='0']:checked) [data-i='0'],
-  .bascule-chantier:has(input[value='1']:checked) [data-i='1'],
-  .bascule-chantier:has(input[value='2']:checked) [data-i='2'] { opacity: 1; visibility: visible; transition: opacity 0.2s ease, visibility 0s; }
-  @media (prefers-reduced-motion: reduce) { .bascule-chantier__vue, .bascule-chantier__regle::after { transition: none; } }
-  @media (min-width: 1024px) {
-    .bascule-chantier { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 3rem; align-items: start; }
-    .bascule-chantier h2, .bascule-chantier__regle { grid-column: 1; }
-    .bascule-chantier__scene { grid-column: 2; grid-row: 1 / span 3; }
+  .avant-apres-cadre { container-type: inline-size; }
+  /* Jury final 3 : le volet (borné à sa largeur utile, jamais agrandi) est centré et les deux légendes l'encadrent :
+     la composition occupe toute la mesure. Conteneur étroit : texte, volet centré, légendes en deux colonnes dessous. */
+  .avant-apres { display: grid; gap: 1.5rem 2rem; align-items: start; grid-template-areas: 'texte' 'volet' 'legendes'; }
+  .avant-apres__texte { grid-area: texte; }
+  .volet { grid-area: volet; justify-self: center; }
+  .avant-apres__legendes { grid-area: legendes; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 0; }
+  @container (min-width: 900px) {
+    .avant-apres { grid-template-columns: minmax(0, 1fr) var(--l) minmax(0, 1fr); grid-template-areas: 'texte volet b' 'a volet b'; gap: 2rem 3rem; align-items: stretch; }
+    .avant-apres__legendes { display: contents; }
+    .avant-apres__legende--a { grid-area: a; align-self: end; text-align: right; }
+    .avant-apres__legende--a dt { background-position: right bottom; }
+    .avant-apres__legende--b { grid-area: b; align-self: end; }
   }
+  .volet { position: relative; display: grid; width: 100%; max-width: var(--l); overflow: clip; touch-action: pan-y; }
+  .volet > :global(img), .volet__apres { grid-area: 1 / 1; }
+  .volet :global(.volet__img) { display: block; width: 100%; height: auto; aspect-ratio: 677 / 1022; object-fit: cover; }
+  .volet__apres { clip-path: inset(0 0 0 var(--pos)); }
+  .volet__filet { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: var(--c-accent); pointer-events: none; }
+  .volet__filet::after { content: ''; position: absolute; top: 50%; left: 50%; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; border-radius: 50%; background: var(--c-accent);
+    box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35); }
+  .volet__etiquette { position: absolute; top: 0.75rem; padding: 0.15rem 0.5rem; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.1; background: #111; color: #f4f1ec; pointer-events: none; }
+  .volet__etiquette--a { left: 0.75rem; }
+  .volet__etiquette--b { right: 0.75rem; }
+  .volet__curseur { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .volet:has(.volet__curseur:focus-visible) { outline: 3px solid var(--c-texte); outline-offset: 4px; }
+  .avant-apres__texte { display: grid; gap: 1.25rem; align-content: start; }
+  .avant-apres__mode { font-size: 1.0625rem; max-width: 40ch; }
+  .avant-apres__legende { border-top: 1px solid var(--c-ligne); padding-block: 0.9rem; }
+  .avant-apres__legendes dt { font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem); line-height: 1; padding-bottom: 0.35rem;
+    background: linear-gradient(var(--c-accent), var(--c-accent)) left bottom / 3rem 3px no-repeat; margin-bottom: 0.5rem; }
+  .avant-apres__legendes dd { margin: 0; font-size: 1rem; }
 </style>

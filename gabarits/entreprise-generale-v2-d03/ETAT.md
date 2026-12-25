@@ -86,3 +86,38 @@ Matrice : d03 → terrasse-03 (0 FAIL). Contrôle : 0 FAIL, 31 WARN (`qa/control
 Piège : en mouvement réduit à 390, la ligne qui se ferme perd encore ~224 px ~90 ms après le clic : recaler le
 défilement après coup (Ouvrir.astro, `recaler`). apercu.png non recopié (le haut de l'accueil a changé : à refaire par
 l'agent captures).
+
+## Révision jury 2 (24/12/2026) : faite
+Détail et preuves : REVISION-2.md (verdict : JURY-2.md). Code brut des fiches retiré, statut « Terminé » seulement si
+toutes les photos sont finies, bande ouverte pleine largeur (`--s` / `--c`), colonne d'état, ligne 10 à remplir,
+vignettes 144 × 96 recadrées et servies à leur taille (tailles ouvertes rendues au clic), fiche = vue + récit tiré des
+photos puis rangées à hauteur égale, entreprise condensée, filtres à la ligne, devis réordonné, cahier à jour.
+Contrôle : 0 FAIL, 21 WARN (`qa/controle-revision.json`). apercu.png recopié.
+Piège : une ligne fermée sert sa vignette avec un `sizes` réduit ; Ouvrir.astro remet `data-tailles` à l'ouverture
+(ne pas retirer, sinon la bande ouverte reste floue).
+
+## Révision finale (revue de collection, 24/12/2026) : faite
+Détail et preuves : REVISION-collection.md, qa/revision-collection/.
+- Méta-discours retiré (comptes de vues, « d'après les photos », « Encore visible… »).
+- État d'une réalisation = sa vue la plus avancée (7 Terminé, 2 En cours) ; « , en cours » seulement sur les photos de type `chantier` (le chargeur porte `type`).
+- Fiches : rangée d'ouverture pleine largeur calculée au build, récit dessous en colonnes, galerie bornée à `--max`.
+Contrôle : 0 FAIL, 22 WARN (`qa/controle-revision.json`). apercu.png recopié.
+
+## Révision jury final 2 (24/12/2026) : faite
+Détail et preuves : REVISION-final2.md (verdict : JURY-final2.md), qa/revision-final2/.
+- Récit chronologique des fiches et statuts de chantier retirés (F0) ; horaires limités aux jours publiés, statut d'ouverture coupé.
+- Ligne ouverte en bureau : bande à gauche bornée à la hauteur d'écran, texte et lien à droite (ligne suivante visible à 1440×900).
+- Vignettes 288×192 (≥ 1200) / 240×160 ; numéros réservés aux chantiers (trait lichen ailleurs) ; devis = fiche « 10 · Votre projet ».
+Contrôle : 0 FAIL, 21 WARN (`qa/controle-revision.json`). apercu.png recopié.
+Piège : retirer le récit fait tomber 3 fiches sous 100 mots ; compensé par « Compris : … » des services liés (données).
+
+## Fait (révision jury final 3, 25/12/2026)
+- Ligne 10 bornée avant le cadre ; grande vue 2:1 en bureau (50 % de la rangée à 1440) ; services : planche + texte à
+  droite, photos titrées par réalisation, signe « + / − » ; vignettes au registre des services et de la 404, ligne 10
+  sur /realisations/ ; listes de texte en blocs compacts ; « en cours » selon la phase ; filtres sur deux lignes en
+  mobile ; bande à 768 contenue ; fiches à tête dominante. Détail : REVISION-final3.md, qa/revision-final3/.
+- Non fait (données absentes, ajoutées à a-demander) : récit des fiches, communes de la zone, portrait du fondateur.
+- Contrôle après dernière modification :
+  entreprise-generale-v2-d03 : 21 pages, 0 FAIL, 21 WARN, 131 s
+  WARN : page-pauvre 17, cliche-metier 3, phrases-copiees-accueil 1
+- Reste : apercu.png à refaire (haut de l'accueil changé).

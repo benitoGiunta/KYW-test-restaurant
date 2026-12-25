@@ -14,21 +14,30 @@ const adresse = adresseLigne();
 ---
 <Base title="Demander un devis" type="contact" ariane={ariane}
   description={fr(`Décrivez vos travaux à l’équipe ${de(e.nom)} : type, commune, surface, budget et échéance.`)}>
-  <Enseigne titre="Votre projet" texte={fr('Ce que vous voulez agrandir, et où.')} />
+  <Enseigne titre="Votre projet" texte={fr('Décrivez les travaux et la commune du chantier.')} />
   <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
   <section class="section">
     <div class="enveloppe devis-page">
-      <aside class="pile" aria-label="Autres moyens de contact">
+      <div class="pile devis-page__contact">
         {tel && <p><a class="grand-tel" href={tel.href}>{tel.texte}</a></p>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+      <div class="devis-page__form">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
+      </div>
+      <aside class="pile devis-page__infos" aria-label="Adresse, horaires et conseils">
         {adresse && <address>{adresse}</address>}
         <Horaires />
         <p class="chapeau">{fr('Des plans s’il y en a, quelques photos de l’existant et vos priorités : plus la demande est précise, plus le chiffrage peut l’être.')}</p>
       </aside>
-      <div>
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
-      </div>
     </div>
   </section>
   <Methode titre="Après votre demande" />
 </Base>
+
+<script>
+  // Type de travaux présélectionné depuis l'appel de la page d'origine (?travaux=…), s'il fait partie des options.
+  const travaux = new URLSearchParams(location.search).get('travaux');
+  const choix = document.querySelector<HTMLSelectElement>('.devis-page__form select[name="type_travaux"]');
+  if (travaux && choix && [...choix.options].some((o) => o.value === travaux)) choix.value = travaux;
+</script>

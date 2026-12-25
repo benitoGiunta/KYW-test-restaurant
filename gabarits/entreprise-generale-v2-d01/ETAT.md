@@ -55,3 +55,31 @@
 
 ## Reste
 - Récit des chantiers et communes desservies : en attente du client (`a-demander-au-client.md`).
+
+## Fait (révision 2, 24/12/2026)
+- `JURY-2.md` (verdict calculé), `REVISION-2.md` (25 corrections, preuves par mesure).
+- Avant / après de la grange en deux états côte à côte (accueil, Rénovation, fiche), légendes arbitrées dans `metier.ts` et `Photo.astro` ; service + numéro en légende de la photo d'accueil ; numéro sur une ligne en unités de conteneur ; intérieurs ≤ 640 px ; index en aperçu large ; services avec photo au premier écran ; zone en contours de provinces ; sections claires ; mentions administratives en petit.
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 14 WARN. Rien de commité.
+
+## Reste
+- Portrait du fondateur, déroulé et matériaux par service, confirmation « même bâtiment » : client.
+
+## Fait (révision finale de collection, 24/12/2026)
+- `REVISION-collection.md` : débordement de /realisations/ (548 → 390/360), méta-discours « N photos sur M » retiré (11 → 0), « Services liés à ce chantier » avec postes visibles seulement, vignettes de services par poste (`montrePoste`), grille de 9 photos en bureau sur l'index, photo principale entière au premier écran des fiches (part 1,00 à 1440), comptes depuis `photosAffichees` (grange : 2).
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 15 WARN. Rien de commité.
+
+## Fait (révision finale 2, 24/12/2026)
+- `JURY-final2.md` (verdict calculé), `REVISION-final2.md` (28 corrections : 22 faites, 2 en partie, 4 non faites avec motif).
+- Horaires sans statut ni week-end, volet avant/après superposé (input range), numérotation continue, « En cours » sous les photos en cours, galeries de petites sources à leur largeur utile, photo pleine largeur au premier écran mobile, plus d'extrait BCE, filtres à la ligne, devis collant, 404 avec pied en bas.
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 20 WARN. Rien de commité.
+
+## Reste
+- Récit des chantiers (commune, durée, demande) et portrait : client. Carte de zone (F3), retouche d'exposition (F2 partiel), colonne du numéro à l'accueil (F2).
+
+## Fait (révision finale 3, 25/12/2026)
+- `JURY-final3.md` (verdict calculé), `REVISION-final3.md` (22 corrections : 16 faites, 2 en partie, 4 non faites avec motif) ; controle 0 FAIL, 20 WARN.
+- État des photos lu dans actifs.json avec le sujet (`etatDe`, `etat`, `rangEtat` dans `metier.ts`) : avant travaux, gros œuvre, en cours, finitions en cours ; posé partout (services, entreprise, accueil, fiches), « finitions » au niveau de la fiche.
+- Accueil : h1 agrandi, colonne du numéro liée à la ligne active, triptyque avant/après, section « Gros œuvre, élévation, finitions », numéro de fin en quatre lignes ; galeries `.galerie-remplie` ; devis avec « Comment ça se passe » sous le numéro ; fil d'Ariane, en-tête 768, « Cinq engagements ».
+
+## Reste
+- Index /realisations/ en liste liée à aperçu avec colonne (F2), photo d'abord sous 1440 (F2), carte de zone en vrais contours (F2), portrait (client).

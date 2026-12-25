@@ -5,8 +5,9 @@ import Figure from '../../components/Figure.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Seuil from '../../components/Seuil.astro';
 import { site, e } from '../../data/site';
-import { couper, libelleType, servicesDe, vignette } from '../../data/metier';
+import { couper, libelleType, servicesDe, vignette, rangEtape, largeurMax, decouper } from '../../data/metier';
 import { fr, de } from '../../lib/fr';
+import { FAITS } from '../../data/faits';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
 
@@ -19,8 +20,14 @@ const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
 const premiere = vignette(r);
-const reste = r.photos?.filter((p) => p !== premiere) ?? [];
+// Le chantier raconté dans l'ordre : avant, pendant, terminé (tri stable dans l'ordre du dossier).
+// révision 2 : les photos de moins de 400 px (timbres-poste) sont retirées
+const reste = (r.photos?.filter((p) => p !== premiere && largeurMax(p) >= 400) ?? []).map((p, i) => ({ p, i })).sort((a, b) => rangEtape(a.p) - rangEtape(b.p) || a.i - b.i).map((x) => x.p);
 const [g, d] = couper(r.titre);
+// révision finale : trois faits vérifiés (sujets des photos et texte du dossier), aucun champ null comblé
+const faits = FAITS[r.slug] ?? [];
+// révision finale 2 : des photos de chantiers distincts (actifs.json) ne sont jamais présentées comme un seul chantier
+const lieux = new Set((r.photos ?? []).map((p) => site.actifs[p]?.chantier).filter(Boolean)).size;
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
@@ -28,30 +35,36 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   <div class="enveloppe tete">
     <FilAriane etapes={ariane} />
     <Seuil gauche={g} droite={d} variante="photo">
-      {premiere && <Figure src={premiere} sizes="(min-width: 1200px) 1200px, 100vw" prioritaire />}
+      {premiere && <Figure src={premiere} sizes="(min-width: 900px) 900px, 100vw" prioritaire texte={decouper(premiere).nom} />}
+      <div slot="cote" class="pile">
+        <p class="seuil__type">{libelleType(r.type)}</p>
+        {r.texte && <p class="chapeau">{r.texte}</p>}
+        {faits.length > 0 && <dl class="faits">{faits.map((f) => <div><dt>{f.libelle}</dt><dd>{fr(f.texte)}</dd></div>)}</dl>}
+      </div>
     </Seuil>
   </div>
-  <section class="bande blanc">
-    <div class="enveloppe septcinq haut">
-      <div class="pile">
-        <h2 class="titre2">{libelleType(r.type)}</h2>
-        {r.texte && <p class="chapeau">{r.texte}</p>}
-      </div>
-      {services.length > 0 && (
-        <div>
-          <h2 class="titre2">{fr('Les services liés à ce chantier')}</h2>
-          <ul class="titres">{services.map((s) => <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span>{s.inclus && <span>{s.inclus.join(', ')}</span>}</a></li>)}</ul>
-        </div>
-      )}
-    </div>
+  <section class="bande blanc fiche-suite">
     {reste.length > 0 && (
-      <ul class="enveloppe galerie" style="margin-top: 3rem">
-        {reste.map((p) => <li><Figure src={p} sizes="(min-width: 900px) 560px, 100vw" /></li>)}
-      </ul>
+      <div class="enveloppe">
+        <h2 class="titre2">{fr(lieux > 1 ? 'Chaque lieu en photos' : 'Le chantier en photos')}</h2>
+        <ol class="galerie etapes">
+          {reste.map((p) => <li><p class="etapes__nom">{decouper(p).nom}</p><Figure src={p} sizes="(min-width: 900px) 560px, 100vw" texte={decouper(p).detail} /></li>)}
+        </ol>
+      </div>
+    )}
+    {services.length > 0 && (
+      <div class="enveloppe" style="margin-top: 4rem">
+        <h2 class="titre2">{fr('Les services liés à ce chantier')}</h2>
+        <ul class="titres">{services.map((s) => <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span>{s.resume && <span>{fr(s.resume)}</span>}</a></li>)}</ul>
+      </div>
     )}
   </section>
   <section class="bande nuit">
-    <div class="enveloppe actions" style="margin-top: 0">
+    <div class="enveloppe appel">
+      <h2 class="titre2">{fr('Un projet du même ordre ?')}</h2>
+      <p>{fr('Parlez-nous de votre projet, nous vous conseillons.')}</p>
+    </div>
+    <div class="enveloppe actions">
       <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
       {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr(`Ensuite : ${suivante.titre}`)}</a>}
     </div>

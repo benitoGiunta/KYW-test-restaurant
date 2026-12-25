@@ -1,0 +1,21 @@
+# Révision finale · entreprise-generale-v2-d05 « Ton sur ton » (revue de collection, 24/12/2026)
+
+Entrée : section « d05 » de `data/portfolio-entreprise-generale-v2/REVUE-COLLECTION.md` (6,65), carte p3 et `jury/p3/controle.json`.
+Sortie : build OK ; `controle-gabarit` **0 FAIL**, 26 WARN (`qa/controle-revision.json` : page-pauvre 14, phrases-copiees-accueil 8,
+cliche-metier 3, image-surdimensionnee 1 ; plus aucun WARN contraste). `apercu.png` recopié (haut de l'accueil changé).
+Preuves : script Playwright `launch` (scratchpad `entreprise-generale-v2-d05rev/`), port 6328, 1440×900, 1024×768, 390×844, normal et réduit.
+
+| # | Niveau | Correction | État | Preuve |
+|---|---|---|---|---|
+| 1 | F1 design | Trois matières entières au premier écran ; « Pierre » lisible | fait | Titre resserré à gauche (h1 2 colonnes, chapeau et bouton à droite), tuiles = photo + mot posé **sur la teinte** sous la photo (plus de blanc sur les marches) + titre du chantier et flèche « → » (indique le lien). Mesure : 1440 tuiles y 323-867 (écran 900), 1024 y 276-692 (768), 390 mosaïque Pierre pleine largeur puis Brique/Bois côte à côte, y 335-790 (844) ; identique en réduit ; scrollWidth = largeur. Mot Pierre `#F1EBE2` sur `#4F5A62` (≈ 6,4:1). |
+| 2 | F1 design | Bandes « Carrelage » et « Blocs et béton » vides aux deux tiers | fait | `.cartes[data-n]` : 1 chantier = photo (1,6 fr) et texte côte à côte, 2 = deux moitiés, 3+ = grille. Remplissage mesuré à 1440 : brique 100 %, pierre 100 %, bois 100 %, carrelage 32 → 100 %, bloc 32 → 100 %. |
+| 3 | F1 créativité | Avant/après de la grange en grand comparateur, doigt et clavier | fait | `Comparateur.astro` : recadrages alignés `grange-avant/apres-comparateur.webp` (pignon et porte superposés, depuis transformation-01/03), `input type=range` natif transparent (glisser, toucher, flèches, Début/Fin), `aria-valuetext`, focus visible, étiquettes Avant/Après, poignée ; sans script 50/50. En tête de la fiche grange (474×738 à 1440, 357×555 à 390) et sur l'accueil (bloc Rénovation, à la place de la vignette). Clavier ←×25 → valeur 25, `--pos` 25 % ; glisser souris 20→85 % → 86 ; toucher à 85 % (390) → 87. |
+| 4 | F1 contenu | Couvertures finies et bien exposées | fait (dans la limite des photos) | Tuile Brique : volume en chantier avec bonbonnes (exterieur-08) → façade de la maison en brique (neuf-03, menuiseries posées), lien vers la fiche ; vue « bois » de l'accueil : annexe-01 (menuiseries non posées) → direct-2593 (annexe finie, même chantier) ; vue « brique » : neuf-05 (gros œuvre) → neuf-08. Couvertures : annexe brique annexe-03 → annexe-02 (gros œuvre terminé, la plus avancée), grange transformation-02 (isolation en cours) → transformation-03 (rénovée), salle de bain sanitaire-06 (sol brut, floue) → sanitaire-04 (douche finie). Exposition redressée (niveaux + gamma, sujet non retouché) : renovation-03 (luminance moyenne 76 → 112) et transformation-03 (102 → 113), servies par `data/expositions.ts` dans `Photo.astro` (alt, sujet et largeur_max inchangés). Non fait : l'annexe en brique et le garage n'ont aucune photo finie au dossier (déjà demandé dans `client/a-demander-au-client.md`). |
+| 5 | F2 technique | Contraste 2,43:1 sur « Toiture, isolation et façade » | fait | Cause : le fond `pierre` posé sur `body` par `:has(.ouverture)` avec un texte sombre en transition ; avec l'ouverture recomposée le contrôle ne relève plus aucun contraste (0 WARN contraste sur 21 pages, contre 2 avant, dont 2,63:1 sur /services/extensions/). |
+
+Effet de bord traité : la fiche grange tombait à 97 mots (FAIL page-pauvre) en perdant la légende de la photo de tête ; légende du comparateur
+tirée des sujets d'`actifs.json` (avant : grange et jardin en friche ; après : parement en pierre, pignon vitré, oculus, porte bois) et mode d'emploi du curseur.
+
+Fichiers : `src/components/Comparateur.astro` (nouveau), `src/data/expositions.ts` (nouveau), `src/components/Photo.astro` (servir la version exposée),
+`src/data/matieres.ts` (couvertures), `src/pages/index.astro`, `src/pages/realisations/index.astro`, `src/pages/realisations/[slug].astro`,
+`src/styles/gabarit.css` (bloc « Revue de collection »), photos `recadrages/grange-*-comparateur.webp`, `renovation-03-expo.webp`, `transformation-03-expo.webp`.

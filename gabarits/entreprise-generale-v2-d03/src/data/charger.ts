@@ -122,7 +122,7 @@ function personnes(actifs: Record<string, Actif>, ...listes: any[]): Personne[] 
   return p.length ? p.map((x) => ({ ...x, detail: Array.isArray(x.detail) ? x.detail.join(', ') : x.detail })) : null;
 }
 
-const ACTIF_VIDE = { chantier: null, services: null, phase: null, cadre: null, largeur_source: null, largeur_max: null, visage: null, droits: null };
+const ACTIF_VIDE = { type: null, chantier: null, services: null, phase: null, cadre: null, largeur_source: null, largeur_max: null, visage: null, droits: null };
 
 /** Photos d'une fiche : chaînes ou objets { src, alt, sujet, avant } → chemins ; l'alt manquant dans actifs.json
  *  y est ajouté (sujet), une photo « avant » est marquée phase en_cours. */
@@ -168,7 +168,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     if (!a?.fichier) continue;
     if (a.original && a.original !== a.fichier) ALIAS[a.original] = a.fichier;
     actifs[a.fichier] = {
-      fichier: a.fichier, sujet: str(a.sujet), chantier: str(a.chantier), services: strs(a.services), phase: a.phase ?? null,
+      fichier: a.fichier, sujet: str(a.sujet), chantier: str(a.chantier), services: strs(a.services), phase: a.phase ?? null, type: str(a.type),
       cadre: a.cadre ?? null, largeur_source: num(a.largeur_source), largeur_max: num(a.largeur_max), visage: a.visage ?? null, droits: str(a.droits),
     };
   }

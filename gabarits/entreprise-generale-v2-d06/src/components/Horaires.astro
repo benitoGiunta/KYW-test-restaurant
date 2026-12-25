@@ -7,7 +7,8 @@ import { grouper } from '../lib/horaires';
 interface Props { statut?: boolean; titre?: string | null }
 const { statut = true, titre = 'Horaires' } = Astro.props;
 const h = site.horaires;
-const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
+// Jours sans plage non affichés : les données ne disent que les jours ouverts (« fermé » serait inventé).
+const lignes = h?.semaine ? grouper(h.semaine).filter((l) => l.heures !== 'fermé') : h?.lignes ?? null;
 const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
 ---
 {h && (lignes || h.mention) && (

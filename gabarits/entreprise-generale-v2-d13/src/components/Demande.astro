@@ -1,11 +1,12 @@
 ---
 // La demande, une question à la fois. La validation, le résumé et le succès restent ceux de Formulaire.astro (socle) :
-// ce composant n'ajoute que le pas à pas, la progression, l'encart photo, la mémoire (localStorage) et l'envoi par e-mail.
+// ce composant n'ajoute que le pas à pas, la progression, les vignettes de la question 1, l'encart photo qui suit un
+// chantier de la question 2 à la question 6, et la mémoire (localStorage). L'envoi est celui du socle.
 // Sans JavaScript, toutes les questions s'affichent à la suite.
 import Formulaire from './Formulaire.astro';
 import Photo from './Photo.astro';
 import { site, e, tel } from '../data/site';
-import { CHAMPS, CHOIX, COURTS, ENCARTS, NB_QUESTIONS } from '../data/demande';
+import { CHAMPS, CHOIX, COURTS, ENCARTS, NB_QUESTIONS, photoService } from '../data/demande';
 import { legende, fondateur } from '../data/metier';
 import { fr } from '../lib/fr';
 import { grouper } from '../lib/horaires';
@@ -17,14 +18,20 @@ interface Props {
   plein?: boolean;
   /** Page devis : chaque segment porte le nom de sa question. */
   etapes?: boolean;
+  /** Fiche ou service : la série (ou la photo) qui remplace l'encart du type déjà répondu ; false : aucun encart. */
+  photo?: string | string[] | null | false;
   class?: string;
 }
-const { reponse = null, plein = false, etapes = false, class: classe } = Astro.props;
+const { reponse = null, plein = false, etapes = false, photo = null, class: classe } = Astro.props;
 const NOMS_ETAPES = [...CHAMPS.slice(0, NB_QUESTIONS - 1).map((c) => COURTS[c.nom] ?? c.libelle), fr('Plans, photos')];
 const preset = reponse && CHOIX.includes(reponse) ? reponse : null;
+const propre = typeof photo === 'string' ? [photo] : Array.isArray(photo) && photo.length ? photo : null;
+const encarts = ENCARTS.filter((x) => !(preset && photo === false && x.choix === preset)).map((x) => (preset && propre && x.choix === preset ? { ...x, serie: propre } : x));
+// Question 1 : chaque bloc porte la photo de son type (posée dans le bloc du socle au chargement).
+const vignettes = (site.services ?? []).map((s) => ({ choix: s.nom, src: photoService(s.id) })).filter((x) => x.src);
 const methode = site.methode?.[0]?.texte ?? null;
 const lignes = site.horaires?.semaine ? grouper(site.horaires.semaine) : site.horaires?.lignes ?? [];
-const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
+const bureau = lignes.filter((l) => l.heures !== 'fermé').map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
 ---
 <div class:list={['demande', plein && 'demande--plein', classe]} data-demande data-reponse={preset ?? undefined} data-courts={JSON.stringify(COURTS)} data-email={e.email ?? undefined} data-questions={NB_QUESTIONS}>
   <ol class="demande__segments" aria-hidden="true">
@@ -39,29 +46,35 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
   <div class="demande__corps">
     <div class="demande__scene">
       <p class="demande__compteur" aria-live="polite">{`1 sur ${NB_QUESTIONS}`}</p>
-      <Formulaire champs={CHAMPS} replier={false} id="demande" envoyer="Envoyer ma demande" titreSucces={fr('Votre demande est prête.')} />
-      {e.email && <p class="demande__mailto">{fr(`À l’envoi, votre messagerie s’ouvre avec la demande rédigée, adressée à ${e.email}.`)}</p>}
+      <p class="demande__travaux" hidden>{fr('Travaux :')} <strong data-travaux></strong>, <button class="lien" type="button" data-modifier-travaux>modifier</button></p>
+      <Formulaire champs={CHAMPS} replier={false} id="demande" envoyer="Envoyer ma demande" titreSucces={fr('Merci, votre demande est envoyée.')} />
       <div class="demande__nav">
         <button class="lien" type="button" data-precedent hidden>Question précédente</button>
         <button class="bouton bouton--principal" type="button" data-suivant hidden>Question suivante</button>
         <button class="lien" type="button" data-recommencer hidden>Recommencer</button>
       </div>
     </div>
-    {ENCARTS.map((x) => (
-      <figure class="demande__encart" data-encart={x.choix} hidden>
-        <div class="cadre"><Photo src={x.src} sizes="(min-width: 1024px) 360px, 112px" largeurs={[240, 480, 720]} /></div>
-        <figcaption class="legende">{legende(x.src!)}</figcaption>
-      </figure>
+    {encarts.map((x) => (
+      <div class="demande__encart" data-encart={x.choix} data-vues={x.serie.length} hidden>
+        {x.serie.map((src, k) => (
+          <figure class="demande__vue" data-vue={k} hidden={k > 0}>
+            <div class="cadre"><Photo src={src} sizes="(min-width: 640px) 360px, 100vw" largeurs={[360, 480, 720, 1080]} /></div>
+            <figcaption class="legende">{legende(src)}</figcaption>
+          </figure>
+        ))}
+      </div>
     ))}
+    <template data-vignettes>
+      {vignettes.map((x) => <span class="champ__vignette" data-pour={x.choix}><Photo src={x.src!} alt="" sizes="(min-width: 1024px) 320px, 50vw" largeurs={[360, 480, 720]} /></span>)}
+    </template>
   </div>
   {tel && fondateur && (
     <p class="demande__appel">{fr(`Ou appelez ${fondateur.nom}`)} <a href={tel.href}>{tel.texte}</a></p>
   )}
   <template data-suite>
-    <p class="demande__suite">{fr('Envoyez l’e-mail qui vient de s’ouvrir : votre demande nous arrive ainsi.')}</p>
     {methode && <p class="demande__suite">{methode}</p>}
     {bureau && <p class="demande__suite">{fr(`Au bureau\u00A0: ${bureau}.`)}</p>}
-    <p><a class="lien" data-mailto>Ouvrir à nouveau l’e-mail</a></p>
+    {e.email && <p class="demande__suite">{fr('Plans et photos : envoyez-les à')} <a class="lien" href={`mailto:${e.email}`}>{e.email}</a>.</p>}
   </template>
 </div>
 
@@ -85,8 +98,8 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
     const prec = racine.querySelector<HTMLButtonElement>('[data-precedent]')!;
     const suiv = racine.querySelector<HTMLButtonElement>('[data-suivant]')!;
     const zero = racine.querySelector<HTMLButtonElement>('[data-recommencer]')!;
-    const mention = racine.querySelector<HTMLElement>('.demande__mailto');
     const nav = racine.querySelector<HTMLElement>('.demande__nav')!;
+    const travaux = racine.querySelector<HTMLElement>('.demande__travaux')!;
     let i = 0;
     let premier = true;
 
@@ -139,7 +152,8 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
 
     // La question suivante glisse (260 ms) : vers le haut en bureau, de côté au doigt (sens = avancer ou revenir).
     function glisser(el: Element, sens: number, delai = 0, duree = 260) {
-      const d = 28 * sens;
+      // De côté (au doigt), l'amplitude reste sous la marge de page : un bloc pleine largeur ne déborde jamais de l'écran.
+      const d = (large() ? 28 : 12) * sens;
       const depart = large() ? `translateY(${d}px)` : `translateX(${d}px)`;
       el.animate([{ opacity: 0, transform: depart }, { opacity: 1, transform: 'none' }], { duration: duree, delay: delai, easing: DOUX, fill: 'backwards' });
     }
@@ -169,7 +183,8 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
 
     // Au doigt (ou si la réponse a changé la hauteur), ramener la question en vue.
     function enVue() {
-      const r = compteur.getBoundingClientRect();
+      // Au doigt, on ramène les segments (la progression reste visible au-dessus de la question).
+      const r = (large() ? compteur : racine.querySelector<HTMLElement>('.demande__segments') ?? compteur).getBoundingClientRect();
       const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 64;
       if (r.top < h + 8 || r.top > innerHeight * 0.55) window.scrollTo({ top: scrollY + r.top - h - 16, behavior: anime() ? 'smooth' : 'auto' });
     }
@@ -203,6 +218,7 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
         retour.type = 'button';
         retour.className = 'demande__ligne';
         retour.textContent = saisie(b) || 'Ajouter';
+        retour.toggleAttribute('data-vide', !saisie(b));
         retour.setAttribute('aria-label', `${courts[b.dataset.champ!]}\u00A0: ${retour.textContent}. Modifier`);
         retour.addEventListener('click', () => montrer(k, true));
         dd.append(retour);
@@ -213,25 +229,45 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
       recap.append(titre, dl);
     }
 
+    // Question 1 : la photo de chaque type entre dans son bloc (le bloc du socle reste le libellé du choix).
+    const modele = racine.querySelector<HTMLTemplateElement>('template[data-vignettes]');
+    blocs[0].querySelectorAll<HTMLElement>('.champ__option').forEach((o) => {
+      const v = o.querySelector<HTMLInputElement>('input')?.value;
+      const vig = [...(modele?.content.children ?? [])].find((x) => (x as HTMLElement).dataset.pour === v);
+      if (vig) { o.prepend(vig.cloneNode(true)); o.classList.add('a-vignette'); }
+    });
+
     let encartVu: HTMLElement | null = null;
     function encart() {
       const type = saisie(blocs[0]);
       let vu: HTMLElement | null = null;
       racine.querySelectorAll<HTMLElement>('[data-encart]').forEach((f) => {
-        f.hidden = !(i > 0 && f.dataset.encart === type);
+        f.hidden = !(i > 0 && i < N && f.dataset.encart === type);
         if (!f.hidden) vu = f;
       });
       racine.classList.toggle('a-encart', !!vu);
-      // Entrée de l'encart quand le type change : la photo se découvre (rideau), la légende suit.
-      if (vu && vu !== encartVu && anime()) {
-        const f = vu as HTMLElement;
+      // De la question 2 à la question 6, l'encart avance dans le chantier : une vue par étape de la demande.
+      let vueVue: HTMLElement | null = null;
+      if (vu) {
+        const n = Number((vu as HTMLElement).dataset.vues) || 1;
+        const k = Math.min(n - 1, Math.floor(((i - 1) * n) / (N - 1)));
+        (vu as HTMLElement).querySelectorAll<HTMLElement>('[data-vue]').forEach((x) => {
+          x.hidden = Number(x.dataset.vue) !== k;
+          if (!x.hidden) vueVue = x;
+        });
+      }
+      // Entrée d'une vue (type changé ou chantier qui avance) : la photo se découvre (rideau), la légende suit.
+      if (vueVue && vueVue !== vueAvant && anime()) {
+        const f = vueVue as HTMLElement;
         const depuis = large() ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)';
         f.querySelector('.cadre')?.animate([{ clipPath: depuis }, { clipPath: 'inset(0)' }], { duration: 560, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
         f.querySelector('img')?.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 900, easing: DOUX });
         f.querySelector('.legende')?.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 300, easing: DOUX, fill: 'backwards' });
       }
       encartVu = vu;
+      vueAvant = vueVue;
     }
+    let vueAvant: HTMLElement | null = null;
 
     const memoriser = () => ecrire({ i, valeurs: valeurs() });
 
@@ -242,7 +278,9 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
       const fin = i === N;
       blocs.forEach((b, k) => (b.hidden = fin ? k < N : k !== i));
       recap.hidden = envoyer.hidden = !fin;
-      if (mention) mention.hidden = !fin;
+      const t = saisie(blocs[0]);
+      travaux.hidden = !(i > 0 && !fin && t);
+      travaux.querySelector('[data-travaux]')!.textContent = t;
       suiv.hidden = fin || i === 0;
       prec.hidden = i === 0;
       zero.hidden = i === 0;
@@ -285,14 +323,16 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
     const repris = memoire && (!reponse || memoire.valeurs?.type_travaux === reponse) ? memoire.i : 0;
     montrer(reponse ? Math.max(1, repris) : repris);
 
-    blocs[0].querySelectorAll<HTMLElement>('.champ__option').forEach((l) =>
+    // Questions à tuiles (travaux, budget, échéance) : un clic choisit et passe à la question suivante.
+    blocs.slice(0, N).forEach((b, k) => b.querySelectorAll<HTMLElement>('.champ__option').forEach((l) =>
       l.addEventListener('click', (ev) => {
         if (ev.detail === 0) return;
         // Le bloc choisi passe à l'ambre et se tasse d'un rien, puis la question suivante glisse.
         if (anime()) l.animate([{ transform: 'scale(0.97)' }, { transform: 'none' }], { duration: 240, easing: DOUX });
-        setTimeout(() => { montrer(1); memoriser(); enVue(); }, anime() ? 200 : 0);
-      }));
-    blocs[0].addEventListener('change', () => { suiv.hidden = false; memoriser(); });
+        setTimeout(() => { montrer(k + 1); memoriser(); enVue(); }, anime() ? 200 : 0);
+      })));
+    blocs[0].addEventListener('change', () => { suiv.hidden = false; memoriser(); encart(); });
+    travaux.querySelector('[data-modifier-travaux]')!.addEventListener('click', () => { montrer(0, true); memoriser(); });
     form.addEventListener('input', (ev) => {
       const erreur = (ev.target as HTMLElement).closest('[data-champ]')?.querySelector<HTMLElement>('.champ__erreur');
       if (erreur && !form.querySelector('[aria-invalid]')) erreur.hidden = true;
@@ -320,21 +360,15 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
       faux.querySelector<HTMLElement>('input, textarea')?.focus();
     });
 
-    racine.addEventListener('formulaire:succes', (ev) => {
-      const v = (ev as CustomEvent<Record<string, string>>).detail;
-      const corps = Object.entries(v).map(([k, x]) => `${courts[k]}\u00A0: ${x}`).join('\n');
-      const lien = `mailto:${racine.dataset.email}?subject=${encodeURIComponent(`Demande de devis, ${v.type_travaux ?? 'travaux'}, ${v.commune ?? ''}`)}&body=${encodeURIComponent(corps)}`;
+    // Succès du socle (résumé, « Modifier ma demande ») ; on y ajoute la suite et on vide la mémoire.
+    racine.addEventListener('formulaire:succes', () => {
       const succes = racine.querySelector<HTMLElement>('.formulaire__succes')!;
-      succes.querySelectorAll('.demande__suite, [data-ajout]').forEach((x) => x.remove());
+      succes.querySelectorAll('.demande__suite').forEach((x) => x.remove());
       const suite = racine.querySelector<HTMLTemplateElement>('template[data-suite]')!.content.cloneNode(true) as DocumentFragment;
-      suite.querySelector<HTMLAnchorElement>('[data-mailto]')!.href = lien;
-      suite.querySelector('[data-mailto]')!.parentElement!.setAttribute('data-ajout', '');
       succes.querySelector('.formulaire__resume')!.after(suite);
       nav.hidden = true;
-      if (mention) mention.hidden = true;
-      compteur.textContent = 'Récapitulatif';
+      compteur.textContent = 'Demande envoyée';
       ecrire(null);
-      if (racine.dataset.email) location.href = lien;
     });
     racine.querySelector('.formulaire__modifier')!.addEventListener('click', () => { nav.hidden = false; montrer(N, true); memoriser(); });
   });
@@ -349,7 +383,7 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
   .demande__segments li.est-plein + li:not(.est-plein)::after { transition-duration: 0.26s; }
   .demande__etapes { display: none; }
   @media (min-width: 640px) {
-    .demande__etapes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); margin-top: 0.5rem; font-size: var(--t-petit); color: var(--c-discret); }
+    .demande__etapes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); margin-top: 0.5rem; font-size: 1rem; font-weight: 600; color: var(--c-discret); }
     .demande__etapes li { transition: color 0.3s ease; }
     .demande__etapes li.est-plein { color: var(--c-texte); }
     .demande__etapes li.est-courant { color: var(--c-accent); font-weight: 600; }
@@ -383,7 +417,18 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
   .demande .champ__option:hover::before { transform: none; }
   .demande .champ__option:has(input:checked)::before { transform: scaleY(0); }
   .demande .champ__option:active { background: var(--c-bloc-survol); }
-  .demande .champ__option:last-child { grid-column: 1 / -1; }
+  .demande .champ__option:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Budget et échéance : les tuiles du socle, deux par rangée, plus basses que celles de la question 1. */
+  .demande :is([data-champ='budget'], [data-champ='echeance']) .champ__option { min-height: 3.5rem; }
+  .demande :is([data-champ='budget'], [data-champ='echeance']) label.champ__option { font-family: var(--f-texte); font-size: var(--t-texte); font-weight: 600; }
+  /* Question 1 : la photo du type en tête du bloc (jamais en fond : le libellé reste sur l'aplat). */
+  .demande .champ__option.a-vignette { flex-direction: column; justify-content: flex-start; gap: 0; padding: 0; }
+  .champ__vignette { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: clip; }
+  .champ__vignette img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .demande .champ__option.a-vignette:hover .champ__vignette img { transform: scale(1.04); }
+  .demande .champ__option.a-vignette:has(input:checked) .champ__vignette img { opacity: 0.85; }
+  .demande .champ__option.a-vignette { gap: 0; }
+  .demande .champ__option.a-vignette > :not(.champ__vignette) { margin-block: auto; padding: 0.6rem var(--u); }
   .demande .champ label.champ__option { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.2; }
   .demande .champ__option:hover { background: var(--c-bloc-survol); }
   .demande .champ__option input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -401,8 +446,11 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
   .demande__recap dt { color: var(--c-discret); font-size: var(--t-petit); }
   .demande__ligne { width: 100%; min-height: 44px; padding: 0.3rem 0; border: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
   .demande__ligne:hover { color: var(--c-accent); }
-  .demande__mailto { text-align: center; margin-inline: auto; font-size: var(--t-petit); color: var(--c-discret); }
-  .demande:not(.est-pas-a-pas) .demande__mailto { display: none; }
+  /* JURY-2 : une ligne vide est un bouton ambre souligné ; une ligne remplie dit « modifier ». */
+  .demande__ligne[data-vide] { color: var(--c-accent); text-decoration: underline; text-underline-offset: 0.25em; }
+  /* JURY final 3 : « modifier » dans sa propre colonne à droite, sans point médian, cible de 24 px au moins. */
+  .demande__ligne:not([data-vide]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--u); }
+  .demande__ligne:not([data-vide])::after { content: 'modifier'; display: inline-flex; align-items: center; min-height: 28px; color: var(--c-accent); font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
   .demande__nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--u) * 2); }
   .demande__nav .lien { min-height: 44px; }
   .demande__appel { text-align: center; margin-inline: auto; }
@@ -410,39 +458,82 @@ const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
   .demande .formulaire__succes { margin-inline: auto; text-align: center; justify-items: center; }
   .demande .formulaire__resume { text-align: left; }
 
-  .demande__encart { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--u); align-items: center; }
-  .demande__encart .cadre { --ratio: 1 / 1; overflow: hidden; }
-  .demande__encart { order: -1; }
-  .demande[data-etape='6'] .tete__chapo { display: none; }
+  /* Au doigt : une bande photo de 160 px sous la question (au-dessus des blocs sur la question 1 de l'accueil). */
+  .demande__encart { display: grid; gap: 0.4rem; }
+  .demande__encart .cadre { aspect-ratio: auto; height: 160px; overflow: hidden; }
+  .demande__encart .cadre img { width: 100%; height: 100%; object-fit: cover; }
+  .demande--plein[data-etape='0'] .demande__encart { display: none; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .demande__encart { width: min(100%, 360px); margin-inline: auto; }
+    .demande__encart .cadre { height: auto; aspect-ratio: 3 / 2; }
+  }
+  .demande__travaux { align-self: center; text-align: center; color: var(--c-discret); }
+  .demande__travaux strong { color: var(--c-texte); font-weight: 600; }
+  .demande__travaux .lien { min-height: 44px; padding: 0 0.2em; background: none; border: 0; color: var(--c-accent); text-decoration: underline; cursor: pointer; font: inherit; }
+  /* Dès la question 2, l'en-tête se réduit : la question et la progression restent dans l'écran. */
+  .demande.est-pas-a-pas:not([data-etape='0']) .tete__chapo { display: none; }
+  .demande.est-pas-a-pas:not([data-etape='0']) .tete h1 { font-size: var(--t-l); }
+  .demande.est-pas-a-pas:not([data-etape='0']) .tete .tete__phrase { max-width: none; }
   .demande__ligne { transition: color 0.18s ease; }
   .demande__encart .legende { margin: 0; }
   @media (min-width: 1024px) {
+    /* JURY final 3 : encart à 360 px au plus (cahier). */
     .demande.a-encart .demande__corps { grid-template-columns: minmax(0, 1fr) 360px; gap: calc(var(--u) * 3); }
-    .demande__encart { grid-column: 2; grid-row: 1; display: block; align-self: start; order: 0; }
-    .demande__encart .cadre { --ratio: 4 / 3; }
+    .demande__encart { grid-column: 2; grid-row: 1; display: block; align-self: start; order: 0; width: 100%; max-width: 360px; }
+    .demande--plein[data-etape='0'] .demande__corps { grid-template-columns: minmax(0, 1fr); }
+    .demande--plein { position: relative; }
+    .demande__encart .cadre { height: auto; aspect-ratio: 4 / 3; }
+
     .demande__encart .legende { margin-top: 0.4rem; }
     .demande--plein { min-height: calc(100svh - var(--entete-h)); }
     .demande--plein .demande__corps { flex: 1; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
     .demande--plein .demande__scene, .demande--plein .formulaire, .demande--plein .formulaire form { flex: 1; }
     .demande--plein .formulaire { display: flex; flex-direction: column; }
     .demande--plein .champ--groupe { flex: 1; display: flex; flex-direction: column; }
-    .demande--plein .champ__options { flex: 1; grid-auto-rows: minmax(6.5rem, 1fr); max-height: 22rem; }
-    .demande .champ__options { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .demande .champ__option { grid-column: span 3; }
-    .demande .champ__option:nth-child(n + 5) { grid-column: span 4; }
-    .demande .champ__option:last-child { grid-column: span 4; }
-    .demande .champ label.champ__option { font-size: var(--t-l); }
+    /* Blocs à vignette : la rangée prend la hauteur de son contenu (photo + libellé sur deux lignes, jamais coupé). */
+    .demande--plein [data-champ='type_travaux'] .champ__options { flex: 0 0 auto; grid-auto-rows: auto; }
+    .demande [data-champ='type_travaux'] label.champ__option { font-size: var(--t-l); }
+    .demande [data-champ='type_travaux'] label.champ__option.a-vignette { font-size: var(--t-m); }
     .demande.a-encart .champ label, .demande.a-encart .champ legend { text-wrap: balance; }
+    .demande.a-encart .champ label.champ__option { font-size: var(--t-m); }
     /* Questions 2 à 6 : la question et sa navigation forment un seul groupe, centré dans la hauteur. */
-    .demande--plein.est-pas-a-pas:not([data-etape='0']) .demande__scene { justify-content: center; }
+    .demande--plein.est-pas-a-pas:not([data-etape='0']) .demande__scene { justify-content: flex-start; }
     .demande--plein.est-pas-a-pas:not([data-etape='0']) .formulaire,
     .demande--plein.est-pas-a-pas:not([data-etape='0']) .formulaire form { flex: 0 0 auto; }
     /* Récapitulatif : lignes sur deux colonnes, coordonnées sur une rangée ; le bouton d'envoi tient dans l'écran. */
-    .demande[data-etape='6'] .formulaire form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u) calc(var(--u) * 1.5); }
-    .demande[data-etape='6'] .formulaire form > * { grid-column: 1 / -1; }
-    .demande[data-etape='6'] .formulaire form > :is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) { grid-column: auto; width: 100%; }
+    /* JURY final 2 : récapitulatif et coordonnées en une seule colonne de même largeur. */
+    .demande[data-etape='6'] .formulaire form { display: grid; grid-template-columns: minmax(0, 36rem); justify-content: center; gap: var(--u); }
+    .demande[data-etape='6'] .formulaire form > * { grid-column: 1 / -1; width: 100%; }
     .demande[data-etape='6'] .formulaire form > [type='submit'] { justify-self: center; margin-top: var(--u); }
-    .demande__recap { width: min(100%, 52rem); gap: var(--u); }
-    .demande__recap dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .demande__recap { width: 100%; gap: var(--u); }
+    .demande__recap dl { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .demande[data-etape='6'] .formulaire form { align-items: start; }
+  }
+  @media (max-width: 899px) { .demande__etapes { display: none; } }
+  /* JURY final 3 : les sept réponses et leurs libellés tiennent au premier écran (1440×900, 768×1024) :
+     4 + 3 dès 640 px, photo à hauteur bornée par l'écran, « Autre » (sans photo) étroit. */
+  @media (min-width: 640px) {
+    .demande [data-champ='type_travaux'] .champ__options { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .demande [data-champ='type_travaux'] .champ__option { grid-column: span 3; }
+    .demande [data-champ='type_travaux'] .champ__option:nth-child(n + 5) { grid-column: span 5; }
+    .demande [data-champ='type_travaux'] .champ__option:last-child { grid-column: span 2; }
+    .demande [data-champ='type_travaux'] .champ__vignette { aspect-ratio: auto; height: clamp(80px, min(17svh, 13vw), 170px); }
+    .demande--plein[data-etape='0'] .tete .tete__phrase { max-width: none; }
+    .demande--plein[data-etape='0'] .tete__chapo { margin-top: 0.4rem; }
+  }
+  @media (max-width: 639px) {
+    .demande [data-champ='type_travaux'] .champ__option:not(.a-vignette) { min-height: 3rem; }
+  }
+  /* Champ surface : sans flèches natives. */
+  .demande input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+  .demande input[type='number']::-webkit-inner-spin-button, .demande input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  /* Au téléphone, question 1 : titre et chapô resserrés, les sept réponses tiennent dans l'écran. */
+  @media (max-width: 639px) {
+    .demande--plein[data-etape='0'] .tete h1 .tete__phrase { font-size: clamp(1.75rem, 7.2vw, 1.95rem); line-height: 1.1; }
+    .demande--plein[data-etape='0'] .tete__chapo { font-size: var(--t-petit); margin-top: 0.3rem; }
+    .demande--plein[data-etape='0'] .tete__accroche { margin-bottom: 0.2rem; }
+    .demande--plein[data-etape='0'] [data-champ='type_travaux'] legend { font-size: 1.3rem; }
+    .demande [data-champ='type_travaux'] .champ__vignette { aspect-ratio: 16 / 9; }
+    .demande [data-champ='type_travaux'] .champ__option.a-vignette > :not(.champ__vignette) { padding: 0.4rem 0.5rem; font-size: 1rem; line-height: 1.2; }
   }
 </style>

@@ -84,7 +84,7 @@ export interface Parcours {
 /** Une photo d'actifs.json (étape 01c). `fichier` = chemin relatif à src/ (« photos/x.webp »). */
 export interface Actif {
   fichier: string; sujet: string | null; chantier: string | null; services: string[] | null;
-  phase: 'fini' | 'en_cours' | null; cadre: 'ok' | 'a_recadrer' | 'exclure_grand_format' | null;
+  type: string | null; phase: 'fini' | 'en_cours' | null; cadre: 'ok' | 'a_recadrer' | 'exclure_grand_format' | null;
   largeur_source: number | null; largeur_max: number | null; visage: boolean | null; droits: string | null;
 }
 

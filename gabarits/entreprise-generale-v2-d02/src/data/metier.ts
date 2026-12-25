@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { couverture } from './chantier';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 
@@ -19,7 +20,7 @@ export const legende = (src: string) => {
 };
 
 /** Première photo terminée de la réalisation, sinon la première. */
-export const vignette = (r: Realisation) => r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
+export const vignette = (r: Realisation) => couverture(r);
 
 export const servicesDe = (r: Realisation): Service[] =>
   site.services?.filter((s) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))) ?? [];

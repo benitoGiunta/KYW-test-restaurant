@@ -22,18 +22,21 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 .t-ardoise { --aplat: var(--t-ardoise); --sur: #f4f1e4; }
 .t-ocre { --aplat: var(--t-ocre); --sur: #1e1a10; }
 .t-prune { --aplat: var(--t-prune); --sur: #f4f1e4; }
+.t-olive { --aplat: var(--t-olive); --sur: #f4f1e4; }
+/* Révision finale 3 (F2) : neutre des pages utilitaires (zone, mentions) ; les couleurs restent aux métiers. */
+.t-encre { --aplat: #2b2a26; --sur: #f4f1e4; }
 
 /* Intercalaire : un onglet (un cinquième de la largeur, en escalier) au-dessus d'un aplat */
 .intercalaire { color: var(--sur); --focus: var(--sur); scroll-margin-top: var(--entete-h); }
 .intercalaire__tete { display: flex; min-height: var(--onglet-h); align-items: stretch; }
-.intercalaire__onglet { margin: 0 0 0 calc(var(--rang) * 7.5%); width: 70%; display: flex; align-items: stretch; background: var(--aplat); font-family: var(--f-texte); font-size: 1rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.2; }
+.intercalaire__onglet { margin: 0 0 0 calc(var(--rang) * 7.5%); width: 70%; display: flex; align-items: stretch; background: var(--aplat); font-family: var(--f-texte); font-size: 1.125rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.2; }
 .intercalaire__onglet > * { display: flex; align-items: center; gap: 0.75em; width: 100%; padding: 0.4rem var(--marge); text-decoration: none; }
 .intercalaire__onglet a { background: linear-gradient(var(--sur), var(--sur)) no-repeat top / 100% 0; transition: background-size 0.18s ease-out; }
 .intercalaire__onglet a:hover, .intercalaire__onglet a:focus-visible { background-size: 100% 4px; }
 .intercalaire__onglet a:hover .intercalaire__nom { text-decoration: underline; text-underline-offset: 0.2em; }
 .intercalaire__onglet a:active { background-size: 100% 6px; }
 .intercalaire__onglet a:focus-visible { outline-offset: -6px; }
-.intercalaire__num { font-variant-numeric: tabular-nums; }
+.intercalaire__num { font-variant-numeric: tabular-nums; font-family: var(--f-titre); font-size: 1.75rem; font-weight: 600; line-height: 1; }
 .intercalaire__corps { background: var(--aplat); padding-block: calc(var(--u) * 4); }
 .intercalaire__corps :focus-visible { outline-color: var(--sur); }
 @media (min-width: 900px) {
@@ -53,34 +56,48 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 /* Classeur : sur grand écran, une scène collante ; chaque aplat suivant monte et se pose sous l'onglet du précédent,
    un aplat tous les --pas de défilement (timeline de défilement CSS, aucun script), puis --repos sur la pile complète.
    Course de la scène : suivants × pas + repos (4 × 40 + 20 = 180 vh à l'accueil), le contenu change tous les 40 vh. */
-.classeur { --pas: 40svh; --repos: 20svh; }
-.classeur__pas { display: none; height: var(--pas); }
+/* Révision 2 : course 4 × (22 + 11) + 10 = 142 vh à l'accueil (sous 150), un aplat tous les 33 vh. */
+.classeur { --pas: 22svh; --palier: 11svh; --repos: 10svh; }
+.classeur__pas { display: none; height: calc(var(--pas) + var(--palier)); }
 html.motion [data-motion='pile']:not(.est-visible) { opacity: 1; translate: none; }
 @media (min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .classeur:not(.classeur--flux) {
       view-timeline: --pile block;
-      height: calc(100svh - var(--entete-h) + var(--suivants) * var(--pas) + var(--repos));
-      --depart: calc(100svh - var(--entete-h));
+      /* Revue de collection : la pile passe sous l'en-tête (marge négative, scène de 100svh dont le haut est réservé à
+         l'en-tête). Elle reste collée jusqu'au bout de la course mesurée depuis le haut du classeur, et la pile complète
+         reste lisible : 01 et 02 ne passent plus sous l'en-tête. Même correspondance défilement → pose qu'avant. */
+      margin-top: calc(-1 * var(--entete-h));
+      height: calc(100svh + var(--suivants) * (var(--pas) + var(--palier)) + var(--repos));
+      --depart: 100svh;
     }
     .classeur:not(.classeur--flux) > .classeur__pas { display: block; visibility: hidden; position: absolute; }
-    .classeur:not(.classeur--flux) > .classeur__scene { position: sticky; top: var(--entete-h); height: calc(100svh - var(--entete-h)); overflow: clip; }
-    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire { position: absolute; inset: calc(var(--rang) * var(--onglet-h)) 0 0; display: flex; flex-direction: column; }
+    .classeur:not(.classeur--flux) > .classeur__scene { position: sticky; top: 0; box-sizing: border-box; height: 100svh; padding-top: var(--entete-h); overflow: clip; }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire { position: absolute; inset: calc(var(--entete-h) + var(--rang) * var(--onglet-h)) 0 0; display: flex; flex-direction: column; }
     .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:first-child { position: relative; inset: auto; height: 100%; }
+    /* Rangée d'onglet d'un aplat empilé : fond uni à la teinte de l'aplat qu'il recouvre ; de chaque aplat recouvert il ne
+       reste que son onglet sur sa teinte, ni lamelle de photo ni titre tranché (révision 2). */
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:not(:first-child) > .intercalaire__tete { background: var(--aplat-avant, transparent); }
+    /* L'onglet 02 dépasse sous le premier écran : il annonce la suite. */
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:nth-child(2) { --depasse: var(--onglet-h); }
     .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:not(:first-child) {
       animation: intercalaire-pose cubic-bezier(0.25, 0.6, 0.3, 1) both;
       animation-timeline: --pile;
-      animation-range: cover calc(var(--depart) + (var(--rang) - 1) * var(--pas)) cover calc(var(--depart) + var(--rang) * var(--pas));
+      animation-range: cover calc(var(--depart) + (var(--rang) - 1) * (var(--pas) + var(--palier)) + var(--palier)) cover calc(var(--depart) + var(--rang) * (var(--pas) + var(--palier)));
     }
-    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire > .intercalaire__corps { flex: 1; display: grid; align-content: safe center; padding-block: calc(var(--onglet-h) + var(--u)) var(--u); min-height: 0; }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire > .intercalaire__corps { flex: 1; display: grid; align-content: start; padding-block: calc(var(--u) * 2) calc(var(--onglet-h) + var(--u)); min-height: 0; }
+    /* Révision finale 3 : seul le premier aplat garde la réserve de l'onglet 02 qui dépasse ; les suivants sont recouverts
+       par l'aplat d'après (sous son onglet) ou, pour le dernier, ne le sont pas. */
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:not(:first-child) > .intercalaire__corps { padding-bottom: var(--u); }
   }
 }
-@keyframes intercalaire-pose { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes intercalaire-pose { from { transform: translateY(calc(100% - var(--depasse, 0px))); } to { transform: none; } }
 
 /* Contenu d'un aplat : texte à gauche, photo à droite */
 .feuille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: center; }
 .feuille > * { min-width: 0; }
-.phrase { font-family: var(--f-titre); font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.15; letter-spacing: -0.01em; max-width: 15ch; }
+/* Révision finale 3 : taille liée aussi à la hauteur (l'aplat 05 de la pile tient à 1280×800 et 1366×768). */
+.phrase { font-family: var(--f-titre); font-size: clamp(2rem, min(1.2rem + 3vw, 6svh), 3.75rem); line-height: 1.15; letter-spacing: -0.01em; max-width: 15ch; }
 .vue > img { width: 100%; height: auto; }
 .vue figcaption, .legende { font-size: var(--t-petit); line-height: 1.45; margin-top: 0.6rem; max-width: 52ch; }
 .legende { color: var(--c-discret); }
@@ -95,6 +112,8 @@ html.motion [data-motion='pile']:not(.est-visible) { opacity: 1; translate: none
 @supports (animation-timeline: view()) {
   .classeur:not(.classeur--flux) .classeur__scene .vue > img { max-height: calc(100svh - var(--entete-h) - (var(--rang) + 2) * var(--onglet-h) - 2 * var(--u) - 6rem); width: auto; max-width: 100%; margin-left: auto; }
   .classeur:not(.classeur--flux) .classeur__scene .vue figcaption { margin-left: auto; text-align: right; }
+  /* Héros : la photo et sa légende s'arrêtent au-dessus de l'onglet 02 qui dépasse (révision 2) */
+  .classeur:not(.classeur--flux) .classeur__scene .vue.vue--affiche { bottom: var(--onglet-h); }
   /* Index des réalisations : les vignettes d'un aplat occupent toute la largeur, photo bornée par la place laissée */
   .classeur:not(.classeur--flux) .classeur__scene ul.vignettes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: calc(var(--u) * 2) calc(var(--u) * 3); }
   .classeur:not(.classeur--flux) .classeur__scene ul.vignettes .cadre { aspect-ratio: auto; height: clamp(9rem, calc(100svh - var(--entete-h) - (var(--rang) + 2) * var(--onglet-h) - 2 * var(--u) - 13rem), 26rem); }
@@ -103,9 +122,16 @@ html.motion [data-motion='pile']:not(.est-visible) { opacity: 1; translate: none
 }
 
 /* Vignettes légendées */
-.vignettes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+.vignettes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+.vignettes--quatre { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+@media (min-width: 640px) and (max-width: 1279px) { .vignettes--quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .vignettes > * { min-width: 0; }
-.vignettes h3 { font-size: 1.5rem; margin-top: 0.75rem; }
+.vignettes h3 { font-size: 1.5rem; margin-top: 1rem; line-height: 1.2; }
+.vignettes li > p { margin-top: 0.5rem; max-width: 48ch; }
+.carte__titre a { text-decoration: none; }
+.carte__titre a:hover, .carte__titre a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+/* 640–1279 : une carte seule sur sa rangée prend toute la largeur (révision 2) */
+@media (min-width: 640px) and (max-width: 1279px) { .vignettes:not(.vignettes--quatre) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vignettes:not(.vignettes--quatre) > li:nth-child(odd):last-child { grid-column: 1 / -1; } }
 .vignettes h3 a { display: inline-block; min-height: 24px; }
 
 /* Lignes (services, équipe, faits) */
@@ -122,4 +148,31 @@ html.motion [data-motion='pile']:not(.est-visible) { opacity: 1; translate: none
 nav > .intercalaire .intercalaire__corps { padding-block: 0.4rem; }
 .lignes .personne__nom { font-family: var(--f-titre); font-size: 1.5rem; }
 
-@media (max-width: 599px) { .entete__nom { white-space: normal; line-height: 1.1; font-size: 0.9375rem; } }
+/* Révision finale 3 (F2) : la marque devient un onglet (aplat sapin, crème, angle droit, liseré haut), comme les intercalaires. */
+.entete__nom { display: inline-block; background: var(--t-sapin); color: #f4f1e4; font-family: var(--f-titre); font-weight: 600; letter-spacing: -0.005em; padding: 0.45rem 0.9rem 0.4rem; border-top: 4px solid var(--t-ocre); line-height: 1.15; }
+@media (max-width: 599px) { .entete__nom { font-size: 0.9375rem; padding: 0.3rem 0.6rem 0.3rem; white-space: normal; line-height: 1.05; max-width: 7.5rem; } }
+
+/* Révision 2 : page à onglet-titre (404) : même marge sous l'en-tête que les autres pages. */
+main > .intercalaire--titre:first-child { margin-top: calc(var(--u) * 4); }
+
+/* Révision finale 2 : photos bornées (largeur_max, intérieurs <= 640 px, max de la page ; Photo.astro pose
+   data-borne, --lmax et --lr). La boîte ne dépasse ni --lmax en largeur ni --lmax / ratio en hauteur : un recadrage
+   cover ne l'agrandit donc jamais au-delà de la consigne. Le cadre perd son ratio fixe et son fond (pas de bande vide). */
+img[data-borne] { max-width: min(100%, var(--lmax)); max-height: calc(var(--lmax) / var(--lr)); }
+.cadre:has(> img[data-borne]) { aspect-ratio: auto; background: none; }
+.cadre > img[data-borne] { display: block; width: min(100%, var(--lmax)); height: auto; aspect-ratio: var(--ratio, 4 / 3); }
+/* Révision finale 2 (F2) : une carte seule ne s'étale plus sur toute la largeur, et aucune vignette ne dépasse 60 % de
+   la hauteur d'écran (photo plus haute que l'écran qui exposait sa faible définition). */
+.vignettes > li:only-child { max-width: 40rem; }
+.vignettes .cadre { max-height: 60vh; }
+.vignettes:not(.vignettes--quatre) > li:nth-child(odd):last-child:not(:only-child) .cadre { max-height: 50vh; }
+/* Révision finale 3 (F1) : un cadre ne dépasse pas sa photo bornée (la photo ne s'arrête plus avant le bord de son cadre). */
+.cadre:has(> img[data-borne='200']) { max-width: 200px; }
+.cadre:has(> img[data-borne='320']) { max-width: 320px; }
+.cadre:has(> img[data-borne='400']) { max-width: 400px; }
+.cadre:has(> img[data-borne='480']) { max-width: 480px; }
+.cadre:has(> img[data-borne='500']) { max-width: 500px; }
+.cadre:has(> img[data-borne='600']) { max-width: 600px; }
+.cadre:has(> img[data-borne='640']) { max-width: 640px; }
+.cadre:has(> img[data-borne='700']) { max-width: 700px; }
+.cadre:has(> img[data-borne='800']) { max-width: 800px; }

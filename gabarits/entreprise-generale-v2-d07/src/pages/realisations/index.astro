@@ -1,43 +1,95 @@
 ---
-// Réalisations groupées par partie de la maison : chaque groupe s'ouvre sur la maison, sa partie remplie.
+// Réalisations rangées par les six parties de la maison (numéros et aplats de l'accueil). Le dessin filtre : toucher
+// une partie (ou son bouton) ne montre que ses chantiers ; le lien de devis emporte la partie choisie (jury 1).
 import Base from '../../layouts/Base.astro';
 import Maison from '../../components/Maison.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import CarteRealisation from '../../components/CarteRealisation.astro';
-import { e } from '../../data/site';
-import { GROUPES, realisation } from '../../data/parties';
-import { vignette } from '../../data/metier';
+import { e, site } from '../../data/site';
+import { GROUPES, PARTIES, PARTIES_REALISATION, realisation, couverture, serviceDe } from '../../data/parties';
 import { fr, de } from '../../lib/fr';
+import Photo from '../../components/Photo.astro';
+import { legendeCourte, etatPhoto, plafondCadre } from '../../data/metier';
+import { photosDuService, ficheDe } from '../../data/parties';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
-const groupes = GROUPES.map((g) => ({ ...g, liste: g.fiches.map(realisation).filter((r) => r !== null) }));
+const groupes = GROUPES.map((g) => ({ ...g, p: PARTIES.find((x) => x.id === g.id)!, liste: g.fiches.map(realisation).filter((r) => r !== null) }));
+// Partie sans fiche principale (toiture) : les fiches qui la touchent et le service, sans note sur le rangement
+// (revue de collection, F0 : méta-discours retiré).
+const renvois = (id: string) => Object.entries(PARTIES_REALISATION).filter(([, ps]) => ps.includes(id as never)).map(([slug]) => realisation(slug)).filter((x) => x !== null);
 const premiere = groupes[0]?.liste[0];
+// final3 (F1) : une famille sans fiche principale montre des cartes photo comme les autres : photos du service hors
+// couvertures déjà montrées ; chaque carte renvoie à la fiche du chantier, ou au service si le chantier n'a pas de fiche.
+const couvertes = groupes.flatMap((g) => g.liste.map((r) => couverture(r))).filter((x): x is string => Boolean(x));
+const cartesService = (id: string) => photosDuService(id, couvertes, 3).map((src) => ({ src, fiche: ficheDe(src), a: site.actifs[src] }));
 ---
-<Base title="Réalisations" type="liste" ariane={ariane} image={premiere ? vignette(premiere) : null}
-  description={fr(`Les réalisations ${de(e.nom)} en photos, rangées par partie de la maison : gros œuvre, toiture et façade, intérieur, extérieur.`)}>
+<Base title="Réalisations" type="liste" ariane={ariane} image={premiere ? couverture(premiere) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos, rangées par partie de la maison : toiture, murs, intérieur, dalle, terrasse, annexe.`)}>
   <section class="section">
-    <div class="enveloppe pile">
-      <FilAriane etapes={ariane} />
-      <h1>Réalisations</h1>
-      <p class="chapeau">{fr('Cherchez la partie de votre maison : les photos, chantiers finis ou encore ouverts, sont rangées dessous.')}</p>
-      <ul class="actions">{groupes.map((g) => <li><a class="bouton" href={`#${g.id}`}>{g.nom}</a></li>)}</ul>
+    <div class="enveloppe tete" data-filtre>
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>Réalisations</h1>
+        <p class="chapeau">{fr('Touchez la partie de votre maison : seuls ses chantiers restent affichés.')}</p>
+        <p class="actions"><a class="bouton bouton--principal" href={u('/devis/')} data-devis>Décrire mon projet</a></p>
+      </div>
+      <div class="tete__dessin"><Maison interactif actives={[]} /></div>
+        <ul class="filtre" aria-label="Filtrer par partie de la maison">
+          <li><button type="button" class="filtre__bouton est-actif" data-choix="tout" aria-pressed="true">Toutes</button></li>
+          {groupes.map((g) => <li><button type="button" class:list={['filtre__bouton', `aplat--${g.id}`]} data-choix={g.id} aria-pressed="false"><span class="filtre__num">{g.p.num}</span>{g.p.court}<span class="sr-only">{` : ${g.nom}`}</span></button></li>)}
+        </ul>
     </div>
   </section>
   {groupes.map((g, i) => (
-    <section class="section" id={g.id}>
+    <section class:list={['section', 'groupe', `aplat--${g.id}`]} id={g.id} data-groupe={g.id}>
       <div class="enveloppe">
-        <div class="groupe__tete">
-          <Maison actives={g.parties} class="groupe__maison" />
-          <h2 class="section__titre">{g.nom}</h2>
-        </div>
-        <ul class="cartes-photo">{g.liste.map((r, j) => <CarteRealisation r={r} prioritaire={i === 0 && j === 0} avecTexte />)}</ul>
-        <div class="actions"><a class="bouton" href={u(`/devis/?partie=${g.parties[0]}`)}>Décrire mon projet</a></div>
+        <h2 class="section__titre groupe__titre"><span class="filtre__num">{g.p.num}</span>{g.nom}</h2>
+        {g.liste.length > 0 ? <ul class="cartes-photo">{g.liste.map((r, j) => <CarteRealisation r={r} prioritaire={i === 0 && j === 0} avecTexte />)}</ul>
+          : <ul class="cartes-photo">{cartesService(g.p.service).map(({ src, fiche, a }) => (
+              <li class="pile">
+                <div class="cadre" style={`max-width:${plafondCadre(src)}px`}><Photo src={src} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" /></div>
+                <p class="carte__sujet"><span class="etat">{etatPhoto(src)}</span> {legendeCourte(src)}</p>
+                <h3><a href={u(fiche ? `/realisations/${fiche.slug}/` : `/services/${g.p.service}/`)}>{fiche ? fiche.titre : legendeCourte(src)}</a></h3>
+                {fiche ? fiche.texte && <p>{fiche.texte}</p> : serviceDe(g.p)?.resume && <p>{serviceDe(g.p)!.resume}</p>}
+              </li>))}</ul>}
       </div>
     </section>
   ))}
 </Base>
+<script is:inline>
+  (() => {
+    const bloc = document.querySelector('[data-filtre]');
+    if (!bloc) return;
+    const devis = bloc.querySelector('[data-devis]');
+    const base = devis.getAttribute('href');
+    const filtrer = (id) => {
+      document.querySelectorAll('[data-groupe]').forEach((g) => { g.hidden = id !== 'tout' && g.dataset.groupe !== id; });
+      bloc.querySelectorAll('[data-zone]').forEach((z) => { z.classList.toggle('est-actif', z.dataset.zone === id); z.setAttribute('aria-pressed', String(z.dataset.zone === id)); });
+      bloc.querySelectorAll('[data-pastille]').forEach((n) => n.classList.toggle('est-actif', n.dataset.pastille === id));
+      bloc.querySelectorAll('[data-choix]').forEach((b) => { b.classList.toggle('est-actif', b.dataset.choix === id); b.setAttribute('aria-pressed', String(b.dataset.choix === id)); });
+      devis.setAttribute('href', id === 'tout' ? base : `${base}?partie=${id}`);
+    };
+    bloc.addEventListener('click', (ev) => { const c = ev.target.closest('[data-zone], [data-choix]'); if (c) filtrer(c.dataset.zone || c.dataset.choix); });
+    const h = location.hash.slice(1);
+    if (h && bloc.querySelector(`[data-choix="${h}"]`)) filtrer(h);
+  })();
+</script>
 <style>
-  .groupe__tete { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2); margin-bottom: calc(var(--u) * 2); }
-  .groupe__tete :global(.groupe__maison) { width: 160px; }
-  .groupe__tete .section__titre { margin: 0; }
+  .filtre { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.4rem; }
+  .filtre__bouton { display: inline-flex; align-items: center; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.3rem 0.6rem 0.3rem 0.35rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); text-align: left; cursor: pointer; }
+  .filtre__bouton.est-actif { background: var(--aplat, var(--c-texte)); color: var(--aplat-texte, var(--c-papier)); box-shadow: inset 0 -4px 0 var(--c-texte); }
+  .filtre__bouton[data-choix='tout'] { justify-content: center; }
+  .filtre__num { display: inline-grid; place-items: center; flex-shrink: 0; inline-size: 1.4rem; block-size: 1.4rem; border-radius: 50%; border: 1px solid var(--c-texte); background: var(--aplat); color: var(--aplat-texte); font: 600 0.75rem var(--f-texte); }
+  .groupe__titre { display: flex; align-items: center; gap: 0.6rem; }
+  .groupe__titre .filtre__num { inline-size: 2rem; block-size: 2rem; font-size: 0.9rem; }
+  .groupe { border-top: 6px solid var(--aplat); }
+  .groupe__renvoi { max-width: 60ch; margin-top: var(--u); }
+  /* Jury 2 : sept filtres sur une ligne, sous le dessin et le titre ; rubrique à un seul chantier lisible. */
+  .filtre { margin-top: calc(var(--u) * 2); }
+  @media (min-width: 900px) { .filtre { grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  /* final3 : même carte partout (une carte seule garde la taille d'une colonne, pas un gabarit à part). */
+  .groupe :global(.cartes-photo) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .groupe :global(.cartes-photo > li:only-child) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .groupe :global(.cartes-photo > li:only-child > *) { grid-column: 1 !important; grid-row: auto !important; }
+  .groupe :global(.carte__sujet) { font-size: var(--t-petit); color: var(--c-discret); line-height: 1.35; }
 </style>

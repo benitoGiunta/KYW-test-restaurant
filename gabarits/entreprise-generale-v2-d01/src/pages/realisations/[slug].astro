@@ -8,7 +8,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import ColonneNumero from '../../components/ColonneNumero.astro';
 import ListeLiee from '../../components/ListeLiee.astro';
 import { site, e, tel } from '../../data/site';
-import { basculeGrange, enCours, grande, legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { basculeGrange, etat, etatDe, rangEtat, grande, interieur, legende, libelleType, montrePoste, servicesDe, vignette } from '../../data/metier';
 import Bascule from '../../components/Bascule.astro';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -22,13 +22,28 @@ const { r } = Astro.props;
 const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
-const photos = r.photos ?? [];
-const nEnCours = photos.filter(enCours).length;
-const comptePhotos = photos.length ? `${photos.length}${nEnCours ? `, dont ${nEnCours} en cours de chantier` : ''}` : null;
 const bascule = r.slug === 'batiment-en-pierre' ? basculeGrange() : null;
-// Galerie : la première photo assez grande ouvre en pleine largeur, les autres suivent en grille.
-const une = photos.find((p) => grande(p)) ?? null;
-const galerie = une ? [une, ...photos.filter((p) => p !== une)] : photos;
+// Photos montrées : avec la bascule, seulement ses deux états (l'étape « pendant » attend la confirmation du client).
+// Vues finies d'abord. Aucun compte d'état (« N photos sur M prises pendant le chantier ») : méta-discours retiré.
+const photos = bascule ? bascule.etapes.map((x) => x.src) : [...(r.photos ?? [])].sort((a, b) => rangEtat(a) - rangEtat(b));
+const comptePhotos = photos.length ? String(photos.length) : null;
+// Photo principale : la première assez grande (sinon la première), entière au premier écran à côté du titre ;
+// la galerie montre les autres. Avec la bascule, ce sont ses deux états qui ouvrent la fiche.
+const une = bascule ? null : photos.find((p) => grande(p)) ?? photos[0] ?? null;
+const galerie = photos.filter((p) => p !== une && !bascule);
+// Numérotation continue : la photo de tête est 01, la galerie suit (02, 03…), jamais deux « 01 ».
+const numero = (p: string) => String((une ? [une, ...galerie] : galerie).indexOf(p) + 1).padStart(2, '0');
+// Petites sources (largeur_max < 700) : colonnes à leur largeur utile, jamais agrandies (consigne 8), même ratio 4:3.
+const lmaxGalerie = Math.min(...galerie.map((p) => site.actifs[p]?.largeur_max ?? 1600), 1600);
+const petites = lmaxGalerie < 700;
+// Jury final 3 : les étapes photographiées du chantier (état lu dans actifs.json), du gros œuvre au fini, avec les
+// numéros des photos qui les montrent ; aucune date ni commune (absentes des données, demandées au client).
+const ORDRE_ETATS: [string | null, string][] = [['avant', 'Avant travaux'], ['gros', 'Gros œuvre'], ['chantier', 'En cours'], ['finitions', 'Finitions en cours'], [null, 'Terminé']];
+const toutes = une ? [une, ...galerie] : galerie;
+const etapesVues = ORDRE_ETATS.map(([c, libelle]) => ({ libelle, nums: toutes.filter((p) => etatDe(p) === c).map((p) => numero(p)) })).filter((x) => x.nums.length);
+const colonnes = galerie.length <= 1 ? 1 : galerie.length === 2 || galerie.length === 4 ? 2 : 3;
+// Services liés : sous chacun, seulement les postes qu'une photo du chantier montre (jamais tout le catalogue).
+const postesVus = (s: (typeof services)[number]) => (s.inclus ?? []).filter((i) => photos.some((p) => montrePoste(p, i)));
 const echange = site.methode?.find((m) => /échange/i.test(m.titre)) ?? null;
 const suivi = site.faq?.find((q) => /suit le chantier/i.test(q.q)) ?? null;
 // Chantiers voisins : même type d'abord, puis un service en commun ; trois au plus.
@@ -43,40 +58,49 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
 <Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
   description={fr(`${r.titre}, une réalisation ${de(e.nom)} : photos du chantier et travaux concernés.`)}>
   <section class="section fiche">
-    <div class="enveloppe deux">
-      <div class="pile">
+    <div class="enveloppe fiche__ouverture">
+      <div class="pile fiche__tete">
         <FilAriane etapes={ariane} />
         <h1>{r.titre}</h1>
         {r.texte && <p class="fiche__texte">{r.texte}</p>}
+        <div class="seul-bureau"><ColonneNumero variante="fiche" faits={[['Type', libelleType(r.type)], ['Photos', comptePhotos], ['Travaux', services.map((s) => s.nom).join(', ') || null]]} /></div>
       </div>
-      <ColonneNumero variante="fiche" faits={[['Type', libelleType(r.type)], ['Photos', comptePhotos], ['Travaux', services.map((s) => s.nom).join(', ') || null]]} />
+      {une && (
+        <figure class:list={['fiche__une', { 'fiche__une--borne': interieur(une) }]} style={site.actifs[une]?.largeur_max ? `--l:${site.actifs[une]!.largeur_max}px` : undefined}>
+          <Photo src={une} sizes={interieur(une) ? '(min-width: 768px) 640px, 100vw' : '(min-width: 1024px) 800px, 100vw'} prioritaire />
+          <figcaption><span class="coord">01</span> {legende(une)}{etat(une, true) && <span class="etat cond">{etat(une, true)}</span>}</figcaption>
+        </figure>
+      )}
+      {bascule && <div class="fiche__une"><Bascule etapes={bascule.etapes} /></div>}
     </div>
   </section>
-  {photos.length > 0 && !bascule && (
-    <section class="section section--serree" aria-label="Photos du chantier">
-      <ul class="vignettes enveloppe">
-        {galerie.map((p, i) => (
-          <li class:list={{ vignettes__une: p === une }}><figure>
-            <Photo src={p} sizes={p === une ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} prioritaire={i === 0} />
-            <figcaption><span class="coord">{String(photos.indexOf(p) + 1).padStart(2, '0')}</span> {legende(p)}</figcaption>
-          </figure></li>
+  {galerie.length > 0 && (
+    <section class="section section--serree" aria-label="Autres photos du chantier">
+      <div class="galerie-remplie enveloppe" style={`--n:${galerie.length};--lmax:${Math.min(lmaxGalerie, 640)}px`}>
+        <div class="galerie__titre">
+          <h2 class="section__titre">Le chantier en photos</h2>
+          {(etapesVues.length > 1 || etapesVues.some((x) => x.libelle !== 'Terminé')) && <ol class="filets fiche__etapes">{etapesVues.map((x) => <li><span class="cond">{x.libelle}</span> <span class="discret">photo{x.nums.length > 1 ? 's' : ''} {x.nums.join(', ')}</span></li>)}</ol>}
+        </div>
+        {galerie.map((p) => (
+          <figure>
+            <Photo src={p} sizes={`(min-width: 1024px) ${Math.min(lmaxGalerie, 640)}px, (min-width: 640px) 50vw, 100vw`} />
+            <figcaption><span class="coord">{numero(p)}</span> {legende(p)}{etat(p, true) && <span class="etat cond">{etat(p, true)}</span>}</figcaption>
+          </figure>
         ))}
-      </ul>
+      </div>
     </section>
   )}
-  {bascule && (
-    <section class="section"><div class="enveloppe"><Bascule etapes={bascule.etapes} nom="etape-fiche" /></div></section>
-  )}
+  <section class="section seul-mobile"><div class="enveloppe"><ColonneNumero variante="fiche" faits={[['Type', libelleType(r.type)], ['Photos', comptePhotos], ['Travaux', services.map((s) => s.nom).join(', ') || null]]} /></div></section>
   <section class="section">
     <div class="enveloppe deux">
       {services.length > 0 && (
         <div>
-          <h2 class="section__titre">Les travaux dans ces photos</h2>
+          <h2 class="section__titre">Services liés à ce chantier</h2>
           <ul class="filets">
             {services.map((s) => (
               <li>
                 <h3 class="fiche__service"><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
-                {s.inclus && <p class="discret">{s.inclus.join(' · ')}</p>}
+                {postesVus(s).length > 0 && <p class="discret">{postesVus(s).join(' · ')}</p>}
               </li>
             ))}
           </ul>
@@ -107,6 +131,9 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   .fiche h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 12em; }
   .fiche__texte { font-size: var(--t-m); max-width: 40ch; }
   .section--serree { padding-block: 0; }
+  .vignettes--petites { display: grid; gap: 1.5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--lmax) * 0.7)), var(--lmax))); }
+  .vignettes--petites :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .vignettes--petites figcaption { font-size: 0.875rem; }
   .discret { margin-top: 0.5rem; font-size: 0.875rem; color: var(--c-discret); }
   .vignettes figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
   .fiche__service { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
@@ -114,5 +141,18 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   .fiche__suivi { border-top: 1px solid var(--c-ligne); padding-top: 1rem; margin-top: 2rem; }
   .fiche__suivi p { margin-top: 0.4rem; }
   .fiche__suivante { margin-top: 1.5rem; }
+  .fiche__ouverture { display: grid; gap: 2rem; align-items: start; }
+  .fiche__une { margin: 0; }
+  .fiche__une :global(img) { width: auto; max-width: min(100%, var(--l, 100%)); height: auto; }
+  .fiche__une--borne { max-width: 640px; }
+  .fiche__une figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .fiche__une figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
+  /* Bureau : la photo principale entière au premier écran, à droite du titre et du numéro. */
+  @media (min-width: 1024px) {
+    .fiche__ouverture { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; }
+    .fiche__une :global(img) { max-height: calc(100svh - 12rem); }
+  }
+  .seul-bureau { display: none; }
+  @media (min-width: 1024px) { .seul-bureau { display: block; } .seul-mobile { display: none; } }
   @media (min-width: 1024px) { .fiche h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .fiche__suite { padding-top: 0.5rem; } }
 </style>

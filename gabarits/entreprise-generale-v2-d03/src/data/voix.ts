@@ -16,16 +16,21 @@ export function cote(src: string): { ratio: number; max: number } {
   return { ratio: meta ? meta.width / meta.height : 1.5, max };
 }
 
+/** « en cours » seulement sur une photo de chantier (type `chantier`) : une vue d'ouvrage marquée `en_cours` pour des
+ *  abords en terre ou un sol brut montre un ouvrage posé (revue de collection, défaut commun 2). */
+// Jury final 3 : toute photo en phase en_cours se dit en cours (cahier), pas seulement le type « chantier ».
+const chantierEnCours = (src: string) => enCours(src);
 /** Légende : sujet d'actifs.json sans les notes internes, avec « en cours » pour toute photo de chantier. */
 export function legendeCourte(src: string): string {
   const s = (site.actifs[src]?.sujet ?? '')
     .replace(/\s*\([^)]*\)/g, '')
     .replace(/, cadrage vertical[^;]*/i, '')
     .replace(/gros œuvre terminé/i, 'gros œuvre')
+    .replace(/,\s*feuilles et outils sur le chantier/i, '')
     .replace(/\s+;/g, ' ;')
     .trim();
   const dit = /gros œuvre|en cours|en construction|avant travaux|clos et couvert/i.test(s);
-  return fr(enCours(src) && !dit ? `${s}, en cours` : s);
+  return fr(chantierEnCours(src) && !dit ? `${s}, en cours` : s);
 }
 
 /** Identifiant d'une photo (nom de fichier sans dossier ni extension). */
@@ -53,7 +58,7 @@ const LEGENDES: Record<string, string> = {
 export function legende(src: string): string {
   const base = LEGENDES[idPhoto(src)];
   if (!base) return legendeCourte(src);
-  return fr(enCours(src) && !/gros œuvre|avant travaux/i.test(base) ? `${base}, en cours` : base);
+  return fr(chantierEnCours(src) && !/gros œuvre|avant travaux|en cours/i.test(base) ? `${base}, en cours` : base);
 }
 
 export const num = (i: number) => String(i).padStart(2, '0');
@@ -67,7 +72,6 @@ const ORDRE: Record<string, string[]> = {
   'annexe-bois-terrasse': ['annexe-05', 'annexe-08'],
   'annexe-brique-foncee': ['annexe-04', 'annexe-03', 'annexe-02'],
   'maison-brique-baie-cintree': ['neuf-01', 'neuf-03', 'neuf-07', 'neuf-02'],
-  'batiment-en-pierre': ['transformation-03'],
   'abords-pierre-bleue': ['exterieur-04', 'exterieur-05', 'exterieur-01'],
   'salle-de-bain-sous-toiture': ['sanitaire-04'],
   'garage-et-piscine': ['garage-piscine-08'],
@@ -82,11 +86,15 @@ export const OUVERTURE = {
 };
 const brutes: Realisation[] = site.realisations ?? [];
 export const realisations: Realisation[] = [...brutes.filter((r) => r.slug === OUVERTURE.slug), ...brutes.filter((r) => r.slug !== OUVERTURE.slug)];
-/** Terminé si au moins une photo du chantier est marquée finie dans actifs.json. */
-export const statut = (r: Realisation) => ((r.photos ?? []).some((p) => site.actifs[p]?.phase === 'fini') ? 'terminé' : 'en cours');
+/** Vues finies sur le total (colonne d'état de l'index). */
+export const finies = (r: Realisation) => (r.photos ?? []).filter((p) => site.actifs[p]?.phase === 'fini').length;
 /** Numéro d'une réalisation dans l'index (identique sur toutes les pages). */
 export const rang = (r: Realisation) => num(realisations.findIndex((x) => x.slug === r.slug) + 1);
-export const metaDe = (r: Realisation) => [libelleType(r.type), r.photos?.length ? nbPhotos(r.photos.length) : null, statut(r)].filter(Boolean) as string[];
+/** Jury final 2 (F0) : plus d'état « en cours / terminé » (chantiers_en_cours est null, groupes illustratifs). */
+export const vueDe = (r: Realisation) => { const c = VIGNETTES[r.slug]; return (c && (r.photos ?? []).find((p) => idPhoto(p) === c.id)) || photosDe(r)[0] || null; };
+export const metaDe = (r: Realisation) => [libelleType(r.type), r.photos?.length ? nbPhotos(r.photos.length) : null].filter(Boolean) as string[];
+/** Fiches aux photos d'intérieur sous-exposées : éclaircies à l'affichage. */
+export const SOMBRES = ['combles-amenages', 'salle-de-bain-sous-toiture'];
 
 /** Photos dans l'ordre des données ; `tete` (photo d'ouverture du cahier) passe devant, `fin` passe derrière. */
 export function photosDe(r: Realisation, tete?: string, fin: string[] = []): string[] {
@@ -96,6 +104,13 @@ export function photosDe(r: Realisation, tete?: string, fin: string[] = []): str
   const debut = tete && p.includes(tete) ? [tete, ...p.filter((x) => x !== tete)] : p;
   return [...debut.filter((x) => !fin.includes(x)), ...fin.filter((x) => debut.includes(x))];
 }
+/** Vignette d'une ligne fermée (jury 2) : la vue la plus lisible à 144 x 96, recadrée sur son sujet ; `eclaircir`
+ *  pour les intérieurs sombres. Sans entrée : la première vue. */
+export const VIGNETTES: Record<string, { id: string; pos?: string; eclaircir?: boolean }> = {
+  'salle-de-bain-sous-toiture': { id: 'sanitaire-05', pos: '50% 62%' },
+  'combles-amenages': { id: 'renovation-03', pos: '50% 30%', eclaircir: true },
+  'batiment-en-pierre': { id: 'transformation-03', pos: '50% 30%', eclaircir: true },
+};
 /** Photos qui n'apparaissent sur l'accueil que dans leur ligne ouverte. */
 export const RESERVEES = ['photos/recadrages/annexe-05.webp', 'photos/neuf-01.webp'];
 
@@ -145,7 +160,7 @@ const V = {
   ouvrirFiche: 'Ouvrir la réalisation',
   decrire: 'Décrire mon projet',
   projetLigne: 'Votre projet',
-  projetMeta: 'La prochaine ligne du registre',
+  projetMeta: 'À remplir : vos travaux, votre commune, votre délai',
   services: 'Ce que nous prenons en charge',
   methode: 'Comment un chantier se déroule',
   devisTitre: 'Et chez vous, que voulez-vous changer ?',

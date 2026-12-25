@@ -5,9 +5,11 @@ import Vue from '../../components/Vue.astro';
 import Enseigne from '../../components/Enseigne.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Appel from '../../components/Appel.astro';
+import Sequence from '../../components/Sequence.astro';
+import Photo from '../../components/Photo.astro';
 import { site, e } from '../../data/site';
 import { libelleType, servicesDe, vignette, enCours } from '../../data/metier';
-import { largeurMax, interieur, conseilType, suiviChantier } from '../../data/gabarit';
+import { largeurMax, interieur, conseilType, suiviChantier, tempsDe, sequenceDe, servicePrincipal, avantTravaux, photoTitre, TETES, postesDe, vueDe } from '../../data/gabarit';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
@@ -20,45 +22,69 @@ const { r } = Astro.props;
 const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
-const principale = r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
+const sequence = sequenceDe(r);
+// Photo d'ouverture : celle qui montre ce que dit le titre (photoTitre), jamais une vue « avant travaux ».
+const principale = photoTitre(r, avantTravaux) ?? r.photos?.[0] ?? null;
 const pleine = principale ? largeurMax(principale) >= 1200 && !interieur(principale) : false;
-const autres = r.photos?.filter((p) => p !== principale) ?? [];
-const nbPhotos = r.photos?.length ?? 0;
-const nbEnCours = r.photos?.filter((p) => enCours(p)).length ?? 0;
-const pris = nbEnCours === 0 ? '' : nbEnCours === nbPhotos ? (nbPhotos > 1 ? ', toutes prises en cours de chantier' : ', prise en cours de chantier') : `, dont ${nbEnCours} prise${nbEnCours > 1 ? 's' : ''} en cours de chantier`;
-const etat = nbPhotos ? fr(`${nbPhotos} photo${nbPhotos > 1 ? 's' : ''}${pris}.`) : null;
+const dansSequence = (p: string) => Boolean(sequence?.some((x) => x.src === p));
+// Règle d'ouverture (jury final 2) : chaque fiche ouvre sur une photo lisible dans le même cadre de 1200 px ; si la
+// photo du titre est trop petite, la vue extérieure la plus large du chantier (finie d'abord), hors séquence. Les
+// intérieurs (plafonnés à 640 px) n'ouvrent sur aucune photo agrandie.
+const tete = TETES[r.slug] && r.photos?.includes(TETES[r.slug]) ? TETES[r.slug] : principale && pleine ? principale : photoTitre(r, (p) => avantTravaux(p) || interieur(p) || largeurMax(p) < 1200 || dansSequence(p));
+// Vues de moins de 400 px (timbres sombres des combles) retirées de la galerie : photos plus grandes demandées au client.
+const lisible = (p: string) => largeurMax(p) >= 400;
+const autres = r.photos?.filter((p) => p !== principale && p !== tete && !dansSequence(p) && lisible(p)) ?? [];
+// Galerie : photos du chantier sur une grille à deux colonnes ; si le nombre est impair, la première prend toute la largeur.
+const galerie = [...(principale && principale !== tete && !dansSequence(principale) ? [principale] : []), ...autres];
+const pleineLargeur = galerie.length % 2 === 1;
+const taille = (p: string, i: number) => interieur(p) ? (i === 0 && pleineLargeur ? '(min-width: 640px) 640px, 100vw' : '(min-width: 1024px) 220px, (min-width: 640px) 48vw, 100vw') : i === 0 && pleineLargeur ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 100vw';
+// Avec la séquence (qui porte déjà départ et dernière vue), le bloc ne garde que les travaux (texte dit une fois).
+const t0 = tempsDe(r);
+const t = sequence ? { ...t0, depart: null, resultat: null } : t0;
+// Temps du chantier : « Au départ » seulement si une photo montre l'état avant travaux, « Le résultat » seulement si
+// une photo montre l'ouvrage fini ; ni compte de photos ni phrase sur les photos (méta-discours).
+const nTemps = 1 + (t.depart ? 1 : 0) + (t.resultat ? 1 : 0);
+const postes = postesDe(r);
+const titreTemps = nTemps === 1 ? 'Le chantier' : nTemps === 3 ? 'Le chantier en trois temps' : nTemps === 2 ? 'Le chantier en deux temps' : 'Le chantier';
 const conseil = conseilType(r.type);
 // Autres chantiers qui partagent un service avec celui-ci.
+// Vue d'une autre fiche : sa tête imposée (TETES) sinon sa vue finie.
+const vueFiche = (x: Realisation) => (TETES[x.slug] && x.photos?.includes(TETES[x.slug]) ? TETES[x.slug] : vueDe(x));
 const voisines = liste.filter((x) => x.slug !== r.slug && servicesDe(x).some((s) => services.some((t) => t.id === s.id))).slice(0, 4);
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
   description={fr(`${r.titre} : photos et travaux concernés, par ${e.nom}.`)}>
-  {principale && pleine && <Vue src={principale} class="bandeau-photo" sizes="(min-width: 1400px) 1400px, 100vw" titre={false} prioritaire />}
+  {tete && <div class="bandeau-fond"><div class="enveloppe"><Vue src={tete} class="bandeau-photo" sizes="(min-width: 1440px) 1392px, calc(100vw - 48px)" titre={false} prioritaire /></div></div>}
   <Enseigne titre={r.titre} texte={libelleType(r.type)} />
   <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
+  {sequence && (
+    <section class="section">
+      <div class="enveloppe"><Sequence etapes={sequence} titre={fr('Trois vues du chantier')} chapeau={r.texte} /></div>
+    </section>
+  )}
   <section class="section">
-    <div class="enveloppe collage" data-motion="gravite">
+    <div class:list={['enveloppe collage', galerie.length === 0 && 'collage--seul']} data-motion={galerie.length ? 'gravite' : undefined}>
       <div class="collage__texte pile">
-        <h2 class="section__titre">Ce qu’on voit sur ce chantier</h2>
-        {r.texte && <p class="chapeau">{r.texte}</p>}
-        {etat && <p class="vue__sujet">{etat}</p>}
-        {services.length > 0 && (
-          <ul class="lignes">
-            {services.map((s) => (
-              <li><a class="cartouche" href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.inclus && <p class="vue__sujet">{s.inclus.join(', ')}</p>}</li>
-            ))}
-          </ul>
-        )}
+        <h2 class="section__titre">{titreTemps}</h2>
+        {!sequence && r.texte && <p class="chapeau">{fr(r.texte)}</p>}
+        <dl class="temps">
+          {t.depart && <div><dt>Au départ</dt><dd>{t.depart}</dd></div>}
+          <div><dt>{nTemps > 1 ? 'Les travaux' : 'Services'}</dt><dd>
+            {services.length > 0 ? <>{services.map((x, i) => <>{i > 0 && ', '}<a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a></>)}.</> : fr(r.texte ?? '')}
+          </dd></div>
+          {postes.length > 0 && <div><dt>Postes du chantier</dt><dd>{fr(postes.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) + '.')}</dd></div>}
+          {t.resultat && <div><dt>Le résultat</dt><dd>{fr(t.resultat) + '.'}</dd></div>}
+        </dl>
       </div>
-      {principale && !pleine && <Vue src={principale} sizes="(min-width: 640px) 640px, 100vw" titre={false} prioritaire />}
-      {autres.map((p) => <Vue src={p} sizes="(min-width: 900px) 32vw, 100vw" titre={false} />)}
+      {galerie.length > 0 && <div class:list={['collage__photos', pleineLargeur && 'collage__photos--tete']}>
+        {galerie.map((p, i) => <Vue src={p} sizes={taille(p, i)} titre={false} prioritaire={i === 0 && !tete} ratio={i === 0 && pleineLargeur ? undefined : '4 / 5'} class={interieur(p) ? 'vue--interieur' : undefined} />)}
+      </div>}
     </div>
   </section>
-  {(suiviChantier || conseil) && (
+  {conseil && (
     <section class="section fiche-notes">
-      <div class="enveloppe deux">
-        {suiviChantier && <div class="pile"><h2 class="section__titre">{suiviChantier.q}</h2><p class="chapeau">{suiviChantier.r}</p></div>}
+      <div class="enveloppe pile">
         {conseil && <div class="pile fiche-notes__conseil"><h2 class="fiche-notes__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>}
       </div>
     </section>
@@ -67,10 +93,10 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
     {voisines.length > 0 && (
       <div class="enveloppe pile">
         <h2 class="fiche-notes__titre">Mêmes travaux, autres chantiers</h2>
-        <ul class="puces">{voisines.map((v) => <li><a class="cartouche" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></li>)}</ul>
+        <ul class="voisines">{voisines.map((v) => <li><a class="voisine" href={u(`/realisations/${v.slug}/`)}>{vueFiche(v) && <span class="voisine__photo" style={`max-width:${largeurMax(vueFiche(v)!)}px`}><Photo src={vueFiche(v)} alt="" sizes="(min-width: 1024px) 330px, 45vw" /></span>}<span class="voisine__titre">{v.titre}</span></a></li>)}</ul>
       </div>
     )}
-    {suivante && <p class="enveloppe suite"><a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr(`Chantier suivant : ${suivante.titre}`)}</a></p>}
+    {suivante && <div class="enveloppe"><a class="suivante" href={u(`/realisations/${suivante.slug}/`)}>{vueFiche(suivante) && <span class="suivante__photo" style={`--lmax:${largeurMax(vueFiche(suivante)!)}px`}><Photo src={vueFiche(suivante)} alt="" sizes="(min-width: 1440px) 800px, (min-width: 900px) 56vw, 100vw" /></span>}<span><span class="suivante__sur">Chantier suivant</span><span class="suivante__titre">{suivante.titre}</span></span></a></div>}
   </section>
-  <Appel />
+  <Appel service={servicePrincipal(r)} />
 </Base>

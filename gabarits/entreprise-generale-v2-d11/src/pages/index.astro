@@ -2,17 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Feuille from '../components/Feuille.astro';
 import Rubrique from '../components/Rubrique.astro';
-import Tampon from '../components/Tampon.astro';
-import Coche from '../components/Coche.astro';
 import Agrafee from '../components/Agrafee.astro';
-import Source from '../components/Source.astro';
 import Registre from '../components/Registre.astro';
 import Cloture from '../components/Cloture.astro';
 import Personne from '../components/Personne.astro';
 import Horaires from '../components/Horaires.astro';
+import Etats from '../components/Etats.astro';
+import Volet from '../components/Volet.astro';
+import Tampon from '../components/Tampon.astro';
 import { site, e, adresseLigne } from '../data/site';
-import { experienceFondateur } from '../data/metier';
-import { tampons, tvaDepuis, onssDepuis, source, listeCapacites, capacitesDate, sourceCapacites, numero } from '../data/bordereau';
+import { experienceFondateur, parEtat, libelleType, LIBELLES_ETAT, objetSerie, cleEtat, TAMPONS_MOMENT } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -20,114 +19,111 @@ const commune = e.adresse?.commune ?? null;
 const presence = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? '';
 const surChantier = /chaque jour/i.test(presence);
 const fondateur = site.equipe?.[0] ?? null;
-const h1 = fondateur && surChantier
-  ? `Entreprise générale à ${commune}, ${fondateur.nom} sur le chantier chaque jour`
-  : `Entreprise générale à ${commune}`;
-const photo = 'photos/recadrages/exterieur-07.webp';
+// h1 imposé par le cahier (révision finale 2), composé des données : métier, commune, présence du fondateur.
+// Révision finale 3 : h1 court (nom et présence), métier et commune en surtitre ; le chapeau dit le devis, plus la
+// phrase du h1.
+const surtitre = commune ? `Entreprise générale à ${commune}` : 'Entreprise générale';
+const h1 = surChantier && fondateur ? `${fondateur.nom.replace(/ /g, '\u00a0')}, sur le chantier chaque jour` : surtitre;
+const chapeau = site.methode?.find((m) => /^devis$/i.test(m.titre))?.texte ?? null;
+// Moment signature : la vraie série (même ouvrage, même côté) qui montre le plus d'états, la première à égalité.
+const temoin = (site.realisations ?? []).map((r) => ({ r, etats: parEtat(r) })).reduce<{ r: any; etats: ReturnType<typeof parEtat> } | null>((m, x) => (x.etats.length > (m?.etats.length ?? 1) ? x : m), null);
+const premierEtat = temoin?.etats[0] ?? null;
+const dernierEtat = temoin?.etats[temoin.etats.length - 1] ?? null;
+const milieux = temoin?.etats.slice(1, -1) ?? [];
+// Révision finale 3 (F1) : un ouvrage fini en grand au premier écran (phase « fini » dans actifs.json) : la piscine et sa
+// plage de « Garage et piscine ». annexe-05 et neuf-01 restent interdites en grand (cahier), la grange ouvre déjà deux
+// directions (matrice) : directions.json mis à jour, matrice relancée.
+const photo = 'photos/recadrages/garage-piscine-08.webp';
+const etatPhoto = cleEtat(photo);
 // Une ligne « Deux ouvriers qualifiés, Ouvriers » redirait le nom : le rôle redondant est retiré.
 const equipe = site.equipe?.map((p) => ({ ...p, role: p.role && p.nom.toLowerCase().includes(p.role.toLowerCase().replace(/s$/, '')) ? null : p.role })) ?? null;
 ---
 <Base type="accueil" image={photo}
-  description={fr(`${e.nom}, entreprise générale à ${commune} : les six services, l'équipe de chantier, les horaires et les numéros officiels de l'entreprise.`)}>
+  description={fr(`${e.nom}, entreprise générale à ${commune} : réalisations en photos, état par état, les six services, l'équipe de chantier et les horaires.`)}>
   <Feuille piece="Bordereau de chantier">
-    <div class="ouverture">
+    <div class="ouverture ouverture--f3">
       <div class="ouverture__titre">
+        <p class="surtitre">{fr(surtitre)}</p>
         <h1>{fr(h1)}</h1>
-        <p class="chapeau">{fr("Services, équipe, horaires et numéros de l'entreprise, rangés comme un bordereau.")}</p>
+        {chapeau && <p class="chapeau">{fr(chapeau)}</p>}
         <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
       </div>
-
-      <div class="ouverture__r1">
-        {site.services && (
-          <Rubrique num="01" libelle="Services" id="services">
-            <ul class="cases cases--deux">
-              {site.services.map((s) => <li><Coche /><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}
-            </ul>
-          </Rubrique>
-        )}
-      </div>
-
-      <div class="ouverture__r2">
-        {equipe && (
-          <Rubrique num="02" libelle="Sur chantier">
-            <ul class="cases">
-              {equipe.map((p, i) => (
-                <li>
-                  <Coche />
-                  <div>
-                    <Personne personne={p} />
-                    {i === 0 && experienceFondateur && <p class="detail">{fr(`Expérience du fondateur : ${experienceFondateur} ans`)}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Rubrique>
-        )}
-      </div>
-
       <aside class="ouverture__marge">
-        <Agrafee src={photo} prioritaire />
-        <div class="ouverture__tampon">
-          <Tampon lignes={tampons.bce} pose angle={-6} />
-          <Source texte={source} />
-        </div>
+        <Agrafee src={photo} max={900} prioritaire>
+          {etatPhoto && <Tampon lignes={TAMPONS_MOMENT[etatPhoto]} pose angle={-3} class={`tampon--etat tampon--photo tampon--${etatPhoto}`} />}
+        </Agrafee>
       </aside>
     </div>
 
-    <div class="suite">
-      {site.horaires && (
-        <Rubrique num="03" libelle="Horaires" coche>
-          <Horaires titre={null} />
-        </Rubrique>
-      )}
-      {e.bce && (
-        <Rubrique num="04" libelle="Numéro d’entreprise" coche>
-          <p class="valeur">{e.bce}</p>
-          {e.tva && <p class="detail">TVA {e.tva}</p>}
-          <Source texte={source} />
-          <Fragment slot="marge"><Tampon lignes={tampons.tva} angle={4} /></Fragment>
-        </Rubrique>
-      )}
-      {e.fondee && (
-        <Rubrique num="05" libelle="Début d’activité" coche>
-          <p class="valeur">{e.fondee}</p>
-          {tvaDepuis && <p class="detail">{fr(`Assujettie à la TVA depuis le ${tvaDepuis}`)}</p>}
-          {onssDepuis && <p class="detail">{fr(`Employeur ONSS depuis le ${onssDepuis}`)}</p>}
-          <Source texte={source} />
-          <Fragment slot="marge"><Tampon lignes={tampons.onss} angle={-3} /></Fragment>
-        </Rubrique>
-      )}
-      {site.zone?.communes && (
-        <Rubrique num="06" libelle="Zone" coche>
-          <p class="valeur">{site.zone.communes.join(', ')}</p>
-          {adresseLigne() && <p class="detail">{fr(`Siège : ${adresseLigne()}`)}</p>}
-        </Rubrique>
-      )}
-    </div>
-
-    {listeCapacites.length > 0 && (
-      <div class="partie">
-        <Rubrique libelle="Capacités enregistrées à la BCE" class="capacites">
-          {capacitesDate && <p class="detail">{fr(`${listeCapacites.length} intitulés, inscrits depuis le ${capacitesDate}.`)}</p>}
-          <ol class="lignes">
-            {listeCapacites.map((c, i) => <li><span>{numero(i + 1)}</span>{c}</li>)}
-          </ol>
-          <Source texte={sourceCapacites} />
-        </Rubrique>
-      </div>
+    {temoin && premierEtat && dernierEtat && (
+      <section class="partie comparaison comparaison--accueil comparaison--volet" aria-labelledby="temoin-titre">
+        <div class="partie__tete">
+          <h2 id="temoin-titre">{fr(`${temoin.r.titre}, état par état`)}</h2>
+          <p>{fr(`${objetSerie(temoin.r)}, vu du même côté, à ${temoin.etats.length} moments : ${temoin.etats.map((x) => LIBELLES_ETAT[x.cle].toLowerCase()).join(', puis ')}.`)}</p>
+        </div>
+        <div class="comparaison__corps">
+          <Volet avant={premierEtat} apres={dernierEtat} objet={objetSerie(temoin.r) ?? temoin.r.titre} />
+          {milieux.length > 0 && (
+            <div class="comparaison__milieu">
+              {milieux.map((x, i) => (
+                <Agrafee src={x.src} max={640} etat={false} legende={false}>
+                  <Tampon lignes={[`État ${i + 2} sur ${temoin.etats.length}`, LIBELLES_ETAT[x.cle]]} angle={2} class={`tampon--etat tampon--photo tampon--${x.cle}`} />
+                </Agrafee>
+              ))}
+              <p class="partie__suite"><a class="lien" href={u(`/realisations/${temoin.r.slug}/`)}>{fr(`Ouvrir la fiche : ${temoin.r.titre}${temoin.r.type ? ` (${libelleType(temoin.r.type)})` : ''}`)}</a></p>
+            </div>
+          )}
+        </div>
+      </section>
     )}
 
     {site.realisations && (
       <div class="partie">
         <div class="partie__tete">
           <h2>Réalisations</h2>
-          <p>{fr(`${site.realisations.length} fiches, chacune avec ses photos.`)}</p>
+          <p>{fr(`Types de travaux : ${[...new Set(site.realisations.map((r) => libelleType(r.type)).filter(Boolean))].join(', ').toLowerCase()}.`)}</p>
         </div>
-        <Registre />
+        <Registre vignetteMax={320} exclure={[photo, ...(temoin?.etats.map((x) => x.src) ?? [])]} />
         <p class="partie__suite"><a class="lien" href={u('/realisations/')}>Ouvrir le registre complet</a></p>
       </div>
     )}
 
-    <div class="partie"><Cloture titre="Devis et téléphone" /></div>
+    <div class="suite suite--accueil">
+      {site.services && (
+        <Rubrique num="01" libelle="Services" id="services" coche>
+          <ol class="cases cases--deux">
+            {site.services.map((s) => <li><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}
+          </ol>
+        </Rubrique>
+      )}
+      {equipe && (
+        <Rubrique num="02" libelle="Sur chantier" coche>
+          <ol class="cases">
+            {equipe.map((p, i) => (
+              <li>
+                <div>
+                  <Personne personne={p} />
+                  {i === 0 && experienceFondateur && <p class="detail">{fr(`Expérience du fondateur : ${experienceFondateur} ans`)}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Rubrique>
+      )}
+      {site.horaires && (
+        <Rubrique num="03" libelle="Horaires" coche>
+          <Horaires titre={null} />
+        </Rubrique>
+      )}
+      {site.zone?.communes && (
+        <Rubrique num="04" libelle="Zone" coche>
+          <p class="valeur">{site.zone.communes.join(', ')}</p>
+          {adresseLigne() && <p class="detail">{fr(`Siège : ${adresseLigne()}`)}</p>}
+          <p class="detail"><a class="lien" href={u('/entreprise/')}>{fr('Numéro d’entreprise, TVA et ONSS : fiche d’identité')}</a></p>
+        </Rubrique>
+      )}
+    </div>
+
+    <div class="partie"><Cloture titre="Devis et téléphone" texte={null} /></div>
   </Feuille>
 </Base>

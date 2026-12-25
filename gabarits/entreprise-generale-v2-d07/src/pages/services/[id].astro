@@ -28,8 +28,11 @@ const questions = QUESTIONS[p.id];
 // Hors photos de son panneau, de celui ouvert par défaut sur l'accueil (visible au premier écran) et des vignettes liées ;
 // une seule photo restante vaut mieux qu'une reprise des légendes de l'accueil.
 const vues = [...p.photos, ...partie(PARTIE_DEFAUT).photos, ...liees.map(vignette).filter((x): x is string => Boolean(x))];
-const photos = photosDuService(s.id, vues);
-const chantier = photos.length >= 1 ? photos : p.photos;
+// final3 : une seule galerie. Les réalisations liées (carte : photo, titre lié, texte) puis les photos de chantiers sans
+// fiche liée ; plus aucune photo d'une fiche déjà en carte (la vignette n'était pas la couverture : doublons).
+const dejaLiees = new Set(liees.flatMap((r) => r.photos ?? []));
+const photos = photosDuService(s.id, vues).filter((src) => !dejaLiees.has(src));
+const chantier = liees.length === 0 && photos.length === 0 ? p.photos : photos;
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }} faq={questions}
@@ -41,30 +44,24 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
         <h1>{s.nom}</h1>
         {s.resume && <p class="chapeau">{s.resume}</p>}
         {s.inclus && <ul class="filets">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
-        <p>{fr(`Capacité enregistrée à la BCE : ${p.capacite}.`)}</p>
         <div class="actions"><a class="bouton bouton--principal" href={u(`/devis/?partie=${p.id}`)}>Décrire mon projet</a></div>
       </div>
       <div class:list={['tete__aplat', `aplat--${p.id}`]}>
-        <Maison zoom={p.id} actives={[p.id]} titre={fr(`La maison au trait, cadrée sur la partie ${p.nom.toLowerCase()}`)} />
+        <Maison actives={[p.id]} pastilles titre={fr(`La maison au trait, partie remplie : ${p.nom.toLowerCase()}`)} />
       </div>
     </div>
   </section>
   <section class="section">
-    <div class="enveloppe">
+    <div class="enveloppe pile">
       <h2 class="section__titre">{fr('Sur nos chantiers')}</h2>
-      <div class:list={['cliches', chantier.length === 1 ? 'cliches--seul' : 'cliches--petits']}>
-        {chantier.map((src) => <Cliche src={src} sizes={chantier.length === 1 ? '(min-width: 900px) 640px, 100vw' : '(min-width: 900px) 320px, 100vw'} />)}
-      </div>
+      {liees.length > 0 && <ul class="cartes-photo">{liees.map((r) => <CarteRealisation r={r} avecTexte />)}</ul>}
+      {chantier.length > 0 && (
+        <div class:list={['cliches', chantier.length === 1 && liees.length === 0 ? 'cliches--seul' : 'cliches--petits']}>
+          {chantier.map((src) => <Cliche src={src} sizes={chantier.length === 1 && liees.length === 0 ? '(min-width: 900px) 640px, 100vw' : '(min-width: 900px) 320px, 100vw'} />)}
+        </div>
+      )}
     </div>
   </section>
-  {liees.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Réalisations liées</h2>
-        <ul class="cartes-photo">{liees.map((r) => <CarteRealisation r={r} avecTexte />)}</ul>
-      </div>
-    </section>
-  )}
   <section class="section"><div class="enveloppe"><Faq items={questions} /></div></section>
   <section class="section">
     <div class="enveloppe">

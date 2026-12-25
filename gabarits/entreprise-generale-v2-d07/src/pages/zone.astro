@@ -20,7 +20,7 @@ const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(
         <FilAriane etapes={ariane} />
         <h1>{fr('Où nous construisons')}</h1>
         {reponse && <p class="chapeau">{reponse}</p>}
-        {site.zone?.communes && <ul class="filets">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+        {site.zone?.communes && <ul class="filets">{site.zone.communes.map((c) => <li>{c.charAt(0).toUpperCase() + c.slice(1)}</li>)}</ul>}
         {adresse && <address>{fr(`Siège : ${adresse}`)}</address>}
         <div class="actions">
           <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
@@ -28,15 +28,18 @@ const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(
         </div>
       </div>
       <div class="tete__dessin">
-        <svg class="carte" viewBox="0 0 440 340" role="img" aria-label="Schéma : Hainaut à l’ouest, Brabant wallon au nord, province de Namur au sud-est, avec Malonne">
-          <path d="M20 118 L96 92 L168 106 L196 138 L206 208 L178 236 L196 300 L150 318 L132 258 L62 222 L34 172 Z" />
-          <path d="M112 62 L188 30 L292 36 L330 72 L256 104 L196 138 L168 106 L96 92 Z" />
-          <path class="namur" d="M196 138 L256 104 L330 72 L396 106 L386 186 L338 222 L350 298 L292 322 L246 260 L178 236 L206 208 Z" />
-          <circle cx="262" cy="158" r="7" />
-          <text x="276" y="163" class="siege">Malonne</text>
-          <text x="112" y="172">Hainaut</text>
-          <text x="212" y="76">Brabant wallon</text>
-          <text x="284" y="214">Namur</text>
+        <svg class="carte" viewBox="0 0 440 340" role="img" aria-label="Schéma au trait : la Sambre et la Meuse se rejoignent à Namur ; Malonne sur la Sambre, juste à l’ouest ; Hainaut à l’ouest, Brabant wallon au nord">
+          <path class="carte__namur" d="M99 104 L440 104 L440 340 L118 340 L104 250 Z" />
+          <path class="carte__limite" d="M99 104 L104 250 L118 340 M20 104 L440 104" />
+          <path class="carte__eau" d="M0 214 L64 212 L110 205 L150 214 L182 197 L203 184" />
+          <path class="carte__eau" d="M216 340 L219 290 L212 250 L206 215 L203 184 L240 182 L277 171 L320 160 L380 150 L440 140" />
+          <g class="carte__villes"><circle cx="203" cy="184" r="6" /></g>
+          <circle class="carte__siege" cx="182" cy="197" r="8" />
+          
+          
+          <text x="212" y="174" class="g fort">Namur</text><text x="174" y="224" class="d siege">Malonne</text>
+          <text x="48" y="150" class="province">Hainaut</text><text x="300" y="70" class="province">Brabant wallon</text><text x="352" y="245" class="province" style="font-size:18px">Province de Namur</text>
+          <text x="80" y="200" class="riviere">Sambre</text><text x="226" y="252" class="g riviere">Meuse</text>
         </svg>
       </div>
     </div>
@@ -53,9 +56,16 @@ const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(
 <style>
   .carte { width: 100%; height: auto; }
   .intro { max-width: 60ch; margin-bottom: calc(var(--u) * 2); }
-  .carte path { fill: var(--c-papier); stroke: var(--c-texte); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .carte path.namur { fill: var(--a-toiture); }
-  .carte circle { fill: var(--c-texte); }
-  .carte text { font: 400 18px var(--f-texte); fill: var(--c-texte); text-anchor: middle; }
-  .carte text.siege { text-anchor: start; font-weight: 600; }
+  .carte { background: var(--c-papier); border: 1.5px solid var(--c-texte); border-radius: var(--rayon); }
+  .carte path { fill: none; stroke: var(--c-texte); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .carte__namur { fill: color-mix(in srgb, var(--a-dalle) 40%, var(--c-papier)) !important; stroke: none !important; }
+  .carte__limite { stroke-width: 1; stroke-dasharray: 5 6; }
+  .carte__eau { stroke: var(--a-interieur) !important; stroke-width: 4; }
+  .carte__villes circle { fill: var(--c-texte); }
+  .carte__siege { fill: var(--a-murs); stroke: var(--c-texte); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .carte text { font: 400 16px var(--f-texte); fill: var(--c-texte); text-anchor: middle; paint-order: stroke; stroke: var(--c-papier); stroke-width: 4px; stroke-linejoin: round; }
+  .carte text.g { text-anchor: start; } .carte text.d { text-anchor: end; }
+  .carte text.fort, .carte text.siege { font-weight: 600; font-size: 18px; }
+  .carte text.province { font-family: var(--f-titre); font-size: 20px; fill: var(--c-discret); }
+  .carte text.riviere { font-style: italic; font-size: 15px; fill: var(--a-interieur); }
 </style>

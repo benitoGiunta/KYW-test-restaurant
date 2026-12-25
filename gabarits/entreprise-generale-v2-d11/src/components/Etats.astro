@@ -1,0 +1,25 @@
+---
+// Moment signature (révision 2) : le même chantier état par état, côte à côte (avant → en cours → finitions → fini).
+// Chaque photo porte son tampon d'état, posé à l'entrée dans l'écran dans l'ordre de lecture (Pose.astro) : les
+// tampons « changent d'état » de gauche à droite. Teintes : avant = encre secondaire, chantier = violet, fini = carbone.
+// Ordre chronologique à toutes les largeurs (révision finale). Seules les vraies séries de metier.ts (SERIES) y passent.
+import Agrafee from './Agrafee.astro';
+import Tampon from './Tampon.astro';
+import { LIBELLES_ETAT, floue, interieur, type CleEtat } from '../data/metier';
+import { numero } from '../data/bordereau';
+interface Props { etats: { cle: CleEtat; src: string }[]; premier?: number; prioritaire?: boolean; legende?: boolean }
+const { etats, premier = 1, prioritaire = false, legende = true } = Astro.props;
+const angles = [-3, 2, -2, 3];
+const n = etats.length;
+---
+{n > 1 && (
+  <ol class:list={['etats-cote', `etats-cote--${n}`]}>
+    {etats.map((x, i) => (
+      <li class:list={['etat', `etat--${x.cle}`, { 'etat--dernier': i === n - 1 }]}>
+        <Agrafee src={x.src} max={Math.min(...etats.map((y) => Math.min(900, floue(y.src) ? 480 : 900, interieur(y.src) ? 640 : 900)))} prioritaire={prioritaire && i === n - 1} etat={false} legende={legende}>
+          <Tampon lignes={[`État ${i + 1} sur ${n}`, LIBELLES_ETAT[x.cle]]} angle={angles[i % 4]} class={`tampon--etat tampon--photo tampon--${x.cle}`} />
+        </Agrafee>
+      </li>
+    ))}
+  </ol>
+)}

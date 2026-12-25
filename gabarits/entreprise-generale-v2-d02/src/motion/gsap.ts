@@ -5,7 +5,7 @@
 // Option data-motion-delai="0.2". Le héros et l'image LCP ne portent jamais data-motion (LCP, G12).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { OUVERTURE, course, debut, active } from './emboitement-temps';
+import { OUVERTURE, course, debut, active, repos } from './emboitement-temps';
 
 gsap.registerPlugin(ScrollTrigger);
 const sortie = 'power3.out';
@@ -45,7 +45,8 @@ export async function demarrer(els: NodeListOf<HTMLElement>, o: { lenis: boolean
 /** Signature : les photos du chantier s'ouvrent l'une dans l'autre (bureau). La partition est dans emboitement-temps. */
 function emboiter(sec: HTMLElement) {
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 768px)', () => {
+  // Révision 2 : le même geste à toutes les largeurs (plus de carrousel au téléphone).
+  mm.add('(min-width: 1px)', () => {
     const scene = sec.querySelector<HTMLElement>('.emboitement__scene');
     const lis = [...sec.querySelectorAll<HTMLElement>('li.phase')];
     const cadres = lis.map((li) => li.querySelector<HTMLElement>('.gigogne'));
@@ -53,8 +54,8 @@ function emboiter(sec: HTMLElement) {
     if (!scene || n < 2 || cadres.some((c) => !c)) return;
     const c = cadres as HTMLElement[];
     const couleurs = lis.map((li) => getComputedStyle(li).getPropertyValue('--aplat').trim());
-    // Rectangle de naissance : 18 % de la largeur du cadre précédent, rapporté au cadre qui s'ouvre (même centre).
-    const depart = (k: number) => `inset(${Math.max(0, 50 - (9 * c[k - 1].offsetWidth) / c[k].offsetWidth).toFixed(2)}%)`;
+    // Jury final 3 : l'étape suivante monte depuis le bas du cadre (volet vertical), plus de glissement latéral.
+    const FERME = 'inset(100% 0% 0% 0%)';
     let courante = -1;
     const activer = (t: number) => {
       const a = active(t, n);
@@ -66,20 +67,22 @@ function emboiter(sec: HTMLElement) {
     sec.classList.add('emboitement--anime');
     activer(0);
     gsap.set(scene, { backgroundColor: couleurs[0] });
-    gsap.set(c.slice(1), { clipPath: 'inset(50%)' });
+    gsap.set(c.slice(1), { clipPath: FERME });
     const total = course(n);
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
-        onUpdate: (st) => activer(st.progress * total) },
+        onUpdate: (st) => activer(st.progress * total),
+        // Arrêt magnétique : au repos du défilement, la scène se pose sur l'étape la plus proche (jamais à mi-volet).
+        snap: { snapTo: [0, ...Array.from({ length: n - 1 }, (_, i) => repos(i + 1) / total), 1], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: 'power1.inOut', directional: false, inertia: false } },
     });
     for (let k = 1; k < n; k++) {
       const t = debut(k);
       const img = c[k].querySelector('img');
-      // Au repos, la suivante est invisible (aucune vignette posée sur la photo) : elle naît au centre pendant le premier
-      // quart de l'ouverture jusqu'au rectangle de 18 %, puis grandit jusqu'à son cadre.
-      tl.fromTo(c[k], { clipPath: 'inset(50%)' }, { clipPath: () => depart(k), duration: OUVERTURE * 0.25, ease: 'power2.out', immediateRender: false }, t);
-      tl.to(c[k], { clipPath: 'inset(0%)', duration: OUVERTURE * 0.75, ease: 'power1.inOut' }, t + OUVERTURE * 0.25);
+      // La suivante entre comme un volet depuis le bord gauche du cadre ; une photo plus étroite que la précédente
+      // (garage-piscine-04, 600 px) s'ouvre sur l'aplat : la précédente s'efface pendant la seconde moitié du volet.
+      tl.fromTo(c[k], { clipPath: FERME }, { clipPath: 'inset(0% 0% 0% 0%)', duration: OUVERTURE, ease: 'power2.inOut', immediateRender: false }, t);
+      if (c[k].offsetWidth < c[k - 1].offsetWidth - 2) tl.fromTo(c[k - 1], { autoAlpha: 1 }, { autoAlpha: 0, duration: OUVERTURE * 0.5, immediateRender: false }, t + OUVERTURE * 0.4);
       // Contre-zoom léger, seulement si la photo reste sous sa largeur maximale (`--max`) une fois agrandie.
       const max = parseFloat(getComputedStyle(c[k]).getPropertyValue('--max')) || 0;
       if (img && c[k].offsetWidth * 1.18 <= max) tl.fromTo(img, { scale: 1.18 }, { scale: 1, duration: OUVERTURE, ease: 'power1.out', immediateRender: false }, t);

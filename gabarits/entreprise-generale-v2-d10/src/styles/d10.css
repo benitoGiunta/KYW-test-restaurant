@@ -28,7 +28,7 @@ a { text-decoration-color: var(--c-accent); }
 /* Du trait à la photo */
 .trait { display: grid; gap: calc(var(--u) * 3); }
 .trait__dessin { position: relative; margin-block: 2.5rem; }
-.trait__dessin svg { width: 100%; aspect-ratio: 1696 / 902; height: auto; overflow: visible; }
+.trait__dessin svg { width: 100%; aspect-ratio: 1696 / 902; height: auto; overflow: hidden; }
 .trait__dessin path { fill: none; stroke: var(--c-texte); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .trait__dessin .trait__contour, .trait__dessin .trait__ouvertures { stroke-width: 1.8px; }
 .trait__dessin .trait__bache { stroke-width: 1.3px; opacity: 0.8; }
@@ -94,7 +94,7 @@ a { text-decoration-color: var(--c-accent); }
 /* ── Phase 2 · Signature : la photo se superpose au dessin et se découvre rang par rang (motion/trait.ts) ──
    Sous html.motion seulement : sans mouvement, dessin et photo restent l'un sous l'autre, rien n'est masqué. */
 html.motion [data-motion='trait']:not(.est-visible) { opacity: 1; translate: none; }
-html.motion .trait--photo { --haut: 100; --legende: 0; --couture: 0; grid-template-areas: 'pile'; gap: 0; }
+html.motion .trait--photo { --haut: 54.88; --legende: 0; --couture: 0; grid-template-areas: 'pile'; gap: 0; }
 html.motion .trait--photo.trait--libre { --haut: 0; --legende: 1; }
 html.motion .trait--photo > .trait__dessin, html.motion .trait--photo > .trait__photo { grid-area: pile; }
 html.motion .trait--photo .trait__photo { position: relative; z-index: 1; align-self: start; margin-top: 2.5rem; pointer-events: none; }
@@ -106,12 +106,12 @@ html.motion .trait--photo .trait__dessin { margin-bottom: 6.5rem; }
 .trait__couture { display: none; }
 html.motion .trait--photo .trait__couture { display: block; position: absolute; inset: 0 0 auto; aspect-ratio: 1696 / 902; pointer-events: none; }
 html.motion .trait--photo .trait__couture::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--haut) * 1%); height: 1px; margin-top: -0.5px; background: var(--c-accent); opacity: var(--couture); }
-/* Accueil en bureau : la scène entière (titre et dessin) est collante, course 140 vh (classe posée par trait.ts). */
+/* Accueil en bureau : la scène entière (titre et dessin) est collante, course 80 vh (classe posée par trait.ts). */
 @media (min-width: 1024px) and (min-height: 700px) {
   html.motion .ouverture-piste > .ouverture { min-height: calc(100svh - var(--entete-h)); align-content: center; }
 }
 @media (min-width: 1024px) {
-  .ouverture-piste.est-piste::after { content: ''; display: block; height: 140vh; } /* pas de padding : la course collante s'arrête au bord du contenu */
+  .ouverture-piste.est-piste::after { content: ''; display: block; height: 50vh; } /* pas de padding : la course collante s'arrête au bord du contenu */
   .ouverture-piste.est-piste > .ouverture { position: sticky; top: var(--entete-h); }
   .ouverture-piste.est-piste .ouverture__texte { position: static; }
 }
@@ -157,3 +157,142 @@ html.motion .trait__dessin path { animation: tracer 1s cubic-bezier(0.45, 0, 0.2
 .capacites li.est-relie { border-top-color: var(--c-accent); }
 .capacites a, .capacites span { display: block; }
 .capacites small { display: block; font-size: var(--t-petit); color: var(--c-discret); }
+
+/* ── Révision 1 (jury p1) ── */
+/* Texte courant toujours en linéale : le serif d'affichage reste aux titres (conseils, notes, citations). */
+.citation { font-family: var(--f-texte); font-size: var(--t-m, 1.125rem); line-height: 1.55; max-width: 62ch; }
+.lecture { max-width: 72ch; }
+/* Légende courte des fiches (le sujet entier reste dans l'alt). */
+.cliche--court figcaption { color: var(--c-texte); }
+/* Galerie de fiche : deux colonnes ; une photo seule en fin de rangée prend toute la largeur ; portraits à pleine piste. */
+.galerie { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.galerie > * { min-width: 0; }
+@media (min-width: 640px) {
+  .galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .galerie > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+}
+.galerie .cliche { justify-self: center; }
+/* Accueil, grange : texte puis avant / après côte à côte (plus de colonne vide). */
+.grange { display: grid; gap: calc(var(--u) * 3); }
+.grange > .pile { max-width: 60ch; }
+.paire { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 640px) { .paire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.paire .cliche { justify-self: center; }
+/* Accueil : lien du service écarté du bouton, autres travaux groupés sous un intertitre. */
+.suite-lien { margin-top: calc(var(--u) * 2.5); }
+.autres-bloc { margin-top: calc(var(--u) * 4); padding-top: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); display: grid; gap: var(--u); }
+/* Vignettes de chantiers et de travaux */
+.vignettes { display: grid; gap: calc(var(--u) * 4) calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .vignettes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vignette { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.vignette__photo { border-bottom: 1px solid var(--c-accent); }
+.vignette__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; height: auto; display: block; }
+.vignette__titre { font-family: var(--f-titre); font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); line-height: 1.15; }
+.vignette__texte { font-size: var(--t-petit); color: var(--c-discret); max-width: 48ch; }
+/* Entreprise : photo de chantier pleine largeur sous le titre. */
+.bandeau { padding-bottom: clamp(2rem, 1rem + 3vw, 4rem); }
+.bandeau .cliche { max-width: none !important; }
+/* Signature sans mouvement (mouvement réduit, sans JS) : la photo annotée seule, posée sur le dessin (plus de doublon). */
+html:not(.motion) .trait--photo { grid-template-areas: 'pile'; gap: 0; }
+html:not(.motion) .trait--photo > .trait__dessin, html:not(.motion) .trait--photo > .trait__photo { grid-area: pile; }
+html:not(.motion) .trait--photo .trait__photo { position: relative; z-index: 1; align-self: start; margin-top: 2.5rem; }
+html:not(.motion) .trait--photo .trait__photo figcaption { margin-top: 3rem; }
+html:not(.motion) .trait--photo .trait__dessin { margin-bottom: 6.5rem; }
+/* Devis : le type de travaux en boutons radio visibles (2 × 2 au téléphone, 4 en ligne au-delà), état choisi plein. */
+.champ[data-champ='type_travaux'] .champ__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; border-block: 0; }
+@media (min-width: 640px) { .champ[data-champ='type_travaux'] .champ__options { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); } }
+.champ[data-champ='type_travaux'] .champ__option { display: flex; align-items: center; min-height: 56px; padding: 0.5rem 0.75rem 0.5rem 2.6rem; border: 1px solid var(--c-discret); font-family: var(--f-texte); font-size: var(--t-m, 1.0625rem); }
+.champ[data-champ='type_travaux'] .champ__option span::before { content: ''; position: absolute; left: 0.85rem; top: 50%; width: 1.1rem; height: 1.1rem; margin-top: -0.55rem; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.champ[data-champ='type_travaux'] .champ__option:has(input:checked) { background: var(--c-accent); border-color: var(--c-accent); }
+.champ[data-champ='type_travaux'] input:checked + span { font-style: normal; color: #2b3136; }
+.champ[data-champ='type_travaux'] input:checked + span::before { background: radial-gradient(circle, #2b3136 0 0.25rem, transparent 0.28rem); }
+.champ[data-champ='type_travaux'] .champ__option:hover { border-color: var(--c-texte); }
+/* 404 : le relevé réduit, sans annotations. */
+.trait:not(.trait--photo) { max-width: 40rem; margin-inline: auto; }
+.trait:not(.trait--photo) .etiq, .trait:not(.trait--photo) .filet { display: none; }
+.champ[data-champ='type_travaux'] { min-inline-size: 0; min-width: 0; }
+.champ[data-champ='type_travaux'] .champ__option { min-width: 0; padding-left: 2.4rem; font-size: var(--t-base, 1rem); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.champ[data-champ='type_travaux'] input { inset: 0; }
+/* Sous 400 px, une colonne : « Rénovation et transformations » ne tient pas dans une tuile de 160 px. */
+@media (max-width: 399.98px) { .champ[data-champ='type_travaux'] .champ__options { grid-template-columns: minmax(0, 1fr); } }
+
+/* Révision 2 */
+/* Signature : le relevé contenu dans la boîte de la photo ; au départ, la photo en fantôme sous le relevé (lecture « relevé sur photo »). */
+.trait__fantome { display: none; }
+html.motion .trait--photo .trait__fantome { display: block; position: absolute; inset: 0 0 auto 0; pointer-events: none; opacity: 0.3; filter: grayscale(1) contrast(1.1); }
+html.motion .trait--photo .trait__fantome img { width: 100%; height: auto; aspect-ratio: 1696 / 902; display: block; }
+/* Légendes et textes secondaires : un cran plus grands et plus clairs sur ardoise. */
+.cliche figcaption { font-size: var(--t-base, 1rem); color: #c4c8ca; }
+/* Grange : avant / en cours au même gabarit, éclaircis, étiquetés en grand, rapprochés. */
+.paire { gap: calc(var(--u) * 2); }
+.paire .cliche { justify-self: stretch; margin: 0; }
+.paire .cliche img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(1.22) contrast(1.06); }
+.paire .cliche__titre { display: block; margin-bottom: 0.25rem; font-family: var(--f-titre); font-size: clamp(1.75rem, 2.4vw, 2.5rem); line-height: 1; color: var(--c-texte); }
+/* Vignettes : colonnes selon le nombre de cartes. */
+@media (min-width: 640px) { .vignettes[data-n='1'] { grid-template-columns: minmax(0, 36rem); } }
+@media (min-width: 1024px) { .vignettes[data-n='2'], .vignettes[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Fiche : ce qui a été fait. */
+.fait li { padding-block: 0.5rem; }
+.preuve-humaine__nom { font-size: var(--t-l); line-height: 1.1; }
+/* Jury final 2 : page toiture, relevé en tête (5 / 7 en bureau), bloc borné pour que dessin, fantôme et photo gardent la même boîte. */
+.tete--trait { display: grid; gap: calc(var(--u) * 2); }
+.tete--trait > * { min-width: 0; }
+.tete--trait .trait { width: 100%; max-width: 1300px; }
+@media (min-width: 1024px) { .tete--trait { grid-template-columns: 5fr 7fr; column-gap: calc(var(--u) * 5); align-items: start; } .tete--trait .trait__dessin { margin-top: 0; } html.motion .tete--trait .trait--photo .trait__photo, html:not(.motion) .tete--trait .trait--photo .trait__photo { margin-top: 0; } }
+/* Relevé lisible : le fantôme gris est retiré au téléphone et éclairci en bureau ; trait plus épais et simplifié sous 640 px. */
+html.motion .trait--photo .trait__fantome { opacity: 0.16; filter: grayscale(0.4); }
+.trait__photo img { filter: brightness(1.12); }
+@media (max-width: 639px) {
+  html.motion .trait--photo .trait__fantome { display: none; }
+  .trait__dessin path { stroke-width: 2px; }
+  .trait__dessin .trait__contour, .trait__dessin .trait__ouvertures { stroke-width: 2.6px; }
+  .trait__dessin .trait__voisin, .trait__dessin .trait__reprise { display: none; }
+}
+.champ--fichier { display: grid; gap: 0.35rem; margin-block: var(--u); }
+.champ--fichier input[type='file'] { max-width: 100%; min-height: 48px; padding: 0.6rem; border: 1px dashed var(--c-ligne); color: var(--c-texte); font: inherit; }
+.champ--fichier input[type='file']::file-selector-button { margin-right: 0.75rem; padding: 0.5rem 0.9rem; border: 1px solid var(--c-texte); background: none; color: var(--c-texte); font: inherit; cursor: pointer; }
+/* Jury final 2 : une photo d'onglet ne s'affiche jamais plus large que sa largeur servie (renovation-03 : 600 px). */
+.onglets__panneau img { max-width: min(100%, var(--lmax, 100%)); height: auto; }
+/* 404 : le dessin tient dans le premier écran. */
+.trait:not(.trait--photo) { max-width: min(40rem, calc((100svh - 24rem) * 1.88)); }
+.vignette__photo img { max-width: min(100%, var(--lmax, 100%)); }
+
+/* ===== Jury final 3 (25/12/2026) ===== */
+/* F1 : signature plus grande (4/8 au lieu de 5/7) ; la photo reste lisible sous le relevé (voile, pas d'aplat) ;
+   le contour et les ouvertures restent posés sur la photo à la fin, les rangs et la bâche s'effacent avec la découverte. */
+@media (min-width: 1024px) { .ouverture--large { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+html.motion .trait--photo .trait__fantome { display: block; opacity: 0.5; filter: grayscale(0.5) brightness(0.9); }
+.trait--photo .trait__dessin svg { position: relative; z-index: 2; }
+html.motion .trait--photo .trait__dessin path:not(.trait__contour):not(.trait__ouvertures) { opacity: clamp(0, calc(var(--haut) / 54.88), 1); }
+html.motion .trait--photo .trait__dessin :is(.trait__contour, .trait__ouvertures) { opacity: clamp(0.55, calc(0.55 + var(--haut) / 122), 1); }
+html:not(.motion) .trait--photo .trait__dessin path:not(.trait__contour):not(.trait__ouvertures) { opacity: 0; }
+html:not(.motion) .trait--photo .trait__dessin :is(.trait__contour, .trait__ouvertures) { opacity: 0.55; }
+/* F2 : le filet « Isolation de façade » monte jusqu'au panneau isolant. */
+.filet--isolant { top: 50%; }
+/* F1 : les images remplissent leur colonne, ratio commun, alignées sur la grille (accueil : grange 5/7 ; fiches : duo). */
+.paire .cliche, .galerie--duo .cliche { max-width: none !important; width: 100%; justify-self: stretch; margin: 0; }
+.paire .cliche img, .galerie--duo .cliche img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+@media (min-width: 1024px) {
+  .grange { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 5); align-items: start; }
+  .paire { max-width: calc(1000px + var(--u) * 2); }
+  .galerie--duo { grid-template-columns: repeat(2, minmax(0, 500px)); justify-content: start; }
+}
+.onglets__panneau .cliche { margin-inline: 0; }
+/* F2 : signe d'ouverture des onglets repliés (même + que la FAQ), survol. */
+.js .onglets__titre button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.js .onglets__titre button::after { content: '+'; flex: none; font-family: var(--f-texte, sans-serif); font-style: normal; font-size: 1.25rem; color: var(--c-discret); transition: transform 0.25s; }
+.js .onglets__titre button[aria-expanded='true']::after { content: '−'; color: var(--c-accent); }
+@media (hover: hover) { .js .onglets__titre button:hover::after { color: var(--c-accent); transform: rotate(90deg); } .js .onglets__titre button[aria-expanded='true']:hover::after { transform: none; } }
+/* F3 : chapô et légendes d'un cran plus clairs. */
+.chapeau { color: #d6d9da; }
+.cliche figcaption { color: #d6d9da; }
+/* F0 : devis honnête (brouillon d'e-mail). */
+.devis__mode { max-width: 60ch; color: #d6d9da; font-size: var(--t-petit); }
+.devis__brouillon { margin-block: 1.5rem; }
+/* Fiches : récit court. */
+.recit p + p { margin-top: 0.5rem; }
+/* F2 : entreprise et zone, un aplat clair (craie) et un saut d'échelle typographique dans la suite de listes sombres. */
+.section--craie { background: #eceae3; color: #2b3136; --c-texte: #2b3136; --c-discret: #4a5257; --c-ligne: rgb(43 49 54 / 0.22); --c-fond: #eceae3; }
+.section--craie .lien, .section--craie a { color: #2b3136; }
+.section--craie .section__titre { font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5.25rem); line-height: 1; }

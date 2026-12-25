@@ -1,0 +1,44 @@
+---
+// Triptyque d'un même chantier (avant travaux, pendant, dernière vue) : trois photos de même format, comparables d'un
+// coup d'œil ; la deuxième signature du gabarit (data-motion="triptyque" : volets qui montent et se dévoilent).
+import Photo from './Photo.astro';
+import { sujet } from '../data/metier';
+import { largeurMax } from '../data/gabarit';
+import { fr } from '../lib/fr';
+interface Etape { src: string; etape: string }
+// `sujets` : légende de chaque vue (sur la fiche) ; « court » sur l'accueil pour ne pas recopier la fiche.
+interface Props { etapes: Etape[]; titre: string; chapeau?: string | null; niveau?: 2 | 3; sujets?: boolean | 'court' }
+const { etapes, titre, chapeau = null, niveau = 2, sujets = true } = Astro.props;
+const H = `h${niveau}` as 'h2';
+const net = (src: string) => (sujet(src) ?? '').replace(/\u00A0/g, ' ');
+// Le titre d'étape dit déjà « Avant travaux » : la légende ne le répète pas.
+const sansEtape = (s: string) => s.replace(/^avant travaux\s*:\s*/i, '');
+const court = (src: string) => {
+  const s = net(src);
+  if (!s) return null;
+  const [tete, ...reste] = s.split(':');
+  const queue = reste.join(':').split(';')[0].trim();
+  const t = reste.length ? (/avant travaux/i.test(tete) ? queue.split(',').slice(0, 2).join(',') : `${tete.trim()} : ${queue.split(',')[0]}`) : s.split(';')[0].split(',').slice(0, 2).join(',');
+  return fr(t.trim().replace(/^./, (c) => c.toUpperCase()) + '.');
+};
+const long = (src: string) => { const s = sansEtape(net(src)); return s ? fr(s.replace(/^./, (c) => c.toUpperCase()) + '.') : null; };
+const texte = (src: string) => (sujets === 'court' ? court(src) : sujets ? long(src) : null);
+---
+<div class="triptyque" data-motion="triptyque">
+  <div class="triptyque__tete">
+    <H class="section__titre">{titre}</H>
+    {chapeau && <p class="chapeau">{chapeau}</p>}
+  </div>
+  <ol class="triptyque__etapes">
+    {etapes.map((x, i) => (
+      <li class="triptyque__etape">
+        <figure class="triptyque__vue" style={`--lmax:${largeurMax(x.src)}px`}>
+          <Photo src={x.src} sizes="(min-width: 1440px) 440px, (min-width: 640px) 31vw, 92vw" />
+          <span class="cartouche triptyque__marque" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        </figure>
+        <h3 class="triptyque__titre">{x.etape}</h3>
+        {texte(x.src) && <p>{texte(x.src)}</p>}
+      </li>
+    ))}
+  </ol>
+</div>

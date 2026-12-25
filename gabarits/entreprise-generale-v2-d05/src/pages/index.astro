@@ -4,21 +4,30 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Vue from '../components/Vue.astro';
 import Formulaire from '../components/Formulaire.astro';
+import Comparateur from '../components/Comparateur.astro';
 import { site, e, tel } from '../data/site';
-import { MATIERES, principale, teinteRealisation, nomMatiere, realisationSlug, teinteService } from '../data/matieres';
+import { MATIERES, principale, teinteRealisation, nomMatiere, realisationSlug, teinteService, libelleMatiere } from '../data/matieres';
 import { champsDevis } from '../data/champs';
+import { enCours, fondateur, experienceFondateur } from '../data/metier';
+// Consigne : annexe-05 et neuf-01 seulement en vignette de 320 px sur l'accueil ; le carrousel prend une autre photo du chantier.
+const RESERVEES = /annexe-05|neuf-01/;
+// Révision 2 : la vue « bois » montre l'annexe entière (annexe-01), pas le détail de sous-face déjà porté par la tuile Bois.
+// Revue de collection : vues finies du même chantier (actifs.json, champ chantier), jamais l'avant ni le gros œuvre.
+const VUE_ACCUEIL: Record<string, string> = { 'annexe-bois-terrasse': 'photos/direct-2593.webp', 'maison-brique-baie-cintree': 'photos/neuf-08.webp' };
+const photoAccueil = (r: any) => { if (VUE_ACCUEIL[r.slug] && (r.photos?.includes(VUE_ACCUEIL[r.slug]) || site.actifs[VUE_ACCUEIL[r.slug]]?.chantier === r.slug)) return VUE_ACCUEIL[r.slug]; const p = principale(r); return p && RESERVEES.test(p) ? (r.photos?.find((x: string) => !RESERVEES.test(x) && !enCours(x)) ?? r.photos?.find((x: string) => !RESERVEES.test(x)) ?? null) : p; };
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 
 const commune = e.adresse?.commune;
+// Revue de collection : tuile Brique sur une façade finie (neuf-03, maison en brique) au lieu du volume en chantier.
 // Révision héros (planche tour 1) : l'accueil s'ouvre sur la pierre bleue (tuile d'ouverture, la plus large, fond du
 // premier écran) ; la tuile Brique montre le volume neuf en brique claire (exterieur-08, chantier sans fiche de
 // réalisation : elle mène au service de construction neuve).
 const neuf = site.services?.find((s) => s.id === 'construction-neuve') ?? null;
 const tuiles = [
   { teinte: 'pierre', vt: 'abords-pierre-bleue', href: '/realisations/abords-pierre-bleue/', titre: realisationSlug('abords-pierre-bleue')?.titre, photo: 'photos/exterieur-04.webp', statut: null },
-  { teinte: 'brique', vt: 'construction-neuve', href: neuf ? `/services/${neuf.id}/` : null, titre: neuf?.nom, photo: 'photos/recadrages/exterieur-08.webp', statut: 'en cours' },
-  { teinte: 'bois', vt: 'annexe-bois-terrasse', href: '/realisations/annexe-bois-terrasse/', titre: realisationSlug('annexe-bois-terrasse')?.titre, photo: 'photos/recadrages/annexe-08-tuile.webp', statut: null, alt: site.actifs['photos/annexe-08.webp']?.sujet ?? '' },
+  { teinte: 'brique', vt: 'maison-brique-baie-cintree', href: '/realisations/maison-brique-baie-cintree/', titre: realisationSlug('maison-brique-baie-cintree')?.titre, photo: 'photos/neuf-08.webp', statut: null },
+  { teinte: 'bois', vt: 'annexe-bois-terrasse', href: '/realisations/annexe-bois-terrasse/', titre: realisationSlug('annexe-bois-terrasse')?.titre, photo: 'photos/recadrages/annexe-08-tuile.webp', statut: 'détail d’angle du bardage', alt: site.actifs['photos/annexe-08.webp']?.sujet ?? '' },
 ].filter((t) => t.href && t.titre);
 const extensions = site.services?.find((s) => s.id === 'extensions') ?? null;
 const renovation = site.services?.find((s) => s.id === 'renovation') ?? null;
@@ -30,7 +39,7 @@ const liste = site.realisations ?? [];
   <section class="section ouverture" data-ouverture="pierre">
     <div class="enveloppe">
       <h1>{fr(`Brique, pierre bleue et bois : construction et rénovation à ${commune}`)}</h1>
-      <p class="chapeau">{fr('Une annexe en brique, des marches en pierre bleue, un bardage en bois : choisissez une matière.')}</p>
+      <p class="chapeau">{fr('Un volume neuf en brique, des marches en pierre bleue, un bardage en bois : choisissez une matière.')}</p>
       <div class="actions"><a class="bouton bouton--principal" href={u('/realisations/')}>Voir les réalisations par matière</a></div>
     </div>
     <ul class="tuiles" data-tuiles>
@@ -41,56 +50,48 @@ const liste = site.realisations ?? [];
               <Photo src={t.photo} alt={t.alt} sizes={t.teinte === 'bois' ? '(min-width: 800px) 380px, 55vw' : i === 0 ? '(min-width: 800px) 50vw, 70vw' : '(min-width: 800px) 30vw, 70vw'} largeurs={t.teinte === 'bois' ? [240, 480] : undefined} prioritaire={i === 0} />
             </span>
             <span class="tuile__mot">{nomMatiere(t.teinte as any)}</span>
-            <span class="tuile__titre">{[t.titre, t.statut].filter(Boolean).join(' · ')}</span>
+            <span class="tuile__titre">{[t.titre, t.statut].filter(Boolean).join(' · ')}<span class="tuile__fleche" aria-hidden="true"> →</span></span>
           </a>
         </li>
       ))}
     </ul>
   </section>
 
-  {extensions && (
-    <section class="section" data-teinte="brique" id="extensions">
-      <div class="enveloppe duo">
-        <div class="pile" data-motion>
-          <h2 class="section__titre">{extensions.nom}</h2>
-          {extensions.inclus && <ul class="liste-serif">{extensions.inclus.map((x) => <li>{x}</li>)}</ul>}
-          <p>{fr('Une annexe se monte souvent à l’extérieur avant qu’on ouvre le mur existant : la maison reste habitable plus longtemps, et l’ordre des travaux se fixe avec vous.')}</p>
-          <div class="actions"><a class="bouton" href={u(`/services/${extensions.id}/`)}>Voir les extensions</a></div>
-        </div>
-        <Vue src="photos/recadrages/annexe-02.webp" titre={realisationSlug('annexe-brique-foncee')?.titre} sizes="(min-width: 900px) 45vw, 100vw" />
-      </div>
-    </section>
-  )}
-
   {liste.length > 0 && (
-    <section class="carrousel" aria-label="Réalisations" data-carrousel>
-      <h2 class="sr-only">Réalisations</h2>
+    <section class="carrousel" aria-labelledby="titre-carrousel" data-carrousel data-teinte="creme">
+      <div class="enveloppe carrousel__tete">
+        <h2 class="section__titre" id="titre-carrousel">{fr(`Les chantiers, une matière à la fois`)}</h2>
+        <div class="carrousel__commandes">
+          <button type="button" class="carrousel__fleche" aria-label="Réalisations précédentes" data-pas="-1">←</button>
+          <button type="button" class="carrousel__fleche" aria-label="Réalisations suivantes" data-pas="1">→</button>
+        </div>
+      </div>
       <div class="carrousel__piste" tabindex="0">
         {liste.map((r) => {
-          const p = principale(r);
+          const p = photoAccueil(r);
           return (
             <article class="carrousel__vue" data-teinte={teinteRealisation(r)}>
+              {p && <span class="carrousel__cadre"><Photo src={p} sizes="(min-width: 1100px) 400px, 80vw" /></span>}
+              <p class="carrousel__mot">{libelleMatiere(r.slug, teinteRealisation(r))}</p>
               <h3>{r.titre}</h3>
-              {p && <Vue src={p} sizes="(min-width: 800px) 800px, 100vw" />}
-              <p><a class="lien" href={u(`/realisations/${r.slug}/`)}>Voir la réalisation</a></p>
+              <p><a class="lien" href={u(`/realisations/${r.slug}/`)}>Voir la réalisation<span class="sr-only">&nbsp;: {r.titre}</span></a></p>
             </article>
           );
         })}
       </div>
-      <button type="button" class="carrousel__fleche carrousel__fleche--avant" aria-label="Réalisation précédente" data-pas="-1">←</button>
-      <button type="button" class="carrousel__fleche carrousel__fleche--apres" aria-label="Réalisation suivante" data-pas="1">→</button>
-      <div class="carrousel__jauge" aria-hidden="true" style={`--n: ${liste.length}`}><span></span></div>
+      <div class="enveloppe"><div class="carrousel__jauge" aria-hidden="true" style={`--n: ${liste.length}`}><span></span></div></div>
     </section>
   )}
 
   {renovation && (
     <section class="section" data-teinte={teinteService('renovation')} id="renovation">
-      <div class="enveloppe duo">
-        <Vue src="photos/recadrages/transformation-03.webp" titre={realisationSlug('batiment-en-pierre')?.titre} sizes="500px" />
+      <div class="enveloppe duo duo--comparateur">
+        <Comparateur sizes="(min-width: 900px) 576px, 100vw" legende="Avant et après" />
         <div class="pile" data-motion>
-          <h2 class="section__titre">{renovation.nom}</h2>
-          {renovation.inclus && <ul class="liste-serif">{renovation.inclus.map((x) => <li>{x}</li>)}</ul>}
-          <div class="actions"><a class="bouton" href={u(`/services/${renovation.id}/`)}>Voir la rénovation</a></div>
+          <p class="chapeau">{renovation.nom}</p>
+          <h2 class="section__titre">{realisationSlug('batiment-en-pierre')?.titre}</h2>
+          {realisationSlug('batiment-en-pierre')?.texte && <p class="texte-large">{realisationSlug('batiment-en-pierre')!.texte}</p>}
+          <div class="actions"><a class="bouton" href={u('/realisations/batiment-en-pierre/')}>Voir le chantier</a></div>
         </div>
       </div>
     </section>
@@ -98,9 +99,29 @@ const liste = site.realisations ?? [];
 
   {site.services && (
     <section class="section" data-teinte="creme" id="services">
-      <div class="enveloppe mesure pile">
+      <div class="enveloppe pile">
         <h2 class="section__titre">Du gros œuvre aux abords</h2>
-        <ul class="pile">{site.services.map((s) => <li><a class="lien texte-large" href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+        <ul class="lignes-services">{site.services.map((s) => (
+          <li><a class="ligne-service" href={u(`/services/${s.id}/`)}>
+            <span class="ligne-service__photo" data-teinte={teinteService(s.id)}>{s.photo && <Photo src={s.photo} alt="" sizes="160px" largeurs={[240, 480]} />}</span>
+            <span class="ligne-service__nom texte-large">{s.nom}</span>
+            {s.resume && <span class="ligne-service__resume">{s.resume}</span>}
+            <span class="ligne-service__mot chapeau">{libelleMatiere(s.id, teinteService(s.id))}</span>
+          </a></li>
+        ))}</ul>
+      </div>
+    </section>
+  )}
+
+  {fondateur && (
+    <section class="section" data-teinte="pierre" id="equipe">
+      <div class="enveloppe duo">
+        <div class="pile">
+          <h2 class="section__titre">{fr('L’équipe sur le chantier')}</h2>
+          <p class="texte-large">{fr(`Le fondateur${experienceFondateur ? `, ${experienceFondateur} ans de métier,` : ''} suit lui-même chaque chantier, chaque jour, avec ${site.equipe && site.equipe.length > 1 ? 'deux ouvriers qualifiés et un apprenti' : 'son équipe'}.`)}</p>
+          <p><a class="lien" href={u('/entreprise/')}>{fr('L’entreprise et l’équipe')}</a></p>
+        </div>
+        <Vue src="photos/garage-piscine-04.webp" sizes="(min-width: 900px) 45vw, 100vw" />
       </div>
     </section>
   )}
@@ -110,7 +131,7 @@ const liste = site.realisations ?? [];
       <div class="enveloppe duo" style="align-items: start">
         <div class="pile">
           <h2 class="section__titre">{fr('Parlez-nous de votre maison')}</h2>
-          <p class="texte-large">{fr('Des plans s’il y en a, quelques photos de l’existant, vos priorités : plus la demande est précise, plus le chiffrage poste par poste peut l’être.')}</p>
+          <p class="texte-large">{fr('Des plans s’il y en a, quelques photos de l’existant, vos priorités : plus la demande est précise, plus le devis peut être clair et détaillé.')}</p>
           {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
         </div>
         <Formulaire champs={champs} envoyer="Envoyer ma demande de devis" photosEnReponse />
@@ -128,7 +149,8 @@ const liste = site.realisations ?? [];
     const vues = Array.from(piste.children) as HTMLElement[];
     const jauge = bloc.querySelector<HTMLElement>('.carrousel__jauge');
     const doux = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-    const courant = () => Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
+    const pas = () => (vues[1] ? vues[1].offsetLeft - vues[0].offsetLeft : piste.clientWidth) || 1;
+    const courant = () => Math.round(piste.scrollLeft / pas());
     const accorder = () => {
       const i = Math.min(vues.length - 1, courant());
       const [texte, fond] = ENCRE[vues[i]?.dataset.teinte ?? 'creme'] ?? ENCRE.creme;
@@ -141,7 +163,9 @@ const liste = site.realisations ?? [];
     accorder();
     bloc.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => b.addEventListener('click', () => {
       const n = vues.length;
-      piste.scrollTo({ left: ((courant() + Number(b.dataset.pas) + n) % n) * piste.clientWidth, behavior: doux() });
+      const fin = piste.scrollLeft + piste.clientWidth >= piste.scrollWidth - 4;
+      const cible = Number(b.dataset.pas) > 0 && fin ? 0 : Math.max(0, courant() + Number(b.dataset.pas));
+      piste.scrollTo({ left: cible * pas(), behavior: doux() });
     }));
   }
 

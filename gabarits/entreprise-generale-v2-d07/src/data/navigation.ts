@@ -6,7 +6,7 @@ import type { LienNav, Action } from '../components/EnTete.astro';
 
 export const liens: LienNav[] = [
   { href: u('/realisations/'), libelle: 'Réalisations' },
-  { href: u('/#services'), libelle: 'Services' },
+  { href: u('/#parties'), libelle: 'Services' },
   { href: u('/entreprise/'), libelle: 'Entreprise' },
   { href: u('/zone/'), libelle: 'Zone' },
 ];

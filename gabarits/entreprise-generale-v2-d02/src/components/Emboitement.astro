@@ -1,11 +1,10 @@
 ---
 // L'emboîtement du chantier (signature). Sans mouvement (reduced motion, sans JS) : colonne de cadres, chacun sur
 // son aplat. Avec mouvement, bureau : scène collante sur une course de `course(n)` vh, chaque photo naît en
-// rectangle de 18 % au centre de la précédente et grandit jusqu'à son cadre (motion/gsap.ts, `emboiter`) ; mobile :
-// défilement horizontal au doigt, la suivante entrouverte au bord et qui s'ouvre en entrant (CSS, view timeline).
+// volet depuis le bord gauche de la précédente (motion/gsap.ts, `emboiter`, révision 2) ; la même scène au téléphone.
 import Cadre from './Cadre.astro';
 import Etiquette from './Etiquette.astro';
-import { phases, sujet, statut, chantier } from '../data/chantier';
+import { scene as phases, sujet, statut, chantier, repere, CODE } from '../data/chantier';
 import { course } from '../motion/emboitement-temps';
 import { fr } from '../lib/fr';
 ---
@@ -14,13 +13,22 @@ import { fr } from '../lib/fr';
     style={`--course:${course(phases.length)}vh`}>
     <div class="emboitement__scene" data-aplat={phases[0].aplat}>
       <div class="emboitement__mesure">
-        <h2 class="emboitement__titre" id="emboitement-titre">{chantier.titre}</h2>
+        <div class="emboitement__tete">
+          <h2 class="emboitement__titre" id="emboitement-titre">{chantier.titre}</h2>
+          {/* Révision collection : les étapes nommées, chacune avec la couleur de sa phase (le code du site). */}
+          <ol class="emboitement__reperes" aria-label={fr('Les étapes du chantier et leur couleur')}>
+            {phases.map((p, i) => (
+              <li class="repere" data-aplat={p.aplat} data-repere={i} aria-current={i === 0 ? 'step' : undefined}
+                title={CODE[p.aplat as keyof typeof CODE]}><span class="repere__n">{i + 1}</span><span class="repere__nom">{repere(p.src)}</span></li>
+            ))}
+          </ol>
+        </div>
         <ol class="emboitement__phases" tabindex="0" aria-label={fr('Les étapes du chantier, une photo par étape')}>
           {phases.map((p, i) => (
             <li class="phase" data-phase={i + 1} data-aplat={p.aplat}>
               <figure class="phase__figure">
                 <Cadre src={p.src} suivante={phases[i + 1]?.src} prioritaire={i === 0}
-                  sizes="(max-width: 767px) 900px, (min-width: 1280px) 1066px, 84vw" class="phase__cadre" />
+                  sizes="(max-width: 767px) 900px, (min-width: 1280px) 1340px, 96vw" class="phase__cadre" />
                 <figcaption class="phase__legende">
                   <Etiquette texte={sujet(p.src)} repere={`${i + 1}/${phases.length}`} />
                   {statut(p.src) && <span class="phase__statut">{statut(p.src)}</span>}
@@ -32,7 +40,7 @@ import { fr } from '../lib/fr';
         {phases.length > 1 && (
           <div class="emboitement__commandes">
             <button class="emboitement__pas" type="button" data-pas="-1" aria-label={fr('Photo précédente du chantier')}>{fr('Précédente')}</button>
-            <button class="emboitement__pas" type="button" data-pas="1" aria-label={fr('Photo suivante du chantier')}>{fr('Suivante')} <span class="emboitement__etape" data-etape>{fr(`· étape 2/${phases.length}`)}</span></button>
+            <button class="emboitement__pas" type="button" data-pas="1" aria-label={fr('Photo suivante du chantier')}>{fr('Suivante')}<span class="emboitement__etape" data-etape>{fr(`· étape 2/${phases.length}`)}</span></button>
           </div>
         )}
       </div>
@@ -45,7 +53,8 @@ import { fr } from '../lib/fr';
   const sec = document.querySelector<HTMLElement>('[data-emboitement]');
   const ol = sec?.querySelector<HTMLElement>('.emboitement__phases');
   const lis = sec ? [...sec.querySelectorAll<HTMLElement>('li.phase')] : [];
-  const bureau = matchMedia('(min-width: 768px)');
+  // Révision 2 : la scène collante vaut à toutes les largeurs (même geste au téléphone).
+  const bureau = { matches: true };
   const doux = () => (document.documentElement.classList.contains('motion') ? 'smooth' : 'auto') as ScrollBehavior;
   const courante = () => {
     if (bureau.matches) return Math.max(0, lis.findIndex((li) => li.classList.contains('est-active')));
@@ -56,7 +65,9 @@ import { fr } from '../lib/fr';
   // Bornes : « Précédente » inactive sur la première photo, « Suivante » sur la dernière.
   // L'aperçu de l'étape suivante vit hors de l'image, dans le bouton (« · étape 3/5 »).
   const etape = sec?.querySelector<HTMLElement>('[data-etape]');
+  const reperes = sec ? [...sec.querySelectorAll<HTMLElement>('[data-repere]')] : [];
   const borner = (k = courante()) => {
+    reperes.forEach((r, i) => (i === k ? r.setAttribute('aria-current', 'step') : r.removeAttribute('aria-current')));
     boutons.forEach((b) => { b.disabled = Number(b.dataset.pas) < 0 ? k <= 0 : k >= lis.length - 1; });
     if (etape) etape.textContent = k < lis.length - 1 ? `\u00b7 étape ${k + 2}/${lis.length}` : '';
   };
@@ -78,14 +89,20 @@ import { fr } from '../lib/fr';
 <style>
   .emboitement__scene { background: var(--aplat); padding-block: calc(var(--u) * 3) 0; }
   .emboitement__mesure { position: relative; }
-  .emboitement__titre { width: min(100% - 2 * var(--marge), var(--largeur) * 0.834); margin: 0 auto calc(var(--u) * 1.5); font-size: var(--t-xl); line-height: 1.05; }
+  .emboitement__tete { width: min(100% - 2 * var(--marge), var(--largeur) * 0.834); margin: 0 auto calc(var(--u) * 1.5); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem var(--u); }
+  .emboitement__titre { margin: 0; font-size: var(--t-xl); line-height: 1.05; }
+  .emboitement__reperes { display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
+  .repere { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.7rem 0 0.3rem; border: 1px solid var(--encre); border-radius: 999px; font-size: var(--t-petit); font-weight: 500; transition: background-color 0.3s, color 0.3s; }
+  .repere__n { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--aplat); box-shadow: inset 0 0 0 1px var(--encre); font-size: 0.75rem; }
+  .repere[aria-current='step'] { background: var(--encre); color: var(--blanc); }
+  .repere[aria-current='step'] .repere__n { color: var(--encre); box-shadow: none; }
+  :global(html:not(.motion)) .repere[aria-current='step'] { background: none; color: inherit; }
+  :global(html:not(.motion)) .repere[aria-current='step'] .repere__n { box-shadow: inset 0 0 0 1px var(--encre); }
   .emboitement__phases { display: grid; grid-template-columns: minmax(0, 1fr); }
   .phase { min-width: 0; padding-block: calc(var(--u) * 3); background: var(--aplat); }
   .phase__figure { width: min(100% - 2 * var(--marge), var(--largeur) * 0.834); margin-inline: auto; }
   .phase__figure :global(.gigogne) { margin-inline: auto; }
   .phase__legende { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u); margin-top: var(--u); }
-  /* Petite photo source : cadre intérieur, légende alignée sur lui. */
-  .phase[data-phase='2'] .phase__legende { max-width: 600px; margin-inline: auto; }
   .phase__statut { font-size: var(--t-petit); }
   .emboitement__commandes { display: none; gap: 0.5rem; }
   .emboitement__pas { position: relative; min-height: 44px; padding: 0 1.1em; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 500; cursor: pointer; }
@@ -95,43 +112,44 @@ import { fr } from '../lib/fr';
   :global(html.motion) .emboitement__commandes { display: flex; }
 
   /* Bureau avec mouvement : scène collante, photos superposées dans la même case, légendes superposées. */
-  @media (min-width: 768px) {
     :global(html.motion) .emboitement { height: calc(100vh + var(--course)); }
     /* Collante dès le haut de l'écran (l'en-tête passe sur sa marge haute) : la course mesurée vaut exactement --course. */
     :global(html.motion) .emboitement__scene { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; padding: calc(var(--entete-h) + var(--u) * 1.5) var(--marge) calc(var(--u) * 1.5); }
-    :global(html.motion) .emboitement__mesure { width: min(100%, var(--largeur) * 0.834, (100vh - var(--entete-h) - 11rem) * 1.6); margin-inline: auto; }
-    :global(html.motion) .emboitement__titre { width: auto; }
+    /* Jury final 3 : la photo en pleine largeur (case 2/1 bornée par la hauteur d'écran), plus de diaporama encadré. */
+    :global(html.motion) .emboitement__mesure { width: min(100%, (100vh - var(--entete-h) - 10rem) * 2); margin-inline: auto; }
+    :global(html.motion) .emboitement__tete { width: auto; }
     :global(html.motion) .emboitement__phases { grid-template-areas: 'scene'; }
     :global(html.motion) .phase { grid-area: scene; padding: 0; background: none; }
     :global(html.motion) .phase__figure { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
     /* La case du grand cadre : la petite photo (600 px) s'y centre. */
-    :global(html.motion) .phase__figure::before { content: ''; grid-area: 1 / 1; aspect-ratio: 16 / 10; }
+    :global(html.motion) .phase__figure::before { content: ''; grid-area: 1 / 1; aspect-ratio: 2 / 1; }
+    :global(html.motion) .phase__figure :global(.gigogne) { --ratio: 2 / 1 !important; }
     :global(html.motion) .phase__figure :global(.gigogne) { grid-area: 1 / 1; align-self: center; justify-self: center; }
-    :global(html.motion) .phase__legende, :global(html.motion) .phase[data-phase='2'] .phase__legende { grid-area: 2 / 1; max-width: none; margin: var(--u) 0 0; padding-right: 20rem; }
+    :global(html.motion) .phase__legende { grid-area: 2 / 1; max-width: none; margin: var(--u) 0 0; padding-right: 20rem; }
     :global(html.motion) .phase :global(.gigogne__suivante) { display: none; }
     /* État de départ avant le script (aucune photo empilée visible) ; GSAP écrit ensuite les valeurs exactes. */
-    :global(html.motion) .phase:not(:first-child) :global(.gigogne) { clip-path: inset(50%); }
+    :global(html.motion) .phase:not(:first-child) :global(.gigogne) { clip-path: inset(100% 0 0 0); }
     :global(html.motion) .emboitement:not(.emboitement--anime) .phase:not(:first-child) .phase__legende { visibility: hidden; }
     :global(html.motion) .emboitement--anime .phase:not(.est-active) .phase__legende { visibility: hidden; }
     :global(html.motion) .emboitement--anime .phase.est-active .phase__legende { animation: legende 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     :global(html.motion) .phase.est-active :global(.etiquette), :global(html.motion) .emboitement:not(.emboitement--anime) .phase:first-child :global(.etiquette) { background: var(--encre); color: var(--blanc); }
     :global(html.motion) .emboitement__commandes { position: absolute; right: 0; bottom: 0; }
-  }
   @keyframes legende { from { clip-path: inset(100% 0 0 0); translate: 0 0.5rem; } to { clip-path: inset(0); translate: 0 0; } }
 
+  .emboitement__etape { margin-left: 0.35em; }
   @media (max-width: 767px) {
-    :global(html.motion) .emboitement__phases { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 88%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-    :global(html.motion) .phase { scroll-snap-align: start; }
     .phase__figure { width: calc(100% - 2 * var(--marge)); }
     .phase__figure :global(.gigogne) { --ratio: 4 / 5 !important; }
-    .phase__legende { flex-direction: column; align-items: stretch; }
-    :global(html.motion) .phase :global(.gigogne__suivante) { display: none; }
-    :global(html.motion) .emboitement__commandes { justify-content: flex-end; padding: 0 var(--marge) calc(var(--u) * 2); background: var(--aplat); }
-    /* Au doigt : la photo suivante, entrouverte au bord, s'ouvre en hauteur pendant qu'elle entre. */
-    @supports (animation-timeline: view()) {
-      :global(html.motion) .phase { view-timeline: --phase inline; }
-      :global(html.motion) .phase :global(.gigogne) { animation: entrouvre linear both; animation-timeline: --phase; animation-range: entry 0% entry 100%; }
-    }
+    .phase__legende { flex-direction: column; align-items: flex-start; }
+    .repere { padding-right: 0.3rem; }
+    .repere__nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* Jury final 3 : l'étape active garde son nom au téléphone. */
+    .repere[aria-current='step'] .repere__nom { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    /* Téléphone : la même scène collante qu'au bureau, en 4/5 ; boutons sous la légende. */
+    :global(html.motion) .emboitement__mesure { width: min(100%, (100svh - var(--entete-h) - 14rem) * 0.8); }
+    :global(html.motion) .phase__figure::before { aspect-ratio: 4 / 5; }
+    :global(html.motion) .phase__legende { padding-right: 0; min-height: 4.6rem; }
+    :global(html.motion) .emboitement__commandes { position: static; justify-content: flex-end; margin-top: 0.5rem; }
+    :global(html.motion) .emboitement__scene { padding-inline: var(--marge); }
   }
-  @keyframes entrouvre { from { clip-path: inset(24% 0 24% 0); } to { clip-path: inset(0); } }
 </style>

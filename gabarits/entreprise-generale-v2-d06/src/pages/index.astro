@@ -4,37 +4,56 @@ import Base from '../layouts/Base.astro';
 import Classeur from '../components/Classeur.astro';
 import Intercalaire from '../components/Intercalaire.astro';
 import Photo from '../components/Photo.astro';
-import Horaires from '../components/Horaires.astro';
 import CarteRealisation from '../components/CarteRealisation.astro';
 import Methode from '../components/Methode.astro';
 import { site, e, tel } from '../data/site';
-import { fondateur } from '../data/metier';
-import { engagements, legendeCourte, voix, CHOIX_ACCUEIL } from '../data/collection';
+import { fondateur, experienceFondateur } from '../data/metier';
+import { engagements, legendeCourte, voix, CHOIX_ACCUEIL, SERVICE, PHOTO_SERVICE, borneDe, couverture } from '../data/collection';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
+// Révision finale 2 (F1) : les faits forts dans le héros, tirés des données (fondateur, années d'expérience, présence
+// chaque jour sur le chantier dite par la méthode, étape « Chantier », équipe de donnees.equipe).
+const presence = [...(site.engagements ?? []), ...((site.methode ?? []) as { texte?: string | null }[])].some((x) => /chaque\s+jour\s+sur\s+le\s+chantier/i.test(x.texte ?? ''));
+const equipe = (site.equipe ?? []).slice(1).map((m) => m.nom.charAt(0).toLowerCase() + m.nom.slice(1));
+const faits = fondateur ? fr(`${fondateur.nom}${experienceFondateur ? `, ${experienceFondateur} ans d'expérience,` : ''} ${presence ? 'est chaque jour sur le chantier' : 'suit le chantier'}${equipe.length ? ` avec ${equipe.join(' et ')}` : ''}.`) : null;
 const vues = CHOIX_ACCUEIL.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r) => r !== undefined);
 ---
 <Base type="accueil" image={engagements[0]?.photo} faq={[]}
   description={fr(`${e.nom}, entreprise générale${commune ? ` à ${commune}` : ''} : construction, rénovation et extension de maisons, et cinq engagements sur la façon de travailler.`)}>
   <Classeur feuilles={engagements.length}>
     {engagements.map((x) => (
-      <Intercalaire teinte={x.teinte} rang={x.rang} num={x.num} onglet={x.titre} id={x.ancre} href={`#${x.ancre}`}>
-        <div class="enveloppe feuille">
+      <Intercalaire teinte={x.teinte} avant={engagements[x.rang - 1]?.teinte} rang={x.rang} num={x.num} onglet={x.titre} id={x.ancre} href={`#${x.ancre}`}>
+        <div class:list={['enveloppe feuille feuille--engagement', { 'feuille--ouverture': x.rang === 0 }]}>
           {x.rang === 0 ? (
             <div class="ouverture">
               <h1>{voix.h1}</h1>
-              <p class="ouverture__chapo">{voix.sousTitre}</p>
-              {x.texte && <p class="ouverture__phrase">{x.texte}</p>}
-              <p><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></p>
+              {faits && <p class="ouverture__faits">{faits}</p>}
+              <p class="ouverture__action"><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></p>
             </div>
           ) : (
-            x.texte && <p class="phrase">{x.texte}</p>
+            <div class="appui">
+              {x.texte && <p class="phrase">{x.texte}</p>}
+              {x.chantier && (
+                <p class="appui__fait">
+                  <span class="appui__etiquette">{fr('Sur le chantier')}</span>
+                  <a href={u(x.chantier.href)}>{x.chantier.titre}</a>
+                  {x.chantier.texte && <span class="appui__texte">{x.chantier.texte}</span>}
+                </p>
+              )}
+              {x.metier && <p class="appui__metier"><a class="lien" href={u(x.metierHref)}>{fr(`Le métier : ${x.metier}`)}</a></p>}
+            </div>
           )}
-          <figure class="vue">
-            <Photo src={x.photo} sizes="(min-width: 900px) 560px, calc(100vw - 2rem)" prioritaire={x.rang === 0} />
+          <figure class:list={['vue', { 'vue--affiche': x.rang === 0, 'vue--bornee': borneDe(x.photo, Infinity, true) }]} style={borneDe(x.photo, Infinity, true) ? `--lmax:${borneDe(x.photo, Infinity, true)!.lmax}px;--lr:${borneDe(x.photo, Infinity, true)!.lr}` : undefined}>
+            <Photo src={x.photo} sizes={x.rang === 0 ? '(min-width: 900px) 50vw, calc(100vw - 2rem)' : '(min-width: 900px) 560px, calc(100vw - 2rem)'} prioritaire={x.rang === 0} />
             <figcaption>{legendeCourte(x.photo)}</figcaption>
           </figure>
+          {x.rang === 0 && site.services && (
+            <nav class="sommaire-metiers" aria-label={fr('Nos métiers')}>
+              <p class="appui__etiquette">{fr('Nos métiers')}</p>
+              <ul>{site.services.map((s) => <li><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+            </nav>
+          )}
         </div>
       </Intercalaire>
     ))}
@@ -47,14 +66,20 @@ const vues = CHOIX_ACCUEIL.map((s) => site.realisations?.find((r) => r.slug === 
   {site.services && (
     <section class="section" id="services">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr('Dites-nous ce que la maison attend')}</h2>
-        <ul class="lignes">
-          {site.services.map((s) => (
-            <li>
-              <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
-              {s.inclus && <p>{s.inclus.join(' · ')}</p>}
-            </li>
-          ))}
+        <h2 class="section__titre">{fr('Nos six métiers : par où commence votre projet ?')}</h2>
+        <ul class="metiers">
+          {site.services.map((s) => {
+            const reglage = SERVICE[s.id] ?? { teinte: 'sapin' };
+            return (
+              <li class={`metier t-${reglage.teinte}`}>
+                <h3 class="metier__onglet"><a href={u(`/services/${s.id}/`)}>{s.nom}<span aria-hidden="true">&nbsp;→</span></a></h3>
+                <div class="metier__aplat">
+                  {s.photo && <div class="cadre"><Photo src={/\/(annexe-05|neuf-01)\.webp$/.test(s.photo) ? (PHOTO_SERVICE[s.id] ?? s.photo) : s.photo} max={480} sizes="(min-width: 1280px) 362px, (min-width: 640px) 45vw, calc(100vw - 4.5rem)" /></div>}
+                  {s.inclus && <ul class="metier__inclus">{s.inclus.slice(0, 3).map((i) => <li>{i}</li>)}</ul>}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -64,7 +89,7 @@ const vues = CHOIX_ACCUEIL.map((s) => site.realisations?.find((r) => r.slug === 
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Allez voir sur nos chantiers')}</h2>
-        <ul class="vignettes">{vues.map((r) => <CarteRealisation r={r} />)}</ul>
+        <ul class="vignettes vignettes--quatre">{vues.map((r) => <CarteRealisation r={r} max={/\/(annexe-05|neuf-01)\.webp$/.test(couverture(r) ?? '') ? 320 : undefined} />)}</ul>
         <div class="actions"><a class="bouton" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a></div>
       </div>
     </section>
@@ -80,7 +105,6 @@ const vues = CHOIX_ACCUEIL.map((s) => site.realisations?.find((r) => r.slug === 
         </div>
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
       </div>
-      <Horaires />
     </div>
   </section>
 </Base>
@@ -88,9 +112,72 @@ const vues = CHOIX_ACCUEIL.map((s) => site.realisations?.find((r) => r.slug === 
 <style>
   .ouverture { display: grid; gap: calc(var(--u) * 1.75); justify-items: start; container-type: inline-size; }
   h1 { font-size: min(var(--t-xxl), 7.8cqi); line-height: 1.1; }
-  .ouverture__chapo { max-width: 42ch; font-size: var(--t-m); }
-  .ouverture__phrase { font-family: var(--f-titre); font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem); line-height: 1.25; border-top: 1px solid currentColor; padding-top: var(--u); }
-  @media (max-width: 899px) { h1 { font-size: min(2.5rem, 10.4cqi); } }
+  @media (max-width: 899px) { h1 { font-size: min(2.5rem, 10.5cqi); } }
+  /* Révision finale 3 (F1 usabilité) : sous 900 px, la photo remonte sous le titre, puis un seul paragraphe et le
+     bouton (le premier écran n'est plus un mur de texte) ; la photo reste basse pour garder le bouton visible. */
+  @media (max-width: 899px) {
+    .feuille--ouverture > .ouverture { display: contents; }
+    .feuille--ouverture h1 { order: 1; }
+    .feuille--ouverture > .vue { order: 2; }
+    .feuille--ouverture .ouverture__faits { order: 3; }
+    .feuille--ouverture .ouverture__action { order: 4; }
+    .feuille--ouverture > .sommaire-metiers { order: 5; }
+    .feuille--ouverture { gap: calc(var(--u) * 1.5); }
+    .vue--affiche > :global(img) { width: 100%; height: clamp(8rem, 20svh, 22rem); max-height: none; object-fit: cover; object-position: 50% 62%; }
+    .vue--affiche figcaption { margin-top: 0.4rem; }
+    .ouverture__faits { font-size: 1.125rem; }
+  }
+  @media (max-width: 899px) and (max-height: 800px) { .vue--affiche > :global(img) { height: clamp(7rem, 15svh, 22rem); } }
+  @media (max-width: 899px) { .feuille--engagement > .vue.vue--bornee { max-width: var(--lmax); } }
+  @media (min-width: 600px) and (max-width: 899px) { .sommaire-metiers { display: none; } h1 { font-size: min(4rem, 9cqi); } }
+  /* Héros : H1 d'affiche, la longère saigne sur la moitié droite, toute la hauteur de l'aplat */
+  @media (min-width: 900px) {
+    /* Révision finale 3 (F1) : titre lié aussi à la hauteur, pour que le premier aplat tienne dans la pile à 1366×768. */
+    h1 { font-size: min(5.25rem, 11.5cqi, 9.5svh); line-height: 1.02; }
+    /* :global : l'intercalaire vient du composant (sans attribut de portée) ; sans lui, en flux (mouvement réduit), la
+       photo se calait sur l'écran et débordait sur l'aplat 02 (F0 du jury 2). */
+    /* Revue de collection : les cinq volets ont la même mise en page que le premier, texte à gauche et photo sur la
+       moitié droite, toute la hauteur de l'aplat (les volets 02 à 05 avaient une vignette flottante). */
+    :global(.intercalaire__corps:has(> .feuille--engagement)) { position: relative; min-height: min(46rem, calc(100svh - var(--entete-h) - 2 * var(--onglet-h))); }
+    .feuille--engagement { grid-template-columns: minmax(0, 1fr); }
+    .feuille--engagement > .ouverture, .feuille--engagement > .appui { width: calc(50% - var(--marge)); }
+    .feuille--engagement > .vue { position: absolute; inset: 0 0 0 50%; width: auto; margin: 0; justify-self: stretch; }
+    .feuille--engagement > .vue > :global(img) { width: 100% !important; height: 100% !important; max-height: none !important; max-width: none !important; object-fit: cover; }
+    .vue--affiche > :global(img) { object-position: 50% 62%; }
+    /* Révision finale 2 (consignes) : volet à photo bornée, boîte collée en bas à droite, au plus --lmax de large et
+       --lmax / ratio de haut, si bien que le cover ne dépasse jamais largeur_max (ni 640 px pour un intérieur). */
+    .feuille--engagement > .vue.vue--bornee { inset: 0 0 auto auto; width: min(50%, var(--lmax)); height: min(100%, calc(var(--lmax) / var(--lr))); }
+    /* Révision finale 3 (F1) : la légende du héros reste au-dessus de l'onglet 02 qui dépasse (elle était dessous). */
+    .feuille--engagement > .vue.vue--affiche { bottom: var(--onglet-h); height: auto; max-height: calc(var(--lmax) / var(--lr)); }
+    .sommaire-metiers { display: none; }
+    .feuille--engagement > .vue figcaption { position: absolute; left: 0; bottom: 0; margin: 0 !important; text-align: left !important; background: var(--aplat); padding: 0.5rem var(--marge) 0.5rem 1rem; max-width: 80%; }
+  }
+  .ouverture__faits { font-size: var(--t-l); line-height: 1.35; max-width: 34ch; }
+  .sommaire-metiers ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.5rem 0 0; }
+  .sommaire-metiers a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.25rem 0.75rem; border: 1px solid currentColor; text-decoration: none; font-size: 1rem; }
+  .metier__inclus { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+  .metier__inclus li { border-top: 1px solid currentColor; padding-top: 0.35rem; }
+  .metiers { display: grid; gap: calc(var(--u) * 4) calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .metier { color: var(--sur); display: flex; flex-direction: column; }
+  .metier__onglet { align-self: flex-start; background: var(--aplat); font-family: var(--f-texte); font-size: 1.125rem; font-weight: 500; letter-spacing: 0.01em; min-width: 70%; }
+  .metier__onglet a { display: flex; align-items: center; min-height: var(--onglet-h); padding: 0.4rem 1.25rem; text-decoration: none; }
+  .metier__onglet a:hover, .metier__onglet a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+  .metier__onglet a:focus-visible { outline-color: var(--sur); outline-offset: -6px; }
+  .metier__aplat { flex: 1; display: grid; gap: var(--u); align-content: start; background: var(--aplat); padding: var(--u) 1.25rem calc(var(--u) * 2); }
+  .metier__aplat .cadre { --ratio: 4 / 3; }
+  .appui { display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
+  .appui__fait { display: grid; gap: 0.35rem; border-top: 1px solid currentColor; padding-top: var(--u); max-width: 40ch; }
+  .appui__etiquette { font-size: var(--t-petit); letter-spacing: 0.04em; text-transform: uppercase; }
+  .appui__fait a { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; text-underline-offset: 0.2em; }
+  .appui__texte { font-size: var(--t-texte); }
+  /* Révision finale 3 (F1) : aux hauteurs courantes (1366×768, 1280×720), les aplats tiennent dans la pile. */
+  @media (min-width: 900px) and (max-height: 860px) {
+    h1 { font-size: min(5.25rem, 11.5cqi, 8.5svh); }
+    .ouverture { gap: var(--u); }
+    .phrase { font-size: clamp(1.75rem, 5.4svh, 3.75rem); }
+    .appui { gap: var(--u); }
+    .appui__fait { gap: 0.2rem; padding-top: 0.6rem; }
+  }
   .contact__grille { display: grid; gap: calc(var(--u) * 4); grid-template-columns: minmax(0, 1fr); }
   .contact .bouton--principal { background: var(--c-fond); color: var(--c-texte); border-color: var(--c-fond); }
   .contact .bouton--principal:focus-visible { outline-color: var(--c-fond); }

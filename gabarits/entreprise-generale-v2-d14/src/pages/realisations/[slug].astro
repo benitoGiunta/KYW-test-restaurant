@@ -1,13 +1,13 @@
 ---
-// « Ici : [titre]. » : le trou mène aux autres réalisations du même type.
+// Fiche de chantier : titre simple (le trou reste aux pages où le choix a un sens), récit en trois temps, photos dans l'ordre du chantier.
 import Base from '../../layouts/Base.astro';
-import PhraseTrou from '../../components/PhraseTrou.astro';
 import PhotoLegendee from '../../components/PhotoLegendee.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { servicesDe, libelleType, enCours } from '../../data/metier';
-import { minuscule, capacitesDe, phraseInclus } from '../../data/situations';
-import { fr, de } from '../../lib/fr';
+import { servicesDe, libelleType, court, famille, rangAbouti } from '../../data/metier';
+import Photo from '../../components/Photo.astro';
+import { minuscule, phraseInclus, moment, MOMENTS, maxFiche, inclusVus } from '../../data/situations';
+import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
 
@@ -16,17 +16,33 @@ export function getStaticPaths() {
 }
 interface Props { r: Realisation }
 const { r } = Astro.props;
-const voisines = site.realisations!.filter((v) => v.type === r.type);
-const autres = voisines.filter((v) => v.slug !== r.slug);
+const autres = site.realisations!.filter((v) => famille(v) === famille(r) && v.slug !== r.slug);
 const services = servicesDe(r);
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
-// Récit : les photos prises pendant le chantier d'abord, puis le résultat (phase lue dans actifs.json).
-const photos = [...(r.photos ?? [])].sort((a, b) => Number(enCours(b)) - Number(enCours(a)));
-const pendant = photos.filter((p) => enCours(p)).length;
-const etape = (p: string, i: number) => fr(`${i + 1}/${photos.length} · ${enCours(p) ? 'pendant le chantier' : 'travail fini'}`);
-const resume = fr(pendant === photos.length ? `${photos.length} photos, toutes prises pendant le chantier.` : pendant === 0 ? `${photos.length} photos du travail fini.` : `${photos.length} photos : ${pendant} pendant le chantier, ${photos.length - pendant} du travail fini.`);
+// Récit : avant travaux, pendant le chantier, travail fini (sujet puis phase d'actifs.json).
+const photos = [...(r.photos ?? [])].sort((a, b) => MOMENTS.indexOf(moment(a)) - MOMENTS.indexOf(moment(b)));
+// Vue maîtresse (JURY-2, revue de collection) : la vue la plus aboutie (rangAbouti), puis la plus nette (largeur_max).
+const nette = (p: string) => site.actifs[p]?.largeur_max ?? 0;
+const tete = [...photos].sort((a, b) => rangAbouti(a) - rangAbouti(b) || nette(b) - nette(a))[0] ?? null;
+const suite = photos.filter((p) => p !== tete);
+// Galerie composée selon le nombre : rangées de 3 au plus, réparties à parts égales (5 = 3 + 2, 4 = 2 + 2), sans orpheline.
+const rangs: number[] = [];
+{ let k = suite.length; let n = Math.ceil(k / 3); while (k > 0) { const t = Math.ceil(k / n); rangs.push(t); k -= t; n -= 1; } }
+const portee = rangs.flatMap((t) => Array(t).fill(6 / t) as number[]);
+const etape = (p: string) => fr(moment(p).charAt(0).toUpperCase() + moment(p).slice(1));
 const longue = fr(`${r.titre}, par ${e.nom} : ${minuscule(r.texte ?? '')} Les photos et la demande à préparer.`);
 const description = r.texte && longue.length <= 160 ? longue : fr(`${r.titre}, par ${e.nom} : le détail du chantier, les photos et la demande à préparer.`);
+// Proportions réelles (galerie en rangées justifiées : chaque vue à son format, jamais au-delà de sa largeur maximale).
+const fichiers = import.meta.glob<{ default: { width: number; height: number } }>('../../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const ratio = (p: string) => { const m = fichiers[`../../photos/exposees/${p.split('/').pop()}`]?.default ?? fichiers[`../../${p}`]?.default; return m ? +(m.width / m.height).toFixed(3) : 4 / 3; };
+const grande = !!tete && maxFiche(tete) >= 1000;
+// Le chantier raconté (JURY final3) : chaque étape photographiée, dans l'ordre, avec ce que les photos montrent
+// (sujets d'actifs.json). Ni demande, ni contrainte, ni commune, ni année : `null` au dossier (client/a-demander-au-client.md).
+const ETIQUETTES: Record<string, string> = { 'avant travaux': 'Au départ', 'pendant le chantier': 'Pendant le chantier', 'finitions en cours': 'Finitions en cours', 'travail fini': 'Résultat' };
+const phrase = (l: string[]) => l.map((x, i) => (i ? minuscule(x) : x)).join(' ; ') + '.';
+const etapes = MOMENTS.map((m) => ({ m, l: [...new Set(photos.filter((p) => moment(p) === m).map((p) => (site.actifs[p]?.sujet ?? '').split(/\s*;/)[0].replace(/^avant travaux\s*:\s*/i, '')).filter(Boolean))] }))
+  .filter((x) => x.l.length > 0).map((x) => ({ dt: ETIQUETTES[x.m], dd: phrase(x.l) }));
+const reste = tete && moment(tete) !== 'travail fini' ? (site.actifs[tete]?.sujet ?? '').split(/\s*;\s*/)[1] ?? null : null;
 const devis = u(services[0] ? `/devis/?service=${services[0].id}` : '/devis/');
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={r.photos?.[0]}
@@ -34,25 +50,49 @@ const devis = u(services[0] ? `/devis/?service=${services[0].id}` : '/devis/');
   <section class="ouverture">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <PhraseTrou variante="fiche" groupe="f" debut="Ici :" liste={`Autres réalisations, ${minuscule(libelleType(r.type) ?? '')}`} choisi={r.slug}
-        items={voisines.map((v) => ({ cle: v.slug, libelle: minuscule(v.titre), href: u(`/realisations/${v.slug}/`) }))} />
-      <div class="sous-phrase">
-        <a class="bouton bouton--principal" href={devis}>Préparer ma demande</a>
-        {r.texte && <p>{r.texte}</p>}
+      <div class:list={['fiche-tete', { 'fiche-tete--large': grande }]}>
+        <div>
+          <p class="phrase__accroche">{libelleType(famille(r))}</p>
+          <h1 class="phrase phrase--fiche">{r.titre}</h1>
+          {r.texte && <p class="chapeau">{r.texte}</p>}
+          {services.length > 0 && <dl class="recit">
+            {etapes.map((x) => <div><dt>{fr(x.dt)}</dt><dd>{fr(x.dd)}</dd></div>)}
+            {reste && <div><dt>{fr('Il reste')}</dt><dd>{fr(reste.charAt(0).toUpperCase() + reste.slice(1) + '.')}</dd></div>}
+            <div><dt>{fr(services.length > 1 ? 'Services' : 'Service')}</dt><dd>{services.map((s) => <a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a>)}</dd></div>
+          </dl>}
+          <div class="sous-phrase"><a class="bouton bouton--principal" href={devis}>Préparer ma demande</a></div>
+        </div>
+        {tete && (
+          <figure class="fiche-tete__photo" style={`--max:${maxFiche(tete)}px;--r:${ratio(tete)}`}>
+            <button type="button" class="loupe-ouvrir" data-loupe aria-label={fr(`Agrandir la photo : ${court(tete)}`)}><Photo src={tete} sizes={grande ? `(min-width: 1320px) ${Math.min(1248, maxFiche(tete))}px, 92vw` : `(min-width: 1024px) ${Math.min(640, maxFiche(tete))}px, 92vw`} prioritaire /></button>
+            <figcaption><span class="etape">{etape(tete)}</span>{court(tete)}</figcaption>
+          </figure>
+        )}
       </div>
     </div>
   </section>
-  {photos.length > 0 && (
+  {suite.length > 0 && (
     <section class="reponses" aria-label={fr('Le chantier en photos')}>
       <div class="enveloppe">
-        <p class="source" style="margin-bottom:1.25rem">{resume}</p>
-        <ul class="rang-photos">
-          {photos.map((p, i) => <li style={`--max:${/renovation-|sanitaire-/.test(p) ? (/renovation-/.test(p) ? 360 : 480) : 640}px`}><PhotoLegendee src={p} prioritaire={i === 0} etape={etape(p, i)} sizes={`(min-width: 700px) ${/renovation-/.test(p) ? 360 : /sanitaire-/.test(p) ? 480 : 400}px, 92vw`} /></li>)}
+        <h2 class="section__titre">{fr(new Set(suite.map(moment)).size > 1 ? 'Le chantier, dans l’ordre' : 'Autres vues du chantier')}</h2>
+        <ul class="galerie">
+          {suite.map((p, i) => (
+            <li style={`--r:${ratio(p)};--max:${maxFiche(p)}px`}>
+              <figure>
+                <button type="button" class="loupe-ouvrir" data-loupe aria-label={fr(`Agrandir la photo : ${court(p)}`)}><Photo src={p} sizes={`(min-width: 700px) ${Math.min(maxFiche(p), Math.round(ratio(p) * 208 * 2))}px, 92vw`} /></button>
+                <figcaption><span class="etape">{etape(p)}</span>{court(p)}</figcaption>
+              </figure>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
   )}
-  <section class="section">
+  <dialog class="loupe" aria-label={fr('Photo agrandie')}>
+    <form method="dialog"><button class="loupe__fermer bouton">Fermer</button></form>
+    <img alt="" />
+  </dialog>
+  <section class="section section--claire">
     <div class="enveloppe deux">
       {services.length > 0 && (
         <div class="pile">
@@ -61,17 +101,31 @@ const devis = u(services[0] ? `/devis/?service=${services[0].id}` : '/devis/');
             <div class="pile">
               <h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
               {s.inclus && <p>{fr(`À nous confier pour ${s.inclus.map((i) => phraseInclus(i) ?? minuscule(i)).join(', ').replace(/, ([^,]+)$/, ' ou $1')}.`)}</p>}
-              {capacitesDe(s.id).length > 0 && <p class="source">{fr(`Capacité enregistrée à la BCE : ${capacitesDe(s.id).map(minuscule).join(', ')}.`)}</p>}
             </div>
           ))}
         </div>
       )}
       <div class="pile">
-        <h2 class="section__titre">{fr('Le même genre chez vous ?')}</h2>
+        <h2 class="section__titre">{fr('Un projet chez vous ?')}</h2>
         <p>{fr('Dites-nous ce que vous voulez changer et où. Le type de travaux est déjà choisi dans la demande.')}</p>
         <a class="bouton bouton--principal" href={devis}>Préparer ma demande</a>
-        {autres.length > 0 && <ul class="pile">{autres.map((v) => <li><a class="lien" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></li>)}</ul>}
+        {autres.length > 0 && <>
+          <h3>{fr(`Autres chantiers : ${minuscule(libelleType(famille(r)) ?? '')}`)}</h3>
+          <ul class="pile">{autres.map((v) => <li><a class="lien" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></li>)}</ul>
+        </>}
       </div>
     </div>
   </section>
 </Base>
+<script>
+  // Agrandissement au clic : la même image, servie à la taille de l'écran ; Échap, « Fermer » ou un clic à côté referment.
+  const loupe = document.querySelector<HTMLDialogElement>('dialog.loupe');
+  const grande = loupe?.querySelector('img');
+  document.querySelectorAll<HTMLButtonElement>('[data-loupe]').forEach((b) => b.addEventListener('click', () => {
+    const img = b.querySelector('img');
+    if (!loupe || !grande || !img) return;
+    grande.srcset = img.srcset; grande.sizes = '92vw'; grande.src = img.currentSrc || img.src; grande.alt = img.alt;
+    loupe.showModal();
+  }));
+  loupe?.addEventListener('click', (ev) => { if (ev.target === loupe) loupe.close(); });
+</script>

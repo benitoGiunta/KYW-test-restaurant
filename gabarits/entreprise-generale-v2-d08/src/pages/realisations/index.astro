@@ -5,7 +5,7 @@ import PhotoReperee from '../../components/PhotoReperee.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
 import { libelleType, srcDe } from '../../data/metier';
-import { VIGNETTES, unRepere } from '../../data/reperes';
+import { VIGNETTES, reperesDe } from '../../data/reperes';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
@@ -17,20 +17,17 @@ const liste = site.realisations ?? [];
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
       <div class="section__tete">
-        <h1>{fr(`${liste.length} chantiers repérés`)}</h1>
-        <p class="chapeau">{fr('Sur chaque photo, un élément cerclé ; sous la photo, le titre et l’état au moment de la prise de vue.')}</p>
+        <h1>{fr('Nos réalisations')}</h1>
+        <p class="chapeau">{fr(`${(site.realisations ?? []).length} chantiers de l’entreprise : extensions, maison neuve, transformation d’un bâtiment en pierre, abords, salle de bain et combles.`)}</p>
       </div>
-      <ul class="planches planches--trois">
+      <ul class="planches planches--trois planches--neuf">
         {liste.map((r, i) => {
           const v = VIGNETTES[r.slug];
           const src = v ? srcDe(v.src) : null;
           return src && (
             <li>
-              <PhotoReperee src={src} reperes={unRepere(src, v.t)} legende={false} cadre={4 / 3} niveau={2} titre={r.titre} href={u(`/realisations/${r.slug}/`)} prioritaire={i === 0} sizes="(min-width: 1024px) 30vw, (min-width: 720px) 50vw, 100vw" />
-              <div class="planches__texte pile">
-                {r.type && <p class="etiquette">{libelleType(r.type)}</p>}
-                {r.texte && <p>{r.texte}</p>}
-              </div>
+              <PhotoReperee class="rep--vignette" src={src} reperes={reperesDe(src).slice(0, 3)} legende={false} cadre={4 / 3} niveau={2} titre={r.titre} type={libelleType(r.type)} href={u(`/realisations/${r.slug}/`)} prioritaire={i === 0} sizes="(min-width: 1024px) 30vw, (min-width: 720px) 50vw, 100vw" />
+              {r.texte && <p class="planches__texte">{r.texte}</p>}
             </li>
           );
         })}

@@ -169,7 +169,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     if (a.original && a.original !== a.fichier) ALIAS[a.original] = a.fichier;
     actifs[a.fichier] = {
       fichier: a.fichier, sujet: str(a.sujet), chantier: str(a.chantier), services: strs(a.services), phase: a.phase ?? null,
-      cadre: a.cadre ?? null, largeur_source: num(a.largeur_source), largeur_max: num(a.largeur_max), visage: a.visage ?? null, droits: str(a.droits), floue: a.nettete === 'floue',
+      cadre: a.cadre ?? null, largeur_source: num(a.largeur_source), hauteur_source: num(a.hauteur_source), largeur_max: num(a.largeur_max), visage: a.visage ?? null, droits: str(a.droits), floue: a.nettete === 'floue',
     };
   }
 

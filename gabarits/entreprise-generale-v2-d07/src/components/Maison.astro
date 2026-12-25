@@ -163,7 +163,7 @@ const viewBox = zoom ? cadre(zoom, 40) : cadre('tout', 8);
     const p = PARTIES.find((x) => x.id === id)!;
     return (
       <g class:list={['zone', `zone--${id}`, { 'est-actif': actives.includes(id) }]} data-zone={id}
-        role={interactif ? 'button' : undefined} tabindex={interactif ? '0' : undefined}
+        role={interactif ? 'button' : undefined} tabindex={interactif ? '-1' : undefined}
         aria-label={interactif ? p.nom : undefined} aria-pressed={interactif ? String(actives.includes(id)) : undefined}>
         {groupes[id].map((t) => <path d={t.d} class={t.cl} />)}
       </g>
@@ -172,7 +172,7 @@ const viewBox = zoom ? cadre(zoom, 40) : cadre('tout', 8);
   {pastilles && PARTIES.map((p) => {
     const [X, Y] = P(ancres[p.id]);
     return (
-      <g class:list={['pastille', { 'est-actif': actives.includes(p.id) }]} data-pastille={p.id} aria-hidden="true">
+      <g class:list={['pastille', `pastille--${p.id}`, { 'est-actif': actives.includes(p.id) }]} data-pastille={p.id} aria-hidden="true">
         <circle cx={X.toFixed(1)} cy={Y.toFixed(1)} r="21" />
         <text x={X.toFixed(1)} y={(Y + 8).toFixed(1)}>{p.num}</text>
       </g>
@@ -197,8 +197,19 @@ const viewBox = zoom ? cadre(zoom, 40) : cadre('tout', 8);
   .zone--dalle { --aplat: var(--a-dalle); }
   .zone--terrasse { --aplat: var(--a-terrasse); }
   .zone--annexe { --aplat: var(--a-annexe); }
+  .pastille--toiture { --aplat-pastille: var(--a-toiture); --aplat-pastille-texte: var(--a-toiture-texte); }
+  .pastille--murs { --aplat-pastille: var(--a-murs); --aplat-pastille-texte: var(--a-murs-texte); }
+  .pastille--interieur { --aplat-pastille: var(--a-interieur); --aplat-pastille-texte: var(--a-interieur-texte); }
+  .pastille--dalle { --aplat-pastille: var(--a-dalle); --aplat-pastille-texte: var(--a-dalle-texte); }
+  .pastille--terrasse { --aplat-pastille: var(--a-terrasse); --aplat-pastille-texte: var(--a-terrasse-texte); }
+  .pastille--annexe { --aplat-pastille: var(--a-annexe); --aplat-pastille-texte: var(--a-annexe-texte); }
   .maison .zone.est-actif .f, .maison .zone.est-actif .fort { fill: var(--aplat); }
   .maison [data-zone='dalle'].est-actif .tuyau { stroke-width: 5; }
+  /* final3 (créativité) : la partie choisie se détache de la maison le long de son axe de dépliage, trait renforcé. */
+  .maison .zone { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .maison .zone.est-actif { transform: translate(calc(var(--dx) * 0.16), calc(var(--dy) * 0.16)); }
+  .maison .zone.est-actif path:not(.fin, .tuyau) { stroke-width: 2.5; }
+  @media (prefers-reduced-motion: reduce) { .maison .zone { transition: none; } }
   /* Sens dans lequel chaque partie se retire de la maison (unités du dessin) : déplier, survol. */
   .zone--toiture { --dx: 0px; --dy: -70px; }
   .zone--murs { --dx: -48px; --dy: -28px; }
@@ -227,6 +238,6 @@ const viewBox = zoom ? cadre(zoom, 40) : cadre('tout', 8);
   .maison .pastille { pointer-events: none; }
   .maison .pastille circle { transition: fill 0.3s ease; fill: var(--c-papier); stroke: var(--c-texte); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .maison .pastille text { font: 600 23px var(--f-texte); text-anchor: middle; fill: var(--c-texte); }
-  .maison .pastille.est-actif circle { fill: var(--c-selection); }
-  .maison .pastille.est-actif text { fill: var(--c-sur-selection); }
+  .maison .pastille.est-actif circle { fill: var(--aplat-pastille); stroke-width: 3; }
+  .maison .pastille.est-actif text { fill: var(--aplat-pastille-texte); }
 </style>

@@ -3,19 +3,22 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { legendePhoto } from '../data/bordereau';
-interface Props { src: string | null | undefined; max?: number; titre?: string | null; href?: string | null; prioritaire?: boolean; legende?: boolean; class?: string }
-const { src, max = 280, titre = null, href = null, prioritaire = false, legende = true, class: classe } = Astro.props;
+interface Props { src: string | null | undefined; max?: number; titre?: string | null; href?: string | null; prioritaire?: boolean; legende?: boolean; etat?: boolean; sujet?: boolean; class?: string }
+const { src, max = 280, titre = null, href = null, prioritaire = false, legende = true, etat = true, sujet = true, class: classe } = Astro.props;
 const largeur = Math.min(max, (src ? site.actifs[src]?.largeur_max : null) ?? max);
-const texte = src ? legendePhoto(src) : '';
+const texte = !sujet ? '' : src ? (etat ? legendePhoto(src) : (site.actifs[src]?.sujet ?? '')) : '';
 ---
 {src && (
   <figure class:list={['agrafee', classe]} style={`--l:${largeur}px`}>
-    <Photo src={src} sizes={`${largeur}px`} prioritaire={prioritaire} />
-    <span class="agrafee__agrafe" aria-hidden="true"></span>
+    <div class="agrafee__image">
+      <Photo src={src} sizes={`(max-width: ${largeur + 48}px) calc(100vw - 2.5rem), ${largeur}px`} prioritaire={prioritaire} />
+      <span class="agrafee__agrafe" aria-hidden="true"></span>
+      <slot />
+    </div>
     {legende && (
       <figcaption>
         {titre && (href ? <a href={href}>{titre}</a> : <strong>{titre}</strong>)}
-        <span>{texte}</span>
+        {texte && <span>{texte}</span>}
       </figcaption>
     )}
   </figure>

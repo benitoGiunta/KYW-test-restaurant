@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 import Demande from '../components/Demande.astro';
 import Faq from '../components/Faq.astro';
 import Photo from '../components/Photo.astro';
-import { site, e } from '../data/site';
+import { site, e, tel } from '../data/site';
 import { legende } from '../data/metier';
-import { UNE_PAR_TYPE, sansGratuite } from '../data/demande';
+import { VITRINE, AVANT_APRES, PHOTO_FIN, sansGratuite } from '../data/demande';
 import { fr, de, a } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
@@ -16,10 +16,10 @@ const metier = e.metier ?? 'entreprise générale';
   description={fr(`Décrivez votre projet ${de(e.nom)}, une question à la fois : travaux, commune, surface, budget, échéance, plans ou photos.`)}>
   <Demande plein>
     <h1>
-      <span class="tete__accroche">{fr(`${e.nom}, ${metier}`)}</span>
-      <span class="tete__phrase">{fr(`Votre projet${commune ? ` ${a(commune)}` : ''}, une question à la fois`)}</span>
+      <span class="tete__accroche">{fr(`${metier.charAt(0).toUpperCase()}${metier.slice(1)}${commune ? ` ${a(commune)}` : ''}`)}</span>
+      <span class="tete__phrase">{fr('Votre projet, une question à la fois')}</span>
     </h1>
-    <p class="tete__chapo">{fr('Type de travaux, commune, surface, budget, échéance, plans ou photos ; puis nous en parlons et établissons un devis clair et détaillé.')}</p>
+    <p class="tete__chapo">{fr('Six réponses courtes ; puis nous en parlons et établissons un devis détaillé.')}</p>
   </Demande>
 
   {site.methode && (
@@ -33,22 +33,41 @@ const metier = e.metier ?? 'entreprise générale';
     </section>
   )}
 
-  {UNE_PAR_TYPE.length > 0 && (
-    <section class="section" aria-labelledby="chantiers">
+  {VITRINE.length > 0 && (
+    <section class="section" aria-labelledby="ouvrages">
       <div class="enveloppe" data-motion="cascade">
-        <h2 class="section__titre" id="chantiers">{fr('Quatre sortes de chantiers')}</h2>
-        <ul class="vignettes">
-          {UNE_PAR_TYPE.map(({ r, src }) => (
-            <li>
+        <h2 class="section__titre" id="ouvrages">{fr('Des ouvrages terminés')}</h2>
+        <ul class="vitrine">
+          {VITRINE.map(({ r, src, max }, k) => (
+            <li class={k === 0 ? 'vitrine__grande' : undefined}>
               <a href={u(`/realisations/${r.slug}/`)}>
-                <div class="cadre"><Photo src={src} sizes="(min-width: 1024px) 320px, 50vw" largeurs={[240, 320, 480, 640]} /></div>
+                <div class="cadre"><Photo src={src} prioritaire={false}
+                  sizes={k === 0 ? '(min-width: 1024px) 760px, 100vw' : `(min-width: 1024px) ${Math.min(max ?? 320, 300)}px, 50vw`}
+                  largeurs={k === 0 ? [480, 800, 1200] : [240, 320, 480, 640]} /></div>
                 <h3>{r.titre}</h3>
               </a>
-              <p class="legende">{legende(src)}</p>
+              {k === 0 && <p class="legende">{legende(src)}</p>}
             </li>
           ))}
         </ul>
-        <div class="actions centre"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
+        <div class="actions"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
+      </div>
+    </section>
+  )}
+
+  {AVANT_APRES && (
+    <section class="section" aria-labelledby="avant-apres">
+      <div class="enveloppe" data-motion="cascade">
+        <h2 class="section__titre" id="avant-apres">{fr(`Avant, après : ${AVANT_APRES.r.titre.toLowerCase()}`)}</h2>
+        <div class="avant-apres">
+          {[['Avant travaux', AVANT_APRES.avant], ['État actuel', AVANT_APRES.apres]].map(([nom, src]) => (
+            <figure>
+              <p class="avant-apres__nom">{nom}</p>
+              <div class="cadre"><Photo src={src} sizes="(min-width: 1024px) 500px, 50vw" largeurs={[320, 480, 640]} /></div>
+            </figure>
+          ))}
+        </div>
+        <p class="actions"><a class="lien" href={u(`/realisations/${AVANT_APRES.r.slug}/`)}>{fr('Voir le chantier de la grange')}</a></p>
       </div>
     </section>
   )}
@@ -59,11 +78,15 @@ const metier = e.metier ?? 'entreprise générale';
     </section>
   )}
 
-  {site.services && (
-    <section class="section" id="services" aria-labelledby="metiers">
-      <div class="enveloppe" data-motion="cascade">
-        <h2 class="section__titre" id="metiers">{fr('Ce que nous bâtissons')}</h2>
-        <ul class="liens-courts">{site.services.map((s) => <li><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+  {tel && (
+    <section class="section fin" aria-labelledby="fin">
+      <div class="enveloppe fin__grille" data-motion="cascade">
+        {PHOTO_FIN && <div class="cadre"><Photo src={PHOTO_FIN} sizes="(min-width: 1024px) 640px, 100vw" largeurs={[480, 800, 1200]} /></div>}
+        <div class="pile">
+          <h2 class="section__titre" id="fin">{fr('Plutôt en parler de vive voix ?')}</h2>
+          <p>{fr('Appelez directement le fondateur, du lundi au vendredi.')}</p>
+          <p><a class="bouton" href={tel.href}>{tel.texte}</a></p>
+        </div>
       </div>
     </section>
   )}

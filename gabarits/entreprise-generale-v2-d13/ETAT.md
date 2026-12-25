@@ -47,10 +47,51 @@
 - Marges du filtre des réalisations et des cartes corrigées (`d13.css`) ; les captures de `qa/captures` datent d'avant.
 - `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
 
+## Fait en révision 1 (jury p1, voir REVISION-1.md)
+- Demande : photo de la question 1 (accueil, devis) qui suit survol et choix, ligne « Travaux : …, modifier », bande photo
+  160 px sous la question à 390, en-tête réduit dès Q2, segments ramenés en vue au doigt, « Copier la demande » au succès,
+  prop `photo` (rappel de la fiche ou du service). Fiches : grande photo, galerie en mosaïque, `<dialog>` d'agrandissement,
+  avant / pendant / après (`etapesDe`), couvertures choisies (`COUVERTURES` dans metier.ts). Puces défilantes < 768.
+- controle-gabarit : 0 FAIL, 17 WARN (`qa/controle-revision.json`).
+
+## Fait en révision 2 (jury p2, voir REVISION-2.md)
+- Horaires sans week-end ; accueil/devis au repos en une colonne (photo d'appoint 240 px ≥ 1280, aucune dessous) ; plafond
+  des photos à leur largeur utile (`data-lmax` dans Photo.astro + `.cadre:has()` dans d13.css) ; filtres et sélecteur en grille
+  2 colonnes < 768 ; fiches sans « Ce que montrent les photos » ; cartes titre + résumé ; succès « Dernière étape : envoyez
+  l'e-mail » ; réalisations filtrées selon la réponse en mémoire ; garanties BCE reformulées, numéros repliés.
+- controle-gabarit : 0 FAIL, 25 WARN (`qa/controle-revision.json`).
+
+## Fait en révision finale (revue de collection, voir REVISION-collection.md)
+- Question 1 : photo du type en tête de chaque bloc (template `data-vignettes` posé dans les blocs du socle) ; timbre de
+  240 px supprimé. Budget et échéance en tuiles du socle (clic = question suivante). Succès du socle, plus de mailto.
+- Encart q2 à q6 : série d'un chantier réel par type (`SERIE_PAR_SERVICE`), une vue par étape ; fiches et services passent
+  une série (`photo` accepte un tableau). « Photos : N, chacune légendée » retiré. Glissement latéral ≤ 12 px, `main` clip.
+
+## Fait en révision finale 2 (jury final, voir REVISION-final2.md)
+- Accueil : h1 « Votre projet, une question à la fois » (Malonne dans l'accroche) ; « Des ouvrages terminés » (`VITRINE`) ;
+  « Avant, après » de la grange (`AVANT_APRES`) ; fin = grande photo + téléphone (`PHOTO_FIN`). Vignettes q1 en 3:2 (16:9 < 640).
+- `legende()` : légende courte sans scène d'inachevé, suffixe « en cours » seulement si aucun état n'est dit.
+- Fiches : paire Avant / Après en tête quand la tête est l'après ; petites photos (≤ 300 px) en rangée de vignettes 200 px.
+- Entreprise en deux colonnes avec photo d'équipe ; zone en liste ; récapitulatif en une colonne ; corps 17-18 px.
+- controle-gabarit : 0 FAIL, 19 WARN (`qa/controle-revision.json`).
+
+## Fait en révision finale 3 (jury final 3, voir REVISION-final3.md)
+- Vitrine sans neuf-01 (sanitaire-04 fini) ; « État actuel » sur la grange ; encart à 360 px ; question 1 en 4 + 3 dès 640 px,
+  photos à hauteur bornée par l'écran, « Autre » étroit, h1 sur une ligne, accroche « Entreprise générale à Malonne » agrandie.
+- Fiches : tête la plus aboutie (neuf-01, renovation-01), colonnes à la largeur utile de la photo, paire avant/état actuel pleine mesure.
+- En-tête 390/360 sans césure ; récapitulatif « modifier » en colonne ; jauge 16 px ; « Quels travaux ? » réservé au formulaire.
+- controle-gabarit : 0 FAIL, 19 WARN (`qa/controle-revision.json`).
+
 ## Reste
-- Rien pour le build ; revue par le rôle suivant.
+- Révision finale 3 non faits : récits (null), portrait (null), carte de zone (rayon null), photos répétées q1, confirmation longue, avant/après de l'accueil (largeur_max 500).
+- Révision finale 2 non faits : récits des fiches et déroulé des services (null), même photo q2/q3, ordre des boutons, en-tête 390.
+- Révision 2 non faits : portrait et citation (null), carte de zone (communes absentes), en-tête 390, WARN image-surdimensionnee.
+- Non faits (voir REVISION-1.md) : portrait, faits des fiches (null, demandés au client), BCE répété, formulaire du socle,
+  bloc final de l'accueil, grille commune h1 / question du devis.
 
 ## Pièges
+- Les chemins de photos passent par ALIAS (recadrages) : comparer par nom de fichier (`endsWith`), pas par chemin.
+- Puces défilantes contenant un radio en `position: absolute` : poser `position: relative` sur la puce, sinon débordement du document.
 - La légende de la question 1 est flottée (sinon le navigateur la pose hors de la mise en page du fieldset).
 - Le socle écoute `submit` sur le formulaire ; `Demande` écoute sur le conteneur (passe après) pour rouvrir l'étape fautive.
 - Page sans Demande pleine : `.demande--plein` n'est posé que sur accueil et devis.

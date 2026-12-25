@@ -5,9 +5,10 @@
 import { site } from '../data/site';
 import { grouper } from '../lib/horaires';
 interface Props { statut?: boolean; titre?: string | null }
-const { statut = true, titre = 'Horaires' } = Astro.props;
+const { statut = false, titre = 'Horaires' } = Astro.props;
 const h = site.horaires;
-const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
+// Jours sans plage : non publiés par l'entreprise (seuls lundi-vendredi sont donnés), donc non affichés comme « fermé ».
+const lignes = h?.semaine ? grouper(h.semaine).filter((l) => l.heures !== 'fermé') : h?.lignes ?? null;
 const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
 ---
 {h && (lignes || h.mention) && (
@@ -27,8 +28,11 @@ const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.e
   document.querySelectorAll<HTMLElement>('.horaires[data-horaires]').forEach((b) => {
     const el = b.querySelector<HTMLElement>('[data-statut]');
     if (!el) return;
-    const s = statut(JSON.parse(b.dataset.horaires!));
-    el.textContent = s.texte;
+    const r = JSON.parse(b.dataset.horaires!);
+    const s = statut(r);
+    // fermeJoursFeries inconnu (null) : ne pas annoncer une fermeture pour jour férié que l'entreprise n'a pas publiée.
+    const sansFerie = r.fermeJoursFeries == null ? statut({ ...r, fermeJoursFeries: false }) : s;
+    el.textContent = sansFerie.texte !== s.texte ? (s.ouvert || sansFerie.ouvert ? 'Jour férié : ouverture à confirmer par téléphone' : 'Fermé ; prochaine ouverture à confirmer (jour férié)') : s.texte;
     el.dataset.ouvert = String(s.ouvert);
     el.hidden = false;
   });

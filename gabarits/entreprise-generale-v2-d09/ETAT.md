@@ -55,3 +55,42 @@
 - font.mjs donne le même fichier Source Sans 3 pour 400 et 600 : un seul conservé, déclaré « 400 600 » dans Base.
 - Le premier triptyque se termine avant 30 vh si la rangée passerait sous l'en-tête collant (photos entières à plat).
 - `html.motion .trip[data-motion]:not(.est-visible)` neutralise le masquage d'entrée du socle (image LCP).
+
+## Révision 1 (suite de JURY-1) : FAITE (24/12)
+- Détail et preuves : `REVISION-1.md`. `qa/controle-revision.json` : 0 FAIL, 21 WARN (page-pauvre 11, phrases-copiees 9, cliché 1).
+- Triptyque : revers à un mot vertical ; `--p` (0 → 1) publié par le scrub à côté de `--a` ; sous 768 px rangée en
+  `display: contents`, photos empilées pleine largeur, ouverture en `clip-path`. Survol de l'index retiré (scrub partout).
+- Accueil : ouverture et services 1 et 4 à 1400 px bord à bord, services en colonne alternée, fonds chaux / aubergine,
+  vignettes des réalisations. Devis sans cartes. Entreprise : photo, récit, 25 ans, légal en une ligne.
+- Non fait : carte de zone (aucune commune au dossier) ; récit des fiches (demande, matériaux) : demandé au client.
+- `apercu.png` recopié (haut d'accueil changé). `dist/` non commité (rôle clôture).
+
+## Révision 2 (suite de JURY-2) : FAITE (24/12)
+- Détail et preuves : `REVISION-2.md`. `qa/controle-revision.json` : 0 FAIL, 20 WARN (page-pauvre 17, phrases-copiees 2, cliché 1).
+- Triptyque : prop `hero` (premier écran seul : 60° au chargement, dos = inclus entier, vrai triptyque 2:1 sous 768,
+  bouton « Voir les 3 photos ») ; les autres partent à 135° et finissent à plat ; `centreMobile` à l'accueil ; fiche et
+  404 ouverts ; index des réalisations en grille. Réserve de perspective = `margin-bottom` de `.trip__rangee` en cqi.
+- Légendes : `etape()` / `legende(src, ouvrage)` dans d09.ts ; réalisation nommée une fois.
+- Non fait : Appeler en en-tête (chevauchement à 390), portrait, commune/année des chantiers (données absentes).
+
+## Révision de collection (REVUE-COLLECTION, section d09) : FAITE (24/12)
+- Détail et preuves : `REVISION-collection.md`. `qa/controle-revision.json` : 0 FAIL, 20 WARN (page-pauvre 17, phrases-copiees 2, cliché 1).
+- Ouverture `exterieur-04 / terrasse-02 / terrasse-01`, repos à 120° (photos des volets visibles), course 48 px titre en vue ;
+  montant prune entre panneaux ; volets gardés sous 768 px (`voletsMobile` : accueil et tête de service) ; triptyque du
+  premier écran = course courte depuis 0 (tête de service comprise).
+- Étapes vérifiées photo par photo (`FIN_DE_CHANTIER`, `TERMINE` dans d09.ts) ; fiches sans décompte de photos, ligne
+  « Ouvrages » tirée des sujets ; « Données officielles » ouvertes. `apercu.png` recopié. `dist/` non commité (rôle clôture).
+
+## Révision final 2 (suite de JURY-final2) : FAITE (24/12)
+- Détail et preuves : `REVISION-final2.md`. `qa/controle-revision.json` : 0 FAIL, 27 WARN (page-pauvre 16, phrases-copiees 10, cliché 1).
+- Horaires : seule la plage publiée, sans statut. Légendes = début du sujet + étape (`sujetCourt`, `legende`). Hero sur la grille
+  (120 px), départ à 60°, section épinglée sur 35 % de fenêtre ; à 390, photo centrale 4:3 pleine largeur, volets articulés
+  aux bords. Vignettes ≤ 320 px. Comptes de photos retirés ; fiche : « La fiche », phrase dans l'ordre du chantier.
+- Reste (F2) : index des réalisations en triptyques, forme mobile du volet hors hero, rythme de l'accueil, schéma de zone.
+
+## Révision final 3 (suite de JURY-final3) : FAITE (25/12)
+- Détail et preuves : `REVISION-final3.md`. `qa/controle-revision.json` : 0 FAIL, 19 WARN (page-pauvre 16, phrases-copiees 2, cliché 1).
+- Premier écran : départ à 45°, sans épinglage (course 30 % de fenêtre), revers courts au même sens et corps ; au téléphone
+  vrai triptyque 1:2:1 (6:5) dont les trois photos restent dans le cadre. Bouton masqué dès mi-course, légendes des volets
+  voilées avant. Sous 768 px ailleurs : prédelle à plat. Index des réalisations en triptyques ; fiches avant/pendant/après animées.
+- Reste : photo centrale floue (terrasse-02), zone et entreprise (schéma, engagements), page de confidentialité.

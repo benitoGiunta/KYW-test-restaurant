@@ -3,10 +3,11 @@
 import Base from '../../layouts/Base.astro';
 import Maison from '../../components/Maison.astro';
 import Cliche from '../../components/Cliche.astro';
+import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { libelleType, servicesDe, vignette } from '../../data/metier';
-import { PARTIES_REALISATION, GROUPES, partie, realisation } from '../../data/parties';
+import { libelleType, servicesDe, vignette, etatPhoto, sujet, ratioSource, plafondCadre } from '../../data/metier';
+import { PARTIES_REALISATION, GROUPES, partie, realisation, couverture } from '../../data/parties';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
@@ -20,40 +21,80 @@ const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
 const parties = PARTIES_REALISATION[r.slug] ?? [];
-const interieur = parties.includes('interieur');
 // Les autres chantiers du même groupe (rangés comme la maison), avec leur texte : un pas de côté dans la même partie.
 const groupe = GROUPES.find((g) => g.fiches.includes(r.slug)) ?? null;
-// Colonnes à 900 px et plus : jamais une photo seule sur la dernière rangée (4 → 4, 7 → 4 + 3).
-const nb = r.photos?.length ?? 0;
-const colonnes = nb === 4 || nb === 7 || nb === 8 ? 4 : Math.min(3, Math.max(nb, 1));
-const voisines = (groupe?.fiches ?? []).filter((x) => x !== r.slug).map(realisation).filter((x): x is Realisation => Boolean(x));
+// Photos sombres du dossier (jury 2) : exposition relevée à l'affichage, en attendant des originaux mieux exposés.
+const sombre = ['combles-amenages', 'batiment-en-pierre', 'salle-de-bain-sous-toiture'].includes(r.slug);
+const actif = (p: string) => site.actifs[p];
+const majuscule = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
+// JURY-final2 (F0/F1) : un seul statut par photo, celui de `phase` (actifs.json), partout. Plus de face-à-face
+// « Avant / Pendant → Après » : aucune photo du dossier n'est à la fois finie et prise du même point de vue qu'une
+// vue de chantier (garage-et-piscine : fouilles contre une maison, puis piscine devant des arbres). Une grande photo
+// d'ouverture, jamais au-delà de sa largeur_max (intérieurs : 640 px au plus).
+const interieur = parties.includes('interieur');
+const plafond = (p: string) => Math.min(actif(p)?.largeur_max ?? 760, interieur ? 640 : 1600);
+// Photos du même chantier absentes de la fiche, vérifiées par leur sujet (garage : élévation en blocs et brique).
+const AJOUTS: Record<string, string[]> = { 'garage-et-piscine': ['photos/garage-piscine-03.webp'] };
+const photos = [...(r.photos ?? []), ...(AJOUTS[r.slug] ?? []).filter((p) => actif(p))];
+const OUVERTURES: Record<string, string> = { 'batiment-en-pierre': 'photos/recadrages/transformation-02.webp' };
+const finie = photos.filter((p) => actif(p)?.phase === 'fini' && (actif(p)?.largeur_max ?? 0) >= 800 && !/gros plan|détail/i.test(sujet(p) ?? ''))
+  .sort((x, y) => (actif(y)?.largeur_max ?? 0) - (actif(x)?.largeur_max ?? 0))[0];
+const une = finie ?? photos.find((p) => p === OUVERTURES[r.slug]) ?? couverture(r);
+const rang = (p: string) => ['Avant travaux', 'En cours', 'Terminé'].indexOf(etatPhoto(p));
+const etapes = photos.filter((p) => p !== une && sujet(p)).sort((x, y) => rang(x) - rang(y))
+  .map((p) => ({ p, etat: etatPhoto(p), texte: fr(`${majuscule((etatPhoto(p) === 'En cours' ? (sujet(p) ?? '').replace(/\b(rénové|aménagé)e?s?\b/i, (_m, v) => `en cours ${v.toLowerCase() === 'rénové' ? 'de rénovation' : "d'aménagement"}`) : (sujet(p) ?? '')).replace(/^avant travaux\s*:\s*/i, '').replace(/\s*\(visages non reconnaissables\)/, ''))}.`) }));
+const titreEtapes = etapes.every((x) => x.etat === 'Terminé') ? 'Autres vues du chantier' : etapes.length === 1 ? 'Pendant les travaux' : 'Le chantier, étape par étape';
+// Voisines : le même groupe d'abord, puis les fiches qui touchent une même partie (jury 2 : jamais de fiche isolée).
+const memes = Object.entries(PARTIES_REALISATION).filter(([slug, ps]) => slug !== r.slug && ps.some((x) => parties.includes(x))).map(([slug]) => slug);
+const voisines = [...new Set([...(groupe?.fiches ?? []), ...memes])].filter((x) => x !== r.slug).slice(0, 3).map(realisation).filter((x): x is Realisation => Boolean(x));
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
   description={fr(`${r.titre}, une réalisation ${de(e.nom)} : photos du chantier et travaux concernés.`)}>
-  <section class="section">
-    <div class="enveloppe tete">
+  <section class:list={['section', 'fiche-tete', { 'fiche--sombre': sombre }]}>
+    <div class="enveloppe fiche-tete__grille">
       <div class="pile">
         <FilAriane etapes={ariane} />
         <h1>{r.titre}</h1>
         {r.type && <p class="chapeau">{[libelleType(r.type), r.commune, r.annee].filter(Boolean).join(', ')}</p>}
-        {r.texte && <p>{r.texte}</p>}
-        {parties.length > 0 && <p>{fr(`Dans la maison : ${parties.map((id) => partie(id).nom.toLowerCase()).join(', ')}.`)}</p>}
+        {r.texte && <p class="fiche-tete__texte">{r.texte}</p>}
       </div>
       {parties.length > 0 && (
-        <div class="tete__dessin">
+        <div class="fiche-tete__repere">
           <Maison actives={parties} titre={fr(`La maison au trait, partie remplie : ${parties.map((id) => partie(id).nom.toLowerCase()).join(', ')}`)} />
+          <p>{fr(`Dans la maison : ${parties.map((id) => partie(id).court.toLowerCase()).join(', ')}.`)}</p>
         </div>
       )}
     </div>
+    {une && (
+      <div class="enveloppe fiche-une">
+        <div class="fiche-une__vue" style={`--lw:${plafondCadre(une, 16 / 10, plafond(une))}px`} data-agrandir tabindex="0" role="button" aria-label={fr(`Agrandir la photo : ${sujet(une) ?? r.titre}`)}>
+          <Cliche src={une} titre={false} prioritaire sizes={`(min-width: 1200px) ${plafond(une)}px, 100vw`} ratio="16 / 10" max={plafond(une)} />
+        </div>
+      </div>
+    )}
   </section>
-  {r.photos && (
+  {etapes.length > 0 && (
     <section class="section">
-      <div class:list={['enveloppe', 'cliches', { 'cliches--petits': interieur, 'cliches--fiche': !interieur }]} style={`--cols:${colonnes}`}>
-        {r.photos.map((p, i) => <Cliche src={p} titre={false} prioritaire={i === 0} sizes={interieur ? '(min-width: 900px) 260px, 100vw' : '(min-width: 900px) 420px, 100vw'} />)}
+      <div class:list={['enveloppe', { 'fiche--sombre': sombre }]}>
+        <h2 class="section__titre">{fr(titreEtapes)}</h2>
+        <ol class="etapes">
+          {etapes.map(({ p, etat, texte }, k) => {
+            const l = plafond(p);
+            return (
+              <li class="etape" style={`--l:${l}px`}>
+                <div class="cadre etape__cadre" style={`max-width:${l}px;--ratio:${ratioSource(p) ?? 4 / 3}`} data-agrandir tabindex="0" role="button" aria-label={fr(`Agrandir la photo : ${sujet(p) ?? r.titre}`)}>
+                  <Photo src={p} sizes={`(min-width: 900px) min(${l}px, 44vw), 100vw`} />
+                </div>
+                <p class="etape__legende">{etapes.length > 1 && <span class="etape__num">{String(k + 1).padStart(2, '0')}</span>}{etat !== (k === 0 ? (une ? etatPhoto(une) : '') : etapes[k - 1].etat) && <span class="etat">{etat}</span>}<span class="etape__texte">{texte}</span></p>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   )}
+  <dialog class="loupe" data-loupe aria-label="Photo agrandie"><img alt="" /><form method="dialog"><button class="bouton">Fermer</button></form></dialog>
   <section class="section">
     <div class="enveloppe pile">
       {services.length > 0 && (
@@ -61,20 +102,19 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
           <h2 class="section__titre">Services liés à ce chantier</h2>
           <ul class="filets">
             {services.map((s) => (
-              <li><a class="lien-bloc" href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <p>{s.resume}</p>}{s.inclus && <p>{fr(`Ce service comprend : ${s.inclus.map((i) => i.toLowerCase()).join(' ; ')}.`)}</p>}</li>
+              <li><a class="lien-bloc" href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <p>{s.resume}</p>}{(s.inclus?.length ?? 0) > 0 && <p class="inclus">{fr(`Comprend : ${s.inclus!.join(' ; ').toLowerCase().replace(/epdm/g, 'EPDM').replace(/eternit/g, 'Eternit')}.`)}</p>}</li>
             ))}
           </ul>
         </>
       )}
-      {voisines.length > 0 && groupe && (
+      {voisines.length > 0 && (
         <>
-          <h2 class="section__titre">{fr(`Autres chantiers : ${groupe.nom.toLowerCase()}`)}</h2>
+          <h2 class="section__titre">{fr('Autres chantiers sur les mêmes parties de la maison')}</h2>
           <ul class="filets">
             {voisines.map((v) => <li><a class="lien-bloc" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a>{v.texte && <p>{v.texte}</p>}</li>)}
           </ul>
         </>
       )}
-      <p class="conseil">{fr('Pour un projet semblable, rassemblez les plans s’il y en a, quelques photos de l’existant et vos priorités : plus la demande est précise, plus le chiffrage poste par poste peut l’être aussi.')}</p>
       <div class="actions">
         <a class="bouton bouton--principal" href={u(parties.length ? `/devis/?partie=${parties[0]}` : '/devis/')}>Décrire mon projet</a>
         {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>Réalisation suivante</a>}
@@ -83,7 +123,51 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   </section>
 </Base>
 <style>
-  @media (min-width: 900px) { .cliches--fiche { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); } }
+  .inclus { color: var(--c-discret); }
   .pile > .section__titre:not(:first-child) { margin-top: calc(var(--u) * 4); }
-  .conseil { max-width: 60ch; padding-left: var(--u); border-left: 3px solid var(--c-texte); margin-top: calc(var(--u) * 3); }
+  .fiche-tete__grille { display: grid; gap: calc(var(--u) * 2); align-items: end; }
+  .fiche-tete__texte { font-size: var(--t-l); max-width: 42ch; }
+  .fiche-tete__repere { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--u); align-items: center; font-size: var(--t-petit); }
+  @media (min-width: 900px) { .fiche-tete__grille { grid-template-columns: minmax(0, 1fr) 15rem; } .fiche-tete__repere { grid-template-columns: minmax(0, 1fr); } }
+  .fiche-une { margin-top: calc(var(--u) * 3); }
+  [data-agrandir] { cursor: zoom-in; border-radius: var(--rayon); }
+  /* Étapes (JURY-final2) : photo à sa largeur (jamais agrandie), légende alignée en haut contre elle, côtés alternés. */
+  .etapes { display: grid; gap: calc(var(--u) * 4); list-style: none; padding: 0; margin-top: calc(var(--u) * 2); }
+  .etape { display: grid; gap: var(--u); align-items: start; }
+  .etape__cadre { width: 100%; max-width: var(--l); border-radius: var(--rayon); }
+  .etape__legende { display: grid; gap: 0.35rem; max-width: 40ch; font-size: var(--t-m); line-height: 1.45; align-content: start; }
+  .etape__num { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1; }
+  @media (min-width: 900px) {
+    /* final3 : étapes resserrées en deux colonnes (plus de zigzag troué), photo sous sa largeur_max, légende dessous. */
+    .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); row-gap: calc(var(--u) * 3); }
+    .etapes:has(> .etape:only-child) { grid-template-columns: minmax(0, 1fr); }
+    .etape { align-content: start; }
+    /* Ouverture : la légende prend la colonne laissée libre à droite d'une photo bornée (600 px), sur toute la grille. */
+    .fiche-une :global(.cliche) { display: grid; grid-template-columns: minmax(0, var(--lw)) minmax(14rem, 22rem); column-gap: calc(var(--u) * 3); align-items: end; max-width: none !important; }
+    .fiche-une :global(.cliche figcaption) { display: grid; gap: 0.4rem; font-size: var(--t-m); line-height: 1.45; }
+  }
+  .fiche--sombre :global(.cadre img) { filter: brightness(1.18) contrast(1.06) saturate(1.05); }
+  .loupe { max-width: min(96vw, 1600px); padding: 0; border: 0; background: var(--c-texte); }
+  .loupe::backdrop { background: rgb(0 0 0 / 0.8); }
+  .loupe img { display: block; max-width: 100%; max-height: 86vh; object-fit: contain; }
+  .loupe form { display: flex; justify-content: flex-end; padding: 0.5rem; }
+  .loupe .bouton { color: var(--c-papier); }
 </style>
+<script is:inline>
+  (() => {
+    const loupe = document.querySelector('[data-loupe]');
+    if (!loupe || !loupe.showModal) return;
+    const img = loupe.querySelector('img');
+    const ouvrir = (vue) => {
+      const source = vue.querySelector('img');
+      if (!source) return;
+      img.srcset = source.srcset; img.sizes = '96vw'; img.src = source.currentSrc || source.src; img.alt = source.alt;
+      loupe.showModal();
+    };
+    document.querySelectorAll('[data-agrandir]').forEach((vue) => {
+      vue.addEventListener('click', () => ouvrir(vue));
+      vue.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ouvrir(vue); } });
+    });
+    loupe.addEventListener('click', (ev) => { if (ev.target === loupe) loupe.close(); });
+  })();
+</script>

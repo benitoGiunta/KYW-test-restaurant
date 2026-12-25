@@ -23,7 +23,7 @@ const regles = filtres
     <section class="section">
       <div class="enveloppe pile">
         <FilAriane etapes={ariane} />
-        <h1 class="tete"><span class="tete__accroche">{fr(`${liste.length} réalisations, en photos`)}</span>{fr('Quels travaux ?')}</h1>
+        <h1 class="tete"><span class="tete__accroche">{fr(`${liste.length} réalisations, en photos`)}</span>{fr('Filtrer les chantiers')}</h1>
         {filtres.length > 1 && (
           <fieldset class="filtre">
             <legend class="sr-only">Filtrer les réalisations par type de travaux</legend>
@@ -41,6 +41,7 @@ const regles = filtres
             </div>
           </fieldset>
         )}
+        <p class="reponse-vue" data-reponse-vue hidden>{fr('Selon votre réponse à la demande :')} <strong></strong>. <a class="lien" href={u('/devis/')}>{fr('Reprendre la demande')}</a></p>
         <p class="sr-only" aria-live="polite" data-compte></p>
       </div>
     </section>
@@ -56,4 +57,17 @@ const regles = filtres
       const n = Number(r.dataset.n);
       if (compte) compte.textContent = n > 1 ? `${n} réalisations affichées` : `${n} réalisation affichée`;
     }));
+  // La demande en cours (localStorage de Demande.astro) choisit le filtre : la réponse « Quels travaux ? » suit le visiteur.
+  try {
+    const m = JSON.parse(localStorage.getItem('eg2-d13-demande') ?? 'null');
+    const type = m?.valeurs?.type_travaux;
+    const radio = type ? [...document.querySelectorAll<HTMLInputElement>('.filtre input')].find((r) => r.closest('label')?.firstChild?.nextSibling?.textContent?.trim() === type || r.closest('label')?.textContent?.trim().startsWith(type)) : null;
+    const vue = document.querySelector<HTMLElement>('[data-reponse-vue]');
+    if (radio && vue) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+      vue.querySelector('strong')!.textContent = type;
+      vue.hidden = false;
+    }
+  } catch { /* mémoire indisponible */ }
 </script>

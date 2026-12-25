@@ -18,8 +18,10 @@ interface Props {
   /** Recadrage CSS (object-position) si l'actif le demande. */
   position?: string;
   largeurs?: number[];
+  /** Largeur affichée maximale imposée par la page (ex. vignette de 320 px exigée par le cahier). */
+  max?: number;
 }
-const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600] } = Astro.props;
+const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600], max } = Astro.props;
 if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
@@ -38,6 +40,13 @@ if (meta) {
 if (src && !meta) console.warn(`Photo.astro : ${src} introuvable dans src/photos/ (rien n'est rendu)`);
 const texteAlt = alt ?? actif?.sujet ?? '';
 const ratio = meta ? { width: meta.width, height: meta.height } : null;
+// Révision finale 2 (consignes du cahier) : largeur AFFICHÉE bornée à largeur_max, à 640 px pour les intérieurs, à
+// 480 px pour une photo exclue du grand format, ou au `max` de la page. Le CSS (gabarit.css, img[data-borne]) borne
+// la boîte en largeur et en hauteur (largeur / ratio), si bien qu'un recadrage `cover` ne l'agrandit jamais.
+const interieur = src ? /\/(sanitaire|renovation)-|direct-2592/.test(src) : false;
+const borne = meta ? Math.min(meta.width, actif?.largeur_max ?? Infinity, interieur ? 640 : Infinity, actif?.cadre === 'exclure_grand_format' ? 480 : Infinity, max ?? Infinity) : Infinity;
+const bornee = Number.isFinite(borne) && borne < 1000;
+const styleImg = [position ? `object-position:${position}` : '', bornee && ratio ? `--lmax:${borne}px;--lr:${(ratio.width / ratio.height).toFixed(4)}` : ''].filter(Boolean).join(';') || undefined;
 ---
 {img && ratio && (
   <img
@@ -51,6 +60,7 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}
-    style={position ? `object-position:${position}` : undefined}
+    data-borne={bornee ? borne : undefined}
+    style={styleImg}
   />
 )}

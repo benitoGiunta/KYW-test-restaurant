@@ -3,11 +3,10 @@
 import Base from '../../layouts/Base.astro';
 import Vue from '../../components/Vue.astro';
 import FilAriane from '../../components/FilAriane.astro';
-import Methode from '../../components/Methode.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { teinteService, principale, realisationDePhoto, nomMatiere } from '../../data/matieres';
-import { conseilService, NOTE_MATIERE } from '../../data/conseils';
+import { teinteService, principale, realisationDePhoto, libelleMatiere } from '../../data/matieres';
+import { BLOC_SERVICE } from '../../data/conseils';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -27,8 +26,12 @@ const bce = site.certifications?.find((c) => /Capacit/i.test(c.nom))?.detail ?? 
 const capacites = bce ? bce.slice(bce.indexOf(':') + 1).split(';').map((x: string) => x.trim()).filter((x: string) => MOTS[s.id]?.test(x)) : [];
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const teinte = teinteService(s.id);
-const conseil = conseilService(s.id);
+const bloc = BLOC_SERVICE[s.id] ?? null;
 const autres = (site.services ?? []).filter((x) => x.id !== s.id);
+// Jury final 2 : photo de tête sur l'ouvrage fini (façade neuf-03, longère rénovée à toiture neuve), pas le gros œuvre.
+// Jury final 3 : neuf-08 montre la baie cintrée que la légende annonce (neuf-03 a une porte rectangulaire).
+const TETE: Record<string, string> = { 'construction-neuve': 'photos/neuf-08.webp', 'toiture-facade': 'photos/recadrages/transformation-08.webp' };
+const tete = (TETE[s.id] && site.actifs[TETE[s.id]] ? TETE[s.id] : null) ?? s.photo;
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }} teinte={teinte}
   description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de chantiers et la demande de devis.`)}>
@@ -36,18 +39,18 @@ const autres = (site.services ?? []).filter((x) => x.id !== s.id);
     <div class="enveloppe duo">
       <div class="pile">
         <FilAriane etapes={ariane} />
-        <p class="fiche__mot" aria-hidden="true">{nomMatiere(teinte)}</p>
+        <p class="fiche__mot" aria-hidden="true">{libelleMatiere(s.id, teinte)}</p>
         <h1>{s.nom}</h1>
         {s.resume && <p class="texte-large">{s.resume}</p>}
         {s.inclus && <ul class="liste-serif">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
         {s.prix && <p><strong>{s.prix}</strong></p>}
         <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
       </div>
-      {s.photo && <Vue src={s.photo} titre={realisationDePhoto(s.photo)?.titre} sizes="(min-width: 900px) 45vw, 100vw" prioritaire />}
+      {tete && <Vue src={tete} titre={realisationDePhoto(tete)?.titre ?? (tete === 'photos/neuf-08.webp' ? 'Maison en brique à grande baie cintrée' : null)} sizes="(min-width: 900px) 45vw, 100vw" prioritaire />}
     </div>
   </section>
   {liees.length > 0 && (
-    <section class="section">
+    <section class="section" data-teinte="creme">
       <div class="enveloppe">
         <h2 class="section__titre">Chantiers liés</h2>
         <ul class="photos">
@@ -55,7 +58,7 @@ const autres = (site.services ?? []).filter((x) => x.id !== s.id);
             const p = principale(r);
             return (
               <li class="pile" data-motion>
-                <h3><a class="lien texte-large" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+                <h3 class="lie__titre"><a class="lien texte-large" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
                 {p && <Vue src={p} sizes="(min-width: 800px) 45vw, 100vw" />}
                 {r.texte && <p>{r.texte}</p>}
               </li>
@@ -65,29 +68,26 @@ const autres = (site.services ?? []).filter((x) => x.id !== s.id);
       </div>
     </section>
   )}
-  <section class="section">
-    <div class="enveloppe mesure pile">
-      {capacites.length > 0 && (
-        <>
-          <h2 class="section__titre">Enregistré à la BCE</h2>
-          <p class="texte-large">{capacites.join(' · ')}</p>
-          <p>{fr('Ces capacités entrepreneuriales figurent au registre public de la Banque-Carrefour des Entreprises.')}</p>
-        </>
-      )}
-      <p><span class="chapeau">{nomMatiere(teinte)}</span> {NOTE_MATIERE[teinte]}</p>
-      {conseil && (<><h2 class="section__titre">{conseil.titre}</h2><p>{conseil.texte}</p></>)}
-      <h2 class="section__titre">{fr('Avant de chiffrer')}</h2>
-      <p>{fr('Avant de chiffrer, il faut voir la maison : l’état des murs, l’accès au chantier, ce qui se trouve derrière un doublage. On écoute ce que vous voulez changer, puis on repart avec une liste claire des travaux.')}</p>
+  {/* Jury final 3 : un gros plan et un texte propres au service. */}
+  {bloc && (
+  <section class="section" data-teinte="creme">
+    <div class="enveloppe duo matiere-gros-plan">
+      <Vue src={bloc.photo} sizes="(min-width: 900px) 45vw, 100vw" />
+      <div class="pile">
+        <h2 class="section__titre">{bloc.titre}</h2>
+        <p>{bloc.texte}</p>
+        {bloc.suite && (<><h3 class="texte-large">{bloc.suite.titre}</h3><p>{bloc.suite.texte}</p></>)}
+      </div>
     </div>
   </section>
-  <Methode />
-  <section class="section">
+  )}
+  <section class="section" data-teinte="creme">
     <div class="enveloppe">
       <h2 class="section__titre">Les autres travaux</h2>
       <ul class="nuancier">
         {autres.map((x) => (
           <li><a class="nuancier__lien" data-teinte={teinteService(x.id)} href={u(`/services/${x.id}/`)}>
-            <span class="nuancier__mot">{nomMatiere(teinteService(x.id))}</span>
+            <span class="nuancier__mot">{libelleMatiere(x.id, teinteService(x.id))}</span>
             <span class="nuancier__nom">{x.nom}</span>
             {x.resume && <span class="nuancier__resume">{x.resume}</span>}
           </a></li>

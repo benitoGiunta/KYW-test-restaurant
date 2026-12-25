@@ -12,17 +12,10 @@ const PAR_TYPE: Record<string, Conseil> = {
     titre: fr('Habiter pendant le chantier'),
     texte: fr('Peut-on rester chez soi pendant les travaux ? Cela dépend du chantier. Pour une annexe, la question se tranche en préparant le chantier, au moment de décider quand le mur existant sera ouvert.'),
   },
+  // Jury final 3 : plus aucun engagement de visite, de démarches ni de réception (absents des données).
   renovation: {
-    titre: fr('La TVA sur une rénovation'),
-    texte: fr('Certains travaux de rénovation d’une habitation peuvent bénéficier d’un taux de TVA réduit. Les conditions se vérifient sur le site du SPF Finances, avant de signer le devis.'),
-  },
-  neuf: {
-    titre: fr('Avant d’ouvrir le chantier'),
-    texte: fr('Pour une construction, on passe en revue avec vous les démarches nécessaires, comme le permis quand il est requis. Chacun sait ce qui arrive, dans quel ordre et qui intervient.'),
-  },
-  interieur: {
-    titre: fr('Le tour des pièces'),
-    texte: fr('En fin de chantier, on fait avec vous le tour des pièces, une par une. Ce qui reste à reprendre est noté, puis traité avant que les travaux soient considérés comme terminés.'),
+    titre: fr('Ce qu’on trouve en ouvrant'),
+    texte: fr('Sur une maison ancienne, ouvrir un mur, un plancher ou un doublage montre parfois autre chose que prévu : un linteau fatigué, une poutre à reprendre, un ancien conduit.'),
   },
 };
 const PAR_SERVICE: Record<string, string> = {
@@ -31,7 +24,7 @@ const PAR_SERVICE: Record<string, string> = {
 };
 const DEMANDE: Conseil = {
   titre: fr('Préparer votre demande'),
-  texte: fr('Une demande de devis utile tient en peu de choses : les plans s’il y en a, quelques photos de l’existant et vos priorités. Plus elle est précise, plus le chiffrage poste par poste peut l’être.'),
+  texte: fr('Une demande de devis utile tient en peu de choses : les plans s’il y en a, quelques photos de l’existant et vos priorités. Plus elle est précise, plus le devis peut être clair et détaillé.'),
 };
 export const conseilType = (type: string | null): Conseil | null => (type ? PAR_TYPE[type] ?? null : null);
 export const conseilService = (id: string): Conseil | null => {
@@ -45,10 +38,22 @@ export const NOTE_MATIERE: Record<Teinte, string> = {
   brique: fr('Une brique se choisit à côté des façades voisines : la teinte, le format et la couleur du joint changent tout l’aspect d’un mur.'),
   pierre: fr('La pierre bleue se pose en dalles, en marches, en appuis ou en bordures ; elle fonce sous la pluie et s’éclaircit en séchant.'),
   bois: fr('Un bois de façade grise avec le temps ; le sens des lames et la lame d’air derrière le bardage comptent autant que l’essence.'),
+  bloc: fr('Un mur en blocs ne se voit plus une fois enduit ou parementé : tout se joue dans les fondations, le niveau de la dalle et l’aplomb des premiers rangs.'),
   carrelage: fr('Un carrelage se juge à ses joints, à ses coupes et à ses seuils : c’est aux angles et autour des évacuations que se lit la pose.'),
 };
 
-/** Pour la page de zone : ce que veut dire venir voir la maison. */
-export const visiteSurPlace = fr('Pour chiffrer, on vient voir la maison : l’état des murs, l’accès pour les machines, ce qui se cache derrière un doublage. On écoute surtout ce que vous voulez changer.');
-/** Pour la page Entreprise : la fin de chantier. */
-export const finDeChantier = fr('Un chantier se termine par un tour des travaux avec vous. Ce qui reste à reprendre est noté et traité avant de tourner la page.');
+/** Jury final 3 : un gros plan et un texte propres à chaque service (plus de photo ni de note de matière partagées). */
+export interface BlocService { photo: string; titre: string; texte: string; suite?: Conseil | null }
+export const BLOC_SERVICE: Record<string, BlocService> = {
+  'construction-neuve': { photo: 'photos/neuf-04.webp', titre: fr('La matière : brique'), texte: NOTE_MATIERE.brique },
+  extensions: { photo: 'photos/annexe-06.webp', titre: fr('Le raccord à la maison'),
+    texte: fr('Une annexe ou un garage s’appuie sur la maison existante : fondations au même niveau, ossature en blocs ou en bois, toit plat raccordé à la façade. C’est la jonction avec l’existant qui demande le plus de soin.'),
+    suite: PAR_TYPE.extension },
+  'toiture-facade': { photo: 'photos/recadrages/transformation-02.webp', titre: fr('Isoler, puis habiller'),
+    texte: fr('Sur une façade, l’isolant se pose d’abord, puis le bardage bois ou Eternit vient le protéger ; sur une toiture plate, la membrane EPDM se joue aux relevés, aux rives et aux évacuations.') },
+  renovation: { photo: 'photos/recadrages/transformation-04.webp', titre: fr('Ouvrir une baie'),
+    texte: fr('Ouvrir un mur porteur demande de reprendre la charge avant de découper : étais, puis poutre ou linteau posé au-dessus de la future baie.'),
+    suite: PAR_TYPE.renovation },
+  interieur: { photo: 'photos/recadrages/transformation-05.webp', titre: fr('La matière : carrelage'), texte: NOTE_MATIERE.carrelage },
+  exterieur: { photo: 'photos/exterieur-05.webp', titre: fr('La matière : pierre bleue'), texte: NOTE_MATIERE.pierre, suite: DEMANDE },
+};

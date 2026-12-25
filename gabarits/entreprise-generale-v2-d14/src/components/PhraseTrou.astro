@@ -73,9 +73,20 @@ const id = `liste-${groupe}`;
       const r = bouton.getClientRects()[0];
       if (r) racine.style.setProperty('--retrait', `${Math.round(r.left - racine.getBoundingClientRect().left)}px`);
     };
-    placer();
-    addEventListener('resize', placer, { passive: true });
-    document.fonts?.ready.then(placer);
+    // JURY final3 : la phrase réserve la hauteur de son choix le plus long (le bouton ne saute plus d'un choix à l'autre).
+    const titre = racine.querySelector<HTMLElement>('h1');
+    const reserver = () => {
+      if (!titre || options.length < 2) return;
+      const garde = bouton.innerHTML;
+      titre.style.minHeight = '';
+      let h = 0;
+      for (const o of options) { bouton.innerHTML = mots(o.dataset.libelle ?? o.textContent?.trim() ?? ''); h = Math.max(h, titre.offsetHeight); }
+      bouton.innerHTML = garde;
+      titre.style.minHeight = `${h}px`;
+    };
+    reserver(); placer();
+    addEventListener('resize', () => { reserver(); placer(); }, { passive: true });
+    document.fonts?.ready.then(() => { reserver(); placer(); });
     // Invitation au repos : sans interaction après 4 s, le chevron fait signe une fois.
     let touche = false;
     const marquer = () => { touche = true; bouton.classList.remove('invite'); };
@@ -86,6 +97,10 @@ const id = `liste-${groupe}`;
       if (!option) return;
       options.forEach((o) => o.setAttribute('aria-selected', String(o === option)));
       rouler(option.dataset.libelle!);
+      document.querySelectorAll<HTMLElement>(`[data-groupe="${groupe}"].est-choisie`).forEach((r) => {
+        if (r.dataset.reponse === cle) return;
+        r.classList.add('sort'); setTimeout(() => r.classList.remove('sort'), 720);
+      });
       document.querySelectorAll<HTMLElement>(`[data-groupe="${groupe}"]`).forEach((r) => {
         const oui = r.dataset.reponse === cle;
         r.classList.toggle('est-choisie', oui);
@@ -98,9 +113,12 @@ const id = `liste-${groupe}`;
         if (nom && r) { nom.textContent = r.querySelector('h2')?.textContent ?? ''; nom.classList.remove('roule'); void nom.offsetWidth; nom.classList.add('roule'); }
       });
       document.querySelectorAll<HTMLAnchorElement>(`a[data-demande="${groupe}"]`).forEach((a) => {
-        const url = new URL(a.href); url.searchParams.set('situation', cle); a.href = url.pathname + url.search;
+        const url = new URL(a.href); url.searchParams.set(a.dataset.param ?? 'situation', cle); a.href = url.pathname + url.search;
       });
+      racine.dispatchEvent(new CustomEvent('trou:choix', { bubbles: true, detail: { cle, libelle: option.dataset.libelle } }));
     };
+    // Choix demandé de l'extérieur (devis : situation lue dans l'adresse).
+    racine.addEventListener('trou:choisir', (ev) => choisir((ev as CustomEvent<string>).detail));
     const activer = (o: HTMLElement) => {
       if (o.dataset.valeur) { choisir(o.dataset.valeur); ouvrir(false); }
     };

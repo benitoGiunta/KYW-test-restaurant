@@ -6,16 +6,15 @@ import Classeur from '../../components/Classeur.astro';
 import Intercalaire from '../../components/Intercalaire.astro';
 import CarteRealisation from '../../components/CarteRealisation.astro';
 import { site, e } from '../../data/site';
-import { TYPES, libelleType, vignette } from '../../data/metier';
-import { TEINTE_TYPE, voix, autreVue } from '../../data/collection';
+import { TEINTE_TYPE, TYPES_AFFICHES, typeDe, voix, autreVue, couverture } from '../../data/collection';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const liste = site.realisations ?? [];
-const groupes = Object.keys(TYPES).map((t) => ({ type: t, fiches: liste.filter((r) => r.type === t) })).filter((g) => g.fiches.length);
+const groupes = Object.keys(TYPES_AFFICHES).map((t) => ({ type: t, fiches: liste.filter((r) => typeDe(r) === t) })).filter((g) => g.fiches.length);
 ---
-<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? vignette(liste[0]) : null}
-  description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et aménagements intérieurs.`)}>
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? couverture(liste[0]) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et aménagements intérieurs et extérieurs.`)}>
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
@@ -23,10 +22,10 @@ const groupes = Object.keys(TYPES).map((t) => ({ type: t, fiches: liste.filter((
       <p class="chapeau">{fr('Nos chantiers en photos, rangés par sorte de travaux. Certains sont finis, d’autres en plein ouvrage.')}</p>
     </div>
   </section>
-  <Classeur feuilles={groupes.length}>
+  <Classeur feuilles={groupes.length} flux>
     {groupes.map((g, i) => (
-      <Intercalaire teinte={TEINTE_TYPE[g.type]} rang={i} onglet={libelleType(g.type)!} id={g.type} href={`#${g.type}`}>
-        <ul class="enveloppe vignettes">{g.fiches.map((r) => <CarteRealisation r={r} photo={autreVue(r)} avecTexte />)}</ul>
+      <Intercalaire teinte={TEINTE_TYPE[g.type]} rang={i} onglet={TYPES_AFFICHES[g.type]} id={g.type} href={`#${g.type}`}>
+        <ul class="enveloppe vignettes">{g.fiches.map((r) => <CarteRealisation r={r} photo={autreVue(r)} avecTexte legende={false} />)}</ul>
       </Intercalaire>
     ))}
   </Classeur>

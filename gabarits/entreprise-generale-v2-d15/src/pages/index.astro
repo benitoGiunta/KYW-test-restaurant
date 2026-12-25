@@ -13,11 +13,21 @@ import { ACTION, reperes, ouverture, auDessus, dessous, serviceGrosOeuvre as gro
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const autres = site.services?.filter((s) => s.id !== gros?.id) ?? [];
+// Vitrine (révision final 2) : d'abord un chantier qui montre sa fouille, puis un par type ; jamais une photo réservée
+// aux vignettes par le cahier (annexe-05, neuf-01) ; chaque vue bornée à sa largeur_max (cover 4:3 compris).
+const VIGNETTE_SEULE = /\/(annexe-05|neuf-01)\.webp$/;
+const avecFouille = (r: NonNullable<typeof site.realisations>[number]) => (r.photos ?? []).some((x) => /fouille/i.test(site.actifs[x]?.sujet ?? ''));
+const candidats = (site.realisations ?? []).filter((r) => { const x = photoBande(r); return x && !VIGNETTE_SEULE.test(x); });
+const vitrine = [...candidats.filter(avecFouille), ...candidats.filter((r) => !avecFouille(r))].filter((r, i, l) => l.findIndex((x) => x.type === r.type) === i).slice(0, 4);
+// Révision final 3 : les quatre vues au même format, bornées par la plus petite des largeurs permises (cover 4:3).
+const capDe = (p: string | null) => { const a = p ? site.actifs[p] : null; return p && a ? Math.round(largeurAffichee(p) * Math.min(1, (4 / 3) / ((a.largeur_source ?? 4) / (a.hauteur_source ?? 3)))) : Infinity; };
+const capMin = Math.min(...vitrine.map((r) => capDe(photoBande(r))));
+const capVitrine = Number.isFinite(capMin) ? capMin : null;
 ---
 <Base type="accueil" image={ouverture.photo}
   description={fr(`${e.nom}, entreprise générale à ${e.adresse?.commune} : terrassement, égouttage, dalle en béton et maçonnerie, montrés en photos de chantier.`)}>
   <div class="coupe">
-    <Jauge reperes={reperes} />
+    <Jauge reperes={reperes} coupe />
 
     <section class="strate strate--0 ouverture" id="en-facade">
       <div class="strate__int ouverture__int">
@@ -27,7 +37,7 @@ const autres = site.services?.filter((s) => s.id !== gros?.id) ?? [];
       </div>
       {/* Photo pleine (révision héros, tour 1) : l'arche couvre tout le premier écran, bornée à sa largeur_max (1200). */}
       <Ouvrage src={ouverture.photo} largeur={1200} prioritaire class="ouvrage--ouverture"
-        sizes="(max-width: 699px) 255vw, (max-width: 1023px) 1200px, (min-width: 1296px) 1200px, calc(100vw - 6rem)" />
+        sizes="(max-width: 1023px) 100vw, 60vw" />
     </section>
 
     {auDessus.map((s) => (
@@ -98,21 +108,23 @@ const autres = site.services?.filter((s) => s.id !== gros?.id) ?? [];
   {site.realisations && (
     <section class="strate strate--2 liste-strate">
       <div class="strate__int">
-        <h2>Nos chantiers, un par un</h2>
-        <ul class="registre">
-          {site.realisations.map((r) => {
+        <h2>Quatre chantiers, photo par photo</h2>
+        <ul class="vitrine" style={capVitrine ? `--cap:${capVitrine}px` : undefined}>
+          {vitrine.map((r) => {
             const p = photoBande(r);
+            const cap = capVitrine;
             return (
               <li>
                 <a href={u(`/realisations/${r.slug}/`)}>
-                  {p && <span class="registre__vue" style={`--max:${largeurAffichee(p, 320)}px`}><Photo src={p} alt="" sizes="(min-width: 860px) 176px, 96px" largeurs={[192, 360, 480]} /></span>}
-                  <span class="registre__nom">{r.titre}</span>
-                  {r.type && <span class="registre__type">{libelleType(r.type)}</span>}
+                  {p && <span class="vitrine__vue" style={cap ? `max-width:${cap}px` : undefined}><Photo src={p} alt="" sizes="(min-width: 860px) 46vw, 100vw" largeurs={[480, 800, 1200]} /></span>}
+                  <span class="vitrine__nom">{r.titre}</span>
+                  {r.type && <span class="vitrine__type">{libelleType(r.type)}</span>}
                 </a>
               </li>
             );
           })}
         </ul>
+        <p class="vitrine__tous"><a class="lien" href={u('/realisations/')}>{`Voir les ${site.realisations.length} chantiers`}<span aria-hidden="true"> →</span></a></p>
       </div>
     </section>
   )}
@@ -139,7 +151,6 @@ const autres = site.services?.filter((s) => s.id !== gros?.id) ?? [];
         {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
       </div>
-      <Horaires />
     </div>
   </section>
 </Base>

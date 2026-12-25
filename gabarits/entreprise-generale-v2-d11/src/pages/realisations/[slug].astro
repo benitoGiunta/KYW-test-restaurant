@@ -2,18 +2,16 @@
 import Base from '../../layouts/Base.astro';
 import Feuille from '../../components/Feuille.astro';
 import Rubrique from '../../components/Rubrique.astro';
-import Coche from '../../components/Coche.astro';
 import Agrafee from '../../components/Agrafee.astro';
 import Cloture from '../../components/Cloture.astro';
+import Etats from '../../components/Etats.astro';
+import Volet from '../../components/Volet.astro';
 import { site, e } from '../../data/site';
-import { libelleType, servicesDe, vignette, enCours } from '../../data/metier';
+import { libelleType, servicesDe, vignette, momentPhoto, cleEtat, principale, parEtat, objetSerie, floue, interieur, ratio, LIBELLES_ETAT } from '../../data/metier';
 import { numero } from '../../data/bordereau';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
-import actifsBruts from '../../data/client/actifs.json';
-// Netteté lue dans actifs.json brut (le chargeur ne la transmet pas) : une photo floue reste à 280 px.
-const floue = (src: string) => (actifsBruts as { fichier: string; nettete?: string }[]).some((a) => a.fichier === src && a.nettete === 'floue');
 
 export function getStaticPaths() {
   return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
@@ -24,10 +22,19 @@ const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
 const photos = r.photos ?? [];
-const nEnCours = photos.filter(enCours).length;
-const nFinies = photos.length - nEnCours;
-const etat = nEnCours === 0 ? 'Aucune photo de chantier en cours' : nFinies === 0 ? 'Toutes prises en cours de chantier' : `${nFinies} fini${nFinies > 1 ? 'es' : 'e'}, ${nEnCours} en cours`;
-const memeType = r.type ? liste.filter((x) => x.type === r.type && x.slug !== r.slug) : [];
+const comparaison = parEtat(r);
+const montrees = comparaison.length > 1 ? comparaison.map((x) => x.src) : [];
+const tete = montrees.length ? null : principale(r);
+// Pièces numérotées dans l'ordre d'affichage : la comparaison (ou la photo de tête), puis les autres, sans trou.
+const autres = photos.filter((p) => p !== tete && !montrees.includes(p));
+// La comparaison est repérée par ses états ; les autres pièces sont numérotées à la suite de la photo de tête.
+const debutAutres = tete ? 2 : 1;
+// Largeur d'une pièce : sa largeur_max, 640 px au plus pour un intérieur, 480 px pour une photo floue.
+const plafond = (p: string, max: number) => Math.min(max, interieur(p) ? 640 : max, floue(p) ? 480 : max);
+// Révision finale 3 : fiches voisines par service partagé (pas par l'étiquette de type : une grange rénovée ne renvoie plus
+// vers des pavages), au plus trois, celles qui partagent le plus de services d'abord.
+const idsServices = services.map((s) => s.id);
+const voisines = liste.filter((x) => x.slug !== r.slug).map((x) => ({ x, k: servicesDe(x).filter((s) => idsServices.includes(s.id)).length, t: x.type === r.type ? 1 : 0 })).filter((v) => v.k > 0).sort((a, b) => (b.k - a.k) || (b.t - a.t)).slice(0, 3).map((v) => v.x);
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 let n = 0;
 ---
@@ -38,36 +45,57 @@ let n = 0;
       <h1>{r.titre}</h1>
       {r.texte && <p class="chapeau">{r.texte}</p>}
     </div>
+    {montrees.length > 0 && (
+      <section class="comparaison" aria-labelledby="comparaison-titre">
+        <h2 id="comparaison-titre" class="comparaison__titre">{fr(`${objetSerie(r) ?? 'Le chantier'}, état par état`)}</h2>
+        <div class="comparaison__corps">
+          <Volet avant={comparaison[0]} apres={comparaison[comparaison.length - 1]} objet={objetSerie(r) ?? r.titre} prioritaire consigne={false} />
+          {comparaison.length > 2 && (
+            <div class="comparaison__milieu">
+              {comparaison.slice(1, -1).map((x, i) => (
+                <Agrafee src={x.src} max={640} etat={false}>
+                  <span class="mention mention--etat agrafee__etat">{`État ${i + 2} sur ${comparaison.length} · ${LIBELLES_ETAT[x.cle]}`}</span>
+                </Agrafee>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+    {tete && (
+      <div class="piece-tete">
+        <p class="piece__num">Pièce 01</p>
+        <Agrafee src={tete} max={plafond(tete, 1200)} prioritaire etat={false} class="agrafee--grande">
+          {momentPhoto(tete) && <span class:list={['mention mention--etat agrafee__etat', `mention--${cleEtat(tete)}`]}>{momentPhoto(tete)}</span>}
+        </Agrafee>
+      </div>
+    )}
     <div class="suite">
       {r.type && (
-        <Rubrique num={numero(++n)} libelle="Type de travaux" coche>
+        <Rubrique num={numero(++n)} libelle="Type de travaux">
           <p class="mention">{libelleType(r.type)}</p>
         </Rubrique>
       )}
-      <Rubrique num={numero(++n)} libelle="Photos" coche>
-        <p class="valeur">{photos.length}</p>
-        <p class="detail">{fr(etat)}</p>
-      </Rubrique>
       {services.length > 0 && (
-        <Rubrique num={numero(++n)} libelle="Services liés" coche>
-          <ul class="cases">{services.map((s) => <li><Coche /><div><a href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <p class="detail">{s.resume}</p>}</div></li>)}</ul>
+        <Rubrique num={numero(++n)} libelle="Services liés">
+          <ul class="lignes lignes--services">{services.map((s) => <li><div><a href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <p class="detail">{s.resume}</p>}</div></li>)}</ul>
         </Rubrique>
       )}
-      {memeType.length > 0 && (
-        <Rubrique num={numero(++n)} libelle="Même type de travaux">
+      {voisines.length > 0 && (
+        <Rubrique num={numero(++n)} libelle="Chantiers aux mêmes services">
           <ul class="lignes lignes--liens">
-            {memeType.map((x) => <li><span>{numero(liste.indexOf(x) + 1)}</span><a href={u(`/realisations/${x.slug}/`)}>{x.titre}</a></li>)}
+            {voisines.map((x) => <li><span>{numero(liste.indexOf(x) + 1)}</span><div><a href={u(`/realisations/${x.slug}/`)}>{x.titre}</a>{x.texte && <p class="detail">{x.texte}</p>}</div></li>)}
           </ul>
         </Rubrique>
       )}
     </div>
     <div class="partie">
-      <h2 class="partie__titre">{fr(`Photos agrafées : ${photos.length} pièce${photos.length > 1 ? 's' : ''}`)}</h2>
-      <ol class="colonne-photos">
-        {photos.map((p, i) => (
-          <li class="piece">
-            <p class="piece__num">{`Pièce ${numero(i + 1)}`}</p>
-            <Agrafee src={p} max={floue(p) ? 280 : 560} prioritaire={i === 0} />
+      {autres.length > 0 && <h2 class="partie__titre">{fr(montrees.length || tete ? 'Autres pièces agrafées' : 'Pièces agrafées')}</h2>}
+      <ol class="planche-photos">
+        {autres.map((p, i) => (
+          <li class="piece" style={`--r:${ratio(p).toFixed(3)}; --pl:${Math.min(plafond(p, 900), site.actifs[p]?.largeur_max ?? 900)}px`}>
+            <p class="piece__num">{`Pièce ${numero(debutAutres + i)}`}{momentPhoto(p) && <span class:list={['mention mention--etat', `mention--${cleEtat(p)}`]}>{momentPhoto(p)}</span>}</p>
+            <Agrafee src={p} max={plafond(p, 900)} etat={false} />
           </li>
         ))}
       </ol>

@@ -1,14 +1,18 @@
 ---
 // Le bandeau-enseigne : titre de page en capitales étendues sur la teinte du bardage.
 // Titre court (un mot) : ajusté à la largeur ; titre long : composé sur plusieurs lignes.
-interface Props { titre: string; accroche?: string | null; texte?: string | null }
-const { titre, accroche = null, texte = null } = Astro.props;
+import Photo from './Photo.astro';
+interface Props { titre: string; accroche?: string | null; texte?: string | null; vignettes?: string[] }
+const { titre, accroche = null, texte = null, vignettes = [] } = Astro.props;
 const court = titre.length <= 14;
+// Mot le plus long : le corps du titre long est borné pour qu'il tienne sur une ligne (jamais coupé dans un mot).
+const long = Math.max(...titre.split(/\s+/).map((m) => m.length));
+const photos = vignettes.slice(0, 3);
 ---
-<div class:list={['enseigne', court && 'enseigne--ajustee']}>
-  <div class="enveloppe">
+<div class:list={['enseigne', court && 'enseigne--ajustee', photos.length > 0 && 'enseigne--vignettes']}>
+  <div class="enveloppe enseigne__grille">
     <h1 class="enseigne__titre">
-      <span class="enseigne__cadre"><span class="enseigne__nom" data-ajuste={court ? '' : undefined} style={`--lettres:${titre.length}`}>{titre}</span></span>
+      <span class="enseigne__cadre"><span class="enseigne__nom" data-ajuste={court ? '' : undefined} style={`--lettres:${titre.length};--long:${long}`}>{titre}</span></span>
       {accroche && <><span class="sr-only">, </span><span class="enseigne__accroche">{accroche}</span></>}
     </h1>
     {(texte || Astro.slots.has('default')) && (
@@ -16,6 +20,11 @@ const court = titre.length <= 14;
         {texte && <p class="enseigne__texte">{texte}</p>}
         <slot />
       </div>
+    )}
+    {photos.length > 0 && (
+      <ul class="enseigne__vignettes" aria-hidden="true" style={`--n:${photos.length}`}>
+        {photos.map((src, i) => <li class="enseigne__vignette"><Photo src={src} alt="" sizes="(min-width: 1024px) 15vw, 30vw" prioritaire={i === 0} /></li>)}
+      </ul>
     )}
   </div>
 </div>

@@ -2,19 +2,20 @@
 // L'entreprise : texte en serif, faits en colonne, engagements en liste, une tuile de chaque matière.
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import Vue from '../components/Vue.astro';
 import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Methode from '../components/Methode.astro';
 import { site, e, adresseLigne } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { MATIERES, principale, teinteRealisation, teinteService, nomMatiere } from '../data/matieres';
-import { finDeChantier } from '../data/conseils';
+import { MATIERES, principale, teinteRealisation, teinteService, nomMatiere, libelleMatiere, legendeVue, realisationSlug } from '../data/matieres';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const faits = [
   ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null], ['Siège', adresseLigne()],
 ].filter((f): f is [string, string] => Boolean(f[1]));
+const engagements = (site.engagements ?? []).filter((x) => /présence|transparence/i.test(x.titre));
 const echantillons = MATIERES.map((m) => ({ ...m, r: site.realisations?.find((r) => teinteRealisation(r) === m.id) })).filter((m) => m.r)
   .map((m) => ({ ...m, services: (site.services ?? []).filter((x) => teinteService(x.id) === m.id) }));
 ---
@@ -30,15 +31,18 @@ const echantillons = MATIERES.map((m) => ({ ...m, r: site.realisations?.find((r)
           <p class="texte-large">{fr('Maçonnerie, dalles, bois de façade, pavage de pierre bleue : la maison se construit avec peu de matières, posées proprement. L’équipe est petite, et vous savez qui travaille chez vous.')}</p>
           {e.presentation && <p>{e.presentation}</p>}
         </div>
-        <dl class="pile">{faits.map(([k, v]) => <div><dt class="chapeau">{k}</dt><dd class="texte-large">{v}</dd></div>)}</dl>
+        <Vue src="photos/neuf-03.webp" titre={fr('Maison neuve en brique, entrée encadrée de pierre bleue')} sizes="(min-width: 900px) 45vw, 100vw" prioritaire />
       </div>
     </section>
 
     {site.equipe && (
       <section class="section">
-        <div class="enveloppe mesure">
-          <h2 class="section__titre">L’équipe</h2>
-          <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+        <div class="enveloppe duo equipe">
+          <div class="pile">
+            <h2 class="section__titre">L’équipe</h2>
+            <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+          </div>
+          <Vue src="photos/garage-piscine-04.webp" titre={fr('L’équipe sur les fondations d’un garage')} sizes="(min-width: 900px) 45vw, 100vw" />
         </div>
       </section>
     )}
@@ -48,30 +52,22 @@ const echantillons = MATIERES.map((m) => ({ ...m, r: site.realisations?.find((r)
         <div class="enveloppe mesure">
           <h2 class="section__titre">{fr('Ce que l’équipe construit')}</h2>
           <ul class="liste-metiers">{site.services.map((x) => (
-            <li><a class="lien texte-large" href={u(`/services/${x.id}/`)}>{x.nom}</a>{x.resume && <p>{x.resume}</p>}<span class="chapeau">{nomMatiere(teinteService(x.id))}</span></li>
+            <li><a class="lien texte-large" href={u(`/services/${x.id}/`)}>{x.nom}</a>{x.resume && <p>{x.resume}</p>}<span class="chapeau">{libelleMatiere(x.id, teinteService(x.id))}</span></li>
           ))}</ul>
         </div>
       </section>
     )}
 
-    {site.engagements && (
+    {/* Jury final 3 : seuls les engagements qui disent un fait (présence, échanges du devis à la fin du chantier). */}
+    {engagements.length > 0 && (
       <section class="section">
         <div class="enveloppe mesure">
           <h2 class="section__titre">Nos engagements</h2>
-          <ul class="pile">{site.engagements.map((x) => <li><h3 class="texte-large">{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
-          <p class="engagements__fin">{finDeChantier}</p>
+          <ul class="pile">{engagements.map((x) => <li><h3 class="texte-large">{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
         </div>
       </section>
     )}
 
-    {site.certifications && (
-      <section class="section">
-        <div class="enveloppe mesure pile">
-          <h2 class="section__titre">{fr(`Au registre des entreprises`)}</h2>
-          {site.certifications.map((c) => <div class="pile"><h3 class="texte-large">{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>)}
-        </div>
-      </section>
-    )}
   </div>
 
   <Methode />
@@ -84,11 +80,20 @@ const echantillons = MATIERES.map((m) => ({ ...m, r: site.realisations?.find((r)
           <li><a class="echantillon-lien" href={u(`/realisations/#${m.id}`)}>
             <span class="echantillon" data-teinte={m.id}><Photo src={principale(m.r!)} alt="" sizes="160px" /></span>
             <span class="echantillon__mot">{m.nom}</span>
+            <span class="echantillon__legende">{m.r!.titre}</span>
             {m.services.length > 0 && <span class="echantillon__travaux">{m.services.map((x) => x.nom).join(' · ')}</span>}
           </a></li>
         ))}
       </ul>
       <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
+    </div>
+  </section>
+
+  <section class="section registre">
+    <div class="enveloppe pile">
+      <h2 class="registre__titre">{fr('L’entreprise en bref')}</h2>
+      <dl class="registre__faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {site.certifications?.map((c) => <p class="registre__ligne">{fr(c.detail ? `${c.nom} : ${c.detail}` : c.nom)}</p>)}
     </div>
   </section>
 </Base>

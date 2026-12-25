@@ -1,4 +1,43 @@
-# ETAT · d06 · phase 3 (QA, build) terminée (24/12/2026)
+# ETAT · d06 · révision finale 3 (JURY-final3 → REVISION-final3.md) faite (25/12/2026)
+
+## Révision finale 3
+- Pile active à 1440×900, 1440×800, 1280×800, 1366×768, 1536×864, 1024×768 (héros resserré, tailles liées à la hauteur, réserve d'onglet seulement sur l'aplat 01) ; 1280×720 en flux (repli).
+- Accueil : « Couleur du métier » et sous-titre retirés ; mobile h1 → photo → faits → bouton ; volet 03 sur garage-piscine-07 ; cartes métiers à 480 px ; cadres réduits à leur photo bornée.
+- Fiches : « Ce qui a été fait » (sujets d'actifs.json) à côté de la photo de tête ; zone/mentions en neutre `t-encre` ; logotype en onglet ; BCE une fois ; devis « Qui lit votre demande ».
+- Restent : héros des services, étapes de l'accueil sans image, zone sans carte, parcours d'Eric sur /entreprise/, photos sombres, avant/après au même cadrage (aucune série vérifiée).
+
+# (historique) ETAT · d06 · révision finale 2 (JURY-final2 → REVISION-final2.md) faite (24/12/2026)
+
+## Révision finale 2
+- F0 horaires du week-end retirés ; photos bornées partout (Photo.astro `data-borne` + gabarit.css ; volets de l'accueil `borneDe`) : 0 écart mesuré sur 372 photos.
+- Héros : faits (Eric Depasse, 25 ans, chaque jour sur le chantier, équipe) + sous-titre du cahier ; sommaire des métiers sous 900 px.
+- Services sans « Comment se déroulent… » ; devis : engagement de suivi et chantier à droite, mention données ; page /mentions/.
+- Contrôle : 0 FAIL, 39 WARN. Restent (F2) : héros des services, avant/pendant/après grande, têtes de pages intérieures, carte de zone, photos sombres ; F3 tuiles orphelines, bloc-marque mobile.
+
+# (historique) ETAT · d06 · révision finale (revue de collection) faite (24/12/2026)
+
+## Révision collection (REVUE-COLLECTION → REVISION-collection.md)
+- Couverture jamais « avant travaux » ; légendes sans « en cours » contradictoire ; couvertures d'annexes choisies.
+- Champ fichier retiré du devis (phrase e-mail du socle) ; casse EPDM / Eternit.
+- Pile sous l'en-tête (onglets 01 et 02 visibles) ; 5 volets à photo mi-largeur pleine hauteur ; filet du Classeur
+  rétabli (texte qui dépasse → flux : 1280×720, 1366×768, 1024×768 en flux, 1440×900 en pile).
+- Contrôle : 0 FAIL, 23 WARN (`qa/controle-revision.json`).
+
+## Révision 2 (JURY-2 → REVISION-2.md)
+- Couleur = métier (6 teintes, olive ajoutée) ; engagements adossés à un chantier (`APPUIS`, collection.ts).
+- Pile : rangées d'onglet à fond uni (`--aplat-avant`), course 142 vh, onglet 02 qui dépasse ; /realisations/ en flux.
+- Héros en flux borné (règle passée en `:global`) ; légendes « en cours » d'après la phase seule.
+- Fiches : résultat d'abord, étapes avant/pendant/après, engagement retiré, autres réalisations en cartes ;
+  services : « Comment se déroulent ces travaux », autres travaux en cartes ; devis : champ fichier, gratuité une fois.
+- Contrôle : 0 FAIL, 23 WARN (`qa/controle-revision.json`). Restent : n° 22 (/entreprise/), 23 (/zone/), 28 (logotype).
+
+
+## Révision 1 (JURY-1 → REVISION-1.md)
+- Pile : palier de lecture 18 vh + pas 30 vh + repos 12 vh (204 vh accueil), contenu en haut ; héros affiche (photo
+  moitié droite) ; règle de couleur une teinte = un engagement ; services de l'accueil en cartes à onglet ; devis en
+  onglets, étape photos retirée ; BCE retiré des services, source retirée partout ; fiches : grande photo puis 2 col.
+- Contrôle : 0 FAIL, 24 WARN (`qa/controle-revision.json`). Restent : F3 n° 11 et 27.
+
 
 ## Fait
 - Gabarit copié du socle v2, installé, 21 pages construites : `dist/gabarits/entreprise-generale-v2-d06/`.

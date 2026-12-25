@@ -85,7 +85,7 @@ export interface Parcours {
 export interface Actif {
   fichier: string; sujet: string | null; chantier: string | null; services: string[] | null;
   phase: 'fini' | 'en_cours' | null; cadre: 'ok' | 'a_recadrer' | 'exclure_grand_format' | null;
-  largeur_source: number | null; largeur_max: number | null; visage: boolean | null; droits: string | null; floue?: boolean;
+  largeur_source: number | null; hauteur_source?: number | null; largeur_max: number | null; visage: boolean | null; droits: string | null; floue?: boolean;
 }
 
 export interface Site {

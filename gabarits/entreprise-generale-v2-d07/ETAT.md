@@ -87,3 +87,46 @@
 - Build, capture-gabarit (845 captures, 0 erreur), controle-gabarit → qa/controle-heros.json : 21 pages, 0 FAIL, 14 WARN.
 - Planches d'accueil relues (1440 à 360, réduit, épinglage). La vue pin1-0 attrape le tiroir en cours d'entrée (transition),
   p0 est propre. apercu.png, FICHE.md, RAPPORT.md à jour. Aucun code modifié.
+
+## Révision jury 1 (24/12/2026)
+- Voir REVISION-1.md. Ordre 5 terrasse / 6 annexe (annexe à 100 %) ; aplats toiture lichen et annexe lavande ; vert
+  réservé à l'action ; boutons de partie en grille 3 × 2 (libellé court) ; panneaux à deux photos 4:3, cinq inclus au
+  plus, hauteur figée (stretch) ; légende courte « état + ouvrage » (legendeCourte, etatPhoto dans metier.ts).
+- Accueil : « Sur nos chantiers, partie par partie » (#parties, six grandes photos liées aux services) remplace la liste.
+- Réalisations : six parties, filtre par le dessin et les boutons, lien de devis avec ?partie ; couvertures choisies.
+- Services sans zoom (maison entière, partie remplie), sans capacité BCE ; devis dessin | formulaire ; entreprise avec
+  photos d'équipe, registre en bas ; carte de zone redessinée (Sambre, Meuse, villes) ; 404 à deux actions.
+- controle-gabarit : 0 FAIL, 19 WARN (page-pauvre 14, phrases-copiees-accueil 3, cliche-metier 2).
+- Reste : fiches sans commune, durée, demande du client (null, déjà demandé au client) ; en-tête 390 non allégé.
+
+## Révision jury 2 (24/12/2026)
+- Voir REVISION-2.md. FAQ et méthode limitées au dossier ; un nom par partie (nom du service) ; cartes d'accueil liées
+  par photo (`ficheDe`) ; maison en brique sous Dalle, grange sous Murs, Toiture sans fiche (renvoi) ; accueil 1440 en
+  7/5 (dessin 53 %), paliers [0,1 ; 0,3 ; 0,6 ; 0,75 ; 0,9] ; fiches : grande photo, repère, récit par photos, galerie
+  agrandissable ; devis : formulaire juste après les boutons à 390 ; entreprise : registres repliés.
+- controle-gabarit : 0 FAIL, 28 WARN. Reste : portrait, communes et années (client), carte de zone (F3), état actif
+  « Services » (en-tête du socle).
+
+## Révision finale · revue de collection (24/12/2026)
+- Voir REVISION-collection.md. /realisations/ : note « rangé sous murs » retirée (Toiture liste la grange et le service).
+  Fiches : moment fort Avant/Pendant → Après en grand (grange, maison en brique, garage-piscine) ; étapes une photo +
+  une légende chacune (`ol.etapes`) à la place du récit texte et de la galerie ; postes inclus sous les services liés.
+  « devis gratuit » 13 → 2 (FAQ des services sans cette question) ; `.etat` et légendes du panneau à 14 px.
+- controle-gabarit : 0 FAIL, 18 WARN (qa/controle-revision.json).
+
+## Révision JURY-final2 (24/12/2026)
+- Voir REVISION-final2.md. Horaires : ligne publiée seule (plus de week-end ni de statut). Fiches : plus de paire
+  Avant/Après, un statut par photo (`phase`), ouverture et étapes plafonnées à largeur_max (intérieurs 640), étapes
+  alternées légende en haut, garage-piscine-03 ajouté. Panneaux titrés, annexe sur un seul chantier. Accueil : ligne
+  `.rappel` sous les boutons (< 1100 px), h1 agrandi à 1440. controle-gabarit : 0 FAIL, 18 WARN.
+- Reste (F1) : /realisations/ famille Toiture sans photo ; /services/construction-neuve/ galerie doublée par les
+  réalisations liées ; garage-piscine-04 agrandi sur /entreprise/. F2 : grille équipe, registre entreprise, carte de
+  zone, réaction de la partie, dessin du bloc devis neutre. Vérifier par capture `.rappel`, étapes et épinglage 1440.
+
+## Révision JURY-final3 (25/12/2026)
+- Voir REVISION-final3.md. `plafondCadre()` (metier.ts) : 0 photo au-delà de largeur_max (mesure 14 pages × 3 largeurs) ;
+  /realisations/ toiture en cartes photo, carte seule commune ; services : une seule galerie sans doublon ; entreprise :
+  équipe en 3 colonnes, langage clair ; boutons « Rénovation » / « Gros œuvre » ; garage ouvert sur la piscine ; accueil
+  sans `.rappel`, dessin du bloc devis neutre ; partie active détachée ; étapes en 2 colonnes, état affiché au changement.
+- Reste : géométrie de la dalle, carte de zone (taille, teinte), vignettes des listes de fiche, F3 12/13/29, étapes à
+  largeur_max 200 (photos à remplacer par le client).

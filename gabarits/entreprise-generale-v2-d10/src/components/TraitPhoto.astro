@@ -4,23 +4,27 @@
 // - Sans mouvement (reduced motion, sans JS) : dessin et photo l'un sous l'autre, rien n'est masqué.
 // - html.motion : la photo se superpose au dessin au pixel près (même cellule de grille, même largeur, même ratio) et
 //   se découvre de bas en haut, rang de panneaux par rang (bandes BANDES du repère 1696 x 902), par --haut (en %).
-//   Accueil en bureau (piste=true) : défilement épinglé 140 vh ; mobile et fiche : une fois au passage (1,2 s).
+//   Accueil en bureau (piste=true) : défilement épinglé 80 vh ; mobile et fiche : une fois au passage (1,2 s).
 //   Pilotage : motion/trait.ts (genre data-motion="trait", chargé par le moteur M2).
 import Cliche from './Cliche.astro';
+import Photo from './Photo.astro';
 import { viewBox, groupes, reprise } from '../data/trace';
 import { fr } from '../lib/fr';
 
 interface Props { photo?: boolean; prioritaire?: boolean; etiquettes?: boolean }
 const { photo = true, prioritaire = false, etiquettes = false } = Astro.props;
 const src = 'photos/recadrages/transformation-02.webp';
-const BANDES = [652, 495, 339, 0];
+// Au départ, les deux rangs du bas sont déjà en photo (ouvriers, panneaux) : on lit un relevé posé sur un chantier réel.
+const BANDES = [495, 339, 0];
 // Ordre du tracé à l'ouverture (html.motion) : le contour, les ouvertures, la bâche, les rangs de bas en haut, le voisin, la reprise.
 const ordre = ['contour', 'ouvertures', 'bache', 'r1', 'r2', 'r3', 'r4', 'voisin', 'reprise'].filter((n) => n === 'reprise' || n in groupes);
 const H = 902;
+// Le relevé reste dans la boîte de la photo : la photo d'origine s'arrête au bord du toit, rien n'est dessiné au-dessus.
 const paliers = BANDES.map((b) => +((b / H) * 100).toFixed(2)).join(',');
 ---
 <div class:list={['trait', { 'trait--photo': photo }]} data-trait data-motion={photo ? 'trait' : undefined} data-paliers={paliers}>
   <div class="trait__dessin">
+    {photo && <div class="trait__fantome" aria-hidden="true"><Photo src={src} sizes="(min-width: 1024px) 56vw, 100vw" alt="" /></div>}
     <svg viewBox={viewBox} role="img" aria-label={fr('Façade de la grange dessinée au trait : pignon, ouvertures, rangs de panneaux isolants et bâche')}>
       {ordre.map((nom, i) => <path class={`trait__${nom}`} data-rang={/^r\d$/.test(nom) ? nom : undefined} d={nom === 'reprise' ? reprise : groupes[nom]} pathLength="1" style={`--i:${i}`} />)}
     </svg>

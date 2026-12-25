@@ -1,0 +1,36 @@
+---
+// Révision finale 3 (F2 usabilité) : la navigation et le fil d'Ariane annoncent « Services » ; voici leur planche :
+// les six services en rubriques du bordereau, chacun avec sa photo de tête, son résumé et ce qu'il comprend.
+import Base from '../../layouts/Base.astro';
+import Feuille from '../../components/Feuille.astro';
+import Rubrique from '../../components/Rubrique.astro';
+import Agrafee from '../../components/Agrafee.astro';
+import Cloture from '../../components/Cloture.astro';
+import { site, e } from '../../data/site';
+import { photoService } from '../../data/metier';
+import { numero } from '../../data/bordereau';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const services = site.services ?? [];
+---
+<Base title="Services" type="liste" ariane={ariane} image={services[0] ? photoService(services[0]) : null}
+  description={fr(`Les ${services.length} services ${de(e.nom)} : construction, rénovation, extension, toiture et façade, intérieur et abords.`)}>
+  <Feuille piece="Bordereau des services" ariane={ariane}>
+    <div class="titre-page">
+      <h1>Services</h1>
+      <p class="chapeau">{fr(`${e.nom} : ${services.map((s) => s.nom).join(', ').toLowerCase()}.`)}</p>
+    </div>
+    <div class="suite suite--services">
+      {services.map((s, i) => (
+        <Rubrique num={numero(i + 1)} libelle={s.nom} coche class="rubrique--service">
+          {s.resume && <p>{s.resume}</p>}
+          {s.inclus && <p class="detail">{fr(`Compris : ${s.inclus.join(', ').toLowerCase()}.`)}</p>}
+          <p><a class="lien" href={u(`/services/${s.id}/`)}>{fr(`Ouvrir le bordereau : ${s.nom}`)}</a></p>
+          <Fragment slot="marge">{photoService(s) && <Agrafee src={photoService(s)} max={280} legende={false} />}</Fragment>
+        </Rubrique>
+      ))}
+    </div>
+    <div class="partie"><Cloture /></div>
+  </Feuille>
+</Base>

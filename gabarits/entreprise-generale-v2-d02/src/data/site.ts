@@ -15,6 +15,9 @@ const donnees = client['./client/donnees.json'];
 const brut: Site = donnees ? charger(donnees, client['./client/actifs.json'], client['./client/fiche.json']) : demo;
 
 export const site: Site = frProfond(brut);
+// Jury final 2 : transformation-02 est dite « même type de bâtiment » dans donnees.json et « la grange » dans
+// actifs.json ; retirée de la série du bâtiment en pierre tant que le client n'a pas confirmé (a-demander-au-client.md).
+for (const r of site.realisations ?? []) if (r.photos) r.photos = r.photos.filter((p) => !/transformation-02\.webp$/.test(p));
 export const e = site.entreprise;
 
 /** Adresse sur une ligne, sans les morceaux inconnus ; null si rien n'est connu. */

@@ -1,0 +1,6 @@
+# Leçons — portfolio-revue-collection
+
+- 2026-12-24 (entreprise-generale-v2) : `controle-gabarit.mjs` n'a pas de règle de méta-discours ; les comptes et états de photos (« 1 photos sur 3 prises pendant le chantier », « Photos : 4, chacune légendée », « (chantier en cours) ») passaient dans 9 gabarits sur 15 malgré 0 FAIL. Lancer un script de motifs sur le texte visible de `dist/gabarits/<slug>-*/` (comptes de photos, « d'après les photos », « même type) », « rangé sous ») et classer chaque occurrence F0.
+- 2026-12-24 : une capture en erreur dans `controle-gabarit.mjs` reste un WARN (`erreur-controle`) et masque un débordement (d01 /realisations/ à 548 px) ; mesurer `scrollWidth` à 390 et 360 sur toutes les pages (Playwright, 4 onglets, ~300 pages en 2 min) avant de conclure.
+- 2026-12-24 : `heros.json` de `planche-heros.mjs` donne la photo d'ouverture réelle : la comparer à `photo_ouverture` de `directions.json` ; les doublons viennent d'écarts au cahier (d08, d09), c'est le gabarit qui s'écarte qui bouge.
+- 2026-12-24 : la galerie (`scripts/portfolio.mjs`) dérive les libellés de segment du `nom` de la fiche métier faute de `libelle_court` (promesses non démontrées : « surélévations », « sur plan d'architecte ») et regroupe par `profil` (15 profils uniques = 15 intertitres d'une carte) : vérifier les deux avant la clôture.

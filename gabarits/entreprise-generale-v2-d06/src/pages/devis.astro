@@ -3,14 +3,16 @@
 import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
-import Horaires from '../components/Horaires.astro';
 import Methode from '../components/Methode.astro';
 import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
-import { voix, reponse } from '../data/collection';
+import { voix, engagements } from '../data/collection';
+import Vignette from '../components/Vignette.astro';
 import { fondateur } from '../data/metier';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcoursPrincipal();
+// Étape 2 : le texte de la méthode (« Un devis gratuit, clair et détaillé. ») : la gratuité une seule fois (révision 2).
+const suivi = engagements.find((x) => /présence/i.test(x.titre)) ?? null;
 const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
 const adresse = adresseLigne();
 const ordre = ['type_travaux', 'commune', 'surface', 'budget', 'echeance', 'message', 'nom', 'telephone', 'email'];
@@ -29,32 +31,44 @@ const champs = p?.formulaire ? [...p.formulaire].sort((a, b) => rang(a.nom) - ra
   <section class="section">
     <div class="enveloppe devis">
       {champs && (
+        <div class="pile">
         <Formulaire champs={champs} envoyer={fr('Envoyer ma demande')} photosEnReponse intertitres={{
           type_travaux: { num: '1', titre: fr('Votre projet') },
           nom: { num: '2', titre: fr('Vous joindre') },
-          photos: { num: '3', titre: fr('Photos et plans') },
         }} />
+        {/* Révision finale 2 (F2) : mention de traitement des données et lien vers les mentions légales. */}
+        <p class="legende">{fr('Vos nom, téléphone et e-mail servent seulement à répondre à cette demande de devis.')} <a href={u('/mentions/')}>{fr('Mentions légales et données personnelles')}</a></p>
+        </div>
       )}
       <aside class="pile" aria-label="Autres moyens de contact">
         {tel && <p><a class="bouton" href={tel.href}>{fondateur ? fr(`Appeler ${fondateur.nom} au ${tel.texte}`) : `Appeler le ${tel.texte}`}</a></p>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
         {adresse && <address>{adresse}</address>}
-        <Horaires />
+        {/* Révision finale 2 (F2) : à droite, un chantier et l'engagement de suivi (texte mot à mot). */}
+        {suivi && (
+          <div class="devis__suivi pile">
+            {/* Révision finale 3 (F2) : qui reçoit la demande (délai de rappel absent du dossier : à demander au client). */}
+            <p class="appui__etiquette">{fr('Qui lit votre demande')}</p>
+            <p class="devis__engagement">{fondateur ? fr(`${fondateur.nom}, qui suit lui-même chaque chantier, lit votre demande et vous recontacte.`) : fr('L\'entreprise lit votre demande et vous recontacte.')}</p>
+            <Vignette src={suivi.photo} sizes="(min-width: 900px) 480px, calc(100vw - 2rem)" />
+          </div>
+        )}
       </aside>
     </div>
   </section>
-  <Methode titre={fr('Ce qui suit votre message')} textes={[reponse(/vous joindre/i), reponse(/devis est-il gratuit/i), reponse(/suit le chantier/i)]} />
+  <Methode titre={fr('Ce qui suit votre message')} textes={[null, null, null]} />
 </Base>
 
 <style is:global>
   .devis { display: grid; gap: calc(var(--u) * 5); grid-template-columns: minmax(0, 1fr); align-items: start; }
   .devis > * { min-width: 0; }
+  .devis__suivi { margin-top: calc(var(--u) * 3); max-width: 36rem; }
+  .devis__engagement { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.3; }
   @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); } }
-  .etape { display: flex; border-bottom: 3px solid var(--etape); font-size: 1.5rem; margin-top: var(--u); }
-  .etape::before { content: ''; }
-  .etape span { display: inline-flex; align-items: center; justify-content: center; min-width: 3.5rem; min-height: var(--onglet-h); margin-right: 1rem; background: var(--etape); color: #f4f1e4; }
-  .etape { align-items: center; }
+  /* Groupes du formulaire : un onglet d'intercalaire (teinte, numéro, titre) posé sur un filet de la même teinte */
+  .etape { display: flex; align-items: flex-end; border-bottom: 6px solid var(--etape); font-family: var(--f-texte); font-size: 1.125rem; font-weight: 500; margin-top: calc(var(--u) * 2); }
+  .etape__onglet { display: inline-flex; align-items: center; gap: 0.75em; min-height: var(--onglet-h); min-width: 55%; padding: 0.4rem 1.25rem; background: var(--etape); color: #f4f1e4; }
+  .etape__onglet .intercalaire__num { font-size: 1.75rem; }
   .etape--1 { --etape: var(--t-sapin); }
   .etape--2 { --etape: var(--t-brique); }
-  .etape--3, .etape--photos { --etape: var(--t-ardoise); }
 </style>

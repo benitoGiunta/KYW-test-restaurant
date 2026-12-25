@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Feuille from '../components/Feuille.astro';
 import Formulaire from '../components/Formulaire.astro';
 import Horaires from '../components/Horaires.astro';
+import Tampon from '../components/Tampon.astro';
 import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
@@ -10,6 +11,10 @@ const p = parcoursPrincipal();
 const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
 const adresse = adresseLigne();
 const devis = site.methode?.find((m) => /^devis$/i.test(m.titre))?.texte ?? null;
+// Révision finale 2 : le formulaire devient le bordereau. Le type de travaux se coche (cases réelles, plusieurs
+// travaux possibles) ; les lignes sont numérotées en CSS ; un champ fichier (hors du composant du socle, relié par
+// l'attribut form) reçoit photos et plans ; un tampon « Demande reçue » se pose à l'envoi.
+const champs = p?.formulaire?.map((c) => (c.type === 'select' && c.options && c.options.length > 1 && /travaux|projet/i.test(`${c.nom} ${c.libelle}`) ? { ...c, type: 'cases' as const } : c)) ?? null;
 const echange = site.methode?.find((m) => /change/i.test(m.titre))?.texte ?? null;
 ---
 <Base title="Décrire mon projet" type="contact" ariane={ariane}
@@ -21,14 +26,55 @@ const echange = site.methode?.find((m) => /change/i.test(m.titre))?.texte ?? nul
     </div>
     <div class="devis">
       <div class="devis__form">
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+        {champs && <Formulaire champs={champs} envoyer="Envoyer ma demande de devis" />}
+        {/* Révision finale 3 : champ fichier en fin de formulaire (déplacé dans le form avant le bouton d'envoi par le
+            script ; sans JS il reste ici, relié par l'attribut form), bouton et libellé français au lieu du contrôle natif. */}
+        <div class="champ champ--fichier" data-fichier>
+          <span class="champ__libelle" id="devis-photos-libelle">Photos ou plans de la maison <span class="champ__facultatif">(facultatif)</span></span>
+          <p class="champ__aide" id="devis-photos-aide">Images ou PDF, plusieurs fichiers possibles.</p>
+          <div class="fichier">
+            <input class="fichier__input" type="file" id="devis-photos" name="photos" form="formulaire" multiple accept="image/*,.pdf" aria-labelledby="devis-photos-libelle" aria-describedby="devis-photos-aide devis-photos-choix" />
+            <label class="bouton fichier__bouton" for="devis-photos">Choisir des fichiers</label>
+            <span class="fichier__choix" id="devis-photos-choix" aria-live="polite">Aucun fichier choisi</span>
+          </div>
+        </div>
+        <div class="devis__recu" hidden><Tampon lignes={['Demande', 'reçue']} pose angle={-5} /></div>
       </div>
       <aside class="devis__marge" aria-label="Autres moyens de contact">
+        <p class="devis__marge-titre">Nous joindre</p>
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
-        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
-        {adresse && <address>{adresse}</address>}
-        <Horaires />
+        <div class="devis__bureau">
+          {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+          {adresse && <address>{adresse}</address>}
+          <Horaires />
+        </div>
       </aside>
     </div>
   </Feuille>
 </Base>
+<script>
+  const bloc = document.querySelector<HTMLElement>('[data-fichier]');
+  const entree = document.querySelector<HTMLInputElement>('#devis-photos');
+  const choix = document.querySelector<HTMLElement>('#devis-photos-choix');
+  const form = document.querySelector<HTMLFormElement>('form#formulaire') ?? document.querySelector<HTMLFormElement>('.formulaire form');
+  const envoi = form?.querySelector('button[type="submit"]');
+  // Le champ rejoint le formulaire juste avant le bouton : il se masque avec lui après l'envoi.
+  if (bloc && form && envoi) form.insertBefore(bloc, envoi);
+  const noms = () => [...(entree?.files ?? [])].map((f) => f.name);
+  entree?.addEventListener('change', () => {
+    const n = noms();
+    if (choix) choix.textContent = n.length ? n.join(', ') : 'Aucun fichier choisi';
+  });
+  document.addEventListener('formulaire:succes', () => {
+    const recu = document.querySelector<HTMLElement>('.devis__recu');
+    if (recu) recu.hidden = false;
+    if (bloc && !form?.contains(bloc)) bloc.hidden = true;
+    const n = noms();
+    const resume = document.querySelector('.formulaire__resume');
+    if (resume && n.length) {
+      const dt = document.createElement('dt'); dt.textContent = 'Photos ou plans';
+      const dd = document.createElement('dd'); dd.textContent = n.join(', ');
+      resume.append(dt, dd);
+    }
+  });
+</script>

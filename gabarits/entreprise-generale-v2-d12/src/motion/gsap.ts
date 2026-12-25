@@ -49,8 +49,8 @@ function ouvrir(el: HTMLElement) {
   const etat = { o: 0, scene: false };
   const poser = () => {
     el.style.setProperty('--o', etat.o.toFixed(4));
-    // l'accroche a fondu à o = 1/3 : elle sort aussi du focus et de l'arbre d'accessibilité
-    if (chapo) chapo.style.visibility = etat.scene && etat.o >= 0.33 ? 'hidden' : '';
+    // révision finale : étape nommée sur l'image (coffrage, baie posée, façade), calée sur les seuils du masque en CSS
+    el.dataset.etape = etat.o < 0.3 ? '1' : etat.o < 0.62 ? '2' : '3';
   };
   const entete = () => document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0;
   const mm = gsap.matchMedia();
@@ -61,15 +61,12 @@ function ouvrir(el: HTMLElement) {
       pin: true, scrub: 0.6, invalidateOnRefresh: true } });
     return () => { el.style.removeProperty('--o'); if (chapo) chapo.style.visibility = ''; };
   });
+  // révision finale 2 : au téléphone, la séquence se joue une fois au chargement (3,6 s) et finit sur la façade entière,
+  // image à l'écran ; les trois états restent lisibles dessous en vues cadrées à l'identique.
   mm.add('(max-width: 767px)', () => {
     etat.o = 0; etat.scene = false; poser();
-    gsap.to(etat, { o: 1, ease: 'none', onUpdate: poser, scrollTrigger: {
-      trigger: el, start: 0, end: () => {
-        // pleine largeur atteinte quand le tiers haut de l'image est passé sous l'en-tête : on la voit encore presque entière
-        const r = el.querySelector('.ouv__image')?.getBoundingClientRect();
-        return `+=${Math.max(120, Math.round(r ? r.top + scrollY - entete() + r.height * 0.33 : innerHeight * 0.3))}`;
-      }, scrub: 0.4, invalidateOnRefresh: true } });
-    return () => { el.style.removeProperty('--o'); if (chapo) chapo.style.visibility = ''; };
+    const tw = gsap.to(etat, { o: 1, duration: 3.6, delay: 0.8, ease: 'power1.inOut', onUpdate: poser });
+    return () => { tw.kill(); el.style.removeProperty('--o'); if (chapo) chapo.style.visibility = ''; };
   });
 }
 

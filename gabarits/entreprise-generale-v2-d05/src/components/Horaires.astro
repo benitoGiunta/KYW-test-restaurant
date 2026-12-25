@@ -7,8 +7,10 @@ import { grouper } from '../lib/horaires';
 interface Props { statut?: boolean; titre?: string | null }
 const { statut = true, titre = 'Horaires' } = Astro.props;
 const h = site.horaires;
-const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
-const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
+// Jury final 2 (F0) : seuls les jours publiés par le client s'affichent (« lundi au vendredi ») ; un jour absent des
+// données n'est pas « fermé » pour autant, et le statut (qui le supposerait, jours fériés compris) n'est pas calculé.
+const lignes = h?.semaine ? grouper(h.semaine).filter((l) => l.heures !== 'fermé') : h?.lignes ?? null;
+const regles: string | null = statut ? null : null;
 ---
 {h && (lignes || h.mention) && (
   <div class="horaires" data-horaires={regles ?? undefined}>

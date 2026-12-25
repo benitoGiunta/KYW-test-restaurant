@@ -22,7 +22,14 @@ interface Props {
 }
 const { liens, action = null, appeler = appelerEnTete(), fond = 'clair' } = Astro.props;
 const ici = Astro.url.pathname.replace(/\/+$/, '');
-const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const courant = (href: string) => {
+  const h = href.replace(/\/+$/, '');
+  if (h === ici) return 'page';
+  // Rubrique parente : « Services » sur une page service, « Réalisations » sur une fiche.
+  if (h.endsWith('/#services') && /\/services\//.test(ici + '/')) return 'true';
+  if (h.endsWith('/realisations') && ici.startsWith(h + '/')) return 'true';
+  return undefined;
+};
 const montrerAppel = appeler && tel;
 ---
 <header class="entete" data-entete data-fond={fond}>

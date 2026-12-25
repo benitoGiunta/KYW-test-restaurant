@@ -23,7 +23,10 @@ const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs 
 if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const meta = src ? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
+// Version redressée (exposition, balance des blancs : revue de collection) si elle existe dans photos/exposees/ ;
+// l'actif (alt, sujet, largeur_max) reste celui du chemin demandé.
+const redressee = src ? fichiers[`../photos/exposees/${src.split('/').pop()}`]?.default : undefined;
+const meta = src ? redressee ?? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
 const actif = src ? site.actifs[src] : undefined;
 let img: Awaited<ReturnType<typeof getImage>> | null = null;
 if (meta) {

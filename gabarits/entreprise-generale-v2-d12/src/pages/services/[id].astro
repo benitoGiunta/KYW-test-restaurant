@@ -1,13 +1,13 @@
 ---
-// Service : nom aux deux bords, photo du service, travaux compris en grand, capacité enregistrée, réalisations liées.
+// Service : nom aux deux bords, photo du service, travaux compris en grand, métier exercé, réalisations liées (révision 1 : sans le bloc d'étapes, gardé sur l'entreprise et le devis).
 import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Seuil from '../../components/Seuil.astro';
 import Rangee from '../../components/Rangee.astro';
-import Methode from '../../components/Methode.astro';
 import { site, e } from '../../data/site';
-import { couper, realisationsDe, capaciteDe } from '../../data/metier';
+import { couper, realisationsDe } from '../../data/metier';
+import Relance from '../../components/Relance.astro';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -18,7 +18,6 @@ export function getStaticPaths() {
 interface Props { s: Service }
 const { s } = Astro.props;
 const liees = realisationsDe(s);
-const capacite = capaciteDe(s);
 const [g, d] = couper(s.nom);
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
@@ -27,7 +26,13 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
   <div class="enveloppe tete">
     <FilAriane etapes={ariane} />
     <Seuil gauche={g} droite={d} variante={s.photo ? 'photo' : 'texte'}>
-      {s.photo ? <Figure src={s.photo} sizes="(min-width: 1200px) 1200px, 100vw" prioritaire /> : s.resume && <p class="chapeau">{s.resume}</p>}
+      {s.photo ? <Figure src={s.photo} sizes="(min-width: 900px) 900px, 100vw" prioritaire /> : s.resume && <p class="chapeau">{s.resume}</p>}
+      {s.photo && (
+        <div slot="cote" class="pile">
+          {s.resume && <p class="chapeau">{s.resume}</p>}
+          <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+        </div>
+      )}
     </Seuil>
   </div>
   <section class="bande blanc">
@@ -37,9 +42,9 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
         {s.inclus && <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
       </div>
       <div class="pile">
-        {s.resume && <p class="chapeau">{s.resume}</p>}
-        {capacite && <p>{fr(`Capacité enregistrée à la BCE : ${capacite}.`)}</p>}
-        <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+        {site.zone?.communes && <p>{fr(`Nous venons faire ces travaux à ${site.zone.communes.join(', ')}.`)} <a class="lien" href={u('/zone/')}>{fr('Voir la zone')}</a></p>}
+        {!s.photo && <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>}
+        <a class="bouton" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a>
       </div>
     </div>
   </section>
@@ -47,9 +52,9 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
     <section class="bande nuit">
       <div class="enveloppe">
         <h2 class="titre2">{fr('Sur le chantier')}</h2>
-        <ul>{liees.map((r) => <Rangee r={r} niveau="h3" />)}</ul>
+        <ul class="cartes">{liees.map((r) => <Rangee r={r} niveau="h3" />)}</ul>
       </div>
     </section>
   )}
-  <div class="bande"><Methode titre={fr('Du premier échange au chantier')} /></div>
+  <Relance />
 </Base>

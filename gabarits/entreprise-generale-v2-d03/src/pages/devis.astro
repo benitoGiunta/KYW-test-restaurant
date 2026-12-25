@@ -6,12 +6,14 @@ import Tete from '../components/Tete.astro';
 import Horaires from '../components/Horaires.astro';
 import Rang from '../components/Rang.astro';
 import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
-import { voix, num } from '../data/voix';
+import { voix, num, realisations } from '../data/voix';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcoursPrincipal();
 const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
 const adresse = adresseLigne();
+// Jury 2 : le type de travaux d'abord, puis les champs obligatoires, le message, enfin les précisions facultatives.
+const rangChamp = (c: { type?: string; obligatoire?: boolean; nom?: string; libelle?: string }) => (/travaux/i.test(`${c.nom ?? ''} ${c.libelle ?? ''}`) ? 0 : c.type === 'message' ? 2 : c.obligatoire ? 1 : 3);
 ---
 <Base title="Décrire mon projet" type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet à l’équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance.`)}>
@@ -20,7 +22,17 @@ const adresse = adresseLigne();
   </Tete>
   <div class="grille12 large devis">
     <div class="devis__formulaire">
-      {p?.formulaire && <Formulaire champs={[...p.formulaire].sort((a, b) => Number(b.type === 'message') - Number(a.type === 'message'))} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <div class="fiche-projet" data-fiche>
+        <span class="ligne__num">{num(realisations.length + 1)}</span>
+        <div class="fiche-projet__corps">
+          <p class="fiche-projet__titre">{voix.projetLigne}</p>
+          <dl class="fiche-projet__champs" aria-live="polite">
+            <div><dt>Travaux</dt><dd data-fiche-champ="type_travaux">{fr('à remplir')}</dd></div>
+            <div><dt>Commune</dt><dd data-fiche-champ="commune">{fr('à remplir')}</dd></div>
+          </dl>
+        </div>
+      </div>
+      {p?.formulaire && <Formulaire champs={[...p.formulaire].sort((a, b) => rangChamp(a) - rangChamp(b))} envoyer="Envoyer ma demande de devis" photosEnReponse />}
     </div>
     <aside class="devis__marge" aria-label="Autres moyens de contact">
       <p class="devis__marge-titre">{fr('Ou en direct')}</p>
@@ -28,7 +40,7 @@ const adresse = adresseLigne();
         {tel && <div><dt>Téléphone</dt><dd><a class="bouton" href={tel.href}>{fr('Appeler le')} {tel.texte}</a></dd></div>}
         {e.email && <div><dt>E-mail</dt><dd><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
         {adresse && <div><dt>Bureau</dt><dd><address>{adresse}</address></dd></div>}
-        {site.horaires && <div class="marge__horaires"><dt>Horaires</dt><dd><Horaires titre={null} /></dd></div>}
+        {site.horaires && <div class="marge__horaires"><dt>Horaires</dt><dd><Horaires titre={null} statut={false} /></dd></div>}
       </dl>
     </aside>
   </div>
@@ -36,7 +48,7 @@ const adresse = adresseLigne();
     <section class="section">
       <div class="large"><h2 class="section__titre">Après votre message</h2></div>
       <ol class="index">
-        {site.methode.map((m, i) => <Rang num={num(i + 1)} titre={m.titre} texte={m.texte} />)}
+        {site.methode.map((m, i) => <Rang titre={m.titre} texte={m.texte} />)}
       </ol>
     </section>
   )}
@@ -44,6 +56,34 @@ const adresse = adresseLigne();
 
 <script>
   // Lignes du devis : une ligne remplie garde son numéro souligné à l'encre (elle est « inscrite » au registre).
+  // Fiche « 10 · Votre projet » (jury final 2, F1) : la ligne du visiteur se remplit avec le type et la commune, puis
+  // passe dans la confirmation.
+  const fiche = document.querySelector<HTMLElement>('[data-fiche]');
+  const form = document.querySelector<HTMLFormElement>('.devis form');
+  const majFiche = () => {
+    if (!fiche || !form) return;
+    fiche.querySelectorAll<HTMLElement>('[data-fiche-champ]').forEach((dd) => {
+      const n = dd.dataset.ficheChamp!;
+      const els = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${n}"]`)];
+      const v = els.filter((x) => !(x instanceof HTMLInputElement && /radio|checkbox/.test(x.type)) || x.checked).map((x) => x.value.trim()).filter(Boolean).join(', ');
+      dd.textContent = v || 'à remplir';
+      dd.toggleAttribute('data-rempli', !!v);
+    });
+    fiche.toggleAttribute('data-rempli', !!fiche.querySelector('dd[data-rempli]'));
+  };
+  form?.addEventListener('input', majFiche);
+  form?.addEventListener('change', majFiche);
+  majFiche();
+  document.addEventListener('formulaire:succes', () => {
+    const succes = document.querySelector<HTMLElement>('.devis .formulaire__succes');
+    if (!fiche || !succes || succes.querySelector('.fiche-projet')) return;
+    const copie = fiche.cloneNode(true) as HTMLElement;
+    copie.removeAttribute('data-fiche');
+    copie.querySelector('[aria-live]')?.removeAttribute('aria-live');
+    copie.classList.add('fiche-projet--recue');
+    succes.prepend(copie);
+    fiche.hidden = true;
+  });
   document.querySelectorAll<HTMLElement>('.devis .champ').forEach((champ) => {
     const ctrl = champ.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea');
     if (!ctrl) return;

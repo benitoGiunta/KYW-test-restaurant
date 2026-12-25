@@ -1,6 +1,6 @@
 ---
-// Premier écran : la photo du gros œuvre, ses quatre repères, leurs traits de rappel et le cartouche.
-// Deux cadrages (2,5:1 à partir de 900 px, 4:3 en dessous) : positions converties à partir du % de l'image (16:10).
+// Premier écran : une annexe terminée, ses repères (le nom de l'ouvrage s'affiche contre le repère actif) et le cartouche.
+// Deux cadrages (3:1 à partir de 900 px, 4:3 en dessous) : positions converties à partir du % de l'image (16:10).
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { OUVERTURE } from '../data/reperes';
@@ -9,11 +9,11 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
 const src = OUVERTURE.src;
-const RATIO = 1.6;
-const R_LARGE = 2.5;
+const RATIO = OUVERTURE.ratio ?? 1.6;
+const R_LARGE = 3;
 const R_ETROIT = 4 / 3;
 const fY = RATIO / R_LARGE;
-const POS_Y = 0.623;
+const POS_Y = 0.55;
 const haut = POS_Y * (1 - fY) * 100;
 const fX = R_ETROIT / RATIO;
 const gauche = ((1 - fX) / 2) * 100;
@@ -28,35 +28,33 @@ const reperes = OUVERTURE.reperes.map((r, i) => {
   };
 });
 ---
-<figure class="ouv" data-reperee data-motion="trace">
+<figure class="ouv" data-reperee data-motion="trace" data-actif="1">
   <div class="ouv__cadre">
     <div class="ouv__image">
       <Photo src={src} sizes="(min-width: 1500px) 1500px, 100vw" prioritaire />
       <svg class="ouv__traits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {reperes.map((r) => <polyline class="rep__attente" points={r.points} />)}
         {reperes.map((r) => <polyline class={`rep__trait rep__trait--${r.n}`} points={r.points} style={`--i:${r.n - 1}`} />)}
       </svg>
       {reperes.map((r) => (
         <span class={`rep__rond rep__rond--${r.n}`} aria-hidden="true" data-n={r.n}
-          style={`--x:${r.x}%; --y:${yL(r.y)}%; --xe:${xE(r.x)}%; --ye:${r.y}%; --i:${r.n - 1}`}>{r.n}</span>
+          style={`--x:${r.x}%; --y:${yL(r.y)}%; --xe:${xE(r.x)}%; --ye:${r.y}%; --i:${r.n - 1}`}>{r.n}<span class:list={['ouv__nom', r.x > 60 && 'ouv__nom--gauche']}>{fr(r.t)}</span></span>
       ))}
     </div>
     <ol class="cartouche__liste ouv__liste">
       {reperes.map((r) => (
-        <li><button type="button" class="cartouche__ligne" data-r={r.n} aria-pressed="false" aria-controls="ouv-inclus" style={`--i:${r.n - 1}`}><span class="cartouche__num">{r.n}</span><span>{fr(r.t)}</span></button></li>
+        <li><button type="button" class="cartouche__ligne" data-r={r.n} aria-pressed={String(r.n === 1)} aria-controls="ouv-inclus" style={`--i:${r.n - 1}`}><span class="cartouche__num">{r.n}</span><span>{fr(r.t)}</span></button></li>
       ))}
     </ol>
   </div>
   <figcaption class="ouv__legende enveloppe">
     <div class="ouv__inclus" id="ouv-inclus">
-      <p class="ouv__invite">{fr('Choisissez un repère : le travail correspondant s’affiche ici.')}</p>
       {reperes.map((r) => r.s && r.texte && (
         <p class={`ouv__fiche ouv__fiche--${r.n}`}>
           <span class="cartouche__num">{r.n}</span>
-          <span>{r.texte}. <a class="lien" href={u(`/services/${r.s.id}/`)}>{r.s.nom}</a></span>
+          <span><strong>{fr(r.t.charAt(0).toUpperCase() + r.t.slice(1))}.</strong> {fr(r.role)} <a class="lien" href={u(`/services/${r.s.id}/`)}>{fr(`Voir ${r.s.nom.charAt(0).toLowerCase() + r.s.nom.slice(1)}`)}</a></span>
         </p>
       ))}
     </div>
-    <p class="ouv__statut">{fr(`Gros œuvre d’une annexe, photo ${statutPhoto(src)} de chantier.`)}</p>
+    <p class="ouv__statut">{fr(OUVERTURE.statut)}</p>
   </figcaption>
 </figure>

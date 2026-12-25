@@ -4,7 +4,7 @@
 - Idée : chaque service se montre avec trois photos à lui et rien d'autre.
 - Métaphore : le retable à volets qu'on ouvre pour montrer l'ouvrage.
 - Verbe de mouvement : ouvrir. Code M : M2.
-- Moment mémorable : les volets passent de 60° à 180° (défilement ou toucher) et les trois photos se rejoignent, 1:2:1.
+- Moment mémorable : les volets passent de 120° (photos visibles en biais) à 180° sur une course courte, titre en vue, et les trois photos se rangent entre deux montants prune, 1:2:1 (révision de collection, 24/12).
 - Étalon : koto.design (trois images qui se répondent, air, texte court).
 
 ## Système

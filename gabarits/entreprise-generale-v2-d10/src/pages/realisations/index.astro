@@ -10,15 +10,16 @@ import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const liste = site.realisations ?? [];
+// Une vignette par chantier, sur une vue d'ensemble ; le type, puis le texte.
+// Jury final 3 : la liste d'onglets du cahier (titre en grand corps, l'actif en italique lichen, sa photo à côté).
 const items = liste.map((r) => ({
   titre: r.titre, photo: couvertureDe(r),
-  texte: fr([libelleType(r.type), r.texte, `${photosDe(r).length} photos`, servicesDe(r).map((s) => s.nom).join(', ')].filter(Boolean).join(' · ')),
-  lien: { href: u(`/realisations/${r.slug}/`), libelle: `Voir ${r.titre.toLowerCase()}` },
+  texte: fr([libelleType(r.type), r.texte].filter(Boolean).join('. ')),
+  lien: { href: u(`/realisations/${r.slug}/`), libelle: `Voir le chantier : ${r.titre}` },
 }));
 // En-tête de collection : nombre de chantiers par type.
 const PLURIEL: Record<string, string> = { neuf: 'constructions neuves', renovation: 'rénovations', extension: 'extensions', interieur: 'aménagements intérieurs' };
 const comptes = Object.keys(TYPES).map((t) => [PLURIEL[t] ?? t, liste.filter((r) => r.type === t).length] as const).filter(([, n]) => n > 0);
-const nbPhotos = liste.reduce((n, r) => n + photosDe(r).length, 0);
 // Rangement par travaux : chaque service et les chantiers où il apparaît.
 const parService = (site.services ?? []).map((s) => ({ s, rs: realisationsDe(s) })).filter((x) => x.rs.length > 0);
 ---
@@ -27,18 +28,18 @@ const parService = (site.services ?? []).map((s) => ({ s, rs: realisationsDe(s) 
   <div class="enveloppe tete">
     <FilAriane etapes={ariane} />
     <h1>{fr('Réalisations')}</h1>
-    <p class="chapeau">{fr(`${liste.length} chantiers et ${nbPhotos} photos, des fondations aux finitions. Choisissez un chantier dans la liste : sa photo s’affiche à côté.`)}</p>
-    <p class="compte">{comptes.map(([nom, n]) => <span><strong>{n}</strong>{fr(nom)}</span>)}</p>
+    <p class="chapeau">{fr(`${liste.length} chantiers, des fondations aux finitions.`)}</p>
+    <p class="chapeau">{fr(`Parmi eux, ${comptes.map(([nom, n]) => `${n} ${nom}`).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`)}</p>
   </div>
   <section class="section section--claire">
-    <div class="enveloppe"><Onglets items={items} id="chantiers" etiquettes /></div>
+    <div class="enveloppe"><h2 class="section__titre">{fr('Les chantiers')}</h2><Onglets items={items} id="chantiers" /></div>
   </section>
   {parService.length > 0 && (
     <section class="section">
       <div class="enveloppe moitie">
         <div class="pile">
           <h2 class="section__titre">{fr('Par travaux')}</h2>
-          <p>{fr('Un même chantier touche souvent plusieurs métiers : le gros œuvre, puis la couverture, puis les finitions. Chaque ligne relie un type de travaux aux chantiers où on le voit en photo.')}</p>
+          <p>{fr('Un même chantier touche souvent plusieurs métiers : le gros œuvre, puis la couverture, puis les finitions.')}</p>
         </div>
         <ul class="filets">
           {parService.map(({ s, rs }) => (

@@ -36,6 +36,18 @@ export async function demarrer(els: NodeListOf<HTMLElement>, o: { lenis: boolean
       });
       return;
     }
+    if (genre === 'triptyque') {
+      // Triptyque d04 : les trois volets montent depuis des hauteurs décalées (graviter) et se dévoilent du bas, l'un
+      // après l'autre, au défilement (scrub). Mouvement réduit : rien n'est chargé, triptyque statique.
+      el.classList.add('est-visible');
+      gsap.matchMedia().add('(min-width: 640px)', () => {
+        const vues = [...el.querySelectorAll<HTMLElement>('.triptyque__vue')];
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 55%', scrub: 0.6 } });
+        vues.forEach((v, i) => tl.fromTo(v, { clipPath: 'inset(35% 0% 0% 0%)', y: 70 + i * 50, rotate: (i - 1) * 1.6 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, rotate: 0, ease: 'none', duration: 1 }, i * 0.3));
+        return () => { tl.scrollTrigger?.kill(); tl.kill(); gsap.set(vues, { clearProps: 'all' }); };
+      });
+      return;
+    }
     if (genre === 'parallaxe') {
       el.classList.add('est-visible');
       gsap.fromTo(el, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -46,9 +58,10 @@ export async function demarrer(els: NodeListOf<HTMLElement>, o: { lenis: boolean
       // amplitude bornée sous la moitié de l'écart de grille (aucun recouvrement du texte).
       el.classList.add('est-visible');
       gsap.matchMedia().add('(min-width: 1024px)', () => {
-        const ecart = parseFloat(getComputedStyle(el).rowGap) || 40;
+        const grille = el.querySelector<HTMLElement>('.collage__photos') ?? el;
+        const ecart = parseFloat(getComputedStyle(grille).rowGap) || 40;
         const amp = Math.min(28, ecart * 0.45);
-        const tws = [...el.querySelectorAll<HTMLElement>(':scope > .vue')].map((v, i) => {
+        const tws = [...el.querySelectorAll<HTMLElement>(':scope > .vue, :scope > .collage__photos > .vue')].map((v, i) => {
           const sens = i % 2 ? 1 : -1;
           return gsap.fromTo(v, { y: -sens * amp, rotation: -sens * 0.6 }, {
             y: sens * amp, rotation: sens * 0.6, ease: 'none',

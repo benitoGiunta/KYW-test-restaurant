@@ -3,14 +3,14 @@
 // en dernière bande.
 import Base from '../../layouts/Base.astro';
 import Tete from '../../components/Tete.astro';
-import Jauge from '../../components/Jauge.astro';
 import Sol from '../../components/Sol.astro';
 import Ouvrage from '../../components/Ouvrage.astro';
 import Appel from '../../components/Appel.astro';
+import Jauge from '../../components/Jauge.astro';
 import { site, e } from '../../data/site';
 import { libelleType, servicesDe, vignette } from '../../data/metier';
 import { fr, de } from '../../lib/fr';
-import { etatLegende, teinte, largeurAffichee } from '../../data/coupe';
+import { etatLegende, teinte, largeurAffichee, sujetCourt, travauxDe, matiereType, sequenceFiche, PHASES, niveauPhoto } from '../../data/coupe';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
 
@@ -22,35 +22,65 @@ const { r } = Astro.props;
 const liste = site.realisations ?? [];
 const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
 const services = servicesDe(r);
-const photos = r.photos ?? [];
-const numero = (i: number) => String(i + 1).padStart(2, '0');
+const { maitresse, groupes } = sequenceFiche(r);
+const travaux = travauxDe(r);
+const minus = (x: string) => (/^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
+const faits = [
+  ['Type', r.type ? libelleType(r.type) : null], ['Commune', r.commune], ['Année', r.annee ? String(r.annee) : null],
+  ['Travaux', travaux.length ? fr(travaux.map(minus).join(', ').replace(/^./, (c) => c.toUpperCase())) : null],
+  ['Service', services.length ? services.map((s) => s.nom).join(', ') : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+// Rail (révision finale) : le chantier, puis chaque photo dans l'ordre de la page, nommée par son sujet court.
+const ordre = [maitresse, ...groupes.flatMap((g) => g.photos.flat())].filter((p): p is string => Boolean(p));
+const idPhoto = (p: string) => `photo-${ordre.indexOf(p) + 1}`;
+const vus = new Set<string>();
+const reperes = [{ id: 'chantier', libelle: 'le chantier' }, ...ordre.map((p) => {
+  let l = sujetCourt(p) || 'photo'; if (vus.has(l.toLowerCase())) l = `${l}, autre vue`; vus.add(l.toLowerCase());
+  return { id: idPhoto(p), libelle: l };
+})];
+const COTE = 860; // sous cette largeur, la légende se pose à droite de la photo, en cote (≥ 1024)
+// Révision final 3 : le titre au sol décrit les photos qui le suivent (pas la photo maîtresse, posée au-dessus avec son
+// état) : une seule phase → son nom, sans intertitre répété ; plusieurs → « Étape par étape », une phase par intertitre.
+const seulePhase = groupes.length === 1;
+const titreSol = seulePhase ? PHASES[groupes[0].phase] : 'Étape par étape';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
   description={fr(`${r.titre}, un chantier ${de(e.nom)} : les photos une à une et les travaux qui s’y rapportent.`)}>
   <div class="coupe">
-    <Jauge reperes={[{ id: 'chantier', libelle: 'sol' }, ...photos.map((_, i) => ({ id: `photo-${i + 1}`, libelle: numero(i) })), ...(services.length ? [{ id: 'travaux', libelle: 'travaux' }] : [])]} nom="Photos du chantier" />
+    <Jauge reperes={reperes} nom="Photos du chantier" />
     <Tete id="chantier" titre={r.titre} ariane={ariane} chapeau={r.texte}>
-      {r.type && <p class="type">{[libelleType(r.type), r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+      <dl class="faits faits--chantier">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </Tete>
-    <Sol titre="Ce que montrent les photos" texte={null} />
-    {photos.map((p, i) => (
-      <section class="strate bande bande--photo" id={`photo-${i + 1}`} style={teinte(i, photos.length + 1)}>
-        <div class="strate__int" style={`--max:${largeurAffichee(p, 1200)}px`}>
-          <p class="bande__repere" data-motion="descend">{`Photo ${numero(i)} sur ${numero(photos.length - 1)}`}</p>
-          <Ouvrage src={p} largeur={1200} titreRealisation={false} statut={false} prefixe={etatLegende(p) ?? r.titre} prioritaire={i === 0} motion={i === 0 ? undefined : 'lampe'} />
+    {maitresse && (
+      <section class="strate bande bande--maitresse" id="photo-maitresse" data-matiere={matiereType(r.type)} style={teinte(0, groupes.length + 2)}>
+        <div class="strate__int" style={`--max:${largeurAffichee(maitresse, 1400)}px`}>
+          <Ouvrage id={idPhoto(maitresse)} class={largeurAffichee(maitresse, 1400) <= COTE ? 'ouvrage--cote' : undefined} src={maitresse} largeur={1400} titreRealisation={false} statut={false} prefixe={etatLegende(maitresse)} prioritaire={true} />
+        </div>
+      </section>
+    )}
+    <Sol titre={fr(titreSol)} texte={null} />
+    {groupes.map((g, gi) => (
+      <section class="strate bande bande--phase" id={`phase-${g.phase}`} data-matiere={matiereType(r.type)} style={teinte(gi + 1, groupes.length + 2)}>
+        <div class="strate__int">
+          {!seulePhase && <h2 class="bande__repere phase__titre" data-motion="descend">{PHASES[g.phase]}</h2>}
+          {g.photos.map((rang) => (
+            <div class:list={['phase__rang', { 'phase__rang--paire': rang.length > 1, 'phase__rang--petite': rang.length > 1 && Math.max(...rang.map((p) => largeurAffichee(p, 1200))) <= 400, 'phase__rang--cote': rang.length === 1 && largeurAffichee(rang[0], 1200) <= COTE }]} style={`--max:${Math.max(...rang.map((p) => largeurAffichee(p, 1200))) * (rang.length > 1 ? 2 : 1)}px;--lm:${Math.max(...rang.map((p) => largeurAffichee(p, 1200)))}px`}>
+              {rang.map((p) => <Ouvrage id={idPhoto(p)} class={rang.length === 1 && largeurAffichee(p, 1200) <= COTE ? 'ouvrage--cote' : undefined} src={p} largeur={rang.length > 1 ? 700 : 1200} titreRealisation={false} statut={false} prefixe={niveauPhoto(p)} motion="lampe" />)}
+            </div>
+          ))}
         </div>
       </section>
     ))}
     {services.length > 0 && (
-      <section class="strate bande bande--liees" id="travaux" style={teinte(photos.length, photos.length + 1)}>
+      <section class="strate bande bande--liees" id="travaux" style={teinte(groupes.length + 1, groupes.length + 2)}>
         <div class="strate__int">
           <p class="bande__repere" data-motion="descend">Services liés à ce chantier</p>
           <ul class="couches liees__services">
             {services.map((s) => (
               <li>
                 <h2><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h2>
-                {s.inclus && s.inclus.length > 0 && <p>{fr(`Compris dans ce service\u00A0: ${s.inclus.join(', ').toLowerCase()}.`)}</p>}
+                {s.inclus && s.inclus.length > 0 && <p>{fr(`Compris dans ce service\u00A0: ${s.inclus.map(minus).join(', ')}.`)}</p>}
               </li>
             ))}
           </ul>

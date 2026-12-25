@@ -1,57 +1,81 @@
 ---
-// Trois panneaux de texte, comme un triptyque sans photo : les faits, l'équipe, les engagements.
+// Eric Depasse et un chantier en photo, l'équipe, les engagements ; les données légales en quelques lignes.
 import Base from '../layouts/Base.astro';
 import Personne from '../components/Personne.astro';
+import Figure from '../components/Figure.astro';
 import FilAriane from '../components/FilAriane.astro';
 import { site, e } from '../data/site';
-import { fondateur } from '../data/metier';
+import { fondateur, experienceFondateur } from '../data/metier';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
-const faits = [
-  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
-].filter((f): f is [string, string] => Boolean(f[1]));
+// Données légales : une ligne (la TVA reprend le numéro BCE, elle n'est pas répétée).
+const legal = [e.forme, e.bce ? `BCE ${e.bce}, assujettie à la TVA` : null, e.fondee ? `début en ${e.fondee}` : null].filter(Boolean).join(' · ');
+const capacites = site.certifications?.find((c) => /capacit/i.test(c.nom))?.detail?.replace(/^Enregistrées depuis le [^:]+: /, '') ?? null;
+const PHOTO = Object.keys(site.actifs).find((k) => k.endsWith('/neuf-03.webp')) ?? null;
 // Sur le chantier : l'étape de méthode qui dit qui est présent (pas reprise de l'accueil).
 const surPlace = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? null;
-const sources = [...new Set(site.certifications?.map((c) => c.preuve).filter((x): x is string => Boolean(x)) ?? [])];
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
-  description={fr(`Derrière ${e.nom} : un fondateur présent sur chantier, son équipe, ses engagements et ses données officielles.`)}>
+  description={fr(`Derrière ${e.nom} : Eric Depasse, présent sur chaque chantier, son équipe, ses engagements et ses données officielles.`)}>
   <section class="bande">
     <div class="enveloppe">
       <div class="tete">
         <FilAriane etapes={ariane} />
         <h1>{fr('L’entreprise')}</h1>
-        {fondateur && <p class="chapeau">{fr(`Une entreprise fondée par ${fondateur.nom}.`)}</p>}
+        {fondateur && <p class="chapeau">{fr(`Une entreprise de construction fondée à Malonne par ${fondateur.nom}, qui travaille sur ses chantiers.`)}</p>}
       </div>
-      <div class="triple">
-        <div class="panneau">
-          <h2>Les faits</h2>
-          <dl>{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          {site.certifications?.map((c) => <div><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>)}
-          {sources.length > 0 && <p class="source">{fr(`Source : ${sources.join(' ; ')}.`)}</p>}
+      <div class="paire recit">
+        {PHOTO && <Figure src={PHOTO} prioritaire />}
+        <div class="recit__texte">
+          <h2>Eric Depasse</h2>
+          <p>{fr(`Bachelier en construction${experienceFondateur ? `, Eric Depasse compte ${experienceFondateur} ans d’expérience dans le bâtiment` : ''}. En ${e.fondee ?? ''}, il lance sa propre entreprise à Malonne : construction neuve, rénovation, extensions, toitures, intérieurs et abords.`)}</p>
+          {surPlace && <p>{surPlace}</p>}
+          {site.equipe && (<>
+            <h3>{fr('L’équipe')}</h3>
+            <ul class="equipe">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
+          </>)}
         </div>
-        {site.equipe && (
-          <div class="panneau">
-            <h2>{fr('L’équipe')}</h2>
-            <ul>{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
-            {surPlace && <><h3>Sur le chantier</h3><p>{surPlace}</p></>}
-          </div>
-        )}
-        {site.engagements && (
-          <div class="panneau">
-            <h2>Les engagements</h2>
-            <ul>{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
-          </div>
-        )}
+      </div>
+    </div>
+  </section>
+  {site.engagements && (
+    <section class="bande bande--chaux">
+      <div class="enveloppe">
+        <div class="tete"><h2>Les engagements</h2></div>
+        <ol class="engagements">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ol>
+      </div>
+    </section>
+  )}
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="officiel">
+        <div class="officiel__tete"><h2>{fr('Données officielles')}</h2><span>{fr('Numéro d’entreprise, forme, capacités enregistrées')}</span></div>
+        <p>{fr(legal)}.</p>
+        {capacites && <p>{fr(`Capacités entrepreneuriales enregistrées : ${capacites}.`)}</p>}
       </div>
       <p class="suites"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></p>
     </div>
   </section>
 </Base>
 <style>
-  .panneau ul > :global(li + li) { margin-top: 1rem; }
-  .panneau h3 { font-size: var(--t-m); }
-  .source { font-size: var(--t-petit); color: var(--c-discret); }
-  @media (min-width: 900px) { .triple { align-items: stretch; } }
+  .recit { align-items: center; }
+  .recit__texte > * + * { margin-top: 0.9rem; }
+  .recit__texte h2 { font-size: var(--t-xl); }
+  .recit__texte h3 { font-size: var(--t-m); margin-top: 1.5rem; }
+  .equipe > :global(li + li) { margin-top: 0.75rem; }
+  /* Engagements en liste numérotée (titre à gauche, texte à droite), jamais en cartes 3 + 2. */
+  .engagements { counter-reset: e; border-top: 1px solid var(--c-ligne); }
+  .engagements li { counter-increment: e; display: grid; gap: 0.35rem 2rem; padding-block: 1.1rem; border-bottom: 1px solid var(--c-ligne); }
+  .engagements h3 { font-size: var(--t-m); }
+  .engagements h3::before { content: counter(e) '. '; }
+  @media (min-width: 900px) { .engagements li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: baseline; } }
+  .officiel { border-block: 1px solid var(--c-ligne); margin-bottom: 1.5rem; }
+  .officiel > * + * { margin-top: 0.85rem; }
+  .officiel > p:last-child { padding-bottom: 1rem; }
+  .officiel__tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; padding-top: 1rem; }
+  .officiel__tete h2 { font-size: var(--t-l); }
+  .officiel__tete span { color: var(--c-discret); }
+  .officiel > p { max-width: 70ch; }
+  .suites { justify-content: start; }
 </style>

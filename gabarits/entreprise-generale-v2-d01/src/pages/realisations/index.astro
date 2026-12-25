@@ -5,19 +5,19 @@ import FilAriane from '../../components/FilAriane.astro';
 import ListeLiee from '../../components/ListeLiee.astro';
 import ColonneNumero from '../../components/ColonneNumero.astro';
 import { site, e } from '../../data/site';
-import { libelleType, vignette, TYPES, TYPES_PLURIEL } from '../../data/metier';
+import { libelleType, photosAffichees, vignette, TYPES, TYPES_PLURIEL } from '../../data/metier';
 import { fr, de, liste } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const fiches = site.realisations ?? [];
 const lignes = fiches.map((r) => ({
   id: r.slug, titre: r.titre, href: u(`/realisations/${r.slug}/`), photo: vignette(r), texte: r.texte, type: r.type,
-  meta: [libelleType(r.type), r.photos?.length ? `${r.photos.length} photos` : null].filter(Boolean).join(', '),
+  meta: [libelleType(r.type), photosAffichees(r).length ? `${photosAffichees(r).length} photos` : null].filter(Boolean).join(', '),
 }));
 const types = Object.keys(TYPES).map((t) => ({ id: t, libelle: TYPES[t], n: fiches.filter((r) => r.type === t).length })).filter((t) => t.n > 0);
-const nPhotos = fiches.reduce((n, r) => n + (r.photos?.length ?? 0), 0);
+const nPhotos = fiches.reduce((n, r) => n + photosAffichees(r).length, 0);
 const chapeau = types.length
-  ? fr(`${fiches.length} réalisations en photos\u00A0: ${liste(types.map((t) => `${t.n} ${t.n > 1 ? TYPES_PLURIEL[t.id] : TYPES[t.id].toLowerCase()}`))}. Chaque ligne ouvre le chantier, ses photos légendées et les travaux qu'elles montrent.`)
+  ? fr(`${fiches.length} réalisations en photos\u00A0: ${liste(types.map((t) => `${t.n} ${t.n > 1 ? TYPES_PLURIEL[t.id] : TYPES[t.id].toLowerCase()}`))}. Chaque chantier s'ouvre sur ses photos légendées et les services liés.`)
   : null;
 // Une règle par type : sans JS, le bouton radio coché masque les autres lignes (la liste se resserre, aucun trou).
 const regles = types.map((t) => `[data-filtrable]:has(#type-${t.id}:checked) .ligne:not([data-type="${t.id}"]){display:none}`).join('');
@@ -39,10 +39,13 @@ const regles = types.map((t) => `[data-filtrable]:has(#type-${t.id}:checked) .li
           {types.map((t) => <label><input type="radio" name="type" id={`type-${t.id}`} /><span class="cond">{t.libelle}</span> <span class="coord">{t.n}</span></label>)}
         </fieldset>
       )}
-      <div class="deux">
-        <ListeLiee lignes={lignes} />
-        <ColonneNumero variante="page" faits={[['Réalisations', String(fiches.length)], ['Photos de chantier', nPhotos ? String(nPhotos) : null]]} />
-      </div>
+      <ListeLiee lignes={lignes} large />
+    </div>
+  </section>
+  <section class="section section--claire">
+    <div class="enveloppe deux">
+      <p class="collection__appel cond">{fr('Un chantier semblable chez vous ? Appelez, on en parle.')}</p>
+      <ColonneNumero variante="page" faits={[['Réalisations', String(fiches.length)], ['Photos de chantier', nPhotos ? String(nPhotos) : null]]} />
     </div>
   </section>
 </Base>
@@ -51,13 +54,21 @@ const regles = types.map((t) => `[data-filtrable]:has(#type-${t.id}:checked) .li
   .collection h1 { font-size: clamp(3rem, 12vw, 4.5rem); }
   .filtre { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0 0 1.5rem; padding: 0; border: 0; }
   .filtre legend { float: left; margin-right: 0.5rem; }
-  .filtre label { display: inline-flex; align-items: baseline; gap: 0.4rem; min-height: 44px; padding-top: 0.6rem; cursor: pointer; color: var(--c-discret);
+  /* position: relative : le radio masqué (absolu) reste dans sa puce, sinon il sort de la rangée défilante. */
+  .filtre label { position: relative; display: inline-flex; align-items: baseline; gap: 0.4rem; min-height: 44px; padding-top: 0.6rem; cursor: pointer; color: var(--c-discret);
     background: linear-gradient(var(--c-accent), var(--c-accent)) left bottom / 0% 2px no-repeat; transition: color 0.15s ease, background-size 0.2s ease; }
   .filtre input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .filtre .cond { font-size: 1.375rem; }
   .filtre label:hover, .filtre label:has(:checked) { color: var(--c-texte); }
   .filtre label:has(:checked) { background-size: 100% 2px; }
   .filtre label:has(:focus-visible) { outline: 2px solid var(--c-texte); outline-offset: 4px; }
+  .collection__appel { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); line-height: 1; max-width: 14em; }
+  /* 390 / 360 : les filtres passent à la ligne (jury final 2 : la rangée défilante coupait « Rénovation »). */
+  @media (max-width: 767px) {
+    .filtre { min-width: 0; gap: 0 1.25rem; }
+    .filtre legend { float: none; width: 100%; margin: 0; }
+    .filtre label { white-space: nowrap; }
+  }
   @media (min-width: 1024px) {
     .collection__tete { grid-template-columns: auto minmax(0, 32rem); justify-content: space-between; align-items: end; }
     .collection h1 { font-size: clamp(4rem, 6vw, 5.5rem); }

@@ -2,24 +2,27 @@
 // du service (actifs.json). `max` = largeur d'affichage maximale de la photo, en px.
 import { site } from './site';
 import actifsBruts from './client/actifs.json';
+import { parAboutissement } from './metier';
 
 export interface Situation {
   cle: string; libelle: string; service: string; tete: string[]; realisation: string | null;
   photos: { src: string; max: number }[];
+  /** Photo du cadre de réponse (héros) : jamais reprise dans la réponse dessous (JURY-2). */
+  hero: string;
 }
 const p = (nom: string, max = 480) => ({ src: `photos/${nom}.webp`, max });
 
 export const SITUATIONS: Situation[] = [
   { cle: 'salle-de-bain', libelle: 'une salle de bain à refaire', service: 'interieur', tete: ['Salle de bain, douche italienne, sanitaires et WC'],
-    realisation: 'salle-de-bain-sous-toiture', photos: [p('recadrages/sanitaire-04'), p('recadrages/sanitaire-08'), p('recadrages/sanitaire-05')] },
+    realisation: 'salle-de-bain-sous-toiture', hero: 'photos/recadrages/sanitaire-04.webp', photos: [p('recadrages/sanitaire-08'), p('recadrages/sanitaire-05')] },
   { cle: 'grenier', libelle: 'un grenier à aménager', service: 'interieur', tete: ['Aménagement de grenier'],
-    realisation: 'combles-amenages', photos: [p('renovation-03', 360), p('renovation-01', 360)] },
+    realisation: 'combles-amenages', hero: 'photos/recadrages/transformation-07.webp', photos: [p('renovation-01', 360)] },
   { cle: 'annexe', libelle: 'une annexe ou un garage à construire', service: 'extensions', tete: ['Annexes', 'Garages'],
-    realisation: 'annexe-brique-foncee', photos: [p('annexe-04', 640), p('annexe-03', 640), p('annexe-07', 640)] },
+    realisation: 'annexe-brique-foncee', hero: 'photos/annexe-03.webp', photos: [p('annexe-04', 640), p('annexe-07', 640)] },
   { cle: 'terrasse', libelle: 'une terrasse ou des abords', service: 'exterieur', tete: ['Terrasse en pierre, klinkers ou bois'],
-    realisation: 'terrasses-et-allees', photos: [p('terrasse-03', 640), p('terrasse-02', 640), p('recadrages/terrasse-07', 640)] },
+    realisation: 'terrasses-et-allees', hero: 'photos/terrasse-01.webp', photos: [p('terrasse-03', 640), p('terrasse-02', 640), p('recadrages/terrasse-07', 640)] },
   { cle: 'mur', libelle: 'un mur à ouvrir', service: 'renovation', tete: ['Ouverture de baies'],
-    realisation: null, photos: [p('recadrages/transformation-04', 640)] },
+    realisation: null, hero: 'photos/recadrages/transformation-04.webp', photos: [p('recadrages/transformation-08', 640)] },
 ].filter((s) => site.services?.some((x) => x.id === s.service));
 
 /** Phrase « J'ai … » de chaque inclus (pages service). */
@@ -34,7 +37,7 @@ export const PHRASES_INCLUS: Record<string, string> = {
   'Transformations et aménagements': 'des pièces à transformer',
   'Annexes': 'une annexe à construire', 'Garages': 'un garage à construire',
   'Toiture plate, couverture EPDM': 'une toiture plate à couvrir',
-  'Isolation': 'une isolation à poser',
+  'Isolation': 'une façade à isoler',
   'Bardage bois ou Eternit': 'un bardage à placer',
   'Pose et finitions de carrelage': 'un carrelage à poser',
   'Cloisons, faux plafonds et enduit des plaques': 'des cloisons à monter',
@@ -62,7 +65,27 @@ export const capacites: string[] = (site.certifications?.find((c) => /capacit/i.
 export const capacitesDe = (service: string) => capacites.filter((c) => CLES[service]?.test(c));
 
 /** Largeur maximale d'affichage d'une photo (intérieurs : jamais agrandis). */
-export const maxDe = (src: string) => (/renovation-/.test(src) ? 360 : /sanitaire-|direct-2592/.test(src) ? 480 : 640);
+const LARGEUR_MAX = new Map((actifsBruts as { fichier: string; largeur_max?: number }[]).map((a) => [a.fichier.split('/').pop()!, a.largeur_max ?? 9999]));
+/** Plafond du gabarit, borné par `largeur_max` d'actifs.json (consigne : jamais agrandie). */
+export const maxDe = (src: string) => Math.min(/renovation-/.test(src) ? 360 : /sanitaire-|direct-2592/.test(src) ? 480 : 640, LARGEUR_MAX.get(src.split('/').pop()!) ?? 9999);
+/** Moment de la photo : le sujet « Avant travaux » passe avant la phase d'actifs.json. Une photo `en_cours` n'est jamais
+ *  « travail fini » (consigne du cahier, JURY final3) : un ouvrage « rénové » dont le sujet dit un reste (abords en terre)
+ *  est en « finitions en cours » ; le gros œuvre (fouilles, fondations, dalle coulée, coffrage) est « pendant le chantier ». */
+const GROS_OEUVRE = /en construction|en cours|gros œuvre|sans menuiseries|non posé|étais|non jointoy|bâché|élévation|terrassement|fouilles|fondation|coulée|coffrage|treillis|ferraillage|armature|implantation/i;
+export const moment = (src: string) => {
+  const s = site.actifs[src]?.sujet ?? '';
+  if (/^avant travaux/i.test(s)) return 'avant travaux';
+  if (site.actifs[src]?.phase !== 'en_cours') return 'travail fini';
+  return GROS_OEUVRE.test(s.split(';')[0]) ? 'pendant le chantier' : 'finitions en cours';
+};
+export const MOMENTS = ['avant travaux', 'pendant le chantier', 'finitions en cours', 'travail fini'];
+/** Largeur maximale en fiche : intérieurs au plafond du gabarit (≤ 640), extérieurs jusqu'à largeur_max d'actifs.json. */
+export const maxFiche = (src: string) => /renovation-|sanitaire-|direct-2592|transformation-0[57]/.test(src) ? maxDe(src) : Math.min(1600, LARGEUR_MAX.get(src.split('/').pop()!) ?? 9999);
+/** Inclus des services d'un chantier qu'au moins une photo montre (indices sur le sujet, actifs.json). */
+export const inclusVus = (inclus: string[], photos: string[]) => inclus.filter((i) => {
+  const indice = INDICES.find(([k]) => k.test(norme(i)))?.[1];
+  return !!indice && photos.some((p) => indice.test(norme(site.actifs[p]?.sujet ?? '')));
+});
 export const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Indices (sur le sujet des photos, actifs.json) qui montrent un inclus : page service, photo sous la phrase. */
@@ -82,5 +105,8 @@ export const photoInclus = (inclus: string, photos: string[]) => {
   const indice = INDICES.find(([i]) => i.test(norme(inclus)))?.[1];
   if (!indice) return null;
   const ok = photos.filter((p) => indice.test(norme(site.actifs[p]?.sujet ?? '')) && !floues.has(p.split('/').pop()!));
-  return ok.find((p) => site.actifs[p]?.phase !== 'en_cours') ?? ok[0] ?? null;
+  return parAboutissement(ok)[0] ?? null;
 };
+/** Année d'inscription lue dans le détail BCE (« … depuis le 1/8/2010 »), ou null. */
+const bce = site.certifications?.find((c) => /BCE/.test(c.nom))?.detail ?? '';
+export const anneeBce = bce.match(/depuis le [^,;]*?(\d{4})/)?.[1] ?? null;

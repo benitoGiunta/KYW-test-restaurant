@@ -1,36 +1,44 @@
 ---
-// Bordereau des réalisations : une ligne par fiche (n°, titre, type, nombre de photos), vignette agrafée en marge.
-import Coche from './Coche.astro';
+// Bordereau des réalisations : une ligne par fiche (n°, titre, type ; aucun compte de photos, révision finale), vignette agrafée en marge.
+import Tampon from './Tampon.astro';
 import Agrafee from './Agrafee.astro';
 import { site } from '../data/site';
-import { libelleType, vignette, enCours } from '../data/metier';
+import { libelleType, vignette, cleEtat, TAMPONS_MOMENT, parAboutissement } from '../data/metier';
 import { numero } from '../data/bordereau';
 import { u } from '../lib/url';
-interface Props { niveau?: 2 | 3; texte?: boolean }
-const { niveau = 3, texte = false } = Astro.props;
+interface Props { niveau?: 2 | 3; texte?: boolean; vignetteMax?: number; exclure?: (string | null | undefined)[] }
+// Révision finale 2 : une seule largeur d'image (grille de 2 à 3 colonnes), plus de ligne pleine largeur ; numéro du
+// registre au lieu d'une case cochée ; le tampon dit le moment de la photo. Révision finale 3 : photo en tête de case
+// (hauts alignés dans une rangée), tampon toujours au coin bas droit de la photo, comme partout.
+const { niveau = 3, texte = false, vignetteMax = 320, exclure = [] } = Astro.props;
+// `exclure` : photos déjà montrées plus haut sur la page (ouverture, comparaison), jamais répétées en vignette quand la
+// fiche en a une autre (comparaison par nom de fichier : les chemins passent par les alias de recadrage).
+const nom = (p?: string | null) => p?.split('/').pop();
+const vues = new Set(exclure.map(nom).filter(Boolean));
+const choisir = (r: any) => (vues.has(nom(vignette(r))) ? parAboutissement(r.photos ?? []).find((p) => !vues.has(nom(p))) ?? vignette(r) : vignette(r));
+const angles = [-3, 2, -2];
 const H = `h${niveau}` as 'h2' | 'h3';
 ---
-<ol class="registre">
+<ol class="registre registre--grille" style={`--v:${vignetteMax}px`}>
   {site.realisations?.map((r, i) => {
-    const v = vignette(r);
-    const n = r.photos?.length ?? 0;
+    const v = choisir(r);
     return (
       <li class="registre__ligne">
         <span class="registre__num">{numero(i + 1)}</span>
+        {v && (
+          <div class="registre__vignette">
+            <Agrafee src={v} max={vignetteMax} legende={false}>
+              {cleEtat(v) && <Tampon lignes={TAMPONS_MOMENT[cleEtat(v)!]} angle={angles[i % 3]} class={`tampon--etat tampon--photo tampon--${cleEtat(v)}`} />}
+            </Agrafee>
+          </div>
+        )}
         <div class="registre__corps">
           <H><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></H>
           <p class="registre__faits">
-            <Coche />
-            <span>{[libelleType(r.type), `${n}\u00A0photo${n > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span>
+            {libelleType(r.type) && <span>{libelleType(r.type)}</span>}
           </p>
           {texte && r.texte && <p>{r.texte}</p>}
         </div>
-        {v && (
-          <div class="registre__vignette">
-            <Agrafee src={v} max={120} legende={false} />
-            {enCours(v) && <span>en cours</span>}
-          </div>
-        )}
       </li>
     );
   })}

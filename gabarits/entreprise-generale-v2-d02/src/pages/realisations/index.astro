@@ -6,17 +6,22 @@ import FilAriane from '../../components/FilAriane.astro';
 import Cadre from '../../components/Cadre.astro';
 import { site, e } from '../../data/site';
 import { libelleType } from '../../data/metier';
-import { statut, sujet, SLUG_CHANTIER } from '../../data/chantier';
+import { legende, couverture, codePhase, libellePhase } from '../../data/chantier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const liste = site.realisations ?? [];
-const aplats = ['sable', 'blanc', 'beton', 'blanc'];
+// Jury final 2 : fonds neutres (le code sable/béton/eau reste réservé aux photos) ; la phase de la photo montrée est
+// dite par la pastille de l'accueil, posée sur sa légende.
 // Révision 1 : trois mises en page qui tournent (grande photo pleine largeur, photo à gauche, photo à droite) et un
 // filtre par type de travaux (les types présents dans le dossier, avec leur nombre).
 const formes = ['large', 'gauche', 'droite'];
 const types = [...new Set(liste.map((r) => r.type).filter(Boolean))] as string[];
 const nb = (t: string) => liste.filter((r) => r.type === t).length;
+// Révision 2 : l'ouvrage fini en couverture ; au survol, la photo du départ (ou la suivante si la couverture est la première).
+const deux = (r: (typeof liste)[number]) => { const c = couverture(r); const ph = r.photos ?? []; return [c, c === ph[0] ? ph[1] : ph[0]] as [string | null, string | undefined]; };
+// Légende courte (jury final 2) : le premier membre du sujet ; la description entière reste en alt.
+const leg = (_r: (typeof liste)[number], p: string) => legende(p);
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={liste[0]?.photos?.[0] ?? null}
   description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et intérieurs.`)}>
@@ -34,22 +39,23 @@ const nb = (t: string) => liste.filter((r) => r.type === t).length;
     </div>
   </section>
   {liste.map((r, i) => (
-    <section class:list={['section registre', `registre--${formes[i % formes.length]}`]} data-aplat={aplats[i % aplats.length]} data-type={r.type ?? ''}>
+    <section class:list={['section registre', `registre--${formes[i % formes.length]}`]} data-aplat="blanc" data-type={r.type ?? ''}>
       <div class="enveloppe duo">
         <div class="pile">
           {r.type && <p>{libelleType(r.type)}</p>}
           <h2 class="registre__titre"><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
           {r.texte && <p>{r.texte}</p>}
+          <p><a class="lien registre__voir" href={u(`/realisations/${r.slug}/`)}>{fr(`Voir le chantier, ${(r.photos ?? []).length} photos`)}</a></p>
         </div>
-        {r.photos?.[0] && (
+        {deux(r)[0] && (
           <figure>
             <a class="registre__lien" href={u(`/realisations/${r.slug}/`)} aria-label={fr(`${r.titre} : voir les photos`)}>
-              <Cadre src={r.photos[0]} suivante={r.photos[1]} prioritaire={i === 0} sizes="(min-width: 900px) 55vw, 100vw"
+              <Cadre src={deux(r)[0]!} suivante={deux(r)[1]} prioritaire={i === 0} sizes="(min-width: 900px) 55vw, 100vw"
                 sizesSuivante="(min-width: 900px) 55vw, 100vw" />
             </a>
             <figcaption>
-              <span class="registre__avant">{r.slug === SLUG_CHANTIER ? statut(r.photos[0]) : sujet(r.photos[0])}</span>
-              {r.photos[1] && <span class="registre__apres" aria-hidden="true">{r.slug === SLUG_CHANTIER ? statut(r.photos[1]) : sujet(r.photos[1])}</span>}
+              <span class="registre__avant"><span class="registre__phase" data-aplat={codePhase(deux(r)[0]!)}>{fr(libellePhase(deux(r)[0]!))}</span> {leg(r, deux(r)[0]!)}</span>
+              {deux(r)[1] && <span class="registre__apres" aria-hidden="true"><span class="registre__phase" data-aplat={codePhase(deux(r)[1]!)}>{fr(libellePhase(deux(r)[1]!))}</span> {leg(r, deux(r)[1]!)}</span>}
             </figcaption>
           </figure>
         )}
@@ -77,6 +83,10 @@ const nb = (t: string) => liste.filter((r) => r.type === t).length;
   .registre__titre a { text-decoration: none; }
   .registre__titre a:hover { text-decoration: underline; }
   .registre__lien { display: block; }
+  .registre__voir { font-weight: 500; }
+  .registre__phase { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.4rem; font-weight: 500; }
+  .registre__phase::before { content: ''; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--aplat); box-shadow: inset 0 0 0 1px var(--encre); }
+  .registre + .registre { border-top: 1px solid var(--beton); }
   .registre :global(.gigogne) { max-width: min(var(--max), 800px); }
   .filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: var(--u); }
   .filtre__bouton { min-height: 44px; padding: 0 1.1em; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 500; cursor: pointer; }

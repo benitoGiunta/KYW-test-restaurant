@@ -2,69 +2,57 @@
 // « Je cherche [une extension]. » : le trou choisit le type, la grille se recompose.
 import Base from '../../layouts/Base.astro';
 import PhraseTrou from '../../components/PhraseTrou.astro';
-import Vignette from '../../components/Vignette.astro';
+import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { libelleType, servicesDe } from '../../data/metier';
+import { libelleType, servicesDe, vignette, famille } from '../../data/metier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
-const PHRASES: Record<string, string> = { extension: 'une extension', renovation: 'une rénovation', neuf: 'une construction neuve', interieur: 'un aménagement intérieur' };
-const types = Object.keys(PHRASES).filter((t) => site.realisations?.some((r) => r.type === t));
+const PHRASES: Record<string, string> = { extension: 'une extension', renovation: 'une rénovation', neuf: 'une construction neuve', interieur: 'un aménagement intérieur', exterieur: 'des aménagements extérieurs' };
+const types = Object.keys(PHRASES).filter((t) => site.realisations?.some((r) => famille(r) === t));
 const reals = site.realisations ?? [];
-const deType = (t: string) => reals.filter((r) => r.type === t);
+const deType = (t: string) => reals.filter((r) => famille(r) === t);
 // Services en jeu pour un type : ceux que montrent les photos de ses chantiers (actifs.json), sans doublon.
-const servicesType = (t: string) => [...new Map(deType(t).flatMap((r) => servicesDe(r)).map((s) => [s.id, s])).values()];
 const nombre = (n: number) => (n === 1 ? 'un chantier' : `${n} chantiers`);
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 ---
 <Base title="Réalisations" type="realisations" ariane={ariane}
-  description={fr(`Les réalisations ${de(e.nom)} : extensions, rénovations, constructions neuves et aménagements intérieurs, en photos.`)}>
+  description={fr(`Les réalisations ${de(e.nom)} : extensions, rénovations, constructions neuves, intérieurs et extérieurs, en photos.`)}>
   <section class="ouverture">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
       <PhraseTrou variante="page" groupe="t" debut="Je cherche" liste="Le type de réalisation" items={types.map((t) => ({ cle: t, libelle: fr(PHRASES[t]) }))} />
       <div class="sous-phrase">
-        <p>{fr('Changez la fin de la phrase : les chantiers suivent.')}</p>
+        <p>{fr(`Les ${reals.length} chantiers sont tous ici : changez la fin de la phrase, ce type passe en tête.`)}</p>
       </div>
     </div>
   </section>
   <section class="reponses">
     <div class="enveloppe">
-      <div aria-live="polite">
+      <div class="reponses-ordonnees" aria-live="polite">
         {types.map((t, n) => (
           <div class:list={['groupe-type', { 'est-choisie': n === 0 }]} id={`t-${t}`} data-groupe="t" data-reponse={t}>
             <div class="groupe-type__tete">
               <h2 class="section__titre">{libelleType(t)}</h2>
               <p>{fr(`${nombre(deType(t).length)} en photos`)}</p>
             </div>
-            <ul class="vignettes">{deType(t).map((r) => <Vignette r={r} />)}</ul>
-            <ul class="pile" style="margin-top:2rem">
-              {deType(t).map((r) => r.texte && <li><p><strong>{r.titre}.</strong> {r.texte}</p></li>)}
+            <ul class="grands">
+              {deType(t).map((r) => {
+                const src = vignette(r);
+                return (
+                  <li>
+                    {src && <a href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true" ><Photo src={src} sizes="(min-width: 1320px) 400px, (min-width: 1024px) 30vw, (min-width: 700px) 46vw, 92vw" alt="" /></a>}
+                    <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+                    {r.texte && <p>{r.texte}</p>}
+                    {servicesDe(r).length > 0 && <p class="source">{servicesDe(r).map((s, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></>)}</p>}
+                  </li>
+                );
+              })}
             </ul>
-            {servicesType(t).length > 0 && (
-              <p class="source" style="margin-top:1rem">{fr('Les services qu’on y voit : ')}{servicesType(t).map((s, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></>)}.</p>
-            )}
           </div>
         ))}
       </div>
-      <nav class="liens-reponses" aria-label="Par type">
-        <ul>{types.map((t) => <li><a class="lien" href={`#t-${t}`} data-choisir="t" data-cle={t}>{libelleType(t)}</a></li>)}</ul>
-      </nav>
       <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Préparer ma demande</a></div>
-    </div>
-  </section>
-  <section class="section">
-    <div class="enveloppe">
-      <h2 class="section__titre">{fr(`Les ${reals.length} chantiers, d’un coup d’œil`)}</h2>
-      <ul class="chantiers">
-        {reals.map((r) => (
-          <li>
-            <a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a>
-            <span>{libelleType(r.type)}{r.photos?.length ? fr(` · ${r.photos.length} photos`) : ''}</span>
-            <span>{servicesDe(r).map((s) => s.nom).join(', ')}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 </Base>

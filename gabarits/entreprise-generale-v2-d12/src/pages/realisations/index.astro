@@ -1,15 +1,21 @@
 ---
-// Index : les réalisations en rangées, chaque titre de part et d'autre d'une petite image.
+// Index (révision finale 3) : la variante de signature du cahier revient, « rangée à ouverture ». Dès 1024 px, chaque
+// rangée pose la première moitié du titre en haut à gauche, la seconde en bas à droite, et entre elles une photo 4/3 de
+// même taille sur toutes les rangées, en fenêtre ancrée en bas à gauche qui s'ouvre au cadre au survol et au focus.
+// Sous 1024 : grille régulière (2 colonnes dès 600 px, 1 dessous), photo 4/3 pleine largeur de sa colonne, titre dessous.
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import DeuxBords from '../../components/DeuxBords.astro';
-import Rangee from '../../components/Rangee.astro';
+import Photo from '../../components/Photo.astro';
 import { site, e } from '../../data/site';
-import { vignette } from '../../data/metier';
+import { vignette, libelleType, couper, CHANTIER_OUVERTURE } from '../../data/metier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
-const liste = site.realisations ?? [];
+const tout = site.realisations ?? [];
+const liste = [...tout.filter((r) => r.slug === CHANTIER_OUVERTURE), ...tout.filter((r) => r.slug !== CHANTIER_OUVERTURE)];
+// format natif du fichier (le socle ne garde pas la hauteur) : la vignette n'est jamais recadrée
+const TAILLES = '(min-width: 1024px) 320px, (min-width: 600px) 46vw, 100vw';
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? vignette(liste[0]) : null}
   description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et aménagements intérieurs.`)}>
@@ -19,7 +25,21 @@ const liste = site.realisations ?? [];
     <p class="chapeau">{fr('Des maisons, des annexes, des pièces refaites : ouvrez un chantier pour le voir en grand.')}</p>
   </div>
   <section class="bande blanc">
-    <ul class="enveloppe">{liste.map((r, i) => <Rangee r={r} prioritaire={i === 0} />)}</ul>
+    <ul class="enveloppe lignes-real">
+      {liste.map((r, i) => {
+        const photo = vignette(r);
+        const [g, d] = couper(r.titre);
+        return (
+          <li class="ligne">
+            <a class="ligne__lien" href={u(`/realisations/${r.slug}/`)}>
+              <h2 class="ligne__titre"><span class="ligne__g">{fr(g)}</span>{' '}<span class="ligne__d">{fr(d)}</span></h2>
+              {photo && <span class="ligne__image"><Photo src={photo} alt="" sizes={TAILLES} prioritaire={i === 0} /></span>}
+            </a>
+            <p class="ligne__texte">{[libelleType(r.type), r.texte?.replace(/\.$/, '')].filter(Boolean).join('. ')}</p>
+          </li>
+        );
+      })}
+    </ul>
     <div class="enveloppe actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
   </section>
 </Base>

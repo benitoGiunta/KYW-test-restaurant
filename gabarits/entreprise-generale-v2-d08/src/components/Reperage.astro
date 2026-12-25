@@ -12,13 +12,34 @@
     if (!w || !h) return;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.removeAttribute('preserveAspectRatio');
+    const ouv = svg.classList.contains('ouv__traits') ? svg.closest<HTMLElement>('.ouv') : null;
+    if (ouv) {
+      const b = svg.getBoundingClientRect();
+      svg.querySelectorAll<SVGPolylineElement>('polyline').forEach((pl, i) => {
+        const n = i + 1;
+        const rond = ouv.querySelector<HTMLElement>(`.rep__rond--${n}`)?.getBoundingClientRect();
+        const ligne = ouv.querySelector<HTMLElement>(`[data-r="${n}"]`)?.getBoundingClientRect();
+        if (!rond || !ligne) return;
+        const rx = rond.left + rond.width / 2 - b.left, ry = rond.bottom - b.top + 2;
+        const lx = ligne.left + Math.min(28, ligne.width / 2) - b.left, yb = h - 12 - i * 6;
+        pl.setAttribute('points', `${rx.toFixed(1)},${ry.toFixed(1)} ${rx.toFixed(1)},${yb} ${lx.toFixed(1)},${yb} ${lx.toFixed(1)},${h}`);
+        const l = pl.getTotalLength();
+        pl.style.setProperty('--l', l.toFixed(1));
+        pl.style.setProperty('--c', l.toFixed(1));
+      });
+      svg.classList.add('est-cale');
+      return;
+    }
     svg.querySelectorAll<SVGPolylineElement>('polyline').forEach((pl) => {
       const p = (pl.dataset.p ??= pl.getAttribute('points') ?? '');
       pl.setAttribute('points', p.split(' ').map((c) => {
         const [x, y] = c.split(',').map(Number);
         return `${((x * w) / 100).toFixed(1)},${((y * h) / 100).toFixed(1)}`;
       }).join(' '));
-      pl.style.setProperty('--l', pl.getTotalLength().toFixed(1));
+      const l = pl.getTotalLength();
+      pl.style.setProperty('--l', l.toFixed(1));
+      // Trait court : seuls les premiers pixels, du repère vers sa ligne de légende.
+      pl.style.setProperty('--c', Math.min(l, w < 700 ? 44 : 64).toFixed(1));
     });
     svg.classList.add('est-cale');
   };
@@ -37,6 +58,7 @@
     const persistant = f.classList.contains('ouv');
     const activer = (n: string | null) => {
       if (n) f.dataset.actif = n; else delete f.dataset.actif;
+      f.classList.add('touche');
       lignes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === n)));
     };
     lignes.forEach((b) => {
@@ -52,5 +74,23 @@
     }
     f.querySelectorAll<SVGSVGElement>('svg').forEach((svg) => { caler(svg); ro?.observe(svg); });
     if (io) io.observe(f); else if (anime) f.classList.add('trace-ok');
+    if (persistant && anime && lignes.length > 1) {
+      let pas = 0;
+      const tour = setInterval(() => {
+        if (f.classList.contains('touche') || pas >= lignes.length * 2) { clearInterval(tour); return; }
+        if (document.hidden || !f.classList.contains('trace-ok')) return;
+        pas += 1;
+        const n = String((Number(f.dataset.actif ?? '1') % lignes.length) + 1);
+        f.dataset.actif = n;
+        lignes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === n)));
+      }, 2600);
+    }
+    // Photo de carte qui devient la photo de la fiche (transition de vue entre documents, nom posé au clic).
+    f.querySelectorAll<HTMLAnchorElement>('.cartouche__titre a').forEach((a) => a.addEventListener('click', () => {
+      const img = f.querySelector<HTMLElement>('.rep__image');
+      if (img) img.style.viewTransitionName = 'chantier';
+    }));
   });
+  // Retour arrière : la page restaurée ne garde pas le nom posé au clic.
+  addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('.rep__image').forEach((i) => { if (!i.dataset.vt) i.style.viewTransitionName = ''; }));
 </script>

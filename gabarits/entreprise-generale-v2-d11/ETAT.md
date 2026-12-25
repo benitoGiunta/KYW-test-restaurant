@@ -27,16 +27,35 @@
 - Captures (`qa/captures`, accueil), contrôle (`qa/controle-build.json`, copié dans `controle.json`) : 0 FAIL, 36 WARN.
 - `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
 
+## Fait (révision 1, 24/12)
+- Voir `REVISION-1.md` : photo agrafée en grand au premier écran, tampon BCE sur la photo, réalisations avant les rubriques 03-06, registre à 320/400 px, fiches ouvertes sur la photo principale avec mentions d'état, services photo en grand et cartes, coches réservées, rubrique courante sur les pages filles, « Devis » en mobile. Contrôle : 0 FAIL, 36 WARN.
+- Non fait : champ fichier (socle G13), carte de zone (aucune coordonnée).
+
+## Fait (révision 2, 24/12)
+- Voir `REVISION-2.md` : moment signature `components/Etats.astro` (même chantier état par état, tampons d'état, sur l'accueil et en ouverture des fiches), états lus par `cleEtat` (avant / en cours / finitions / fini, 3 teintes), photo la plus aboutie en tête (`parAboutissement`, `photoService`), marques ancrées dans `.agrafee__image`, devis sans débordement, nom jamais tronqué à 360, registre à photo moitié et une ligne pleine sur trois, entreprise sans répétition, accueil sans liste des capacités, statut d'horaires prudent les jours fériés. Contrôle : 0 FAIL, 36 WARN.
+- Non fait : champ fichier (socle G13), page zone (F3).
+
+## Fait (révision finale de collection, 24/12)
+- Voir `REVISION-collection.md` : comparaisons réservées aux vraies séries vérifiées (`SERIES` de metier.ts : grange, maison à baie cintrée), ordre chronologique à toutes les largeurs, ouverture sur `exterieur-05` (chantier fini) avec le tampon BCE hors de l'image, comptes de photos retirés, « devis gratuit » sur l'accueil seul (et le chapeau de /devis/), fiches et services enrichis de données réelles (postes compris, FAQ), « Eric Depasse, Fondateur » sans blanc. Contrôle : 0 FAIL, 12 WARN.
+
+## Fait (révision finale 2, 24/12)
+- Voir `REVISION-final2.md` : statut d'horaires retiré, h1 du cahier en taille d'affiche, ouverture sur annexe-02 (directions.json et matrice à jour), tampons officiels retirés (tampon = moment de la photo, « Demande reçue »), une seule source en pied de /entreprise/ avec lien BCE, registre en grille à une largeur (320 px sur l'accueil), rubriques 03-06 remontées, états à cadre égal, listes numérotées au lieu de cases cochées, devis en bordereau (cases réelles, lignes numérotées, champ fichier, contact groupé). Contrôle : 0 FAIL, 18 WARN.
+- Non fait : carte de zone (aucune coordonnée), questions des services (seule matière réelle).
+
+## Fait (révision finale 3, 25/12)
+- Voir `REVISION-final3.md` : h1 « Eric Depasse, sur le chantier chaque jour » + surtitre, ouverture sur `garage-piscine-08` (fini, 6 colonnes, tampon d'état sur la photo ; directions.json et matrice à jour : 0 FAIL), comparaison en volet (`components/Volet.astro`, curseur) juste sous le héros, rubriques administratives retirées de l'accueil (01-04 cochées, après le registre), tampon à une seule place (coin bas droit de la photo), agrafe métallique, registre photo en tête, fiches en planche-contact proportionnelle, « Questions » et « Qui suit nos chantiers » retirés, voisines par service, photo d'équipe sur /entreprise/, index /services/, devis réordonné (fichier en fin, bouton français, récapitulatif), fil d'Ariane sans « / » en tête. Contrôle : 0 FAIL, 25 WARN.
+- Non fait : récit des fiches et plan de zone (données absentes, demandées au client), petits textes (déjà 15 px).
+
 ## Reste
 - Rien pour le build. Services sous la longueur cible : données courtes (consigne 7, pas de gonflage).
 
 ## WARN connus
-- `cliche-metier` « devis gratuit » (20) : phrase de `methode` reprise une fois par page, fait présent dans les données (autorisé par le cahier).
-- `page-pauvre` (16) : pages peu documentées, non gonflées (consigne du cahier).
+- `cliche-metier` « devis gratuit » (2) : accueil et /devis/ seulement, fait présent dans les données.
+- `page-pauvre` (17) : fiches et services de 232 à 249 mots, zone à 150 ; pages peu documentées, non gonflées (consigne du cahier).
 
 ## Choix à connaître
 - Fiche réalisation : le type est un cadre violet rectangulaire (`.mention`), pas un `Tampon` (les tampons sont réservés à `garanties[0].detail`).
-- Tampons : BCE statique dans la marge de l'ouverture ; TVA sur la rubrique 04, ONSS sur la rubrique 05.
+- Tampons : plus aucun tampon officiel (révision finale 2) ; tampon = moment de la photo (registre, comparaison) et « Demande reçue » au devis.
 - Capacités liées à un service : table par identifiant dans `bordereau.ts` (aucune note pour extérieurs).
 
 ## Pièges

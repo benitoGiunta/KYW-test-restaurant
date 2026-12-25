@@ -36,6 +36,11 @@ if (meta) {
   img = await getImage({ src: meta, widths, width: repli, format: 'webp', quality: 78 });
 }
 if (src && !meta) console.warn(`Photo.astro : ${src} introuvable dans src/photos/ (rien n'est rendu)`);
+// d13 (JURY-2) : largeur utile de la source, arrondie à la centaine inférieure (640 au plus pour un intérieur) ; d13.css
+// plafonne le cadre qui la contient (.cadre:has(> img[data-lmax])) pour ne jamais l'agrandir.
+const interieur = actif?.services?.includes('interieur') ?? false;
+const utile = img && meta ? Math.min(Math.min(meta.width, actif?.largeur_max ?? Infinity, actif?.cadre === 'exclure_grand_format' ? 480 : Infinity), interieur ? 640 : Infinity) : Infinity;
+const lmax = utile < 800 ? Math.max(200, Math.floor(utile / 100) * 100) : undefined;
 const texteAlt = alt ?? actif?.sujet ?? '';
 const ratio = meta ? { width: meta.width, height: meta.height } : null;
 ---
@@ -51,6 +56,7 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}
+    data-lmax={lmax}
     style={position ? `object-position:${position}` : undefined}
   />
 )}

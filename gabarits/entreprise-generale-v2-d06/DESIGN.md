@@ -8,6 +8,8 @@
 - Étalon : dwell.au (une phrase par écran sur un aplat). Principes repris de derckx (numéros 01 à 05) et santalarch.
 
 ## Système
+- Règle de couleur unique (révision 1) : une teinte = un engagement ; un service (et le type de réalisation qui lui
+  correspond) prend la teinte de l'engagement qu'il porte en onglet (`SERVICE`, `data/collection.ts`).
 - Couleurs : crème #F4F1E4 (fond, texte sur aplat), encre #1E1A10 (texte, texte sur ocre), sapin #1F4A3A,
   brique #8C3B26, ardoise #33475B, ocre #C9A13A, prune #4E2A44. Teintes dans `tokens.css` (`--t-*`), classes `.t-*`.
 - Types : Literata 400/600 opsz 72 (titres, phrases), Work Sans 400/500 (texte, onglets, légendes). Google Fonts,
@@ -17,9 +19,10 @@
 - Radius 0, aucune ombre, aucune texture, aucun filtre sur les photos.
 - Mouvement (M1, phase 2) : aucune animation de texte ; seule la pile bouge, en CSS seul (timeline de défilement
   `view-timeline: --pile`, aucun script de mouvement). Scène collante de la hauteur de l'écran sous l'en-tête ;
-  chaque aplat suivant monte et se pose sous l'onglet du précédent en `--pas` = 40 vh de défilement (ease-out), puis
-  `--repos` = 20 vh sur la pile complète. Course : (n − 1) × 40 + 20 vh (180 vh à l'accueil, 140 vh sur
-  /realisations/), le contenu change tous les 40 vh (WARN `epinglage-trop-long` justifié par l'exception 250 vh).
+  chaque aplat reste posé `--palier` = 18 vh (lecture, révision 1), puis le suivant monte et se pose sous son onglet
+  en `--pas` = 30 vh (ease-out) ; `--repos` = 12 vh sur la pile complète. Course : (n − 1) × 48 + 12 vh (204 vh à
+  l'accueil, 156 vh sur /realisations/) ; contenu calé en haut de l'aplat, réserve d'un onglet en bas (WARN
+  `epinglage-trop-long` justifié par l'exception 250 vh).
   Image fixe : 0 % sapin plein, 50 % trois onglets + ardoise, 100 % et repos cinq onglets + prune.
   Pile active à partir de 900 × 700, sans reduced motion et avec `animation-timeline` ; sinon, ou si un aplat ne tient
   pas (`.classeur--flux`), aplats en flux. Onglet : barre crème de 4 px en haut au survol et au focus (6 px à

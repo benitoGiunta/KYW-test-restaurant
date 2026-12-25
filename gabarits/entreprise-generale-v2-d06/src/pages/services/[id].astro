@@ -1,17 +1,18 @@
 ---
-// Service : l'intercalaire du service (résumé, inclus, photo) ; l'engagement le plus proche en onglet, sur l'aplat
-// les capacités enregistrées qui couvrent ces travaux ; les chantiers liés ; les autres services en onglets.
+// Service : l'intercalaire du service (résumé, inclus, photo) ; comment se déroulent ces travaux ; les chantiers liés ;
+// les autres services en cartes (photo, nom, flèche).
 import Base from '../../layouts/Base.astro';
 import Intercalaire from '../../components/Intercalaire.astro';
 import Vignette from '../../components/Vignette.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import CarteRealisation from '../../components/CarteRealisation.astro';
+import Photo from '../../components/Photo.astro';
 import { site, e } from '../../data/site';
-import { realisationsDe } from '../../data/metier';
-import { SERVICE, PHOTO_SERVICE, engagements, voix, autreVue, capacites, capacitesDe } from '../../data/collection';
+import { realisationsDe, enCours } from '../../data/metier';
+import { SERVICE, PHOTO_SERVICE, voix, autreVue, reponse, avantTravaux } from '../../data/collection';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
-import type { Service } from '../../data/types';
+import type { Service, Realisation } from '../../data/types';
 
 export function getStaticPaths() {
   return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
@@ -19,10 +20,19 @@ export function getStaticPaths() {
 interface Props { s: Service }
 const { s } = Astro.props;
 const liees = realisationsDe(s);
-const reglage = SERVICE[s.id] ?? { teinte: 'sapin', engagement: 0 };
-const engagement = engagements[reglage.engagement];
+const reglage = SERVICE[s.id] ?? { teinte: 'sapin' };
 const photo = PHOTO_SERVICE[s.id] ?? s.photo;
-const caps = capacitesDe(s.id);
+// Révision 2 : à la place du bloc engagement, comment se déroulent ces travaux (données : inclus, méthode, FAQ).
+const suivi = reponse(/qui suit le chantier/i);
+// Bas de casse sur l'initiale seulement : les sigles et les marques gardent leur casse (EPDM, Eternit, WC).
+const minuscule = (x: string) => (/^\p{Lu}\p{Ll}/u.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
+// Révision finale 2 (F2, F3) : « Comment se déroulent ces travaux » retiré (il recopiait la liste et la méthode de
+// l'accueil) ; reste la réponse réelle sur le suivi du chantier.
+// Carte de chantier : jamais la photo déjà montrée en tête de page (F2, grange en double sur Rénovation).
+const vueCarte = (r: Realisation) => {
+  const v = autreVue(r);
+  return v !== photo ? v : r.photos?.find((p) => p !== photo && !enCours(p)) ?? r.photos?.find((p) => p !== photo && !avantTravaux(p)) ?? v;
+};
 const autres = (site.services ?? []).filter((x) => x.id !== s.id);
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
@@ -35,7 +45,7 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
         {s.resume && <p class="chapeau">{s.resume}</p>}
         {s.inclus && (
           <>
-            <h2 class="service__sous">{fr(`Compris dans ce service (${s.inclus.length})`)}</h2>
+            <h2 class="service__sous">{fr('Compris dans ce service')}</h2>
             <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>
           </>
         )}
@@ -45,48 +55,52 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
       <div class="vue"><Vignette src={photo} sizes="(min-width: 900px) 480px, 100vw" prioritaire /></div>
     </div>
   </Intercalaire>
-  {engagement && (
-    <Intercalaire teinte={engagement.teinte} rang={1} num={engagement.num} onglet={engagement.titre} href={u(`/entreprise/#${engagement.ancre}`)}>
-      <div class="enveloppe service__caps">
-        {caps.length > 0 && capacites ? (
-          <>
-            <h2 class="service__sous">{fr('Capacités enregistrées pour ces travaux')}</h2>
-            <p>{fr(`${capacites.intro} à la Banque-Carrefour des Entreprises :`)}</p>
-            <ul class="caps">{caps.map((c) => <li>{c}</li>)}</ul>
-            {capacites.source && <p class="caps__source">{fr(`Source : ${capacites.source}.`)}</p>}
-          </>
-        ) : engagement.texte && <p class="phrase">{engagement.texte}</p>}
-        <p><a class="lien" href={u(`/entreprise/#${engagement.ancre}`)}>{fr(`Lire l’engagement ${engagement.num} et les quatre autres`)}</a></p>
+  {suivi && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Qui suit le chantier')}</h2>
+        <p class="chapeau">{suivi}</p>
       </div>
-    </Intercalaire>
+    </section>
   )}
   {liees.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(liees.length > 1 ? `${liees.length} chantiers où l’on voit ces travaux` : 'Un chantier où l’on voit ces travaux')}</h2>
-        <ul class="vignettes">{liees.map((r) => <CarteRealisation r={r} photo={autreVue(r)} avecTexte />)}</ul>
+        <ul class="vignettes">{liees.map((r) => <CarteRealisation r={r} photo={vueCarte(r)} avecTexte />)}</ul>
       </div>
     </section>
   )}
   {autres.length > 0 && (
-    <nav class="voisines" aria-label={fr('Les autres travaux')}>
-      <p class="enveloppe voisines__titre">{fr('Les autres travaux')}</p>
-      {autres.map((x, i) => (
-        <Intercalaire teinte={SERVICE[x.id]?.teinte ?? 'sapin'} rang={i} onglet={x.nom} href={u(`/services/${x.id}/`)} niveau="p" />
-      ))}
+    <nav class="section" aria-label={fr('Les autres travaux')}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les autres travaux')}</h2>
+        <ul class="autres">
+          {autres.map((x) => (
+            <li class={`t-${SERVICE[x.id]?.teinte ?? 'sapin'}`}>
+              <a href={u(`/services/${x.id}/`)}>
+                {x.photo && <span class="autres__cadre"><Photo src={x.photo} sizes="(min-width: 900px) 200px, 40vw" /></span>}
+                <span class="autres__nom">{x.nom}<span aria-hidden="true"> →</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )}
 </Base>
 
 <style>
+  .autres { display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .autres a { display: grid; height: 100%; background: var(--aplat); color: var(--sur); text-decoration: none; }
+  .autres__cadre { display: block; aspect-ratio: 4 / 3; overflow: clip; }
+  .autres__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .autres__nom { padding: 0.75rem 1rem; font-weight: 500; }
+  .autres a:hover .autres__nom, .autres a:focus-visible .autres__nom { text-decoration: underline; text-underline-offset: 0.2em; }
+  .autres a:focus-visible { outline-color: var(--c-texte); }
   .service__sous { font-family: var(--f-texte); font-size: 1rem; font-weight: 500; letter-spacing: 0.01em; margin-top: calc(var(--u) * 3); }
   .inclus li { border-top: 1px solid currentColor; padding-block: var(--u); }
   .inclus li:last-child { border-bottom: 1px solid currentColor; }
-  .service__caps > * + * { margin-top: calc(var(--u) * 1.5); }
-  .service__caps .service__sous { margin-top: 0; }
-  .caps li { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; padding-block: 0.4rem; }
-  .caps li::first-letter { text-transform: uppercase; }
-  .caps__source { font-size: var(--t-petit); }
   .voisines__titre { font-size: var(--t-petit); margin-block: calc(var(--u) * 4) var(--u); }
-  @media (min-width: 900px) { .service .vue { max-width: 30rem; justify-self: end; } }
+  @media (min-width: 900px) { .service .vue, .service__engagement .vue { max-width: 30rem; justify-self: end; } }
 </style>

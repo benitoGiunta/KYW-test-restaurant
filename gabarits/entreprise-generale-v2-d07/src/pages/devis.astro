@@ -12,8 +12,7 @@ import { u } from '../lib/url';
 const p = parcoursPrincipal();
 const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
 const adresse = adresseLigne();
-// Les textes de la méthode sont redits ici pour l'après-demande (aucune phrase reprise de l'accueil).
-const suite = ['On part de ce que vous voulez changer chez vous.', 'Un chiffrage gratuit, poste après poste.', 'Eric Depasse suit les travaux sur place, jour après jour.'];
+// Jury 2 : une seule formulation des trois étapes (celle du dossier, comme sur l'accueil).
 ---
 <Base title="Décrire mon projet" type="contact" ariane={ariane}
   description={fr(`Demandez un devis à l'équipe ${de(e.nom)} : partie de la maison, commune, surface, budget et échéance de votre projet.`)}>
@@ -30,26 +29,27 @@ const suite = ['On part de ce que vous voulez changer chez vous.', 'Un chiffrage
           <Maison interactif />
           <ul class="devis__parties">
             {PARTIES.map((x) => (
-              <li><button type="button" class:list={['devis__bouton', `aplat--${x.id}`]} data-choix={x.id} aria-pressed="false"><strong>{x.num}</strong> {x.nom}</button></li>
+              <li><button type="button" class:list={['devis__bouton', `aplat--${x.id}`]} data-choix={x.id} aria-pressed="false"><span class="devis__num">{x.num}</span> {x.court}<span class="sr-only">{` : ${x.nom}`}</span></button></li>
             ))}
           </ul>
+          <p class="devis__aide">{fr('La partie touchée se colore et remplit le champ « Type de travaux » du formulaire.')}</p>
         </fieldset>
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse />}
       </div>
-      <aside class="pile" aria-label="Autres moyens de contact">
+      {p?.formulaire && <div class="devis__formulaire"><Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse /></div>}
+        <aside class="pile devis__contact" aria-label="Autres moyens de contact">
         <h2 class="section__titre">{fr('De vive voix')}</h2>
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
         {adresse && <address>{adresse}</address>}
         <Horaires />
-      </aside>
+        </aside>
     </div>
   </section>
   {site.methode && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Après votre demande')}</h2>
-        <ol class="filets">{site.methode.map((m, i) => <li><h3>{`${i + 1}. ${m.titre}`}</h3><p>{fr(suite[i] ?? '')}</p></li>)}</ol>
+        <ol class="filets">{site.methode.map((m, i) => <li><h3>{`${i + 1}. ${m.titre}`}</h3>{m.texte && <p>{m.texte}</p>}</li>)}</ol>
       </div>
     </section>
   )}
@@ -83,8 +83,14 @@ const suite = ['On part de ce que vous voulez changer chez vous.', 'Un chiffrage
   .devis { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: start; margin-top: calc(var(--u) * 3); }
   .devis > * { min-width: 0; }
   .devis__maison { border: 0; margin: 0; padding: 0; min-width: 0; max-width: 40rem; }
-  .devis__parties { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: var(--u) calc(var(--u) * 2); }
+  .devis__parties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin-block: var(--u); }
+  .devis__num { display: inline-grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; border-radius: 50%; border: 1px solid var(--c-texte); background: var(--aplat); color: var(--aplat-texte); font-size: 0.75rem; font-weight: 600; }
+  .devis__aide { font-size: var(--t-petit); color: var(--c-discret); }
+  .devis__contact { margin-top: 0; }
   .devis__bouton { min-height: 44px; padding: 0.3rem 0.7rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); cursor: pointer; }
-  .devis__bouton.est-actif { background: var(--aplat); color: var(--aplat-texte); }
-  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+  .devis__bouton { display: inline-flex; align-items: center; gap: 0.35rem; text-align: left; }
+  .devis__bouton.est-actif { background: var(--aplat); color: var(--aplat-texte); box-shadow: inset 0 -4px 0 var(--c-texte); }
+  /* Dessin et formulaire côte à côte dès 900 px (jury 1) : le dessin reste en vue pendant la saisie. */
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .devis > .pile { grid-column: 1; grid-row: 1; } .devis__formulaire { grid-column: 2; grid-row: 1 / span 2; } .devis > .devis__contact { grid-column: 1; grid-row: 2; } }
+  /* Jury 2 : au téléphone, le formulaire suit directement les six boutons ; « De vive voix » vient après l'envoi. */
 </style>

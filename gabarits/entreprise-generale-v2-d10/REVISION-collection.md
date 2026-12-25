@@ -1,0 +1,19 @@
+# d10 « L'enveloppe » : révision finale (revue de collection, 24/12/2026)
+
+Source : section **d10** (6,1) de `data/portfolio-entreprise-generale-v2/REVUE-COLLECTION.md` et défaut commun n° 1
+(méta-discours photo). Build OK (22 pages). Preuves (mesures Playwright, hors dépôt) :
+`<scratchpad>/entreprise-generale-v2-d10/` (`avant-*`, `apres-*`, `fin-*`, scripts `mesure.mjs`, `fin.mjs`).
+
+| Niveau | Correction | État | Preuve |
+|---|---|---|---|
+| F0 design | Le tracé du faîte raye « d'isolation » : contenir le dessin dans la boîte de l'image | Fait : le faîtage prolongé au-dessus de la photo (`M359 1 … 701 -252 …`, ajouté en révision 2) est retiré ; le SVG passe en `overflow: hidden`. Rien n'est plus dessiné hors de la photo. | Haut du tracé − haut du SVG, avant → après : 1440 −113 → 0 px ; 1024 −80 → 0 ; 390 −53 → +1 ; 360 −49 → 0 (normal et réduit). La pointe du faîte touchait « d'isolation » du bouton à 390 (`avant-acc-390-n.png`). Fiche grange et service toiture à 390 : haut du tracé = haut du SVG. |
+| F1 contenu | Retirer « (chantier en cours) » de 22 légendes ; « Ce qui a été fait » recopie les légendes | Fait : `legendeD10`, `legendeCourte` et `remarquer` (d10.ts) ne rajoutent plus d'état ; l'étiquette « Chantier en cours » d'`etiquettesDe` est retirée aussi. Section « Ce qui a été fait » supprimée des fiches (la note de métier et le conseil prennent les deux colonnes, conseil en h2). Même famille (défaut commun n° 1, comptes de photos) : ligne « Photos : 4 : 1 avant travaux, 2 en cours… » du relevé des fiches, « 36 photos » du chapeau et « N photos » des vignettes de l'index retirés. | `dist/` : « chantier en cours » 55 → 0 occurrences ; « Ce qui a été fait » 9 pages → 0 ; motifs « N photos », « N avant travaux », « N en cours » : 0. « Grange en rénovation » (révision 2) gardé : c'est le sujet juste, pas un état ajouté. |
+| F1 usabilité | Devis à 360 px : les libellés débordent des tuiles ; une colonne sous 400 px | Fait : `@media (max-width: 399.98px)` → `grid-template-columns: minmax(0, 1fr)`. | 360 px : 3 tuiles débordaient de 3 à 5 px (tuiles de 160 px) → 0, 1 colonne ; 390 px : 0 débordement, 1 colonne (`apres-devis-360.png`). |
+| F1 design | La photo coupe le pignon ; le dessin se lit comme un plan inachevé à 0 % : une part de photo dès le départ | Fait : au départ, les deux rangs du bas sont déjà en photo (paliers 54,88 / 37,58 / 0 % au lieu de 72,28 / 54,88 / 37,58 / 0), y compris avant que le pilote ne prenne la main (`--haut: 54.88` en CSS) ; fantôme de la photo sous le relevé 0,2 → 0,3. À 0 % on voit les deux ouvriers, la porte et les panneaux posés sous le relevé. Pignon : **non recadrable** ; l'original `client/photos/transformation-02.webp` (1696 × 1200) a ses 120 premières lignes blanches (valeur 255) et le recadrage commence exactement à y = 120 (écart moyen 1,4) : le faîtage n'est sur aucune photo. On ne le dessine plus (ce serait une donnée inventée et c'est ce qui rayait le bouton) ; photo du pignon entier demandée dans `client/a-demander-au-client.md`. | `--haut` à 1440 au défilement 0 / 240 / 480 / 760 px : 54,88 / 39,0 / 25,6 / 0 (photo entière à la fin de la course) ; 390 au passage : 37,58 ; `apres-acc-1440-n.png` (= nouvel `apercu.png`), `apres-acc-390-n.png`, `fin-1440-100.png`. |
+
+## Contrôle
+`controle-gabarit` (22 pages, port 6338) → `qa/controle-revision.json` : **0 FAIL**, 18 WARN (page-pauvre 15,
+cliche-metier 3 : faits du dossier). Les fiches repassent de 10 à 15 WARN page-pauvre (153 à 221 mots, seuil 250) en
+perdant « Ce qui a été fait », que la revue demandait de retirer ; rien n'est ajouté pour gonfler (pas de donnée réelle
+supplémentaire au dossier pour ces chantiers). Aucun débordement horizontal à 390 (fiche grange, service toiture).
+`apercu.png` recopié (le haut de l'accueil a changé : plus de faîte hors cadre, moitié basse en photo).

@@ -21,7 +21,19 @@ const adresse = adresseLigne();
         <p class="chapeau">{fr('Type de travaux, commune, ce qui doit changer : chaque case précise le chiffrage.')}</p>
       </div>
       <div class="regard">
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+        <div class="pile">
+          <div class="depot">
+            <label class="depot__zone" for="depot-fichiers">
+              <span class="depot__titre">{fr('Vos plans et vos photos')}</span>
+              <span>{fr('Déposez-les ici ou choisissez-les : plans, croquis, photos de l’existant (images ou PDF).')}</span>
+              <span class="bouton">{fr('Choisir des fichiers')}</span>
+            </label>
+            <input class="depot__champ" id="depot-fichiers" type="file" name="pieces_jointes" form="formulaire" multiple accept="image/*,.pdf" />
+            <p class="depot__liste" aria-live="polite"></p>
+          </div>
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />}
+          {p?.formulaire && <p class="devis__donnees">{fr('Les informations de ce formulaire servent seulement à préparer votre devis et à vous recontacter.')}</p>}
+        </div>
         <aside class="pile" aria-label="Autres moyens de contact">
           {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
           {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
@@ -44,3 +56,21 @@ const adresse = adresseLigne();
     </section>
   )}
 </Base>
+<script>
+  // Zone de dépôt : glisser-déposer ou choix ; le champ appartient au formulaire (attribut form) et la liste des
+  // fichiers choisis s'affiche sous la zone.
+  const zone = document.querySelector<HTMLElement>('.depot__zone');
+  const champ = document.querySelector<HTMLInputElement>('#depot-fichiers');
+  const liste = document.querySelector<HTMLElement>('.depot__liste');
+  const lister = () => {
+    if (!champ || !liste) return;
+    const n = champ.files?.length ?? 0;
+    liste.textContent = n ? `${n} fichier${n > 1 ? 's' : ''} joint${n > 1 ? 's' : ''} : ${[...champ.files!].map((f) => f.name).join(', ')}` : '';
+  };
+  champ?.addEventListener('change', lister);
+  if (zone && champ) {
+    ['dragenter', 'dragover'].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add('depot__zone--survol'); }));
+    ['dragleave', 'drop'].forEach((t) => zone.addEventListener(t, () => zone.classList.remove('depot__zone--survol')));
+    zone.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files.length) { champ.files = e.dataTransfer.files; lister(); } });
+  }
+</script>

@@ -52,7 +52,7 @@ Verbe : tracer, puis découvrir de bas en haut. Tout passe par `data-motion` (mo
   (65 % du segment en mouvement, 35 % tenu), un filet lichen (`.trait__couture`) suit le bord. La légende apparaît avec le
   premier rang, sous l'étiquette « Isolation de façade ».
   - Bureau (≥ 1024 px, scène qui tient dans l'écran) : la scène entière (titre et dessin) est collante dans
-    `.ouverture-piste`, course 140 vh (`::after` de 140 vh, classe `est-piste` posée par trait.ts) ; attente de 10 % avant le
+    `.ouverture-piste`, course 80 vh (`::after` de 80 vh, révision 2 ; classe `est-piste` posée par trait.ts) ; attente de 10 % avant le
     premier rang, scrub 0,5. Repères : 0 % dessin seul, 30 % un rang, 50 % deux rangs, 100 % photo entière.
   - Mobile, fiche grange, écran bas : une fois au passage (centre du trait à 60 % de l'écran), 1,2 s.
 - Entrées : `rideau` (clip de bas en haut, même verbe) sur les trois photos de la grange et la longère ; rien d'autre.

@@ -1,17 +1,19 @@
 ---
-// Fin de page : un seul geste, décrire son projet.
+// Fin de page : un seul geste, décrire son projet. Titre et bouton déclinés selon le type de travaux de la page ;
+// le bouton présélectionne ce type dans le formulaire du devis. Texte neutre sur les pages sans type.
 import { u } from '../lib/url';
 import { tel } from '../data/site';
-import { CTA } from '../data/gabarit';
-import { fr } from '../lib/fr';
-interface Props { titre?: string }
-const { titre = fr('Une pièce en plus ? Parlons-en.') } = Astro.props;
+import { appelPour } from '../data/gabarit';
+interface Props { titre?: string; service?: string | null }
+const { titre, service = null } = Astro.props;
+const a = appelPour(service);
+const href = u('/devis/') + (a.travaux ? `?travaux=${encodeURIComponent(a.travaux)}` : '');
 ---
 <section class="section appel">
   <div class="enveloppe appel__rang">
-    <h2 class="section__titre">{titre}</h2>
+    <h2 class="section__titre">{titre ?? a.titre}</h2>
     <div class="appel__actes">
-      <a class="bouton bouton--principal" href={u('/devis/')}>{CTA}</a>
+      <a class="bouton bouton--principal" href={href}>{a.bouton}</a>
       {tel && <a class="lien" href={tel.href}>{tel.texte}</a>}
     </div>
   </div>

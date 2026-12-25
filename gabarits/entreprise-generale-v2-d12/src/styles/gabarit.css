@@ -12,7 +12,8 @@ h1, h2, h3 { font-family: var(--f-titre); font-weight: 800; letter-spacing: -0.0
 .blanc .horaires__statut[data-ouvert='true'] { color: inherit; }
 .bande .section { padding-block: 0; border: 0; }
 .titre2 { font-size: var(--t-xl); margin-bottom: calc(var(--u) * 3); }
-.legende { font-size: var(--t-petit); color: var(--c-discret); margin-top: 0.5rem; max-width: 60ch; }
+.legende { font-size: max(var(--t-petit), 0.9375rem); color: var(--c-discret); margin-top: 0.5rem; max-width: 60ch; }
+.nuit .legende { color: #D3DCF8; }
 
 /* Titre aux deux bords */
 .bords { font-size: var(--corps); overflow-wrap: break-word; }
@@ -21,40 +22,72 @@ h1, h2, h3 { font-family: var(--f-titre); font-weight: 800; letter-spacing: -0.0
 .tete { padding-block: calc(var(--u) * 2) calc(var(--u) * 4); }
 .tete .bords { margin-block: calc(var(--u) * 2) calc(var(--u) * 3); }
 
-/* Ouverture de l'accueil. Base (sans mouvement) : titre, accroche, façade en plein cadre. */
-.ouv { --o: 1; position: relative; padding-block: calc(var(--u) * 2) calc(var(--u) * 3); }
-.ouv__titre { padding-inline: var(--marge); }
-.ouv__chapo { padding-inline: var(--marge); margin-block: calc(var(--u) * 2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 3); }
+/* Ouverture de l'accueil (révision finale) : la scène part en grand sur l'arche coffrée (neuf-04), posée sur le cintre de
+   la façade finie (neuf-01, fenêtre inset 5,3 / 14,1 / 48,7 / 39,9 %, arches superposées à l'échelle 0,46) et agrandie
+   pour remplir le cadre (échelle 1/0,46 autour du point fixe 73,9 % 9,8 %). Sur toute la course : le cintre s'ouvre sur
+   la baie posée (o 0,06 → 0,4), puis la brique autour (o 0,5 → 0,92), pendant que le cadre recule jusqu'à la façade
+   entière (o 0,2 → 1), cadre 4/3 jamais recadré. Étapes nommées sur l'image. Sans mouvement : la façade entière. */
+.ouv { --o: 1; --q: clamp(0, calc((var(--o) - 0.2) / 0.8), 1); --z: calc(1 + 1.174 * (1 - var(--q) * var(--q) * (3 - 2 * var(--q))));
+  --r: calc(36 * clamp(0, calc((var(--o) - 0.06) / 0.34), 1) + 134 * clamp(0, calc((var(--o) - 0.5) / 0.42), 1));
+  --pad: max(var(--marge), calc((100% - var(--largeur)) / 2));
+  position: relative; display: flex; flex-direction: column; padding: calc(var(--u) * 2) var(--pad) calc(var(--u) * 3); }
+.ouv__titre { margin: 0; }
+.ouv__image { position: relative; margin: calc(var(--u) * 1.5) calc(-1 * var(--pad)) 0; aspect-ratio: 4 / 3; overflow: hidden; }
+.ouv__scene { position: absolute; inset: 0; transform-origin: 73.9% 9.8%; scale: var(--z); }
+.ouv__scene img { width: 100%; height: 100%; object-fit: cover; }
+.ouv__coffrage { display: none; }
+/* révision finale 2 : bords du coffrage fondus dès que le cadre recule (plus de rectangle incrusté), fondu plus long */
+.motion .ouv__coffrage { display: block; position: absolute; inset: 5.3% 14.1% 48.7% 39.9%; --f: calc(var(--q) * 16%);
+  opacity: clamp(0, calc((0.92 - var(--o)) / 0.3), 1);
+  -webkit-mask-image: radial-gradient(ellipse calc(var(--r) * 1%) calc(var(--r) * 1.333%) at 50% 63%, transparent 93%, #000 100%), linear-gradient(to right, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent), linear-gradient(to bottom, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image: radial-gradient(ellipse calc(var(--r) * 1%) calc(var(--r) * 1.333%) at 50% 63%, transparent 93%, #000 100%), linear-gradient(to right, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent), linear-gradient(to bottom, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent);
+  mask-composite: intersect; }
+/* étapes hors de la photo, 15-18 px, blanc plein pour l'étape en cours ; au téléphone, trois vues cadrées à l'identique */
+.ouv__etapes { list-style: none; margin: var(--u) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; font-size: 0.9375rem; line-height: 1.3; color: #D3DCF8; }
+.ouv__etapes li { display: grid; gap: 0.4rem; align-content: start; }
+.ouv__etapes li > span:last-child { border-top: 3px solid transparent; padding-top: 0.35rem; }
+.ouv__etapes b { color: #F6F5F0; font-weight: 800; margin-right: 0.2em; }
+.ouv__vue { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.ouv__vue img { width: 100%; height: 100%; object-fit: cover; }
+.ouv__vue--baie img { transform-origin: 73.9% 9.8%; scale: 2.174; }
+html:not(.motion) .ouv__etapes li, .ouv[data-etape='1'] .ouv__etapes li:nth-child(1), .ouv[data-etape='2'] .ouv__etapes li:nth-child(2), .ouv[data-etape='3'] .ouv__etapes li:nth-child(3) { color: #F6F5F0; font-weight: 700; }
+html.motion .ouv[data-etape='1'] .ouv__etapes li:nth-child(1) > span:last-child, html.motion .ouv[data-etape='2'] .ouv__etapes li:nth-child(2) > span:last-child, html.motion .ouv[data-etape='3'] .ouv__etapes li:nth-child(3) > span:last-child, html:not(.motion) .ouv__etapes li:nth-child(3) > span:last-child { border-top-color: #F6F5F0; }
+.ouv__legende { color: #F6F5F0; }
+@media (min-width: 768px) { html.motion .ouv__vue { display: none; } .ouv__etapes { font-size: 1rem; flex: 1 1 100%; } }
+@media (min-width: 1100px) and (min-height: 560px) {
+  .ouv__etapes { grid-template-columns: none; gap: 0.6rem; font-size: 1.0625rem; margin: 0 0 calc(var(--u) * 1.5); max-width: 22rem; }
+}
+.ouv__legende { margin-top: var(--u); }
+.ouv__chapo { margin-top: calc(var(--u) * 2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 3); }
 .ouv__chapo p { max-width: 46ch; }
-.ouv__image { position: relative; width: min(100%, 1440px); margin-inline: auto; aspect-ratio: 4 / 3; max-height: 1080px; overflow: hidden; }
-.ouv__image img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.ouv__image::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--o);
-  background: linear-gradient(to bottom, rgb(31 63 191 / 0.82), rgb(31 63 191 / 0.35) 14%, transparent 30%), linear-gradient(to top, #1F3FBF 2%, rgb(31 63 191 / 0.7) 16%, transparent 40%); }
-/* La scène et les fenêtres ne sont jamais masquées par le fondu d'entrée du socle (image LCP, clip-path seul). */
 html.motion .ouv[data-motion]:not(.est-visible), html.motion [data-motion='porte']:not(.est-visible) { opacity: 1; translate: none; }
 html.motion [data-motion='porte']:not(.est-visible) { clip-path: inset(16% 24% 16% 24%); }
-.ouv__legende { padding-inline: var(--marge); }
-
-/* Mouvement, mobile : l'image 4/5 se loge entre les deux moitiés, 60 % de large au départ, sans épinglage. */
-@media (max-width: 767px) {
-  .motion .ouv { --o: 0; --img-h: min(calc((100vw - 2 * var(--marge)) * 1.25), 44svh); }
-  .motion .ouv__titre { display: flex; flex-direction: column; gap: calc(var(--img-h) + 1rem); }
-  .motion .ouv__image { position: absolute; top: calc(var(--u) * 2 + var(--corps) * 1.05 + 0.5rem); left: var(--marge); width: calc(100% - 2 * var(--marge)); height: var(--img-h); aspect-ratio: auto; clip-path: inset(0 calc((1 - var(--o)) * 40%) 0 0); }
-  .motion .ouv__image img { transform: translateX(calc((1 - var(--o)) * -20%)); } /* la baie reste au centre de la fenêtre */
-  .motion .ouv__chapo { flex-direction: column-reverse; align-items: flex-start; margin-bottom: var(--u); }
-}
-/* Mouvement, bureau : scène plein écran ; la fenêtre est décalée à gauche et ancrée en bas, puis s'ouvre. */
+@media (max-width: 767px) { .motion .ouv { --o: 0; } }
+/* 768-1099 : titre d'un seul tenant au-dessus, image au plus grand sous lui, texte dessous */
 @media (min-width: 768px) and (min-height: 560px) {
-  .motion .ouv { --o: 0; height: min(calc(100svh - var(--entete-h)), 1080px); padding: 0; overflow: hidden; }
-  .motion .ouv__image { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; max-height: none;
-    clip-path: inset(calc((1 - var(--o)) * 46%) calc((1 - var(--o)) * 50%) calc((1 - var(--o)) * 13%) calc((1 - var(--o)) * 28%)); }
-  .motion .ouv__image img { transform: translate(calc((1 - var(--o)) * -23%), calc((1 - var(--o)) * 37%)); }
-  .motion .ouv__titre { position: absolute; inset: calc(var(--u) * 2) 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-  .motion .ouv__chapo { position: absolute; z-index: 2; right: var(--marge); top: 34%; width: min(24rem, 38%); padding: 0; margin: 0; flex-direction: column; align-items: flex-start; opacity: calc(1 - var(--o) * 3); }
-  .motion .ouv__legende { position: absolute; z-index: 2; margin: 0; padding: 0; color: #F6F5F0;
-    left: calc((1 - var(--o)) * 28% + var(--o) * var(--marge));
-    bottom: calc((1 - var(--o)) * (13% - 3.5rem) + var(--o) * 1.25rem);
-    max-width: calc(22% + var(--o) * 24%); }
+  .motion .ouv { --o: 0; }
+  .ouv { --corps: min(4.6vw, 3.5rem); --reserve: 170px; --fh: calc(min(100svh - var(--entete-h), 1080px) - 3 * var(--u) - 1.2 * var(--corps) - var(--u) - var(--reserve));
+    height: min(calc(100svh - var(--entete-h)), 1080px); overflow: hidden; padding-block: calc(var(--u) * 1.5); }
+  .ouv__titre > span { display: block; } .ouv__d { text-align: right; }
+  .ouv__image { align-self: start; margin: var(--u) 0 0; width: min(100% + 2 * var(--pad), calc(var(--fh) * 4 / 3)); }
+  .ouv__cote { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 calc(var(--u) * 2); }
+  .ouv__chapo { margin-top: var(--u); }
+}
+/* ≥ 1100 : « Construction neuve » en haut, la façade à fond perdu à gauche (≥ 60 % de la largeur), « à Malonne » juste
+   à droite de son haut, légende, texte et bouton groupés dessous dans la même colonne */
+@media (min-width: 1100px) and (min-height: 560px) {
+  .ouv { --corps: min(5vw, 4.5rem); --reserve: 0px; --fh: calc(min(100svh - var(--entete-h), 1080px) - 3 * var(--u) - 1.1 * var(--corps) - var(--u));
+    --iw: min(calc(var(--fh) * 4 / 3), 66vw); display: grid; grid-template-columns: var(--iw) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    column-gap: calc(var(--u) * 2); padding-left: 0; }
+  .ouv__titre { grid-area: 1 / 1 / 3 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; pointer-events: none; position: relative; z-index: 1; }
+  .ouv__titre > span { display: block; }
+  .ouv__g { grid-area: 1 / 1 / 2 / -1; padding-left: max(var(--marge), calc((100vw - var(--largeur)) / 2)); } .ouv__d { grid-area: 2 / 2 / 3 / 3; align-self: start; margin-top: calc(var(--u) * -0.25); }
+  .ouv__image { grid-area: 2 / 1 / 3 / 2; width: var(--iw); margin: var(--u) 0 0; align-self: start; }
+  .ouv__cote { grid-area: 2 / 2 / 3 / 3; align-self: end; display: block; }
+  .ouv__legende { margin-top: 0; }
+  .ouv__chapo { flex-direction: column; align-items: flex-start; }
+  .ouv__chapo p { max-width: 36ch; }
 }
 
 /* La maison à la baie cintrée : 7/5 puis 5/7 */
@@ -78,30 +111,30 @@ html.motion [data-motion='porte']:not(.est-visible) { clip-path: inset(16% 24% 1
 .liens { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
 .liens a { display: inline-flex; min-height: 44px; align-items: center; }
 
-/* Rangées à ouverture : titre aux deux bords, image au centre */
-.rangee { border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 2); }
-.rangee a { display: grid; gap: var(--u); grid-template-columns: minmax(0, 1fr); text-decoration: none; }
-.rangee__mot { font-weight: 800; letter-spacing: -0.01em; font-size: var(--t-l); line-height: 1.1; }
-.rangee__mot:last-child { text-align: right; }
-.rangee__image { display: block; aspect-ratio: 4 / 3; overflow: hidden; width: 100%; max-width: 640px; justify-self: center; }
+/* Cartes des réalisations (révision 1, Rangee.astro) : grandes photos, nom complet dessous. Au repos la photo est une
+   fenêtre ancrée en bas à gauche (inset 6 %) ; au survol et au focus elle s'ouvre au cadre. */
+.cartes { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cartes--quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 4) calc(var(--u) * 2); } }
+.rangee__titre { font-size: inherit; margin: 0; }
+.rangee a { display: grid; gap: var(--u); text-decoration: none; }
+.rangee__image { display: block; aspect-ratio: 4 / 3; overflow: hidden; width: 100%; background: var(--c-ligne); }
 .rangee__image img { width: 100%; height: 100%; object-fit: cover; }
-.rangee__mot { transition: color 0.3s ease; }
-@media (prefers-reduced-motion: no-preference) {
-  .rangee__image { transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
-  .rangee__image img { transition: scale 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
-}
-@media (min-width: 900px) {
-  .rangee a { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 3); }
-  .rangee__image { width: 13rem; aspect-ratio: 3 / 2; }
-  .rangee__image img { scale: 1.14; }
-  .rangee a:hover .rangee__image, .rangee a:focus-visible .rangee__image { width: 22rem; }
+.rangee__mot { font-weight: 800; letter-spacing: -0.01em; font-size: var(--t-l); line-height: 1.1; transition: color 0.3s ease; }
+.cartes--quatre .rangee__mot { font-size: calc(var(--t-l) * 0.85); }
+.rangee .legende { margin-top: 0.35rem; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rangee__image { clip-path: inset(6% 6% 0 0); transition: clip-path 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+  .rangee__image img { transform-origin: 0 100%; scale: 1.06; transition: scale 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+  .rangee a:hover .rangee__image, .rangee a:focus-visible .rangee__image { clip-path: inset(0); }
   .rangee a:hover .rangee__image img, .rangee a:focus-visible .rangee__image img { scale: 1; }
-  .rangee a:hover .rangee__mot, .rangee a:focus-visible .rangee__mot { color: var(--c-accent); }
 }
+.rangee a:hover .rangee__mot, .rangee a:focus-visible .rangee__mot { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
 
 /* Photos des pages intérieures, jamais au-delà de leur largeur maximale */
 .photo { margin-inline: auto; width: 100%; }
 .photo .cadre { --ratio: 4 / 3; }
+.galerie .photo { margin-inline: 0; }
 .galerie { display: grid; gap: calc(var(--u) * 4) calc(var(--u) * 2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
 .fiche-faits div { border-top: 1px solid var(--c-ligne); padding-block: var(--u); }
 .fiche-faits dt { color: var(--c-discret); font-size: var(--t-petit); }
@@ -114,38 +147,146 @@ html.motion [data-motion='porte']:not(.est-visible) { clip-path: inset(16% 24% 1
 .bouton:active { translate: 0 1px; }
 .titres a:hover > :last-child, .titres a:focus-visible > :last-child { color: inherit; }
 
-/* Seuil des pages intérieures (Seuil.astro) : h1 en sous-grille sur trois rangées, le centre dans celle du milieu. */
+/* Seuil des pages intérieures (Seuil.astro, révision 1) : les deux moitiés du h1 sur les rangées 1 et 2 (diagonale
+   gauche puis droite, d'un seul tenant), le centre dessous ; la colonne « cote » à côté du centre en grand écran. */
 .seuil { --o: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; margin-block: calc(var(--u) * 2) calc(var(--u) * 3); }
-.seuil .seuil__titre { grid-area: 1 / 1 / 4 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; margin: 0; pointer-events: none; }
+@media (min-width: 768px) { .seuil { --corps: min(5.6vw, 5.5rem); } }
+.seuil .seuil__titre { grid-area: 1 / 1 / 3 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; margin: 0; pointer-events: none; }
 .seuil__titre > span:first-child { grid-row: 1; grid-column: 1 / -1; }
-.seuil__titre > span:last-child { grid-row: 3; grid-column: 1 / -1; }
-.seuil__centre { grid-area: 2 / 1 / 3 / -1; position: relative; z-index: 1; min-width: 0; margin-block: calc(var(--u) * 1.5) calc(var(--u) * 2); }
+.seuil__titre > span:last-child { grid-row: 2; grid-column: 1 / -1; }
+.seuil__centre { grid-area: 3 / 1 / 4 / -1; position: relative; z-index: 1; min-width: 0; margin-block: calc(var(--u) * 2.5) calc(var(--u) * 1.5); }
+.seuil__cote { grid-area: 4 / 1 / 5 / -1; min-width: 0; margin-top: calc(var(--u) * 1.5); }
 .seuil__centre > .chapeau + * { margin-top: calc(var(--u) * 1.5); }
-/* photo : la fenêtre part décalée à gauche et ancrée en bas (comme l'accueil), puis s'ouvre au cadre */
+.seuil__type { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--t-petit); color: var(--c-discret); }
+/* photo : la fenêtre part décalée à gauche et ancrée en bas, puis s'ouvre au cadre ; tout le titre et la photo tiennent au premier écran */
 .seuil--photo .photo { margin-inline: 0; }
-.seuil--photo .cadre { clip-path: inset(calc((1 - var(--o)) * 10%) calc((1 - var(--o)) * 30%) 0 0); }
+.seuil--photo .cadre { max-height: max(15rem, calc(100svh - 20rem)); clip-path: inset(calc((1 - var(--o)) * 6%) calc((1 - var(--o)) * 12%) 0 0); }
 .seuil--photo .cadre img { transform: translateX(calc((1 - var(--o)) * -12%)) scale(calc(1 + (1 - var(--o)) * 0.12)); transform-origin: 0 100%; }
-.seuil--photo .legende { max-width: calc(70% + var(--o) * 30%); }
+.seuil--photo .legende { max-width: calc(88% + var(--o) * 12%); }
+@media (min-width: 900px) {
+  /* révision 2 : la photo prend sa largeur réelle (jusqu'aux deux tiers), le texte se loge contre elle, en haut, en grand */
+  .seuil--photo { grid-template-columns: auto minmax(18rem, 1fr); column-gap: calc(var(--u) * 5); }
+  .seuil--photo .seuil__centre { grid-area: 3 / 1 / 4 / 2; margin-bottom: 0; }
+  .seuil--photo .seuil__centre .photo { width: min(var(--lm), 60vw, calc(0.66 * var(--largeur)), 780px); } /* sans svh : stable en capture pleine page */
+  .seuil--photo .seuil__cote { grid-area: 3 / 2 / 4 / 3; align-self: start; margin: calc(var(--u) * 2.5) 0 0; }
+  .seuil--photo .seuil__cote .chapeau { font-size: var(--t-l); line-height: 1.3; color: inherit; }
+}
 html.motion .seuil[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
 .motion .seuil--photo { --o: 0; }
 /* texte, liste : le centre en colonne décalée de 28 % (la place de la fenêtre de l'accueil) */
 .seuil--texte .seuil__centre, .seuil--liste .seuil__centre { max-width: 42rem; }
 .seuil--liste .inclus li:last-child { border-bottom: 1px solid var(--c-ligne); }
-/* vide : la fenêtre fermée */
-.seuil__fenetre { display: block; width: clamp(7rem, 30%, 20rem); aspect-ratio: 3 / 2; margin-left: 12%; border: 2px solid #9FB3F0; }
 /* feuille : le formulaire sur blanc au centre */
 .feuille { background: #F6F5F0; color: #13256E; --c-texte: #13256E; --c-fond: #FFFFFF; --c-discret: #3D4A7A; --c-ligne: rgb(19 37 110 / 0.22); --c-accent: #1F3FBF; --c-sur-accent: #F6F5F0; --focus: #0b57d0;
   padding: clamp(1.25rem, 4vw, 3rem); max-width: 46rem; }
-.seuil--feuille .seuil__titre > span:last-child { grid-row: 2; align-self: start; }
-.seuil--feuille .seuil__centre { grid-row: 3; }
 @media (min-width: 900px) {
   .seuil--texte .seuil__centre, .seuil--liste .seuil__centre { margin-left: 28%; }
-  .seuil__fenetre { margin-left: 28%; width: 22%; }
 }
 @media (min-width: 1100px) {
-  .seuil--feuille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; column-gap: calc(var(--u) * 3); }
-  .seuil--feuille .seuil__titre { grid-area: 1 / 1 / 3 / -1; }
-  .seuil--feuille .seuil__titre > span:last-child { grid-row: 2; grid-column: 2; }
-  .seuil--feuille .seuil__centre { grid-area: 2 / 1 / 3 / 2; margin-left: 10%; margin-top: calc(var(--u) * 0.5); }
+  .seuil--feuille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); }
+  .seuil--feuille .seuil__centre { grid-area: 3 / 1 / 4 / 2; margin-bottom: 0; }
+  .seuil--feuille .feuille { max-width: none; }
+  .seuil--feuille .seuil__cote { grid-area: 3 / 2 / 4 / 3; margin-top: calc(var(--u) * 2.5); }
 }
+.seuil__cote .section { padding: 0; border: 0; margin-top: calc(var(--u) * 3); }
+.seuil__cote .enveloppe { padding-inline: 0; max-width: none; }
+.seuil__cote .grille { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.5); }
+.seuil__cote .section__titre { font-size: var(--t-l); }
 .numero-adresse { font-style: normal; font-weight: 800; font-size: var(--t-l); line-height: 1.15; }
+
+/* Le chantier, étape par étape (fiches, révision 1) : photos dans l'ordre avant, pendant, terminé, alignées sur la grille. */
+.etapes { counter-reset: etape; }
+.etapes > li { counter-increment: etape; }
+.etapes__nom { font-weight: 800; font-size: var(--t-l); margin-bottom: var(--u); }
+.etapes__nom::before { content: counter(etape, decimal-leading-zero) ' · '; color: var(--c-discret); } /* révision 2 : plus d'accent (faux échec de contraste) */
+/* Zone : schéma sans échelle (étiquettes avec halo, ≥ 12 px à 390) */
+.carte-zone svg { display: block; width: 100%; height: auto; }
+.carte-zone__aire { fill: rgb(31 63 191 / 0.10); stroke: #1F3FBF; stroke-width: 2; }
+.carte-zone__aire--fort { fill: rgb(31 63 191 / 0.18); }
+.carte-zone__point { fill: #13256E; stroke: #F6F5F0; stroke-width: 4; }
+.carte-zone text { font: 600 22px/1 var(--f-titre); fill: #13256E; paint-order: stroke; stroke: #F6F5F0; stroke-width: 6px; stroke-linejoin: round; }
+.carte-zone .carte-zone__nom { font-weight: 800; font-size: 28px; }
+
+/* Révision 2 */
+/* Titre court : pas de décalage aux deux bords (« Votre projet », « Garage et piscine ») */
+/* révision finale 3 : la règle des deux bords vaut pour tous les titres (première moitié sur le bord gauche de la grille,
+   seconde moitié calée sur son bord droit), courts compris */
+/* Index (révision finale 3) : rangées à ouverture dès 1024 (moitié gauche en haut, photo 4/3 de taille fixe, moitié
+   droite en bas) ; dessous, grille régulière 1 puis 2 colonnes, photo 4/3 pleine largeur de sa colonne. */
+.lignes-real { list-style: none; padding-block: 0; display: grid; gap: calc(var(--u) * 4) calc(var(--u) * 2); }
+@media (min-width: 600px) and (max-width: 1023px) { .lignes-real { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ligne { min-width: 0; }
+.ligne__lien { display: grid; gap: var(--u); text-decoration: none; color: inherit; }
+.ligne__titre { font-size: var(--t-l); margin: 0; transition: color 0.3s ease; text-wrap: balance; overflow-wrap: break-word; }
+.ligne__image { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-ligne); order: -1; }
+.ligne__image img { width: 100%; height: 100%; object-fit: cover; }
+.ligne__lien:hover .ligne__titre, .ligne__lien:focus-visible .ligne__titre { color: #1F3FBF; }
+.ligne__lien:hover .ligne__titre > span, .ligne__lien:focus-visible .ligne__titre > span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.ligne__texte { margin-top: calc(var(--u) * 0.75); font-size: var(--t-m); max-width: 52ch; }
+@media (min-width: 1024px) {
+  .lignes-real { gap: 0; }
+  .ligne { --iw: clamp(15rem, 24vw, 21rem); display: grid; grid-template-columns: minmax(0, 1fr) var(--iw) minmax(0, 1fr); column-gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 2.5); border-top: 1px solid var(--c-ligne); }
+  .ligne:last-child { border-bottom: 1px solid var(--c-ligne); }
+  .ligne__lien { grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-rows: auto auto; row-gap: 0; }
+  .ligne__titre { display: contents; font-size: clamp(2rem, 3.4vw, 3.25rem); }
+  .ligne__titre > span { font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  .ligne__g { grid-area: 1 / 1; align-self: start; }
+  .ligne__d { grid-area: 2 / 3; align-self: end; text-align: right; }
+  .ligne__image { grid-area: 1 / 2 / 3 / 3; order: 0; }
+  .ligne__texte { grid-column: 3; justify-self: end; text-align: right; margin-top: calc(var(--u) * 0.5); font-size: var(--t-s, 1rem); color: var(--c-discret); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ligne__image { clip-path: inset(10% 14% 0 0); transition: clip-path 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+  .ligne__image img { transform-origin: 0 100%; scale: 1.06; transition: scale 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+  .ligne__lien:hover .ligne__image, .ligne__lien:focus-visible .ligne__image { clip-path: inset(0); }
+  .ligne__lien:hover .ligne__image img, .ligne__lien:focus-visible .ligne__image img { scale: 1; }
+}
+/* Accueil, bloc nuit : les liens d'abord (blanc, souligné, flèche), les travaux compris en dessous d'eux */
+#services .inclus li { font-size: var(--t-m); font-weight: 600; letter-spacing: 0; }
+#services .titres a > :first-child { color: #F6F5F0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+#services .titres a > :first-child::after { content: '\00a0→'; }
+/* Devis : sous 1100 px, le téléphone avant le formulaire */
+@media (max-width: 1099px) {
+  .seuil--feuille .seuil__cote { grid-area: 3 / 1 / 4 / -1; margin-top: calc(var(--u) * 2); }
+  .seuil--feuille .seuil__centre { grid-area: 4 / 1 / 5 / -1; }
+}
+.zone__adresse { max-width: 42rem; }
+/* Fiches : respiration sous la tête (révision 2). Mesuré : sans elle, à 1440, des noms d'étape tombent à moitié sous
+   l'en-tête collant aux pas de défilement du contrôle (faux échec de contraste). */
+@media (min-width: 1100px) { .fiche-suite { padding-top: calc(clamp(3.5rem, 8vw, 7.5rem) + 6rem); } }
+
+/* Fiches (révision finale) : trois faits vérifiés sous le chapeau, en lignes séparées par un filet */
+.faits { margin: calc(var(--u) * 1.5) 0 0; display: grid; gap: 0; max-width: 52ch; }
+.faits > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 var(--u); padding-block: 0.6rem; border-top: 1px solid currentColor; }
+.faits dt { font-weight: 700; font-size: 0.9375rem; }
+.faits dd { margin: 0; }
+@media (max-width: 479px) { .faits > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Révision finale 3 */
+/* Accueil 390 : les huit chantiers sur deux colonnes */
+@media (max-width: 699px) { .cartes--quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 2.5) var(--u); } .cartes--quatre .rangee__mot { font-size: 1.0625rem; overflow-wrap: break-word; hyphens: auto; } }
+/* Relance de fin de page : aplat outremer, distinct du pied bleu nuit */
+.relance .numero a { color: inherit; }
+/* Entreprise : photo calée sur son titre, équipe en liste à filets, données légales reléguées en pied de section */
+.equipe .figure, .equipe figure { margin-inline: 0; }
+.equipe__photo .cadre, .equipe__photo figure > * { margin-inline: 0; }
+.equipe__liste { list-style: none; padding: 0; margin: 0; }
+.equipe__liste .personne { padding-block: calc(var(--u) * 1.25); border-top: 1px solid var(--c-ligne); }
+.equipe__liste .personne:last-child { border-bottom: 1px solid var(--c-ligne); }
+.equipe__liste p { margin: 0; }
+.equipe__liste .personne__nom { font-weight: 800; font-size: var(--t-m); }
+.equipe__liste .personne__role { font-size: var(--t-m); }
+.legal { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: calc(var(--u) * 4) 0 0; padding-top: var(--u); border-top: 1px solid var(--c-ligne); font-size: 0.9375rem; color: var(--c-discret); }
+.legal > div { display: flex; gap: 0.4em; } .legal dt { font-weight: 700; } .legal dd { margin: 0; }
+/* Devis : le contact direct reste collé à côté du formulaire au défilement (plus de grand vide bleu) ; mention des
+   coordonnées détachée du bouton et au corps des autres aides */
+@media (min-width: 1100px) { .seuil--feuille .seuil__cote { position: sticky; top: calc(var(--entete-h, 4.5rem) + var(--u) * 2); align-self: start; } }
+.devis__donnees { margin-top: calc(var(--u) * 1.5); font-size: 0.875rem; color: var(--c-discret); max-width: 52ch; }
+.equipe__travaux { margin-top: calc(var(--u) * 5); }
+/* Sans mouvement (révision finale 3) : la séquence en trois vues légendées, en rangée de miniatures sous le héros ;
+   le héros prend sa hauteur naturelle (rien n'est coupé) */
+@media (min-width: 768px) { html:not(.motion) .ouv { height: auto; overflow: clip; } }
+@media (min-width: 1100px) and (min-height: 560px) {
+  html:not(.motion) .ouv__etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; max-width: none; font-size: 0.875rem; margin-top: calc(var(--corps) * 1.6); }
+  html:not(.motion) .ouv__cote { align-self: start; }
+}

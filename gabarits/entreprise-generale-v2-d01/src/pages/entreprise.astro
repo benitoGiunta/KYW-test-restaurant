@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import { site, e, tel, adresseLigne } from '../data/site';
-import { capacites, equipeNette, experienceFondateur, fondateur, legende } from '../data/metier';
+import { equipeNette, etat, experienceFondateur, fondateur, legende } from '../data/metier';
 import Photo from '../components/Photo.astro';
 import { fr, de, liste } from '../lib/fr';
 import { u } from '../lib/url';
@@ -41,14 +41,14 @@ const communes = site.zone?.communes ?? [];
             </ul>
           )}
         </div>
-        {chantier && <figure class="entreprise__photo"><Photo src={chantier} sizes="(min-width: 1024px) 40vw, 100vw" prioritaire /><figcaption>{legende(chantier)}</figcaption></figure>}
+        {chantier && <figure class="entreprise__photo"><Photo src={chantier} sizes="(min-width: 1024px) 40vw, 100vw" prioritaire /><figcaption>{legende(chantier)}{etat(chantier) && <span class="etat cond">{etat(chantier)}</span>}</figcaption></figure>}
       </div>
     </div>
   </section>
   {site.engagements && (
-    <section class="section">
+    <section class="section section--claire">
       <div class="enveloppe">
-        <h2 class="section__titre">Cinq choses tenues</h2>
+        <h2 class="section__titre">Cinq engagements</h2>
         <ol class="filets engagements">{site.engagements.map((x, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ol>
       </div>
     </section>
@@ -71,29 +71,22 @@ const communes = site.zone?.communes ?? [];
       </div>
     </div>
   </section>
+  {/* Jury final 2 : plus d'extrait de la Banque-Carrefour (ONSS, statut, capacités) ; une seule ligne légale. */}
   <section class="section admin">
-    <div class="enveloppe">
-      <h2 class="section__titre">Données de l’entreprise</h2>
-      <dl class="faits">{faits.map((f) => <div><dt class="coord">{f.k}</dt><dd class="cond">{f.v}</dd>{f.d && <dd class="faits__detail">{f.d}</dd>}</div>)}</dl>
-    </div>
+    <p class="enveloppe admin__ligne">{fr([e.nom, e.forme ? e.forme.replace(/\s*\(.*\)$/, '') : null, e.fondee ? `fondée en ${e.fondee}` : null, e.bce ? `BCE ${e.bce}` : null].filter(Boolean).join(' · '))}</p>
   </section>
-  {capacites && capacites.items.length > 0 && (
-    <section class="section section--admin">
-      <div class="enveloppe">
-        <h2 class="section__titre">{capacites.nom}</h2>
-        {capacites.depuis && <p class="chapeau">{fr(`${capacites.depuis}, ${capacites.items.length} au total.`)}</p>}
-        <ol class="caps">{capacites.items.map((c, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{c}</span></li>)}</ol>
-      </div>
-    </section>
-  )}
 </Base>
 <style>
+  .admin__ligne { font-size: 0.875rem; color: var(--c-discret); }
   .entreprise__tete { display: grid; gap: 2rem; margin-block: 0.5rem 0; }
   .entreprise__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .entreprise__photo figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--c-discret); }
   .equipe { margin-top: 1.5rem; }
   .section--admin { padding-top: 0; }
-  .admin .section__titre { font-size: var(--t-xl); margin-bottom: 1.5rem; }
+  .admin__titre { margin-bottom: 0.75rem; }
+  .admin, .section--admin { font-size: 0.9375rem; }
+  .caps-ligne { max-width: 75ch; color: var(--c-discret); }
+  .faits dd { margin: 0.2rem 0 0; }
   .entreprise h1 { font-size: clamp(3rem, 12vw, 4.5rem); }
   .entreprise__fondateur { font-size: var(--t-m); }
   .faits { display: grid; grid-template-columns: minmax(0, 1fr); }

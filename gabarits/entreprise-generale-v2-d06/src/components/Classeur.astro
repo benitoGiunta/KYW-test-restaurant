@@ -4,10 +4,10 @@
 // (40 vh), puis un court repos sur la pile complète. Sans timeline de défilement, en mobile, en mouvement réduit, ou
 // si un aplat ne tient pas dans la place laissée, les aplats restent en flux.
 // Un onglet ramène à son aplat ; le focus clavier pose l'aplat qui le porte.
-interface Props { feuilles: number }
-const { feuilles } = Astro.props;
+interface Props { feuilles: number; /** Toujours en flux (aucune pile collante). */ flux?: boolean }
+const { feuilles, flux = false } = Astro.props;
 ---
-<div class="classeur" data-classeur data-motion="pile" style={`--suivants:${Math.max(0, feuilles - 1)}`}>
+<div class:list={['classeur', { 'classeur--flux classeur--fixe': flux }]} data-classeur data-motion="pile" style={`--suivants:${Math.max(0, feuilles - 1)}`}>
   <div class="classeur__scene"><slot /></div>
   <div class="classeur__pas" aria-hidden="true"></div>
 </div>
@@ -19,8 +19,18 @@ const { feuilles } = Astro.props;
     const feuilles = [...scene.querySelectorAll<HTMLElement>(':scope > .intercalaire')];
     const empile = () => getComputedStyle(scene).position === 'sticky';
     const mesurer = () => {
+      if (pile.classList.contains('classeur--fixe')) return;
       pile.classList.remove('classeur--flux');
-      const trop = empile() && feuilles.some((f) => f.scrollHeight > f.clientHeight + 2);
+      // Texte d'un aplat qui dépasse : sous le bas de l'écran, ou, pour le premier, sous l'onglet 02 qui dépasse
+      // (révision collection : à 1280 × 720, le bouton du héros passait sous l'onglet 02).
+      const reserve = parseFloat(getComputedStyle(pile).getPropertyValue('--onglet-h')) || 56;
+      const deborde = (f: HTMLElement, i: number) => {
+        const corps = f.querySelector<HTMLElement>('.intercalaire__corps');
+        if (!corps) return false;
+        const bas = corps.getBoundingClientRect().bottom - (i === 0 && feuilles.length > 1 ? reserve : 0) + 2;
+        return [...corps.querySelectorAll<HTMLElement>(':scope > * > :not(.vue)')].some((x) => x.getBoundingClientRect().bottom > bas);
+      };
+      const trop = empile() && feuilles.some((f, i) => f.scrollHeight > f.clientHeight + 2 || deborde(f, i));
       pile.classList.toggle('classeur--flux', trop);
     };
     // Position de défilement où l'aplat i est posé : haut de la pile sous l'en-tête, plus i pas.

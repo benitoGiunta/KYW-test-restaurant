@@ -11,4 +11,4 @@ export const liens: LienNav[] = [
 ];
 
 const p = parcoursPrincipal();
-export const action: Action | null = p ? { href: u('/devis/'), libelle: 'Décrire mon projet', court: 'Projet' } : null;
+export const action: Action | null = p ? { href: u('/devis/'), libelle: 'Décrire mon projet', court: 'Devis' } : null;

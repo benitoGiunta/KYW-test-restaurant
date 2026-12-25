@@ -7,8 +7,8 @@ import Vignette from '../components/Vignette.astro';
 import Photo from '../components/Photo.astro';
 import Horaires from '../components/Horaires.astro';
 import { site, e, tel, adresseLigne } from '../data/site';
-import { fondateur, sujet, enCours } from '../data/metier';
-import { SITUATIONS } from '../data/situations';
+import { fondateur, court } from '../data/metier';
+import { SITUATIONS, moment } from '../data/situations';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
@@ -17,19 +17,39 @@ const fichiers = import.meta.glob<{ default: { width: number; height: number } }
 const paysage = (src: string) => { const m = fichiers[`../${src.replace(/^\.?\//, '')}`]?.default; return !!m && m.width / m.height > 1.2; };
 const adresse = adresseLigne();
 const reals = site.realisations ?? [];
-const six = ['salle-de-bain-sous-toiture', 'terrasses-et-allees', 'annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'garage-et-piscine']
+// Photos déjà montrées par le cadre et les réponses : les vignettes prennent une autre vue du même chantier.
+// Liste des services : la rénovation montre la longère rénovée (déjà vue dans la réponse « un mur à ouvrir »), pour
+// laisser la grange rénovée à la vitrine (revue de collection : vitrine sur les ouvrages finis).
+const PHOTO_LISTE: Record<string, string> = { renovation: 'photos/recadrages/transformation-02.webp' };
+const photoListe = (s: { id: string; photo?: string | null }) => PHOTO_LISTE[s.id] ?? s.photo ?? null;
+const dejaVues = [...SITUATIONS.flatMap((x) => [x.hero, ...x.photos.map((p) => p.src)]), ...(site.services ?? []).map(photoListe).filter((x): x is string => Boolean(x))];
+const six = ['terrasses-et-allees', 'annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'garage-et-piscine', 'abords-pierre-bleue']
   .map((s) => reals.find((r) => r.slug === s)).filter((r) => r !== undefined);
 ---
-<Base type="accueil" image={SITUATIONS[0]?.photos[0].src}
+<Base type="accueil" image={SITUATIONS[0]?.hero}
   description={fr(`Entreprise générale à ${commune} : salle de bain, grenier, annexe, terrasse ou mur à ouvrir. Dites ce que vous avez à faire à ${e.nom}.`)}>
   <section class="ouverture">
     <div class="enveloppe">
+      <div class="ouverture__grille">
+        <div class="ouverture__texte">
       <PhraseTrou groupe="r" accroche={fr(`Entreprise générale à ${commune}`)} debut="J’ai" liste="Ce que vous avez à faire"
         items={SITUATIONS.map((s) => ({ cle: s.cle, libelle: fr(s.libelle) }))} />
       <div class="sous-phrase">
         <a class="bouton bouton--principal" data-demande="r" href={u(`/devis/?situation=${SITUATIONS[0].cle}`)}>Préparer ma demande</a>
         <p>{fr('Choisissez dans la phrase ce que vous avez à faire : voici le service, ce qu’il comprend et les photos.')}</p>
-        <a class="vers-reponse" data-vers="r" href={`#r-${SITUATIONS[0].cle}`}><span class="vers-reponse__fleche" aria-hidden="true"></span>{fr('Notre réponse : ')}<span class="vers-reponse__nom" data-nom>{site.services!.find((v) => v.id === SITUATIONS[0].service)!.nom}</span></a>
+      </div>
+        </div>
+        <div class="cadre" aria-live="polite">
+          {SITUATIONS.map((x, n) => {
+            const s = site.services!.find((v) => v.id === x.service)!;
+            return (
+              <a class:list={['cadre__item', { 'est-choisie': n === 0 }]} href={`#r-${x.cle}`} data-groupe="r" data-reponse={x.cle}>
+                <span class="cadre__photo"><Photo src={x.hero} sizes="(min-width: 1024px) 34rem, 92vw" prioritaire={n === 0} /></span>
+                <span class="cadre__nom"><span>{fr('Notre réponse : ')}<strong>{s.nom}</strong></span><span class="cadre__etat">{fr(`${court(x.hero)} · ${moment(x.hero)}`)}</span></span>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </div>
   </section>
@@ -71,17 +91,16 @@ const six = ['salle-de-bain-sous-toiture', 'terrasses-et-allees', 'annexe-bois-t
   </section>
 
   {site.services && (
-    <section class="section" id="services">
+    <section class="section section--claire" id="services">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Tout ce que nous faisons')}</h2>
         <ul class="services-liste">
           {site.services.map((s, k) => (
             <li data-motion style={`--k:${k}`}>
-              <div>{s.photo && <Photo src={s.photo} sizes="(min-width: 768px) 208px, 104px" />}</div>
+              <div>{photoListe(s) && <Photo src={photoListe(s)} sizes="(min-width: 768px) 208px, 104px" alt="" />}</div>
               <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
               <div>
                 {s.resume && <p>{s.resume}</p>}
-                {s.photo && <figcaption>{sujet(s.photo)}{enCours(s.photo) ? fr(', en cours de chantier') : ''}</figcaption>}
               </div>
             </li>
           ))}
@@ -93,7 +112,7 @@ const six = ['salle-de-bain-sous-toiture', 'terrasses-et-allees', 'annexe-bois-t
   <section class="section">
     <div class="enveloppe">
       <h2 class="section__titre">{fr('Sorti de nos chantiers')}</h2>
-      <ul class="vignettes">{six.map((r) => <Vignette r={r} />)}</ul>
+      <ul class="vignettes">{six.map((r) => <Vignette r={r} exclure={[...dejaVues, 'photos/neuf-01.webp', 'photos/annexe-05.webp']} />)}</ul>
       <div class="actions"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
     </div>
   </section>
@@ -102,7 +121,7 @@ const six = ['salle-de-bain-sous-toiture', 'terrasses-et-allees', 'annexe-bois-t
     <div class="enveloppe deux">
       <div class="pile">
         <h2 class="section__titre">{fr('C’est chez vous ?')}</h2>
-        {site.zone?.communes && <ul class="zone-liste">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+        {site.zone?.communes && <ul class="zone-liste">{site.zone.communes.map((c) => <li>{c.charAt(0).toUpperCase() + c.slice(1)}</li>)}</ul>}
         {adresse && <address>{adresse}</address>}
         <p><a class="lien" href={u('/zone/')}>La zone d’intervention</a></p>
       </div>

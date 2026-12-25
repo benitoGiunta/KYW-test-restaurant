@@ -18,12 +18,18 @@ const entrees = (site.zone?.communes ?? []).map((c) => {
   return i < 0 ? { avant: c, ville: null, apres: '' } : { avant: c.slice(0, i), ville: commune, apres: c.slice(i + (commune?.length ?? 0)) };
 });
 // Schéma de situation (géographie publique, pas une donnée du client) : projection simple lon/lat → SVG.
-const X = (lon: number) => Math.round(((lon - 3.2) / 2.5) * 600);
-const Y = (lat: number) => Math.round(((50.9 - lat) / 1.0) * 400);
+// Contours simplifiés des provinces (quelques sommets, frontières communes partagées) : une carte qui se lit comme
+// telle, le siège à l'intérieur de sa province (jury 2).
+const X = (lon: number) => Math.round(((lon - 3.0) / 2.6) * 600);
+const Y = (lat: number) => Math.round(((50.9 - lat) / 1.15) * 400);
+const trace = (pts: number[][]) => pts.map(([lon, lat]) => `${X(lon)},${Y(lat)}`).join(' ');
 const zonesCarte = [
-  { nom: 'Brabant wallon', lon: 4.58, lat: 50.67, r: 46, cle: /brabant/i },
-  { nom: 'Hainaut', lon: 3.95, lat: 50.42, r: 92, cle: /hainaut/i },
-  { nom: 'Province de Namur', lon: 4.85, lat: 50.2, r: 96, cle: /namur/i },
+  { nom: 'Brabant wallon', lon: 4.68, lat: 50.71, cle: /brabant/i,
+    pts: [[4.10, 50.70], [4.25, 50.76], [4.55, 50.80], [5.00, 50.77], [5.05, 50.55], [4.75, 50.65], [4.55, 50.50], [4.45, 50.60]] },
+  { nom: 'Hainaut', lon: 3.82, lat: 50.50, cle: /hainaut/i,
+    pts: [[3.10, 50.78], [3.65, 50.76], [4.10, 50.70], [4.45, 50.60], [4.55, 50.50], [4.33, 50.33], [4.45, 50.10], [4.55, 49.95], [4.20, 49.97], [3.95, 50.30], [3.60, 50.40], [3.25, 50.55]] },
+  { nom: 'Province de Namur', lon: 4.86, lat: 50.13, cle: /namur/i,
+    pts: [[4.33, 50.33], [4.55, 50.50], [4.75, 50.65], [5.05, 50.55], [5.25, 50.45], [5.40, 50.30], [5.25, 50.15], [5.05, 49.95], [4.85, 49.80], [4.55, 49.95], [4.45, 50.10]] },
 ].filter((z) => (site.zone?.communes ?? []).some((c) => z.cle.test(c)));
 ---
 <Base title="Zone d’intervention" type="page" ariane={ariane}
@@ -43,8 +49,8 @@ const zonesCarte = [
         {zonesCarte.length > 0 && commune && (
           <figure class="carte">
             <svg viewBox="0 0 600 400" role="img" aria-label={fr(`Schéma de situation : ${commune} et ${liste(zonesCarte.map((z) => z.nom))}`)}>
-              {zonesCarte.map((z) => <circle cx={X(z.lon)} cy={Y(z.lat)} r={z.r} class="carte__zone" />)}
-              {zonesCarte.map((z) => <text x={X(z.lon)} y={Y(z.lat) + (z.cle.test('namur') ? 52 : 0)} text-anchor="middle" class="carte__nom">{z.nom}</text>)}
+              {zonesCarte.map((z) => <polygon points={trace(z.pts)} class:list={['carte__zone', { 'carte__zone--siege': z.cle.test('namur') }]} />)}
+              {zonesCarte.map((z) => <text x={X(z.lon)} y={Y(z.lat)} text-anchor="middle" class="carte__nom">{z.nom}</text>)}
               <circle cx={X(4.795)} cy={Y(50.44)} r="7" class="carte__point" />
               <text x={X(4.795) + 14} y={Y(50.44) + 5} class="carte__ville">{commune}</text>
             </svg>
@@ -80,7 +86,8 @@ const zonesCarte = [
   .zones { margin-top: 1.5rem; }
   .zone__grille { display: grid; gap: 2.5rem; }
   .carte svg { width: 100%; height: auto; display: block; }
-  .carte__zone { fill: rgb(237 232 225 / 0.06); stroke: var(--c-ligne); stroke-width: 1.5; }
+  .carte__zone { fill: rgb(237 232 225 / 0.05); stroke: #5a544d; stroke-width: 1.5; stroke-linejoin: round; }
+  .carte__zone--siege { fill: rgb(237 232 225 / 0.12); }
   .carte__nom { fill: var(--c-discret); font: 600 18px var(--f-texte); paint-order: stroke; stroke: var(--c-fond); stroke-width: 4px; }
   .carte__point { fill: var(--c-accent); }
   .carte__ville { fill: var(--c-texte); font: 800 26px var(--f-titre); text-transform: uppercase; paint-order: stroke; stroke: var(--c-fond); stroke-width: 5px; }

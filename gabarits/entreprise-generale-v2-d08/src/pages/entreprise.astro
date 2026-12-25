@@ -1,8 +1,9 @@
 ---
 // L'entreprise : le cartouche de légende agrandi à la page (identité, capacités), équipe en lignes, engagements.
 import Base from '../layouts/Base.astro';
-import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
+import PhotoReperee from '../components/PhotoReperee.astro';
+import { reperesDe } from '../data/reperes';
 import { site, e } from '../data/site';
 import { capacites, capacitesDepuis, experienceFondateur, fondateur } from '../data/metier';
 import { fr, de } from '../lib/fr';
@@ -10,9 +11,33 @@ import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const inscription = site.certifications?.find((g) => /BCE/.test(g.nom)) ?? null;
 const capa = site.certifications?.find((g) => /capacit/i.test(g.nom)) ?? null;
-const sources = [...new Set([inscription?.preuve, capa?.preuve].filter(Boolean))] as string[];
+// Numéro BCE écrit une seule fois (ligne BCE) : retiré du détail de l'inscription.
+const detailInscription = (inscription?.detail ?? '').replace(new RegExp('^N°\\s*[0-9.]+,\\s*'), '');
+// Source publique citée sans date de consultation (la date est une note de vérification interne).
 const suivi = site.faq?.find((q) => /suit le chantier/i.test(q.q))?.r ?? null;
-const faits = [['Entreprise', e.nom], ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f is [string, string] => Boolean(f[1]));
+const faits = [['Entreprise', e.nom], ['Forme', e.forme?.replace(/\s*\([^)]*\)/, '') ?? null], ['BCE', e.bce]].filter((f): f is [string, string] => Boolean(f[1]));
+// Revue de collection : identité du fondateur dite une seule fois ; présence sur chantier et équipe tirées de la FAQ
+// sans redire son nom ; aucune photo à la place des personnes (portrait demandé au client).
+const qualite = (fondateur?.role ?? '').split(',').map((x) => x.trim()).filter((x) => x && !/^fondateur$|chantier/i.test(x)).join(', ');
+const carriere = [experienceFondateur ? experienceFondateur + ' ans dans la construction' : null, e.fondee ? 'entreprise créée en ' + e.fondee : null].filter(Boolean).join(', ');
+const texteFondateur = fondateur ? fondateur.nom + (qualite ? ', ' + qualite : '') + (carriere ? ' : ' + carriere : '') + '.' : '';
+const texteEquipe = suivi ? suivi.replace(/^.*?,\s*est présent/, 'Il est présent') : '';
+// Révision final2 : cartouche de plan agrandi (registre complet, ONSS), présence au chantier mise en avant,
+// engagements remplacés par des faits vérifiables du registre et de la méthode.
+const detailsInscription = detailInscription.split(/,\s*/).filter(Boolean);
+const presence = (site.methode ?? []).find((m) => /présent chaque jour/i.test(m.texte ?? ''))?.texte ?? null;
+const devisEtape = (site.methode ?? []).find((m) => /devis/i.test(m.titre ?? ''))?.texte ?? null;
+const ouvriers = (site.equipe ?? []).filter((p) => p !== fondateur).map((p, k) => (k > 0 ? p.nom.charAt(0).toLowerCase() + p.nom.slice(1) : p.nom));
+// Révision final3 : l'équipe montrée au travail (photo du dossier, visages non reconnaissables) ; la section de cartes
+// qui redisait le registre est retirée, l'étape du devis passe sous le cartouche.
+const preuves = [
+  presence && ['Présence', presence],
+  inscription && ['Registre public', `Inscription active à la Banque-Carrefour des Entreprises, numéro ${e.bce}.`],
+  capacites.length > 0 && ['Métiers enregistrés', `${capacites.length} capacités entrepreneuriales ${capacitesDepuis?.toLowerCase() ?? 'enregistrées'}.`],
+  detailsInscription.find((d) => /ONSS/.test(d)) && ['Personnel déclaré', detailsInscription.find((d) => /ONSS/.test(d))!.replace(/^employeur/, 'Employeur') + '.'],
+  devisEtape && ['Devis', devisEtape],
+].filter(Boolean) as [string, string][];
+const registre = faits.map(([k, v]) => (k === 'Entreprise' ? v : k === 'Créée en' ? 'créée en ' + v : k + ' ' + v)).join(' · ');
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
   description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les inscriptions officielles.`)}>
@@ -20,38 +45,28 @@ const faits = [['Entreprise', e.nom], ['Forme', e.forme], ['BCE', e.bce], ['TVA'
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>{fr('L’entreprise, en clair')}</h1>
-      {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+      {presence && <p class="entreprise__presence">{fr(presence)}</p>}
       <dl class="plan plan--page">
-        {faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        {inscription?.detail && <div class="plan__large"><dt>{inscription.nom}</dt><dd>{inscription.detail}</dd></div>}
+        {fondateur && <div class="plan__large"><dt>{fr('Le fondateur')}</dt><dd>{fr(texteFondateur)}</dd></div>}
+        {ouvriers.length > 0 && <div><dt>{fr('Avec lui')}</dt><dd>{fr(ouvriers.join(', '))}</dd></div>}
+        {faits.filter(([k]) => k !== 'Entreprise').map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        {detailsInscription.map((d) => <div><dt>{fr(/TVA/.test(d) ? 'TVA' : /ONSS/.test(d) ? 'ONSS' : 'Statut')}</dt><dd>{fr(d.charAt(0).toUpperCase() + d.slice(1))}</dd></div>)}
         {capacites.length > 0 && (
-          <div class="plan__large">
+          <div class="plan__large plan__capacites">
             <dt>{fr(`Capacités ${capacitesDepuis?.toLowerCase() ?? 'enregistrées'}`)}</dt>
             <dd><ul>{capacites.map((c) => <li>{c}</li>)}</ul></dd>
           </div>
         )}
-        {sources.length > 0 && <div class="plan__large plan__source"><dt>Source</dt><dd>{sources.map((x) => fr(x)).join(' · ')}</dd></div>}
+        {(inscription || capa) && <div class="plan__large plan__source"><dt>Source</dt><dd>{fr('Banque-Carrefour des Entreprises (registre public).')}</dd></div>}
       </dl>
+      {devisEtape && <p class="entreprise__devis"><strong>{fr('Le devis.')}</strong> {fr(devisEtape)}</p>}
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
     </div>
   </section>
-  {site.equipe && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('Sur le chantier')}</h2>
-        {suivi && <p class="chapeau situation__texte">{fr(suivi)}</p>}
-        <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
-      </div>
-    </section>
-  )}
-  {site.engagements && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('Ce que nous tenons')}</h2>
-        <ol class="fiches">
-          {site.engagements.map((g) => <li class="fiche"><h3>{g.titre}</h3>{g.texte && <p>{g.texte}</p>}</li>)}
-        </ol>
-        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
-      </div>
-    </section>
-  )}
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('L’équipe sur un chantier')}</h2>
+      <PhotoReperee src="photos/garage-piscine-04.webp" reperes={reperesDe('photos/garage-piscine-04.webp')} titre={fr('Garage et piscine')} href={u('/realisations/garage-et-piscine/')} sizes="(min-width: 720px) 600px, 100vw" />
+    </div>
+  </section>
 </Base>

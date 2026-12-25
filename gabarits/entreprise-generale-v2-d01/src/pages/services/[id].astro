@@ -7,7 +7,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import ListeLiee from '../../components/ListeLiee.astro';
 import ColonneNumero from '../../components/ColonneNumero.astro';
 import { site, e, tel } from '../../data/site';
-import { apercu, basculeGrange, capacites, capacitesDe, grande, legende, libelleType, nette, photosDuService, realisationDe, realisationsDe, vignette } from '../../data/metier';
+import { apercu, basculeGrange, capacites, etat, capacitesDe, grande, montrePoste, photosAffichees, interieur, legende, libelleType, nette, photosDuService, realisationDe, realisationsDe, vignette } from '../../data/metier';
 import Bascule from '../../components/Bascule.astro';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -18,19 +18,43 @@ export function getStaticPaths() {
 }
 interface Props { s: Service }
 const { s } = Astro.props;
-const liees = realisationsDe(s);
+// Chantiers classés selon le service : seulement ceux de son type quand il y en a (une extension n'est pas listée
+// comme construction neuve, des combles ne le sont pas comme rénovation).
+const TYPE_SERVICE: Record<string, string> = { 'construction-neuve': 'neuf', renovation: 'renovation', extensions: 'extension', interieur: 'interieur' };
+const toutes = realisationsDe(s);
+const memeType = toutes.filter((r) => r.type === TYPE_SERVICE[s.id]);
+const liees = memeType.length ? memeType : toutes;
 const premiere = apercu(s);
-const photos = [...(premiere && nette(premiere) ? [premiere] : []), ...photosDuService(s, 4, [premiere])].slice(0, 4);
 // Pas de réponse générique « Quels travaux réalisez-vous ? » (elle énumère tous les métiers) : les inclus suffisent.
 const bascule = s.id === 'renovation' ? basculeGrange() : null;
+const titreBascule = bascule ? fr(`Avant, après : ${bascule.r.titre.toLowerCase()}`) : '';
+const lienBascule = bascule ? { href: u(`/realisations/${bascule.r.slug}/`), libelle: 'Voir la fiche du chantier' } : null;
+const modeBascule = fr('La rénovation de la grange : glissez le volet pour passer de l’état d’origine au parement en pierre.');
+const deja = [premiere, ...(bascule?.etapes.map((x) => x.src) ?? [])];
+// La photo principale ouvre la page (premier écran) ; la galerie montre les autres, sans redite.
+// Un cas photographié par inclus quand une photo du service le montre (« Garages » → élévation d'un garage).
+const cas = (s.inclus ?? []).map((i) => Object.keys(site.actifs).find((src) => site.actifs[src]?.services?.includes(s.id) && nette(src) && !deja.includes(src)
+  && montrePoste(src, i)) ?? null);
+const photos = photosDuService(s, 4, [...deja, ...cas]);
 const une = photos.find((p) => grande(p)) ?? null;
 const galerie = une ? [une, ...photos.filter((p) => p !== une)] : photos;
+const reste = galerie.length - (une ? 1 : 0);
+const colonnes = reste <= 1 ? 1 : reste % 3 === 0 ? 3 : reste % 2 === 0 ? 2 : 3;
+const ouvreBorne = interieur(premiere);
+// Galerie de petites sources (largeur_max < 700) : colonnes à leur largeur utile, jamais agrandies (consigne 8).
+const lmaxGalerie = Math.min(...galerie.map((p) => site.actifs[p]?.largeur_max ?? 1600), 1600);
+const petites = lmaxGalerie < 700;
+// Jury final 3 : une à trois photos, ou de petites sources, ne laissent plus de moitié vide : grille qui remplit la mesure
+// (le titre occupe la place restante), chaque photo à sa largeur utile au plus.
+const remplie = petites || galerie.length <= 3;
+const galerieR = galerie.map((p) => ({ p, r: realisationDe(p) }));
+const lmaxRemplie = Math.min(lmaxGalerie, 640);
 const caps = capacitesDe(s);
 const autres = (site.services ?? []).filter((x) => x.id !== s.id);
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const lignes = liees.map((r) => ({
   id: r.slug, titre: r.titre, href: u(`/realisations/${r.slug}/`), photo: vignette(r), texte: r.texte,
-  meta: [libelleType(r.type), r.photos?.length ? `${r.photos.length} photos` : null].filter(Boolean).join(', '),
+  meta: [libelleType(r.type), photosAffichees(r).length ? `${photosAffichees(r).length} photos` : null].filter(Boolean).join(', '),
 }));
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={premiere} service={{ nom: s.nom, description: s.resume }}
@@ -43,54 +67,65 @@ const lignes = liees.map((r) => ({
         {s.resume && <p class="chapeau">{s.resume}</p>}
         <div class="actions"><a class="bouton" href={u('/devis/')}>Décrire mon projet</a></div>
       </div>
-      <ColonneNumero variante="page" faits={[['Service', s.nom], ['Réalisations en photos', liees.length ? String(liees.length) : null]]} />
+      {premiere && (
+        <figure class:list={['service__photo', { 'service__photo--borne': ouvreBorne }]}>
+          <Photo src={premiere} sizes={ouvreBorne ? '(min-width: 1024px) 440px, (min-width: 640px) 640px, 100vw' : '(min-width: 1024px) 460px, 100vw'} prioritaire />
+          <figcaption>{(() => { const r = realisationDe(premiere); return r ? <><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a> · </> : null; })()}{legende(premiere)}{etat(premiere) && <span class="etat cond">{etat(premiere)}</span>}</figcaption>
+        </figure>
+      )}
     </div>
   </section>
-  <section class="section">
-    <div class="enveloppe">
-      {s.inclus && (
+  <section class="section section--claire">
+    <div class="enveloppe deux">
+      {s.inclus ? (
         <div>
           <h2 class="section__titre">Ce que ça couvre</h2>
-          <ol class="filets inclus">{s.inclus.map((i, n) => <li><span class="coord">{String(n + 1).padStart(2, '0')}</span><span class="cond">{i}</span></li>)}</ol>
+          <ol class="filets inclus">{s.inclus.map((i, n) => <li><span class="coord">{String(n + 1).padStart(2, '0')}</span><span class="cond">{i}</span>
+            {cas[n] && <figure class="inclus__cas"><Photo src={cas[n]!} sizes="160px" /><figcaption>{legende(cas[n]!)}{etat(cas[n]) && <span class="etat cond">{etat(cas[n])}</span>}</figcaption></figure>}</li>)}</ol>
         </div>
-      )}
+      ) : <div />}
+      <ColonneNumero variante="page" faits={[['Service', s.nom], ['Réalisations en photos', liees.length >= 3 ? String(liees.length) : null]]} />
     </div>
   </section>
   {lignes.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">Chantiers de ce type</h2>
+        <h2 class="section__titre">{memeType.length ? 'Chantiers de ce type' : 'Chantiers où ce service intervient'}</h2>
         <ListeLiee lignes={lignes} />
       </div>
     </section>
   )}
   {bascule && (
-    <section class="section"><div class="enveloppe"><Bascule etapes={bascule.etapes} nom="etape-service" titre={fr(`Avant, pendant, après : ${bascule.r.titre.toLowerCase()}`)} /></div></section>
+    <section class="section"><div class="enveloppe"><Bascule etapes={bascule.etapes} mode={modeBascule} titre={titreBascule} lien={lienBascule} /></div></section>
   )}
   {photos.length > 0 && (
     <section class="section">
       <div class="enveloppe">
+        {remplie && (<div class="galerie-remplie" style={`--n:${galerie.length};--lmax:${lmaxRemplie}px`}>
+          <h2 class="section__titre galerie__titre">Sur nos chantiers</h2>
+          {galerieR.map((x) => (
+            <figure>
+              <Photo src={x.p} sizes={`(min-width: 1024px) ${lmaxRemplie}px, (min-width: 640px) 50vw, 100vw`} />
+              <figcaption>{x.r && <strong><a class="lien" href={u(`/realisations/${x.r.slug}/`)}>{x.r.titre}</a></strong>}{legende(x.p)}{etat(x.p) && <span class="etat cond">{etat(x.p)}</span>}</figcaption>
+            </figure>
+          ))}
+        </div>)}
+        {!remplie && (<Fragment>
         <h2 class="section__titre">Sur nos chantiers</h2>
-        <ul class="vignettes">
-          {galerie.map((p) => { const r = realisationDe(p); return (
-            <li class:list={{ vignettes__une: p === une }}><figure>
-              <Photo src={p} sizes={p === une ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} />
-              <figcaption>{r && <strong><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></strong>}{legende(p)}</figcaption>
+        <ul class:list={['vignettes', petites ? 'vignettes--petites' : 'vignettes--compte']} style={petites ? `--lmax:${lmaxGalerie}px` : `--c:${colonnes}`}>
+          {galerieR.map((x) => (
+            <li class:list={{ vignettes__une: x.p === une && !petites, vignettes__borne: interieur(x.p) && !petites }}><figure>
+              <Photo src={x.p} sizes={petites ? `(min-width: 480px) ${lmaxGalerie}px, 100vw` : x.p === une ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 768px) 640px, 100vw'} />
+              <figcaption>{x.r && <strong><a class="lien" href={u(`/realisations/${x.r.slug}/`)}>{x.r.titre}</a></strong>}{legende(x.p)}{etat(x.p) && <span class="etat cond">{etat(x.p)}</span>}</figcaption>
             </figure></li>
-          ); })}
-        </ul>
+          ))}
+        </ul></Fragment>)}
       </div>
     </section>
   )}
   <section class="section">
-    <div class="enveloppe deux">
-      {caps.length > 0 && capacites && (
-        <div>
-          <h2 class="section__titre">Capacités enregistrées</h2>
-          <ul class="filets caps">{caps.map((c) => <li class="cond">{c}</li>)}</ul>
-          <p class="discret">{fr(`${capacites.depuis ? `${capacites.depuis} à la Banque-Carrefour des Entreprises` : 'Inscrites à la Banque-Carrefour des Entreprises'}, avec ${capacites.items.length - caps.length} autres capacités listées sur la page Entreprise.`)} <a class="lien" href={u('/entreprise/')}>Voir l’entreprise</a></p>
-        </div>
-      )}
+    <div class="enveloppe">
+      {/* Capacités enregistrées retirées (jury final 2 : extrait de registre) ; les savoir-faire sont dits par « Ce que ça couvre ». */}
       {autres.length > 0 && (
         <nav class="pile" aria-label="Autres services">
           <h2 class="coord">Autres services</h2>
@@ -102,9 +137,16 @@ const lignes = liees.map((r) => ({
 </Base>
 <style>
   .service h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 11em; }
+  .service { padding-block-start: 1.5rem; }
+  .service__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .service__photo--borne { max-width: 640px; }
+  .service__photo figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .inclus__cas { grid-column: 2; display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.75rem; align-items: center; margin-top: 0.5rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .inclus__cas :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .inclus li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; }
   .inclus .cond { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
   .caps li { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
+  .vignettes--petites { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--lmax) * 0.7)), var(--lmax))); }
   .discret { margin-top: 0.75rem; font-size: 0.875rem; color: var(--c-discret); }
   @media (min-width: 1024px) { .service h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .inclus { columns: 2; column-gap: 3rem; } .inclus li { break-inside: avoid; } }
 </style>

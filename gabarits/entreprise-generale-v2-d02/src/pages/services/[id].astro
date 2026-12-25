@@ -4,11 +4,11 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Cadre from '../../components/Cadre.astro';
-import Etiquette from '../../components/Etiquette.astro';
 import Methode from '../../components/Methode.astro';
+import SuitePhases from '../../components/SuitePhases.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { APLAT_SERVICE, capacitesDe, sujet, statut, motLong } from '../../data/chantier';
+import { capacitesDe, legende, motLong, couverture, suiteDe, SLUG_CHANTIER } from '../../data/chantier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service, Realisation } from '../../data/types';
@@ -24,17 +24,28 @@ const capacites = capacitesDe(s.id);
 const deux = (r: Realisation) => {
   const toutes = r.photos ?? [];
   const du_service = toutes.filter((p) => site.actifs[p]?.services?.includes(s.id));
-  return [...du_service, ...toutes.filter((p) => !du_service.includes(p))].slice(0, 2);
+  const c = couverture(r);
+  // Révision 2 : l'ouvrage fini d'abord quand il montre ce service (plus de photo « avant travaux » en tête).
+  // Jury final 2 : la couverture (ouvrage le plus abouti) toujours en tête, qu'elle porte ou non le service (annexe en brique foncée).
+  const ordre = [...(c ? [c] : []), ...du_service, ...toutes];
+  return [...new Set(ordre)].slice(0, 2);
 };
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Jury final 2 : le service s'ouvre sur ses photos rangées par phase (photos des réalisations liées qui le montrent,
+// puis les autres photos de ces réalisations).
+// Jury final 3 : la suite d'UNE réalisation liée, nommée (consigne 5).
+const suiteService = suiteDe(liees, [SLUG_CHANTIER]) ?? suiteDe(liees);
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} par ${e.nom} : ce qui est compris, les photos de réalisations et la demande de devis.`)}>
-  <section class="section" data-aplat={APLAT_SERVICE[s.id] ?? 'sable'}>
+  <section class="section" data-aplat="blanc">
     <div class="enveloppe pile service__tete">
       <FilAriane etapes={ariane} />
       <h1 style={`--mot:${motLong(s.nom)}`}>{s.nom}</h1>
     </div>
+  </section>
+  <SuitePhases realisation={suiteService} />
+  <section class="section" data-aplat="blanc">
     <div class="enveloppe duo duo--haut">
       <div class="pile">
         {s.resume && <p class="chapeau">{s.resume}</p>}
@@ -45,10 +56,10 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
         {s.inclus && (
           <>
             <h2 class="section__titre">Compris</h2>
-            <ol class="etapes">{s.inclus.map((x, i) => <li><Etiquette texte={x} repere={String(i + 1).padStart(2, '0')} /></li>)}</ol>
+            <ol class="filets filets--n">{s.inclus.map((x) => <li>{fr(x)}</li>)}</ol>
           </>
         )}
-        {capacites.length > 0 && <p>{fr(`Capacités entrepreneuriales enregistrées à la Banque-Carrefour : ${capacites.join(', ')}.`)}</p>}
+        {capacites.length > 0 && <p>{fr(`Métiers reconnus pour ce travail : ${capacites.map((c) => c.charAt(0).toLowerCase() + c.slice(1)).join(', ')}.`)}</p>}
       </div>
     </div>
   </section>
@@ -64,10 +75,11 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
                 {a && (
                   <figure>
                     <Cadre src={a} suivante={b} sizes="(min-width: 640px) 45vw, 100vw" sizesSuivante="(min-width: 640px) 30vw, 70vw" />
-                    <figcaption>{[sujet(a), statut(a)].filter(Boolean).join(', ')}</figcaption>
+                    <figcaption>{legende(a)}</figcaption>
                   </figure>
                 )}
                 <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+                {r.texte && <p class="petit">{r.texte}</p>}
               </li>
             );
           })}
@@ -81,6 +93,7 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 <style>
   /* Le titre occupe toute la largeur ; son corps se cale sur le mot le plus long (aucun mot coupé). */
   h1 { font-size: min(clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem), (100vw - 2 * var(--marge)) / (var(--mot) * 1.06)); max-width: 24ch; }
-  .service__tete { margin-bottom: calc(var(--u) * 2); }
-  figcaption { font-size: var(--t-petit); margin-top: 0.35rem; }
+  .service__tete { margin-bottom: 0; }
+  .chapeau { font-size: var(--t-l, 1.25rem); }
+  figcaption, .petit { font-size: var(--t-petit); margin-top: 0.35rem; }
 </style>

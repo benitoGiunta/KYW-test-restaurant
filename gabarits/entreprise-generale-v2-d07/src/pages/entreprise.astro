@@ -8,6 +8,9 @@ import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
 import { PARTIES } from '../data/parties';
 import Parties from '../components/Parties.astro';
+import Cliche from '../components/Cliche.astro';
+// Équipe au travail (jury 1) : aucun portrait au dossier (demandé au client) ; trois photos de chantier avec l'équipe.
+const EQUIPE_PHOTOS = ['photos/garage-piscine-04.webp', 'photos/recadrages/transformation-02.webp', 'photos/recadrages/exterieur-08.webp'];
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
@@ -16,12 +19,8 @@ const faits = [
 ].filter((f): f is [string, string] => Boolean(f[1]));
 const inscription = site.certifications?.[0] ?? null;
 const capacites = site.certifications?.find((c) => /capacit/i.test(c.nom)) ?? null;
-// Déroulé d'un chantier : matière générique d'exemples.json (aucun délai, aucune gratuité, aucune garantie).
-const deroule = [
-  ['Voir la maison', 'Avant de chiffrer, il faut voir l’état des murs, l’accès au chantier et ce qui se trouve derrière un doublage. Ce passage sert surtout à écouter ce que vous voulez changer et à repartir avec une liste claire.'],
-  ['Fixer l’ordre des travaux', 'Avant d’ouvrir le chantier, l’ordre des travaux est arrêté avec vous et les démarches nécessaires sont passées en revue, comme un permis quand il est requis. Chacun sait ce qui arrive et qui intervient.'],
-  ['Faire le tour à la fin', 'Le chantier se termine par un tour des travaux avec vous, pièce par pièce. Ce qui reste à reprendre est noté et traité avant de considérer le chantier comme terminé.'],
-].map(([t, x]) => [fr(t), fr(x)]);
+// Jury 2 : le bloc « Comment un chantier se déroule » (étapes absentes du dossier) est retiré ; la méthode du
+// dossier (trois étapes) vit sur l'accueil et sur /devis/, dans la même formulation.
 const [quand, liste] = capacites?.detail?.split(/\s*:\s+/) ?? [null, null];
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
@@ -40,13 +39,6 @@ const [quand, liste] = capacites?.detail?.split(/\s*:\s+/) ?? [null, null];
     </div>
   </section>
 
-  <section class="section">
-    <div class="enveloppe">
-      <h2 class="section__titre">{fr('Six parties, un seul interlocuteur')}</h2>
-      <p class="intro">{fr('Pour chaque partie de la maison dessinée plus haut, la capacité inscrite à la Banque-Carrefour des Entreprises qui permet de la prendre en charge.')}</p>
-      <Parties detail="capacite" />
-    </div>
-  </section>
 
   {site.equipe && (
     <section class="section">
@@ -56,16 +48,15 @@ const [quand, liste] = capacites?.detail?.split(/\s*:\s+/) ?? [null, null];
       </div>
     </section>
   )}
-
-  {capacites && liste && (
-    <section class="section">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">{capacites.nom}</h2>
-        {quand && <p>{fr(`${quand} à la Banque-Carrefour des Entreprises.`)}</p>}
-        <ul class="colonnes filets">{liste.split(/\s*;\s*/).map((c) => <li>{c}</li>)}</ul>
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('L’équipe sur les chantiers')}</h2>
+      <div class="equipe-photos">
+        {EQUIPE_PHOTOS.map((src) => <Cliche src={src} titre={false} sizes="(min-width: 900px) 420px, 100vw" />)}
       </div>
-    </section>
-  )}
+    </div>
+  </section>
+
 
   {site.engagements && (
     <section class="section">
@@ -76,25 +67,48 @@ const [quand, liste] = capacites?.detail?.split(/\s*:\s+/) ?? [null, null];
     </section>
   )}
 
+
   <section class="section">
     <div class="enveloppe">
-      <h2 class="section__titre">{fr('Comment un chantier se déroule')}</h2>
-      <ol class="grille deroule">{deroule.map(([t, x], i) => <li class="pile"><span class="deroule__num" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{x}</p></li>)}</ol>
+      <h2 class="section__titre">{fr('Six parties, un seul interlocuteur')}</h2>
+      <p class="intro">{fr('La même équipe prend en charge chaque partie de la maison dessinée plus haut. Pour chacune, des travaux qu’elle fait.')}</p>
+      <Parties detail="exemples" />
     </div>
   </section>
 
-  <section class="section">
-    <div class="enveloppe pile">
-      <h2 class="section__titre">{fr('Sur le papier')}</h2>
+  {capacites && liste && (
+    <section class="section section--serree">
+      <details class="enveloppe pile replie">
+        <summary><h2 class="section__titre">{fr('Inscriptions à la Banque-Carrefour')}</h2></summary>
+        {quand && <p>{fr(`${quand} à la Banque-Carrefour des Entreprises.`)}</p>}
+        <ul class="colonnes filets">{liste.split(/\s*;\s*/).map((c) => <li>{c}</li>)}</ul>
+      </details>
+    </section>
+  )}
+  <section class="section section--serree">
+    <details class="enveloppe pile replie">
+      <summary><h2 class="section__titre">{fr('Coordonnées officielles')}</h2></summary>
       <dl class="grille">{faits.map(([k, v]) => <div><dt class="chapeau">{k}</dt><dd>{v}</dd></div>)}</dl>
       {inscription && inscription !== capacites && inscription.detail && <p>{inscription.detail}</p>}
-    </div>
+    </details>
   </section>
 </Base>
 <style>
   .colonnes { columns: 2 18rem; column-gap: calc(var(--u) * 4); }
   .colonnes li { break-inside: avoid; }
   .intro { max-width: 60ch; margin-bottom: calc(var(--u) * 2); }
-  .deroule li { border-top: 1.5px solid var(--c-texte); padding-top: var(--u); }
-  .deroule__num { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1; }
+  /* Jury 2 : temps fort sur les photos d'équipe (une grande, deux en colonne), registres repliés en fin de page. */
+  .equipe-photos { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  .equipe-photos :global(.cliche) { max-width: none !important; }
+  @media (min-width: 900px) {
+    /* final3 : trois colonnes égales (plus de trou en bas à droite), chaque photo sous sa largeur_max. */
+    .equipe-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .section--serree { padding-block: calc(var(--u) * 1.5); }
+  .replie { border-top: 1.5px solid var(--c-texte); padding-top: var(--u); }
+  .replie summary { display: flex; align-items: center; justify-content: space-between; gap: var(--u); cursor: pointer; list-style: none; min-height: 44px; }
+  .replie summary::-webkit-details-marker { display: none; }
+  .replie summary::after { content: '+'; font-size: var(--t-xl); line-height: 1; }
+  .replie[open] summary::after { content: '−'; }
+  .replie summary .section__titre { margin: 0; }
 </style>

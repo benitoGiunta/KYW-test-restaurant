@@ -7,8 +7,8 @@ import { horaireCourt } from '../data/metier';
 interface Props { taille?: 'pleine' | 'compacte' }
 const { taille = 'pleine' } = Astro.props;
 const groupes = tel ? tel.texte.split(/\s+/) : [];
-const moitie = Math.ceil(groupes.length / 2);
-const lignes = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.length);
+// Une seule ligne à toutes les largeurs (jury 2) : corps calé sur la largeur du bloc (unités de conteneur).
+const lignes = groupes.length ? [groupes] : [];
 ---
 {tel && (
   <div class:list={['geant enveloppe', `geant--${taille}`]} data-geant data-motion="numero">
@@ -24,8 +24,8 @@ const lignes = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l
 )}
 
 <style>
-  .geant { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem; }
-  .geant__numero { display: flex; flex-direction: column; font-size: min(24vw, 9rem); line-height: 0.86; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .geant { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem; container-type: inline-size; }
+  .geant__numero { display: flex; flex-direction: column; font-size: min(9rem, 14cqi); line-height: 0.86; text-decoration: none; font-variant-numeric: tabular-nums; }
   /* Une ligne = deux groupes accolés (espace fine en marge), jamais alignés en colonnes avec la ligne suivante. */
   .geant__ligne { display: flex; flex-wrap: nowrap; gap: 0 0.22em; white-space: nowrap; }
   .geant__numero:focus-visible { outline-offset: 8px; }
@@ -41,10 +41,15 @@ const lignes = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l
     :global(html.motion) .geant__groupe { animation: monte linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
   }
   @keyframes monte { from { opacity: 0.3; transform: translateY(0.08em); } to { opacity: 1; transform: none; } }
+  /* Jury final 3 (cahier) : dès 1024 px, le numéro de fin s'écrit en quatre lignes, un groupe par ligne, sur un écran
+     entier ; le corps est borné en rem (une capture pleine page agrandit les vh). */
   @media (min-width: 1024px) {
-    .geant--pleine .geant__numero { flex-direction: row; gap: 0 0.22em; font-size: min(22vh, 12.5vw); }
+    .geant--pleine { align-items: flex-end; }
+    .geant--pleine .geant__ligne { flex-direction: column; }
+    .geant--pleine .geant__numero { font-size: min(17vh, 10rem); line-height: 0.84; }
   }
+  /* Mouvement réduit : aucune entrée liée au défilement, numéro plein d'emblée. */
+  @media (prefers-reduced-motion: reduce) { .geant__groupe { animation: none !important; opacity: 1 !important; transform: none !important; } }
   .geant--compacte { flex-direction: column; align-items: flex-start; gap: 1rem; width: auto; margin-inline: 0; }
-  .geant--compacte .geant__numero { font-size: clamp(3.5rem, 17vw, 7.5rem); }
-  @media (min-width: 1024px) { .geant--compacte .geant__numero { font-size: min(7.5rem, 8vw); } }
+  .geant--compacte .geant__numero { font-size: min(7.5rem, 14cqi); }
 </style>

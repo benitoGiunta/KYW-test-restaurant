@@ -10,8 +10,8 @@ const { service = null, faits = [], variante = 'accueil' } = Astro.props;
 const lignes = faits.flatMap((f) => (!f ? [] : typeof f === 'string' ? [{ k: null, v: f }] : f[1] ? [{ k: f[0], v: f[1] }] : []));
 const groupes = tel ? tel.texte.split(/\s+/) : [];
 // Deux lignes pleines (« 0479 25 » / « 26 16 ») : jamais une grille 2 × 2 qui se lirait en colonnes.
-const moitie = Math.ceil(groupes.length / 2);
-const rangs = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.length).map((l) => l.join(' '));
+// Une seule ligne insécable (jury 2) : le corps est calé sur la largeur de la colonne (unités de conteneur).
+const rangs = groupes.length ? [groupes.join('\u00a0')] : [];
 ---
 {tel && (
   <div class:list={['colonne', `colonne--${variante}`]}>
@@ -51,8 +51,8 @@ const rangs = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.
 </script>
 
 <style>
-  .colonne { border-top: 1px solid var(--c-ligne); padding-top: 1rem; }
-  .colonne__numero { display: flex; flex-direction: column; font-size: clamp(3.25rem, 15vw, 4.5rem); line-height: 0.9; text-decoration: none; font-variant-numeric: tabular-nums;
+  .colonne { border-top: 1px solid var(--c-ligne); padding-top: 1rem; container-type: inline-size; }
+  .colonne__numero { display: flex; flex-direction: column; font-size: min(4.5rem, 15cqi); line-height: 0.9; text-decoration: none; font-variant-numeric: tabular-nums;
     text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 0.08em; transition: text-decoration-color 0.15s ease; }
   .colonne__numero:hover { text-decoration-color: var(--c-accent); }
   .colonne__numero:focus-visible { outline-offset: 6px; }
@@ -66,10 +66,10 @@ const rangs = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.
   .colonne__faits { margin-top: 1rem; }
   .colonne__fait { border-top: 1px solid var(--c-ligne); padding-block: 0.6rem; }
   .colonne__fait dd { margin: 0.15rem 0 0; font-weight: 600; }
-  .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: clamp(2.5rem, 11vw, 3.25rem); }
+  .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: min(3.25rem, 15cqi); }
   @media (min-width: 1024px) {
     .colonne { border-top: 0; border-left: 1px solid var(--c-ligne); padding: 0 0 0 2rem; }
-    .colonne__numero { font-size: min(4.5rem, 9vh, 4.6vw); }
-    .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: min(3.5rem, 7vh, 3.9vw); }
+    .colonne__numero { font-size: min(4.5rem, 9vh, 15cqi); }
+    .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: min(3.5rem, 7vh, 15cqi); }
   }
 </style>

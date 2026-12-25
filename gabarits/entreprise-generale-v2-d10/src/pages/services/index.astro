@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Vignettes from '../../components/Vignettes.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { photosInclus, couvertureDe } from '../../data/d10';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Travaux', href: u('/services/') }];
+const services = site.services ?? [];
+// Une photo par métier : celle du premier poste compris, sinon la couverture d'un chantier lié.
+const items = services.map((s) => {
+  const rs = realisationsDe(s);
+  return {
+    href: u(`/services/${s.id}/`), titre: s.nom,
+    photo: (s.id === 'interieur' ? photosInclus.interieur[3] : null) ?? photosInclus[s.id]?.find((p) => p) ?? (rs[0] ? couvertureDe(rs[0]) : null),
+    texte: [s.resume, s.inclus?.length ? `Compris : ${s.inclus.join(', ')}.` : null].filter(Boolean).map((t) => fr(t!)).join(' ') || null,
+  };
+});
+---
+<Base title="Travaux" type="liste" ariane={ariane}
+  description={fr(`Les travaux ${de(e.nom)} : construction neuve, rénovation, extensions, toiture et façade, aménagements intérieurs et extérieurs.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Travaux')}</h1>
+    <p class="chapeau">{fr(`${services.length} métiers, du gros œuvre aux finitions. L’enveloppe (toit, isolation, façade) en est un.`)}</p>
+  </div>
+  <section class="section section--claire">
+    <div class="enveloppe"><Vignettes items={items} titre="h2" /></div>
+  </section>
+  <Appel titre="Un projet sur votre maison ?" />
+</Base>

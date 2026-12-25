@@ -5,6 +5,7 @@
 // Option data-motion-delai="0.2". Le héros et l'image LCP ne portent jamais data-motion (LCP, G12).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { proportionner } from '../components/jauge-proportion';
 
 gsap.registerPlugin(ScrollTrigger);
 const sortie = 'power3.out';
@@ -65,6 +66,7 @@ function jauge(nav: HTMLElement) {
   let n0 = -1;
   const haut = (el: Element) => el.getBoundingClientRect().top + scrollY;
   const mesurer = () => {
+    proportionner(nav);
     const L = innerHeight * 0.7;
     const max = document.documentElement.scrollHeight - innerHeight;
     A = cibles.map((c) => Math.max(0, Math.min(max, haut(c!) - L)));

@@ -26,7 +26,7 @@
     bord droit : bord à bord jusqu'à 1296 px, au-delà la terre de surface à gauche, fondue sur 3 à 14rem. Titre,
     chapeau (#C9C0B4) et bouton en haut à gauche sur un voile de terre (radial depuis le coin, 0,94 → 0) ; légende en
     pied de photo sur un dégradé terre-5. 390 : photo pleine largeur au bas du premier écran (hauteur ≤ 135vw, arche
-    entière), haut fondu dans la terre sous le titre.
+    entière), haut fondu dans la terre sous le titre. **Révision finale** : en 390 aussi la photo couvre tout le premier écran derrière le titre (voile de terre dégressif, 0,9 → 0 à 66 %), comme en bureau, pour ne plus se confondre avec d10.
   - Teintes : au-dessus du trait, terre de surface uniforme ; dessous, fond continu (dégradés raccordés terre-1 →
     terre-5 sur dalle, fondations, fouilles).
   - États : sonde et repère courant en accent ; survol des repères en texte clair ; registre : filet haut en accent
@@ -34,6 +34,10 @@
   - Fond de coupe : la dernière strate montre la photo des fouilles, puis sur une ligne le nom de la strate (7 col.)
     et la demande de devis (5 col.) ; la bande « fond » séparée est supprimée. Image fixe à 100 % (1440×900) : photo
     entière (haut à 81 px, sous l'en-tête de 76), strate, bouton, jauge sur « en fond de fouille ».
+  Rail ≥ 1280 hors accueil (révision finale) : chaque repère prend une part du rail proportionnelle à la longueur de
+    sa partie de page (`components/jauge-proportion.ts`, `--part`) ; libellés 12 px, jamais coupés dans un mot.
+  Révision final 2 : le rail ≥ 1280 est une colonne opaque (terre-5) et, hors accueil, un sommaire compact en tête
+    (plus de parts proportionnelles) ; barre < 1280 de 48 px, libellé entier, sans « n/N » ; /devis/ sans rail.
   Mouvement réduit : jauge en liens d'ancre, repère courant à 70 % de l'écran (script de `Jauge.astro`), même contenu.
 
 ## Wireframes
@@ -48,10 +52,11 @@ ACCUEIL                                   390
 | | Les fondations [ garage-04 ≤ 600 ]
 | | Terrassement [ garage-05 ]
   [bouton] · gros œuvre (5 inclus) · registre 9 chantiers · méthode · contact · pied
-INDEX    tête | bande (titre, texte, photo) x9, jauge 01 à 09 | appel
-FICHE    tête | ////// | une bande par photo | travaux liés | appel
+INDEX    rail : un repère par chantier | tête | bande (titre, texte, photo ; photo étroite : texte à droite) x9 | appel
+FICHE    rail : le chantier puis chaque photo (sujet court) | tête | photo maîtresse | ////// | phases | travaux liés | appel
+         (photo plus étroite que la colonne : légende en cote à droite, sur un filet tiré depuis la photo)
 SERVICE  tête | une bande par inclus (photo si elle existe) | chantiers liés + capacité BCE | appel
-DEVIS    tête (téléphone, horaires) | formulaire, jauge travaux/vous/maison | méthode
+DEVIS    tête | formulaire sur un seul aplat, blocs « Les travaux / Vous / La maison » = libellés du rail | contacts | méthode
 ENTREPR. tête | équipe | début 2010 | engagements | registres et capacités | appel
 ZONE     tête + adresse | une bande par secteur | horaires + 2 questions ouvertes | appel
 404      ////// Page introuvable | strate vide (pointillé) | Décrire mon projet, accueil, réalisations, tél.

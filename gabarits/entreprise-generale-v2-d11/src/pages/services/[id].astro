@@ -7,7 +7,7 @@ import Agrafee from '../../components/Agrafee.astro';
 import Source from '../../components/Source.astro';
 import Cloture from '../../components/Cloture.astro';
 import { site, e } from '../../data/site';
-import { realisationsDe, vignette } from '../../data/metier';
+import { realisationsDe, vignette, interieur, floue, photoService, parAboutissement } from '../../data/metier';
 import { capacitesDe, sourceCapacites, numero } from '../../data/bordereau';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -19,8 +19,17 @@ export function getStaticPaths() {
 interface Props { s: Service }
 const { s } = Astro.props;
 const liees = realisationsDe(s);
+const photo = photoService(s);
+const maxPhoto = photo ? (interieur(photo) ? 640 : floue(photo) ? 480 : 1200) : 0;
+const largeurPhoto = photo ? Math.min(maxPhoto, site.actifs[photo]?.largeur_max ?? maxPhoto) : 0;
+const autresServices = (site.services ?? []).filter((x) => x.id !== s.id);
+const lieu = (r: { commune: string | null; annee: number | null }) => [r.commune, r.annee].filter(Boolean).join(', ');
 const notes = capacitesDe(s.id);
-const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Révision finale 3 : le bloc « Questions » (mêmes trois réponses sur les six services) est retiré : aucune question propre
+// à un service au dossier. La vignette d'un chantier lié n'est jamais la photo de tête du service.
+const nomF = (p?: string | null) => p?.split('/').pop();
+const vignetteLiee = (r: any) => (nomF(vignette(r)) === nomF(photo) ? parAboutissement(r.photos ?? []).find((p: string) => nomF(p) !== nomF(photo)) ?? vignette(r) : vignette(r));
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} par ${e.nom} : les travaux inclus, la capacité inscrite au registre et des photos de chantiers.`)}>
@@ -29,23 +38,34 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
       <h1>{s.nom}</h1>
       {s.resume && <p class="chapeau">{s.resume}</p>}
     </div>
-    <div class="suite">
+    <div class="service-tete" style={photo ? `--lp:${largeurPhoto}px` : undefined}>
+      {photo && (
+        <div class="piece-tete">
+          <Agrafee src={photo} max={maxPhoto} prioritaire class="agrafee--grande" />
+        </div>
+      )}
       {s.inclus && (
-        <Rubrique num="01" libelle="Compris">
-          <ul class="cases">{s.inclus.map((i) => <li><Coche /><span>{i}</span></li>)}</ul>
-          {notes.length > 0 && <p class="note">{fr(`Capacité enregistrée à la BCE : ${notes.join(' ; ')}.`)}</p>}
-          {notes.length > 0 && <Source texte={sourceCapacites} />}
-          <Fragment slot="marge"><Agrafee src={s.photo} prioritaire /></Fragment>
+        <Rubrique num="01" libelle="Compris" class="service-tete__compris">
+          <ol class="cases">{s.inclus.map((i) => <li><span>{i}</span></li>)}</ol>
         </Rubrique>
       )}
+    </div>
+    <div class="suite">
       {liees.length > 0 && (
-        <Rubrique num="02" libelle="Chantiers liés">
-          <ul class="lignes lignes--liens">
-            {liees.map((r, i) => <li><span>{numero(i + 1)}</span><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></li>)}
+        <Rubrique num="02" libelle="Chantiers liés" class="rubrique--large">
+          <ul class="cartes">
+            {liees.map((r, i) => (
+              <li class="carte">
+                <Agrafee src={vignetteLiee(r)} max={interieur(vignetteLiee(r) ?? '') ? 480 : 640} titre={`${numero((site.realisations ?? []).indexOf(r) + 1)} · ${r.titre}`} href={u(`/realisations/${r.slug}/`)} sujet={false} />
+                {r.texte && <p class="detail">{[r.texte, lieu(r)].filter(Boolean).join(' · ')}</p>}
+              </li>
+            ))}
           </ul>
-          <ul class="bande">
-            {liees.slice(0, 3).map((r) => <li><Agrafee src={vignette(r)} max={200} titre={r.titre} href={u(`/realisations/${r.slug}/`)} /></li>)}
-          </ul>
+        </Rubrique>
+      )}
+      {autresServices.length > 0 && (
+        <Rubrique num="03" libelle="Autres services">
+          <ul class="lignes lignes--services">{autresServices.map((x) => <li><div><a href={u(`/services/${x.id}/`)}>{x.nom}</a>{x.resume && <p class="detail">{x.resume}</p>}</div></li>)}</ul>
         </Rubrique>
       )}
     </div>

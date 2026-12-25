@@ -5,8 +5,11 @@ import Photo from '../components/Photo.astro';
 import Personne from '../components/Personne.astro';
 import ListeLiee from '../components/ListeLiee.astro';
 import NumeroGeant from '../components/NumeroGeant.astro';
-import { site, e, tel, adresseLigne } from '../data/site';
-import { apercu, couverture, equipeNette, grande, horaireLong, libelleType } from '../data/metier';
+import Bascule from '../components/Bascule.astro';
+import ColonneNumero from '../components/ColonneNumero.astro';
+import { site, e, tel } from '../data/site';
+import { legende } from '../data/metier';
+import { apercu, basculeGrange, couverture, etat, etatDe, interieur, nette, rangEtat, realisationDe, equipeNette, grande, horaireLong, libelleType } from '../data/metier';
 import { fr, de, liste } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
@@ -26,9 +29,28 @@ const presence = site.methode?.find((m) => /chaque jour/i.test(m.texte ?? ''))?.
 const ORDRE = ['neuf', 'extension', 'renovation', 'interieur'];
 const realisations = [...(site.realisations ?? [])]
   .sort((a, b) => (ORDRE.indexOf(a.type ?? '') + 1 || 9) - (ORDRE.indexOf(b.type ?? '') + 1 || 9))
+  .filter((r) => r.slug !== 'batiment-en-pierre')
   .map((r) => ({ r, photo: couverture(r, ['photos/recadrages/annexe-05.webp', 'photos/neuf-01.webp']) }))
-  .filter((x) => x.photo);
-const adresse = adresseLigne();
+  .filter((x) => x.photo)
+  // Jury final 2 : la rangée s'ouvre sur un ouvrage fini ; un chantier photographié en cours le dit sous sa vignette.
+  .sort((a, b) => rangEtat(a.photo) - rangEtat(b.photo));
+// Avant, après : le motif le plus parlant, remonté à l'accueil (étiquettes seules : les légendes vivent sur la fiche).
+const grange = basculeGrange();
+const dansGrange = new Set(grange?.etapes.map((x) => x.src) ?? []);
+// Jury final 3 : « du gros œuvre à la finition », quatre états lus dans actifs.json, chacun montré par une vraie photo
+// de chantier (titrée par sa réalisation), jamais une photo déjà montrée plus haut ou plus bas sur l'accueil.
+const vues = new Set<string>([...dansGrange, ...realisations.map((x) => x.photo!), ...lignes.map((l) => l.photo).filter(Boolean) as string[]]);
+const chantiersPris = new Set<string>();
+const ETAPES: [string | null, string][] = [['gros', 'Gros œuvre'], ['chantier', 'Élévation et menuiseries'], ['finitions', 'Finitions'], [null, 'Terminé']];
+const etapesChantier = ETAPES.map(([code, titre]) => {
+  const src = Object.keys(site.actifs).find((p) => {
+    const a = site.actifs[p]; const r = realisationDe(p);
+    return etatDe(p) === code && r && !chantiersPris.has(r.slug) && !vues.has(p) && nette(p) && !interieur(p) && (a?.largeur_max ?? 0) >= 600;
+  });
+  if (!src) return null;
+  chantiersPris.add(realisationDe(src)!.slug);
+  return { code, titre, src, r: realisationDe(src)! };
+}).filter(Boolean) as { code: string | null; titre: string; src: string; r: { slug: string; titre: string } }[];
 ---
 <Base type="accueil" image={actif ? apercu(actif) : null} faq={[]}
   description={fr(`${e.nom}${commune ? ` à ${commune}` : ''} : rénovation, aménagements intérieurs, extensions et construction. Appelez pour parler de vos travaux.`)}>
@@ -36,12 +58,39 @@ const adresse = adresseLigne();
     <div class="ouverture__texte">
       <h1>{fr('Construire, rénover, agrandir')}{commune && <> à <span class="mot-ville">{commune}</span></>}</h1>
       <div class="ouverture__appel">
-        {tel && <a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a>}
+        {tel && <a class="bouton bouton--principal ouverture__bouton" href={tel.href}>Appeler le {tel.texte}</a>}
         <p class="ouverture__sous">{sousTitre}</p>
       </div>
+      {/* Signature : la colonne du numéro, liée à la ligne active de la liste (libellé du service qui change). */}
+      <div class="ouverture__colonne seul-bureau"><ColonneNumero variante="accueil" service={actif ? { titre: actif.nom, href: u(`/services/${actif.id}/`) } : null} /></div>
+      {actif && apercu(actif) && <figure class="ouverture__photo"><Photo src={apercu(actif)} sizes="(min-width: 1024px) 1px, 100vw" /></figure>}
       <div id="services"><ListeLiee lignes={lignes} actif={actif?.id} selection scene /></div>
     </div>
   </section>
+
+  {grange && (
+    <section class="section section--claire">
+      <div class="enveloppe"><Bascule etapes={grange.etapes.map((x, i) => ({ ...x, note: i === 0 ? 'La grange telle que nous l’avons trouvée, jardin en friche.' : 'Parement en pierre, pignon vitré, oculus et porte en bois.' }))} titre={grange.r.titre} mode={fr("Glissez le volet : le même pignon, avant puis après.")} court lien={{ href: u(`/realisations/${grange.r.slug}/`), libelle: 'Voir le chantier' }} /></div>
+    </section>
+  )}
+
+  {etapesChantier.length >= 3 && (
+    <section class="section etapes-chantier">
+      <div class="enveloppe">
+        <h2 class="section__titre">Gros œuvre, élévation, finitions</h2>
+        <ol class="etapes-chantier__liste">
+          {etapesChantier.map((x, i) => (
+            <li><figure>
+              <p class="etapes-chantier__num cond" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="etapes-chantier__titre cond">{x.titre}</h3>
+              <Photo src={x.src} sizes="(min-width: 1024px) 330px, (min-width: 640px) 50vw, 100vw" />
+              <figcaption><strong><a class="lien" href={u(`/realisations/${x.r.slug}/`)}>{x.r.titre}</a></strong>{legende(x.src)}</figcaption>
+            </figure></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
 
   {equipe.length > 0 && (
     <section class="section">
@@ -58,12 +107,12 @@ const adresse = adresseLigne();
   {realisations.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">Déjà sorti de nos mains</h2>
+        <h2 class="section__titre">Sur nos chantiers</h2>
         <ul class="vignettes" data-motion>
           {realisations.map(({ r, photo }, i) => (
             <li class:list={{ vignettes__une: i === 0 && grande(photo) }}><figure>
               <Photo src={photo} sizes={i === 0 && grande(photo) ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} />
-              <figcaption><strong><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></strong>{libelleType(r.type)}</figcaption>
+              <figcaption><strong><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></strong>{libelleType(r.type)}{etat(photo) && <span class="etat cond">{etat(photo)}</span>}</figcaption>
             </figure></li>
           ))}
         </ul>
@@ -71,15 +120,6 @@ const adresse = adresseLigne();
       </div>
     </section>
   )}
-
-  <section class="section">
-    <dl class="enveloppe coordonnees">
-      {adresse && <div><dt class="coord">Atelier et siège</dt><dd><address>{adresse}</address></dd></div>}
-      {e.bce && <div><dt class="coord">BCE</dt><dd>{e.bce}</dd></div>}
-      {e.email && <div><dt class="coord">E-mail</dt><dd><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
-      {site.zone?.communes && <div><dt class="coord">{fr(`Chantiers ${de(e.nom)}`)}</dt><dd><a class="lien" href={u('/zone/')}>Où nous travaillons</a></dd></div>}
-    </dl>
-  </section>
 
   <section class="section fin">
     <NumeroGeant>
@@ -93,13 +133,29 @@ const adresse = adresseLigne();
   .ouverture h1 { max-width: 14em; }
   .ouverture__appel { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-block: 1rem 1.5rem; }
   .ouverture__sous { color: var(--c-discret); max-width: 46ch; }
+  /* Sous 1024 px : une photo de chantier pleine largeur sous le titre et l'appel (jury final 2). */
+  .ouverture__photo { margin: 0 calc(-1 * var(--marge, 1.25rem)) 1.5rem; }
+  .ouverture__photo :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (min-width: 1024px) { .ouverture__photo { display: none; } }
   .phrase { font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.1; }
-  .coordonnees { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  .coordonnees dd { margin: 0.25rem 0 0; }
-  .fin { min-height: calc(100vh - var(--entete-h)); display: flex; align-items: center; padding-block: 2rem; }
+  .ouverture__colonne { display: none; }
+  @media (min-width: 1024px) { .ouverture__colonne { display: block; } }
+  .etapes-chantier__liste { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); counter-reset: none; }
+  .etapes-chantier__liste li { border-top: 3px solid var(--c-accent); padding-top: 0.75rem; }
+  .etapes-chantier__num { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); line-height: 0.9; }
+  .etapes-chantier__titre { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); line-height: 1.05; margin-block: 0.35rem 0.9rem; min-height: 2.1em; }
+  .etapes-chantier__liste :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .etapes-chantier figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .etapes-chantier figcaption strong { display: block; color: var(--c-texte); font-weight: 600; }
+  .fin { display: flex; align-items: center; padding-block: clamp(3rem, 8vw, 6rem); }
+  @media (min-width: 1024px) { .fin { min-height: min(80vh, 44rem); } }
   @media (min-width: 1024px) {
     /* Titre, bouton (sous le titre) et liste à gauche ; photo du service actif sur la moitié droite. */
     .ouverture { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; min-height: calc(100vh - var(--entete-h)); padding-block: 1.25rem 2rem; }
-    .ouverture h1 { font-size: clamp(3.5rem, 5vw, 5rem); }
+    .ouverture { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .ouverture h1 { font-size: clamp(4.25rem, 7.4vw, 8rem); line-height: 0.92; max-width: none; }
+    .ouverture__bouton { display: none; }
+    .ouverture__appel { margin-block: 1.25rem 1.5rem; }
+    .ouverture__colonne { margin-bottom: 2.5rem; max-width: 30rem; }
   }
 </style>

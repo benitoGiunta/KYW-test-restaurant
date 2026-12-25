@@ -2,12 +2,16 @@
 // L'entreprise : le fondateur, l'équipe en lignes, les engagements, les faits, et la première question.
 import Base from '../layouts/Base.astro';
 import Personne from '../components/Personne.astro';
+import Photo from '../components/Photo.astro';
+import { legende } from '../data/metier';
 import FilAriane from '../components/FilAriane.astro';
 import Demande from '../components/Demande.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
+// JURY final 2 : pas de portrait au dossier ; une photo de l'équipe au travail (visages non reconnaissables).
+const PHOTO_EQUIPE = Object.keys(site.actifs ?? {}).find((p) => p.endsWith('/garage-piscine-04.webp')) ?? null;
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const faits = [
   ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
@@ -16,20 +20,28 @@ const faits = [
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
   description={fr(`Qui mène les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et l'inscription à la BCE.`)}>
   <section class="section">
-    <div class="enveloppe pile centre">
+    <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <h1>{fr('Qui répondra à vos questions')}</h1>
-      {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience dans le métier. C'est avec lui que se passe la conversation qui suit votre demande.`)}</p>}
+      <div class="maison">
+        <div class="pile">
+          <h1>{fr('L’entreprise et son fondateur')}</h1>
+          {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience dans le métier et reste présent sur chantier.`)}</p>}
+          {site.equipe && (
+            <>
+              <h2 class="maison__titre">L’équipe</h2>
+              <ul class="lignes">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+            </>
+          )}
+        </div>
+        {PHOTO_EQUIPE && (
+          <figure class="maison__photo">
+            <div class="cadre"><Photo src={PHOTO_EQUIPE} sizes="(min-width: 900px) 600px, 100vw" largeurs={[400, 600]} /></div>
+            <figcaption class="legende">{legende(PHOTO_EQUIPE)}</figcaption>
+          </figure>
+        )}
+      </div>
     </div>
   </section>
-  {site.equipe && (
-    <section class="section">
-      <div class="enveloppe centre">
-        <h2 class="section__titre">L’équipe</h2>
-        <ul class="lignes">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
-      </div>
-    </section>
-  )}
   {site.engagements && (
     <section class="section">
       <div class="enveloppe">
@@ -40,8 +52,9 @@ const faits = [
   )}
   <section class="section">
     <div class="enveloppe">
-      <h2 class="section__titre">{fr('En règle et inscrite')}</h2>
-      <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h2 class="section__titre">{fr('Ce que vous pouvez vérifier')}</h2>
+      <p class="garantie">{fr('Une entreprise inscrite à la Banque-Carrefour des Entreprises, avec un numéro de TVA : vous savez à qui vous confiez le chantier et vous pouvez le vérifier sur le registre public.')}</p>
+      <details class="replie"><summary>{fr('Les numéros')}</summary><dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
       {site.certifications && (
         <ul class="faits" style="margin-top: var(--g)">{site.certifications.map((c) => <li><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</li>)}</ul>
       )}

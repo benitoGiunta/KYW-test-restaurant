@@ -2,60 +2,57 @@
 import Base from '../layouts/Base.astro';
 import Feuille from '../components/Feuille.astro';
 import Rubrique from '../components/Rubrique.astro';
-import Coche from '../components/Coche.astro';
-import Tampon from '../components/Tampon.astro';
-import Source from '../components/Source.astro';
 import Cloture from '../components/Cloture.astro';
+import Agrafee from '../components/Agrafee.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { tampons, tvaDepuis, onssDepuis, source, nomInscription, detailInscription, nomCapacites, capacitesDate, listeCapacites, sourceCapacites, numero, servicesDeCapacite } from '../data/bordereau';
+import { tvaDepuis, onssDepuis, source, nomInscription, detailInscription, nomCapacites, capacitesDate, listeCapacites, sourceCapacites, numero, servicesDeCapacite } from '../data/bordereau';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const equipe = site.equipe?.map((p) => ({ ...p, role: p.role && p.nom.toLowerCase().includes(p.role.toLowerCase().replace(/s$/, '')) ? null : p.role })) ?? null;
 let n = 0;
+// Révision finale 2 : une seule mention de source, en pied de page, avec un lien réel vers la fiche publique de la BCE.
+const kbo = e.bce ? `https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=${e.bce.replace(/\D/g, '')}` : null;
+const [sourceNom, ...sourceReste] = (source ?? '').split(',');
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
   description={fr(`Fiche d'identité ${de(e.nom)} : forme, numéros d'entreprise et de TVA, capacités enregistrées, équipe et engagements.`)}>
   <Feuille piece="Fiche d’identité" ariane={ariane}>
     <div class="titre-page">
       <h1>L’entreprise</h1>
-      <p class="chapeau">{fr('Qui fait les travaux, sous quels numéros et avec quelles capacités. Chaque case officielle renvoie à sa source.')}</p>
+      <p class="chapeau">{fr('Qui fait les travaux, sous quels numéros et avec quelles capacités.')}</p>
+    </div>
+    {/* Révision finale 3 (F1) : la promesse « sur le chantier » a son image : l'équipe sur les fondations de « Garage et
+        piscine » (visages non reconnaissables, actifs.json) ; aucun portrait d'Eric Depasse au dossier. */}
+    <div class="piece-tete piece-tete--equipe">
+      <Agrafee src="photos/garage-piscine-04.webp" max={600} prioritaire class="agrafee--grande" />
     </div>
     <div class="suite">
       {e.forme && (
-        <Rubrique num={numero(++n)} libelle="Forme" coche>
+        <Rubrique num={numero(++n)} libelle="Forme">
           <p class="valeur">{e.forme}</p>
-          <Source texte={source} prefixe="Vérifiable sur" />
         </Rubrique>
       )}
       {e.bce && (
-        <Rubrique num={numero(++n)} libelle={nomInscription ?? 'Numéro d’entreprise'} coche>
+        <Rubrique num={numero(++n)} libelle={nomInscription ?? 'Numéro d’entreprise'}>
           <p class="valeur">BCE {e.bce}</p>
-          {detailInscription && <p class="detail">{detailInscription}</p>}
-          <Source texte={source} prefixe="Vérifiable sur" />
-          <Fragment slot="marge"><Tampon lignes={tampons.bce} pose angle={-6} /></Fragment>
+          {detailInscription && /statut actif/i.test(detailInscription) && <p class="detail">Statut actif</p>}
         </Rubrique>
       )}
       {e.tva && (
-        <Rubrique num={numero(++n)} libelle="TVA" coche>
+        <Rubrique num={numero(++n)} libelle="TVA">
           <p class="valeur">{e.tva}</p>
-          {tvaDepuis && <p class="detail">{fr(`Depuis le ${tvaDepuis}`)}</p>}
-          <Source texte={source} prefixe="Vérifiable sur" />
-          <Fragment slot="marge"><Tampon lignes={tampons.tva} pose angle={4} /></Fragment>
         </Rubrique>
       )}
       {onssDepuis && (
-        <Rubrique num={numero(++n)} libelle="Employeur ONSS" coche>
+        <Rubrique num={numero(++n)} libelle="Employeur ONSS">
           <p class="valeur">{fr(`Depuis le ${onssDepuis}`)}</p>
-          <Source texte={source} prefixe="Vérifiable sur" />
-          <Fragment slot="marge"><Tampon lignes={tampons.onss} pose angle={-3} /></Fragment>
         </Rubrique>
       )}
       {e.fondee && (
-        <Rubrique num={numero(++n)} libelle="Début d’activité" coche>
+        <Rubrique num={numero(++n)} libelle="Début d’activité">
           <p class="valeur">{e.fondee}</p>
-          <Source texte={source} prefixe="Vérifiable sur" />
         </Rubrique>
       )}
     </div>
@@ -64,7 +61,6 @@ let n = 0;
       <div class="partie">
         <Rubrique libelle="Capacités enregistrées à la BCE" class="capacites">
           {nomCapacites && capacitesDate && <p class="detail">{fr(`${nomCapacites}, enregistrées le ${capacitesDate}.`)}</p>}
-          <p class="detail">{fr('En regard de chaque intitulé : le service qui y fait appel, quand il y en a un.')}</p>
           <ol class="lignes lignes--regard">
             {listeCapacites.map((c, i) => {
               const sv = servicesDeCapacite(c);
@@ -76,7 +72,6 @@ let n = 0;
               );
             })}
           </ol>
-          <Source texte={sourceCapacites} prefixe="Vérifiable sur" />
         </Rubrique>
       </div>
     )}
@@ -84,14 +79,13 @@ let n = 0;
     <div class="partie">
       {equipe && (
         <Rubrique libelle="Équipe">
-          <ul class="cases">
+          <ul class="lignes lignes--services">
             {equipe.map((p, i) => (
               <li>
-                <Coche />
                 <div>
                   <p class="personne__nom">{p.nom}</p>
                   {p.role && p.role.includes(',') ? (
-                    <ul class="roles">{p.role.split(',').map((x) => x.trim()).filter(Boolean).map((x) => <li>{x.charAt(0).toUpperCase() + x.slice(1)}</li>)}</ul>
+                    <p class="detail">{fr(`${p.role.charAt(0).toUpperCase() + p.role.slice(1)}.`)}</p>
                   ) : p.role && <p class="detail">{p.role}</p>}
                   {i === 0 && fondateur && experienceFondateur && <p class="detail">{fr(`Expérience du fondateur : ${experienceFondateur} ans`)}</p>}
                 </div>
@@ -108,6 +102,9 @@ let n = 0;
         </Rubrique>
       )}
     </div>
+    {kbo && source && (
+      <p class="source source--pied">{'Numéros, statut et capacités\u00a0: '}<a class="lien" href={kbo} rel="noopener">{sourceNom.trim()}</a>{sourceReste.length ? fr(`,${sourceReste.join(',')}.`) : '.'}</p>
+    )}
     <div class="partie"><Cloture /></div>
   </Feuille>
 </Base>

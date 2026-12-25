@@ -1,0 +1,35 @@
+---
+// Revue de collection : avant / après de la grange en grand, cadrages alignés (pignon et porte superposés,
+// recadrages grange-*-comparateur.webp). Curseur natif (input range) : doigt, souris, flèches, Début / Fin.
+// Sans script, les deux états restent visibles moitié / moitié.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+interface Props { sizes: string; legende?: string | null; detail?: string | null; prioritaire?: boolean; class?: string }
+const { sizes, legende = null, detail = null, prioritaire = false, class: classe } = Astro.props;
+const altAvant = site.actifs['photos/recadrages/transformation-01.webp']?.sujet ?? 'Avant travaux';
+const altApres = site.actifs['photos/recadrages/transformation-03.webp']?.sujet ?? 'Après travaux';
+---
+<figure class:list={['comparateur', classe]} data-comparateur style="--pos: 30%">
+  <div class="comparateur__cadre">
+    <Photo src="photos/recadrages/grange-apres-comparateur.webp" alt={altApres} sizes={sizes} largeurs={[480, 657]} prioritaire={prioritaire} class="comparateur__apres" />
+    <div class="comparateur__avant"><Photo src="photos/recadrages/grange-avant-comparateur.webp" alt={altAvant} sizes={sizes} largeurs={[480, 657]} /></div>
+    <span class="comparateur__poignee" aria-hidden="true"></span>
+    <span class="comparateur__etiquette comparateur__etiquette--avant" aria-hidden="true">Avant</span>
+    <span class="comparateur__etiquette comparateur__etiquette--apres" aria-hidden="true">Après</span>
+    <input class="comparateur__curseur" type="range" min="0" max="100" step="1" value="30" aria-label="Comparer la grange avant et après travaux" aria-valuetext="30 % avant, 70 % après" />
+  </div>
+  {legende && <figcaption>{legende}{detail && <span class="sr-only">{`\u00a0: ${detail}`}</span>}</figcaption>}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-comparateur]').forEach((f) => {
+    const c = f.querySelector<HTMLInputElement>('.comparateur__curseur');
+    if (!c) return;
+    const maj = () => {
+      const v = Number(c.value);
+      f.style.setProperty('--pos', `${v}%`);
+      c.setAttribute('aria-valuetext', v <= 2 ? 'après travaux' : v >= 98 ? 'avant travaux' : `${v} % avant travaux`);
+    };
+    c.addEventListener('input', maj);
+    maj();
+  });
+</script>

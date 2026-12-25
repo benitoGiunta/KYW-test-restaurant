@@ -7,6 +7,7 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { site } from '../data/site';
+import { EXPOSEE } from '../data/expositions';
 
 interface Props {
   src: string | null | undefined;
@@ -23,7 +24,8 @@ const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs 
 if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const meta = src ? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
+const servi = src ? EXPOSEE[src] ?? src : src;
+const meta = servi ? fichiers[`../${servi.replace(/^\.?\//, '')}`]?.default : undefined;
 const actif = src ? site.actifs[src] : undefined;
 let img: Awaited<ReturnType<typeof getImage>> | null = null;
 if (meta) {

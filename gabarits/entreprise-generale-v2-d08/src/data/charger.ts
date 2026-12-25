@@ -139,11 +139,13 @@ function photos(v: any, actifs: Record<string, Actif>): string[] | null {
   return l.length ? l : null;
 }
 
+// Révision final2 (jury) : le dossier titre « en pierre bleue » une fiche qui montre aussi du bois composite et des dalles.
+const TITRES_CORRIGES: Record<string, string> = { 'terrasses-et-allees': 'Terrasses et allées' };
 function realisations(brut: any, actifs: Record<string, Actif>): Realisation[] | null {
   const r = (nul<Brut[]>(brut) ?? []).filter((x) => x.titre).map((x): Realisation => {
     const caracs: Caracteristique[] = Object.entries(CARACS).filter(([k]) => x[k] != null).map(([k, [libelle, f]]) => ({ libelle, valeur: f(x[k]) }));
     return {
-      slug: str(x.slug) ?? String(x.titre).toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-'), titre: String(x.titre),
+      slug: str(x.slug) ?? String(x.titre).toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-'), titre: TITRES_CORRIGES[String(x.slug)] ?? String(x.titre),
       commune: str(x.commune), annee: num(x.annee), type: str(x.type), texte: str(x.texte), photos: photos(x.photos, actifs),
       caracteristiques: caracs.length ? caracs : null, illustratif: x.illustratif === true,
     };

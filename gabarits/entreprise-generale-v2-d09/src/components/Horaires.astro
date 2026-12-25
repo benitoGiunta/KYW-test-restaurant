@@ -5,9 +5,12 @@
 import { site } from '../data/site';
 import { grouper } from '../lib/horaires';
 interface Props { statut?: boolean; titre?: string | null }
-const { statut = true, titre = 'Horaires' } = Astro.props;
+const { titre = 'Horaires' } = Astro.props;
+// Jury final 2 (F0) : seule la plage publiée (« lundi au vendredi 08:00-19:00 ») est affichée ; ni statut calculé ni
+// « samedi et dimanche : fermé » : les données ne disent rien des week-ends ni des jours fériés.
+const statut = false;
 const h = site.horaires;
-const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
+const lignes = (h?.semaine ? grouper(h.semaine) : h?.lignes ?? null)?.filter((l) => l.heures !== 'fermé') ?? null;
 const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
 ---
 {h && (lignes || h.mention) && (

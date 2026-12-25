@@ -1,22 +1,23 @@
 ---
-// Rangée d'une réalisation : titre de part et d'autre d'une image qui s'élargit au survol et au focus.
+// Carte d'une réalisation (révision 1) : grande photo, nom complet dessous. La photo part en fenêtre ancrée en bas à
+// gauche (la mécanique de l'accueil) et s'ouvre au cadre au survol et au focus.
 import Photo from './Photo.astro';
-import { couper, vignette, etat, sujet, libelleType } from '../data/metier';
+import { vignette, libelleType } from '../data/metier';
 import { u } from '../lib/url';
 import type { Realisation } from '../data/types';
-interface Props { r: Realisation; prioritaire?: boolean; niveau?: 'h2' | 'h3' }
-const { r, prioritaire = false, niveau = 'h2' } = Astro.props;
+interface Props { r: Realisation; prioritaire?: boolean; niveau?: 'h2' | 'h3'; sizes?: string; court?: boolean }
+const { r, prioritaire = false, niveau = 'h2', court = false, sizes = '(min-width: 1200px) 600px, (min-width: 700px) 50vw, 100vw' } = Astro.props;
 const Titre = niveau;
-const [g, d] = couper(r.titre);
 const photo = vignette(r);
-const meta = [libelleType(r.type), photo ? [sujet(photo), etat(photo)].filter(Boolean).join(', ') : null].filter(Boolean).join('. ');
+// court (accueil) : le type seul, les légendes complètes restent propres à l'index et aux services.
+// révision 2 : le type et ce qui a été fait (texte du chantier), jamais la description de la photo
+const meta = [libelleType(r.type), !court ? r.texte?.replace(/\.$/, '') : null].filter(Boolean).join('. ');
 ---
 <li class="rangee">
-  <Titre>
+  <Titre class="rangee__titre">
     <a href={u(`/realisations/${r.slug}/`)}>
-      <span class="rangee__mot">{g}</span>
-      {photo && <span class="rangee__image"><Photo src={photo} alt="" sizes="(min-width: 900px) 352px, min(100vw, 640px)" prioritaire={prioritaire} /></span>}
-      {' '}<span class="rangee__mot">{d}</span>
+      {photo && <span class="rangee__image"><Photo src={photo} alt="" sizes={sizes} prioritaire={prioritaire} /></span>}
+      <span class="rangee__mot">{r.titre}</span>
     </a>
   </Titre>
   <p class="legende">{meta}</p>

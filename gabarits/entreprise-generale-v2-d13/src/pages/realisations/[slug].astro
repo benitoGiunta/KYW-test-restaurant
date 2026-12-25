@@ -5,7 +5,7 @@ import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Demande from '../../components/Demande.astro';
 import { site, e } from '../../data/site';
-import { legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { legende, libelleType, servicesDe, sujet, vignette, etapesDe } from '../../data/metier';
 import { choixDe } from '../../data/demande';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -21,7 +21,20 @@ const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.s
 const services = servicesDe(r);
 const tete = vignette(r);
 const autres = r.photos?.filter((p) => p !== tete) ?? [];
-const interieur = r.type === 'interieur';
+const etapes = etapesDe(r);
+const galerie = etapes ? [] : autres;
+// Avant / pendant / après : la tête est déjà l'« après », la suite ne montre qu'avant et pendant, et la demande
+// n'ajoute pas d'encart (toutes les photos du chantier sont déjà visibles).
+// JURY final 2 : quand la tête est l'« après », l'avant se met en regard d'elle, en grand, en tête de fiche.
+const avantTete = etapes && etapes.find((x) => x.nom === 'Après')?.src === tete ? etapes.find((x) => x.nom === 'Avant')!.src : null;
+const suite = etapes ? etapes.filter((x) => x.src !== tete && x.src !== avantTete) : null;
+const petite = (p: string) => (site.actifs[p]?.largeur_max ?? Infinity) <= 300;
+const grandes = galerie.filter((p) => !petite(p));
+const petites = galerie.filter(petite);
+// Demande : l'encart parcourt les photos de ce chantier dans l'ordre des phases (avant, chantier, fini) d'une question à l'autre.
+const rang = (p: string) => (/avant travaux/i.test(site.actifs[p]?.sujet ?? '') ? 0 : /gros œuvre|coffrage|en construction|en cours|élévation|fondation|terrassement|échafaudage/i.test(site.actifs[p]?.sujet ?? '') ? 1 : site.actifs[p]?.phase === 'fini' ? 3 : 2);
+const rappel = etapes ? false : (r.photos ?? []).map((p, k) => ({ p, k })).sort((x, y) => rang(x.p) - rang(y.p) || x.k - y.k).map((x) => x.p).slice(0, 5);
+const n = r.photos?.length ?? 0;
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={tete}
@@ -29,35 +42,83 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
-      <div class="duo">
-        {tete && (
-          <figure style={interieur ? 'max-width: 640px' : undefined}>
-            <div class="cadre"><Photo src={tete} sizes="(min-width: 900px) 50vw, 100vw" prioritaire /></div>
+      <div class="fiche">
+        {tete && avantTete && (
+          <div class="fiche__une avant-apres">
+            {[['Avant travaux', avantTete], ['État actuel', tete]].map(([nom, src], k) => (
+              <figure>
+                <p class="avant-apres__nom">{nom}</p>
+                <button class="agrandir cadre" type="button" data-agrandir aria-label={fr(`Agrandir la photo : ${legende(src)}`)}><Photo src={src} sizes="(min-width: 1280px) 30vw, 50vw" prioritaire={k === 1} /></button>
+                <figcaption class="legende">{legende(src)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        {tete && !avantTete && (
+          <figure class="fiche__une">
+            <button class="agrandir cadre" type="button" data-agrandir aria-label={fr(`Agrandir la photo : ${legende(tete)}`)}><Photo src={tete} sizes="(min-width: 1024px) 60vw, 100vw" prioritaire /></button>
             <figcaption class="legende">{legende(tete)}</figcaption>
           </figure>
         )}
-        <div class="pile">
+        <div class="pile fiche__texte">
           <h1>{r.titre}</h1>
           {r.type && <p class="type">{libelleType(r.type)}</p>}
           {r.texte && <p class="chapeau">{r.texte}</p>}
-          {autres.length > 0 && <p class="legende">{fr(`${autres.length + 1} photos de ce chantier, chacune légendée.`)}</p>}
+          <dl class="fiche__faits">
+            {services.length > 0 && <div><dt>{services.length > 1 ? 'Travaux' : 'Type de travaux'}</dt><dd>{services.map((x) => x.nom).join(', ')}</dd></div>}
+          </dl>
           {suivante && <p><a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>Réalisation suivante</a></p>}
         </div>
       </div>
     </div>
   </section>
-  {autres.length > 0 && (
-    <section class="section">
-      <ul class="enveloppe photos">
-        {autres.map((p) => (
+  {etapes && (
+    <section class="section section--suite">
+      <div class="enveloppe">
+        <h2 class="section__titre">{avantTete ? 'Pendant les travaux' : suite && suite.length < 3 ? 'Avant et pendant les travaux' : 'Avant, pendant, après'}</h2>
+        <ol class="etapes-photo">
+          {(suite ?? []).map((x) => (
+            <li>
+              <figure>
+                <p class="etapes-photo__nom">{x.nom}</p>
+                <button class="agrandir cadre" type="button" data-agrandir aria-label={fr(`Agrandir la photo : ${legende(x.src)}`)}><Photo src={x.src} sizes="(min-width: 1024px) 30vw, 100vw" /></button>
+                <figcaption class="legende">{legende(x.src)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+  {grandes.length > 0 && (
+    <section class="section section--suite">
+      <ul class={`enveloppe galerie galerie--${grandes.length}`}>
+        {grandes.map((x) => (
           <li>
             <figure>
-              <div class="cadre"><Photo src={p} sizes="(min-width: 1024px) 400px, 100vw" /></div>
-              <figcaption class="legende">{legende(p)}</figcaption>
+              <button class="agrandir cadre" type="button" data-agrandir aria-label={fr(`Agrandir la photo : ${legende(x)}`)}><Photo src={x} sizes="(min-width: 1024px) 50vw, 100vw" /></button>
+              <figcaption class="legende">{legende(x)}</figcaption>
             </figure>
           </li>
         ))}
       </ul>
+    </section>
+  )}
+  {petites.length > 0 && (
+    <section class="section section--suite">
+      <div class="enveloppe">
+        <h2 class="petites__titre">{fr('Détails, en petit format')}</h2>
+        <ul class="galerie-petites">
+          {petites.map((x) => (
+            <li>
+              <figure>
+                <button class="agrandir cadre" type="button" data-agrandir aria-label={fr(`Agrandir la photo : ${legende(x)}`)}><Photo src={x} sizes="200px" largeurs={[200]} /></button>
+                <figcaption class="legende">{legende(x)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )}
   {services.length > 0 && (
@@ -77,8 +138,32 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
     </section>
   )}
   <section class="section">
-    <Demande reponse={choixDe(r)}>
+    <Demande reponse={choixDe(r)} photo={rappel}>
       <h2 class="section__titre">{fr('Un projet de ce genre ?')}</h2>
     </Demande>
   </section>
+  <dialog class="visionneuse" aria-label="Photo agrandie">
+    <button class="bouton visionneuse__fermer" type="button">Fermer</button>
+    <img alt="" />
+    <p class="legende"></p>
+  </dialog>
 </Base>
+
+<script>
+  const d = document.querySelector<HTMLDialogElement>('.visionneuse');
+  if (d) {
+    const vue = d.querySelector('img')!;
+    const leg = d.querySelector('.legende')!;
+    document.querySelectorAll<HTMLButtonElement>('[data-agrandir]').forEach((b) => b.addEventListener('click', () => {
+      const img = b.querySelector('img');
+      if (!img) return;
+      const plus = img.srcset ? img.srcset.split(',').map((x) => x.trim().split(/\s+/)).sort((x, y) => parseInt(y[1]) - parseInt(x[1]))[0][0] : img.src;
+      vue.src = plus;
+      vue.alt = img.alt;
+      leg.textContent = b.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+      d.showModal();
+    }));
+    d.querySelector('.visionneuse__fermer')!.addEventListener('click', () => d.close());
+    d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+  }
+</script>

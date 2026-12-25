@@ -1,13 +1,16 @@
 ---
 // Ligne d'index sans ouverture : un lien (avec href) ou un simple énoncé.
-interface Props { num: string; titre: string; href?: string; meta?: string | null; texte?: string | null; niveau?: 'h2' | 'h3' | 'p' }
-const { num, titre, href, meta, texte, niveau: H = 'h3' } = Astro.props;
+import Photo from './Photo.astro';
+import { legendeCourte } from '../data/voix';
+interface Props { vue?: string | null; num?: string; titre: string; href?: string; meta?: string | null; texte?: string | null; niveau?: 'h2' | 'h3' | 'p'; classe?: string }
+const { vue, num, titre, href, meta, texte, niveau: H = 'h3', classe } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
-<li class="rang">
+<li class:list={['rang', classe, { 'rang--vue': vue }]}>
   <Tag class="rang__corps grille12" href={href}>
-    <span class="ligne__num">{num}</span>
+    {num ? <span class="ligne__num">{num}</span> : <span class="ligne__num ligne__num--trait" aria-hidden="true"></span>}
     <H class="ligne__titre">{titre}</H>
     {(meta || texte) && <span class="rang__texte">{meta ?? texte}</span>}
+    {vue && <span class="rang__vue"><Photo src={vue} alt={legendeCourte(vue)} sizes="(min-width: 900px) 144px, 72px" largeurs={[160, 300]} /></span>}
   </Tag>
 </li>

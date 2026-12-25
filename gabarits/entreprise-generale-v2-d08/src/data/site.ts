@@ -31,7 +31,8 @@ export const parcours = (code: string): Parcours | null => site.parcours?.find((
 export const parcoursPrincipal = (): Parcours | null =>
   site.parcours?.find((p) => p.essentiel && p.formulaire) ?? site.parcours?.find((p) => p.formulaire) ?? null;
 /** Vrai si l'en-tête doit porter « Appeler » (V1 ou V3 essentiel, et un numéro connu). */
-export const appelerEnTete = (): boolean => Boolean(e.telephone && site.parcours?.some((p) => p.essentiel && (p.code === 'V1' || p.code === 'V3')));
+// Révision 2 (JURY-2) : « Appeler » dans l'en-tête dès qu'un numéro est publié.
+export const appelerEnTete = (): boolean => Boolean(e.telephone);
 
 export const tel = e.telephone ? { href: telHref(e.telephone), texte: telAffiche(e.telephone) } : null;
 

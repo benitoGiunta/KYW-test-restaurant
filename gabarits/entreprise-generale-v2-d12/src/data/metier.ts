@@ -28,9 +28,34 @@ export const largeurMax = (src: string) => {
   return Math.min((site.actifs[src] as any)?.largeur_max ?? 1200, interieur ? 640 : 1440);
 };
 
-/** Première photo terminée de la réalisation, sinon la première ; la photo d'ouverture pour sa propre maison. */
-export const vignette = (r: Realisation) =>
-  r.photos?.find((p) => p === PHOTO_OUVERTURE) ?? r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
+/** Photo d'en-tête : la photo d'ouverture pour sa propre maison ; sinon la première terminée ; sinon celle dont le sujet
+ *  dit l'état rénové ou terminé ; sinon la plus large. Jamais une photo « avant travaux » si une autre existe. */
+const FINI = /r[ée]nov[ée]e|termin[ée]|achev[ée]/i;
+const plusLarge = (ph: string[]) => [...ph].filter((p) => !/^avant/i.test(sujet(p) ?? '')).sort((a, b) => ((site.actifs[b] as any)?.largeur_max ?? 0) - ((site.actifs[a] as any)?.largeur_max ?? 0))[0] ?? null;
+export const vignette = (r: Realisation) => {
+  const ph = r.photos ?? [];
+  const choix = ph.find((p) => p === PHOTO_OUVERTURE) ?? ph.find((p) => !enCours(p)) ?? ph.find((p) => FINI.test(sujet(p) ?? '')) ?? plusLarge(ph) ?? ph[0] ?? null;
+  // révision 2 : une vue d'ensemble nettement plus large l'emporte sur une petite photo finie (douche sombre à 700 px, grange à 500 px)
+  const large = plusLarge(ph);
+  const brute = (p: string) => (site.actifs[p] as any)?.largeur_max ?? 0; // sans le plafond des intérieurs
+  return choix && large && brute(large) >= 1.5 * brute(choix) ? large : choix;
+};
+/** Révision 2 : le sujet d'une photo (actifs.json) découpé en nom d'étape (« Coffrage et armature d'une grande arche »)
+ *  et légende (le détail), sans les mentions de description d'image (pelouse, étiquettes, outils, lumière). */
+const PARASITE = /pelouse|premier plan|feuilles et outils|étiquettes|film de protection|visages|faible lumière|contre-jour/i;
+export const decouper = (src: string): { nom: string; detail: string | null } => {
+  const s = (sujet(src) ?? '').split(';')[0].trim();
+  const m = s.match(/^(.+?)\s:\s(.+)$/); // espace insécable possible avant les deux-points
+  const [nom, reste] = m ? [m[1], m[2]] : [s.split(', ')[0], s.split(', ').slice(1).join(', ')];
+  const detail = reste.split(', ').filter((c) => c && !PARASITE.test(c)).join(', ');
+  const n = enCours(src) ? nom.replace(/^(\S+) r[ée]nov[ée]e$/i, '$1 en rénovation') : nom; // révision finale 2 : « Grange rénovée » sur une photo en cours
+  return { nom: n.replace(/,? ?\(?visages[^)]*\)?/i, '').trim(), detail: detail ? detail[0].toUpperCase() + detail.slice(1) : null };
+};
+/** Titre court : pas de décalage aux deux bords sous 19 signes (« Votre projet », « Garage et piscine »). */
+export const titreCourt = (g: string, d: string) => (g + ' ' + d).length <= 18;
+/** Rang d'une photo dans le récit du chantier : avant travaux, pendant, terminé. */
+export const rangEtape = (src: string) => (/^avant/i.test(sujet(src) ?? '') ? 0 : enCours(src) && !FINI.test(sujet(src) ?? '') ? 1 : 2);
+export const libelleEtape = (src: string) => ['Avant les travaux', 'Pendant le chantier', 'Terminé'][rangEtape(src)];
 
 export const servicesDe = (r: Realisation): Service[] =>
   site.services?.filter((s) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))) ?? [];
@@ -53,12 +78,6 @@ export const couper = (texte: string): [string, string] => {
   return meilleur;
 };
 
-/** Capacité enregistrée à la BCE qui correspond à un service (null si aucune ne correspond). */
-const CAPACITES: Record<string, string> = {
-  'construction-neuve': 'gros œuvre', renovation: 'entreprise générale', extensions: 'entreprise générale',
-  'toiture-facade': 'toiture, étanchéité', interieur: 'carrelage, marbre, pierre naturelle',
-};
-export const capaciteDe = (s: Service) => CAPACITES[s.id] ?? null;
 
 /** Années d'expérience du fondateur (jamais l'âge de l'entreprise). */
 export const experienceFondateur = typeof site.extras.experience_annees === 'number' ? site.extras.experience_annees : null;

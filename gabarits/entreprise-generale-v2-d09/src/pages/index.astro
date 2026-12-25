@@ -3,24 +3,26 @@
 import Base from '../layouts/Base.astro';
 import Triptyque from '../components/Triptyque.astro';
 import Voies from '../components/Voies.astro';
+import Photo from '../components/Photo.astro';
 import { site, e, tel } from '../data/site';
-import { libelleType } from '../data/metier';
+import { libelleType, vignette } from '../data/metier';
 import { jeuOuverture, jeuService, serviceOuverture } from '../data/d09';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
 ---
 <Base type="accueil" image={jeuOuverture?.photos[1]}
-  description={fr(`${e.nom} à Malonne : construction, rénovation, extensions, toiture et aménagements, chaque service montré en photos.`)}>
+  description={fr(`${e.nom} à Malonne : construction neuve, rénovation, extensions, toiture, intérieurs et abords, chaque service montré en photos.`)}>
   <section class="ouverture">
-    <div class="enveloppe">
-      <div class="ouverture__tete">
-        <h1>{fr(commune ? `Aménagements intérieurs, extérieurs et annexes à ${commune}` : 'Aménagements intérieurs, extérieurs et annexes')}</h1>
-        <p class="ouverture__sous">{fr('Six services, chacun montré par trois de ses propres photos.')}</p>
-        <a class="bouton bouton--principal ouverture__action" href="#services">{fr('Voir les services en photos')}</a>
-      </div>
-      {jeuOuverture && <Triptyque id="ouverture" jeu={jeuOuverture} nom={serviceOuverture?.nom} prioritaire />}
+    <div class="enveloppe ouverture__tete">
+      <h1>{fr(commune ? `Construction, rénovation, extensions et toitures à ${commune}` : 'Construction, rénovation, extensions et toitures')}</h1>
+      <p class="ouverture__sous">{fr('Maisons neuves, transformations, annexes, toitures, salles de bain et abords : Eric Depasse et son équipe les bâtissent et les suivent sur place.')}</p>
+      <p class="suites">
+        <a class="bouton bouton--principal" href="#services">{fr('Voir les services en photos')}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </p>
     </div>
+    {jeuOuverture && <div class="large"><Triptyque id="ouverture" jeu={jeuOuverture} nom={serviceOuverture?.nom} largeur={1400} prioritaire hero /></div>}
   </section>
 
   <section class="bande">
@@ -29,20 +31,22 @@ const commune = e.adresse?.commune ?? null;
 
   {site.services && (
     <div id="services">
-      {site.services.map((s) => {
+      {site.services.map((s, i) => {
         const jeu = jeuService(s);
+        // Rythme : un service sur trois en pleine largeur, les autres en colonne (texte à gauche puis à droite) ;
+        // les deux services en colonne du milieu de chaque groupe passent sur fond chaux.
+        const forme = i % 3 === 0 ? 'large' : i % 3 === 1 ? 'gauche' : 'droite';
         return (
-          <section class="bande service" id={`s-${s.id}`}>
-            <div class="enveloppe">
-              <div class="tete tete--centre" data-motion>
+          <section class={`bande service service--${forme}${i % 3 === 1 ? ' bande--chaux' : ''}`} id={`s-${s.id}`}>
+            <div class="enveloppe service__grille">
+              <div class={`tete${forme === 'large' ? ' tete--centre' : ''}`} data-motion>
                 <h2>{s.nom}</h2>
-                {s.resume && <p class="chapeau">{s.resume}</p>}
+                {s.inclus && <p class="chapeau">{fr(s.inclus.join(' · '))}</p>}
+                <a class="lien" href={u(`/services/${s.id}/`)}>{fr(`Le détail et les ouvrages : ${s.nom.toLowerCase()}`)}</a>
               </div>
-              {jeu && <Triptyque id={`t-${s.id}`} jeu={jeu} />}
-              <p class="suites">
-                <a class="bouton" href={u(`/services/${s.id}/#realisations`)}>Voir les réalisations</a>
-                <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
-              </p>
+              {jeu && (forme === 'large'
+                ? <div class="large"><Triptyque id={`t-${s.id}`} jeu={jeu} largeur={1400} voletsMobile /></div>
+                : <Triptyque id={`t-${s.id}`} jeu={jeu} largeur={820} voletsMobile />)}
             </div>
           </section>
         );
@@ -51,12 +55,15 @@ const commune = e.adresse?.commune ?? null;
   )}
 
   {site.realisations && (
-    <section class="bande">
+    <section class="bande bande--chaux">
       <div class="enveloppe">
         <div class="tete" data-motion><h2>{fr('Les réalisations, une par une')}</h2></div>
-        <ul class="liste" data-motion="fondu">
+        <ul class="vignettes" data-motion="fondu">
           {site.realisations.map((r) => (
-            <li><a href={u(`/realisations/${r.slug}/`)}><span>{r.titre}</span><span>{libelleType(r.type)}</span></a></li>
+            <li><a href={u(`/realisations/${r.slug}/`)}>
+              <Photo src={vignette(r)} alt="" sizes="(min-width: 900px) 320px, (min-width: 600px) 45vw, 100vw" largeurs={[320, 480, 800]} />
+              <span class="vignettes__titre">{r.titre}</span><span class="vignettes__type">{libelleType(r.type)}</span>
+            </a></li>
           ))}
         </ul>
       </div>
@@ -72,13 +79,13 @@ const commune = e.adresse?.commune ?? null;
       </div>
       <div class="tete">
         <h2>{fr('La zone')}</h2>
-        <p>{fr('Le siège est à Malonne. Les chantiers se répartissent autour du village, dans la province de Namur, en Hainaut et en Brabant wallon.')}</p>
+        <p>{fr('Le siège est à Malonne. L’entreprise intervient à Malonne et environs, dans la province de Namur, en Hainaut et en Brabant wallon.')}</p>
         <a class="lien" href={u('/zone/')}>{fr('Adresse et horaires')}</a>
       </div>
     </div>
   </section>
 
-  <section class="bande">
+  <section class="bande bande--prune">
     <div class="enveloppe tete tete--centre">
       <h2>{fr('Votre maison, vos travaux')}</h2>
       <p class="chapeau">{fr('Indiquez le type de travaux, la commune et ce que vous voulez changer.')}</p>
@@ -92,13 +99,36 @@ const commune = e.adresse?.commune ?? null;
 
 <style>
   .ouverture { padding-block: clamp(1.25rem, 4vh, 2.5rem) clamp(2.5rem, 6vh, 4rem); }
-  .ouverture__tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 2rem; justify-items: start; max-width: 60rem; margin-inline: auto; }
-  h1 { font-size: var(--t-xxl); line-height: 1.04; }
-  .ouverture__sous { font-size: var(--t-m); }
-  @media (min-width: 900px) {
-    .ouverture__tete { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-    h1 { grid-column: 1 / -1; max-width: 24ch; }
-    .ouverture__sous { grid-column: 1; align-self: center; }
-    .ouverture__action { grid-column: 2; grid-row: 2; }
+  .ouverture__tete { display: grid; justify-items: center; text-align: center; gap: 0.75rem; }
+  h1 { font-size: var(--t-xxl); line-height: 1.04; max-width: 32ch; }
+  .ouverture__sous { font-size: var(--t-m); max-width: 52ch; }
+  .ouverture .suites { gap: 0.6rem; margin: 0; }
+  @media (min-width: 1024px) { .ouverture .suites { justify-content: start; } }
+  /* Premier écran : titre à gauche, sous-titre et bouton à droite, pour que la rangée du triptyque tienne entière
+     dans la fenêtre (1440x900 comme 1440x828) dès le chargement, puis pendant toute son ouverture. */
+  @media (min-width: 1024px) {
+    .ouverture__tete { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 3rem; align-items: end; justify-items: start; text-align: left; }
+    .ouverture__tete h1 { grid-row: 1 / span 2; }
+    .ouverture .large { width: min(100% - 2 * var(--marge), var(--largeur), (100svh - 21rem) * 3); }
   }
+  .large { width: min(100% - 2 * var(--marge), 1400px); margin-inline: auto; }
+  .service__grille .large { width: min(100vw - 2 * var(--marge), 1400px); margin-inline: calc(50% - min(50vw - var(--marge), 700px)); }
+  .service .tete .lien { margin-top: 0.25rem; }
+  @media (min-width: 1024px) {
+    .service--gauche .service__grille, .service--droite .service__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 3rem; align-items: center; }
+    .service--droite .service__grille { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .service--droite .service__grille > .tete { order: 2; }
+    .service--gauche .tete, .service--droite .tete { margin-bottom: 0; }
+  }
+  .vignettes { display: grid; grid-template-columns: minmax(0, 320px); justify-content: center; gap: 1.75rem 1.5rem; }
+  .vignettes a { display: grid; gap: 0.35rem; text-decoration: none; }
+  .vignettes :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 0.4rem; transition: scale 0.45s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .vignettes a { overflow: hidden; }
+  @media (hover: hover) { .vignettes a:hover .vignettes__titre { text-decoration: underline; } }
+  .vignettes a:focus-visible .vignettes__titre { text-decoration: underline; }
+  .vignettes__titre { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.2; }
+  .vignettes__type { color: var(--c-discret); font-size: var(--t-petit); }
+  @media (min-width: 600px) { .vignettes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Vignettes de 320 px au plus (consigne : annexe-05 en vignette ≤ 320 px, jury final 2). */
+  @media (min-width: 900px) { .vignettes { grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: center; column-gap: clamp(1.5rem, 4vw, 3.5rem); } }
 </style>

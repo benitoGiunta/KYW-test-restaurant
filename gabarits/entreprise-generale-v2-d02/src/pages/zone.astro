@@ -3,14 +3,27 @@
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Faq from '../components/Faq.astro';
+import SuitePhases from '../components/SuitePhases.astro';
+import { SLUG_CHANTIER, suiteDe } from '../data/chantier';
 import { site, e, adresseLigne, tel } from '../data/site';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+// Jury final 2 : capitale en tête de tuile (« Province de Namur ») ; une rangée de photos par phase sur la zone (aucune
+// carte : le dossier ne donne ni rayon ni coordonnées, rien n'est tracé).
+const cap = (c: string) => c.charAt(0).toUpperCase() + c.slice(1);
+// Jury final 3 : un seul chantier, nommé, différent de celui de /entreprise/ (consigne 5).
+const dejaEntreprise = suiteDe(site.realisations ?? [], [SLUG_CHANTIER])?.slug ?? '';
+const suiteZone = suiteDe(site.realisations ?? [], [SLUG_CHANTIER, dejaEntreprise]);
+// Schéma de la zone (jury final 3) : les quatre lieux du dossier placés selon la géographie réelle, sans échelle ni
+// rayon (le dossier n'en donne pas). Les provinces en ovales, Malonne en point.
+const communes = site.zone?.communes ?? [];
+const PLACE: [RegExp, number, number, number, number][] = [[/hainaut/i, 175, 235, 160, 105], [/brabant/i, 330, 95, 125, 55], [/namur/i, 430, 255, 150, 100]];
+const zones = communes.map((c) => { const p = PLACE.find(([re]) => re.test(c)); return p ? { c, x: p[1], y: p[2], rx: p[3], ry: p[4] } : null; }).filter(Boolean) as { c: string; x: number; y: number; rx: number; ry: number }[];
+const point = communes.find((c) => /malonne/i.test(c)) ?? null;
 const adresse = adresseLigne();
 const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
 const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
-const aplats = ['sable', 'beton', 'piscine', 'sable'];
 ---
 <Base title="Zone d’intervention" type="page" ariane={ariane}
   description={fr(`La zone d'intervention ${de(e.nom)} : où l'équipe réalise ses chantiers, et l'adresse de son siège.`)}>
@@ -22,9 +35,22 @@ const aplats = ['sable', 'beton', 'piscine', 'sable'];
       {reponse && <p>{reponse}</p>}
     </div>
   </section>
+  {zones.length > 0 && (
+    <section class="section zone__carte" data-aplat="blanc" aria-label={fr('Schéma de la zone d’intervention')}>
+      <figure class="enveloppe">
+        <svg viewBox="0 0 600 370" role="img" aria-label={fr(`Schéma sans échelle : ${communes.join(', ')}`)}>
+          {zones.map((z) => <ellipse cx={z.x} cy={z.y} rx={z.rx} ry={z.ry} class:list={['zone__aire', { 'zone__aire--siege': /namur/i.test(z.c) }]} />)}
+          {zones.map((z) => <text x={z.x + (/namur/i.test(z.c) ? 10 : 0)} y={z.y + (/brabant/i.test(z.c) ? -5 : /namur/i.test(z.c) ? 75 : 60)} text-anchor="middle" class="zone__nom">{cap(z.c)}</text>)}
+          {point && <><circle cx="372" cy="205" r="9" class="zone__point" /><text x="352" y="196" text-anchor="end" class="zone__nom zone__nom--point">{cap(point)}</text></>}
+        </svg>
+        <figcaption>{fr('Schéma sans échelle : les lieux cités par l’entreprise, Malonne au centre.')}</figcaption>
+      </figure>
+    </section>
+  )}
+  <SuitePhases realisation={suiteZone} />
   {site.zone?.communes && (
-    <section class="section zone__communes" data-aplat="sable" aria-label={fr('Communes de la zone d’intervention')}>
-      <ul class="enveloppe zone__grille">{site.zone.communes.map((c, i) => <li class="bande" data-aplat={aplats[i % aplats.length]}><span class="bande__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{c}</li>)}</ul>
+    <section class="section zone__communes section--filet" data-aplat="blanc" aria-label={fr('Communes de la zone d’intervention')}>
+      <ul class="enveloppe zone__grille">{site.zone.communes.map((c) => <li class="bande">{cap(c)}</li>)}</ul>
       <div class="enveloppe actions zone__actions">
         <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
         {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
@@ -37,7 +63,7 @@ const aplats = ['sable', 'beton', 'piscine', 'sable'];
     </section>
   ) : null}
   {site.services && (
-    <section class="section" data-aplat="beton">
+    <section class="section section--filet" data-aplat="blanc">
       <div class="enveloppe">
         <h2 class="section__titre">Les travaux que nous réalisons</h2>
         <ul class="etapes">{site.services.map((x) => <li><a class="bouton" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
@@ -57,7 +83,14 @@ const aplats = ['sable', 'beton', 'piscine', 'sable'];
 <style>
   /* Révision 1 : les communes en grille d'aplats sur un fond sable, puis FAQ et services dans leurs propres sections. */
   .zone__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--u); list-style: none; padding: 0; }
-  .bande { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 3); min-height: 10rem; padding: calc(var(--u) * 2); background: var(--aplat); font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); line-height: 1.1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--encre) 25%, transparent); }
-  .bande__num { font-family: var(--f-texte); font-weight: 500; font-size: var(--t-petit); }
+  /* Révision collection : liste compacte à filets, sans aplat ni numéro (le code des couleurs reste aux photos). */
+  .bande { padding: calc(var(--u) * 1.2) 0; border-top: 1px solid var(--encre); font-family: var(--f-titre); font-weight: 700; font-size: var(--t-m); line-height: 1.15; }
   .zone__actions { margin-top: calc(var(--u) * 3); }
+  .zone__carte figure { margin-inline: auto; max-width: 52rem; }
+  .zone__carte svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .zone__aire { fill: var(--beton); fill-opacity: 0.35; stroke: var(--encre); stroke-width: 1.5; }
+  .zone__aire--siege { fill: var(--sable); fill-opacity: 0.8; }
+  .zone__nom { font-family: var(--f-titre); font-weight: 700; font-size: 22px; fill: var(--encre); paint-order: stroke; stroke: var(--blanc); stroke-width: 5px; stroke-linejoin: round; }
+  .zone__point { fill: var(--encre); stroke: var(--blanc); stroke-width: 3; }
+  .zone__carte figcaption { margin-top: 0.5rem; font-size: var(--t-petit); }
 </style>

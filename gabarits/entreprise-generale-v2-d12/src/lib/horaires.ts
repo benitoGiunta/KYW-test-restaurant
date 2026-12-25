@@ -85,17 +85,31 @@ export function statut(r: ReglesHoraires, d: Date = new Date()): Statut {
     const o = min(p.ouvre), f = min(p.ferme) <= o ? min(p.ferme) + 1440 : min(p.ferme);
     if (n.minutes >= o && n.minutes < f) return { ouvert: true, jusqua: heure(p.ferme), texte: `Ouvert jusqu’à ${heure(p.ferme)}` };
   }
+  // Jour férié : on le nomme, sans rien conclure sur l'ouverture (les données ne le disent pas).
+  // Révision finale 3 : fermé les jours fériés (règle du socle, fermeJoursFeries vrai par défaut), avec le prochain
+  // jour où les données donnent des heures, pour dire quand l'on répond.
+  if (auj.motif && !auj.plages.length) {
+    let j = jourSuivant(n.date);
+    for (let k = 0; k < 10; k++) {
+      const pj = plagesDuJour(r, j.date, j.jour);
+      if (pj.plages.length) {
+        const quand = k === 0 ? 'demain' : JOURS[j.jour];
+        return { ouvert: false, prochaine: { jour: quand, heure: heure(pj.plages[0].ouvre) }, texte: `Fermé aujourd’hui (${auj.motif}, jour férié), ouvre ${quand} à ${heure(pj.plages[0].ouvre)}` };
+      }
+      j = jourSuivant(j.date);
+    }
+    return { ouvert: false, texte: `Fermé aujourd’hui (${auj.motif}, jour férié)` };
+  }
+  // Jour absent des données (ex. week-end non renseigné) : aucun statut, plutôt qu'un « fermé » déduit.
+  const connu = (jour: number, date: string) => !!r.exceptions?.some((e) => e.date === date) || r.semaine[jour as 1] !== undefined;
+  if (!connu(n.jour, n.date)) return { ouvert: false, texte: '' };
   const plusTard = auj.plages.find((p) => min(p.ouvre) > n.minutes);
   if (plusTard) return { ouvert: false, prochaine: { jour: 'aujourd’hui', heure: heure(plusTard.ouvre) }, texte: `Fermé, ouvre à ${heure(plusTard.ouvre)}` };
-  let cur = { date: n.date, jour: n.jour };
-  for (let i = 1; i <= 14; i++) {
-    cur = jourSuivant(cur.date);
-    const pl = plagesDuJour(r, cur.date, cur.jour).plages;
-    if (pl.length) {
-      const j = i === 1 ? 'demain' : JOURS[cur.jour];
-      return { ouvert: false, prochaine: { jour: j, heure: heure(pl[0].ouvre) }, texte: `Fermé, ouvre ${j} à ${heure(pl[0].ouvre)}` };
-    }
-  }
+  const dem = jourSuivant(n.date);
+  const pd = plagesDuJour(r, dem.date, dem.jour);
+  if (connu(dem.jour, dem.date) && pd.plages.length && !pd.motif)
+    return { ouvert: false, prochaine: { jour: 'demain', heure: heure(pd.plages[0].ouvre) }, texte: `Fermé, ouvre demain à ${heure(pd.plages[0].ouvre)}` };
+  return { ouvert: false, texte: '' };
   return { ouvert: false, texte: 'Fermé' };
 }
 
@@ -107,7 +121,7 @@ export function grouper(semaine: Semaine): { jours: string; heures: string }[] {
     const g = groupes[groupes.length - 1];
     if (g && g.cle === cle(j) && g.a === j - 1) g.a = j; else groupes.push({ de: j, a: j, cle: cle(j) });
   }
-  return groupes.map((g) => {
+  return groupes.filter((g) => semaine[g.de as 1] !== undefined).map((g) => {
     const jours = g.de === g.a ? JOURS[g.de] : g.a === g.de + 1 ? `${JOURS[g.de]} et ${JOURS[g.a]}` : `du ${JOURS[g.de]} au ${JOURS[g.a]}`;
     const plages = semaine[g.de as 1] ?? [];
     return { jours, heures: plages.length ? plages.map((p) => `${heure(p.ouvre)}\u00A0–\u00A0${heure(p.ferme)}`).join(', ') : 'fermé' };

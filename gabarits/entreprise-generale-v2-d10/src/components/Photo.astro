@@ -26,10 +26,12 @@ const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{j
 const meta = src ? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
 const actif = src ? site.actifs[src] : undefined;
 let img: Awaited<ReturnType<typeof getImage>> | null = null;
+let lmax: number | null = null; // jury final 2 : largeur servie maximale, exposée en --lmax pour plafonner l'affichage
 if (meta) {
   // Photo floue ou mal cadrée (cadre « exclure_grand_format ») : jamais servie au-delà de 480 px.
   const exclure = actif?.cadre === 'exclure_grand_format';
   const plafond = Math.min(meta.width, actif?.largeur_max ?? Infinity, exclure ? 480 : Infinity);
+  lmax = plafond;
   const widths = largeurs.filter((w) => w <= plafond);
   if (!widths.length || (plafond < Math.max(...largeurs) && widths[widths.length - 1] !== plafond)) widths.push(plafond);
   const repli = widths.filter((w) => w <= 800).pop() ?? widths[0];
@@ -51,6 +53,6 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}
-    style={position ? `object-position:${position}` : undefined}
+    style={[position && `object-position:${position}`, lmax && `--lmax:${lmax}px`].filter(Boolean).join(';') || undefined}
   />
 )}

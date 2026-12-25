@@ -1,0 +1,41 @@
+---
+// Révision finale 3 (F2 créativité) : le même pignon en grand, deux feuillets superposés (premier et dernier état
+// d'une série vérifiée de metier.ts, même cadrage), un curseur découvre l'un sous l'autre ; le tampon de l'état
+// visible se pose quand le curseur passe la moitié. Sans JS ou en mouvement réduit : le curseur reste utilisable,
+// sans pose animée ; la page porte aussi la suite des états en vignettes.
+import Photo from './Photo.astro';
+import Tampon from './Tampon.astro';
+import { site } from '../data/site';
+import { LIBELLES_ETAT, type CleEtat } from '../data/metier';
+import { fr } from '../lib/fr';
+interface Props { avant: { cle: CleEtat; src: string }; apres: { cle: CleEtat; src: string }; objet: string; prioritaire?: boolean; consigne?: boolean }
+const { avant, apres, objet, prioritaire = false, consigne = true } = Astro.props;
+const lmax = Math.min(site.actifs[avant.src]?.largeur_max ?? 500, site.actifs[apres.src]?.largeur_max ?? 500);
+---
+<figure class="volet" style={`--lmax:${lmax}px; --pos: 50%`} data-volet>
+  <div class="volet__cadre">
+    <div class="volet__feuillet volet__feuillet--avant">
+      <Photo src={avant.src} sizes={`(max-width: ${lmax + 48}px) calc(100vw - 2.5rem), ${lmax}px`} prioritaire={prioritaire} />
+      <Tampon lignes={['État 1', LIBELLES_ETAT[avant.cle]]} pose angle={-3} class="tampon--etat tampon--volet tampon--volet-avant" />
+    </div>
+    <div class="volet__feuillet volet__feuillet--apres">
+      <Photo src={apres.src} sizes={`(max-width: ${lmax + 48}px) calc(100vw - 2.5rem), ${lmax}px`} />
+      <Tampon lignes={['Dernier état', LIBELLES_ETAT[apres.cle]]} pose angle={2} class="tampon--etat tampon--volet tampon--volet-apres" />
+    </div>
+    <span class="volet__trait" aria-hidden="true"></span>
+    <input class="volet__curseur" type="range" min="0" max="100" value="50" aria-label={fr(`${objet} : glisser pour passer de l’état « ${LIBELLES_ETAT[avant.cle].toLowerCase()} » à l’état « ${LIBELLES_ETAT[apres.cle].toLowerCase()} »`)} />
+  </div>
+  {consigne && <figcaption class="volet__consigne">{fr(`Glisser le curseur : à gauche ${LIBELLES_ETAT[avant.cle].toLowerCase()}, à droite ${LIBELLES_ETAT[apres.cle].toLowerCase()}.`)}</figcaption>}
+</figure>
+<script>
+  for (const v of document.querySelectorAll<HTMLElement>('[data-volet]')) {
+    const c = v.querySelector<HTMLInputElement>('.volet__curseur')!;
+    const maj = () => {
+      const pos = Number(c.value);
+      v.style.setProperty('--pos', `${pos}%`);
+      v.dataset.etat = pos < 35 ? 'apres' : pos > 65 ? 'avant' : 'milieu';
+    };
+    c.addEventListener('input', maj);
+    maj();
+  }
+</script>

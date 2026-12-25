@@ -1,12 +1,13 @@
 ---
-// « Vous voulez savoir [qui vient sur le chantier]. » : trois questions, trois réponses, puis les engagements.
+// « Vous voulez savoir [qui vient sur le chantier]. » : trois questions, trois réponses (engagements retirés, JURY-2 : valeurs interchangeables).
 import Base from '../layouts/Base.astro';
 import PhraseTrou from '../components/PhraseTrou.astro';
 import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
+import PhotoLegendee from '../components/PhotoLegendee.astro';
 import { site, e, tel } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { capacites, capacitesDe } from '../data/situations';
+import { capacites, capacitesDe, minuscule } from '../data/situations';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
@@ -20,9 +21,16 @@ const reperes = [
   [date(bce?.detail, /ONSS depuis le ([^,]+)/), 'Inscrite comme employeur à l’ONSS'],
   [date(bce?.preuve, /consulté le (.+)$/), `Statut actif à la BCE, numéro ${e.bce}`],
 ].filter((f): f is [string, string] => Boolean(f[0]));
-const source = bce?.preuve ? fr(`Source : ${bce.preuve}.`) : null;
+// Source dite sans note de dossier (JURY-2) : le registre, pas l'outil ni la date de consultation.
+const source = bce?.preuve ? fr('Source : Banque-Carrefour des Entreprises (registre public).') : null;
+// Photo d'ouvriers au travail (aucun portrait au dossier : à demander au client).
+const auTravail = Object.keys(site.actifs).filter((k) => /deux ouvriers/i.test(site.actifs[k]?.sujet ?? '')).sort((a, b) => (site.actifs[b]?.largeur_max ?? 0) - (site.actifs[a]?.largeur_max ?? 0))[0] ?? null;
+const equipe = (site.equipe ?? []).map((p) => ({ ...p, role: p.role ? minuscule(p.role) : p.role }));
 const etapeChantier = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? null;
 const servicesDeCapacite = (c: string) => (site.services ?? []).filter((s) => capacitesDe(s.id).includes(c));
+// JURY final3 : seules les capacités employées par un service du site ; les autres sont résumées en une phrase.
+const servies = capacites.filter((c) => servicesDeCapacite(c).length > 0);
+const orphelines = capacites.length - servies.length;
 const questions = [
   { cle: 'qui', libelle: fr('qui vient sur le chantier'), lien: 'Qui vient sur le chantier' },
   { cle: 'quand', libelle: fr('depuis quand nous travaillons'), lien: 'Depuis quand' },
@@ -43,10 +51,13 @@ const questions = [
       <div class="reponses-ordonnees" aria-live="polite">
         <div class="pile est-choisie" id="q-qui" data-groupe="q" data-reponse="qui">
           <h2 class="section__titre">{fr('Sur votre chantier')}</h2>
+          {fondateur && experienceFondateur && <p class="chapeau chapeau--fort">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience, et il est présent sur les chantiers. L’entreprise porte son nom depuis ${e.fondee}.`)}</p>}
           <div class="reponse-ent">
-            {site.equipe && <ul class="inclus">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>}
             <div class="pile">
-              {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience. L’entreprise porte son nom depuis ${e.fondee}.`)}</p>}
+              {equipe.length > 0 && <ul class="inclus">{equipe.map((p) => <Personne personne={p} as="li" />)}</ul>}
+              {auTravail && <PhotoLegendee src={auTravail} sizes="(min-width: 900px) 520px, 92vw" />}
+            </div>
+            <div class="pile">
               {etapeChantier && <p>{etapeChantier}</p>}
               {tel && fondateur && <p>{fr(`Pour parler de votre projet avec ${fondateur.nom} : `)}<a class="lien" href={tel.href}>{tel.texte}</a>.</p>}
             </div>
@@ -55,17 +66,19 @@ const questions = [
         <div class="pile" id="q-quand" data-groupe="q" data-reponse="quand">
           <h2 class="section__titre">{fr(`Depuis ${e.fondee}`)}</h2>
           <div class="reponse-ent">
-            <p class="chapeau">{fr(`${e.nom} est l’entreprise en nom propre ${de(fondateur?.nom ?? 'son fondateur')} : forme ${e.forme?.replace(/\s*\(.*\)/, '') ?? 'non précisée'}, inscrite à la Banque-Carrefour des Entreprises.`)}</p>
-            <dl class="dates">{reperes.map(([d, t]) => <div><dt>{d}</dt><dd>{fr(t)}</dd></div>)}</dl>
+            <p class="chapeau">{fr(`${e.nom} est l’entreprise en nom propre ${de(fondateur?.nom ?? 'son fondateur')}, inscrite à la Banque-Carrefour des Entreprises.`)}</p>
+            {reperes.length > 0 && (
+              <details class="bce">
+                <summary>{fr(`Inscrite à la BCE depuis ${reperes[0][0].match(/\d{4}/)?.[0] ?? e.fondee}`)}</summary>
+                <dl class="dates">{reperes.map(([d, t]) => <div><dt>{d}</dt><dd>{fr(t)}</dd></div>)}</dl>
+              </details>
+            )}
           </div>
         </div>
         <div class="pile" id="q-capacites" data-groupe="q" data-reponse="capacites">
           <h2 class="section__titre">{fr('Capacités enregistrées')}</h2>
-          <p>{fr(`${capacites.length} capacités reconnues au registre, et le service où vous les retrouvez.`)}</p>
-          <ul class="capacites">{capacites.map((c) => {
-            const liees = servicesDeCapacite(c);
-            return <li><span>{c}</span><span>{liees.length ? liees.map((s, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></>) : null}</span></li>;
-          })}</ul>
+          <p>{fr(`${servies.length} des ${capacites.length} capacités reconnues au registre servent les travaux de ce site ; chacune en face du service qui l’emploie.${orphelines > 0 ? ` Les ${orphelines} autres figurent au registre, sans service proposé ici.` : ''}`)}</p>
+          <ul class="capacites">{servies.map((c) => <li><span>{c}</span><span>{servicesDeCapacite(c).map((s, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></>)}</span></li>)}</ul>
           {source && <p class="source">{source}</p>}
         </div>
       </div>
@@ -74,12 +87,4 @@ const questions = [
       </nav>
     </div>
   </section>
-  {site.engagements && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('À quoi nous tenons')}</h2>
-        <ul class="grille">{site.engagements.map((x) => <li class="pile" data-motion><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
-      </div>
-    </section>
-  )}
 </Base>

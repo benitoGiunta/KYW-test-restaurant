@@ -5,24 +5,36 @@ import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Appel from '../components/Appel.astro';
 import Methode from '../components/Methode.astro';
+import Vue from '../components/Vue.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { enseigne, commune, suiviChantier } from '../data/gabarit';
+import { enseigne, suiviChantier } from '../data/gabarit';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+// Photo de chantier avec l'équipe (sujet : deux ouvriers au travail, visages non reconnaissables).
+// Jury final 3 : l'équipe au travail sur des fondations (pas la façade bâchée de la grange, déjà vue sur l'accueil).
+const photoEquipe = 'photos/garage-piscine-04.webp';
+const autres = site.equipe?.slice(1).map((p) => p.nom.toLowerCase()) ?? [];
 const faits = [
   ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
 ].filter((f): f is [string, string] => Boolean(f[1]));
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
-  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l’équipe, les engagements et les numéros de l’entreprise.`)}>
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l’équipe, la méthode et les numéros de l’entreprise.`)}>
   <Enseigne titre={enseigne} accroche="Un nom, une équipe" texte={fondateur && experienceFondateur ? fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`) : null} />
   <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
   <section class="section">
     <div class="enveloppe">
-      <h2 class="section__titre">{fr(`Derrière le nom`)}</h2>
-      <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="derriere">
+        <Vue src={photoEquipe} sizes="(min-width: 1024px) 58vw, 100vw" ratio="4 / 3" prioritaire />
+        <div class="pile">
+          <h2 class="section__titre">{fr(`Derrière le nom`)}</h2>
+          {suiviChantier && <p class="chapeau">{suiviChantier.r}</p>}
+          <dl class="mentions">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <p>{fr('Une seule entreprise pour la structure, la toiture et les finitions : ses accès à la profession, inscrits au registre, vont du gros œuvre au carrelage.')}</p>
+        </div>
+      </div>
     </div>
   </section>
   {site.equipe && (
@@ -30,7 +42,7 @@ const faits = [
       <div class="enveloppe deux">
         <div class="pile">
           <h2 class="section__titre">Sur le chantier</h2>
-          {suiviChantier && <p class="chapeau">{suiviChantier.r}</p>}
+          {fondateur?.role && autres.length > 0 && <p class="chapeau">{fr(`${fondateur.nom} (${fondateur.role.toLowerCase()}) travaille avec ${autres.join(' et ')}.`)}</p>}
         </div>
         <ul class="lignes">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
       </div>
@@ -39,19 +51,11 @@ const faits = [
   {site.engagements && (
     <section class="section">
       <div class="enveloppe deux">
-        <h2 class="section__titre">Ce que nous tenons</h2>
+        <h2 class="section__titre">Nos engagements</h2>
         <ul class="lignes">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
       </div>
     </section>
   )}
   <Methode titre={fr('Du premier échange au chantier')} />
-  {site.certifications && (
-    <section class="section">
-      <div class="enveloppe deux">
-        <h2 class="section__titre">Registre officiel</h2>
-        <ul class="lignes">{site.certifications.map((c) => <li><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</li>)}</ul>
-      </div>
-    </section>
-  )}
-  <Appel titre={commune ? fr(`Des travaux à prévoir ?`) : undefined} />
+  <Appel />
 </Base>

@@ -5,7 +5,7 @@ import Triptyque from '../../components/Triptyque.astro';
 import Figure from '../../components/Figure.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { jeuPage, realisationsDuService, CAPACITES } from '../../data/d09';
+import { jeuPage, realisationsDuService } from '../../data/d09';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -17,7 +17,14 @@ interface Props { s: Service }
 const { s } = Astro.props;
 const jeu = jeuPage(s);
 const nombre = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-const liees = realisationsDuService(s);
+// Les ouvrages évitent aussi les photos du triptyque de tête (aucune photo deux fois sur la page).
+// Jury final 3 (F2) : une photo déjà montrée en tête n'est jamais reprise dessous ; un ouvrage dont le triptyque la
+// reprendrait montre seulement ses autres photos.
+const tete = new Set(jeu?.photos ?? []);
+const liees = realisationsDuService(s, tete).map((l) => {
+  const reprise = l.jeu?.photos.some((p) => tete.has(p));
+  return reprise ? { ...l, jeu: null, photos: l.photos.filter((p) => !tete.has(p)) } : l;
+});
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
@@ -27,9 +34,9 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
       <div class="tete service__tete">
         <FilAriane etapes={ariane} />
         <h1>{s.nom}</h1>
-        {CAPACITES[s.id] && <p class="chapeau">{fr(`Capacité enregistrée à la BCE pour ces travaux : ${CAPACITES[s.id]}.`)}</p>}
+        {s.resume && <p class="chapeau">{fr(s.resume)}</p>}
       </div>
-      {jeu && <Triptyque id="tete" jeu={jeu} largeur={960} prioritaire />}
+      {jeu && <Triptyque id="tete" jeu={jeu} largeur={1400} prioritaire voletsMobile />}
     </div>
   </section>
   <section class="bande">
@@ -43,9 +50,9 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
       <div>
         {liees.length > 0 && (
           <>
-            <div class="tete"><h2>{fr(`${nombre(liees.length, 'ouvrage', 'ouvrages')} en photos`)}</h2></div>
+            <div class="tete"><h2>{fr('Les chantiers montrés')}</h2></div>
             <ul class="liste">{liees.map(({ r, photos }) => (
-              <li><a href={`#o-${r.slug}`}><span>{r.titre}</span><span>{fr(nombre(photos.length, 'photo', 'photos'))}</span></a></li>
+              <li><a href={`#o-${r.slug}`}><span>{r.titre}</span><span>{fr('Voir l’ouvrage')}</span></a></li>
             ))}</ul>
           </>
         )}
@@ -54,16 +61,16 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
     </div>
   </section>
   {liees.length > 0 && (
-    <section class="bande" id="realisations">
+    <section class="bande bande--chaux" id="realisations">
       <div class="enveloppe">
         <div class="tete"><h2>{fr('Les ouvrages de ce service')}</h2></div>
         {liees.map(({ r, jeu, photos }) => (
-          <article class="ouvrage" id={`o-${r.slug}`}>
-            <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
-            {r.texte && <p>{r.texte}</p>}
+          <article class={`ouvrage${!jeu && photos.length <= 1 ? ' ouvrage--une' : ''}`} id={`o-${r.slug}`}>
+            <div class="ouvrage__tete"><h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+            {r.texte && <p>{r.texte}</p>}</div>
             {jeu
-              ? <Triptyque id={`r-${r.slug}`} jeu={jeu} largeur={880} />
-              : <div class="photos">{photos.map((p) => <Figure src={p} />)}</div>}
+              ? <Triptyque id={`r-${r.slug}`} jeu={jeu} largeur={1400} nom="" voletsMobile />
+              : photos.length > 0 && <div class={`photos ouvrage__photos${photos.length === 1 ? ' ouvrage__photos--une' : ''}`}>{photos.map((p) => <Figure src={p} projet={false} />)}</div>}
           </article>
         ))}
       </div>
@@ -71,17 +78,19 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
   )}
 </Base>
 <style>
-  .ouvrage + .ouvrage { margin-top: 3.5rem; }
+  .ouvrage + .ouvrage { margin-top: 4rem; }
+  /* Ouvrage à une seule photo (jury final 2) : photo large, texte à côté, plus de bloc calé à gauche. */
+  @media (min-width: 900px) { .ouvrage--une { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3rem; align-items: center; } .ouvrage--une .ouvrage__photos { margin-top: 0; grid-template-columns: minmax(0, 1fr); } .ouvrage--une :global(figure) { margin-inline: auto 0; } }
+  /* Titre, texte et triptyque alignés sur le même bord gauche de la grille (le triptyque occupe la largeur que ses
+     photos permettent, sans être centré seul au milieu d'une marge). */
+  .ouvrage__tete { display: grid; justify-items: start; gap: 0.4rem; margin-bottom: 0.25rem; max-width: 60ch; }
+  /* Jury final 3 (F3) : triptyque plus étroit que la colonne (photos d'intérieur bornées) centré dans la grille. */
+  .ouvrage :global(.trip), #realisations :global(.trip), .bande:first-child :global(.trip) { margin-inline: auto; }
+  .ouvrage__photos { margin-top: 1.5rem; }
+  .ouvrage__photos--une { grid-template-columns: minmax(0, 1fr) !important; max-width: 720px; margin-inline: 0; }
   .suites--debut { justify-content: start; }
-  /* Variante « page » : titre et capacité côte à côte au-dessus d'un triptyque plus étroit que celui de l'accueil. */
-  .service__tete { max-width: 60rem; margin-inline: auto; }
   .service__tete h1 { font-size: var(--t-xl); }
-  @media (min-width: 900px) {
-    .service__tete { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; column-gap: 2.5rem; }
-    .service__tete > :global(.fil) { grid-column: 1 / -1; }
-    .service__tete h1 { grid-column: 1; }
-    .service__tete .chapeau { grid-column: 2; padding-bottom: 0.4rem; }
-  }
+  .service__tete .chapeau { max-width: 60ch; }
   .ouvrage > h3, .ouvrage > p { text-align: center; margin-inline: auto; }
   .ouvrage > .photos { margin-top: 1.5rem; }
   h3 { font-size: var(--t-l); }

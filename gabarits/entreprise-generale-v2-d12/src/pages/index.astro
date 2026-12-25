@@ -1,12 +1,12 @@
 ---
 // Accueil : ouverture (image qui s'ouvre entre les deux moitiés du titre), la maison cintrée, construction neuve,
-// autres réalisations, engagements, contact.
+// autres réalisations en photos, contact (les coordonnées complètes sont au pied de page).
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Figure from '../components/Figure.astro';
-import Horaires from '../components/Horaires.astro';
-import { site, e, tel, adresseLigne, NB_REALISATIONS } from '../data/site';
-import { CHANTIER_OUVERTURE, PHOTO_OUVERTURE, libelleType } from '../data/metier';
+import Rangee from '../components/Rangee.astro';
+import { site, e, tel, NB_REALISATIONS } from '../data/site';
+import { CHANTIER_OUVERTURE, PHOTO_OUVERTURE } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
@@ -15,30 +15,43 @@ const autres = site.realisations?.filter((r) => r.slug !== CHANTIER_OUVERTURE) ?
 const neuf = site.services?.find((s) => s.id === 'construction-neuve') ?? null;
 const autresServices = site.services?.filter((s) => s.id !== 'construction-neuve') ?? [];
 const has = (p: string) => maison?.photos?.includes(p);
-const adresse = adresseLigne();
+// révision finale : la scène part de l'arche coffrée (neuf-04) en grand, calée sur le cintre de la façade finie (neuf-01) ;
+// au défilement, le cintre s'ouvre sur la baie posée, puis la brique, pendant que le cadre recule jusqu'à la façade entière
+const COFFRAGE = 'photos/neuf-04.webp';
 ---
 <Base type="accueil" image={PHOTO_OUVERTURE}
   description={fr(`${e.nom}, construction neuve${commune ? ` à ${commune}` : ''} : maçonnerie en briques et pierre bleue, du gros œuvre au clos et couvert.`)}>
-  <section class="ouv" data-ouverture data-motion="ouverture">
-    <h1 class="bords ouv__titre"><span>{fr('Construction neuve')}</span>{' '}{commune && <span>{fr(`à ${commune}`)}</span>}</h1>
-    <div class="ouv__chapo">
-      <p>{fr('Maçonnerie en briques, pierre bleue et arche coffrée et armée : une maison en brique, du gros œuvre au clos et couvert.')}</p>
-      <a class="bouton bouton--principal" href={u('/realisations/')}>{fr(`Voir les ${NB_REALISATIONS} réalisations`)}</a>
-    </div>
+  <section class="ouv" data-ouverture data-motion="ouverture" data-etape="1">
+    <h1 class="bords ouv__titre"><span class="ouv__g">{fr('Construction neuve')}</span>{' '}{commune && <span class="ouv__d">{fr(`à ${commune}`)}</span>}</h1>
     <figure class="ouv__image">
-      <Photo src={PHOTO_OUVERTURE} sizes="(max-width: 767px) 170vw, (min-width: 1440px) 1440px, 100vw" prioritaire />
+      <div class="ouv__scene">
+        <Photo src={PHOTO_OUVERTURE} sizes="(max-width: 767px) 100vw, (min-width: 1440px) 940px, 66vw" prioritaire />
+        {has(COFFRAGE) && <span class="ouv__coffrage" aria-hidden="true"><Photo src={COFFRAGE} alt="" sizes="(max-width: 767px) 100vw, (min-width: 1440px) 940px, 66vw" prioritaire /></span>}
+      </div>
     </figure>
-    <p class="legende ouv__legende">{fr('Façade en brique, baie cintrée : clos et couvert')}</p>
+    <div class="ouv__cote">
+      {has(COFFRAGE) ? (
+        <ol class="ouv__etapes">
+          <li><span class="ouv__vue"><Photo src={COFFRAGE} alt="" sizes="(max-width: 767px) 33vw, 220px" /></span><span><b>1</b> {fr('Coffrage et armature de l’arche')}</span></li>
+          <li><span class="ouv__vue ouv__vue--baie"><Photo src={PHOTO_OUVERTURE} alt="" sizes="(max-width: 767px) 66vw, 220px" /></span><span><b>2</b> {fr('La baie cintrée posée')}</span></li>
+          <li><span class="ouv__vue"><Photo src={PHOTO_OUVERTURE} alt="" sizes="(max-width: 767px) 33vw, 220px" /></span><span><b>3</b> {fr('La façade, clos et couvert')}</span></li>
+        </ol>
+      ) : <p class="legende ouv__legende">{fr('Façade en brique, baie cintrée : clos et couvert')}</p>}
+      <div class="ouv__chapo">
+        <p>{fr('Maçonnerie en briques, pierre bleue et arche coffrée et armée : une maison en brique, du gros œuvre au clos et couvert.')}</p>
+        <a class="bouton bouton--principal" href={u('/realisations/')}>{fr(`Voir les ${NB_REALISATIONS} réalisations`)}</a>
+      </div>
+    </div>
   </section>
 
   {maison && (
     <section class="bande blanc">
       <div class="enveloppe">
         <div class="septcinq">
-          {has('photos/neuf-04.webp') && <Figure porte src="photos/neuf-04.webp" sizes="(min-width: 900px) 660px, 100vw" />}
+          {has('photos/neuf-05.webp') && <Figure porte src="photos/neuf-05.webp" sizes="(min-width: 900px) 660px, 100vw" texte={fr('Les pignons montent en blocs')} />}
           <div class="pile">
             <h2 class="titre2" data-motion>{fr('La maison à la baie cintrée')}</h2>
-            <p>{fr('L’arche se coffre et s’arme avant que la brique ne la dessine. Derrière, la façade arrière met ses baies en retrait ; devant, la porte double prend son encadrement de pierre bleue.')}</p>
+            <p>{fr('Les pignons montent en blocs, la façade en brique ; l’arche se coffre et s’arme avant que la brique ne la dessine. Derrière, la façade arrière met ses baies en retrait ; devant, la porte double prend son encadrement de pierre bleue.')}</p>
             <a class="bouton bouton--principal" href={u(`/realisations/${maison.slug}/`)}>{fr('Voir cette maison')}</a>
           </div>
         </div>
@@ -55,11 +68,10 @@ const adresse = adresseLigne();
       {neuf && (
         <div>
           <h2 class="titre2" data-motion>{neuf.nom}</h2>
-          {neuf.inclus && <ul class="inclus">{neuf.inclus.map((i) => <li>{i}</li>)}</ul>}
+          <p class="chapeau">{fr('Une arche coffrée et armée, puis dessinée par la brique : le gros œuvre tel que nous le menons.')}</p>
         </div>
       )}
       <div class="pile">
-        {neuf?.resume && <p class="chapeau">{neuf.resume}</p>}
         {neuf && <a class="bouton" href={u(`/services/${neuf.id}/`)}>{fr('Le détail du gros œuvre')}</a>}
         <h3>{fr('Nos autres travaux')}</h3>
         <ul class="titres">{autresServices.map((s) => <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span></a></li>)}</ul>
@@ -71,18 +83,7 @@ const adresse = adresseLigne();
     <section class="bande blanc">
       <div class="enveloppe">
         <h2 class="titre2" data-motion>{fr('Sur d’autres chantiers')}</h2>
-        <ul class="titres">
-          {autres.map((r) => <li><a href={u(`/realisations/${r.slug}/`)}><span>{r.titre}</span><span>{libelleType(r.type)}</span></a></li>)}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  {site.engagements && (
-    <section class="bande">
-      <div class="enveloppe">
-        <h2 class="titre2" data-motion>{fr('Cinq choses que nous tenons')}</h2>
-        <ul class="lignes">{site.engagements.map((x) => <li><span>{x.titre}</span>{x.texte && <span>{x.texte}</span>}</li>)}</ul>
+        <ul class="cartes cartes--quatre">{autres.map((r) => <Rangee r={r} niveau="h3" court sizes="(min-width: 1100px) 300px, 50vw" />)}</ul>
       </div>
     </section>
   )}
@@ -92,11 +93,9 @@ const adresse = adresseLigne();
       <div class="pile">
         <h2 class="titre2" data-motion>{fr('Parlons de votre maison')}</h2>
         {tel && <p class="numero"><a href={tel.href}>{tel.texte}</a></p>}
-        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
-        {adresse && <address>{adresse}</address>}
+        <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
         <ul class="liens"><li><a href={u('/zone/')}>{fr('Où nous construisons')}</a></li><li><a href={u('/entreprise/')}>{fr('Qui construit')}</a></li></ul>
       </div>
-      <Horaires />
     </div>
   </section>
 </Base>

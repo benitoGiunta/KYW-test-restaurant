@@ -8,7 +8,8 @@ import FilAriane from '../../components/FilAriane.astro';
 import Appel from '../../components/Appel.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { capacitesDe, vueDe, conseilService, suiviChantier } from '../../data/gabarit';
+import { vueDe, conseilService, chantiersPoste, photoTitre, interieur, largeurMax, avantTravaux, TETES } from '../../data/gabarit';
+import { enCours, sujet } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -19,50 +20,42 @@ export function getStaticPaths() {
 interface Props { s: Service }
 const { s } = Astro.props;
 const liees = realisationsDe(s);
-const capacites = capacitesDe(s.id);
-const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 // Conseil réécrit à partir d'exemples.json, sans fait ajouté. Le résumé du service reste à l'accueil (pas de phrase recopiée).
 const conseil = conseilService(s.id);
 const autresServices = (site.services ?? []).filter((x) => x.id !== s.id);
 const nbInclus = s.inclus?.length ?? 0;
-const bilan = fr([nbInclus ? `${nbInclus} poste${nbInclus > 1 ? 's' : ''} compris` : null, liees.length ? `${liees.length} chantier${liees.length > 1 ? 's' : ''} en photos` : null].filter(Boolean).join(' · '));
+// Signature reprise en tête : le titre entouré des vignettes de ses chantiers (photo du service en secours).
+// Vue de chaque chantier lié : jamais la photo du service (déjà face aux postes compris).
+// Règle d'ouverture (jury final 2) : une photo lisible dans le cadre de 1200 px, vue finie d'un chantier lié (jamais
+// « avant travaux » ni gros œuvre) ; à défaut (intérieurs), les vignettes sans vue « avant travaux ».
+const debut = /avant travaux|chantier|terrassement|coffrage|gros œuvre|dalle|fondations|blocs|en construction/i;
+const toutes = [...new Set(liees.flatMap((r) => r.photos ?? []))].filter((p) => p !== s.photo && !interieur(p) && !avantTravaux(p));
+const tete = TETES[s.id] && toutes.includes(TETES[s.id]) ? TETES[s.id] : toutes.filter((p) => largeurMax(p) >= 1200 && !debut.test((sujet(p) ?? '').replace(/\u00A0/g, ' '))).sort((a, b) => Number(enCours(a)) - Number(enCours(b)))[0] ?? null;
+// Vue de chaque chantier lié : jamais la photo du service (déjà face aux postes compris) ni celle de la tête.
+const vueChantier = (r: (typeof liees)[number]) => { const v = vueDe(r); return v && v !== s.photo && v !== tete ? v : r.photos?.find((p) => p !== s.photo && p !== tete) ?? v; };
+const dejaVues = new Set([s.photo, tete, ...liees.map(vueChantier)].filter(Boolean));
+const vignettesTete = tete ? [] : toutes.filter((p) => !dejaVues.has(p) && !enCours(p)).concat(toutes.filter((p) => !dejaVues.has(p) && enCours(p))).slice(0, 3);
+// Pas de compte de photos ou de chantiers (méta-discours, REVUE-COLLECTION) : seulement le nombre de postes du service.
+const bilan = nbInclus ? fr(`${nbInclus} poste${nbInclus > 1 ? 's' : ''} compris`) : null;
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} par ${e.nom} : ce qui est compris et des photos de réalisations.`)}>
-  <Enseigne titre={s.nom} texte={bilan || null} />
+  {tete && <div class="bandeau-fond"><div class="enveloppe"><Vue src={tete} class="bandeau-photo" sizes="(min-width: 1440px) 1392px, calc(100vw - 48px)" prioritaire /></div></div>}
+  <Enseigne titre={s.nom} texte={bilan || null} vignettes={vignettesTete} />
   <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
   {s.inclus && (
-    <Cartes titre="Ce qui est compris" cartes={s.inclus.map((i) => ({ titre: i }))}>
-      {s.photo && <Vue src={s.photo} sizes="(min-width: 1024px) 52vw, 100vw" prioritaire />}
+    <Cartes suivi={false} titre="Ce qui est compris" cartes={s.inclus.map((i) => ({ titre: i, liens: chantiersPoste(i).map((r) => ({ libelle: r.titre, href: u(`/realisations/${r.slug}/`) })) }))}>
+      {s.photo && <Vue src={s.photo} sizes="(min-width: 1024px) 52vw, 100vw" prioritaire={!tete} />}
+      {conseil && <div class="pile fiche-notes__conseil"><h2 class="fiche-notes__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>}
     </Cartes>
-  )}
-  {(capacites.length > 0 || conseil) && (
-    <section class="section">
-      <div class="enveloppe deux">
-        {capacites.length > 0 && (
-          <div class="pile">
-            <h2 class="section__titre">Enregistré à la BCE</h2>
-            <ul class="puces">{capacites.map((c) => <li class="cartouche">{c}</li>)}</ul>
-          </div>
-        )}
-        {conseil && <div class="pile fiche-notes__conseil"><h2 class="fiche-notes__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>}
-      </div>
-    </section>
-  )}
-  {suiviChantier && (
-    <section class="section fiche-notes">
-      <div class="enveloppe deux">
-        <h2 class="section__titre">{suiviChantier.q}</h2>
-        <p class="chapeau">{suiviChantier.r}</p>
-      </div>
-    </section>
   )}
   {liees.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(`${s.nom} : les chantiers`)}</h2>
-        <ul class="trio">{liees.slice(0, 6).map((r) => vueDe(r) && (
-          <li class="entree"><Vue src={vueDe(r)!} sizes="(min-width: 900px) 32vw, (min-width: 640px) 48vw, 100vw" ratio="4 / 5" />{r.texte && <div class="entree__texte"><p>{r.texte}</p></div>}</li>
+        <ul class="trio" data-n={Math.min(liees.length, 3)}>{liees.slice(0, 6).map((r) => vueChantier(r) && (
+          <li class="entree"><Vue src={vueChantier(r)!} sizes="(min-width: 900px) 32vw, (min-width: 640px) 48vw, 100vw" ratio="4 / 5" />{r.texte && <div class="entree__texte"><p>{r.texte}</p></div>}</li>
         ))}</ul>
       </div>
     </section>
@@ -75,5 +68,5 @@ const bilan = fr([nbInclus ? `${nbInclus} poste${nbInclus > 1 ? 's' : ''} compri
       </div>
     </section>
   )}
-  <Appel />
+  <Appel service={s.id} />
 </Base>

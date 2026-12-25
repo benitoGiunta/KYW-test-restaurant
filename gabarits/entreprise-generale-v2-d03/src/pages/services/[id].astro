@@ -9,7 +9,7 @@ import Rang from '../../components/Rang.astro';
 import Invite from '../../components/Invite.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { realisations, rang, metaDe, legendeCourte, legende, cote, num, nbPhotos, capacitesDe, MOTIFS } from '../../data/voix';
+import { realisations, rang, metaDe, legendeCourte, legende, cote, num, nbPhotos, capacitesDe, MOTIFS, vueDe } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -29,7 +29,15 @@ const inclus = (s.inclus ?? []).map((texte) => {
   photos.forEach(({ p }) => vues.add(p));
   return { texte: fr(texte), photos };
 });
-const capacites = capacitesDe(s.id);
+// Jury final 2 : « entreprise générale » vaut pour tous les services (passe-partout) ; seule une capacité propre au
+// service est dite.
+const capacites = capacitesDe(s.id).filter((c) => !/entreprise générale/i.test(c));
+// Jury 2 : un poste sans photo resté seul rejoint l'introduction au lieu d'un grand titre pour un seul élément.
+const sansPhoto = inclus.filter((x) => x.photos.length === 0);
+// Jury final 2 : pas de « Aussi compris » qui redit le résumé (« Annexes et garages. » puis « garages »).
+const norme = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ');
+const seul0 = sansPhoto.length === 1 ? sansPhoto[0].texte.replace(/\.$/, '') : null;
+const seul = seul0 && !norme(s.resume ?? '').includes(norme(seul0).trim()) ? seul0 : null;
 const entete = liees.length ? `${liees.length}\u00A0chantier${liees.length > 1 ? 's' : ''} en photos` : undefined;
 const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
@@ -37,6 +45,8 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
   description={fr(`${s.nom} avec l’équipe ${de(e.nom)} : ce qui est compris et les chantiers qui le montrent.`)}>
   <Tete titre={s.nom} ariane={ariane} meta={entete}>
     {s.resume && <p class="chapeau">{s.resume}</p>}
+    {capacites.length > 0 && <p class="tete__aussi">{fr(`Des travaux que l’entreprise est reconnue pour mener : ${capacites.map((c) => c.toLowerCase()).join(', ')}.`)}</p>}
+    {seul && <p class="tete__aussi">{fr(`Aussi compris : ${seul.charAt(0).toLowerCase()}${seul.slice(1)}.`)}</p>}
   </Tete>
 
   {inclus.some((x) => x.photos.length > 0) && (
@@ -44,27 +54,32 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
       {inclus.filter((x) => x.photos.length > 0).map((x, i) => {
         const chantiers = [...new Map(x.photos.map(({ r }) => [r.slug, r])).values()];
         return (
-          <Ligne id={`inclus-${i}`} num={num(i + 1)} titre={x.texte} meta={[nbPhotos(x.photos.length)]} ouverte={i === 0}>
-            <ul class="planche">
-              {x.photos.map(({ p }) => {
-                const { ratio, max } = cote(p);
-                return (
-                  <li style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
-                    <figure>
-                      <Photo src={p} alt={legendeCourte(p)} sizes={`(min-width: 900px) ${Math.min(max, 360)}px, calc(100vw - 2rem)`} largeurs={[360, 720, 1080]} />
-                      <figcaption>{legende(p)}</figcaption>
-                    </figure>
-                  </li>
-                );
-              })}
-            </ul>
-            <p class="planche__liens">{chantiers.map((r) => <a class="lien" href={u(`/realisations/${r.slug}/`)}>{fr(`Voir le chantier : ${r.titre}`)}</a>)}</p>
+          <Ligne id={`inclus-${i}`} titre={x.texte} meta={[nbPhotos(x.photos.length)]} ouverte={i === 0}>
+            <div class="inclus">
+              <ul class:list={['planche', { 'planche--seule': x.photos.length === 1 }]}>
+                {x.photos.map(({ p, r }) => {
+                  const { ratio, max } = cote(p);
+                  return (
+                    <li style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
+                      <figure>
+                        <Photo src={p} alt={legendeCourte(p)} sizes={`(min-width: 900px) ${Math.min(max, x.photos.length === 1 ? 760 : 480)}px, calc(100vw - 2rem)`} largeurs={[360, 720, 1080]} />
+                        <figcaption><span class="planche__chantier">{rang(r)} · {r.titre}</span>{legende(p)}</figcaption>
+                      </figure>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div class="inclus__texte">
+                <p>{fr(chantiers.length > 1 ? `Photos tirées de ${chantiers.length} réalisations, chacune titrée :` : `Photo${x.photos.length > 1 ? 's' : ''} de la réalisation ${rang(chantiers[0])} :`)}</p>
+                <p class="planche__liens">{chantiers.map((r) => <a class="lien" href={u(`/realisations/${r.slug}/`)}>{fr(`${rang(r)} · ${r.titre}`)}</a>)}</p>
+              </div>
+            </div>
           </Ligne>
         );
       })}
     </ul>
   )}
-  {inclus.some((x) => x.photos.length === 0) && (
+  {inclus.filter((x) => x.photos.length === 0).length > 1 && (
     <section class="section postes">
       <div class="grille12 large">
         <h2 class="section__titre postes__titre">{inclus.some((x) => x.photos.length > 0) ? 'Également compris' : 'Ce qui est compris'}</h2>
@@ -77,19 +92,11 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
     <section class="section">
       <div class="large"><h2 class="section__titre">Les chantiers qui en parlent</h2></div>
       <ul class="index">
-        {liees.map((r) => <Rang num={rang(r)} titre={r.titre} meta={metaDe(r).join(' · ')} href={u(`/realisations/${r.slug}/`)} />)}
+        {liees.map((r) => <Rang vue={vueDe(r)} num={rang(r)} titre={r.titre} meta={metaDe(r).join(' · ')} href={u(`/realisations/${r.slug}/`)} />)}
       </ul>
     </section>
   )}
 
-  {capacites.length > 0 && (
-    <section class="section">
-      <div class="grille12 large">
-        <h2 class="section__titre invite__titre">{fr('Un métier reconnu')}</h2>
-        <div class="invite__corps"><p>{fr(`L’entreprise est officiellement enregistrée pour ces travaux : ${capacites.join(', ')}.`)}</p></div>
-      </div>
-    </section>
-  )}
 
   <Invite titre={fr('Ce poste figure dans votre projet ?')} texte={fr('Dites-nous où en est la maison et ce que vous voulez confier à l’équipe.')} />
 </Base>
