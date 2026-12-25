@@ -7,7 +7,7 @@ import Appels from '../../components/Appels.astro';
 import Chemise from '../../components/Chemise.astro';
 import Registre from '../../components/Registre.astro';
 import { site, e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, nature, role, dossiersLies } from '../../data/metier';
 import { voix } from '../../data/voix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -20,15 +20,23 @@ const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.i
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
 const textes = voix.fiche.textes[x.id] ?? [];
-const questions = voix.fiche.questions[x.id] ?? [];
+const questions = (voix.fiche.questions[x.id] ?? voix.fiche.questionDefaut).map((i) => voix.contact.faq[i]).filter(Boolean);
 const vedette = refs[0] ?? null;
+const lies = refs.length === 0 ? dossiersLies(x.id) : null;
+const tiroirCas = refs.length > 0 ? refs : (lies?.refs ?? []);
+// Décompte par nature (le même que les filtres de /etudes-de-cas) : « 4 cessions, 1 rachat par la direction… ».
+const comptes = [...new Set(refs.map((r) => nature(r)).filter(Boolean))].map((n) => {
+  const k = refs.filter((r) => nature(r) === n).length;
+  const mot = n!.toLowerCase();
+  return `${k} ${k > 1 ? mot.replace(/^(\S+)/, '$1s') : mot}`;
+});
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
-  <Facade ariane={ariane} rubrique={famille?.titre ?? 'Expertises'}>
-    <h1>{x.nom}</h1>
+  <Facade ariane={ariane} rubrique={famille?.titre ?? 'Expertises'} rang={Math.max(0, famille?.expertises.indexOf(x.id) ?? 0)}>
+    <h1 slot="titre">{x.nom}</h1>
   </Facade>
 
   <section class="section">
@@ -49,6 +57,21 @@ const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) 
             {x.resume && !x.problemes?.includes(x.resume) && <p>{x.resume}</p>}
             {textes.map((t) => <p>{t}</p>)}
             {famille?.texte && <p>{famille.texte}</p>}
+            {tiroirCas.length > 0 && (
+              <>
+                <h2 class="feuille__titre feuille__titre--suite">{lies ? voix.fiche.casLies : voix.fiche.cas}</h2>
+                {lies ? <p>{lies.pourquoi}</p> : comptes.length > 1 && <p class="petit-tiroir__compte">{fr(`Ce tiroir range tous les dossiers ouverts pour une ${x.nom.toLowerCase()}, quelle que soit la forme de l’opération ; le filtre des dossiers et le registre les classent par type : ${comptes.join(', ')}.`)}</p>}
+                <ul class="petit-tiroir petit-tiroir--fiche">
+                  {tiroirCas.map((r, i) => (
+                    <li style={`--i:${i}`}><a href={u(`/etudes-de-cas/#${r.id}`)}>
+                      <strong>{r.client}</strong>
+                      <span class="petit-tiroir__nature">{[nature(r), role(r)].filter(Boolean).join(' · ')}</span>
+                      <span class="petit-tiroir__fleche" aria-hidden="true">→</span>
+                    </a></li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
           <div class="feuille">
             {x.deroule && (
@@ -62,19 +85,9 @@ const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) 
                 </ol>
               </>
             )}
-            {refs.length > 0 && (
-              <>
-                <h2 class="feuille__titre feuille__titre--suite">{voix.fiche.cas}</h2>
-                <ul class="petit-tiroir">
-                  {refs.map((r, i) => (
-                    <li style={`--i:${i}`}><a href={u(`/etudes-de-cas/#${r.id}`)}><strong>{r.client}</strong>{r.annee && <span>{r.annee}</span>}</a></li>
-                  ))}
-                </ul>
-              </>
-            )}
             {questions.length > 0 && (
               <>
-                <h2 class:list={['feuille__titre', { 'feuille__titre--suite': x.deroule || refs.length > 0 }]}>{voix.fiche.avant}</h2>
+                <h2 class:list={['feuille__titre', { 'feuille__titre--suite': x.deroule }]}>{voix.fiche.avant}</h2>
                 <dl class="questions">{questions.map((q) => <><dt>{q.q}</dt><dd>{q.r}</dd></>)}</dl>
               </>
             )}
@@ -91,25 +104,43 @@ const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) 
         {vedette && (
           <>
             <h2 class="section__titre">{voix.fiche.vedette}</h2>
-            <Chemise dossier={vedette} niveau={3} />
+            <div class="sortie"><Chemise dossier={vedette} niveau={3} /></div>
           </>
         )}
         {ops.length > 0 && (
           <div style={vedette ? 'margin-top:4rem' : undefined}>
             <h2 class="section__titre">{fr(`${ops.length} ${voix.fiche.registreType}`)}</h2>
             <Registre lignes={ops} apercu={6} voir={fr(`Voir les ${ops.length} opérations`)} />
-            <p style="margin-top:1rem"><a class="lien" href={u('/#registre')}>{voix.fiche.registre}</a></p>
+            {ops.length <= 8 && <p style="margin-top:1rem"><a class="lien" href={u('/etudes-de-cas/#registre')}>{voix.fiche.registre}</a></p>}
           </div>
         )}
       </div>
     </section>
   )}
 
+  {!vedette && autres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{voix.fiche.voisines}</h2>
+        <ul class="voisines">
+          {autres.map((a) => <li><a class="voisine" href={u(`/expertises/${a!.id}/`)}><span class="voisine__onglet">{a!.nom}</span><span class="voisine__face">{a!.resume}<span class="voisine__fleche" aria-hidden="true"> →</span></span></a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
   <section class="section">
-    <div class="enveloppe">
+    <div class="enveloppe fin-fiche">
       <p class="chapeau">{voix.fiche.suite}</p>
       <Appels />
     </div>
   </section>
+
+  <script>
+    // Au téléphone, la rangée d'intercalaires défile : l'onglet courant est amené en vue (soudé à sa chemise).
+    const ul = document.querySelector<HTMLElement>('.intercalaires ul');
+    const actif = ul?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
+    if (ul && actif && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = actif.offsetLeft - 4;
+  </script>
 
 </Base>

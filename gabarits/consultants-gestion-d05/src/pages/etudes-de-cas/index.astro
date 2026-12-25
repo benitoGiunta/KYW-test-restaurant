@@ -5,10 +5,18 @@ import FilAriane from '../../components/FilAriane.astro';
 import Invitation from '../../components/Invitation.astro';
 import { e } from '../../data/site';
 import { cabinet, references, transactions, expertise } from '../../data/metier';
-import { voix } from '../../data/voix';
+import { roleCas, titreCas, typeCas, debut, operationDuCas } from '../../data/voix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+// Année : le dossier date chaque annonce du cabinet ; quand toutes partagent la même, elle est dite une fois.
+const annees = [...new Set([...references, ...transactions].map((x) => x.annee).filter(Boolean))];
+const anneeUnique = annees.length === 1 ? annees[0] : null;
+// Registre groupé par type d'opération (ordre : le plus fréquent d'abord) ; au-delà de dix, la suite se replie.
+const PLIER = 10;
+const groupes = [...transactions.reduce((m, t) => m.set(t.operation ?? 'autre', [...(m.get(t.operation ?? 'autre') ?? []), t]), new Map<string, typeof transactions>())]
+  .sort((a, b) => b[1].length - a[1].length);
+const ligne = (t: (typeof transactions)[number]) => fr([t.secteur, t.role].filter(Boolean).join(', '));
 const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) => references.slice(i * 3, i * 3 + 3));
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
@@ -18,7 +26,18 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
       <FilAriane etapes={ariane} />
       <div class="tete">
         <h1>Études de cas</h1>
-        {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`Chiffre déclaré par le cabinet : ${c.valeur} ${c.libelle}.`)}</p>)}
+        <div class="pile">
+          {cabinet.chiffres?.map((c) => {
+            const [court, ...reste] = c.libelle.split(/,\s*(?=classement)/);
+            const annee = /\b(20\d\d)\b/.exec(c.libelle)?.[1];
+            return (
+              <div class="chiffres">
+                <p><span class="chiffres__valeur">{c.valeur}</span> <span class="chiffres__libelle">{fr(`${court}${annee ? ` en ${annee}` : ''}`)}</span></p>
+                {reste.length > 0 && <p class="chiffres__note">{fr((reste.join(', ').charAt(0).toUpperCase() + reste.join(', ').slice(1)).replace(/\s*\((.+)\)\s*$/, ' : $1') + '.')}</p>}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   </section>
@@ -28,18 +47,22 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
       {rangees.map((rangee) => (
         <div class="rangee">
           {rangee.map((r) => (
-            <details class="cas" id={r.id} name="cas">
+            <details class:list={['cas', { 'cas--avant': references.indexOf(r) < 3 }]} id={r.id} name="cas" open={r.id === references[0]?.id}>
               <summary>
                 <span class="cas__client">{r.client}</span>
-                <span class="cas__meta">{[expertise(r.expertise)?.nom, r.annee].filter(Boolean).join(', ')}</span>
+                <span class="cas__meta">{typeCas(r, expertise(r.expertise)?.nom)}</span>
                 <span class="cas__secteur">{fr(`Secteur : ${r.secteur}`)}</span>
+                {operationDuCas[r.id] && <span class="cas__operation">{operationDuCas[r.id]}</span>}
+                {(r.resultat || r.contexte) && <span class="cas__issue">{debut(r.resultat ?? r.contexte, 1)}</span>}
                 <span class="cas__ouvrir" aria-hidden="true"></span>
               </summary>
               <div class="cas__corps pile">
-                <h2>{r.titre}</h2>
-                {r.contexte && <p>{r.contexte}</p>}
-                {r.intervention && <p><strong>{r.intervention}</strong></p>}
-                {r.resultat && <p>{r.resultat}</p>}
+                <h2>{titreCas(r)}</h2>
+                <div class="cas__temps">
+                  {r.contexte && <div><h3 class="cas__etape">La situation</h3><p>{r.contexte}</p></div>}
+                  {roleCas(r) && <div><h3 class="cas__etape">Rôle</h3><p>{roleCas(r)}</p></div>}
+                  {r.resultat && <div><h3 class="cas__etape">{fr('L’issue')}</h3><p>{r.resultat}</p></div>}
+                </div>
               </div>
             </details>
           ))}
@@ -51,19 +74,25 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
   {transactions.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Le registre des opérations (${transactions.length})`)}</h2>
-        <ul class="registre">
-          {transactions.map((t) => (
-            <li>
-              <span class="registre__titre">{t.titre}</span>
-              <span class="discret">{fr([t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', '))}</span>
-            </li>
+        <h2 class="section__titre">{fr(`Opérations${anneeUnique ? ` ${anneeUnique}` : ''} (${transactions.length})`)}</h2>
+        <div class="registre">
+          {groupes.map(([op, liste]) => (
+            <div class="registre__groupe">
+              <h3 class="registre__type">{fr(`${op.charAt(0).toUpperCase()}${op.slice(1)} (${liste.length})`)}</h3>
+              <ul>{liste.slice(0, PLIER).map((t) => <li><span class="registre__titre">{t.titre}</span><span>{ligne(t)}</span></li>)}</ul>
+              {liste.length > PLIER && (
+                <details class="registre__suite">
+                  <summary>{fr(`Les ${liste.length - PLIER} autres`)}</summary>
+                  <ul>{liste.slice(PLIER).map((t) => <li><span class="registre__titre">{t.titre}</span><span>{ligne(t)}</span></li>)}</ul>
+                </details>
+              )}
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )}
-  <Invitation titre={voix.action} />
+  <Invitation />
 </Base>
 
 <script>
@@ -98,11 +127,52 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
     .cas { flex: 1 1 0; border-bottom: 0; border-left: 1px solid var(--c-ligne); padding-inline: calc(var(--u) * 2); transition: flex-grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .cas:first-child { border-left: 0; padding-left: 0; }
     .cas:last-child { padding-right: 0; }
-    .cas[open] { flex-grow: 2.4; }
+    /* Le cas ouvert prend toute la largeur (situation, rôle, issue côte à côte) ; les deux autres passent dessous. */
+    .rangee { flex-wrap: wrap; }
+    .cas[open] { order: -1; flex: 1 0 100%; border-left: 0; padding-inline: 0; border-bottom: 1px solid var(--c-ligne); }
+    .rangee:has(> .cas[open]) > .cas:not([open]) { border-left: 0; padding-left: 0; }
+    .rangee:has(> .cas[open]) > .cas:not([open]) ~ .cas:not([open]) { border-left: 1px solid var(--c-ligne); padding-left: calc(var(--u) * 2); }
+    .cas[open] .cas__temps { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: calc(var(--u) * 4); }
+    .cas[open] .cas__corps h2 { font-size: var(--t-l); max-width: 40ch; }
   }
-  .registre { border-top: 2px solid var(--c-texte); }
-  .registre li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem 2rem; padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--c-ligne); }
+  .chiffres { display: grid; gap: 0.5rem; }
+  .chiffres__valeur { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); line-height: 1; letter-spacing: -0.03em; margin-right: 0.5rem; }
+  .chiffres__libelle { font-size: var(--t-m); font-weight: 500; }
+  .chiffres__note { font-size: var(--t-petit); color: var(--c-discret); }
+  .cas__etape { font-family: var(--f-texte); font-stretch: 100%; font-size: var(--t-petit); font-weight: 500; letter-spacing: 0.02em; color: var(--c-accent); margin-top: calc(var(--u) * 2); }
+  .cas__etape + p { margin-top: 0.35rem; }
+  .associes { padding-inline: 0; }
+  .registre { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 5); border-top: 2px solid var(--c-texte); padding-top: calc(var(--u) * 3); }
+  .registre__type { font-size: var(--t-m); padding-bottom: 0.5rem; border-bottom: 1px solid var(--c-texte); }
+  .registre li { display: grid; gap: 0.15rem; padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--c-ligne); }
+  .registre li > span + span { font-size: var(--t-petit); }
   .registre__titre { font-weight: 500; }
-  @media (min-width: 900px) { .registre li { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  .registre__suite summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  @media (min-width: 900px) {
+    .registre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .registre__groupe:first-child { grid-row: span 4; }
+  }
+  /* Jury final 2 : une liste régulière, une ligne par cas (client, type et secteur, phrase d'issue, « Lire le cas »),
+     le cas ouvert se déplie sous sa ligne, situation, rôle et issue côte à côte. */
+  .cas__issue { color: var(--c-texte); max-width: 60ch; }
+  /* Jury final 3 : l'opération (qui cède à qui) en clair dans chaque ligne ; le résumé et l'opération se retirent quand
+     le cas est ouvert (le titre et « L'issue » les disent déjà) ; les trois premiers cas en avant. */
+  .cas__operation { font-family: var(--f-titre); font-weight: 700; font-size: var(--t-m); line-height: 1.2; max-width: 48ch; }
+  .cas[open] .cas__issue, .cas[open] .cas__operation { display: none; }
+  .cas--avant .cas__client { font-size: var(--t-l); }
+  @media (min-width: 900px) {
+    .rangee { flex-direction: column; }
+    .rangee + .rangee { border-top: 0; }
+    .cas, .cas:first-child, .cas:last-child, .cas[open], .rangee:has(> .cas[open]) > .cas:not([open]), .rangee:has(> .cas[open]) > .cas:not([open]) ~ .cas:not([open]) { flex: none; order: 0; border-left: 0; padding-inline: 0; border-bottom: 1px solid var(--c-ligne); }
+    summary { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 6fr) auto; column-gap: calc(var(--u) * 3); align-items: baseline; }
+    .cas__client { grid-row: 1 / 3; font-size: var(--t-m); }
+    .cas__meta { grid-column: 2; grid-row: 1; }
+    .cas__secteur { grid-column: 2; grid-row: 2; }
+    .cas__operation { grid-column: 3; grid-row: 1; }
+    .cas__issue { grid-column: 3; grid-row: 2; }
+    .cas--avant .cas__client { font-size: var(--t-l); }
+    .cas__ouvrir { grid-column: 4; grid-row: 1; }
+    .cas__ouvrir::before { margin-top: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { .cas { transition: none; } }
 </style>

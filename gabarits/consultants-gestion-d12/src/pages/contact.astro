@@ -6,7 +6,7 @@ import FilAriane from '../components/FilAriane.astro';
 import TeteCollection from '../components/TeteCollection.astro';
 import Entrees from '../components/Entrees.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
-import { e, tel, parcours } from '../data/site';
+import { e, tel, parcours, site } from '../data/site';
 import { cabinet, premierEntretien } from '../data/metier';
 import { fr, telHref } from '../lib/fr';
 import { u } from '../lib/url';
@@ -15,17 +15,15 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
 ---
 <Base title="Demander un entretien" type="contact" ariane={ariane}
   description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
-  <TeteCollection num={String(cabinet.bureaux?.length ?? 1).padStart(2, '0')} phase="Bureaux" colonnes={(cabinet.bureaux ?? []).map(() => ({}))} fonce etiquette="Téléphone et bureaux">
+  <TeteCollection num="01" phase={site.methode?.[0]?.titre ?? 'Premier contact'} colonnes={(site.methode ?? []).map((_, j) => ({ ici: j === 0 }))} fonce etiquette="Le premier temps de la méthode">
     <FilAriane etapes={ariane} />
     <h1>Demander un entretien</h1>
     {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
     {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
     <Fragment slot="planche">
-      {cabinet.bureaux && (
-        <ol class="planche__liens" style={`--rangs:${Math.ceil(cabinet.bureaux.length / 2)}`}>
-          {cabinet.bureaux.map((b, j) => <li><a href="#bureaux"><span class="planche__liens-num">{String(j + 1).padStart(2, '0')}</span>{b.nom}</a></li>)}
-        </ol>
-      )}
+      {site.methode && <p class="planche__legende">{fr(`Temps 1 sur ${site.methode.length} de la méthode`)}</p>}
+      {site.methode?.[0]?.description && <p class="planche__texte">{site.methode[0].description}</p>}
+      {site.methode?.[1] && <p class="planche__texte"><a class="lien" href={u('/cabinet/#methode')}>{fr(`Ensuite : ${site.methode[1].titre.toLowerCase()}, puis la suite de la méthode`)}</a></p>}
       {tel && <p><a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a></p>}
     </Fragment>
   </TeteCollection>

@@ -6,6 +6,8 @@ import Portrait from '../components/Portrait.astro';
 import { site, e, tel } from '../data/site';
 import { cabinet, consultants, ressources } from '../data/metier';
 import { ETAPES } from '../data/voix';
+// Les cinq temps dits dans une phrase (titres du dossier, parenthèse retirée).
+const tempsCourts = (site.methode ?? []).map((m) => m.titre.replace(/\s*\(.*\)$/u, '').toLowerCase());
 import { fr, telHref } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
@@ -17,6 +19,7 @@ const fiche = [
   cabinet.affiliations?.length ? ['Membre de', cabinet.affiliations.join(', ')] : null,
   cabinet.partenaires?.length ? ['Partenaires', cabinet.partenaires.join(', ')] : null,
 ].filter(Boolean) as string[][];
+const phraseAtout = (a: string) => a.charAt(0).toUpperCase() + a.slice(1).replace(/[.\s]*$/, '.');
 ---
 <Base title="Le cabinet" type="page" fond="accent" ariane={ariane}
   description={fr(`${e.nom}, cabinet indépendant de transmission d’entreprises et de finance d’entreprise à Namur : méthode, équipe et bureaux.`)}>
@@ -33,11 +36,11 @@ const fiche = [
       <dl class="fiche">{fiche.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
       <div class="pile">
         {cabinet.approche?.map((a) => <p class="chapeau">{a}</p>)}
-        {chiffre && <p>{fr(`${chiffre.valeur} ${chiffre.libelle}, chiffre déclaré par le cabinet.`)}</p>}
+        {chiffre && <p>{fr(`${chiffre.valeur} ${chiffre.libelle}.`)}</p>}
         {cabinet.atouts && cabinet.atouts_intro && (
           <>
             <p><strong>{cabinet.atouts_intro}</strong></p>
-            <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+            <ul class="atouts">{cabinet.atouts.map((a) => <li>{phraseAtout(a)}</li>)}</ul>
           </>
         )}
       </div>
@@ -45,11 +48,12 @@ const fiche = [
   </section>
 
   {site.methode && (
-    <section class="ton-blanc section">
-      <div class="enveloppe colonnes">
+    <section class="ton-blanc section" id="methode">
+      <div class="enveloppe">
         <h2 class="section__titre">{fr('La méthode')}</h2>
-        <ol class="methode">
-          {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{(ETAPES[i] ?? (i === 0 ? m.texte : null)) && <p>{ETAPES[i] ?? m.texte}</p>}</li>)}
+        <p class="methode__phrase">{fr('Une mission avance en cinq temps :')}{' '}{tempsCourts.map((t, i) => <><span class="methode__rempli">{t}</span>{i < tempsCourts.length - 2 ? ', ' : i === tempsCourts.length - 2 ? fr(' puis ') : '.'}</>)}</p>
+        <ol class="methode methode--piste">
+          {site.methode.map((m, i) => <li><span class="methode__n" aria-hidden="true">{i + 1}</span><h3>{m.titre}</h3>{(ETAPES[i] ?? (i === 0 ? m.texte : null)) && <p>{ETAPES[i] ?? m.texte}</p>}</li>)}
         </ol>
       </div>
     </section>
@@ -66,7 +70,7 @@ const fiche = [
             {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
             {(c.parcours || c.email || c.linkedin) && (
               <details>
-                <summary>Parcours et contact</summary>
+                <summary>Parcours<span class="sr-only">, {c.nom}</span></summary>
                 <div class="pile">
                   {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
                   {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}

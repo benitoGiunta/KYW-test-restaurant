@@ -1,47 +1,51 @@
 ---
-// Variante « contact » de la signature : la ligne des bureaux à l'état complet (tracé plein, toutes les stations
-// atteintes) et sept plaques réduites, une sous chaque station. « Choisir » préremplit le bureau du formulaire V1.
-// >= 1100 px : une ligne sur sept colonnes ; dessous : grille de colonnes coiffées d'un tronçon de ligne.
+// Variante « contact » de la signature : la ligne des bureaux à l'état complet, en liste compacte posée sur un seul
+// tracé vertical continu (station pleine à chaque bureau, Namur en accent). Une rangée par bureau : commune, adresse,
+// téléphone propre s'il existe, lien « Demander un entretien à <commune> » qui préremplit le bureau du formulaire V1.
+// >= 1200 px : quatre colonnes alignées (rangées de même hauteur) ; 900-1199 : deux colonnes ; dessous : empilés.
 import { bureaux } from '../data/bureaux';
 import { fr } from '../lib/fr';
+import { tel } from '../data/site';
+const { cible = '', compacte = false } = Astro.props as { cible?: string; compacte?: boolean };
 ---
-<ol class="complete" aria-label={fr('Les bureaux, depuis Namur')} style={`--n: ${bureaux.length}`}>
-  {bureaux.map((b) => (
-    <li class="complete__station">
-      <div class="mini">
-        <div class="mini__haut">
-          <address>{b.rue}<br />{b.localite}</address>
-          {b.tel && <p><a href={b.tel.href}>{b.tel.texte}</a></p>}
-        </div>
-        {b.region && <p class="mini__region">{fr(`Bureau ${b.region}`)}</p>}
-        <h2 class="mini__commune">{b.commune}</h2>
-      </div>
-      <p class="complete__choisir"><a class="lien" href={`?bureau=${encodeURIComponent(b.commune)}#demande`}>{fr(`Choisir ${b.commune}`)}</a></p>
+<ol class="complete" aria-label={fr('Les bureaux, depuis Namur')}>
+  {bureaux.map((b, i) => (
+    <li class:list={['complete__station', i === 0 && 'est-siege']}>
+      {compacte ? (
+        <>
+          <h3 class="complete__commune">{b.commune}</h3>
+          <address class="complete__adresse">{b.rue}</address>
+        </>
+      ) : (
+        <>
+          <h3 class="complete__commune">{b.commune}{b.region && <span class="complete__region">{fr(`Bureau ${b.region}`)}</span>}</h3>
+          <address class="complete__adresse">{b.rue}<br />{b.localite}</address>
+        </>
+      )}
+      {(b.tel ?? tel) && <p class="complete__tel"><a href={(b.tel ?? tel)!.href}>{(b.tel ?? tel)!.texte}</a>{!b.tel && <span class="discret"> (numéro du siège)</span>}</p>}
+      <p class="complete__choisir"><a class="lien" href={`${cible}?bureau=${encodeURIComponent(b.commune)}#demande`}>{fr(`Demander un entretien à ${b.commune}`)}</a></p>
     </li>
   ))}
 </ol>
 
 <style>
-  .complete { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 1.25); margin: 0; padding: 0; list-style: none; }
-  .complete__station { position: relative; display: flex; flex-direction: column; min-width: 0; padding-top: 24px; border-top: 2px solid var(--c-trait); }
-  .complete__station::before { content: ''; position: absolute; left: 0; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-trait); border: 3px solid var(--c-trait); box-sizing: content-box; translate: 0 -1px; }
-  .complete__station:first-child::before { background: var(--c-accent); border-color: var(--c-accent); }
-  .mini { flex: 1; position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: 10rem; padding: calc(var(--u) * 1.25); background: var(--c-accent); color: var(--c-sur-accent); --focus: var(--focus-accent); font-size: var(--t-petit); line-height: 1.4; }
-  .mini::before { content: ''; position: absolute; bottom: 100%; left: 3px; width: 14px; height: 8px; background: var(--c-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-  .mini address { font-style: normal; }
-  .mini a, .complete__choisir a { display: inline-block; min-height: 24px; padding-block: 2px; }
-  .mini a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
-  .mini a:hover { text-decoration-thickness: 2px; }
-  .mini__haut > * + * { margin-top: 0.35rem; }
-  .mini__region { align-self: end; margin-top: var(--u); font-weight: 500; }
-  .mini__commune { grid-row: 3; margin-top: 0.15rem; font-size: var(--t-m); font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; overflow-wrap: break-word; hyphens: manual; }
-  .mini__region + .mini__commune { margin-top: 0.1rem; }
-  .mini:not(:has(.mini__region)) .mini__commune { grid-row: 2 / 4; align-self: end; margin-top: var(--u); }
-  .complete__choisir { margin-top: calc(var(--u) * 0.75); font-size: var(--t-petit); }
-  @media (min-width: 1100px) {
-    .complete { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 0; }
-    .complete__station { padding-right: calc(var(--u) * 1.25); }
-    .complete__station:last-child { border-top-color: transparent; padding-right: 0; }
-    .complete__station:last-child::after { content: ''; position: absolute; left: 0; top: -2px; width: 12px; height: 2px; background: var(--c-trait); }
+  .complete { position: relative; margin: 0; padding: 0; list-style: none; }
+  /* Tracé continu : du centre de la première station au centre de la dernière. */
+  .complete::before { content: ''; position: absolute; left: 7px; top: 1.1rem; bottom: 2.2rem; width: 2px; background: var(--c-trait); }
+  .complete__station { position: relative; display: grid; gap: 0.25rem; padding: var(--u) 0 calc(var(--u) * 1.5) 2.25rem; border-bottom: 1px solid var(--c-ligne); }
+  .complete__station::before { content: ''; position: absolute; left: 0; top: calc(var(--u) + 0.35rem); width: 10px; height: 10px; border-radius: 50%; background: var(--c-trait); border: 3px solid var(--c-trait); box-sizing: content-box; }
+  .complete__station.est-siege::before { background: var(--c-accent); border-color: var(--c-accent); outline: 3px solid var(--c-fond); box-shadow: 0 0 0 5px var(--c-accent); }
+  .complete__commune { font-size: var(--t-m); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+  .complete__region { display: block; font-size: var(--t-petit); font-weight: 500; color: var(--c-discret); letter-spacing: 0; }
+  .complete__adresse { font-style: normal; }
+  .complete a { display: inline-flex; align-items: center; min-height: 28px; }
+  @media (min-width: 900px) {
+    .complete__station { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 1.5); }
+  }
+  @media (min-width: 1200px) {
+    .complete__station { grid-template-columns: minmax(0, 2.5fr) minmax(0, 3fr) minmax(0, 2.5fr) minmax(0, 4fr); }
+    .complete__station::before { top: calc(var(--u) * 1.5 + 0.4rem); }
+    .complete::before { top: calc(var(--u) * 1.5 + 0.9rem); bottom: calc(var(--u) * 3); }
+    .complete__choisir { justify-self: end; text-align: right; }
   }
 </style>

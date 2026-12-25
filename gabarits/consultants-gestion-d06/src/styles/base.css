@@ -32,7 +32,7 @@ main:focus { outline: none; }
 .section { padding-block: calc(var(--u) * 7); }
 .section + .section { border-top: 1px solid var(--c-ligne); }
 .section__titre { font-size: var(--t-xl); margin-bottom: calc(var(--u) * 3); }
-.chapeau { font-size: var(--t-m); color: var(--c-discret); max-width: 60ch; }
+.chapeau { font-size: var(--t-m); color: var(--c-texte); max-width: 60ch; }
 .pile > * + * { margin-top: calc(var(--u) * 1.5); }
 .grille { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 [data-fond='sombre'] { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
@@ -51,6 +51,12 @@ main:focus { outline: none; }
 .entete__rang { display: flex; align-items: center; gap: calc(var(--u) * 1.5); height: var(--entete-h); width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
 .entete__logo { display: flex; align-items: center; min-width: 0; min-height: 44px; margin-right: auto; text-decoration: none; font-weight: 500; }
 .entete__nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Marque (jury p2) : le nom en Playfair, précédé de quatre cases dont une laiton, la mosaïque en petit (logo non utilisé, consigne 13). */
+.entete .entete__nom { display: inline-flex; align-items: center; gap: 0.5em; font-family: var(--f-titre); font-size: 1.3rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; }
+.entete .entete__nom::before { content: ''; flex: none; width: 0.8em; height: 1.05em; background:
+  linear-gradient(var(--c-texte), var(--c-texte)) 0 0 / 44% 46% no-repeat, linear-gradient(var(--c-texte), var(--c-texte)) 100% 0 / 44% 46% no-repeat,
+  linear-gradient(var(--c-texte), var(--c-texte)) 0 100% / 44% 46% no-repeat, linear-gradient(var(--c-accent), var(--c-accent)) 100% 100% / 44% 46% no-repeat; }
+@media (min-width: 1024px) { .entete .entete__nom { font-size: 1.6rem; } }
 .entete__nav { display: none; }
 .entete__nav ul { display: flex; gap: calc(var(--u) * 2.5); }
 .entete__nav a, .entete__panneau a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -142,12 +148,21 @@ html.motion [data-motion='fondu']:not(.est-visible) { translate: none; }
 /* Signature de l'accueil : jamais masquée (image LCP). Scène collante posée par motion/signature.ts (html.signature). */
 html.motion [data-motion='signature']:not(.est-visible) { opacity: 1; translate: none; }
 html.signature .equipe-chiffres { margin-top: calc(-1 * var(--entete-h)); }
-html.signature .equipe-chiffres .scene { position: sticky; top: 0; height: 100vh; padding-top: var(--entete-h); }
+html.signature .equipe-chiffres .scene { position: sticky; top: var(--scene-top, 0px); padding-top: var(--entete-h); }
+/* Course de 110 vh (≤ 150 vh, consigne 19) : trois états tenus, aimantés (motion/signature.ts). */
 html.signature .equipe-chiffres::after { content: ''; display: block; height: 110vh; }
 html.signature .bilan { display: none; }
 html.signature .mo { position: relative; }
-html.signature .mo > .case--chiffre { z-index: 2; }
-html.signature .mo > [data-chiffre='operations'] { z-index: 3; }
+/* Case « Les onze parcours » : n'apparaît qu'en état B (la 28 sur 2 × 2 libère une case) ; cachée et inerte sinon. */
+html.signature .mo > .case--equipe { display: flex; visibility: hidden; position: absolute; left: 0; top: 0; width: calc(100% / 6); height: var(--rang, 10rem); clip-path: inset(100% 0% 0% 0%); flex-direction: column; justify-content: flex-end; padding: 0.85rem; background: var(--c-case); font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.15; }
+/* La case d'action garde sa phrase pendant toute la signature (revue de collection) : resserrée sur les fenêtres basses. */
+@media (min-width: 1024px) {
+  .equipe-chiffres .case--action { padding: 0.85rem 1rem; }
+  .equipe-chiffres .case__lien { gap: 0.5rem; }
+  .equipe-chiffres .case__appel { font-size: clamp(1.25rem, 3.2vh, 2rem); }
+  .equipe-chiffres .case__lien > span:not(.case__appel, .case__suite) { font-size: 0.875rem; line-height: 1.35; }
+}
+
 html[data-motion-code='M1'] [data-motion] { transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
@@ -161,21 +176,54 @@ h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.06; }
 .mosaique { container-type: inline-size; width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
 .mo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: calc(50cqi * 4 / 3); grid-auto-flow: row dense; max-width: 25rem; margin-inline: auto; }
 @media (max-width: 639px) { .mo { grid-auto-rows: auto; } .mo > .case:not(.case--action) { aspect-ratio: 3 / 4; } }
-@media (min-width: 640px) { .mo { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc(100cqi / 3 * 4 / 3); max-width: 37.5rem; } }
+/* 640-1023 : quatre colonnes 1fr sur toute la largeur du conteneur (jury p2 : plus de vide à droite à 768). */
+@media (min-width: 640px) { .mo { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(100cqi / 4 * 4 / 3); max-width: none; margin-inline: 0; } }
 @media (min-width: 1024px) { .mo { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqi / 6 * 4 / 3); max-width: none; } }
 .case { position: relative; min-width: 0; min-height: 0; }
 .case--chiffre { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; padding: 0.85rem; background: var(--c-case); }
-/* Une seule case laiton au repos (bureaux) : la case d'action l'est déjà, la 28 le devient au défilement. */
-.case--chiffre[data-chiffre='bureaux'] { background: var(--c-accent); color: var(--c-sur-accent); }
+/* Jury final 3 (F1, or stable) : deux aplats laiton seulement, toujours les mêmes, la case d'action et la 28 (le métier),
+   jamais côte à côte (ordre du DOM choisi pour 6 et 3 colonnes). */
+.equipe-chiffres .case--chiffre[data-chiffre='operations'] { background: var(--c-accent); color: var(--c-sur-accent); }
+/* Jury final 3 (F2) : sous 1024 px, la mosaïque garde son idée : portraits, chiffres et action intercalés dans une grille
+   de trois colonnes (200 px au plus), dans l'ordre du DOM ; plus de liste de chiffres à part. */
+@media (max-width: 1023px) {
+  .equipe-chiffres .mo { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row; max-width: 37.5rem; margin-inline: 0; }
+  .equipe-chiffres .mo > .case--portrait { aspect-ratio: 3 / 4; }
+  .equipe-chiffres .mo > .case--chiffre { aspect-ratio: auto; padding: 0.6rem; gap: 0.35rem; }
+  .equipe-chiffres .mo > .case--chiffre .case__valeur { font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); }
+  .equipe-chiffres .mo > .case--action { grid-column: span 2; order: 0; }
+  .equipe-chiffres .mo .case__libelle { font-size: 0.875rem; line-height: 1.25; }
+  .equipe-chiffres .mo .case--portrait figcaption { padding: 0.4rem 0.45rem; font-size: 0.875rem; line-height: 1.25; }
+}
+/* Bureau (jury final 3, F2) : rangées moins hautes que les portraits (cadrage sur le visage) pour que les trois rangées
+   tiennent sous le titre au premier écran ; --rang est calé par motion/signature.ts, sinon estimé ici. */
+@media (min-width: 1024px) {
+  .equipe-chiffres .mo { grid-auto-rows: var(--rang, clamp(calc(100cqi / 6 * 0.62), calc((100svh - 22.5rem) / 3), calc(100cqi / 6 * 0.9))); }
+  .equipe-chiffres .mo > .case--chiffre { padding: 0.75rem 0.85rem; gap: 0.35rem; }
+  .equipe-chiffres .mo .case__valeur { font-size: min(clamp(2rem, 1rem + 2.6vw, 3.5rem), 6vh); }
+  .equipe-chiffres .mo .case__libelle { font-size: 0.9375rem; line-height: 1.3; }
+  .equipe-chiffres .case--portrait img { object-position: 50% 18%; }
+  .equipe-chiffres .case--portrait figcaption { font-size: 0.9375rem; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .equipe-chiffres .mo .case__libelle { font-size: 0.875rem; line-height: 1.25; } }
 .case__valeur { font-family: var(--f-titre); font-weight: 500; font-size: clamp(2rem, 1rem + 2.6vw, 3.5rem); line-height: 1; font-variant-numeric: lining-nums; }
-.case__libelle { font-size: 0.8125rem; line-height: 1.3; }
+.case__libelle { font-size: 0.9375rem; line-height: 1.35; }
+.case--equipe { display: none; }
 .case--action { grid-column: span 2; order: -1; padding: 1rem 1.15rem; background: var(--c-accent); color: var(--c-sur-accent); }
-.case__appel { font-family: var(--f-titre); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; }
+.case__appel { font-family: var(--f-titre); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; overflow-wrap: normal; word-break: normal; hyphens: none; }
 .case__suite { font-weight: 500; text-decoration: underline; }
+/* Case d'action (accueil et bandeau des expertises) : styles globaux, la case est réutilisée hors de l'accueil. */
+.case__lien { display: flex; flex-direction: column; justify-content: space-between; gap: var(--u); height: 100%; text-decoration: none; }
+.case__lien:focus-visible { outline-color: var(--c-sur-accent); outline-offset: -2px; }
+.case__lien:hover .case__suite { text-decoration-thickness: 3px; }
+/* Champs des formulaires en case : toute la largeur de la colonne (jury p1 : plus de vide à droite des champs). */
+.cases .champ :is(input:not([type='radio'], [type='checkbox']), select, textarea) { width: 100%; max-width: none; }
 @media (min-width: 640px) { .case--action { order: 0; } }
 /* Tactile : la case « operations » passe sur deux colonnes au passage (motion/signature.ts). */
-.mo > .case--chiffre.est-grande { grid-column: span 2; background: var(--c-accent); color: var(--c-sur-accent); transition: background-color 0.4s ease, color 0.4s ease; }
-@media (max-width: 639px) { .mo > .case--chiffre.est-grande { aspect-ratio: 3 / 2; } }
+/* Révision p2 : la bande s'allume au laiton et son chiffre grandit, sans changer de place (plus de case orpheline). */
+/* Valeur à la largeur de son texte : agrandie, elle ne déborde pas de la case (390, colonne de droite). */
+.equipe-chiffres .mo > .case--chiffre .case__valeur { align-self: flex-start; transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: left center; }
+.equipe-chiffres .mo > .case--chiffre.est-grande .case__valeur { scale: 1.3; }
 /* Portraits : nom et rôle toujours lisibles, masqués au repos seulement avec un survol fin à 1024 px et plus. */
 .case--portrait > a, .case--portrait .personne, .case--portrait figure { display: block; width: 100%; height: 100%; margin: 0; text-decoration: none; }
 .case--portrait figure { position: relative; overflow: clip; }
@@ -184,10 +232,12 @@ h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.06; }
 .case--portrait .personne__role { color: var(--c-texte); font-weight: 400; }
 .case--portrait > a:focus-visible { outline-offset: -4px; }
 @media (hover: hover) and (min-width: 1024px) {
-  .case--portrait figcaption { clip-path: inset(100% 0 0 0); transition: clip-path 0.25s ease; }
-  .case--portrait > a:is(:hover, :focus-visible) figcaption { clip-path: inset(0); }
+  /* Noms et fonctions toujours lisibles, aussi au bureau (jury p1) ; le survol garde le léger agrandissement. */
   .case--portrait img { transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .case--portrait > a:is(:hover, :focus-visible) img { scale: 1.04; }
+  /* Jury final 3 : un nom d'une ligne sur le visage, la fonction au survol ou au focus (consigne 20). */
+  .equipe-chiffres .case--portrait .personne__role { display: none; }
+  .equipe-chiffres .case--portrait > a:is(:hover, :focus-visible) .personne__role { display: block; }
 }
 /* Bande des cinq chiffres (état final de la mosaïque) */
 .bande { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--c-ligne); border-block: 1px solid var(--c-ligne); }

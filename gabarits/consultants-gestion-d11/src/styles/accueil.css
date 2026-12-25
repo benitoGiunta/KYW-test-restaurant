@@ -23,9 +23,6 @@
 @media (max-width: 599px) {
   .manifeste { padding-block-start: calc(var(--u) * 2); }
   .manifeste__sous { font-size: 0.9375rem; line-height: 1.45; }
-  .suite.phrase__atouts > li { grid-template-columns: minmax(0, 1fr); padding-block: var(--u); }
-  .suite.phrase__atouts .compteur { grid-column: 1; grid-row: 1; font-size: 1rem; }
-  .suite.phrase__atouts > li > div { grid-row: 2; }
 }
 
 /* ---------- Phase 2 · signature « Cinq atouts » (modes posés par motion/atouts.ts, jamais sans JS) ---------- */
@@ -40,16 +37,138 @@
 .phrase[data-mode='volets'] .phrase__atouts > li { grid-area: 1 / 1; align-self: start; border-top: 0; padding-block: calc(var(--u) * 1.5); backface-visibility: hidden; transform-origin: 50% 50%; }
 .phrase[data-mode='volets'] .compteur { font-size: var(--t-l); }
 .phrase[data-mode='volets'] .atout.est-actif .compteur { color: var(--c-texte); }
-.phrase[data-mode='volets'] .phrase__fin { display: none; }
-.phrase[data-mode='volets'] .phrase__index { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: calc(var(--u) * 2); margin-top: var(--u); }
-.phrase__index button { display: block; width: 100%; min-height: 44px; padding: 0.6em 0 0; border: 0; border-top: 2px solid var(--c-ligne); background: none; color: var(--c-compteur); font-size: var(--t-petit); line-height: 1.4; text-align: left; cursor: pointer; }
-.phrase__index button.est-actif { color: var(--c-texte); border-top-color: var(--c-accent); }
-.phrase__cran { display: block; margin-bottom: 0.15em; font-family: var(--f-titre); font-size: 1rem; font-variant-numeric: tabular-nums; }
-.phrase__index button.est-actif .phrase__cran { color: var(--c-accent); }
+.phrase[data-mode='volets'] .phrase__fin { margin-top: calc(var(--u) * 1.5); visibility: hidden; transform: rotateX(-90deg); transform-origin: 50% 0; }
+.phrase[data-mode='volets'].est-fini .phrase__fin { visibility: visible; transform: none; }
+/* Révision 1 : l'index n'est plus une rangée de textes gris (doublon illisible) mais le dossier en cinq volets :
+   un grand chiffre par atout, les volets passés en encre, le courant en vert. Rien n'y dévoile le texte à venir. */
+.phrase[data-mode='volets'] .phrase__index { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 6px; margin-top: calc(var(--u) * 1.25); }
+.phrase__index button { display: flex; align-items: flex-end; width: 100%; min-height: 44px; padding: 0.4em 0 0; border: 0; border-top: 6px solid var(--c-ligne); background: none; color: var(--c-compteur); text-align: left; cursor: pointer; }
+.phrase__index button.est-fait { border-top-color: var(--c-texte); color: var(--c-discret); }
+.phrase__index button.est-actif { color: var(--c-accent); border-top-color: var(--c-accent); }
+.phrase__cran { display: block; font-family: var(--f-titre); font-weight: 600; font-size: min(var(--t-xl), 6vh); line-height: 1; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .phrase__index button:hover { color: var(--c-texte); } }
-@media (prefers-reduced-motion: no-preference) { .phrase__index button { transition: color 0.3s ease, border-color 0.3s ease; } }
+@media (prefers-reduced-motion: no-preference) {
+  .phrase__index button { transition: color 0.3s ease, border-color 0.3s ease; }
+  .phrase[data-mode='volets'] .phrase__fin { transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.36s; }
+  .phrase[data-mode='volets'].est-fini .phrase__fin { transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s; }
+}
+/* Révision 1 : le chiffre FUSACQ composé en grand (moment visuel de l'accueil) */
+.chiffre { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: calc(var(--u) * 1.5); margin-block: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
+.chiffre__valeur { font-family: var(--f-titre); font-weight: 600; font-size: clamp(5rem, 2rem + 10vw, 11rem); line-height: 0.8; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.chiffre__libelle { max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; }
 /* Liste (mobile ou fenêtre basse) : chaque atout, volet suspendu par son bord haut, retombe à son entrée */
 .phrase[data-mode='liste'] .atout { perspective: 800px; }
 .phrase[data-mode='liste'] .atout > div, .phrase[data-mode='liste'] .atout .compteur { transform-origin: 50% 0; transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delai, 0ms); }
 .phrase[data-mode='liste'] .atout:not(.est-vu) > div, .phrase[data-mode='liste'] .atout:not(.est-vu) .compteur { transform: rotateX(-72deg) translateY(0.35em); }
 .phrase[data-mode='liste'] .atout.sans-anim > * { transition: none; }
+
+/* ---------- Révision 2 (jury p2) ---------- */
+/* Premier écran : les trois associés montent à côté du titre (≥ 1280 ; dessous, après la phrase) ; le chapeau grossit, le bouton passe dessous. */
+.manifeste__tete { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.manifeste__sous { color: var(--c-texte); font-size: var(--t-m); line-height: 1.45; max-width: 46ch; }
+/* Révision collection : plus aucun portrait au premier écran (cahier typo_seule) ; ≥ 1280, le chapeau et le bouton
+   à droite du titre, la phrase des cinq temps en bas de la fenêtre. Les associés sont dans « L'équipe », en grand. */
+@media (min-width: 1280px) {
+  .manifeste > .douze > h1 { grid-column: 1 / 9; grid-row: 1; }
+  .manifeste__tete { grid-column: 9 / -1; grid-row: 1; align-self: end; margin-top: 0; }
+  .manifeste.est-epinglee > .douze { grid-template-rows: auto 1fr; }
+}
+/* Volets : chapeau sur deux lignes, corps lié à la hauteur (1366×768, 1280×720 restent épinglés) */
+.manifeste.est-epinglee .manifeste__sous { font-size: min(var(--t-m), 2.5vh); max-width: 72ch; }
+.manifeste.est-epinglee .phrase { margin-top: var(--u); }
+/* Volets : la section remplit la fenêtre, la phrase se pose en bas (plus de bande vide sous la jauge) */
+.manifeste.est-epinglee { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+.manifeste.est-epinglee > .douze { flex: 1 0 auto; grid-template-rows: auto auto 1fr; }
+.manifeste.est-epinglee .phrase { align-self: end; }
+/* Chiffres alignés (lining) ; les grands chiffres isolés en chasse proportionnelle (« 23 » non disjoint) */
+.chiffre__valeur, .phrase__cran { font-variant-numeric: lining-nums proportional-nums; }
+/* Mobile et tablette (liste) : texte clair, vert réservé au numéro, numéro en ligne */
+@media (max-width: 1023px) {
+  .phrase:not([data-mode='volets']) .atout__texte { color: var(--c-texte); font-size: min(var(--t-complement), 1.75rem); }
+  .suite.phrase__atouts > li { grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; }
+  .suite.phrase__atouts .compteur { grid-column: 1; grid-row: 1; justify-self: start; color: var(--c-accent); font-size: 1rem; }
+  .suite.phrase__atouts > li > div { grid-column: 2; grid-row: 1; }
+}
+
+/* ---------- Révision collection : les cinq temps de la méthode, l'équipe lisible ---------- */
+.manifeste h1 { max-width: 22ch; }
+.atout__glose { margin-top: 0.55em; font-family: var(--f-texte); font-size: var(--t-m); line-height: 1.45; color: var(--c-texte); max-width: 56ch; }
+.manifeste.est-epinglee .atout__glose { font-size: min(var(--t-m), 2.6vh); }
+.phrase[data-mode='volets'] .atout__texte { max-width: none; }
+.associes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); max-width: 52rem; margin-top: 0; }
+.associes figcaption { font-size: var(--t-texte); line-height: 1.35; }
+.manifeste h1 { text-wrap: balance; }
+/* Volets ≥ 1280 : le titre du temps à gauche, sa glose à droite (la zone ne laisse plus la moitié droite vide) */
+@media (min-width: 1280px) {
+  .phrase[data-mode='volets'] .atout > div { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 3); align-items: baseline; }
+  .phrase[data-mode='volets'] .atout__glose { margin-top: 0; }
+}
+
+/* ---------- Révision final2 (jury final) ---------- */
+/* Le « 23 » repasse sous la taille du h1 à toutes les largeurs (32 px à 390, 64 px au plus) */
+.chiffre__valeur { font-size: clamp(2rem, 1rem + 3.6vw, 4rem); line-height: 0.9; }
+.chiffre__suite { max-width: 52ch; }
+/* Rail des cinq temps : composition dominante en volets (grande échelle, temps franchis nommés, fin distincte) */
+.phrase__nom { display: none; }
+.phrase[data-mode='volets'] .phrase__index { column-gap: 8px; margin-top: calc(var(--u) * 1.5); }
+.phrase[data-mode='volets'] .phrase__index button { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.3em;
+  min-height: 0; padding: 0.4em 0.6em 0.45em 0; border-top-width: 12px; }
+.phrase[data-mode='volets'] .phrase__cran { font-size: min(calc(var(--t-xxl) * 0.72), 6vh); }
+.phrase[data-mode='volets'] .phrase__nom { display: block; visibility: hidden; font-family: var(--f-titre); font-weight: 600;
+  font-size: min(var(--t-m), 2.2vh); line-height: 1.2; color: var(--c-texte); text-wrap: balance; }
+.phrase[data-mode='volets'] .phrase__index button:is(.est-fait, .est-actif) .phrase__nom { visibility: visible; }
+.phrase[data-mode='volets'] .phrase__index button.est-fait { color: var(--c-texte); }
+.phrase[data-mode='volets'] .phrase__index button.est-actif .phrase__nom { color: var(--c-accent); }
+/* État final : le rail entier passe au vert, le « closing » s'inverse (aplat vert, encre sombre) */
+.phrase[data-mode='volets'].est-fini .phrase__index button { border-top-color: var(--c-accent); }
+.phrase[data-mode='volets'].est-fini .phrase__index li:last-child button { background: var(--c-accent); color: var(--c-fond); padding-left: 0.6em; }
+.phrase[data-mode='volets'].est-fini .phrase__index li:last-child .phrase__nom { color: var(--c-fond); }
+/* La zone du temps courant cède l'échelle au rail */
+.manifeste.est-epinglee { --t-complement: min(clamp(1.5rem, 0.9rem + 2.4vw, 3rem), 5.4vh); }
+@media (min-width: 1280px) {
+  .phrase[data-mode='volets'] .atout > div { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  .manifeste.est-epinglee .phrase { margin-top: clamp(32px, 5.4vh, 56px); }
+  .manifeste > .douze > h1 { grid-column: 1 / 10; max-width: none; }
+  .manifeste__tete { grid-column: 10 / -1; }
+}
+/* 1024-1279 : le groupe question + rail remonte sous le bouton (plus de trou au milieu de la fenêtre) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .manifeste.est-epinglee .phrase { align-self: start; margin-top: 32px; }
+}
+/* 390 et 360 : trois associés sur une rangée */
+@media (max-width: 599px) {
+  .associes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 0.75); }
+  .associes figcaption { font-size: 0.875rem; }
+}
+/* Glose du temps courant un cran plus petite en volets : le rail agrandi tient dans 1440×900, 1366×768, 1280×720 */
+.manifeste.est-epinglee .atout__glose { font-size: min(var(--t-m), 2.35vh); }
+@media (min-width: 1280px) {
+  .phrase[data-mode='volets'] .atout > div { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }
+  .phrase[data-mode='volets'] .atout__texte { white-space: nowrap; }
+}
+
+/* ---------- Révision final3 ---------- */
+/* Sous les volets (768, 390, 360) et en mouvement réduit : la frise garde un repère de progression, un rail vertical
+   qui se remplit temps par temps, et le pavé final (aplat vert) au cinquième temps. */
+.phrase:not([data-mode='volets']) .phrase__atouts { position: relative; padding-left: 1.5rem; }
+.phrase:not([data-mode='volets']) .phrase__atouts::before { content: ''; position: absolute; left: 0.4rem; top: 0; bottom: 0; width: 2px; background: var(--c-ligne); }
+.phrase:not([data-mode='volets']) .phrase__atouts > li { position: relative; }
+.phrase:not([data-mode='volets']) .phrase__atouts > li::before { content: ''; position: absolute; left: calc(-1.1rem - 1px); top: 0; bottom: 0; width: 4px; background: var(--c-accent); transform-origin: 50% 0; }
+.phrase[data-mode='liste'] .phrase__atouts > li:not(.est-vu)::before { transform: scaleY(0); }
+@media (prefers-reduced-motion: no-preference) { .phrase[data-mode='liste'] .phrase__atouts > li::before { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--delai, 0ms) + 150ms); } }
+.phrase:not([data-mode]) .phrase__atouts > li:last-child, .phrase[data-mode='liste'] .phrase__atouts > li.est-vu:last-child { background: var(--c-accent); padding-inline: 0.75rem; }
+.phrase:not([data-mode='volets']) .phrase__atouts > li:last-child :is(.atout__texte, .atout__glose, .compteur) { color: var(--c-sur-accent); }
+.phrase[data-mode='liste'] .phrase__atouts > li:last-child:not(.est-vu) :is(.atout__texte, .atout__glose, .compteur) { color: inherit; }
+@media (prefers-reduced-motion: no-preference) { .phrase[data-mode='liste'] .phrase__atouts > li:last-child { transition: background-color 0.5s ease 0.6s; } }
+/* Mouvement réduit ≥ 1024 : titres des temps en encre et plus petits (le h1 garde la hiérarchie). */
+.phrase:not([data-mode]) .atout__texte { color: var(--c-texte); font-size: min(var(--t-complement), 2rem); }
+/* Un dossier en grand : trois temps côte à côte, les autres clients en une ligne dense. */
+.dossier__client .ligne__nom { font-size: var(--t-xl); }
+.dossier__temps { display: grid; gap: var(--u) calc(var(--u) * 2); margin-top: var(--u); }
+.dossier__temps li { border-top: 4px solid var(--c-accent); padding-top: 0.75em; }
+.dossier__temps h3 { font-size: var(--t-m); color: var(--c-accent); margin-bottom: 0.4em; }
+@media (min-width: 900px) { .dossier__temps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dossier__autres { max-width: 62ch; line-height: 1.7; }
+/* Le chiffre FUSACQ aligné sur la première ligne de son libellé. */
+.dossier .chiffre { align-items: start; }
+.dossier .chiffre__valeur { line-height: 0.85; }

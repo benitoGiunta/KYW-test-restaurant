@@ -57,6 +57,12 @@
   grille folio sur /cabinet et les fiches, jaune réservé à l'action et à la sélection.
 - controle-gabarit : 0 FAIL, 3 WARN (`qa/controle-revision.json` → `controle.json`). Build OK. Rien n'est commité.
 
+## Fait · révision final3 (25/12)
+- JURY-final3.md (verdict calculé) et REVISION-final3.md : 22 corrections, 18 faites, 3 en partie, 1 non faite (F3).
+  Déroulé type retiré des cas, année retirée du registre, portraits plafonnés à `--lmax`, appel unique « entretien »,
+  f° 01 en bande encre, filtres avec fondu/chevron, registre à 16 px, lignes ouvrables marquées « + ».
+- controle-gabarit : 0 FAIL, 10 WARN (`qa/controle-revision.json` → `controle.json`). Build OK. Rien n'est commité.
+
 ## Reste
 - Rien pour la phase 3 build.
 
@@ -68,3 +74,28 @@
   la section suivante et « voir les N » portent `reg-suite` pour suivre la séquence des lignes.
 - TeteRegistre filtre les écritures nulles ou à 0 : une fiche sans opération ni cas n'affiche que sa famille.
 - `.cas summary` : le h2 est le 2e enfant (les règles mobiles `span:nth-child` en dépendent).
+
+## Fait · révision 2 (jury p2, 25/12)
+- JURY-2.md (verdict calculé) et REVISION-2.md (26 corrections). Année retirée partout (consigne du cahier), 23 sous le h1,
+  aucune ligne allumée au repos (citron au survol/focus/ligne ouverte), filtres en grille 2 colonnes à 390, équipe en
+  fiches sous 1200 px, fiches conseil : renvois vers les étapes des autres expertises (bloc de compteurs retiré), cas :
+  première phrase du résultat sur la ligne fermée et premier cas ouvert, têtes intérieures sans folio sous 860 px.
+- Pièges : le résultat est coupé à la première phrase (`coupe()` dans etudes-de-cas) ; un filtre en grille étroite doit
+  passer en `white-space: normal` (débord 26 px à 390 sinon).
+- apercu.png à refaire (ligne active retirée du premier écran). Rien n'est commité.
+
+## Fait · révision finale de collection (25/12)
+- Détail et preuves : `REVISION-collection.md`. Accueil sans méta-discours (chapô, « Chiffre déclaré », explication
+  23/28 retirés ; légende « Opérations 2026 » dans la barre du registre ; « Source : FUSACQ 2025 » gardée).
+- Registre : colspan = nombre de `<col>` (4 / 3), plus de rétrécissement à l'ouverture ; première ligne retenue marquée
+  d'un trait de surligneur (repos et après filtre), visible au premier écran à 1440 et 390.
+- /proposition : expertises listées sous chaque famille. Fiches : résumé voisin et question du dirigeant plus doublés.
+- controle-gabarit : 0 FAIL, 7 WARN (page-pauvre 6, phrases-copiees-accueil 1). Rien n'est commité.
+
+## Fait · révision finale 2 (jury final, 25/12)
+- JURY-final2.md (verdict calculé) et REVISION-final2.md (21 corrections : 17 faites, 3 en partie faute de donnée, 1 non faite).
+  Panneau commun `CasRecit` (Situation, Travail du cabinet, Issue) ; surlignage sur le texte de la première ligne qui
+  s'ouvre ; action unique « Demander un entretien » ; filtres en rangée défilante sous 1280 px ; équipe en 3 colonnes ;
+  /proposition : facultatifs repliés ; fiches conseil : « Ce que couvre la mission ».
+- controle-gabarit : 0 FAIL, 9 WARN (page-pauvre 8, phrases-copiees-accueil 1). apercu.png refait. Rien n'est commité.
+- Pièges : une ligne sans cas ne doit jamais s'allumer (survol ni clic) ; le folio des têtes intérieures est retiré.

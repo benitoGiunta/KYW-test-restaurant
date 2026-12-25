@@ -45,10 +45,10 @@ main { margin-top: var(--lisere); counter-reset: folio; }
 }
 
 /* Encre rouge : entourage, souligné, flèche (statiques) */
-.entoure { position: relative; display: inline-block; isolation: isolate; padding: 0.1em 0.35em; margin-left: -0.35em; }
+.entoure { position: relative; display: inline-block; isolation: isolate; padding: 0.1em 0.35em; margin-inline: 0.2em; }
 .entoure > svg { position: absolute; inset: -0.22em -0.3em -0.18em; width: calc(100% + 0.6em); height: calc(100% + 0.4em); max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--c-rouge); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; rotate: -1.6deg; mix-blend-mode: multiply; }
 .entoure--chiffre { padding-inline: 0.28em; }
-.entoure--phrase { padding: 0.25em 0.8em; margin-left: -0.3em; }
+.entoure--phrase { padding: 0.25em 0.8em; margin-inline: 0.4em; }
 .entoure--phrase > svg { rotate: -0.6deg; }
 h1 .entoure { margin-left: 0.12em; } /* au milieu d’un titre : l’encre ne mord pas le mot précédent */
 .entoure--chiffre > svg { inset: -0.16em -0.34em -0.12em -0.22em; width: calc(100% + 0.56em); height: calc(100% + 0.28em); rotate: 2.4deg; }
@@ -103,6 +103,13 @@ h1 .entoure { margin-left: 0.12em; } /* au milieu d’un titre : l’encre ne mo
 .sommaire__num { color: var(--c-discret); font-family: var(--f-texte); font-size: var(--t-petit); }
 .sommaire--grand a { grid-template-columns: 3.5rem minmax(0, 1fr); font-size: var(--t-l); padding-block: 0.8rem; }
 .sommaire--grand p { padding: 0 0 0.8rem 3.5rem; color: var(--c-discret); }
+/* Révision finale : les titres du sommaire des expertises sont des liens à l'encre, flèche rouge du relecteur. */
+.sommaire--grand a { grid-template-columns: 3.5rem minmax(0, 1fr) auto; color: var(--c-texte); }
+.sommaire--grand a span:nth-child(2) { justify-self: start; padding-bottom: 3px; }
+.sommaire__fleche { color: var(--c-rouge); font-family: var(--f-texte); padding-left: 1rem; transition: translate 0.2s ease; }
+.sommaire--grand a:hover span:nth-child(2), .sommaire--grand a:focus-visible span:nth-child(2) { background: var(--encre-souligne) 0 100% / 100% 7px no-repeat; }
+.sommaire--grand a:hover span:last-child, .sommaire--grand a:focus-visible span:last-child { background: none; }
+@media (prefers-reduced-motion: no-preference) { .sommaire--grand a:hover .sommaire__fleche { translate: 0.3rem 0; } }
 
 /* Lignes filetées : la question à gauche, la réponse à droite */
 .lignes { border-top: 1px solid var(--c-texte); }
@@ -164,3 +171,121 @@ thead th { border-bottom: 1px solid var(--c-texte); font-weight: 600; }
 .etiquettes > li { border: 1px solid var(--c-ligne); padding: 0.1rem 0.55rem; font-size: var(--t-petit); line-height: 1.5; }
 .lignes dd .etiquettes { margin-top: 0; }
 .temps__num { display: block; font-family: var(--f-texte); font-size: var(--t-petit); font-weight: 600; color: var(--c-discret); font-variant-numeric: tabular-nums; }
+
+/* ---- Révision 1 (jury p1) ---- */
+/* Notes lisibles : encre noire, 16 px, colonne élargie (texte 3 / notes 2). */
+@media (min-width: 900px) { .marge { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.note { font-size: 1rem; line-height: 1.5; color: var(--c-texte); max-width: 40ch; }
+/* Appels de note à toutes les largeurs (sauf là où une flèche relie déjà le texte à sa note). */
+.renvoi { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; vertical-align: super; font-size: 0.875rem; font-weight: 600; color: var(--c-rouge); line-height: 1; text-decoration: none; }
+.note__chiffre { font-family: var(--f-titre); font-size: clamp(2.25rem, 1rem + 2.6vw, 3.5rem); line-height: 1; margin-block: 0.3rem 0.5rem; }
+.note__chiffre .entoure { margin-left: 0; }
+/* Premier écran : le souligné du chiffre clé, une flèche jusqu'à sa note (même mécanique que la section annotée). */
+.fleche--heros { display: none; }
+@supports (anchor-name: --a) {
+  @media (min-width: 900px) {
+    .heros__corps { position: relative; }
+    .heros .souligne { anchor-name: --souligne-heros; }
+    .heros__corps > .note { anchor-name: --note-heros; }
+    .heros .chapeau .renvoi { display: none; }
+    .fleche--heros { display: block; position: absolute; margin: 0; min-width: 0;
+      left: calc(anchor(--souligne-heros right) + 0.9rem); right: calc(anchor(--note-heros left) + 0.45rem);
+      top: calc(anchor(--souligne-heros center) - 12px); }
+  }
+}
+/* Portraits : plus grands, recadrés haut, contrastés. */
+.vignette { width: 120px; object-position: 50% 22%; filter: grayscale(1) contrast(1.15) brightness(0.98); }
+.equipe { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.equipe li { grid-template-columns: 120px minmax(0, 1fr); }
+/* Survol au stylo : liens de texte et boutons secondaires. */
+.lien:hover, .note a:hover, .tableau a:hover { text-decoration-color: transparent; background: var(--encre-souligne) 0 100% / 100% 7px no-repeat; }
+.bouton:not(.bouton--principal):hover { background: var(--encre-souligne) 50% calc(100% - 7px) / calc(100% - 1.6rem) 7px no-repeat; }
+/* Fil d'Ariane étroit : le dernier maillon (déjà en h1) tombe plutôt que de passer à la ligne. */
+@media (max-width: 479px) { .fil li:nth-child(3):last-child { display: none; } }
+/* Final 2 : encre posée, sans animation (cahier : « SVG tracés, sans animation ») ; plus de tracé à l'ouverture. */
+.tableau a { display: inline-flex; align-items: center; min-height: 24px; }
+@media (min-width: 900px) { .heros .souligne { white-space: nowrap; } }
+
+/* Révision 2 : menu mobile ouvert, posé comme une feuille du rapport (marge de l'en-tête, crème, numéros,
+   souligné rouge sur la page active, téléphone en bouton). */
+.entete__panneau { background: var(--c-kraft) var(--grain); }
+.entete__panneau nav { width: var(--feuillet); max-width: 100%; margin-inline: auto; padding: var(--u) var(--marge) calc(var(--u) * 2); background: var(--c-fond); box-sizing: border-box; }
+.entete__panneau ul { counter-reset: menu; list-style: none; }
+.entete__panneau li { counter-increment: menu; }
+.entete__panneau li + li { border-top: 1px solid var(--c-ligne); }
+.entete__panneau li a { gap: 0.9rem; font-family: var(--f-titre); }
+.entete__panneau li a::before { content: counter(menu); min-width: 1.2em; font-family: var(--f-texte, inherit); font-size: var(--t-petit); color: var(--c-rouge); font-weight: 600; }
+.entete__panneau li a[aria-current='page'] span, .entete__panneau li a[aria-current='page'] { text-decoration: none; background: var(--encre-souligne) 0 calc(100% - 6px) / 100% 7px no-repeat; background-origin: content-box; }
+.entete__contact { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-top: calc(var(--u) * 1.5); }
+.entete__contact a:first-child { width: auto; justify-content: center; padding: 0.6em 1.2em; border: 1px solid currentColor; border-radius: var(--rayon); font-weight: 600; }
+.entete__contact a { font-size: var(--t-petit); }
+.entete__panneau li a { width: auto; }
+.note__lien { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* ---- Final 2 (jury final, 25/12/2026) ---- */
+/* Repère commun texte-note à toutes les largeurs : l'appel est un numéro cerclé, la note reprend le même cercle. */
+.renvoi, .appel { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; border: 1.5px solid var(--c-rouge); border-radius: 50%; color: var(--c-rouge); font-family: var(--f-texte); font-size: 0.8125rem; font-weight: 600; line-height: 1; text-decoration: none; }
+.renvoi { vertical-align: 0.35em; margin-left: 0.25em; }
+.appel { margin-left: 0.15em; vertical-align: 0.05em; }
+/* Ligne décisive d'une fiche : un trait en marge plutôt que des lignes entières soulignées (lu comme une faute). */
+.trait-marge { position: relative; border-left: 3px solid var(--c-rouge); padding-left: 0.85rem; }
+@supports (anchor-name: --a) { @media (min-width: 900px) {
+  .section--annotee .trait-marge { anchor-name: --souligne-annote; }
+  .section--annotee .trait-marge .renvoi { display: none; }
+} }
+/* Feuillet plus large au bureau : moins de kraft sur les côtés, colonne utile élargie. */
+@media (min-width: 1200px) { :root { --feuillet: 88%; } }
+@media (min-width: 1600px) { :root { --feuillet: 1360px; } }
+@media (min-width: 1200px) { .entete__rang { width: var(--feuillet); padding-inline: var(--marge); } }
+main h1 { font-size: clamp(2.25rem, 0.9rem + 5.2vw, 5.75rem); }
+.section__titre { font-size: var(--t-xl); }
+/* Descriptions lisibles : encre du texte, corps courant. */
+.sommaire--grand p { color: var(--c-texte); font-size: var(--t-texte); }
+/* Portraits : fond commun et filet, les fonds clairs ne se fondent plus dans la feuille. */
+.vignette { background: #e7e0d2; outline: 1px solid rgb(26 26 26 / 0.25); outline-offset: -1px; }
+/* Menu ouvert : le panneau occupe la hauteur de l'écran. */
+.entete__panneau nav { min-height: calc(100svh - var(--entete-h, 64px)); }
+/* h1 plus grand texte à toutes les largeurs : chiffres de note et de registre sous le titre en mobile. */
+@media (max-width: 899px) { .note__chiffre { font-size: 1.75rem; } }
+/* Final 3 : tête de fiche, la note 1 en grande composition (chiffre du registre ou mot entouré), à la mesure de l'annexe A. */
+@media (min-width: 900px) {
+  .fiche-tete .note__chiffre { font-size: var(--t-chiffre); margin-block: 0.4rem 0.9rem; }
+  .fiche-tete .note { max-width: none; }
+}
+.note__mot { font-style: italic; letter-spacing: -0.01em; }
+.note__mot .entoure { padding-inline: 0.35em; }
+/* Final 3 : la note du temps « Mise en œuvre » s'écarte du trait de marge, la flèche garde une longueur lisible. */
+@supports (anchor-name: --a) { @media (min-width: 900px) {
+  .section--annotee .temps ~ .note { left: 4.5rem; max-width: 32ch; }
+} }
+/* Final 3 : registre d'une fiche au téléphone, l'opération en gras, secteur et rôle sur une ligne discrète. */
+@media (max-width: 699px) {
+  .registre-table tbody th { font-weight: 600; }
+  .registre-table tbody td { display: inline; font-size: 0.875rem; color: var(--c-discret); }
+  .registre-table tbody td + td::before { content: ' · '; }
+}
+.voisines span { display: block; color: var(--c-texte); margin-top: 0.15rem; }
+.voisines li + li { margin-top: 0.6rem; }
+/* Final 3 : le total de l'annexe A se compose à l'encre rouge depuis les lignes du registre (statique, cahier M0). */
+.chiffres > .chiffres__total { gap: 2.6rem; flex-wrap: wrap; }
+.chiffres__total dd { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35em 0.6em; }
+.addition { font-family: var(--f-titre); font-style: italic; font-size: var(--t-l); color: var(--c-rouge); letter-spacing: 0.02em; }
+.insec { white-space: nowrap; }
+/* Final 3 : trois cas ouverts en tête des études de cas. */
+.une { list-style: none; border-top: 1px solid var(--c-texte); }
+.une > li { padding-block: calc(var(--u) * 2); border-bottom: 1px solid var(--c-ligne); }
+.une__titre { font-size: var(--t-xl); }
+.une__issue { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.4; }
+.une__etiquette { display: block; font-family: var(--f-texte, inherit); font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-rouge); margin-bottom: 0.3rem; }
+/* Final 3 : portraits des associés agrandis (annexe B, /cabinet). */
+.vignette.vignette--grand { width: 220px; }
+.equipe--associes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
+.equipe--associes li { grid-template-columns: 220px minmax(0, 1fr); align-items: end; }
+@media (max-width: 599px) { .equipe--associes li { grid-template-columns: 1fr; } .vignette.vignette--grand { width: min(220px, 60vw); } }
+/* Final 3 : bas du menu ouvert (entretien, adresse). */
+.entete__pied { display: grid; gap: 0.6rem; margin-top: calc(var(--u) * 2); padding-top: var(--u); border-top: 1px solid var(--c-ligne); font-size: var(--t-petit); }
+.entete__entretien { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
+@media (max-width: 699px) {
+  .registre-table.tableau tbody th { font-weight: 600; }
+  .chiffres > .chiffres__total { flex-direction: column-reverse; align-items: flex-start; gap: 0.4rem; }
+}

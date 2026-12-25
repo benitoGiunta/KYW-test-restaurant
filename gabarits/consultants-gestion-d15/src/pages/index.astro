@@ -6,9 +6,10 @@ import Base from '../layouts/Base.astro';
 import Arche from '../components/Arche.astro';
 import Photo from '../components/Photo.astro';
 import Portrait from '../components/Portrait.astro';
+import Passage from '../components/Passage.astro';
 import { e } from '../data/site';
 import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
-import { lignes, issues, titres } from '../data/voix';
+import { lignes, titres, passages } from '../data/voix';
 import { fr, liste } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -16,8 +17,11 @@ const commune = e.adresse?.commune;
 const associes = consultants.filter((c) => c.role === 'Associé');
 const visage = consultants.find((c) => c.id === 'david-franeau') ?? associes[0] ?? null;
 const autres = associes.filter((c) => c.id !== visage?.id);
-const cas = ['fidusud', 'yvelec', 'synaco', 'entreprises-denis', 'solidfog'].map((id) => references.find((r) => r.id === id)!).filter(Boolean);
+const cas = ['fidusud', 'yvelec', 'synaco', 'entreprises-denis', 'omega-group'].map((id) => references.find((r) => r.id === id)!).filter(Boolean);
 const approche = cabinet.approche?.[1] ?? null;
+// Révision final3 (F1/F2) : la preuve du cabinet en grand chiffre, libellé FUSACQ complet (cahier), fondation à part.
+const chiffre = cabinet.chiffres?.[0] ?? null;
+const preuve = chiffre ? { n: chiffre.valeur, libelle: fr(chiffre.libelle), fondation: cabinet.fondation ? fr(`Cabinet fondé en ${cabinet.fondation}`) : null } : null;
 ---
 <Base type="accueil" image={visage?.photo}
   description={fr(`Céder, reprendre ou ouvrir le capital d’une PME${commune ? ` depuis ${commune}` : ''} : le cabinet ${e.nom} et ses associés, pour un premier entretien sans engagement.`)}>
@@ -28,11 +32,33 @@ const approche = cabinet.approche?.[1] ?? null;
         <p class="chapeau">{fr(`Vendre, acheter ou ouvrir le capital d’une entreprise : ${e.nom} vous accompagne jusqu’au bouclage.`)}</p>
         <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
       </div>
+      {preuve && (
+        <p class="ouverture__preuve preuve"><span class="preuve__n">{preuve.n}</span><span class="preuve__l">{preuve.libelle}</span>{preuve.fondation && <span class="preuve__f">{preuve.fondation}</span>}</p>
+      )}
       {visage?.photo && (
         <figure class="ouverture__arche">
           <Arche>
-            <Photo src={visage.photo} srcMobile="photos/recadrages/portrait-david-franeau.webp" sizes="(min-width: 1024px) 42vw, (min-width: 768px) 34rem, 90vw" prioritaire />
+            <Photo src={visage.photo} srcMobile="photos/recadrages/portrait-david-franeau.webp" sizes="(min-width: 1024px) 40vw, (min-width: 768px) 34rem, 90vw" prioritaire />
           </Arche>
+          {cas.length > 0 && (
+            <div class="ouverture__passages">
+              <p class="ouverture__surtitre">{titres.operations}</p>
+              {cas.map((r, i) => passages[r.id] && (
+                <p class="op" style={`--i: ${i}`}><span class="op__rang">{i + 1} / {cas.length} · {passages[r.id].nature}</span><span class="op__de">{passages[r.id].de}</span><span class="op__lien">{passages[r.id].lien}</span><span class="op__vers">{passages[r.id].vers}</span></p>
+              ))}
+            </div>
+          )}
+          {preuve && (
+            <div class="ouverture__battants">
+              <span class="battant battant--g" aria-hidden="true"></span><span class="battant battant--d" aria-hidden="true"></span>
+              <div class="signe">
+                <p class="signe__sur">{fr('Bouclage')}</p>
+                <p class="signe__n">{preuve.n}</p>
+                <p class="signe__l">{preuve.libelle}</p>
+                <a class="signe__lien" href={u('/etudes-de-cas/')}>{fr('Parcourir les opérations')}</a>
+              </div>
+            </div>
+          )}
           <canvas class="ouverture__lisere" aria-hidden="true"></canvas>
           <figcaption>{visage.nom}, {visage.role?.toLowerCase()}</figcaption>
         </figure>
@@ -59,13 +85,13 @@ const approche = cabinet.approche?.[1] ?? null;
         <h2 class="section__titre" data-motion>{fr('Ce que nous menons avec vous')}</h2>
         <div class="familles">
           {cabinet.familles_services.map((f) => (
-            <div>
-              <h3 class="famille__nom">{f.titre}</h3>
+            <div class="famille">
+              <h3 class="famille__nom"><span>{f.titre}</span></h3>
               <ul class="famille__liste">
                 {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
                   <li>
-                    <h4><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h4>
-                    {lignes[x!.id] && <p class="discret">{lignes[x!.id]}</p>}
+                    <h4><a class="famille__lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h4>
+                    {lignes[x!.id] && <p>{lignes[x!.id]}</p>}
                   </li>
                 ))}
               </ul>
@@ -77,15 +103,17 @@ const approche = cabinet.approche?.[1] ?? null;
   )}
 
   {cas.length > 0 && (
-    <section class="section">
+    <section class="section section--portes">
       <div class="enveloppe">
         <h2 class="section__titre" data-motion>{titres.cas}</h2>
-        <ol class="cas filets">
+        <p class="portes__repere" aria-hidden="true">{fr(`${cas.length} opérations · faites défiler`)} <span>&rarr;</span></p>
+        <ol class="portes" data-motion>
           {cas.map((r) => (
-            <li data-motion>
-              <h3 class="cas__nom"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
-              <p class="cas__secteur discret">{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-              {issues[r.id] && <p class="cas__issue italique">{issues[r.id]}</p>}
+            <li>
+              <a class="porte" href={u(`/etudes-de-cas/#${r.id}`)}>
+                <Passage id={r.id} class="porte__arche" />
+                <span class="porte__nom">{r.client}</span>
+              </a>
             </li>
           ))}
         </ol>
@@ -98,7 +126,7 @@ const approche = cabinet.approche?.[1] ?? null;
     <section class="section">
       <div class="enveloppe equipe">
         <div class="equipe__texte">
-          <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+          <h2 class="section__titre">{titres.equipe}</h2>
           {visage && <p>{fr(`${liste(autres.map((c) => c.nom))} sont, avec ${visage.nom}, les associés du cabinet.`)}</p>}
           <p class="suite"><a class="lien" href={u('/cabinet/')}>Toute l’équipe du cabinet</a></p>
         </div>
@@ -112,7 +140,7 @@ const approche = cabinet.approche?.[1] ?? null;
       <div class="enveloppe entretien">
         <Arche texte class="entretien__arche">
           <h2>{cabinet.contact_invitation.titre}</h2>
-          {cabinet.contact_invitation.texte && <p>{cabinet.contact_invitation.texte}</p>}
+          <p>{titres.invitation}</p>
           {premierEntretien && <p class="italique">{fr(`Le premier échange est ${premierEntretien}.`)}</p>}
           <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
         </Arche>
@@ -128,67 +156,162 @@ const approche = cabinet.approche?.[1] ?? null;
   .ouverture__intro .bouton { white-space: nowrap; }
   .ouverture__arche { width: 90%; margin-inline: auto; }
   .ouverture__arche :global(.arche__dedans) { aspect-ratio: 1 / 1; height: auto; }
-  .ouverture__arche figcaption { margin-top: 0.75rem; text-align: center; font-size: var(--t-petit); color: var(--c-discret); }
+  .ouverture__arche figcaption { margin-top: 0.75rem; text-align: center; font-size: 1rem; color: var(--c-texte); }
   .ouverture__approche { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; text-wrap: pretty; }
+  /* Mobile : le h1 reste le plus fort, la citation passe sous lui en taille moyenne. */
+  @media (max-width: 767px) {
+    .ouverture h1 { font-size: clamp(2.25rem, 0.75rem + 7vw, 3.25rem); }
+    .ouverture__approche { font-size: var(--t-m); line-height: 1.4; }
+  }
   @media (min-width: 768px) {
     .ouverture__arche :global(.arche__dedans) { aspect-ratio: 3 / 4; }
     .ouverture__arche { width: min(100%, 34rem); }
   }
+  /* Révision finale (revue de collection, F1) : à partir de 1024, le héros est mené par la photo. Deux colonnes :
+     titre, chapô, bouton et approche serrés à gauche ; l'arche à droite sur toute la hauteur utile (--hf : de la
+     ligne sous l'en-tête au bas de l'écran, 83 à 85 % de la fenêtre), sa légende couchée le long du piédroit. */
   @media (min-width: 1024px) {
-    .ouverture__scene { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
-    .ouverture h1 { grid-column: 1 / -1; grid-row: 1; }
-    .ouverture__intro { grid-column: 1 / 4; grid-row: 2; padding-top: 1rem; }
-    .ouverture__arche { grid-column: 4 / 10; grid-row: 2; width: min(100%, calc((100svh - var(--entete-h)) * 0.75)); }
-    .ouverture__approche { grid-column: 10 / 13; grid-row: 2; align-self: center; }
+    .ouverture {
+      --pad: clamp(1.5rem, 3vw, 2.5rem);
+      --hf: calc(100svh - var(--entete-h) - var(--pad) - 1.5rem);
+      --wf: min(var(--hf) * 0.75, 40vw);
+    }
+    .ouverture__scene { grid-template-columns: minmax(0, 1fr) var(--wf); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: clamp(2.5rem, 4.5vw, 4.5rem); row-gap: 0; align-items: start; padding-block: var(--pad) 4rem; }
+    .ouverture h1 { grid-column: 1; grid-row: 1; font-size: clamp(3rem, 5.4vw, 5.75rem); line-height: 1.04; text-wrap: balance; }
+    .ouverture__intro { grid-column: 1; grid-row: 2; margin-top: clamp(1.25rem, 2.2vw, 2rem); }
+    .ouverture__intro .chapeau { max-width: 40ch; }
+    .ouverture__approche { grid-column: 1; grid-row: 3; margin-top: clamp(1.75rem, 3vw, 2.75rem); max-width: 36ch; font-size: clamp(1.25rem, 1.55vw, 1.625rem); line-height: 1.3; }
+    .ouverture__arche { grid-column: 2; grid-row: 1 / -1; align-self: start; position: relative; width: var(--wf); margin: 0; }
+    .ouverture__arche :global(.arche) { height: var(--hf); }
+    .ouverture__arche :global(.arche__dedans) { aspect-ratio: auto; }
+    .ouverture__arche :global(.arche__dedans img) { width: 100%; height: 100%; object-fit: cover; }
+    .ouverture__arche figcaption { position: absolute; right: calc(100% + 0.9rem); bottom: 0; margin: 0; writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap; font-size: var(--t-petit); }
   }
-  .ouverture__lisere { display: none; }
+  /* Révision final3 (F1/F2) : la preuve en grand chiffre (libellé FUSACQ complet), au repos dès le premier écran. */
+  .preuve { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; max-width: 34rem; padding-top: 1rem; border-top: 1px solid var(--c-accent); }
+  .preuve__n { grid-row: 1 / span 2; font-family: var(--f-titre); font-style: italic; font-size: clamp(2.25rem, 1rem + 4vw, 4.5rem); line-height: 0.9; color: var(--c-accent); }
+  .preuve__l { font-size: var(--t-petit, 0.9375rem); line-height: 1.4; color: var(--c-texte); }
+  .preuve__f { font-family: var(--f-titre); font-style: italic; font-size: 1.0625rem; color: var(--c-accent); }
+  .ouverture__lisere, .ouverture__passages, .ouverture__battants { display: none; }
+  @media (min-width: 1024px) {
+    .ouverture__preuve { grid-column: 1; grid-row: 3; margin-top: clamp(1.5rem, 2.5vw, 2.25rem); }
+    .ouverture__approche { grid-row: 4; }
+  }
 
-  /* Signature (bureau, mouvement permis) : l'arche fermée à 240 px s'ouvre au défilement jusqu'à la hauteur de
-     l'écran sous l'en-tête, au rapport 3:4. Scène collante de 100svh glissée sous l'en-tête (son padding haut),
-     course de 120vh ; --o (0 → 1) est posé par motion/arche.ts. Sans cette classe : disposition ouverte ci-dessus. */
+  /* Signature (bureau, mouvement permis), révision final3 : l'arche s'ouvre à pleine hauteur (0-40 % de la course)
+     pendant que le titre se range (0-35 %) ; l'approche prend la place de la preuve (25-40 %, même case : aucun
+     recouvrement possible) ; puis cinq passages se succèdent dans le bas de l'arche, cédant puis repreneur (42-86 %) ;
+     enfin les deux battants se ferment sur la signature (86-95 %) et la porte fermée porte la preuve. --h1h, --h0
+     mesurés par motion/arche.ts ; --o (0 → 1) suit la course de 150vh. Sans cette classe : disposition ouverte. */
   .ouverture.est-epinglee {
-    /* Largeur bornée (cqi de la scène) pour laisser la colonne de l'approche libre entre 1024 et 1280 px. */
-    --wf: min((100svh - var(--entete-h) - 3rem) * 0.75, 50cqi - 72px); --hf: calc(var(--wf) * 4 / 3); --w0: 240px; --h0: 320px;
-    --r: calc(1 - var(--o, 0));
-    --montee: clamp(0, (var(--o, 0) - 0.78) / 0.17, 1);
-    --efface: clamp(0, (0.45 - var(--o, 0)) / 0.25, 1);
-    margin-top: calc(-1 * var(--entete-h)); height: calc(100svh + 120vh);
+    --h1k: 0.56; --h1h: 15rem; --h0: 68svh;
+    --w0: min(var(--h0) * 0.75, var(--wf));
+    --ouv: clamp(0, var(--o, 0) / 0.4, 1);
+    --r: calc(1 - var(--ouv));
+    --rang: clamp(0, var(--o, 0) / 0.35, 1);
+    --s: calc(1 - (1 - var(--h1k)) * var(--rang));
+    --montee: clamp(0, (var(--o, 0) - 0.25) / 0.15, 1);
+    --ferme: clamp(0, (var(--o, 0) - 0.86) / 0.09, 1);
+    --signe: clamp(0, (var(--o, 0) - 0.93) / 0.05, 1);
+    margin-top: calc(-1 * var(--entete-h)); height: calc(100svh + 150vh);
   }
-  .est-epinglee .ouverture__scene {
-    position: sticky; top: 0; height: 100svh; overflow: clip; container-type: inline-size;
-    grid-template-rows: auto minmax(0, 1fr); align-items: end;
-    padding-block: calc(var(--entete-h) + clamp(1.5rem, 3vw, 2.5rem)) 1.5rem;
-  }
-  .est-epinglee h1 { align-self: start; opacity: var(--efface); translate: 0 calc(var(--o, 0) * -100px); }
-  .est-epinglee .ouverture__intro { align-self: end; padding-top: 0; }
-  .est-epinglee .ouverture__arche { grid-area: auto; position: absolute; left: 50%; bottom: 1.5rem; width: var(--wf); height: var(--hf); translate: -50% 0; margin: 0; }
-  .est-epinglee .ouverture__arche :global(.arche) { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 0; }
+  .est-epinglee .ouverture__scene { position: sticky; top: 0; height: 100svh; overflow: visible clip; padding-block: calc(var(--entete-h) + var(--pad)) 1.5rem; }
+  /* La boîte du h1 suit son échelle (marge négative) : chapô et bouton restent collés sous le titre rangé. */
+  .est-epinglee h1 { transform-origin: 0 0; scale: var(--s); margin-bottom: calc(var(--h1h) * (var(--s) - 1)); }
+  .est-epinglee .ouverture__arche { z-index: 1; }
+  .est-epinglee .ouverture__arche :global(.arche) { padding: 0; border: 0; border-radius: 0; }
   .est-epinglee .ouverture__arche :global(.arche__dedans) {
-    border: 0; border-radius: 0; height: 100%; aspect-ratio: auto;
+    border: 0; border-radius: 0; height: 100%;
     clip-path: inset(calc(var(--r) * (var(--hf) - var(--h0))) calc(var(--r) * (var(--wf) - var(--w0)) / 2) 0 round 999px 999px 0 0);
   }
-  /* À 0 %, la photo descend pour que les yeux (39 % de sa hauteur) tombent au tiers haut de la fenêtre. */
-  .est-epinglee .ouverture__arche :global(img) { width: 100%; height: 100%; object-fit: cover; translate: 0 calc(var(--r) * (var(--hf) * 0.61 - 190px)); }
-  .est-epinglee .ouverture__lisere { display: block; position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; }
-  .est-epinglee .ouverture__arche figcaption {
-    position: absolute; bottom: 0; margin: 0; white-space: nowrap; text-align: left;
-    left: calc(50% + (var(--w0) + var(--o, 0) * (var(--wf) - var(--w0))) / 2 + 1.75rem);
+  /* Au départ, la photo descend pour que les yeux (39 % de sa hauteur) restent dans le haut de la fenêtre. */
+  .est-epinglee .ouverture__arche :global(img) { width: 100%; height: 100%; object-fit: cover; translate: 0 calc(var(--r) * (var(--hf) - var(--h0)) * 0.61); }
+  .est-epinglee .ouverture__lisere { display: block; position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; z-index: 3; }
+  .est-epinglee .ouverture__arche figcaption { right: calc(50% + (var(--w0) + var(--ouv) * (var(--wf) - var(--w0))) / 2 + 0.9rem); }
+  .est-epinglee .ouverture__preuve { grid-row: 3; opacity: calc(1 - var(--montee)); }
+  .est-epinglee .ouverture__approche { grid-row: 3; opacity: var(--montee); translate: 0 calc((1 - var(--montee)) * 1rem); }
+  .est-epinglee .ouverture__approche, .est-epinglee .ouverture__preuve { margin-top: clamp(1.5rem, 2.5vw, 2.25rem); align-self: start; }
+
+  /* Les passages : un cartouche papier dans le bas de l'arche, l'un après l'autre ; le cédant entre par la gauche, le
+     repreneur par la droite (le passage de main). */
+  .est-epinglee .ouverture__passages { display: grid; position: absolute; inset: auto 0 0 0; z-index: 2; padding: 1.1rem 1.4rem 1.3rem; background: var(--c-fond); border-top: 1px solid var(--c-accent); opacity: clamp(0, (var(--o, 0) - 0.4) / 0.03, 1) ; }
+  .ouverture__passages .ouverture__surtitre { margin-bottom: 0.6rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: var(--c-accent); }
+  .op { grid-area: 2 / 1; display: grid; gap: 0.2rem; align-content: start;
+    --a: calc(0.42 + var(--i) * 0.088);
+    --q: clamp(0, min((var(--o, 0) - var(--a) + 0.011) / 0.022, (var(--a) + 0.099 - var(--o, 0)) / 0.022 + 4 * clamp(0, var(--i) - 3, 1)), 1);
+    --p: clamp(0, (var(--o, 0) - var(--a)) / 0.05, 1);
+    opacity: var(--q); }
+  .op__rang { font-size: 0.75rem; letter-spacing: 0.04em; color: var(--c-discret); }
+  .op__de, .op__vers { font-family: var(--f-titre); font-size: clamp(1.5rem, 2.1vw, 2.125rem); line-height: 1.12; }
+  .op__de { translate: calc((1 - var(--p)) * -1.25rem) 0; }
+  .op__lien { font-family: var(--f-titre); font-style: italic; font-size: 1.25rem; color: var(--c-accent); }
+  .op__vers { translate: calc((1 - clamp(0, var(--p) * 1.6 - 0.6, 1)) * 1.5rem) 0; opacity: clamp(0, var(--p) * 1.6 - 0.6, 1); }
+
+  /* La porte se ferme sur la signature : deux battants prune glissent des piédroits, la preuve s'inscrit dessus. */
+  .est-epinglee .ouverture__battants { display: block; position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 999px 999px 0 0; pointer-events: none; }
+  .battant { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--c-accent); box-shadow: inset 0 0 0 10px var(--c-accent), inset 0 0 0 11px rgba(242, 237, 227, 0.55); }
+  .battant--g { left: 0; translate: calc((1 - var(--ferme)) * -101%) 0; }
+  .battant--d { right: 0; translate: calc((1 - var(--ferme)) * 101%) 0; }
+  .signe { position: absolute; inset: auto 0 0 0; display: grid; justify-items: center; gap: 0.5rem; padding: 0 1.75rem 2.25rem; text-align: center; color: var(--c-fond); opacity: var(--signe); pointer-events: auto; }
+  .signe__sur { font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+  .signe__n { font-family: var(--f-titre); font-style: italic; font-size: clamp(5rem, 9svh, 7.5rem); line-height: 0.9; }
+  .signe__l { max-width: 26ch; font-size: 1rem; line-height: 1.45; }
+  .signe__lien { margin-top: 0.5rem; color: var(--c-fond); text-decoration: underline; text-underline-offset: 0.2em; font-weight: 500; }
+  .signe__lien:hover, .signe__lien:focus-visible { text-decoration-thickness: 2px; outline-color: var(--c-fond); }
+  .signe { visibility: hidden; }
+  .est-signee .signe { visibility: visible; }
+  /* La scène porte déjà les cinq opérations : la section « Cinq entreprises » ne sert qu'aux autres modes. */
+  .ouverture.est-epinglee ~ .section--portes { display: none; }
+
+  /* Deux métiers : chaque famille sous un fronton en plein cintre (le motif), descriptions en encre. */
+  .familles { gap: clamp(2rem, 5vw, 5rem); }
+  .famille__nom { display: flex; justify-content: center; align-items: flex-end; min-height: clamp(9rem, 15vw, 13rem); padding: 2.75rem 1.5rem 1.25rem; margin-bottom: 0.5rem; font-size: var(--t-xl); text-align: center; border: 1.5px solid var(--c-accent); border-bottom: 0; border-radius: 999px 999px 0 0; box-shadow: inset 0 0 0 7px var(--c-fond), inset 0 0 0 8px var(--c-accent); }
+  .famille__liste { display: grid; }
+  .famille__liste > li { display: grid; gap: 0.35rem; padding-block: 1.1rem; border-top: 1px solid var(--c-ligne); }
+  .famille__liste h4 { font-size: var(--t-l); line-height: 1.15; }
+  .famille__lien { color: inherit; text-decoration: none; }
+  .famille__lien::after { content: '\2192'; font-family: var(--f-texte); font-size: 0.6em; margin-left: 0.45em; color: var(--c-accent); }
+  .famille__lien:hover, .famille__lien:focus-visible { color: var(--c-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+  .famille__liste p { font-size: var(--t-m, 1.125rem); line-height: 1.5; max-width: 46ch; }
+
+  /* Les cinq opérations en portes : rangée de cinq à 1280, défilante (accroche) en dessous. */
+  .portes { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14.5rem, 1fr); gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.75rem; }
+  .portes > li { position: relative; scroll-snap-align: start; min-width: 0; }
+  .porte { display: grid; gap: 0.4rem; height: 100%; text-decoration: none; color: inherit; }
+  .porte :global(.porte__arche) { height: 21rem; transition: background-color 0.3s ease; }
+  .porte :global(.porte__arche .arche__dedans) { transition: background-color 0.3s ease; }
+  .porte__nom { margin-top: 0.6rem; font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .porte__nom::after { content: '\2192'; font-family: var(--f-texte); font-size: 0.6em; margin-left: 0.45em; color: var(--c-accent); display: inline-block; transition: translate 0.25s ease; }
+  .porte__secteur { font-size: var(--t-petit); }
+  .porte:hover :global(.arche__dedans), .porte:focus-visible :global(.arche__dedans) { background: #EAE2D3; }
+  .porte:hover .porte__nom { color: var(--c-accent); text-decoration-thickness: 2px; }
+  .porte:hover .porte__nom::after { translate: 0.3em 0; }
+  @media (min-width: 1280px) { .portes { overflow: visible; grid-auto-columns: minmax(0, 1fr); } }
+  /* Révision final3 (F2/F3) : sous 1280, les cinq portes défilent au doigt (plus de 3 + 2 troué) et chaque glissement
+     fait passer la main : le repreneur entre quand sa porte gagne le milieu (timeline de vue, mouvement permis). */
+  @media (min-width: 768px) and (max-width: 1279px) { .portes { grid-auto-columns: 42%; } .portes__repere { display: block; } }
+  @supports (animation-timeline: view()) {
+    @media (max-width: 1279px) and (prefers-reduced-motion: no-preference) {
+      .portes > li { view-timeline: --porte inline; }
+      .portes :global(.passage__lien), .portes :global(.passage__vers) { animation: passe linear both; animation-timeline: --porte; animation-range: entry 25% cover 48%; }
+    }
   }
-  .est-epinglee .ouverture__approche { grid-row: 1 / 3; align-self: center; opacity: var(--montee); translate: calc((1 - var(--montee)) * 2rem) 0; }
-
-  .famille__nom { font-size: var(--t-xl); margin-bottom: 1.5rem; }
-
-  .cas li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem 1.5rem; align-items: baseline; }
-  .cas__nom { font-size: var(--t-xl); }
-  .cas__nom a { text-decoration: none; display: inline-block; min-height: 32px; }
-  .cas__nom a:hover { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 1px; }
-  .cas__issue { font-size: var(--t-l); line-height: 1.25; }
-  @media (min-width: 900px) { .cas li { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); } }
+  @keyframes passe { from { opacity: 0; translate: 2rem 0; } to { opacity: 1; translate: 0 0; } }
+  .portes__repere { display: none; margin-bottom: 0.75rem; font-size: var(--t-petit); color: var(--c-texte); }
+  .portes__repere span { color: var(--c-accent); }
+  @media (max-width: 767px) {
+    .portes__repere { display: block; }
+    .portes { grid-auto-columns: 80%; }
+  }
+  /* Le geste de la signature au survol : le liseré se resserre comme celui de l'arche qui s'ouvre. */
+  .porte :global(.porte__arche) { transition: padding 0.35s ease, background-color 0.3s ease; }
+  .porte:hover :global(.porte__arche), .porte:focus-visible :global(.porte__arche) { padding: 3px; }
   .suite { margin-top: 1.5rem; }
 
   .equipe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   @media (min-width: 1024px) { .equipe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } .equipe .arches { flex-wrap: nowrap; justify-content: flex-end; } .equipe .arches > * { flex: 0 1 320px; } }
 
+  @media (max-width: 1023px) { .equipe .arches { flex-wrap: nowrap; gap: 1rem; } .equipe .arches > * { flex: 1 1 0; min-width: 0; } }
   .entretien { display: flex; justify-content: center; }
   .entretien :global(.entretien__arche) { width: min(100%, 44rem); --creux: clamp(5rem, 14vw, 9rem); }
   .entretien :global(h2) { font-size: var(--t-xl); max-width: 14ch; }

@@ -71,5 +71,37 @@ h3, h4 { letter-spacing: 0; line-height: 1.15; font-weight: 700; }
   ::view-transition-image-pair(*.portrait) { overflow: clip; }
   ::view-transition-old(*.portrait), ::view-transition-new(*.portrait) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 24%; }
   ::view-transition-old(*.nom) { animation-duration: 0.25s; }
+  /* Fiche d'associé : le portrait traverse seul, puis le texte monte (moment signature du cahier). */
+  ::view-transition-group(profil-texte) { animation: none; }
+  ::view-transition-old(profil-texte) { animation: vt-sortie 0.2s ease both; }
+  ::view-transition-new(profil-texte) { animation: vt-monte 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both; }
 }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-monte { from { opacity: 0; translate: 0 3rem; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(root) { animation-duration: 0.2s; } }
+
+/* Révision 1 · blocs à deux colonnes (titre | texte) : alignés en haut, pas de titre posé au bas d'un vide. */
+.tete.tete--haut { align-items: start; }
+/* Fin de liste à filets dans une colonne : un seul filet (pas de rangée vide entre le dernier filet et celui de la colonne). */
+.colonnes > * > .lignes:last-child > li:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Méthode en cinq colonnes (/cabinet) : sous 1280 px, liste à deux colonnes (titre | texte), jamais de mot coupé. */
+@media (max-width: 1279px) {
+  .colonnes.methode { grid-template-columns: minmax(0, 1fr); }
+  .colonnes.methode > * { padding: calc(var(--u) * 2.5) 0; border-left: 0; border-bottom: 1px solid var(--c-ligne); }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .colonnes.methode > * { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: calc(var(--u) * 4); align-items: baseline; }
+  .colonnes.methode > * > * + * { margin-top: 0; }
+}
+/* Vignettes de l'équipe : carte entière cliquable quand la personne a une page (filet vert sous la photo) ; sans page,
+   ni filet ni soulignement. */
+.vignettes li { position: relative; }
+.vignettes .vignettes__image { border-bottom: 4px solid var(--c-accent); }
+.vignettes a.vignettes__nom::after { content: ''; position: absolute; inset: 0; }
+.vignettes a.vignettes__nom:focus-visible { outline: none; }
+.vignettes li:has(a.vignettes__nom:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+
+/* Jury final 2 : 8 px au moins entre les actions de l'en-tête sous 380 px ; en-tête des pages intérieures resserré. */
+@media (max-width: 379px) { .entete__actions { gap: 0.5rem; } }
+main > .section:first-child { padding-top: calc(var(--u) * 3); }
+main > .section:first-child .tete { align-items: start; }

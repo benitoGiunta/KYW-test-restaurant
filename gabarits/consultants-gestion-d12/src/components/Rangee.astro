@@ -2,23 +2,41 @@
 // Rangée de planches (signature) : scroll-snap horizontal, glisser à la souris, boutons, flèches clavier, index
 // synchronisé par IntersectionObserver. Le défilement vertical de la page n'est jamais détourné.
 import { fr } from '../lib/fr';
-interface Props { nom: string; etapes: string[]; large?: boolean }
-const { nom, etapes, large = false } = Astro.props;
+interface Props { nom: string; etapes: string[]; large?: boolean; empile?: boolean; enTete?: boolean }
+const { nom, etapes, large = false, empile = false, enTete = false } = Astro.props;
 const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
-<div class:list={['rangee', { 'rangee--large': large }]} data-rangee>
-  <ol class="rangee__piste" tabindex="0" aria-label={fr(nom)}>
-    <slot />
-  </ol>
-  {etapes.length > 1 && (
+<div class:list={['rangee', { 'rangee--large': large, 'rangee--empile': empile, 'rangee--nombreuse': etapes.length > 8 }]} data-rangee>
+  {etapes.length > 1 && enTete && (
     <>
       <div class="rangee__commandes">
         <button type="button" class="rangee__pas" data-pas="-1">Précédent</button>
         <ol class="rangee__index">
           {etapes.map((t, i) => (
-            <li><button type="button" data-aller={i} aria-label={fr(`Planche ${num(i)} : ${t}`)} aria-current={i === 0 ? 'true' : 'false'}><span class="rangee__num">{num(i)}</span></button></li>
+            <li><button type="button" data-aller={i} aria-label={fr(`Étape ${num(i)} : ${t}`)} aria-current={i === 0 ? 'true' : 'false'}><span class="rangee__num">{num(i)}</span></button></li>
           ))}
         </ol>
+        <slot name="route" />
+        <p class="rangee__compte" aria-hidden="true"><span data-compte>01</span> / {num(etapes.length - 1)}</p>
+        <button type="button" class="rangee__pas" data-pas="1">Suivant</button>
+        <span class="rangee__curseur" aria-hidden="true"></span>
+      </div>
+      <div class="rangee__trait" aria-hidden="true"><span></span></div>
+    </>
+  )}
+  <ol class="rangee__piste" tabindex="0" aria-label={fr(nom)}>
+    <slot />
+  </ol>
+  {etapes.length > 1 && !enTete && (
+    <>
+      <div class="rangee__commandes">
+        <button type="button" class="rangee__pas" data-pas="-1">Précédent</button>
+        <ol class="rangee__index">
+          {etapes.map((t, i) => (
+            <li><button type="button" data-aller={i} aria-label={fr(`Étape ${num(i)} : ${t}`)} aria-current={i === 0 ? 'true' : 'false'}><span class="rangee__num">{num(i)}</span></button></li>
+          ))}
+        </ol>
+        <p class="rangee__compte" aria-hidden="true"><span data-compte>01</span> / {num(etapes.length - 1)}</p>
         <button type="button" class="rangee__pas" data-pas="1">Suivant</button>
         <span class="rangee__curseur" aria-hidden="true"></span>
       </div>
@@ -37,6 +55,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     const trait = rangee.querySelector<HTMLElement>('.rangee__trait span');
     const curseur = rangee.querySelector<HTMLElement>('.rangee__curseur');
     const pas = [...rangee.querySelectorAll<HTMLButtonElement>('[data-pas]')];
+    const troncons = [...rangee.querySelectorAll<HTMLElement>('.troncon')];
     let actif = -1;
     let vise = -1; // planche visée pendant un défilement lisse (deux pressions de flèche = deux planches)
     const cible = (p: HTMLElement) => {
@@ -55,7 +74,15 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       rangee.dataset.actif = String(i + 1);
       planches.forEach((p, j) => p.classList.toggle('est-active', j === i));
       boutons.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+      const compte = rangee.querySelector<HTMLElement>('[data-compte]');
+      if (compte) compte.textContent = String(i + 1).padStart(2, '0');
       pas.forEach((b) => (b.disabled = b.dataset.pas === '-1' ? i === 0 : i === planches.length - 1));
+      troncons.forEach((t) => {
+        const d = Number(t.dataset.debut), f = Number(t.dataset.fin);
+        t.classList.toggle('est-ici', i >= d && i <= f);
+        t.classList.toggle('est-faite', i > f);
+        t.querySelector('button')?.setAttribute('aria-current', String(i >= d && i <= f));
+      });
       placerCurseur();
     };
     const lire = () => {
@@ -74,13 +101,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       vise = Math.max(0, Math.min(planches.length - 1, i));
       const c = planches[vise];
       const lisse = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      piste.scrollTo({ left: cible(c), behavior: lisse ? 'smooth' : 'auto' });
+      // Plusieurs planches peuvent partager la même position de défilement (bords de course) : la planche visée
+      // est alors marquée sans défiler, sinon « Suivant » reste bloqué sur la première.
+      const x = cible(c);
+      if (Math.abs(x - piste.scrollLeft) < 2) { marquer(vise); vise = -1; return; }
+      piste.scrollTo({ left: x, behavior: lisse ? 'smooth' : 'auto' });
     };
     piste.addEventListener('scrollend', () => { vise = -1; });
     const depuis = () => (vise >= 0 ? vise : actif);
     lire();
     boutons.forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.aller))));
     pas.forEach((b) => b.addEventListener('click', () => aller(depuis() + Number(b.dataset.pas))));
+    rangee.querySelectorAll<HTMLButtonElement>('[data-troncon]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.troncon))));
     piste.addEventListener('keydown', (ev) => {
       if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
       ev.preventDefault();

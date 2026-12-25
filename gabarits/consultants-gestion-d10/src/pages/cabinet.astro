@@ -7,10 +7,30 @@ import Note from '../components/rapport/Note.astro';
 import Renvoi from '../components/rapport/Renvoi.astro';
 import Vignette from '../components/rapport/Vignette.astro';
 import { site, e, adresseLigne } from '../data/site';
-import { cabinet, consultants } from '../data/metier';
+import { cabinet, consultants, transactions } from '../data/metier';
 import { fr, telHref } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const associes = consultants.filter((c) => /^associ/i.test(c.role ?? '')).length;
+const an = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].sort().join('-');
+// Téléphones de l'équipe dans un seul format (+32 4xx xx xx xx), espaces insécables.
+const telBE = (t: string) => {
+  let d = t.replace(/\(0\)/g, '').replace(/\D/g, '');
+  if (d.startsWith('32')) d = d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  return d.length === 9 && d.startsWith('4') ? ['+32', d.slice(0, 3), d.slice(3, 5), d.slice(5, 7), d.slice(7)].join('\u00A0') : t;
+};
+// Parcours : la première phrase en résumé, le reste dans un dépli.
+const parcoursDe = (c: (typeof consultants)[number]) => {
+  const paras = (c.parcours ?? '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const [premier = '', ...autres] = paras;
+  const m = premier.match(/^(.{40,}?[.!?])\s+(.*)$/s);
+  const resume = m ? m[1] : premier;
+  const reste = [...(m ? [m[2]] : []), ...autres];
+  if (c.certifications?.length) reste.push(c.certifications.join(', '));
+  if (cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises')) reste.push(cabinet.labellisation_cheques.preuve);
+  return { resume, reste };
+};
 const fiche = [
   ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
   ['Forme', cabinet.forme],
@@ -39,10 +59,12 @@ const temps = [
           {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}<Renvoi n={1} /></p>}
           {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
         </div>
-        <Note n={1}>
-          {cabinet.fondation && <p><Entoure>{fr(`Fondé en ${cabinet.fondation}`)}</Entoure></p>}
-          {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}. Chiffre déclaré par le cabinet.`)}</p>)}
-        </Note>
+        {consultants.length > 0 && (
+          <Note n={1}>
+            <p class="note__chiffre"><Entoure trace="chiffre">{consultants.length}</Entoure></p>
+            <p>{fr(`personnes dans l’équipe, dont ${associes} associés ; chacune avec son rôle.`)} <a href="#equipe">{fr('L’équipe')}</a></p>
+          </Note>
+        )}
       </div>
       <dl class="lignes">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
@@ -52,7 +74,7 @@ const temps = [
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{cabinet.atouts_intro}</h2>
-        <ul class="lignes lignes--num">{cabinet.atouts.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><p>{a}</p></li>)}</ul>
+        <ul class="lignes lignes--num">{cabinet.atouts.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><p>{i === 0 ? <span class="souligne">{a}</span> : a}</p></li>)}</ul>
       </div>
     </section>
   )}
@@ -70,23 +92,30 @@ const temps = [
     <div class="enveloppe">
       <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
       <ul class="dossier">
-        {consultants.map((c) => (
-          <li id={c.id}>
-            <Vignette c={c} />
-            <div>
+        {consultants.map((c) => {
+          const p = parcoursDe(c);
+          return (
+          <li id={c.id} class={/^associ/i.test(c.role ?? '') ? 'dossier--associe' : undefined}>
+            <Vignette c={c} grand={/^associ/i.test(c.role ?? '')} />
+            <div class="dossier__id">
               <h3>{c.nom}</h3>
               <p class="dossier__role">{c.role}</p>
-              {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
-              {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
-              {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
-              <ul class="dossier__contacts">
-                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
-                {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
-                {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener" aria-label={`Profil LinkedIn de ${c.nom}`}>LinkedIn</a></li>}
-              </ul>
+              {c.telephone && <p class="dossier__tel"><a class="lien" href={telHref(c.telephone)}>{telBE(c.telephone)}</a></p>}
+              {(p.resume || p.reste.length > 0 || c.email || c.linkedin) && (
+                <details class="dossier__suite">
+                  <summary>{fr('Parcours et coordonnées')}</summary>
+                  {p.resume && <p>{p.resume}</p>}
+                  {p.reste.map((t) => <p>{t}</p>)}
+                  <ul class="dossier__contacts">
+                    {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                    {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener" aria-label={`Profil LinkedIn de ${c.nom}`}>LinkedIn</a></li>}
+                  </ul>
+                </details>
+              )}
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
       {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
       <p><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
@@ -96,7 +125,20 @@ const temps = [
 
 <style>
   .dossier { border-top: 1px solid var(--c-texte); margin-bottom: calc(var(--u) * 3); }
-  .dossier > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-block: calc(var(--u) * 2); border-bottom: 1px solid var(--c-ligne); }
+  .dossier { hyphens: auto; -webkit-hyphens: auto; }
+  /* Final 2 : fiches en grille (2 ou 3 colonnes au bureau), parcours dépliable sous le téléphone, dans la fiche. */
+  .dossier { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); column-gap: 2rem; }
+  .dossier > li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0.5rem 1.25rem; align-items: start; padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--c-ligne); scroll-margin-top: calc(var(--entete-h) + 1rem); }
+  @media (max-width: 599px) { .dossier > li { grid-template-columns: 96px minmax(0, 1fr); gap: 0.5rem 1rem; } .dossier :global(.vignette) { width: 96px; } }
+  .dossier__tel { margin-top: 0.25rem; white-space: nowrap; }
+  /* Final 3 : les trois associés en grand portrait, sur la largeur de deux fiches. */
+  .dossier > li.dossier--associe { grid-template-columns: 220px minmax(0, 1fr); }
+  @media (max-width: 599px) { .dossier > li.dossier--associe { grid-template-columns: 1fr; } .dossier :global(.vignette--grand) { width: min(220px, 60vw); } }
+  .dossier__suite { margin-top: 0; }
+  .dossier__suite { margin-top: 0.5rem; }
+  .dossier__suite summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .dossier__suite summary:hover { text-decoration-color: transparent; background: var(--encre-souligne) 0 calc(100% - 8px) / 100% 7px no-repeat; }
+  .dossier__suite[open] summary { margin-bottom: 0.4rem; }
   .dossier h3 { font-size: var(--t-l); }
   .dossier__role { color: var(--c-discret); font-size: var(--t-petit); }
   .dossier p + p { margin-top: 0.4rem; }

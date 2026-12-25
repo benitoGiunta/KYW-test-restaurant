@@ -1,14 +1,26 @@
 ---
-// /etudes-de-cas : neuf cas dépliés en trois colonnes (pas de page par cas), puis le registre des opérations.
+// /etudes-de-cas : une grille filtrable des cas (année, expertise, secteur, une ligne d'issue ; situation et
+// intervention dépliables), filtres atteints depuis la plaque (#type-<id>) ; puis le registre 2026 (six lignes, le reste dépliable).
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Plaque from '../../components/Plaque.astro';
 import { e } from '../../data/site';
-import { references, transactions, expertise, expertises } from '../../data/metier';
-const parType = expertises.flatMap((x) => {
-  const n = references.filter((r) => r.expertise === x.id).length;
-  return n ? [{ libelle: `${x.nom} (${n})`, href: u(`/expertises/${x.id}/`) }] : [];
+import { references, transactions, expertise, expertises, fait } from '../../data/metier';
+const groupes = expertises.flatMap((x) => {
+  const cas = references.filter((r) => r.expertise === x.id);
+  return cas.length ? [{ x, cas }] : [];
 });
+const sans = references.filter((r) => !expertises.some((x) => x.id === r.expertise));
+if (sans.length) groupes.push({ x: { id: 'autres', nom: 'Autres opérations' } as any, cas: sans });
+const parType = groupes.map((g) => ({ libelle: `${g.x.nom} (${g.cas.length})`, href: `#type-${g.x.id}` }));
+const VISIBLES = 6;
+import { premiere } from '../../data/parcours';
+// Résumé d'un cas : la première phrase de sa suite ; le reste se lit dans le détail.
+const coupe = (t: string | null) => {
+  if (!t) return { tete: null, reste: null };
+  const m = t.match(/^(.{40,}?[.!?])\s+(?=[A-ZÀ-Ý])/s);
+  return m ? { tete: m[1], reste: t.slice(m[0].length) } : { tete: t, reste: null };
+};
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
@@ -21,46 +33,124 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
       <h1>{fr('Études de cas')}</h1>
       <p class="chapeau">{fr('Des entreprises qui ont changé de mains, ouvert leur capital ou rejoint un groupe.')}</p>
     </div>
-    <Plaque grand={fr(`${references.length} cas publiés`)}
-      infos={[transactions.length > 0 && { texte: fr(`${transactions.length} opérations au registre`), href: '#registre' }]}
-      stations={parType} actif={-1} libelle={fr('Les cas par expertise')} />
+    <Plaque grand={fr(`${references.length} cas suivis`)}
+      infos={[transactions.length > 0 && { texte: fr(`Opérations 2026 : ${transactions.length}`), href: '#registre' }]}
+      actif={-1} />
   </div>
 
-  <section class="section">
-    <div class="enveloppe trois">
-      {references.map((r) => (
-        <article class="coiffe pile cas" id={r.id}>
-          <p class="discret">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-          <h2>{r.titre}</h2>
-          {r.contexte && <><h3>Contexte</h3><p>{r.contexte}</p></>}
-          {r.intervention && <><h3>Intervention</h3><p>{r.intervention}</p></>}
-          {r.resultat && <><h3>Suite</h3><p>{r.resultat}</p></>}
-          <p><a class="lien" href={u('/contact/')}>{fr(`${r.client.split(' (')[0]} : parler d’un projet comparable`)}</a></p>
-        </article>
-      ))}
+  <section class="section" aria-labelledby="titre-cas">
+    <div class="enveloppe">
+      <h2 class="section__titre" id="titre-cas">{fr('Les opérations et leur issue')}</h2>
+      <div class="filtres" role="group" aria-label={fr('Filtrer les cas par expertise')} data-filtres hidden>
+        <button type="button" data-filtre="tous" aria-pressed="true">{fr(`Tous (${references.length})`)}</button>
+        {groupes.map((g) => <button type="button" id={`type-${g.x.id}`} data-filtre={g.x.id} aria-pressed="false">{fr(`${g.x.nom} (${g.cas.length})`)}</button>)}
+      </div>
+      <div class="cas-grille" data-n={references.length} aria-live="polite">
+        {groupes.flatMap((g) => g.cas.map((r) => ({ g, r }))).map((x) => { const g = x.g; const r = x.r; const situation = coupe(r.contexte); const issue = coupe(r.resultat); return (
+          <article class="coiffe cas" id={r.id} data-type={g.x.id}>
+            <p class="cas__type">{[r.annee, g.x.nom, r.secteur].filter(Boolean).join(' · ')}</p>
+            <h3>{r.client.split(' (')[0]}</h3>
+            {/* Jury final 3 (F2 design) : l'issue en tête et en grand ; situation et intervention repliées. */}
+            {(issue.tete ?? premiere(fait(r.intervention))) && <p class="cas__issue-grande">{issue.tete ?? premiere(fait(r.intervention))}</p>}
+            <details class="cas__detail">
+              <summary>{fr('Situation et intervention')}</summary>
+              <dl class="cas__blocs">
+                {r.contexte && <div><dt>Situation</dt><dd>{r.contexte}</dd></div>}
+                {r.intervention && <div><dt>{fr(`Intervention de ${e.nom}`)}{transactions.find((t) => t.titre === r.titre)?.role ? fr(` (${transactions.find((t) => t.titre === r.titre)!.role})`) : ''}</dt><dd>{fait(r.intervention)}</dd></div>}
+                {issue.tete && issue.reste && <div><dt>{fr('La suite')}</dt><dd>{issue.reste}</dd></div>}
+              </dl>
+            </details>
+            {g.x.id !== 'autres' && <p class="cas__liens"><a class="lien" href={u(`/expertises/${g.x.id}/`)}>{fr(`La fiche ${g.x.nom.toLowerCase()}`)}</a></p>}
+          </article>
+        ); })}
+      </div>
+      <p class="cas__contact"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Parler d’un projet comparable')}</a></p>
     </div>
   </section>
 
   {transactions.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <h2 class="section__titre">{fr(`Opérations 2026 : ${transactions.length}`)}</h2>
         <ul class="registre">
-          {transactions.map((t) => (
+          {transactions.slice(0, VISIBLES).map((t) => (
             <li>
               <h3>{t.titre}</h3>
-              <p class="discret">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</p>
+              <p class="discret">{[t.operation, t.secteur, t.role].filter(Boolean).join(', ')}</p>
             </li>
           ))}
         </ul>
+        {transactions.length > VISIBLES && (
+          <details class="registre__suite">
+            <summary>{fr(`Les ${transactions.length - VISIBLES} autres opérations`)}</summary>
+            <ul class="registre">
+              {transactions.slice(VISIBLES).map((t) => (
+                <li>
+                  <h3>{t.titre}</h3>
+                  <p class="discret">{[t.operation, t.secteur, t.role].filter(Boolean).join(', ')}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </section>
   )}
 </Base>
 
+<script>
+  // Un lien vers un cas (#id, depuis l'accueil ou une fiche) ouvre son détail.
+  const ouvrir = () => { const id = decodeURIComponent(location.hash.slice(1)); const c = id ? document.getElementById(id) : null; c?.querySelector('details')?.setAttribute('open', ''); };
+  // Filtres : sans script, tous les cas restent visibles et la rangée de boutons est masquée.
+  const barre = document.querySelector<HTMLElement>('[data-filtres]');
+  const grille = document.querySelector<HTMLElement>('.cas-grille');
+  const cartes = [...document.querySelectorAll<HTMLElement>('.cas[data-type]')];
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+  const filtrer = (t: string) => {
+    let n = 0;
+    cartes.forEach((c) => { const v = t === 'tous' || c.dataset.type === t; c.hidden = !v; if (v) n++; });
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtre === t)));
+    grille?.setAttribute('data-n', String(n));
+  };
+  if (barre) barre.hidden = false;
+  boutons.forEach((b) => b.addEventListener('click', () => filtrer(b.dataset.filtre!)));
+  const depuisAncre = () => { const h = location.hash.slice(1); if (h.startsWith('type-')) filtrer(h.slice(5)); else if (cartes.some((c) => c.id === h)) filtrer('tous'); };
+  depuisAncre(); ouvrir(); addEventListener('hashchange', () => { depuisAncre(); ouvrir(); });
+</script>
+
 <style>
-  .cas h2 { font-size: var(--t-l); line-height: 1.1; }
-  .cas h3 { font-size: var(--t-texte); }
+  .filtres { display: flex; flex-wrap: wrap; gap: var(--u); margin-bottom: calc(var(--u) * 3); }
+  .filtres button { min-height: 44px; padding: 0 calc(var(--u) * 1.5); border: 2px solid var(--c-accent); background: none; color: var(--c-texte); font-size: var(--t-texte); font-weight: 500; cursor: pointer; white-space: normal; min-width: 0; }
+  .filtres button[aria-pressed='true'] { background: var(--c-accent); color: #fff; }
+  .cas-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 3); }
+  @media (min-width: 720px) { .cas-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .cas-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .cas { display: grid; gap: var(--u); align-content: start; min-width: 0; }
+  .cas__type { font-size: var(--t-petit); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-discret); }
+  .cas h3 { font-size: var(--t-l); line-height: 1.1; }
+  .cas__issue-grande { font-size: var(--t-m); font-weight: 500; line-height: 1.35; }
+  /* Une ligne d'issue (trois lignes au plus) ; ouvrir « Le cas en entier » la déplie avec le reste. */
+  .cas__resume { display: grid; gap: calc(var(--u) * 0.75); margin: 0; }
+  .cas__resume > div { display: grid; gap: 0.1rem; padding-left: calc(var(--u) * 1.5); border-left: 2px solid var(--c-ligne); }
+  .cas__resume dt { font-size: var(--t-petit); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-discret); }
+  .cas__resume dd { margin: 0; line-height: 1.45; }
+  .cas__issue { border-left-color: var(--c-accent) !important; }
+  .cas__issue dd { font-weight: 500; }
+  .cas__contact { margin-top: calc(var(--u) * 3); }
+  .cas__blocs { display: grid; gap: var(--u); margin: var(--u) 0 0; }
+  .cas__blocs dt { font-weight: 800; font-size: var(--t-texte); }
+  .cas__blocs dd { margin: 0; }
+  .cas__liens { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 2); }
+  /* Un seul ou deux cas filtrés : mise en page large, les trois blocs côte à côte. */
+  @media (min-width: 900px) {
+    .cas-grille:is([data-n='1'], [data-n='2']) { grid-template-columns: minmax(0, 1fr); }
+    .cas-grille:is([data-n='1'], [data-n='2']) .cas__blocs { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
+    .cas-grille:is([data-n='1'], [data-n='2']) .cas h3 { font-size: var(--t-xl); }
+  }
+  details > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+  details > summary:hover { text-decoration-thickness: 2px; }
+  .groupe__fiche { margin-top: calc(var(--u) * 2); }
+  .registre__suite { margin-top: var(--u); }
   .registre { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
   .registre li { min-width: 0; border-top: 1px solid var(--c-ligne); padding-block: var(--u); }
   .registre h3 { font-size: var(--t-texte); }

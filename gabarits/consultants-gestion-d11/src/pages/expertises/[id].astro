@@ -1,11 +1,13 @@
 ---
 // /expertises/[id] : la question en tête, les deux temps du déroulé qui basculent (1/2, 2/2), les cas et les
-// opérations du même type. Une fiche peu documentée reste courte : résumé, un repère et les temps de la méthode.
+// opérations du même type. Une fiche peu documentée reste courte : résumé, la méthode en frise, les expertises voisines.
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { reperes, glose } from '../../data/reperes';
+import { consultants, cabinet, expertises, expertise, references, referencesDe, transactionsDe, premierEntretien, faits, roleDe, ressources } from '../../data/metier';
+import Frise from '../../components/Frise.astro';
+import { places } from '../../data/temps';
+import { texteTemps } from '../../data/reperes';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -17,13 +19,38 @@ const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.i
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
+// Fiche sans cas propre : trois transactions du cabinet, une par type d'opération, présentées comme telles (cas liés).
+// Révision final2 : le bloc « Des transactions du cabinet » (mêmes trois cas sur cinq métiers) est retiré.
+// Ce que recouvre le métier : l'énumération du `resume` des données, découpée à la main (table vérifiée, sans ajout).
+const RECOUVRE: Record<string, string[]> = {
+  evaluation: ['Valorisation de l’entreprise entière', 'Valorisation d’une branche d’activités', 'Choix des méthodes de valorisation les plus appropriées'],
+  'montage-financier': ['Business plan', 'Modélisation de projets d’investissement', 'Analyse d’opportunité ou de faisabilité', 'Dossier de (re)financement, de levée de fonds ou de rachat d’entreprise'],
+  reporting: ['Design et implémentation de systèmes de reporting financier', 'Tableaux de bord de gestion', 'Préparation de reportings périodiques'],
+  'conseil-financier-strategique': ['Gestion financière courante : reporting périodique, diagnostic spécifique', 'Opérations de « haut de bilan » : partenariat, scission, acquisition, investissement, ouverture du capital, refinancement'],
+};
+const recouvre = RECOUVRE[x.id] ?? [];
+// Lectures du cabinet liées au métier (table vérifiée : titre et résumé parlent de reprise ou de son financement).
+const LECTURES: Record<string, string[]> = { evaluation: ['Valorisation des PME : la méthode des multiples comme méthode intrinsèque ?'], 'montage-financier': ['Le financement par les invests régionaux'], acquisition: ['Comment sourcer un bon dossier de reprise ?', 'Le financement par les invests régionaux'], 'levee-de-fonds': ['Le financement par les invests régionaux'], cession: ['Le Management Buy Out (MBO) est-il toujours une option de sortie intéressante pour un cédant ?'], 'transmission-familiale': ['Le Management Buy Out (MBO) est-il toujours une option de sortie intéressante pour un cédant ?'] };
+// Révision final3 : qui s'en charge, pour les fiches sans déroulé (table vérifiée : la phrase du parcours cite le métier).
+const CHARGE: Record<string, string[]> = {
+  evaluation: ['david-franeau', 'remy-templier'],
+  'montage-financier': ['david-franeau', 'remy-templier'],
+  'conseil-financier-strategique': ['david-franeau', 'jean-marc-seghers'],
+  reporting: ['david-franeau', 'jean-marc-seghers'],
+  'transmission-familiale': ['david-franeau', 'jean-marc-seghers'],
+};
+const MOTIF = /valoris|levées de fonds|finance d’entreprise|domaine financier|études financières/i;
+const motif = x.id === 'transmission-familiale' ? /transmission/i : MOTIF;
+const phraseDe = (c: { parcours?: string | null }) => (c.parcours ?? '').split(/(?<=\.)\s+/).find((p) => motif.test(p)) ?? null;
+const charge = (CHARGE[x.id] ?? []).map((id) => consultants.find((c) => c.id === id)).filter((c) => c && phraseDe(c));
+const lectures = (LECTURES[x.id] ?? []).map((t) => ressources.find((r) => r.titre === t)).filter(Boolean);
+const depart = (t: string | null) => t?.match(/^(.{40,}?[.!?])\s+(?=[A-ZÀ-Ý])/s)?.[1] ?? t;
 const question = x.problemes?.[0] ?? null;
 const temps = (x.deroule ?? []).map((d) => {
   const [nom, ...reste] = d.split(/\s*:\s*/);
   const texte = reste.length ? reste.join(' : ') : d;
   return { nom: reste.length ? nom : null, texte: texte.charAt(0).toUpperCase() + texte.slice(1) };
 });
-const repere = reperes[x.id] ?? null;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
@@ -41,45 +68,16 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </div>
   </section>
 
-  {temps.length > 0 && (
-    <section class="section" data-motion="crans">
-      <div class="enveloppe douze">
-        <div class="col-titre crans__tete">
-          <h2 class="section__titre">Deux temps</h2>
-          <p class="crans__compteur" aria-hidden="true"><span class="crans__chiffre">1</span>/{temps.length}</p>
-        </div>
-        <ol class="col-corps suite" data-bascule>
-          {temps.map((t, i) => (
-            <li>
-              <div class="pile">{t.nom && <h3>{t.nom}</h3>}<p class="bascule">{t.texte}</p></div>
-              <span class="compteur">{`${i + 1}/${temps.length}`}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )}
-
-  {repere && (
-    <section class="section">
-      <div class="enveloppe douze">
-        <h2 class="section__titre col-titre">{repere.titre}</h2>
-        <div class="col-corps pile">
-          {repere.texte.map((p) => <p class="etroit">{p}</p>)}
-          <h3 class="ligne__detail">Les questions à poser d’abord</h3>
-          <ul class="lignes">{repere.questions.map((q) => <li>{q}</li>)}</ul>
-        </div>
-      </div>
-    </section>
-  )}
-
   {site.methode && (
     <section class="section">
       <div class="enveloppe douze">
-        <h2 class="section__titre col-titre">Où cela s’inscrit</h2>
+        <h2 class="section__titre col-titre">{places(x.id).length ? 'Où nous intervenons' : 'Où cela s’inscrit'}</h2>
         <div class="col-corps pile">
           {famille?.texte && <p class="etroit">{famille.texte}</p>}
-          <ol class="lignes">{site.methode.map((m) => <li class="pile"><h3 class="ligne__nom">{m.titre}</h3>{glose(m.titre) && <p>{glose(m.titre)}</p>}</li>)}</ol>
+          <Frise id={x.id} />
+          {places(x.id).some((p) => p.k === 0)
+            ? <p><a class="lien" href={u('/#methode')}>Les cinq temps en détail</a></p>
+            : texteTemps(site.methode[0]) && <p class="etroit">{texteTemps(site.methode[0])} <a class="lien" href={u('/#methode')}>Les cinq temps en détail</a></p>}
         </div>
       </div>
     </section>
@@ -88,12 +86,56 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   {refs.length > 0 && (
     <section class="section">
       <div class="enveloppe douze">
-        <h2 class="section__titre col-titre">Notre intervention</h2>
-        <ul class="col-corps lignes">
+        <h2 class="section__titre col-titre">{refs.length > 1 ? fr(`${refs.length} cas de ce type`) : 'Un cas de ce type'}</h2>
+        <ul class="col-corps lignes cas-courts">
           {refs.map((r) => (
             <li class="pile">
               <h3><a class="ligne__nom" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
-              {r.intervention && <p>{r.intervention}</p>}
+              {r.secteur && <p class="ligne__detail">{r.secteur}</p>}
+              {roleDe(r) && <p>{roleDe(r)}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {recouvre.length > 1 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Ce que recouvre le métier</h2>
+        <ul class="col-corps lignes">{recouvre.map((t) => <li class="ligne"><span>{fr(t.charAt(0).toUpperCase() + t.slice(1))}</span></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {charge.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Qui s’en charge</h2>
+        <ul class="col-corps lignes">
+          {charge.map((c) => (
+            <li class="pile">
+              <h3><a class="ligne__nom" href={u(`/cabinet/#${c!.id}`)}>{c!.nom}</a></h3>
+              <p class="ligne__detail">{c!.role}</p>
+              <p>{fr(phraseDe(c!)!)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {lectures.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">À lire</h2>
+        <ul class="col-corps lignes">
+          {lectures.map((r) => (
+            <li class="pile">
+              <h3>{fr(r!.titre)}</h3>
+              {r!.resume && <p>{fr(r!.resume)}</p>}
+              {r!.date && <p class="ligne__detail">{`Article du cabinet, ${new Date(`${r!.date}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })}`}</p>}
             </li>
           ))}
         </ul>
@@ -106,12 +148,13 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <div class="enveloppe douze">
         <h2 class="section__titre col-titre">Au registre</h2>
         <ul class="col-corps lignes">
-          {ops.map((t) => (
+          {ops.slice(0, 5).map((t) => (
             <li class="ligne">
               <span>{t.titre}</span>
               <span class="ligne__detail">{[t.secteur, t.role].filter(Boolean).join(', ')}</span>
             </li>
           ))}
+          {ops.length > 5 && <li class="ligne"><a class="lien" href={u('/etudes-de-cas/#registre')}>{fr(`Les ${ops.length} opérations de ce type au registre`)}</a></li>}
         </ul>
       </div>
     </section>
@@ -121,10 +164,13 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <div class="enveloppe douze">
       <h2 class="section__titre col-titre">À côté</h2>
       <div class="col-corps pile">
-        <ul class="lignes">{voisines.map((v) => <li><a class="ligne__nom" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
+        <ul class="lignes">{voisines.map((v) => <li class="pile voisine"><a class="ligne__nom" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a>{(v!.problemes?.[0] ?? v!.resume) && <p class="ligne__detail">{v!.problemes?.[0] ?? v!.resume}</p>}</li>)}</ul>
         {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
         <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
       </div>
     </div>
   </section>
 </Base>
+
+<style>
+</style>

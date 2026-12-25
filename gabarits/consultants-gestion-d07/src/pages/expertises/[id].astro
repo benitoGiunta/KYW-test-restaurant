@@ -1,12 +1,13 @@
 ---
 // /expertises/[id] : la bande de l'expertise ouverte (question en h1), déroulé, opérations, cas, entretien prérempli.
 import Base from '../../layouts/Base.astro';
+import LigneRegistre from '../../components/LigneRegistre.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Deroule from '../../components/Deroule.astro';
 import Entretien from '../../components/Entretien.astro';
 import { e, tel } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { couleur, question, SITUATIONS, situations, conseil } from '../../data/situations';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien, references } from '../../data/metier';
+import { couleur, question, SITUATIONS, situations, conseil, fait, resumeCas } from '../../data/situations';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -51,6 +52,26 @@ const TEMPS: Record<string, [string, string][]> = {
     ['Mise en œuvre', 'Le système est installé avec vos équipes, puis les premiers reportings périodiques sont préparés ensemble.'],
   ],
 };
+// Accroche propre à chaque situation : l'enjeu, puis le premier geste (sans durée ni promesse).
+const ACCROCHES: Record<string, string> = {
+  cession: 'Vendre, c’est choisir à qui et à quel moment, avant qu’un acheteur ou un imprévu ne le fasse pour vous. Premier geste : un entretien pour situer la société, ce que vous en attendez et le calendrier que vous imaginez.',
+  acquisition: 'Reprendre, c’est trouver la bonne société et la payer ce qu’elle vaut, ni plus ni moins. Premier geste : décrire ce que vous cherchez (secteur, taille, région, votre place) pour que chaque dossier se compare à ce portrait.',
+  'transmission-familiale': 'Transmettre à un enfant engage l’entreprise, le patrimoine et l’équilibre de la famille, et se prépare bien avant le passage de relais. Premier geste : mettre à plat ce que chacun attend, celui qui part comme celui qui reprend.',
+  'levee-de-fonds': 'Ouvrir son capital, c’est choisir avec qui partager la suite, pas seulement trouver de l’argent. Premier geste : un dossier qu’un investisseur peut lire sans vous, avec le projet, les chiffres et le besoin.',
+};
+const accroche = ACCROCHES[x.id] ?? null;
+// Registre : colonnes opération, secteur, rôle du cabinet ; lien vers le cas quand le titre le nomme.
+const nomCas = (r: (typeof refs)[number]) => r.client.split(' (')[0];
+// Lien vers le cas seulement quand le cas publié porte exactement le titre de l'opération (jamais par un mot du nom).
+const casDe = (titre: string) => refs.find((r) => r.titre.trim() === titre.trim()) ?? null;
+// Colonnes masquées quand aucune ligne n'a de valeur.
+// Rôle du cabinet : une seule valeur publiée par type d'opération, sortie en chapeau (pas de cellule vide).
+const roles = [...new Set(ops.map((t) => t.role).filter(Boolean))] as string[];
+const roleConstant = roles.length === 1 ? roles[0] : null;
+const avecRoleN = ops.filter((t) => t.role).length;
+// Pas d'année affichée : le champ `annee` est la date de collecte (2026 partout), pas celle des opérations.
+// Transmission familiale sans histoire publiée : le cas le plus proche d'après les faits (entreprise familiale cédée).
+const proche = !refs.length && x.id === 'transmission-familiale' ? references.find((r) => r.id === 'fidusud') ?? null : null;
 const repere = REPERES[x.id] ?? null;
 const tempsRediges = !(x.deroule && x.deroule.length) ? TEMPS[x.id] ?? null : null;
 // Bandes voisines : les autres situations (en couleur) ou le reste du conseil financier (en encre).
@@ -62,22 +83,29 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} avec ${e.nom} : ${question(x).charAt(0).toLowerCase()}${question(x).slice(1)} Demandez un premier entretien.`)}>
   <section class="ouverte" data-couleur={couleur(x.id)}>
-    <div class="enveloppe pile">
-      <FilAriane etapes={ariane} />
-      <p class="ouverte__nom">{x.nom}</p>
-      <h1>{question(x)}</h1>
-      {x.resume && x.resume !== question(x) && <p class="chapeau">{x.resume}</p>}
-      {famille?.texte && <p>{famille.texte}</p>}
-      {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
-      <p class="actions">
-        <a class="bouton" href="#entretien">Demander un entretien</a>
-        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
-      </p>
+    <div class="enveloppe ouverte__grille">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <p class="ouverte__nom">{x.nom}</p>
+        <h1>{question(x)}</h1>
+        {x.resume && x.resume !== question(x) && <p class="chapeau">{x.resume}</p>}
+        {accroche && <p class="ouverte__accroche">{fr(accroche)}</p>}
+        <p class="actions">
+          <a class="bouton" href="#entretien">Demander un entretien</a>
+        </p>
+      </div>
+      <dl class="ouverte__donnees">
+        {ops.length > 0 && <div><dt>Opérations accompagnées</dt><dd><a href="#registre">{ops.length} opérations <span class="insecable">de ce type</span></a></dd></div>}
+        {refs.length > 0 && <div><dt>Études de cas</dt><dd><a href="#cas">{refs.length > 1 ? `${refs.length} histoires à lire` : 'Une histoire à lire'}</a></dd></div>}
+        {!ops.length && !refs.length && famille?.titre && <div><dt>Famille de services</dt><dd>{famille.titre}</dd></div>}
+        {premierEntretien && <div><dt>Premier entretien</dt><dd>{premierEntretien.charAt(0).toUpperCase() + premierEntretien.slice(1)}</dd></div>}
+        {tel && <div><dt>Par téléphone</dt><dd><a href={tel.href}>{tel.texte}</a></dd></div>}
+      </dl>
     </div>
   </section>
 
   {x.deroule && x.deroule.length > 0 && (
-    <section class="section">
+    <section class="section temps-forts" data-couleur={couleur(x.id)}>
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Ce qui se passe, dans l’ordre')}</h2>
         <Deroule lignes={x.deroule} />
@@ -86,7 +114,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   )}
 
   {tempsRediges && (
-    <section class="section">
+    <section class="section temps-forts" data-couleur={couleur(x.id)}>
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Le dossier en trois temps')}</h2>
         <ol class="deroule deroule--redige">
@@ -102,22 +130,22 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   )}
 
   {ops.length > 0 && (
-    <section class="section">
+    <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Registre : ${ops.length} opérations`)}</h2>
-        <ul class="registre">
-          {ops.map((t) => (
-            <li>
-              <span class="registre__titre">{t.titre}</span>
-              <span class="registre__detail">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
-            </li>
-          ))}
-        </ul>
+        <h2 class="section__titre">{fr(`${ops.length} opérations accompagnées`)}</h2>
+        {roleConstant && <p class="registre__chapeau">{fr(`Rôle du cabinet : ${roleConstant} pour ${avecRoleN} des ${ops.length} opérations.`)}</p>}
+        <ol class="registre-liste">{ops.slice(0, 5).map((t) => <LigneRegistre t={t} cas={casDe(t.titre)} />)}</ol>
+        {ops.length > 5 && (
+          <details class="registre__suite">
+            <summary>{fr(`Voir les ${ops.length - 5} autres opérations`)}</summary>
+            <ol class="registre-liste" start="6">{ops.slice(5).map((t) => <LigneRegistre t={t} cas={casDe(t.titre)} />)}</ol>
+          </details>
+        )}
       </div>
     </section>
   )}
 
-  {(refs.length > 0 || repere) && (
+  {(refs.length > 0 || repere || proche) && (
     <section class="section">
       <div class="enveloppe duo">
         {repere && (
@@ -127,17 +155,24 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
           </div>
         )}
         {refs.length > 0 && (
-          <div class="pile">
-            <h2 class="section__titre">{fr('Des cas à lire')}</h2>
+          <div class="pile" id="cas">
+            <h2 class="section__titre">{fr(refs.length > 1 ? `${refs.length} histoires à lire` : 'Une histoire à lire')}</h2>
             <ul class="pile">
-              {refs.slice(0, 3).map((r) => (
+              {refs.map((r) => (
                 <li class="pile">
                   <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
-                  {r.intervention && <p>{r.intervention}</p>}
-                  {(x.id !== 'cession' && r.resultat) && <p>{r.resultat}</p>}
+                  <p>{fr(resumeCas(r))}</p>
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+        {proche && (
+          <div class="pile" id="cas">
+            <h2 class="section__titre">Le cas le plus proche</h2>
+            <p>{fr('Aucune transmission au sein d’une famille ne figure encore parmi les études de cas.')}</p>
+            <h3><a href={u(`/etudes-de-cas/#${proche.id}`)}>{proche.client.split(' (')[0]}</a></h3>
+            <p>{fr('Fondée en 1976, Fidusud était détenue depuis deux générations par la famille Legrain, qui l’a cédée à Thomas Decamps, venu de l’extérieur.')}</p>
           </div>
         )}
       </div>
@@ -166,7 +201,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
         <p>{fr(`Le formulaire est déjà réglé sur ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}. Changez le choix si votre projet est ailleurs.`)}</p>
         {premierEntretien && <p>{fr(`Premier rendez-vous ${premierEntretien}.`)}</p>}
         <p>{fr('Un premier échange sert à comprendre votre projet, où vous en êtes et ce que vous attendez d’un accompagnement. On y parle de l’entreprise, de vos objectifs personnels et du calendrier que vous imaginez.')}</p>
-        {x.id === 'transmission-familiale' && <p>{fr('Le montage associe souvent d’autres conseils, avocats, comptables ou banques : leurs interventions sont coordonnées pour que chacun avance au même rythme. Chaque membre de la famille sait ainsi ce qui se décide, et à quel moment.')}</p>}
+        {x.id === 'transmission-familiale' && <p>{fr('Le montage associe souvent d’autres conseils, avocats, comptables ou banques : leurs interventions sont coordonnées pour que chacun avance au même rythme.')}</p>}
       </div>
       <div><Entretien id={`entretien-${x.id}`} besoin={x.nom} /></div>
     </div>

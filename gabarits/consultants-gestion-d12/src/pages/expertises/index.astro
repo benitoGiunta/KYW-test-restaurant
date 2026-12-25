@@ -1,8 +1,8 @@
 ---
 // /expertises : huit planches en une rangée par famille.
 import Base from '../../layouts/Base.astro';
-import FilAriane from '../../components/FilAriane.astro';
 import Rangee from '../../components/Rangee.astro';
+import FilAriane from '../../components/FilAriane.astro';
 import TeteCollection from '../../components/TeteCollection.astro';
 import Entrees from '../../components/Entrees.astro';
 import { e } from '../../data/site';
@@ -18,7 +18,7 @@ const familles = cabinet.familles_services ?? [];
 ---
 <Base title="Expertises" type="liste" ariane={ariane}
   description={fr(`Les expertises ${de(e.nom)} : cession, acquisition, transmission familiale, levée de fonds, évaluation, montage et reporting financier.`)}>
-  <TeteCollection num={num(expertises.length - 1)} phase="Planches" colonnes={colonnes} etiquette="Les expertises, une planche chacune">
+  <TeteCollection num={num(expertises.length - 1)} phase="Expertises" colonnes={colonnes} etiquette="Les expertises, une fiche chacune">
     <FilAriane etapes={ariane} />
     <h1>Expertises</h1>
     {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
@@ -32,21 +32,21 @@ const familles = cabinet.familles_services ?? [];
     </Fragment>
   </TeteCollection>
 
-  {cabinet.familles_services?.map((f) => {
+  {cabinet.familles_services?.map((f, k) => {
     const liste = f.expertises.map((id) => expertise(id)!).filter(Boolean);
     return (
-      <section class="section">
+      <section class:list={['section', { 'section--foncee': k % 2 === 1 }]}>
         <div class="enveloppe">
-          <h2 class="section__titre">{f.titre}</h2>
+          <h2 class="section__titre section__titre--echelle">{f.titre}</h2>
           {f.texte && <p>{f.texte}</p>}
         </div>
-        <Rangee nom={`Expertises, ${f.titre}`} etapes={liste.map((x) => x.nom)}>
+        <Rangee nom={f.titre} etapes={liste.map((x) => x.nom)} large>
           {liste.map((x, i) => (
             <li class="planche planche--colonne" id={x.id}>
               <p class="planche__tete"><span class="planche__num">{num(rangDe(x.id))}</span></p>
               <h3 class="sous-titre">{x.nom}</h3>
               {x.resume && <p>{x.resume}</p>}
-              {x.deroule && <ul class="liste-filets">{x.deroule.map((d) => <li>{d}</li>)}</ul>}
+              {x.deroule && <ul class="liste-filets">{x.deroule.map((d) => <li>{d.replace(/\//g, '/\u200b')}</li>)}</ul>}
               <div class="planche__bas">
                 {transactionsDe(x.id).length > 0 && <p class="planche__texte">{fr(`Au registre : ${transactionsDe(x.id).length} opérations.`)}</p>}
                 <a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`La fiche ${x.nom.toLowerCase()}`)}</a>
@@ -61,6 +61,7 @@ const familles = cabinet.familles_services ?? [];
   <div class="enveloppe actions" style="padding-bottom: 3rem">
     <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
     <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
+    <p class="note-actions">{fr('La proposition de mission part de votre situation décrite par écrit ; l’entretien est un premier échange, sans engagement.')}</p>
   </div>
   <Entrees />
 </Base>

@@ -22,17 +22,17 @@ const central = cabinet.bureaux?.[0]?.telephone ?? null;
     <div class="enveloppe"><FilAriane etapes={ariane} /></div>
   </div>
   <section class="section porte">
-    <div class="enveloppe">
+    <div class="enveloppe porte__grille">
       <Arche texte class="porte__arche">
         <h1>Demander un entretien</h1>
         {cabinet.contact_invitation?.phrase && <p>{cabinet.contact_invitation.phrase}</p>}
         {premierEntretien && <p class="italique">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      </Arche>
         <div class="porte__formulaire">
           {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
           <MentionDonnees />
           <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
         </div>
-      </Arche>
     </div>
   </section>
 
@@ -47,7 +47,7 @@ const central = cabinet.bureaux?.[0]?.telephone ?? null;
         {adresse && <address>{adresse}</address>}
         {cabinet.bureaux && (
           <ul class="filets">
-            {cabinet.bureaux.map((b) => (
+            {cabinet.bureaux.filter((b) => !adresse?.startsWith(b.rue)).map((b) => (
               <li>
                 <p>{fr(`${b.nom} : ${b.rue}, ${b.localite}`)}</p>
                 {b.telephone && b.telephone !== central && <p class="discret">{b.telephone}</p>}
@@ -62,9 +62,13 @@ const central = cabinet.bureaux?.[0]?.telephone ?? null;
 
 <style>
   .porte { padding-top: 2rem; }
-  .porte :global(.porte__arche) { max-width: 40rem; margin-inline: auto; --creux: clamp(5rem, 16vw, 9rem); }
-  .porte :global(h1) { font-size: clamp(2.125rem, 1rem + 3vw, 3.75rem); max-width: 12ch; }
-  .porte__formulaire { display: grid; gap: 1.5rem; width: 100%; text-align: left; margin-top: 2rem; }
+  /* Texte sous l'arche à gauche, formulaire à droite dès 1024 px : le formulaire commence au premier écran. */
+  .porte__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .porte :global(.porte__arche) { max-width: 30rem; width: 100%; margin-inline: auto; --creux: clamp(5rem, 12vw, 7.5rem); }
+  .porte :global(h1) { font-size: clamp(2.125rem, 1rem + 3vw, 3.75rem); max-width: 10ch; }
+  .porte__formulaire { display: grid; gap: 1.5rem; width: 100%; text-align: left; }
+  /* Révision 2 : l'arche accompagne le formulaire (collante à partir de 1024 px) au lieu de laisser une colonne vide. */
+  @media (min-width: 1024px) { .porte__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } .porte :global(.porte__arche) { margin: 0; position: sticky; top: calc(var(--entete-h) + 2rem); align-self: start; } }
   .contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4rem; }
   .contact h2 { font-size: var(--t-xl); }
   .contact :global(.faq__titre) { font-size: var(--t-xl); margin-bottom: 1.5rem; }

@@ -1,4 +1,5 @@
 ---
+import { METHODE_TEXTES } from '../data/planches';
 // /proposition : parcours V2 en trois planches successives (regroupement des champs par script ; sans JS, une seule
 // planche). Le composant Formulaire du socle garde sa validation et son écran de succès.
 import Base from '../layouts/Base.astro';
@@ -21,12 +22,13 @@ const groupes = [
 ---
 <Base title="Demander une proposition" type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
-  <TeteCollection num={groupes[groupes.length - 1].num} phase="Planches à remplir" colonnes={groupes.map(() => ({}))} etiquette="Les trois planches de la demande">
+  <TeteCollection num="01" phase={site.methode?.[0]?.titre ?? 'Premier contact'} colonnes={(site.methode ?? []).map((_, j) => ({ ici: j === 0 }))} etiquette="Le premier temps de la méthode, et les trois parties de la demande">
     <FilAriane etapes={ariane} />
     <h1>Demander une proposition</h1>
-    <p class="chapeau">{fr('Vous, votre société, votre projet : chaque planche tient en quelques champs.')}</p>
+    <p class="chapeau">{fr('Vous, votre société, votre projet : chaque partie tient en quelques champs.')}</p>
     <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
     <Fragment slot="planche">
+      {site.methode && <p class="planche__legende">{fr(`Temps 1 sur ${site.methode.length} de la méthode : votre demande l’ouvre`)}</p>}
       <ol class="planche__liens" style="--rangs: 3; grid-template-columns: minmax(0, 1fr)">
         {groupes.map((g) => <li><span><span class="planche__liens-num">{g.num}</span>{g.titre}</span></li>)}
       </ol>
@@ -45,11 +47,11 @@ const groupes = [
         {site.methode && (
           <>
             <h2 class="section__titre">Ce qui suit votre demande</h2>
-            <ol class="liste-filets">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+            <ol class="liste-filets">{site.methode.map((m, i) => <li><strong>{m.titre}</strong><br />{METHODE_TEXTES[i]}</li>)}</ol>
           </>
         )}
         <p>{fr('Plus votre description est précise, plus la proposition colle à votre situation : activité de la société, ce que vous voulez financer ou céder, personnes à associer à la décision.')}</p>
-        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {expert && cabinet.labellisation_cheques?.preuve && <p><strong>{fr(`Chèques-entreprises, ${expert.nom}${expert.role ? ` (${expert.role.toLowerCase()})` : ''} :`)}</strong> {cabinet.labellisation_cheques.preuve}</p>}
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
       </aside>
     </div>

@@ -4,8 +4,9 @@ import Base from '../layouts/Base.astro';
 import PageMarge from '../components/PageMarge.astro';
 import Portrait from '../components/Portrait.astro';
 import { e, tel } from '../data/site';
-import { cabinet, consultants, expertise } from '../data/metier';
+import { cabinet, consultants, expertise, references } from '../data/metier';
 import { fr } from '../lib/fr';
+import { cas } from '../data/cas';
 import { u } from '../lib/url';
 const associes = consultants.filter((c) => c.role === 'Associé');
 const commune = e.adresse?.commune;
@@ -13,6 +14,8 @@ const familles = cabinet.familles_services ?? [];
 // Fond évolutif : violet plein à l’ouverture, papier au premier chapitre de métier, puis prune et nuit.
 const tons = ['ivoire', 'prune'];
 const invitation = cabinet.contact_invitation;
+// Un cas mis en avant (le premier dont l'issue est connue), comme en tête des études de cas.
+const vedette = references.find((r) => cas[r.id]?.issue) ?? null;
 // Chapitres de la marge (le dernier, l'entretien, est placé à la rangée suivante).
 const sections = 2 + familles.length + (associes.length > 0 ? 1 : 0);
 // Une ligne d’accueil par expertise, tirée de son résumé.
@@ -36,6 +39,8 @@ const lignes: Record<string, string> = {
         <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
         <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
       </div>
+      {/* Révision final2 : la preuve la plus forte sort en grand chiffre, au bord du premier écran. */}
+      {cabinet.chiffres?.slice(0, 1).map((c) => <p class="preuve"><span class="preuve__n">{c.valeur}</span><span class="preuve__lib">{fr(`${c.libelle}.`)}</span></p>)}
     </section>
 
     <section class="chapitre" data-ton="violet">
@@ -58,7 +63,15 @@ const lignes: Record<string, string> = {
         </ul>
         {i === 0 && (
           <>
-            {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+            {cabinet.chiffres?.slice(1).map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}.`)}</p>)}
+            {vedette && (
+              <div class="cas-vedette">
+                <p class="cas-vedette__sur">{fr('Un cas')}</p>
+                <h3>{vedette.client}</h3>
+                <p>{cas[vedette.id].intervention}</p>
+                <p>{cas[vedette.id].issue}</p>
+              </div>
+            )}
             <div class="actions"><a class="bouton" href={u('/etudes-de-cas/')}>Lire les études de cas</a></div>
           </>
         )}
@@ -69,7 +82,7 @@ const lignes: Record<string, string> = {
       <section class="chapitre" data-ton="nuit">
         <h2 class="titre" data-motion="rideau">{fr('Les associés')}</h2>
         {cabinet.equipe_intro?.titre && <p class="chapeau">{cabinet.equipe_intro.titre}</p>}
-        <div class="portraits" data-motion="monte" data-motion-delai="0.1">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <div class="portraits portraits--associes" data-motion="monte" data-motion-delai="0.1">{associes.map((c) => <Portrait consultant={c} max={320} mobile="120px" />)}</div>
         <div class="actions"><a class="bouton" href={u('/cabinet/')}>Rencontrer toute l’équipe</a></div>
       </section>
     )}

@@ -1,54 +1,60 @@
 ---
-// Le cabinet en trois colonnes, sous une fiche d'expertise ou un parcours : approche, cinq temps de la méthode, et
-// atouts (fiche d'expertise) ou métiers (parcours). Rien n'y est attribué à une personne.
+// Rappel du cabinet sous une fiche d'expertise ou un parcours (révision 1) : une seule rangée, les cinq temps de la
+// méthode en titres et un lien vers /cabinet, puis les atouts (fiche) ou les expertises (parcours) en liens courts.
+// Le détail (approche, textes des temps, atouts) vit sur /cabinet : il n'est plus recopié de page en page.
+// Rien n'y est attribué à une personne.
 import { site } from '../data/site';
 import { cabinet, expertise } from '../data/metier';
 import { fr } from '../lib/fr';
-import { texteDesTemps } from '../data/voix';
 import { u } from '../lib/url';
-interface Props { troisieme: 'atouts' | 'metiers'; methode?: 'titres' | 'detaillee' }
-const { troisieme, methode = 'titres' } = Astro.props;
+interface Props { troisieme: 'atouts' | 'metiers' }
+const { troisieme } = Astro.props;
+const metiers = (cabinet.familles_services ?? []).flatMap((f) => f.expertises.map((id) => expertise(id)).filter(Boolean));
 ---
-<section class="section">
-  <div class="enveloppe">
-    <div class="colonnes" style="--n:3">
-      {cabinet.approche && (
-        <div class="pile">
-          <h2 class="bloc">{fr('À vos côtés, étape par étape')}</h2>
-          {cabinet.approche.map((p) => <p>{p}</p>)}
-        </div>
-      )}
-      {site.methode && (
-        <div class="pile">
-          <h2 class="bloc">{fr('Les cinq temps d’un projet')}</h2>
-          <ol class="lignes">{site.methode.map((m, i) => (methode === 'detaillee' && texteDesTemps[i]
-            ? <li><strong>{m.titre}</strong><br />{texteDesTemps[i]}</li>
-            : <li>{m.titre}</li>))}</ol>
-        </div>
-      )}
-      {troisieme === 'atouts' && cabinet.atouts && cabinet.atouts_intro && (
-        <div class="pile">
-          <h2 class="bloc">{cabinet.atouts_intro}</h2>
-          <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
-        </div>
-      )}
-      {troisieme === 'metiers' && cabinet.familles_services && (
-        <div class="pile">
-          <h2 class="bloc">{fr('Ce que fait le cabinet')}</h2>
-          {cabinet.familles_services.map((f) => (
-            <>
-              <p class="bloc__famille">{f.titre}</p>
-              <ul class="lignes">
-                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>)}
-              </ul>
-            </>
-          ))}
-        </div>
-      )}
-    </div>
+<section class="section rappel" aria-label={fr('Le cabinet, en rappel')}>
+  <div class="enveloppe rappel__corps">
+    {site.methode && (
+      <div class="rappel__ligne">
+        <h2 class="rappel__titre">{fr('Les cinq temps d’un projet')}</h2>
+        <ol class="rappel__liste">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+        <a class="lien appel-texte" href={u('/cabinet/#methode')}>{fr('La méthode en détail')}</a>
+      </div>
+    )}
+    {troisieme === 'atouts' && (
+      <div class="rappel__ligne">
+        <h2 class="rappel__titre">{fr('Le cabinet en détail')}</h2>
+        <ul class="rappel__liste rappel__liste--liens">
+          <li><a class="lien" href={u('/cabinet/#equipe')}>{fr('L’équipe')}</a></li>
+          {cabinet.atouts && cabinet.atouts_intro && <li><a class="lien" href={u('/cabinet/#atouts')}>{fr('Ce qui fonde la qualité de l’accompagnement')}</a></li>}
+          <li><a class="lien" href={u('/cabinet/#publications')}>{fr('Les publications')}</a></li>
+        </ul>
+        <a class="lien appel-texte" href={u('/cabinet/')}>{fr('Le cabinet')}</a>
+      </div>
+    )}
+    {troisieme === 'metiers' && metiers.length > 0 && (
+      <div class="rappel__ligne">
+        <h2 class="rappel__titre">{fr('Ce que fait le cabinet')}</h2>
+        <ul class="rappel__liste rappel__liste--liens">{metiers.map((x) => <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>)}</ul>
+        <a class="lien appel-texte" href={u('/expertises/')}>{fr('Toutes les expertises')}</a>
+      </div>
+    )}
   </div>
 </section>
 <style>
-  .bloc { font-size: var(--t-m); }
-  .bloc__famille { font-weight: 500; margin-top: calc(var(--u) * 1.5); }
+  .rappel { padding-block: calc(var(--u) * 5); }
+  .rappel__ligne { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1) calc(var(--u) * 4); padding-block: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); align-items: baseline; }
+  .rappel__ligne:first-child { border-top: 2px solid var(--c-texte); }
+  .rappel__titre { font-size: var(--t-m); }
+  .rappel__liste { display: flex; flex-wrap: wrap; gap: 0.25rem 0; }
+  .rappel__liste > li:not(:last-child)::after { content: '·'; margin-inline: 0.6em; color: var(--c-gris, #8a8a84); }
+  .rappel__liste--liens > li { display: inline-flex; align-items: center; }
+  .rappel__liste--liens a { display: inline-flex; align-items: center; min-height: 32px; }
+  @media (max-width: 639px) {
+    .rappel__liste--liens { display: grid; gap: 0; }
+    .rappel__liste--liens > li::after { content: none !important; }
+  }
+  @media (min-width: 900px) {
+    .rappel__ligne { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); }
+    .rappel__ligne > a { justify-self: end; }
+  }
 </style>

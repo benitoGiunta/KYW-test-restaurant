@@ -62,3 +62,36 @@
 ## Phase 3 (QA, 24/12, essai 1) : terminée
 - 0 FAIL, 11 WARN (`qa/controle-build.json`). En-tête 1024-1279, portraits mobiles et 404 corrigés ; FICHE.md,
   RAPPORT.md, apercu.png écrits. La section « Reste » ci-dessus est soldée.
+
+## Révision 1 (25/12, jury p1 A_REVISER 6.65)
+- Voir REVISION-1.md (27 corrections : 23 faites, 2 en partie, 2 non faites). controle-gabarit 0 FAIL, 13 WARN ; apercu.png recopié.
+- Signature : filets de 44 px nommés ; bande ouverte en 2 colonnes ≥ 1200 px (formulaire déplacé), sous 1200 px formulaire
+  en bas prérempli + bouton ; cadrage sous l'en-tête (cible mesurée juste après `etat()`, recalage à l'image suivante en réduit).
+- Reste : 1024×768 dépasse de 40 px ; /contact et /proposition sans donnée dans la moitié droite du héros ; associé référent
+  et repreneur absents des données.
+
+## Révision 2 (25/12, jury p2 A_REVISER 6.95, étalon en dessous)
+- Voir REVISION-2.md (27 corrections : 22 faites, 3 en partie, 3 non faites). controle-gabarit 0 FAIL, 12 WARN ; apercu.png recopié.
+- Système prolongé sous le héros : bandes d'encre du conseil, histoires en aplats, bande d'encre du chiffre ; signe « + / − » sur
+  toutes les bandes dépliables ; études de cas dépliées (situation / action / issue) ; registre lié par titre exact.
+- Reste : blanc à côté des formulaires de /contact et /proposition ; numéro sous 1280 px ; composition de la bande ouverte
+  différente sous 1200 px.
+
+## Révision finale (25/12, revue de collection)
+- Voir REVISION-collection.md (4 corrections : 4 faites). controle-gabarit 0 FAIL, 12 WARN ; apercu.png inchangé.
+- Méta-discours « publiées par le cabinet » retiré ; formules de communiqué réduites par `fait()` ; cas en aplat de leur
+  situation avec résumé (parties, secteur, rôle) et dossier replié ; transition entre pages centralisée dans `Passage.astro`
+  (bande → tête de fiche, question → h1 ; histoire → cas).
+
+## Révision finale 2 (25/12, jury final A_REVISER 6.95)
+- Voir REVISION-final2.md (21 corrections : 19 faites, 1 en partie, 1 non faite). controle-gabarit 0 FAIL, 12 WARN ; apercu.png inchangé.
+- Cas en lignes compactes (résumés `RESUMES`, filet de couleur), rubriques renommées ; registres en 5 lignes + « Voir les autres » ;
+  chiffre FUSACQ daté et expliqué ; transition bande → fiche sans superposition ; têtes d'encre + `FiletsSituations` (cabinet,
+  contact, proposition, 404, menu mobile) ; corail réservé à la cession.
+- Reste : bande ouverte à 768/390 (aplat vide sous le dernier lien) ; à 1280×720 la bande ouverte dépasse de ~70 px.
+
+## Révision final3 (25/12/2026)
+- 22 corrections du jury final2 traitées (REVISION-final3.md) : portraits plafonnés, source FUSACQ courte, récit Fidusud,
+  section `temps-forts` des fiches, études de cas en 3/6/3 avec repère secteur, cas le plus proche pour la transmission
+  familiale, formulaire court au téléphone, « 23 » en très grand, accordéon /expertises dans la couleur.
+- controle-gabarit : 0 FAIL, 12 WARN (phrases-copiees-accueil). Reste : bande ouverte à 768 / 1280×720 (F3).

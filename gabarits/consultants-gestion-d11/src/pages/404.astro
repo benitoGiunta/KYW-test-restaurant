@@ -1,7 +1,9 @@
 ---
 // Page introuvable : description propre, pas de canonical ni de JSON-LD (SEO.astro, type 404), sortie Astro 404.html.
 import Base from '../layouts/Base.astro';
-import { e, tel } from '../data/site';
+import { e, tel, site } from '../data/site';
+// Révision final3 : la frise des cinq temps, avec une sixième case « étape introuvable » (l'idée du site jusqu'ici).
+const temps = site.methode ?? [];
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 ---
@@ -10,6 +12,12 @@ import { u } from '../lib/url';
   <section class="section">
     <div class="enveloppe pile titre-page">
       <h1>Cette page n’existe pas</h1>
+      {temps.length > 0 && (
+        <ol class="frise frise--egaree" aria-label={fr(`Les ${temps.length} temps de la méthode, et une étape introuvable`)}>
+          {temps.map((m, i) => <li><span class="frise__n">{`${i + 1}/${temps.length}`}</span><span class="frise__t">{m.titre}</span></li>)}
+          <li class="est-couvert"><span class="frise__n">{`?/${temps.length}`}</span><span class="frise__t">Étape introuvable</span></li>
+        </ol>
+      )}
       <p class="grand">{fr('L’adresse a changé ou comporte une faute. Les expertises et les opérations accompagnées restent à leur place.')}</p>
       <p class="etroit">Vous cherchiez peut-être <a class="lien" href={u('/etudes-de-cas/')}>les opérations accompagnées</a>, <a class="lien" href={u('/cabinet/#methode')}>la méthode en cinq temps</a> ou <a class="lien" href={u('/contact/')}>le formulaire d’entretien</a>.</p>
       <div class="actions">
@@ -20,3 +28,8 @@ import { u } from '../lib/url';
     </div>
   </section>
 </Base>
+
+<style>
+  .frise--egaree { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 72rem; }
+  @media (max-width: 899px) { .frise--egaree { grid-template-columns: minmax(0, 1fr); } }
+</style>

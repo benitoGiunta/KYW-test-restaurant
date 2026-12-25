@@ -1,0 +1,18 @@
+---
+// Un dossier = une phrase en grand corps, comme la phrase de l'accueil : le client et l'opération sont des blancs déjà remplis
+// (soulignés). Texte de CAS (voix.ts), structure « Client, secteur : opération. ».
+interface Props { texte: string; tag?: 'h2' | 'h3' | 'p'; classe?: string }
+const { texte, tag: Tag = 'p', classe = '' } = Astro.props;
+const [tete, ...reste] = texte.split(/\s:\s/u);
+const suite = reste.join(' : ');
+const virgule = tete.indexOf(',');
+const client = virgule > 0 ? tete.slice(0, virgule) : tete;
+const secteur = virgule > 0 ? tete.slice(virgule) : '';
+const point = suite.endsWith('.') ? '.' : '';
+const action = point ? suite.slice(0, -1) : suite;
+---
+<Tag class:list={['cas-phrase', classe]}>
+  {suite ? (
+    <><span class="cas-phrase__rempli">{client}</span>{secteur}{'\u00a0: '}<span class="cas-phrase__rempli">{action}</span>{point}</>
+  ) : texte}
+</Tag>

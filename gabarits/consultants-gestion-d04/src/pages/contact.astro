@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
-import Temoin from '../components/Temoin.astro';
 import { e, tel, parcours, adresseLigne } from '../data/site';
 import { cabinet, premierEntretien } from '../data/metier';
 import { questions, temoins } from '../data/contenu';
@@ -21,18 +20,20 @@ const adresse = adresseLigne();
       <FilAriane etapes={ariane} />
       <h1>Demander un entretien</h1>
       {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+      {p?.formulaire && <p class="vers-formulaire"><a class="bouton bouton--principal" href="#demande">{fr('Écrire votre demande')}</a></p>}
     </div>
   </section>
   <div class="partage">
-    <section class="jour pile" aria-label="Coordonnées">
+    <section class="jour" aria-label="Coordonnées">
+      <div class="collant pile">
       {tel && <p class="grand-tel"><a href={tel.href}>{tel.texte}</a></p>}
       {adresse && <address>{adresse}</address>}
       {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
       {questions.map((x) => <><h2 class="question">{x.q}</h2><p>{x.r}</p></>)}
       {cabinet.bureaux && <p><a class="lien" href={u('/cabinet/')}>Voir les autres bureaux</a></p>}
-      <Temoin verbe={temoins.contact} />
+      </div>
     </section>
-    <section class="nuit pile" aria-label="Votre demande">
+    <section class="nuit pile demande" id="demande" aria-label="Votre demande">
       <h2 class="section__titre">Votre demande</h2>
       {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande d’entretien" />}
       <MentionDonnees />
@@ -42,6 +43,9 @@ const adresse = adresseLigne();
 </Base>
 
 <style>
+  .vers-formulaire { margin-top: calc(var(--u) * 2); }
+  .demande { scroll-margin-top: var(--entete-h, 5rem); }
+  @media (min-width: 900px) { .vers-formulaire { display: none; } }
   .grand-tel a { display: inline-block; min-height: 44px; font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.2; text-decoration-color: var(--c-accent); }
   .question { font-size: var(--t-l); padding-top: var(--u); }
 </style>

@@ -3,10 +3,12 @@
 import Personne from './Personne.astro';
 import { site } from '../data/site';
 import type { Consultant } from '../data/metier';
-interface Props { consultant: Consultant }
-const { consultant: c } = Astro.props;
-const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
+interface Props { consultant: Consultant; plafond?: number | null; tailles?: string | null }
+// `plafond` : même largeur pour toute une rangée (la plus petite largeur_max de l'équipe), noms alignés.
+const { consultant: c, plafond = null, tailles = null } = Astro.props;
+const brut = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
+const max = brut && plafond ? Math.min(brut, plafond) : brut;
 ---
 <div style={max ? `max-width: ${Math.min(max, 320)}px` : undefined}>
-  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={`(min-width: 640px) ${Math.min(max ?? 320, 320)}px, ${Math.min(max ?? 320, 320)}px`} />
+  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={tailles ?? `(min-width: 640px) ${Math.min(max ?? 320, 320)}px, ${Math.min(max ?? 320, 320)}px`} />
 </div>

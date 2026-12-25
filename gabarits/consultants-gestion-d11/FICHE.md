@@ -1,11 +1,11 @@
-# Gabarit consultants-gestion-d11 « Cinq atouts »
+# Gabarit consultants-gestion-d11 « Cinq temps »
 
 ## Pour qui
 Cabinet qui vend une manière d'accompagner plus qu'un catalogue (segment démontrable : transmission). Gamme G1.
 Parcours principal : V1, demander un entretien ; secondaire : V5, demander une proposition.
 
 ## Sections
-- Accueil : phrase des atouts dont les cinq compléments basculent (signature), approche et associés, expertises
+- Accueil : question fixe « Où en est votre projet ? » et les cinq temps de la méthode qui basculent, rail des temps franchis (signature), approche et associés, expertises
   (transactions, conseil financier), dirigeants accompagnés, équipe, invitation à l'entretien.
 - /expertises (question fixe, réponse qui bascule), 8 fiches (question, déroulé en deux temps, repère, méthode,
   interventions, registre, expertises voisines).
@@ -17,8 +17,8 @@ Socle : EnTete, Formulaire, FilAriane, PiedSite, Personne, Photo, SEO, pied KYW.
 (texte générique du métier par expertise, sans fait).
 
 ## Limites
-- La signature repose sur une phrase et cinq compléments courts (`cabinet.atouts_intro`, `cabinet.atouts`) : sans
-  eux, ce gabarit n'est pas à choisir.
+- La signature repose sur les cinq temps de `methode` (titres) et leurs gloses : sans méthode en étapes, ce gabarit
+  n'est pas à choisir. Les atouts (`cabinet.atouts`) sont sur /cabinet, en intertitres avec preuve.
 - Volets épinglés seulement à partir de 1024×680 et si la section tient dans la fenêtre ; sinon liste.
 - Cinq fiches expertises restent courtes (matière du dossier).
 - Portraits bornés à 320 px.

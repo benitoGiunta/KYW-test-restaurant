@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
-import Entoure from '../components/rapport/Entoure.astro';
 import Renvoi from '../components/rapport/Renvoi.astro';
 import { site, e, tel, parcours } from '../data/site';
 import { cabinet, consultants } from '../data/metier';
@@ -12,7 +11,10 @@ import { numero, conseil, operations } from '../data/rapport';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcours('V2');
+// Révision finale : la société n'est jamais exigée (l'avertissement interdit de nommer l'entreprise à céder).
+const champs = (p?.formulaire ?? []).map((c) => (c.nom === 'societe' ? { ...c, obligatoire: false } : c));
 const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const derniere = [...champs].reverse().find((c) => !c.obligatoire)?.libelle ?? null;
 const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
 ---
 <Base title="Demander une proposition" type="contact" ariane={ariane}
@@ -28,16 +30,23 @@ const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.p
     <div class="enveloppe">
       <div class="marge">
         <div class="encadre formulaire--numerote">
-          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+          <p class="avertissement" id="avertissement"><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange')}</strong>{'\u00a0: '}<span class="souligne">{fr('ni le nom de l’entreprise à céder')}</span>{fr(', ni chiffres, ni pièce jointe. Le champ « Société » peut rester vide.')}</p>
+          {champs.length > 0 && <Formulaire champs={champs} envoyer="Demander une proposition" />}
           <MentionDonnees />
         </div>
         <aside class="note" id="note-1" aria-label="Avant d’envoyer">
-          <p><Entoure>Confidentialité</Entoure></p>
-          <p><cite>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</cite></p>
-          {expert && cabinet.labellisation_cheques?.preuve && <p>{`${expert.nom}, ${expert.role?.toLowerCase()}.`} {cabinet.labellisation_cheques.preuve}</p>}
+          <p class="note__num">Note <span class="appel">1</span>{fr(' · avant d’envoyer')}</p>
+          <p>{fr('Vous préférez en parler de vive voix ?')}</p>
           {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
           <p><a class="lien" href={u('/contact/')}>Demander plutôt un entretien</a></p>
         </aside>
+        {expert && cabinet.labellisation_cheques?.preuve && (
+          <aside class="note note--aide" id="aide-cheques" aria-label="Aide publique">
+            <p class="note__num">{fr('Aide publique : chèques-entreprises')}</p>
+            {derniere && <p class="aide__renvoi">{fr(`Pour la question « ${derniere} ».`)}</p>}
+            <p>{`${expert.nom}, ${expert.role?.toLowerCase()}.`} {cabinet.labellisation_cheques.preuve}</p>
+          </aside>
+        )}
       </div>
     </div>
   </section>
@@ -46,7 +55,7 @@ const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.p
       <div class="marge">
         <nav class="pile" aria-labelledby="sujets-titre">
           <h2 class="section__titre" id="sujets-titre">{fr('Les sujets de la demande, section par section')}</h2>
-          <p>{fr('Le choix du sujet renvoie à une section du rapport ; relisez-la avant d’écrire, elle dit ce que le cabinet y fait et ce qu’il est utile de préciser.')}</p>
+          <p>{fr('Le choix du sujet renvoie à une section du sommaire de l’accueil ; relisez-la avant d’écrire, elle dit ce que le cabinet y fait et ce qu’il est utile de préciser.')}</p>
           <ol class="sommaire">
             {[...conseil, ...operations].map((x) => <li><a href={u(`/expertises/${x.id}/`)}><span class="sommaire__num">{numero(x.id)}</span><span>{x.nom}</span></a></li>)}
           </ol>
@@ -55,3 +64,32 @@ const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.p
     </div>
   </section>
 </Base>
+
+<script>
+  // Les champs facultatifs se replient derrière un bouton placé à leur place dans le formulaire (sans script : tout reste visible).
+  const form = document.querySelector<HTMLFormElement>('.formulaire--numerote form');
+  const fac = form ? [...form.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif') && c.dataset.champ !== 'societe') : [];
+  if (form && fac.length > 1) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bouton depli';
+    const poser = (ouvert: boolean) => {
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = ouvert ? 'Masquer les précisions facultatives' : `Ajouter des précisions (${fac.length} champs facultatifs)`;
+      fac.forEach((c) => { c.style.display = ouvert ? '' : 'none'; });
+    };
+    fac[0].before(b);
+    // L'aide publique suit le champ facultatif qu'elle éclaire (repliée avec lui).
+    const aide = document.getElementById('aide-cheques');
+    if (aide) { aide.querySelector('.aide__renvoi')?.remove(); aide.classList.add('note--dans-champ'); fac[fac.length - 1].append(aide); }
+    poser(false);
+    b.addEventListener('click', () => { poser(b.getAttribute('aria-expanded') !== 'true'); if (b.getAttribute('aria-expanded') === 'true') fac[0].querySelector<HTMLElement>('input, select, textarea')?.focus(); });
+  }
+</script>
+
+<style>
+  @media (min-width: 900px) { .note--aide { grid-column: 2; grid-row: 1; align-self: end; } }
+  .avertissement { border-left: 3px solid var(--c-rouge); padding-left: 0.9rem; margin-bottom: calc(var(--u) * 1.5); max-width: 60ch; }
+  :global(.note--dans-champ) { margin: 0.75rem 0 0; max-width: 60ch; }
+  :global(.depli) { justify-self: start; }
+</style>

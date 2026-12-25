@@ -10,6 +10,7 @@ import { temps } from '../../data/temps';
 import { site, e } from '../../data/site';
 import { reperes } from '../../data/reperes';
 import { fr, de } from '../../lib/fr';
+import { lignes, missions, passages } from '../../data/voix';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -21,22 +22,50 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
 const trans = transactionsDe(x.id);
-const refs = referencesDe(x.id);
+// Révision 2 : un rapprochement (Solidfog) n'est pas une cession ; il sort de la fiche cession et de son registre.
+const rapprochements = new Set(referencesDe(x.id).filter((r) => /rapprochement/i.test(passages[r.id]?.nature ?? '')).map((r) => r.titre));
+const refs = x.id === 'cession' ? referencesDe(x.id).filter((r) => !rapprochements.has(r.titre)) : referencesDe(x.id);
 const repere = reperes[x.id] ?? null;
 const question = x.problemes?.[0] ?? null;
 // Fiche peu fournie en opérations : la méthode du dossier (cinq temps) complète la preuve.
-const etapes = trans.length + refs.length < 8 ? site.methode ?? [] : [];
+// Seulement pour les fiches qui ont un déroulé d'opération (le cinq temps finit par la signature des conventions).
+// Révision final3 (F2) : « Le chemin d'un dossier » recopiait la méthode du /cabinet sur trois fiches ; retiré.
+// Seule exception : la transmission familiale, sans voisine ni opération, tomberait sous la moitié de mots_min (FAIL).
+const etapes = x.id === 'transmission-familiale' && (x.deroule?.length ?? 0) > 0 ? site.methode ?? [] : [];
+// Déroulé « Préparation : a, b » → étape nommée et liste ; fiches sans déroulé : ce que couvre la mission (voix.ts).
+const pas = (x.deroule ?? []).map((d) => { const i = d.indexOf(':'); return i > 0 ? { titre: d.slice(0, i).trim(), texte: d.slice(i + 1).trim() } : { titre: null, texte: d }; });
+const mission = missions[x.id] ?? [];
+// Évaluation : elle se lit dans les déroulés des autres fiches (valorisation, évaluation).
+// Une entrée par fiche (révision 2 : « Acquisition » apparaissait deux fois, préparation puis action).
+const usages = x.id === 'evaluation' ? expertises.filter((y) => y.id !== x.id).map((y) => ({ y, d: (y.deroule ?? []).filter((d) => /valoris|évaluation/i.test(d)).join(' ; ') })).filter((u) => u.d) : [];
+// Le registre ne répète pas les opérations déjà racontées plus haut.
+const racontees = new Set(refs.map((r) => r.titre));
+const registre = trans.filter((t) => !racontees.has(t.titre) && !rapprochements.has(t.titre));
 const chapeau = question && question !== x.resume ? question : null;
 // Publications du cabinet rattachées par sujet (titre), contenu propre des fiches peu documentées.
 const sujets: Record<string, RegExp> = {
   'montage-financier': /financement|invest/i,
   'levee-de-fonds': /financement|invest/i,
-  'transmission-familiale': /buy out|MBO|cédant/i,
+  // L'article sur le MBO (sortie par la direction) ne parle pas de transmission familiale (révision 2).
+  'transmission-familiale': /famil/i,
   cession: /buy out|MBO|cédant/i,
   acquisition: /reprise|repreneur/i,
   evaluation: /valorisation|multiples/i,
 };
 const lectures = sujets[x.id] ? ressources.filter((r) => sujets[x.id].test(r.titre)) : [];
+// Révision 2 : l'arche porte une preuve (opérations au registre, fiches où elle intervient, publication) ; sans preuve
+// au dossier (conseil financier, reporting), pas d'arche : la phrase devient le chapeau de la colonne.
+const nOps = refs.length + registre.length;
+const preuve = nOps > 0
+  ? { titre: fr(`${nOps} ${nOps > 1 ? 'opérations accompagnées' : 'opération accompagnée'}`), liens: refs.slice(0, 3).map((r) => ({ texte: r.client, href: u(`/etudes-de-cas/#${r.id}`) })) }
+  : usages.length > 0
+    ? { titre: fr('Elle intervient dans'), liens: usages.map(({ y }) => ({ texte: y.nom, href: u(`/expertises/${y.id}/`) })) }
+    : lectures.length > 0
+      ? { titre: fr('Le cabinet l’a écrit'), liens: [{ texte: fr(`« ${lectures[0].titre} »`), href: null }] }
+      : voisines.length > 0
+        // Révision final3 (F2) : plus de fiche sans porte ; sans preuve au dossier, l'arche mène aux missions voisines.
+        ? { titre: fr('Elle se mène avec'), liens: voisines.map((y) => ({ texte: y.nom, href: u(`/expertises/${y.id}/`) })) }
+        : null;
 const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
 ---
 <Base title={x.nom} ariane={ariane}
@@ -50,18 +79,43 @@ const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'lo
   </div>
   <section class="section">
     <div class="enveloppe ouverte">
-      <Arche texte class="ouverte__arche">
-        {x.resume && <h2>{x.resume}</h2>}
-        {x.deroule?.map((d) => <p>{d}</p>)}
-      </Arche>
+      {preuve && (
+        <div class="ouverte__porte" data-ouvre>
+          <Arche texte class="ouverte__arche">
+            {lignes[x.id] && <p class="ouverte__phrase">{lignes[x.id]}</p>}
+            <p class="ouverte__preuve">{preuve.titre}</p>
+            <ul class="ouverte__liens">{preuve.liens.map((l) => <li>{l.href ? <a class="lien" href={l.href}>{l.texte}</a> : <span class="italique">{l.texte}</span>}</li>)}</ul>
+          </Arche>
+        </div>
+      )}
+      {/* Révision finale : sans preuve, la phrase tient la colonne de gauche (même grille que les fiches à arche). */}
+      {!preuve && lignes[x.id] && <div class="ouverte__marge"><p class="ouverte__phrase ouverte__phrase--seule">{lignes[x.id]}</p></div>}
       <div class="pile ouverte__suite">
+        {pas.length > 0 && (
+          <>
+            <h2 class="section__titre">{fr('Le déroulé')}</h2>
+            <ol class="filets deroule">{pas.map((d) => <li>{d.titre && <h3 class="deroule__titre">{d.titre}</h3>}<p>{d.texte}</p></li>)}</ol>
+          </>
+        )}
+        {x.resume && x.resume !== chapeau && <p class="chapeau">{x.resume}</p>}
+        {mission.length > 0 && (
+          <>
+            <h2 class="section__titre">{fr('Ce que couvre la mission')}</h2>
+            <ul class="filets">{mission.map((m) => <li>{m}</li>)}</ul>
+          </>
+        )}
+        {usages.length > 0 && (
+          <>
+            <h2 class="section__titre">{fr('Là où elle intervient')}</h2>
+            <ul class="filets">{usages.map(({ y, d }: { y: Expertise; d: string }) => <li><a class="lien" href={u(`/expertises/${y.id}/`)}>{y.nom}</a><span class="discret">{fr(` · ${d}`)}</span></li>)}</ul>
+          </>
+        )}
         {repere && (
           <>
             <h2 class="section__titre">{repere.titre}</h2>
             <p>{repere.texte}</p>
           </>
         )}
-        {famille?.texte && <p class="discret">{fr(`${famille.titre} : ${famille.texte}`)}</p>}
         <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
         {premierEntretien && <p class="italique">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
       </div>
@@ -71,7 +125,7 @@ const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'lo
   {refs.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Des ${x.id === 'levee-de-fonds' ? 'ouvertures de capital' : x.id === 'acquisition' ? 'reprises' : 'cessions'} menées`)}</h2>
+        <h2 class="section__titre">{fr('Les opérations menées')}</h2>
         <ul class="filets">
           {refs.map((r) => (
             <li><h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3><p class="discret">{r.secteur}</p>{refs.length <= 3 && r.intervention && <p class="ref__recit">{r.intervention}</p>}</li>
@@ -81,7 +135,7 @@ const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'lo
     </section>
   )}
 
-  {lectures.length > 0 && (
+  {lectures.length > 0 && x.id !== 'cession' && (
     <section class="section">
       <div class="enveloppe lectures">
         <h2 class="section__titre">{fr('Le cabinet l’a écrit')}</h2>
@@ -96,12 +150,12 @@ const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'lo
     </section>
   )}
 
-  {trans.length > 0 && (
+  {registre.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
         <ul class="filets registre">
-          {trans.map((t) => <li><p>{t.titre}</p><p class="discret">{[t.secteur, t.role].filter(Boolean).join(', ')}</p></li>)}
+          {registre.map((t) => <li><p>{t.titre}</p><p class="discret">{[t.secteur, t.role].filter(Boolean).join(', ')}</p></li>)}
         </ul>
       </div>
     </section>
@@ -124,21 +178,50 @@ const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'lo
         <h2 class="section__titre">{fr('Les portes voisines')}</h2>
         <ul class="filets">
           {voisines.map((v) => (
-            <li><h3><a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></h3>{v.problemes?.[0] && <p class="discret">{v.problemes[0]}</p>}</li>
+            <li><h3><a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></h3>{/* Fiche sans preuve au dossier : le résumé des fiches voisines (données) plutôt que leur seule question. */}
+            {v.resume ? <p>{v.resume}</p> : v.problemes?.[0] && <p class="discret">{v.problemes[0]}</p>}</li>
           ))}
         </ul>
       </div>
     </section>
   )}
 </Base>
+<script>
+  // Ouverture de l'arche de la fiche à son arrivée dans l'écran (html.motion seulement ; sinon elle est ouverte).
+  const porte = document.querySelector<HTMLElement>('[data-ouvre]');
+  if (porte && document.documentElement.classList.contains('motion')) {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { porte.classList.add('est-ouverte'); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(porte);
+  }
+</script>
 
 <style>
   .ouverte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: start; }
-  .ouverte :global(.ouverte__arche) { max-width: 30rem; width: 100%; margin-inline: auto; --creux: clamp(5rem, 12vw, 8rem); }
-  .ouverte :global(.ouverte__arche h2) { font-size: var(--t-l); line-height: 1.2; }
+  /* Une arche plus petite que celle de l'accueil, qui s'ouvre à l'arrivée (variante de la signature) sur le déroulé. */
+  .ouverte__porte { max-width: 24rem; width: 100%; margin-inline: 0; }
+  .ouverte :global(.ouverte__arche) { --creux: clamp(4.5rem, 9vw, 6rem); }
+  .ouverte:not(:has(> .ouverte__porte, > .ouverte__marge)) { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+  .ouverte__marge { padding-top: 1.25rem; border-top: 1.5px solid var(--c-accent); }
+  .ouverte :global(.ouverte__arche .arche__dedans) { justify-content: center; }
+  .ouverte__phrase { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; text-wrap: balance; max-width: 14ch; }
+  .ouverte__phrase--seule { max-width: 24ch; font-size: var(--t-xl); }
+  .ouverte__preuve { margin-top: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-accent); font-weight: 500; }
+  .ouverte__liens { display: grid; gap: 0.3rem; font-family: var(--f-titre); font-size: 1.25rem; line-height: 1.2; }
+  .deroule p { max-width: 62ch; }
+  .ouverte__pas span { display: block; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-accent); font-weight: 500; margin-top: 0.75rem; }
+  :global(html.motion) .ouverte__porte { clip-path: inset(38% 26% 0 26% round 999px 999px 0 0); transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1); }
+  :global(html.motion) .ouverte__porte :global(.arche__dedans > *) { opacity: 0; transition: opacity 0.6s ease 0.6s; }
+  :global(html.motion) .ouverte__porte.est-ouverte { clip-path: inset(-12px -12px 0 -12px round 999px 999px 0 0); }
+  :global(html.motion) .ouverte__porte.est-ouverte :global(.arche__dedans > *) { opacity: 1; }
   @media (min-width: 1024px) { .ouverte { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } }
-  .ouverte__suite :global(.section__titre) { margin-bottom: 0; }
-  .filets h3 { font-size: var(--t-l); }
+  @media (min-width: 1024px) { .ouverte__marge, .ouverte__porte { position: sticky; top: calc(var(--entete-h) + 2.5rem); } }
+  /* Révision finale : intertitres d'un cran plus petits, précédés d'un grand blanc (ils appartiennent à ce qui suit). */
+  .enveloppe .section__titre { font-size: var(--t-l); line-height: 1.15; }
+  .ouverte__suite > .section__titre { margin-top: clamp(3.5rem, 6vw, 5.5rem); margin-bottom: 0; }
+  .ouverte__suite > .section__titre:first-child { margin-top: 0; }
+  .ouverte__suite > .section__titre + * { margin-top: 1.25rem; }
+  .ouverte__suite > .actions { margin-top: clamp(3rem, 5vw, 4.5rem); }
+  .filets h3, .deroule__titre { font-size: var(--t-m); line-height: 1.25; }
   .registre { columns: 1; }
   @media (min-width: 800px) { .registre { columns: 2; column-gap: 3rem; } .registre li { break-inside: avoid; } .registre > li:first-child { border-top: 1px solid var(--c-ligne); } }
   .ref__recit { margin-top: 0.5rem; max-width: 62ch; }

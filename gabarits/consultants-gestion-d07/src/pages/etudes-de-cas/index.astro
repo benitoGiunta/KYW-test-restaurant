@@ -1,18 +1,30 @@
 ---
-// /etudes-de-cas : trois bandes (cession, acquisition, levée de fonds) ; chaque cas est déplié et repliable.
+// /etudes-de-cas : sommaire par situation, puis trois bandes ; chaque cas : résumé en aplat de sa situation
+// (qui cède, qui reprend, secteur, rôle), puis le dossier replié (situation, action, issue).
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
-import { cabinet, references, expertise } from '../../data/metier';
-import { couleur, SITUATIONS } from '../../data/situations';
+import { cabinet, references, expertise, transactions } from '../../data/metier';
+import { couleur, chiffresSources, SITUATIONS, fait, resumeCas, sansCliche, RECITS } from '../../data/situations';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.filter((r) => r.expertise === id) })).filter((g) => g.cas.length > 0);
+const chiffres = chiffresSources(cabinet.chiffres);
+// Situations sans histoire publiée : on le dit, avec le cas le plus proche d'après les faits (entreprise familiale cédée).
+const absentes = SITUATIONS.filter((id) => !references.some((r) => r.expertise === id)).map((id) => expertise(id)!).filter(Boolean);
+const proche = references.find((r) => r.id === 'fidusud') ?? null;
+const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const lignes = (r: (typeof references)[number]) => ([
-  ['L’entreprise', r.contexte],
-  ['Notre rôle', r.intervention],
-  ['La suite', r.resultat],
+  ['L’entreprise', sansCliche(r.contexte)],
+  ['L’opération', RECITS[r.id]?.operation ?? fait(r.intervention)],
+  ['La suite', RECITS[r.id]?.suite ?? r.resultat],
+] as [string, string | null][]).filter((l) => l[1]);
+// Rôle du cabinet : seulement quand l'opération du registre porte exactement le titre du cas.
+const role = (r: (typeof references)[number]) => transactions.find((t) => t.titre.trim() === r.titre.trim())?.role ?? null;
+const resume = (r: (typeof references)[number]) => ([
+  ['Secteur', r.secteur ? r.secteur.charAt(0).toUpperCase() + r.secteur.slice(1) : null],
+  ['Rôle du cabinet', role(r) ? role(r)!.charAt(0).toUpperCase() + role(r)!.slice(1) : null],
 ] as [string, string | null][]).filter((l) => l[1]);
 ---
 <Base title="Études de cas" type="references" ariane={ariane}
@@ -21,7 +33,21 @@ const lignes = (r: (typeof references)[number]) => ([
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>{fr(`${references.length} histoires d’entreprises`)}</h1>
-      <p class="chapeau">{fr('Cherchez la situation qui ressemble à la vôtre, puis lisez qui a repris quoi, et comment la suite s’est organisée.')}</p>
+      <p class="chapeau">{fr(`Cherchez la situation qui ressemble à la vôtre, puis lisez qui a repris quoi, et comment la suite s’est organisée.`)}</p>
+      <nav class="sommaire-cas" aria-label="Les histoires par situation">
+        {groupes.map((g) => (
+          <div>
+            <h2 data-couleur={couleur(g.x.id)}>{fr(`${g.x.nom} (${g.cas.length})`)}</h2>
+            <ul>{g.cas.map((r) => <li><a href={`#${r.id}`}>{r.client}</a></li>)}</ul>
+          </div>
+        ))}
+        {absentes.map((x) => (
+          <div>
+            <h2 data-couleur={couleur(x.id)}>{fr(`${x.nom} (0)`)}</h2>
+            <p class="sommaire-cas__absente">{fr('Pas encore d’histoire publiée.')}{proche && <> {fr('La plus proche :')} <a href={`#${proche.id}`}>{proche.client.split(' (')[0]}</a>{fr(', entreprise familiale cédée.')}</>}</p>
+          </div>
+        ))}
+      </nav>
     </div>
   </section>
 
@@ -30,13 +56,18 @@ const lignes = (r: (typeof references)[number]) => ([
       <h2 class="intertitre" data-couleur={couleur(g.x.id)}><span class="enveloppe">{g.x.nom}</span></h2>
       <div class="enveloppe">
         {g.cas.map((r) => (
-          <details class="cas" id={r.id} open>
-            <summary><h3>{r.client}</h3><span class="discret">{[r.annee, r.secteur].filter(Boolean).join(' · ')}</span></summary>
-            <p class="cas__titre">{r.titre}</p>
-            <dl>
-              {lignes(r).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-            </dl>
-          </details>
+          <article class="cas" id={r.id} data-couleur={couleur(g.x.id)}>
+            <h3 class="cas__nom">{r.client}</h3>
+            <p class="cas__resume">{fr(resumeCas(r))}</p>
+            {r.secteur && <p class="cas__repere" data-couleur={couleur(g.x.id)}><span class="sr-only">{fr('Secteur : ')}</span>{fr(majuscule(r.secteur))}</p>}
+            {role(r) && <p class="cas__meta">{fr(`Rôle du cabinet : ${role(r)}`)}</p>}
+            <details class="cas__dossier">
+              <summary>{r.resultat ? 'L’entreprise, l’opération et la suite' : 'L’entreprise et l’opération'}</summary>
+              <dl class="cas__recit">
+                {lignes(r).map(([k, v]) => <div><dt>{fr(k)}</dt><dd>{v}</dd></div>)}
+              </dl>
+            </details>
+          </article>
         ))}
       </div>
     </section>
@@ -44,13 +75,19 @@ const lignes = (r: (typeof references)[number]) => ([
 
   <section class="section">
     <div class="enveloppe pile">
-      {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`Au total : ${c.valeur} ${c.libelle}. C’est un chiffre déclaré par le cabinet.`)}</p>)}
+      {chiffres.map((c) => <><p class="chiffre-grand"><span class="chiffre-grand__valeur">{c.valeur}</span> <span class="chiffre-grand__libelle">{fr(c.libelle)}</span></p>{c.source && <p class="chiffre__source">{fr(`${c.source}.`)}</p>}</>)}
       <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
     </div>
   </section>
 </Base>
 <script>
-  // Une ancre (#id) vers un cas replié le rouvre.
-  const d = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  if (d instanceof HTMLDetailsElement) d.open = true;
+  // Une ancre venue d'une autre page (#synaco) ouvre le dossier du cas visé.
+  const ouvrirCas = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const d = document.getElementById(id)?.querySelector<HTMLDetailsElement>('.cas__dossier');
+    if (d) d.open = true;
+  };
+  ouvrirCas();
+  addEventListener('hashchange', ouvrirCas);
 </script>

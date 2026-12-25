@@ -73,3 +73,32 @@
 ## Phase 3, étape heros (essai 1/2) : FAITE le 2026-12-24
 - Build OK (23 pages) ; capture-gabarit complète : 1040 captures, 0 erreur ; controle-gabarit : 0 FAIL, 0 WARN
   (`qa/controle-heros.json`). Aucune retouche de code. FICHE.md, RAPPORT.md, apercu.png à jour. Rien de commité.
+
+## Révision 1 (jury p1, A_REVISER 6,3) : FAITE le 2026-12-25
+- 20 corrections traitées (19 faites, la n° 12 gardée dans le système sans attribution, consigne 17) : détail dans REVISION-1.md.
+- `LeCabinet` = rappel court ; /etudes-de-cas : premier cas ouvert, récits titrés, registre groupé et replié ; bande en ratio.
+- controle-gabarit : 0 FAIL, 11 WARN page-pauvre (`qa/controle-revision.json`). Rien de commité.
+
+## Révision 2 (jury p2, A_REVISER 6,65) : FAITE le 2026-12-25
+- 25 corrections : 21 faites, 1 en partie (fiches minces : liste « Ce que recouvre la mission »), 3 non faites
+  (signature des cas et expertises et visage de /proposition : consignes 17 et 20, sans donnée ; logo KYW : socle). Détail : REVISION-2.md.
+- Fiche d'expertise : deux colonnes égales, cas en bande pleine largeur (situation, cabinet, issue), registre replié
+  après 5 lignes, famille en bas ; `colonnes--elargir` retiré des fiches. /etudes-de-cas : cas ouvert sur toute la largeur.
+- Accueil : section des parcours fondue dans les portraits (phrase + « Lire le parcours ») ; chiffre 23 en grand, source en note.
+- Fiches de personne : même cadre 3:4 de 480 px, collant ; bureaux en une ligne. /contact : formulaire en tête. 404 : trois vignettes.
+- controle-gabarit : 0 FAIL, 13 WARN page-pauvre (`qa/controle-revision.json`). apercu.png recopié. Rien de commité.
+
+## Révision finale (revue de collection) : FAITE le 2026-12-25
+- 5 corrections faites (F0 méta-discours, F1 visages /cabinet, F1 rôle du cas selon garde-fou 3.2, F1 cas repliés à 390, F2 transition portrait étendue aux vignettes et texte qui monte après le portrait). Détail : REVISION-collection.md.
+- Nouveaux éléments : `operationDuCas`, `roleCourt`, `titreCas`, `roleCas` (voix.ts) ; `CAS_OUVERTS` (fiche d'expertise) ; `profil-texte` (transition).
+- controle-gabarit : voir REVISION-collection.md. Rien de commité.
+
+## Révision final 2 (jury final, A_REVISER 6,65) : FAITE le 2026-12-25
+- 22 corrections : 19 faites, 1 en partie (blocs communs des profils, page-pauvre), 2 non faites (signature déjà en place ; visage de /proposition, consigne 20). Détail : REVISION-final2.md.
+- Nouveaux : `typeCas`, `lienPublication` (voix.ts), prop `tailles` de TroisAssocies, `.profil__marge`/`.profil__complement`.
+- controle-gabarit (port 5488 du serveur déjà lancé) : 0 FAIL, 14 WARN page-pauvre. apercu.png recopié. Rien de commité.
+
+## Révision final 3 (jury final, A_REVISER 6,6) : FAITE le 2026-12-25
+- 28 corrections : 24 faites, 2 en partie (moment signature sans lien associé → opérations, consigne 17 ; fiches maigres), 2 non faites (mention FUSACQ, écarts au cahier). Détail : REVISION-final3.md.
+- Accueil : portraits 540 px à 1440×900 (60 vh), nom sous la photo, bio en volet au survol/focus/toucher. Nouveau composant `OperationsCabinet` (remplace `LeCabinet` sur fiches de personne et fiches sans cas). Cas d'expertise repliés partout.
+- controle-gabarit (port 5488) : 0 FAIL, 13 WARN page-pauvre. apercu.png recopié. Rien de commité.

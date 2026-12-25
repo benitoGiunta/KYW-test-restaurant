@@ -15,12 +15,12 @@ export interface Reperes {
 const brut: Record<string, Reperes> = {
   cession: {
     temps: {
-      'Préparation': 'Avant le premier contact, nous regardons l’entreprise comme un repreneur la regardera : qui décide, qui tient les clients, ce que disent les comptes. La valorisation et les documents de présentation se construisent sur cette lecture.',
-      Action: 'Les acquéreurs sont approchés avec discrétion, puis les échanges s’organisent jusqu’aux conventions. Nous tenons le fil entre vos conseils habituels, l’avocat et la banque de l’acheteur, pour que le calendrier reste le vôtre.',
+      'Préparation': 'Le premier temps réunit la réflexion stratégique et le diagnostic pré-cession, puis la valorisation de l’entreprise et les documents de présentation remis aux repreneurs.',
+      Action: 'Viennent ensuite la recherche d’acquéreurs, la prise de contact, la coordination du processus de cession, les négociations et les conventions. Chaque étape fait intervenir d’autres conseils : avocat, comptable, banque de l’acheteur.',
     },
     points: [
       ['Le profil des repreneurs', 'Concurrent, investisseur, cadre de la maison ou repreneur individuel : chacun regarde autre chose et ne lit pas le dossier de la même façon.'],
-      ['La discrétion', 'Le personnel, les clients et les fournisseurs ne doivent pas apprendre la vente par la rumeur. Les contacts se prennent un par un.'],
+      ['La discrétion', 'Dans une cession, le personnel, les clients et les fournisseurs ne devraient pas apprendre la vente par la rumeur : la confidentialité se pose dès le premier contact.'],
       ['Ce que vous voulez après', 'Partir vite, accompagner le repreneur un temps ou garder une part : chaque choix change la liste des acquéreurs à approcher.'],
     ],
   },
@@ -37,7 +37,7 @@ const brut: Record<string, Reperes> = {
   },
   'transmission-familiale': {
     temps: {
-      'Préparation': 'Trois calendriers se posent côte à côte : celui du parent qui se retire, celui de l’enfant qui reprend et celui de l’entreprise, avec ses clients et son équipe. Les faire coïncider est le premier travail.',
+      'Préparation': 'Trois calendriers se posent côte à côte : celui du parent qui se retire, celui de l’enfant qui reprend et celui de l’entreprise, avec ses clients et son équipe. Les faire coïncider est le premier travail. Viennent ensuite les questions que chaque famille se pose : vendre, donner ou combiner les deux, et à quel moment en parler au personnel ?',
       Action: 'Quand une partie de la famille reste hors de l’entreprise, la médiation aide chacun à trouver sa place. Le montage se construit ensuite avec vos conseils, jusqu’à l’acte de vente, de donation ou de succession.',
     },
     points: [
@@ -73,7 +73,7 @@ const brut: Record<string, Reperes> = {
     lecture: [
       'Une valorisation sert rarement à une seule chose : préparer une vente, accueillir un associé, organiser une transmission, régler le départ d’un actionnaire ou simplement savoir où l’on en est.',
       'Le chiffre final compte moins que le raisonnement qui le porte. Un acheteur, un banquier ou un associé discutera chaque hypothèse ; elles doivent pouvoir se défendre une à une.',
-      'Le travail part des comptes des derniers exercices, de ce que vous savez de votre marché et d’un échange franc sur les points faibles : ceux qu’un acheteur trouverait de toute façon.',
+      'Le cabinet retient, parmi les méthodes de valorisation, celles qui conviennent à l’entreprise ou à la branche d’activités concernée.',
     ],
     points: [
       ['Les comptes retraités', 'Les éléments exceptionnels ou propres au dirigeant sont mis à part, pour lire la rentabilité que verrait un repreneur.'],
@@ -84,8 +84,8 @@ const brut: Record<string, Reperes> = {
   'montage-financier': {
     lecture: [
       'Un investissement, un rachat ou un refinancement se défend devant un banquier ou un investisseur avec des chiffres qui tiennent ensemble. Le business plan raconte le projet ; le modèle financier montre ce qu’il rapporte et ce qu’il coûte.',
-      'Nous construisons ces outils avec vous, pour que vous puissiez les présenter vous-même et les tenir à jour ensuite.',
       'Un dossier bien construit sert plus d’une fois : il prépare la rencontre avec la banque, éclaire un conseil d’administration et devient la référence pour suivre le projet une fois lancé.',
+      'Les questions qui reviennent avant un tel dossier : le projet se finance-t-il par la société seule ou faut-il un partenaire ? Quelle part de risque la banque acceptera-t-elle de porter ? Quels chiffres faudra-t-il suivre une fois le projet lancé pour vérifier qu’il tient ses promesses ?',
     ],
     points: [
       ['L’opportunité', 'Le projet vaut-il d’être mené, et à quelles conditions ?'],
@@ -96,8 +96,7 @@ const brut: Record<string, Reperes> = {
   reporting: {
     lecture: [
       'Quand les résultats ne se lisent qu’à la clôture des comptes, il est souvent trop tard pour réagir. Un reporting régulier rapproche le chiffre de la décision.',
-      'Le système part de ce que vous suivez déjà : il s’ajoute aux outils en place au lieu de les remplacer, et reste assez simple pour être tenu dans la durée par votre équipe.',
-      'La mise en place se fait avec la personne qui tiendra les chiffres au quotidien, dans l’entreprise ou chez votre comptable, pour que le tableau de bord vive sans nous.',
+      'Les questions qui reviennent : quels chiffres regarder chaque mois, qui les prépare, et comment les présenter pour qu’un associé, un banquier ou un repreneur les lise sans explication ? Un bon tableau de bord répond aussi à une question simple : la trésorerie tiendra-t-elle les prochains mois ?',
     ],
     points: [
       ['Les bons indicateurs', 'Marge, trésorerie, carnet de commandes : quelques chiffres choisis pour votre activité, pas une liste sans fin.'],

@@ -13,7 +13,12 @@ import { u } from '../lib/url';
 const p = parcours('V2');
 const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
 const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
-const visage = associes[0];
+// Le portrait en marge est celui de la personne dont parle la phrase de labellisation (Thierry Dehout) ; à défaut, un associé.
+const visage = expert ?? associes[0];
+// Jury final 2 : obligatoires d'abord, puis les facultatifs (repliés par le script), le message en dernier.
+const tous = p?.formulaire ?? [];
+const estMessage = (c: { type: string }) => c.type === 'message';
+const champs = [...tous.filter((c) => c.obligatoire && !estMessage(c)), ...tous.filter((c) => !c.obligatoire && !estMessage(c)), ...tous.filter(estMessage)];
 ---
 <Base title="Demander une proposition" type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
@@ -32,7 +37,7 @@ const visage = associes[0];
   <section class="section">
     <div class="enveloppe colonnes" style="--n:2">
       <div class="pile">
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        {p?.formulaire && <Formulaire champs={champs} envoyer="Demander une proposition" />}
         <MentionDonnees />
         <p><a class="lien appel-texte" href={u('/contact/')}>Préférer un premier entretien</a></p>
       </div>
@@ -41,19 +46,36 @@ const visage = associes[0];
           <figure class="marge__portrait">
             <Photo src={visage.photo} sizes="(min-width: 900px) 320px, 240px" largeurs={[320, 480]} />
             <figcaption><a class="lien appel-texte" href={u(`/cabinet/${visage.id}/`)}>{fr(`${visage.nom}, ${visage.role?.toLowerCase()}`)}</a></figcaption>
+            {expert && visage.id === expert.id && cabinet.labellisation_cheques?.preuve && <p class="marge__preuve">{cabinet.labellisation_cheques.preuve}</p>}
           </figure>
         )}
         {site.methode && (
           <>
             <h2 class="bloc">{fr('Comment se déroule une mission')}</h2>
             <ol class="lignes">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+            <p><a class="lien appel-texte" href={u('/cabinet/#methode')}>{fr('La méthode en détail')}</a></p>
           </>
         )}
-        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {expert && visage?.id !== expert.id && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
       </aside>
     </div>
   </section>
+  <script>
+    // Facultatifs regroupés dans un bloc replié (sans script, tout reste visible).
+    const form = document.querySelector('form');
+    const facs = form ? [...form.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif') && !c.querySelector('textarea')) : [];
+    if (facs.length > 1) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'replier'; b.setAttribute('aria-expanded', 'false');
+      const texte = (o: boolean) => `${o ? 'Masquer' : 'Préciser'} les ${facs.length} champs facultatifs`;
+      b.textContent = texte(false);
+      facs[0].before(b);
+      const poser = (o: boolean) => { facs.forEach((c) => { c.style.display = o ? '' : 'none'; }); b.setAttribute('aria-expanded', String(o)); b.textContent = texte(o); };
+      poser(false);
+      b.addEventListener('click', () => poser(b.getAttribute('aria-expanded') !== 'true'));
+    }
+  </script>
 </Base>
 
 <style>
@@ -62,5 +84,18 @@ const visage = associes[0];
   .bloc { font-size: var(--t-m); }
   .avertissement { padding-left: 1rem; border-left: 8px solid var(--c-accent); font-weight: 500; }
   .marge__portrait { max-width: 320px; }
+  @media (max-width: 899px) {
+    .marge .marge__portrait { max-width: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 calc(var(--u) * 3); align-items: start; margin-bottom: calc(var(--u) * 4); }
+    /* Jury final 3 : au téléphone, photo puis légende empilées, alignées en haut, marge avant le titre suivant. */
+    @media (max-width: 599px) {
+      .marge .marge__portrait { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+      .marge .marge__portrait > :global(*) { grid-column: 1 !important; grid-row: auto !important; }
+      .marge .marge__portrait > :global(:first-child) { max-width: 16rem; }
+    }
+    .marge .marge__portrait > :global(*:not(:first-child)) { grid-column: 2; }
+    .marge .marge__portrait > :global(:first-child) { grid-row: 1 / span 3; }
+  }
+  :global(.replier) { display: inline-flex; align-items: center; min-height: 44px; margin-block: 0.5rem; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .marge__preuve { margin-top: 0.5rem; }
   .marge__portrait :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 </style>

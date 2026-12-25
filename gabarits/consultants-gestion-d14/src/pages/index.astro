@@ -1,35 +1,50 @@
 ---
-// Accueil : h1, grand panneau et ligne des bureaux, opérations, deux familles, associés, affiliations, entretien.
+// Accueil : h1, grand panneau et ligne des cinq temps (cas au choix), bureaux en liste, opérations, deux familles, associés, affiliations, entretien.
 import Base from '../layouts/Base.astro';
-import LigneBureaux from '../components/LigneBureaux.astro';
+import LigneParcours from '../components/LigneParcours.astro';
+import Panneaux from '../components/Panneaux.astro';
 import Operation from '../components/Operation.astro';
 import Photo from '../components/Photo.astro';
 import { site, e, tel } from '../data/site';
-import { cabinet, consultants, references, expertises, premierEntretien } from '../data/metier';
-import { autresBureaux, enMots } from '../data/bureaux';
+import { cabinet, consultants, references, expertises, premierEntretien, transactions } from '../data/metier';
+import { bureaux, enMots } from '../data/bureaux';
 import { familleVoix } from '../data/voix';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 
 const rue = e.adresse?.rue ?? '';
-const [voie] = rue.split(',');
-const lieu = voie.charAt(0).toLowerCase() + voie.slice(1);
+const premier = bureaux[0]?.commune;
+const dernier = bureaux[bureaux.length - 1]?.commune;
 const associes = consultants.filter((c) => c.role === 'Associé' && c.photo);
 const chiffre = cabinet.chiffres?.[0];
+// Libellé du chiffre coupé à « , classement » : ce qui est compté, puis la source (classement) posée à côté.
+const [quoi, ...resteSource] = (chiffre?.libelle ?? '').split(/,\s*(?=classement)/);
+const source = resteSource.join(', ');
+const nb = Number(chiffre?.valeur) || 0;
 ---
 <Base title={fr(`Transmission d’entreprise à ${e.adresse?.commune}`)} image={associes[0]?.photo}
   description={fr(`${e.nom}, ${rue} à ${e.adresse?.commune} : cession, acquisition, transmission familiale et finance d’entreprise pour les PME.`)}>
   <div class="ouverture" data-motion="ligne">
   <div class="enveloppe accueil__tete">
-    <h1>{fr(`Transmission d’entreprise, ${lieu} à ${e.adresse?.commune}`)}</h1>
+    <h1>{fr(`Céder, reprendre ou transmettre une PME : un cabinet de conseil basé à ${e.adresse?.commune}`)}</h1>
     <div class="accueil__chapo">
-      {site.zone?.note && <p>{fr(`${rue}, et ${enMots(autresBureaux)} autres bureaux : ${e.nom} accompagne les PME de ${site.zone.note}.`)}</p>}
-      <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+      {site.zone?.note && <p>{fr(`${e.nom} accompagne les dirigeants de PME de ${site.zone.note}, depuis ${enMots(bureaux.length)} bureaux, de ${premier} à ${dernier}.`)}</p>}
+      <a class="lien accueil__voir" href="#titre-operations">{fr('Voir les opérations accompagnées')}</a>
     </div>
   </div>
 
-  <LigneBureaux />
+  <LigneParcours />
   </div>
+
+  <section class="section" aria-labelledby="titre-bureaux">
+    <div class="enveloppe">
+      <div class="pile bureaux__tete">
+        <h2 class="section__titre" id="titre-bureaux">{fr(`${enMots(bureaux.length).replace(/^./, (c) => c.toUpperCase())} bureaux, de ${premier} à ${dernier}`)}</h2>
+        <p>{fr('Chaque adresse mène au formulaire de rendez-vous, avec le bureau choisi.')}</p>
+      </div>
+      <Panneaux cible={u('/contact/')} compacte />
+    </div>
+  </section>
 
   <section class="section" aria-labelledby="titre-operations">
     <div class="enveloppe">
@@ -37,10 +52,29 @@ const chiffre = cabinet.chiffres?.[0];
       <div class="trois" data-motion>
         {references.slice(0, 3).map((r) => <Operation cas={r} />)}
       </div>
-      {chiffre && <p class="accueil__chiffre">{fr(`${chiffre.valeur} ${chiffre.libelle}, chiffre déclaré par le cabinet.`)}</p>}
-      <p><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
+      <p class="accueil__tous"><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
     </div>
   </section>
+
+  {chiffre && (
+    <section class="bande" aria-label={fr('Le cabinet en chiffres')}>
+      <div class="enveloppe bande__corps">
+        <p class="bande__valeur">{chiffre.valeur}</p>
+        <div class="bande__texte">
+          <p class="bande__libelle">{fr(`${quoi.charAt(0).toUpperCase() + quoi.slice(1)}${/classement fusacq 2025/i.test(source) ? ' au classement FUSACQ 2025' : ''}`)}</p>
+          {source && <p class="bande__source">{fr(source.replace(/^classement fusacq 2025\s*/i, '').replace(/^\((.*)\)$/, '$1').replace(/^./, (c) => c.toUpperCase()))}.</p>}
+          {/* Jury final 3 (F2 contenu) : ce que compte chaque total du site, dans un même cadre. */}
+          <p class="bande__source">{fr(`Opérations 2026 : ${transactions.length}, dont ${references.length} racontées en études de cas.`)}</p>
+        </div>
+        {/* Jury final 2 : le chiffre en affiche, une station par transaction sur le trait de la signature. */}
+        {nb > 0 && nb <= 60 && (
+          <ol class="bande__stations" aria-hidden="true" style={`--nb: ${nb}`}>
+            {Array.from({ length: nb }, () => <li></li>)}
+          </ol>
+        )}
+      </div>
+    </section>
+  )}
 
   {cabinet.familles_services && (
     <section class="section" aria-labelledby="titre-familles">
@@ -113,10 +147,36 @@ const chiffre = cabinet.chiffres?.[0];
   .ouverture { background: var(--c-fond); }
   .accueil__tete { padding-block: calc(var(--u) * 2) calc(var(--u) * 2); }
   .accueil__tete h1 { max-width: 19em; }
+  /* Révision finale : titre resserré (deux lignes à 1440) pour que la ligne des cinq temps tienne au premier écran. */
+  @media (min-width: 900px) {
+    .accueil__tete { padding-block: calc(var(--u) * 1.5) calc(var(--u) * 1.25); }
+    .accueil__tete h1 { max-width: 24em; font-size: min(var(--t-xxl), 4rem, 7.4vh); }
+    .accueil__chapo { margin-top: var(--u); }
+  }
   .accueil__chapo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); margin-top: calc(var(--u) * 1.5); }
   .accueil__chapo p { max-width: 52ch; font-size: var(--t-m); line-height: 1.4; }
-  .accueil__chiffre { margin-top: calc(var(--u) * 4); padding-block: var(--u); border-block: 1px solid var(--c-ligne); max-width: none; font-size: var(--t-m); }
-  .accueil__chiffre + p { margin-top: var(--u); }
+  .accueil__voir { font-size: var(--t-m); }
+  .bureaux__tete { margin-bottom: calc(var(--u) * 2); }
+  .accueil__tous { margin-top: calc(var(--u) * 2); }
+  /* Bande pleine couleur : le chiffre composé en grand, sur la plaque verte de la signature. */
+  .bande { background: var(--c-accent); color: var(--c-sur-accent); --focus: var(--focus-accent); padding-block: calc(var(--u) * 6); }
+  .bande__corps { display: grid; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); align-items: end; }
+  /* Le chiffre reste sous le h1 (consigne : h1 plus grand texte) : même formule que le h1, à 94 %. */
+  .bande__valeur { font-size: calc(var(--t-xxl) * 0.8); font-weight: 800; letter-spacing: -0.04em; line-height: 0.85; max-width: none; }
+  .bande__texte { display: grid; gap: calc(var(--u) * 0.75); max-width: 40ch; }
+  .bande__libelle { font-size: var(--t-l); font-weight: 800; line-height: 1.15; }
+  .bande__source { font-size: var(--t-texte); line-height: 1.4; opacity: 0.92; }
+  .bande__stations { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 1fr)); margin: calc(var(--u) * 3) 0 0; padding: 0; list-style: none; }
+  .bande__stations::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; background: rgb(255 255 255 / 0.6); }
+  .bande__stations li { position: relative; justify-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--c-accent); border: 3px solid #fff; box-sizing: border-box; }
+  /* Jury final 3 (F2 design) : la ligne des 23 à l'échelle des stations de la signature. */
+  @media (min-width: 900px) { .bande__stations::before { height: 4px; } .bande__stations li { width: 22px; height: 22px; border-width: 4px; } .bande__stations li:nth-child(5n) { background: #fff; } }
+  @media (max-width: 639px) { .bande__stations li { width: 8px; height: 8px; border-width: 2px; } }
+  @media (min-width: 720px) { .bande__corps { grid-template-columns: auto minmax(0, 1fr); } }
+  @media (min-width: 900px) {
+    .bande { padding-block: calc(var(--u) * 5); }
+    .bande__valeur { font-size: calc(min(var(--t-xxl), 4rem, 7.4vh) * 0.94); }
+  }
   .familles { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 3); align-items: start; }
   @media (min-width: 720px) { .familles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .associes { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); margin-bottom: var(--u); }

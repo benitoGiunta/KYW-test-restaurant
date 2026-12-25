@@ -342,3 +342,331 @@ html.entrees main { overflow-x: clip; }
 /* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 main { flex: 1 0 auto; }
+
+/* ===== Révision 1 (25/12/2026) ===== */
+/* Route → frise d'étapes : une bande fine segmentée (faite en aplat léger, présente en aplat plein, à venir en filet),
+   lue par la légende écrite dessous (acte, rang dans l'acte). Plus de colonnes verticales. */
+.planche__route, .planche--index .planche__route, .planche--fiche .planche__route, .etape-form__route {
+  flex: 0 0 auto; display: flex; align-items: stretch; gap: 3px; height: 8px; min-height: 0; max-height: none; margin: 0; }
+.planche__route > li { height: auto; background: none; box-shadow: inset 0 0 0 1px var(--c-texte); transform-origin: left; }
+.planche__route > li.est-relais, .planche--index .planche__route > li.est-relais { margin-left: 0.75rem; }
+.planche__route > li.est-faite { background: rgb(47 56 62 / 0.35); box-shadow: none; }
+.planche--fonce .planche__route > li.est-faite { background: rgb(244 243 239 / 0.4); }
+.planche__route > li.est-ici { background: var(--c-texte); box-shadow: none; }
+.etape-form__route { max-width: 12rem; }
+@keyframes d12-route { from { transform: scaleX(0); } }
+.planche__legende { font-size: var(--t-petit); font-weight: 600; margin-top: -0.4rem; }
+.planche--etape .planche__titre { margin-top: auto; }
+.planche--fiche .planche__titre { margin-top: 0; }
+.planche__livrable { display: grid; gap: 0.2rem; border-top: 1px solid var(--c-ligne); padding-top: 0.6rem; }
+.planche__livrable > span { font-size: var(--t-petit); font-weight: 600; }
+/* Dernière planche « Votre levée » : planche ouverte, à remplir (filet, sans aplat), plus large. */
+.planche--ouverte { --c-texte: #F4F3EF; --c-discret: #E3E6E8; --c-ligne: rgb(244 243 239 / 0.4); --focus: #7FC6E0; background: transparent; outline: 2px solid #F4F3EF; outline-offset: -2px; }
+.planche--ouverte .bouton--principal { background: var(--c-accent-vif); color: var(--c-fonce); border-color: var(--c-accent-vif); }
+.rangee__piste > li.planche--ouverte { flex-basis: min(90%, 27rem); }
+/* Index compact entre 768 et 1279 px (12 planches) : « 01 / 12 » au lieu d'une ligne de numéros. */
+.rangee__compte { display: none; margin: 0; font-family: var(--f-titre); font-weight: 700; font-size: 1.5rem; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .rangee--nombreuse .rangee__index, .rangee--nombreuse .rangee__curseur { display: none; }
+  .rangee--nombreuse .rangee__compte { display: block; flex: 1 1 0; text-align: center; }
+}
+/* Rangée empilée en téléphone (études de cas) : les cartes se suivent, sans glisser. */
+@media (max-width: 767px) {
+  .rangee--empile .rangee__piste { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; scroll-snap-type: none; }
+  .rangee--empile .rangee__piste::after { content: none; }
+  .rangee--empile .rangee__piste > li { scale: none !important; }
+  .rangee--empile .rangee__commandes, .rangee--empile .rangee__trait { display: none; }
+}
+.cas__detail > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.cas__detail > h4 { margin-top: var(--u); }
+.registre__groupe + .registre__groupe { margin-top: calc(var(--u) * 2.5); }
+.registre__groupe .sous-titre { margin-bottom: calc(var(--u) * 0.5); }
+/* Grille de quatre planches (expertises, sujets d'une fiche, 404) : tout est visible, rien à faire glisser. */
+.quatuor { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u); grid-template-columns: minmax(0, 1fr); }
+.quatuor > li { margin: 0; }
+@media (min-width: 640px) { .quatuor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .quatuor { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ailleurs { margin-top: calc(var(--u) * 2); }
+/* Équipe du cabinet : grille de fiches, première phrase visible, parcours dépliable. */
+.equipe-grille { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.equipe-grille > li { margin: 0; }
+@media (min-width: 768px) { .equipe-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .equipe-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 479px) { .equipe-grille { gap: 0.6rem; } .equipe-grille > li { padding: 0.75rem; } .equipe-grille .personne__role { font-size: var(--t-petit); } }
+.equipe-grille .portrait { margin-inline: auto; }
+.equipe__resume { margin: 0; }
+.equipe__detail > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 0.25em; }
+.equipe__detail[open] > summary { margin-bottom: var(--u); }
+.equipe__detail > * + * { margin-top: var(--u); }
+.equipe__detail ul { list-style: none; padding: 0; }
+/* Accueil : rythme des sections (ardoise, puis claire, puis foncée) et intertitre décollé. */
+.section--claire { --c-texte: #2F383E; --c-discret: #4B555C; --c-ligne: rgb(47 56 62 / 0.28); --focus: #2F383E; background: var(--c-planche); color: var(--c-texte); }
+.section--foncee { background: var(--c-fonce); }
+.conseil-bloc { margin-top: calc(var(--u) * 3.5); }
+@media (max-width: 639px) {
+  .section--claire ul.equipe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .section--claire ul.equipe figcaption { font-size: var(--t-petit); }
+}
+@media (max-width: 1023px) { .scene__titre h1 { font-size: clamp(2.75rem, 1.2rem + 7.5vw, 6rem); line-height: 0.94; } }
+/* Têtes des pages intérieures en téléphone : la planche se réduit à son numéro et à sa frise (« 04 · Transactions »). */
+@media (max-width: 767px) {
+  .tete-coll { gap: var(--u); }
+  .tete-coll .planche--index { display: none; }
+}
+/* Mouvement réduit : le titre ne reste plus figé, les planches passent en grille pleine largeur, hauteurs au contenu. */
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+  .scene { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .scene__titre { position: static; height: auto; border-right: 0; padding-bottom: 0; }
+  .scene__rail .rangee__piste { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .scene__rail .rangee__piste .planche { min-height: 0; }
+}
+/* 404 : planche centrée, trois destinations dessous. */
+.page-404 { max-width: 40rem; margin-inline: auto; }
+.destinations { max-width: 64rem; margin: calc(var(--u) * 2) auto 0; }
+@media (min-width: 1280px) { .destinations { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Planches de l'accueil : hauteur ramenée au contenu (la frise ne remplit plus le milieu). */
+@media (min-width: 1024px) { .scene__rail .rangee__piste .planche { min-height: min(52svh, 29rem); } }
+/* Levées accompagnées : l'intervention en extrait (quatre lignes), le dossier complet est sur /etudes-de-cas. */
+.planche__phrase { margin: 0; }
+.equipe-grille .portrait { max-width: min(100%, 13rem) !important; }
+
+/* ===== Révision 2 (jury p2) ===== */
+/* Accueil ≥ 1024 : titre en haut sur toute la largeur (deux lignes), rangée dessous. Trois planches exactement dans la
+   fenêtre de la rangée (bornée aux marges) : centrée sur une planche, la rangée s'arrête sur le bord des voisines. */
+@media (min-width: 1024px) {
+  .scene { --bord: max(var(--marge), calc((100% - var(--largeur)) / 2)); grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .scene__titre { padding-inline: var(--bord); position: static; height: auto; border-right: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 4); row-gap: calc(var(--u) * 1.25); align-items: end; padding-block: calc(var(--u) * 2.5) calc(var(--u) * 1.5); }
+  .scene__titre h1 { grid-column: 1 / -1; font-size: min(8.6cqi, 7.5rem); line-height: 0.92; }
+  .scene__titre .chapeau { grid-column: 1; margin: 0; }
+  .scene__titre .actions { grid-column: 2; margin: 0; }
+  .scene__rail { padding-top: 0; }
+  .scene__rail .rangee__piste { --planche-l: calc((100% - 2 * var(--u)) / 3); padding-inline: 0; margin-inline: var(--bord); scroll-padding-inline: 0; }
+  .scene__rail .rangee__commandes { padding-inline: var(--bord); }
+  .scene__rail .rangee__trait { margin-inline: var(--bord); }
+  .scene__rail .rangee__piste > li.planche--ouverte { flex-basis: var(--planche-l); }
+  .scene__rail .rangee__piste .planche { min-height: min(44svh, 25rem); }
+}
+/* Atouts titrés (bloc entretien). */
+.atouts { display: grid; gap: var(--u); margin: 0; }
+.atouts > div { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+.atouts dt { margin-bottom: 0.3rem; }
+.atouts dd { margin: 0; }
+/* Études de cas : résumé, détail à la demande avec un signe de dépliage. */
+.cas__resume { margin: 0; }
+.cas__detail > summary { list-style: none; gap: 0.6rem; text-decoration: underline; text-underline-offset: 0.25em; }
+.cas__detail > summary::-webkit-details-marker { display: none; }
+.cas__detail > summary::before { content: ''; flex: 0 0 auto; width: 0.55em; height: 0.55em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s; }
+.cas__detail[open] > summary::before { transform: rotate(45deg) translate(-0.1em, -0.1em); }
+.cas__detail[open] > summary { margin-bottom: 0.4rem; }
+/* Temps fort : le chiffre du cabinet, source en petite note. */
+.chiffre-fort { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin: 0; }
+.chiffre-fort__valeur { font-family: var(--f-titre); font-weight: 700; font-size: clamp(3rem, 2rem + 3vw, 4.5rem); line-height: 1; color: var(--c-texte); }
+.chiffre-fort__libelle { flex: 1 1 16rem; color: var(--c-texte); }
+.note-source { font-size: var(--t-petit); color: var(--c-discret); margin: 0.25rem 0 0; }
+/* Registre : intertitres décollés, noms des parties en relief. */
+#registre .registre__groupe:first-of-type { margin-top: calc(var(--u) * 2.5); }
+.registre__groupe .sous-titre { margin-bottom: calc(var(--u) * 0.75); }
+.registre__secteur { display: block; font-size: var(--t-petit); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-discret); }
+.registre__titre { display: block; font-size: var(--t-m); line-height: 1.3; }
+/* Cabinet : fiches d'égale hauteur, détail au bas. */
+.equipe-grille { align-items: stretch; }
+.equipe-grille > li { display: flex; flex-direction: column; }
+.publication__meta { font-size: var(--t-petit); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-discret); margin: 0; }
+/* Corps plus grand à 1440 (jury : corps jugé petit). */
+:root { --t-texte: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem); }
+/* Entrée d'une planche : glissement seul, sans fondu (pendant le fondu, l'encre foncée de la planche passait sur
+   l'ardoise à 2,18:1 ; contrôle : contraste /expertises/montage-financier/ et /contact/). */
+html.entrees .planche[data-entree]:not(.est-vu), html.entrees [data-entree]:not(.est-vu):has(.planche) { opacity: 1; }
+/* Fiches sans déroulé : sujets décollés de l'intertitre (le corps agrandi plaçait leurs titres sous l'en-tête collant au
+   pas de défilement du contrôle, faux contraste 2,18:1 sur /expertises/montage-financier/). */
+.section > .enveloppe.pile > ol.quatuor:first-child { padding-top: calc(var(--u) * 2.5); }
+
+/* ===== Revue de collection ===== */
+/* Accueil : le chiffre et les levées sous le H1. */
+.scene__preuves { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem calc(var(--u) * 3); }
+.scene__preuves p { margin: 0; }
+.scene__chiffre { font-family: var(--f-titre); font-size: 2rem; line-height: 1; }
+/* Commandes au-dessus de la rangée : trait sous les boutons, petit écart avant les planches. */
+.scene__rail .rangee__trait { margin-bottom: var(--u); }
+@media (min-width: 1024px) {
+  .scene__titre .scene__preuves { grid-column: 1 / -1; }
+}
+/* La quatrième planche dépasse au bord droit. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .scene__rail .rangee__piste { --planche-l: calc((100% - 3 * var(--u) - 6rem) / 3); margin-right: 0; }
+}
+/* Cabinet en téléphone : une colonne, portrait et nom côte à côte, parcours en pleine largeur. */
+@media (max-width: 599px) {
+  .equipe-grille { grid-template-columns: minmax(0, 1fr); }
+  .equipe-grille .portrait { grid-template-columns: 7rem minmax(0, 1fr); align-items: end; max-width: 100% !important; margin-inline: 0; justify-self: stretch; }
+}
+/* Sous 1024, les commandes restent sous la rangée (le titre et les preuves occupent déjà l'écran). */
+@media (max-width: 1023px) {
+  .scene__rail .rangee { display: flex; flex-direction: column; }
+  .scene__rail .rangee__piste { order: -1; }
+  .scene__preuves { font-size: var(--t-petit); }
+  .scene__rail .rangee__trait { margin-bottom: 0; }
+}
+
+/* ===== Révision finale 2 (jury final) ===== */
+/* Paire d'actions : la différence dite en une phrase. */
+.note-actions { flex: 1 0 100%; max-width: 44rem; margin: 0.5rem 0 0; font-size: var(--t-petit); }
+/* Études de cas : index d'ancres au téléphone (la planche d'index de la tête est masquée sous 768). */
+.index-cas { display: none; }
+@media (max-width: 767px) {
+  .index-cas { display: grid; gap: 0.5rem; margin-top: var(--u); }
+  .index-cas ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--u); }
+  .index-cas li a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .index-cas li a .index-cas__num { flex: 0 0 auto; min-width: 2.2ch; white-space: nowrap; overflow-wrap: normal; font-family: var(--f-titre); font-weight: 700; display: inline-block; text-decoration: none; }
+  .index-cas li a span + span { min-width: 0; }
+  .index-cas > .lien { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  /* Rangées nombreuses : compteur « 05 / 12 » au lieu des douze carrés. */
+  .rangee--nombreuse .rangee__index, .rangee--nombreuse .rangee__curseur { display: none; }
+  .rangee--nombreuse .rangee__compte { display: block; flex: 1 1 0; text-align: center; }
+}
+/* Route d'un dossier : parcourue jusqu'à la dernière étape. */
+.planche__route--cas { margin-block: 0.25rem 0; }
+/* Équipe : fiches à leur hauteur (plus de vide sous les textes courts), texte décollé du portrait. */
+.equipe-grille { align-items: start; }
+.equipe-grille .equipe__detail { margin-top: 0; }
+.equipe__resume { margin-top: 0.75rem; }
+/* Longues lectures : corps un cran plus grand à 1440. */
+:root { --t-texte: clamp(1.0625rem, 0.92rem + 0.5vw, 1.3125rem); }
+/* Lien d'en-tête des planches de place : cible de 24 px au moins. */
+.places .planche__phase a { display: inline-flex; align-items: center; min-height: 1.5rem; color: inherit; }
+/* Accueil : haut de page resserré pour montrer une planche entière, « Pour vous » compris, au premier écran. */
+@media (min-width: 1024px) {
+  .scene__titre { padding-block: calc(var(--u) * 1.25) calc(var(--u) * 0.75); row-gap: calc(var(--u) * 0.6); }
+  .scene__titre h1 { font-size: min(6.6cqi, 6rem); }
+  .scene__rail .rangee__trait { margin-bottom: calc(var(--u) * 0.5); }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  .scene__titre h1 { font-size: min(5.4cqi, 4.5rem); }
+  .scene__titre .scene__preuves { font-size: var(--t-petit); }
+}
+@media (max-width: 767px) {
+  .scene__titre h1 { font-size: clamp(2.25rem, 0.9rem + 6vw, 3rem); }
+  .scene__titre { gap: calc(var(--u) * 0.6); }
+  .scene__titre .chapeau { font-size: var(--t-petit); }
+}
+
+/* ── Révision finale 3 (jury final 3) ─────────────────────────────────────────────────────────────── */
+/* Route de l'accueil : quatre tronçons nommés en grand sur un trait continu (préparation, action, levées faites,
+   arrivée = planche 12) ; ils remplacent l'index 01-12 et mènent à la première planche de leur tronçon. */
+.rangee__commandes:has(.troncons) .rangee__index,
+.rangee__commandes:has(.troncons) .rangee__curseur,
+.rangee__commandes:has(.troncons) .rangee__compte { display: none !important; }
+.troncons { list-style: none; margin: 0; padding: 0; display: flex; order: -1; flex: 1 0 100%; min-width: 0; }
+.troncon { flex: var(--n) 1 0; min-width: 0; margin: 0; }
+.troncon button { position: relative; width: 100%; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.5rem;
+  padding: 0.2rem 0.9rem 0.85rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.troncon__nom { font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.125rem, 0.55rem + 1.35vw, 2.125rem); line-height: 1; }
+.troncon__nums { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.troncon button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; box-shadow: inset 0 0 0 1.5px var(--c-texte); }
+.troncon button::before { content: ''; position: absolute; left: 0; bottom: -4px; width: 4px; height: 16px; background: var(--c-texte); }
+.troncon:first-child button::before { content: none; }
+.troncon.est-faite button::after { background: var(--c-texte); }
+.troncon.est-ici button::after { background: var(--c-accent-vif); box-shadow: none; }
+.troncon--arrivee button { padding-right: 1.6rem; }
+.troncon--arrivee button::after { right: 0.9rem; }
+.troncon--arrivee .troncon__nums::after { content: ''; position: absolute; right: 0; bottom: -6px; width: 20px; height: 20px; background: var(--c-texte); }
+.troncon--arrivee.est-ici .troncon__nums::after { background: var(--c-accent-vif); }
+@media (hover: hover) and (pointer: fine) { .troncon button:hover .troncon__nom { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; } }
+@media (min-width: 1024px) { .troncons { order: 0; flex: 1 1 0; margin-inline: calc(var(--u) * 1.5); } }
+@media (max-width: 767px) {
+  .troncon__nums { display: none; }
+  .troncon button { padding-right: 0.4rem; }
+  .troncon--arrivee button { padding-right: 1.4rem; }
+  .troncon--arrivee .troncon__nums { display: inline; font-size: 0; }
+}
+.planche__temps-fort { font-weight: 700; }
+
+/* Tête de l'accueil : chapeau et bouton groupés à gauche, preuves à droite (chiffre en grand), rangée détachée. */
+.scene__cession { max-width: 40rem; }
+.scene__preuve-chiffre { display: flex; align-items: baseline; gap: 0.5rem; }
+@media (min-width: 1024px) {
+  .scene__titre { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .scene__titre .chapeau { grid-column: 1; grid-row: 2; max-width: 34rem; }
+  .scene__titre .actions { grid-column: 1; grid-row: 3; }
+  .scene__titre .scene__preuves { grid-column: 2; grid-row: 2 / 4; display: grid; gap: 0.4rem; font-size: 1rem; }
+  .scene__titre .scene__chiffre { font-size: clamp(2.5rem, 1rem + 2.6vw, 3.75rem); }
+  .scene__rail { margin-top: calc(var(--u) * 1.5); }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  .scene__titre .scene__preuves { font-size: 1rem; }
+  .scene__titre .scene__chiffre { font-size: 2.5rem; }
+  .scene__rail { margin-top: calc(var(--u) * 0.75); }
+}
+
+/* Petits textes sur ardoise : 16 px, encre pleine ; index des têtes en cibles de 44 px. */
+.note-actions, .note-source { font-size: 1rem; color: var(--c-texte); }
+.planche__liens { font-size: 1rem; }
+.planche__liens a, .planche__liens > li > span:not([aria-current]), .planche__liens [aria-current] { min-height: 44px; align-items: center; padding-block: 0.3rem; }
+.planche__liens-num { font-size: 1.125rem; }
+
+/* Études de cas : un dossier ouvert n'étire plus ses voisins. */
+.rangee--large .rangee__piste { align-items: flex-start; }
+.cas__fiche dt { font-weight: 700; }
+.troncon--arrivee { flex: 0 0 auto; }
+.troncon__nom { white-space: nowrap; }
+/* Fenêtres basses : la tête se resserre (chapeau et bouton sur une ligne, preuves sur deux) et les planches perdent
+   leur réserve, pour que « Pour vous » et le lien du dossier restent dans le premier écran. */
+@media (min-width: 1024px) and (max-height: 960px) {
+  .scene .planche__num { font-size: clamp(2.5rem, 1.5rem + 1.8vw, 3.25rem); }
+  .scene .planche--etape .planche__titre { margin-top: 0.25rem; }
+  .scene .planche--colonne { gap: calc(var(--u) * 0.6); }
+  .scene .troncon button { padding-bottom: 0.7rem; }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  .scene__titre { grid-template-columns: minmax(0, 1fr) auto; }
+  .scene__titre .chapeau { grid-column: 1; grid-row: 2; max-width: none; align-self: center; }
+  .scene__titre .actions { grid-column: 2; grid-row: 2; align-self: center; }
+  .scene__titre .scene__preuves { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem calc(var(--u) * 2); }
+  .scene__titre .scene__cession { flex: 1 0 100%; max-width: none; }
+  .scene__titre .scene__chiffre { font-size: 2rem; }
+  .scene .planche { padding-block: 1rem; }
+  .scene .planche__num { font-size: 2.25rem; }
+  .scene .planche__titre { font-size: 1.5rem; }
+  .scene .planche__texte, .scene .planche__livrable, .scene .planche__phrase { font-size: 1rem; line-height: 1.4; }
+  .scene .planche--colonne { gap: 0.45rem; }
+  .scene .planche__route { margin-block: 0; }
+}
+/* Moment d'échelle par type de page (titre de famille, équipe, registre), toujours sous le h1. */
+.section__titre--echelle { font-size: clamp(1.75rem, 0.5rem + 4.6vw, 5rem); line-height: 0.95; }
+.echelle__chiffre { font-size: 1.25em; }
+/* Têtes intérieures : titre et panneau alignés en haut. */
+@media (min-width: 768px) { .tete-coll { align-items: start; } }
+/* Fiches : missions liées à la largeur d'une carte. */
+.trio.places { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+/* Une seule pagination sous 768 : « 01 / n » partout. */
+@media (max-width: 767px) {
+  .rangee__index, .rangee__curseur { display: none !important; }
+  .rangee__compte { display: block; flex: 1 1 0; text-align: center; }
+}
+/* Équipe : cartes d'égale hauteur par rangée, dernière rangée composée (11 = 4 + 4 + 3 ; 3 + 3 + 3 + 2 ; 2 × 5 + 1). */
+.equipe-grille { align-items: stretch; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.equipe-grille > li { grid-column: span 6; }
+.equipe-grille > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .equipe-grille { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .equipe-grille > li, .equipe-grille > li:last-child:nth-child(odd) { grid-column: span 4; }
+  .equipe-grille > li:nth-last-child(-n + 2):nth-child(3n + 1), .equipe-grille > li:nth-last-child(-n + 2):nth-child(3n + 1) ~ li { grid-column: span 6; }
+}
+@media (min-width: 1280px) {
+  .equipe-grille > li, .equipe-grille > li:last-child:nth-child(odd), .equipe-grille > li:nth-last-child(-n + 2):nth-child(3n + 1), .equipe-grille > li:nth-last-child(-n + 2):nth-child(3n + 1) ~ li { grid-column: span 3; }
+  .equipe-grille > li:nth-last-child(-n + 3):nth-child(4n + 1), .equipe-grille > li:nth-last-child(-n + 3):nth-child(4n + 1) ~ li { grid-column: span 4; }
+}
+.equipe-grille > li { min-width: 0; }
+@media (max-width: 767px) {
+  .equipe-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .equipe-grille > li { grid-column: auto; }
+  .equipe-grille > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  .equipe-grille .portrait { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .equipe-grille .personne__nom, .equipe-grille .personne__role { overflow-wrap: anywhere; }
+  .equipe-grille > li:last-child:nth-child(odd) .portrait { grid-template-columns: 7rem minmax(0, 1fr); align-items: end; }
+}
+
+/* Passe défauts communs (25/12) : une adresse e-mail longue se coupe dans sa colonne à 360 et 390 px. */
+.lien[href^="mailto:"] { max-width: 100%; overflow-wrap: anywhere; }

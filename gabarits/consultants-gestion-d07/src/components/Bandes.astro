@@ -6,6 +6,7 @@ import { situations, couleur, question } from '../data/situations';
 import { transactionsDe, referencesDe } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+const ARTICLE: Record<string, string> = { cession: 'la ', acquisition: 'l’', 'transmission-familiale': 'la ', 'levee-de-fonds': 'la ' };
 ---
 <div class="bandes" data-bandes>
   {situations.map((x) => {
@@ -13,11 +14,12 @@ import { u } from '../lib/url';
     const secteurs = [...new Set(ops.map((t) => t.secteur).filter(Boolean))].slice(0, 6);
     const cas = referencesDe(x.id);
     return (
-      <div class="bande" data-bande data-couleur={couleur(x.id)} data-besoin={x.nom}>
+      <div class="bande" data-bande data-id={x.id} data-couleur={couleur(x.id)} data-besoin={x.nom}>
         <h2 class="bande__tete">
           <button type="button" class="bande__bouton" id={`bande-${x.id}`} aria-expanded="false" aria-controls={`panneau-${x.id}`}>
             <span class="bande__nom">{x.nom}</span>
             <span class="bande__question">{question(x)}</span>
+            <span class="bande__signe" aria-hidden="true"></span>
           </button>
         </h2>
         <div class="bande__panneau" id={`panneau-${x.id}`} role="region" aria-labelledby={`bande-${x.id}`}>
@@ -25,15 +27,16 @@ import { u } from '../lib/url';
             {x.deroule && x.deroule.length > 0 && <Deroule lignes={x.deroule} />}
             {ops.length > 0 && (
               <div class="bande__ops">
-                <h3>{fr(`${ops.length} opérations de ce type au registre`)}</h3>
+                <h3><a href={u(`/expertises/${x.id}/#registre`)}>{fr(`${ops.length} opérations de ce type au registre`)}</a></h3>
                 {secteurs.length > 0 && <ul class="etiquettes">{secteurs.map((s) => <li>{s}</li>)}</ul>}
               </div>
             )}
-            {cas.length > 0 && <p class="bande__cas">{fr(cas.length > 1 ? 'Études de cas :' : 'Étude de cas :')} {cas.slice(0, 3).map((r, i) => <>{i > 0 && ', '}<a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></>)}</p>}
-            <p><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Tout sur ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}`)}</a></p>
+            {cas.length > 0 && <p class="bande__cas">{fr(cas.length > 1 ? 'Études de cas :' : 'Étude de cas :')} {cas.slice(0, 3).map((r, i, l) => <><span class="insecable"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>{i < l.length - 1 && ','}</span>{i < l.length - 1 && ' '}</>)}</p>}
+            <p class="bande__vers-form"><a class="bouton" href="#entretien" data-vers-form>{fr('Demander un entretien sur cette situation')}</a></p>
+            <p><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Tout sur ${ARTICLE[x.id] ?? ''}${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}`)}</a></p>
           </div>
           <div class="bande__entretien">
-            <p class="bande__invite">{fr('Parlons-en : la situation est déjà indiquée, vous pouvez la changer.')}</p>
+            <p class="bande__invite">{fr('La situation est déjà indiquée ; vous pouvez la changer.')}</p>
             <div data-hote></div>
           </div>
         </div>
@@ -57,6 +60,11 @@ import { u } from '../lib/url';
     const forme = document.querySelector<HTMLElement>('[data-entretien]');
     const foyer = forme?.parentElement ?? null;
     const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    // Sous 1200 px le formulaire reste en bas de page (prérempli) : la bande ouverte et les trois filets tiennent dans l'écran.
+    const large = matchMedia('(min-width: 1200px)');
+    // cible du cadrage, mesurée dans l'état final avant que les hauteurs ne s'animent
+    let cibleCadre = 0;
+    const mesurerCadre = () => { cibleCadre = retour.getBoundingClientRect().top + scrollY - (document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0); };
     const DUREE = 500;
     const COURBE = 'cubic-bezier(0.7, 0, 0.25, 1)';
     let fin = 0;
@@ -69,9 +77,19 @@ import { u } from '../lib/url';
       });
       heros.classList.toggle('a-choisi', i >= 0);
       retour.hidden = i < 0;
+      // le choix suit le reste de la page : histoires de la situation devant, bandeau d'appel à sa couleur
+      const id = i >= 0 ? bandes[i].dataset.id! : '';
+      if (id) document.documentElement.dataset.choix = id; else delete document.documentElement.dataset.choix;
+      document.querySelectorAll<HTMLElement>('[data-situation]').forEach((el) => {
+        el.classList.toggle('est-choisie', !!id && el.dataset.situation === id);
+        el.classList.toggle('est-autre', !!id && el.dataset.situation !== id);
+      });
+      document.querySelectorAll<HTMLElement>('[data-suit-choix]').forEach((el) => {
+        if (id) el.dataset.couleur = bandes[i].dataset.couleur!; else delete el.dataset.couleur;
+      });
       if (!forme || !foyer) return;
-      const hote = i >= 0 ? bandes[i].querySelector<HTMLElement>('[data-hote]')! : foyer;
-      hote.append(forme);
+      const hote = i >= 0 && large.matches ? bandes[i].querySelector<HTMLElement>('[data-hote]')! : foyer;
+      if (forme.parentElement !== hote) hote.append(forme);
       const s = forme.querySelector<HTMLSelectElement>('select[name="besoin"]');
       if (s && i >= 0) s.value = bandes[i].dataset.besoin!;
     };
@@ -79,17 +97,19 @@ import { u } from '../lib/url';
     const ouvrir = (i: number) => {
       const cibles = [encre, ...bandes];
       const animer = !calme.matches && typeof encre.animate === 'function';
-      if (!animer) { etat(i); return; }
+      if (!animer) { etat(i); mesurerCadre(); return; }
       heros.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       heros.classList.remove('en-mouvement');
       const etaitFilet = bandes.map((b) => b.classList.contains('est-filet'));
       const avant = cibles.map((el) => el.getBoundingClientRect().height);
       const hautAvant = i >= 0 ? bandes[i].getBoundingClientRect().top : 0;
       etat(i);
+      mesurerCadre();
       const apres = cibles.map((el) => el.getBoundingClientRect().height);
       // La bande ouverte grandit d'abord jusqu'au bas de l'écran (les filets du dessous restent visibles à
       // mi-course), puis prend sa hauteur entière dans le dernier cinquième, hors de la vue.
-      const plafond = i >= 0 ? innerHeight - hautAvant - 8 * (bandes.length - 1 - i) : 0;
+      const filet = 44;
+      const plafond = i >= 0 ? innerHeight - hautAvant - filet * (bandes.length - 1 - i) : 0;
       heros.classList.add('en-mouvement');
       const anims: Animation[] = [];
       cibles.forEach((el, k) => {
@@ -101,7 +121,7 @@ import { u } from '../lib/url';
         anims.push(el.animate(images, { duration: DUREE, easing: COURBE }));
       });
       bandes.forEach((b, k) => {
-        const tete = b.querySelector<HTMLElement>('.bande__tete')!;
+        const tete = b.querySelector<HTMLElement>('.bande__question')!;
         const devientFilet = b.classList.contains('est-filet') && !etaitFilet[k];
         const quitteFilet = etaitFilet[k] && !b.classList.contains('est-filet');
         if (devientFilet) {
@@ -114,10 +134,11 @@ import { u } from '../lib/url';
       });
       if (i >= 0) {
         // le panneau entre quand la bande a pris sa place : déroulé, opérations, puis entretien
-        const morceaux = [...bandes[i].querySelectorAll<HTMLElement>('.bande__suite > *, .bande__entretien')];
+        // l'entretien d'abord (le but du geste), puis la suite en cascade
+        const morceaux = [...bandes[i].querySelectorAll<HTMLElement>('.bande__entretien, .bande__suite > *')];
         morceaux.forEach((m, r) => anims.push(m.animate(
-          { opacity: [0, 1], translate: ['0 1.25rem', '0 0'] },
-          { duration: 360, delay: 260 + r * 60, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' },
+          { opacity: [0, 1], translate: ['0 1rem', '0 0'] },
+          { duration: 320, delay: 120 + r * 50, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' },
         )));
       }
       const n = ++fin;
@@ -129,6 +150,14 @@ import { u } from '../lib/url';
       }).catch(() => {});
     };
 
+    // Après le choix : la bande ouverte se cale sous l'en-tête, retour aux quatre situations au-dessus, filets dessous.
+    const cadrer = () => {
+      if (!heros.classList.contains('en-mouvement')) mesurerCadre();
+      scrollTo({ top: Math.max(0, cibleCadre), behavior: calme.matches ? 'auto' : 'smooth' });
+      // sans mouvement : recalage après coup (la mise en page finale n'est sûre qu'à l'image suivante)
+      if (calme.matches) requestAnimationFrame(() => requestAnimationFrame(() => { const d = retour.getBoundingClientRect().top - (document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0); if (Math.abs(d) > 2) scrollBy(0, d); }));
+    };
+    large.addEventListener('change', () => etat(bandes.findIndex((b) => b.classList.contains('est-ouverte'))));
     const ramener = () => {
       // la bande ouverte se lit sous le titre : on remonte au héros si on l'a quitté
       const cible = heros.getBoundingClientRect().top + scrollY - (document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0);
@@ -139,13 +168,13 @@ import { u } from '../lib/url';
       bouton.addEventListener('click', () => {
         const fermer = bouton.getAttribute('aria-expanded') === 'true';
         ouvrir(fermer ? -1 : i);
-        ramener();
+        if (fermer) ramener(); else cadrer();
       });
       bouton.addEventListener('keydown', (ev) => {
         if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
           ev.preventDefault();
           const k = (i + (ev.key === 'ArrowDown' ? 1 : -1) + bandes.length) % bandes.length;
-          if (heros.classList.contains('a-choisi')) { ouvrir(k); ramener(); }
+          if (heros.classList.contains('a-choisi')) { ouvrir(k); cadrer(); }
           boutons[k].focus({ preventScroll: true });
         }
       });

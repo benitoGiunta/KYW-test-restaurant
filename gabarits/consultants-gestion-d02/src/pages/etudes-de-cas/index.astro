@@ -5,7 +5,10 @@ import Facade from '../../components/Facade.astro';
 import Chemise from '../../components/Chemise.astro';
 import Appels from '../../components/Appels.astro';
 import { e } from '../../data/site';
-import { references, expertise } from '../../data/metier';
+import { references, nature, premierePhrase, transactions } from '../../data/metier';
+import Registre from '../../components/Registre.astro';
+const natures = [...new Set(references.map((r) => nature(r)).filter(Boolean))] as string[];
+const cle = (n: string | null) => (n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-');
 import { voix } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -13,22 +16,29 @@ const ariane = [{ libelle: 'Les dossiers', href: u('/etudes-de-cas/') }];
 ---
 <Base title="Les dossiers" type="liste" ariane={ariane}
   description={fr(`Les opérations accompagnées par ${e.nom} : contexte, intervention et suite de chaque dossier de transmission, de reprise ou de levée de fonds.`)}>
-  <Facade ariane={ariane} rubrique={null}>
-    <h1>{voix.etudes.titre}</h1>
+  <Facade ariane={ariane} rubrique={null} rang={0}>
+    <h1 slot="titre">{voix.etudes.titre}</h1>
     <p class="chapeau">{voix.etudes.intro}</p>
   </Facade>
 
   <section class="section">
     <div class="enveloppe">
+      <div class="dossiers">
+      <fieldset class="filtres">
+        <legend class="sr-only">{voix.etudes.filtres}</legend>
+        <label><input type="radio" name="filtre" value="tous" checked /><span>{voix.etudes.tous} ({references.length})</span></label>
+        {natures.map((n) => <label><input type="radio" name="filtre" value={cle(n)} /><span>{n} ({references.filter((r) => nature(r) === n).length})</span></label>)}
+      </fieldset>
+      <style set:html={natures.map((n) => `.dossiers:has(input[value='${cle(n)}']:checked) .plat:not([data-nature='${cle(n)}']) { order: 1; margin-top: -1.1rem; } .dossiers:has(input[value='${cle(n)}']:checked) .plat:not([open]):not([data-nature='${cle(n)}']) .plat__face { display: none; } .dossiers:has(input[value='${cle(n)}']:checked) .plat:not([data-nature='${cle(n)}']) .plat__onglet { background: var(--grain), var(--c-kraft-fond); }`).join('\n')} />
       <div class="a-plat">
-        {references.map((r, i) => (
-          <details class="plat" id={r.id} open={i === 0}>
+        {references.map((r) => (
+          <details class="plat" id={r.id} data-nature={cle(nature(r))}>
             <summary>
               <span class="plat__onglet">{r.client}</span>
               <span class="plat__face">
                 <h2>{r.titre.replace(/\s*!\s*$/, '')}</h2>
-                <span class="plat__meta">{[r.expertise ? expertise(r.expertise)?.nom : null, r.secteur, r.annee].filter(Boolean).join(' · ')}</span>
-                {r.resultat && <span class="plat__resultat">{r.resultat}</span>}
+                <span class="plat__meta">{[nature(r), r.secteur, r.annee].filter(Boolean).join(' · ')}</span>
+                {r.resultat && <span class="plat__resultat">{premierePhrase(r.resultat)}</span>}
                 <span class="plat__geste">{voix.etudes.lire}</span>
               </span>
             </summary>
@@ -36,6 +46,19 @@ const ariane = [{ libelle: 'Les dossiers', href: u('/etudes-de-cas/') }];
           </details>
         ))}
       </div>
+      <nav class="index-dossiers" aria-label={voix.etudes.index}>
+        <p class="index-dossiers__titre">{voix.etudes.index}</p>
+        <ol>{references.map((r) => <li><a href={`#${r.id}`}><strong>{r.client}</strong><span>{nature(r)}</span></a></li>)}</ol>
+      </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="registre">
+    <div class="enveloppe">
+      <h2 class="section__titre">{voix.accueil.registreTitre}</h2>
+      <p class="chapeau">{voix.accueil.registreIntro}</p>
+      <div style="margin-top:2rem"><Registre lignes={transactions} apercu={voix.accueil.registreApercu} voir={voix.accueil.registreVoir} /></div>
     </div>
   </section>
 

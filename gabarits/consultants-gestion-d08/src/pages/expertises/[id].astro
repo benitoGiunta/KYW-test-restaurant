@@ -4,9 +4,10 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Phrase from '../../components/Phrase.astro';
+import CasPhrase from '../../components/CasPhrase.astro';
 import { site, e, tel } from '../../data/site';
 import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { QUESTIONS, CAS, TEMPS_COURTS, PREMIER_PAS } from '../../data/voix';
+import { QUESTIONS, CAS, PREMIER_PAS, DEROULE_PHRASES, VERBES, RESUMES, LIVRABLES } from '../../data/voix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -17,10 +18,13 @@ const x = expertise(Astro.params.id!)!;
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
 const refs = referencesDe(x.id);
-const ops = transactionsDe(x.id);
+// Les opérations déjà racontées en études de cas ne reviennent pas au registre de la fiche.
+const ops = transactionsDe(x.id).filter((t) => !refs.some((r) => r.titre === t.titre));
 const question = QUESTIONS[x.id] ?? (x.deroule?.length ? null : PREMIER_PAS);
 // Fiche peu documentée : la mission racontée temps par temps (titres du dossier, phrases d'exemples.json).
-const temps = refs.length + ops.length < 3 && site.methode ? site.methode : null;
+const livrables = LIVRABLES[x.id] ?? null;
+// Deux ou trois lignes propres au besoin avant la phrase (jury final, F1).
+const chapeau = RESUMES[x.id] ?? (x.resume && !x.resume.endsWith('?') ? x.resume : null);
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" fond="accent" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
@@ -34,7 +38,10 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
           <h1>{x.nom}</h1>
           {famille && <p class="entete-fiche__famille">{famille.titre}</p>}
         </div>
-        <div id="phrase" class="entete-fiche__phrase"><Phrase variante="fiche" besoin={x.id} /></div>
+        <div class="entete-fiche__propre">
+          {chapeau && <p class="entete-fiche__chapeau">{chapeau}</p>}
+          <p class="entete-fiche__amorce">{fr('Je souhaite')}{' '}<a class="entete-fiche__trou" href="#phrase">{VERBES[x.id] ?? x.nom.toLowerCase()}</a><span class="entete-fiche__suite">{fr('… votre demande commence ainsi et se complète juste après ce que nous faisons.')}</span></p>
+        </div>
       </div>
     </div>
   </section>
@@ -43,47 +50,47 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <div class="enveloppe colonnes">
       <h2 class="section__titre">{fr('Ce que nous faisons')}</h2>
       <div class="pile">
-        {x.resume && !x.resume.endsWith('?') && <p class="chapeau">{x.resume}</p>}
+        {!RESUMES[x.id] && x.resume && !x.resume.endsWith('?') && x.deroule?.length ? <p class="chapeau">{x.resume}</p> : null}
         {x.deroule && x.deroule.length > 0 && (
-          <ol class="deroule">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+          <ol class="deroule">{(DEROULE_PHRASES[x.id] ?? x.deroule).map((d) => <li>{d}</li>)}</ol>
         )}
+        {livrables && <><ul class="livrables">{livrables.faits.map((t) => <li>{t}</li>)}</ul><h3>{fr('Une situation fréquente')}</h3><p>{livrables.exemple}</p></>}
         {question && <><h3>{question.q}</h3><p>{question.r}</p></>}
+        {site.methode && <p class="fiche__methode">{fr(`Chaque mission suit les ${site.methode.length} temps du cabinet,`)}{' '}<a class="lien" href={u('/cabinet/#methode')}>{fr('de la réflexion au bouclage')}</a>.</p>}
       </div>
+    </div>
+  </section>
+
+  <section class="ton-outremer section section--phrase" aria-labelledby="t-demande">
+    <div class="enveloppe">
+      <h2 class="section__titre" id="t-demande">{fr('Votre demande, en une phrase')}</h2>
+      <div id="phrase" class="entete-fiche__phrase"><Phrase variante="fiche" besoin={x.id} /></div>
     </div>
   </section>
 
   {refs.length > 0 && (
     <section class="ton-blanc section">
       <div class="enveloppe colonnes">
-        <h2 class="section__titre">{fr('Dossiers publiés')}</h2>
+        <h2 class="section__titre">{fr('Études de cas')}</h2>
         <ul class="cas-courts">
-          {refs.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>{CAS[r.id] && <p>{CAS[r.id]}</p>}</li>)}
+          {refs.map((r) => <li><a class="cas-lien" href={u(`/etudes-de-cas/#${r.id}`)}>{CAS[r.id] ? <CasPhrase texte={CAS[r.id]} tag="h3" classe="cas-phrase--grand" /> : <h3>{r.titre}</h3>}</a></li>)}
         </ul>
       </div>
     </section>
   )}
 
-  {temps && (
-    <section class="ton-blanc section">
-      <div class="enveloppe colonnes">
-        <h2 class="section__titre">{fr('Comment la mission avance')}</h2>
-        <ol class="methode methode--courte">
-          {temps.map((m, i) => <li><h3>{m.titre}</h3>{TEMPS_COURTS[i] && <p>{TEMPS_COURTS[i]}</p>}</li>)}
-        </ol>
-      </div>
-    </section>
-  )}
 
   {ops.length > 0 && (
     <section class="ton-clair section">
       <div class="enveloppe colonnes">
-        <h2 class="section__titre">{fr('Au registre')}</h2>
+        <h2 class="section__titre">{fr('Opérations 2026')}</h2>
         <ul class="lignes lignes--fines">
           {ops.map((t) => <li><span class="lignes__q">{t.titre}</span><span class="lignes__r">{t.secteur}</span></li>)}
         </ul>
       </div>
     </section>
   )}
+
 
   <section class="ton-fonce section">
     <div class="enveloppe colonnes">
@@ -92,7 +99,6 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
         <ul class="lignes lignes--fines">
           {voisines.map((v) => <li><a href={u(`/expertises/${v.id}/`)}><span class="lignes__q">{v.problemes?.[0] ?? v.nom}</span><span class="lignes__r">{v.nom}</span></a></li>)}
         </ul>
-        {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
         {premierEntretien && <p>{fr(`Un premier entretien ${premierEntretien} reste possible à tout moment.`)}</p>}
         <div class="actions">
           <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>

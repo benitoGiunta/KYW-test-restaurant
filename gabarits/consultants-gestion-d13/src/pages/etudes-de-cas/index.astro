@@ -1,14 +1,18 @@
 ---
-// /etudes-de-cas : filtre vendeur / acquéreur dans une bande indigo, cas dépliés puis registre.
+// /etudes-de-cas : filtre vendeur / acquéreur dans une bande, registre des opérations terminé par la ligne 29, puis
+// les récits (repliés sous 768 px).
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
-import { references, transactions, expertise } from '../../data/metier';
+import { cabinet, references, transactions, expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
+import Carnet from '../../components/Carnet.astro';
 import { u } from '../../lib/url';
+import Mouvement13 from '../../components/Mouvement13.astro';
+// Cas mis en avant : le premier qui porte un contexte (enjeu) et une suite (issue).
+const une = Math.max(0, references.findIndex((r) => r.contexte && r.resultat));
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const coteCas: Record<string, string> = { cession: 'vendeur', acquisition: 'acquereur', 'levee-de-fonds': 'fonds' };
-const coteOp: Record<string, string> = { cession: 'vendeur', acquisition: 'acquereur', 'levée de fonds': 'fonds' };
 const filtres = [
   { id: 'tous', libelle: 'Tout' },
   { id: 'vendeur', libelle: 'Côté vendeur' },
@@ -22,10 +26,15 @@ const css = filtres.slice(1).map((f) => `[data-filtrable]:has(#cote-${f.id}:chec
   <style is:inline set:html={css}></style>
   <div data-filtrable>
     <section class="section">
-      <div class="enveloppe pile">
+      <div class="enveloppe tete">
         <FilAriane etapes={ariane} />
-        <h1>Études de cas</h1>
-        <p class="chapeau">{fr('Vous vendez, vous reprenez ou vous levez des fonds ? Gardez les histoires qui vous ressemblent.')}</p>
+        <div class="tete__titre">
+          <h1>Études de cas</h1>
+        </div>
+        <div class="tete__texte pile">
+          <p class="chapeau">{fr('Vous vendez, vous reprenez ou vous levez des fonds ? Gardez les histoires qui vous ressemblent.')}</p>
+          <p class="sauts"><a class="lien" href="#registre">{fr(`Le registre : ${transactions.length} opérations`)}</a><a class="lien" href="#recits">{fr(`Les récits : ${references.length} cas`)}</a></p>
+        </div>
       </div>
     </section>
 
@@ -38,43 +47,50 @@ const css = filtres.slice(1).map((f) => `[data-filtrable]:has(#cote-${f.id}:chec
       </div>
     </fieldset>
 
-    <div class="enveloppe">
-      {references.map((r) => (
-        <article class="cas" id={r.id} data-cote={coteCas[r.expertise ?? ''] ?? 'autre'}>
-          <div>
-            <h2 class="cas__titre">{r.titre}</h2>
-            <p class="discret">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(' · ')}</p>
-          </div>
-          <div class="pile">
-            {r.contexte && <><h3>Contexte</h3><p>{r.contexte}</p></>}
-            {r.intervention && <><h3>Intervention</h3><p>{r.intervention}</p></>}
-            {r.resultat && <><h3>Suite</h3><p>{r.resultat}</p></>}
-          </div>
-        </article>
-      ))}
-    </div>
-
     {transactions.length > 0 && (
-      <section class="section" id="registre">
+      <section class="section registre-scene" id="registre">
         <div class="enveloppe">
-          <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
-          <ul class="registre registre--serre">
-            {transactions.map((t) => (
-              <li data-cote={coteOp[t.operation] ?? 'autre'}>
-                <h3>{t.titre}</h3>
-                <p>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(' · ')}</p>
-              </li>
-            ))}
-          </ul>
+          <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations annoncées, la ${transactions.length + 1}e est la vôtre`)}</h2>
+          <Carnet entrees={transactions.map((t) => ({ t }))} serre idPrefixe="op-" suivante />
         </div>
       </section>
     )}
 
+    <section class="section cas-section" id="recits">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`${references.length} opérations racontées`)}</h2>
+      </div>
+    <div class="enveloppe cas__liste">
+      {references.map((r, i) => (
+        <article class:list={['cas', i === une && 'cas--une']} id={r.id} data-cote={coteCas[r.expertise ?? ''] ?? 'autre'}>
+          <div class="cas__tete">
+            <h2 class="cas__titre">{r.client.replace(/\s*\(.*\)\s*$/, '')}</h2>
+            {i === une && <p class="cas__marque">Cas mis en avant</p>}
+            <p class="cas__resume">{r.titre.replace(/^Closing (accompagne|conseille) /, '').replace(/\s*!$/, '').replace(/^./, (c) => c.toUpperCase())}</p>
+            <p class="discret">{[expertise(r.expertise)?.nom, r.secteur].filter(Boolean).join(' · ')}</p>
+          </div>
+          {(r.contexte || r.intervention || r.resultat) && (
+            <details class="cas__recit" open={i === une}>
+              <summary>{i === une ? 'Le récit' : 'Lire le récit'}</summary>
+              <div class="pile">
+                {r.contexte && <><h3>Contexte</h3><p>{r.contexte}</p></>}
+                {r.intervention && <><h3>Intervention</h3><p>{r.intervention}</p></>}
+                {r.resultat && <><h3>Suite</h3><p>{r.resultat}</p></>}
+              </div>
+            </details>
+          )}
+        </article>
+      ))}
+    </div>
+    <script is:inline set:html={"(function(){if(matchMedia('(max-width: 767px)').matches){document.querySelectorAll('.cas__recit[open]').forEach(function(d){d.open=false;});}})();"} />
+    </section>
+
     <section class="section">
-      <div class="enveloppe pile">
+      <div class="enveloppe pile marge">
         <h2 class="section__titre">Votre histoire est peut-être la prochaine</h2>
         <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
       </div>
     </section>
   </div>
+  <Mouvement13 />
 </Base>

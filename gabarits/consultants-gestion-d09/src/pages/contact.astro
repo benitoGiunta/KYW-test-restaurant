@@ -7,7 +7,7 @@ import FilAriane from '../components/FilAriane.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
 import { e, tel, parcours, adresseLigne } from '../data/site';
 import { cabinet, premierEntretien } from '../data/metier';
-import { fr } from '../lib/fr';
+import { fr, telHref } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcours('V1');
 const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
@@ -37,7 +37,12 @@ const adresse = adresseLigne();
       <h2 class="titre">Les bureaux</h2>
       {adresse && <p class="chapeau">{fr(`Siège : ${adresse}.`)}</p>}
       {cabinet.bureaux && (
-        <ul class="registre">{cabinet.bureaux.map((b) => <li>{b.nom}<span>{`${b.rue}, ${b.localite}`}</span></li>)}</ul>
+        <ul class="registre">{cabinet.bureaux.filter((b) => !(adresse && b.rue && adresse.includes(b.rue))).map((b) => (
+          <li>{b.nom}<span>{`${b.rue}, ${b.localite}`}</span>
+            {/* Comme sur /cabinet : un bureau sans numéro propre (celui de Namur dans les données) n'en affiche aucun. */}
+            {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <a class="lien" href={telHref(b.telephone)}>{b.telephone}</a>}
+          </li>
+        ))}</ul>
       )}
     </section>
   </PageMarge>

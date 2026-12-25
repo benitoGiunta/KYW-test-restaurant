@@ -1,4 +1,4 @@
-# DESIGN · consultants-gestion-d11 « Cinq atouts »
+# DESIGN · consultants-gestion-d11 « Cinq temps » (ex « Cinq atouts », révision de collection 25/12/2026)
 
 ## Concept Card
 - Idée : la phrase `cabinet.atouts_intro` reste fixe, ses cinq compléments prennent sa fin l'un après l'autre (1/5 à 5/5).
@@ -79,3 +79,14 @@ Accueil            [en-tête : Closing · liens · tél · Demander un entretien
 | Pas de carte Flandre ; aucune preuve ajoutée aux atouts | rien |
 | Bascule sans passage d'opacité, 3 états distincts, ≤ 150 vh | 145 vh ; 0 % atout 1 (1/5), 50 % atout 3 (3/5), 100 % atout 5 (5/5) ; aucune opacité |
 | Sous-titre sans « … » | `cabinet.presentation.texte` entier |
+
+## Révision de collection (25/12/2026)
+- Signature : même mécanique (phrase fixe, complément qui bascule, compteur, index en volets), contenu changé : la question
+  « Où en est votre projet à Namur ? » reste fixe et les cinq temps réels de `methode` basculent (titre en slab vert,
+  glose de `reperes.ts` dessous ; ≥ 1280 en volets, titre 7/12 et glose 5/12 côte à côte). 390 : liste qui bascule.
+- Premier écran sans aucun portrait (cahier `typo_seule`, I7) ; h1 « Du premier contact au closing, une transmission en
+  cinq temps » ; ≥ 1280, chapeau et bouton à droite du h1 (colonnes 9-12).
+- Associés : dans « L'équipe » (avant-dernière section), portraits 260 px à 1440, 170 px à 390 (2 colonnes), nom et rôle
+  en 16-17 px ; plus de portraits dans « Un moment clé ».
+- Les cinq atouts (compliments) passent sur /cabinet/ (« Cinq atouts », crans 1/5 → 5/5, inactifs en encre, actif en
+  vert) ; la méthode n'est plus sur /cabinet/ (doublon de l'accueil évité) ; les fiches renvoient à `/#methode`.

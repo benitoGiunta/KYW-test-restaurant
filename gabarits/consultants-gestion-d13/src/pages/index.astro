@@ -1,68 +1,77 @@
 ---
-// Accueil d13 : h1, question en mono, bande indigo d'inscription ; puis le parcours d'un repreneur.
+// Accueil d13 : premier écran = l'outil (aplat bicolore : titre sur encre | inscription « 29 Votre opération » sur
+// violet, onglets reprendre/céder) ; le registre sous le pli suit l'onglet ; puis le parcours d'un repreneur.
 import Base from '../layouts/Base.astro';
 import Inscription from '../components/Inscription.astro';
 import Mouvement13 from '../components/Mouvement13.astro';
+import Carnet from '../components/Carnet.astro';
+import Portrait from '../components/Portrait.astro';
 import { e, tel } from '../data/site';
-import { cabinet, consultants, expertise, transactionsDe, ressources, premierEntretien } from '../data/metier';
-import { temps, dateFr, articlesRepreneurs } from '../data/d13';
+import { cabinet, consultants, expertise, transactions, transactionsDe, ressources, premierEntretien } from '../data/metier';
+import { temps, dateFr } from '../data/d13';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const acquisition = expertise('acquisition');
 const reprises = transactionsDe('acquisition');
-const articles = ressources.filter((r) => articlesRepreneurs.some((t) => r.titre.startsWith(t)));
+const cessions = transactionsDe('cession');
+// Une seule lecture en vitrine : la plus récente des deux lectures côté repreneur.
+const articles = ressources.filter((r) => r.titre.startsWith('Le financement par les invests régionaux'));
+const noOp = (t: (typeof reprises)[number]) => String(transactions.indexOf(t) + 1).padStart(2, '0');
 const associes = consultants.filter((c) => c.role === 'Associé');
-const question = cabinet.inscription_acquereur?.titre;
 const invitation = cabinet.contact_invitation;
+// Revue de collection : le registre passe entier sous le pli (le héros ne garde que le lien vers lui).
+const autresReprises = reprises;
+const autresCessions = cessions.slice(0, autresReprises.length || 5);
+// Démarche en écritures codées (P1… préparation, A1… action) : jamais de numéros qui se confondraient avec le registre.
+const ecritures = acquisition?.deroule ? temps(acquisition.deroule).flatMap((t) => t.points.map((p, k) => ({ code: `${t.titre[0]}${k + 1}`, point: p.replace(/^./, (c) => c.toUpperCase()), temps: t.titre }))) : [];
 ---
 <Base type="accueil" description={fr(`Reprendre une PME avec ${e.nom}, à Namur : ciblage, valorisation et négociation. Recevez des profils d’entreprises à reprendre.`)}>
-  <section class="ouverture">
-    <div class="enveloppe ouverture__haut">
-      <h1>{fr('Conseil en acquisition d’entreprise à Namur')}</h1>
-      {question && <p class="question ouverture__question" data-ecrit>{question}</p>}
+  <section class="outil">
+    <div class="enveloppe outil__grille">
+      <div class="outil__tete">
+        <h1>{fr('Conseil en acquisition d’entreprise à Namur')}</h1>
+        <div class="outil__registre">
+          <p class="outil__lien"><a class="lien" href="#registre">{fr(`Opérations 2026 : ${transactions.length}`)}</a></p>
+        </div>
+      </div>
+      <Inscription id="inscription" variante="outil" />
     </div>
-    <Inscription id="inscription" vers={`${u('/expertises/acquisition/')}#confirmation`} />
   </section>
 
-  {acquisition?.deroule && (
+  {reprises.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe marge">
+        <div>
+          <h2 class="section__titre">Opérations 2026</h2>
+          <p class="chapeau"><span class="si-reprendre">{fr(`Les ${autresReprises.length} reprises, sur ${transactions.length} opérations`)}</span>{cessions.length > 0 && <span class="si-ceder">{fr(`Les cessions seules : ${cessions.length} sur ${transactions.length} opérations`)}</span>}</p>
+        </div>
+        <div class="si-reprendre">
+          <Carnet entrees={autresReprises.map((t) => ({ t, href: `${u('/etudes-de-cas/')}#op-${noOp(t)}` }))} />
+          <p class="suite"><a class="lien" href={u('/etudes-de-cas/#registre')}>{fr(`Ouvrir le registre complet (${transactions.length} opérations)`)}</a></p>
+        </div>
+        {cessions.length > 0 && (
+          <div class="si-ceder">
+            <Carnet entrees={autresCessions.map((t) => ({ t, href: `${u('/etudes-de-cas/')}#op-${noOp(t)}` }))} />
+            <p class="suite"><a class="lien" href={u('/expertises/cession/')}>{fr(`Céder votre entreprise : la démarche et les ${cessions.length} cessions`)}</a></p>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {ecritures.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(`Comment ${e.nom} mène une acquisition avec vous`)}</h2>
-        <div class="temps" data-motion="cascade">
-          {temps(acquisition.deroule).map((t) => (
-            <div>
-              <h3>{t.titre}</h3>
-              <ul class="lignes">{t.points.map((p) => <li>{p}</li>)}</ul>
-            </div>
+        <ol class="ecritures" data-motion="cascade">
+          {ecritures.map((x) => (
+            <li class:list={[`ecritures__${x.temps === 'Préparation' ? 'prep' : 'action'}`]}><span class="ecritures__code" aria-hidden="true">{x.code}</span><span class="ecritures__point">{x.point}</span><span class="ecritures__temps">{x.temps}</span></li>
           ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  {reprises.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Des reprises au registre</h2>
-        <ul class="registre" data-motion="cascade">
-          {reprises.map((t) => (
-            <li><h3>{t.titre}</h3><p>{[t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>
-          ))}
-        </ul>
-        <p class="suite"><a class="lien" href={u('/etudes-de-cas/#registre')}>Ouvrir le registre complet</a></p>
-      </div>
-    </section>
-  )}
-
-  {articles.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Deux lectures avant de vous lancer</h2>
-        <ul class="registre" data-motion="cascade">
-          {articles.map((r) => (
-            <li><h3>{r.titre}</h3>{r.date && <p>{dateFr(r.date)}</p>}</li>
-          ))}
-        </ul>
+        </ol>
+        <p class="ecritures__suite">
+          {articles[0] && <span>{fr('Une lecture avant de vous lancer : ')}<strong>{articles[0].titre}</strong>{articles[0].date && fr(`, ${dateFr(articles[0].date)}.`)}</span>}
+          <a class="lien" href={u('/expertises/acquisition/')}>{fr('La démarche complète')}</a>
+        </p>
       </div>
     </section>
   )}
@@ -77,7 +86,7 @@ const invitation = cabinet.contact_invitation;
       {associes.length > 0 && (
         <div>
           <h2 class="section__titre">À qui vous parlez</h2>
-          <ul class="lignes">{associes.map((c) => <li><strong>{c.nom}</strong> <span>{c.role}</span></li>)}</ul>
+          <ul class="associes">{associes.map((c) => <li><Portrait consultant={c} tailles="(min-width: 1024px) 200px, 30vw" /></li>)}</ul>
           <p class="suite"><a class="lien" href={u('/cabinet/')}>Voir toute l’équipe</a></p>
         </div>
       )}
@@ -86,7 +95,7 @@ const invitation = cabinet.contact_invitation;
 
   {invitation?.titre && (
     <section class="section">
-      <div class="enveloppe pile">
+      <div class="enveloppe pile marge">
         <h2 class="section__titre">{invitation.titre}</h2>
         {invitation.phrase ? <p class="chapeau">{invitation.phrase}</p> : premierEntretien && <p>{premierEntretien}</p>}
         <div class="actions">

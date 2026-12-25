@@ -1,7 +1,7 @@
 /* d04, phase 2 : la signature « le témoin passe ».
    Sans JS ou en mouvement réduit : les cinq passations en flux, état de repos (Passation.astro).
    Bureau (≥ 900 px, ≥ 600 px de haut) : .est-epinglee posée par motion/passations.ts ; une scène collante plein écran,
-   ivoire à gauche, nuit à droite, et une piste de 145 vh (5 × 29 vh). --t (0 → 1) par passation, écrit au défilement.
+   ivoire à gauche, nuit à droite, et une piste de 145 vh (3 × 48 vh). --t (0 → 1) par passation, écrit au défilement.
    Mobile : .est-relais ; le filet descend du cédant au repreneur au passage, sans épinglage. */
 html.motion [data-motion='passations'] { opacity: 1; translate: none; }
 
@@ -15,33 +15,37 @@ html.motion [data-motion='passations'] { opacity: 1; translate: none; }
   content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -1px; background: var(--c-accent);
 }
 .passations.est-epinglee .passation {
-  position: absolute; left: 0; right: 0; top: calc(50% + var(--entete-h) / 2); translate: 0 -50%;
-  border-bottom: 0; opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
+  position: absolute; left: 0; right: 0; top: calc(var(--entete-h) + var(--u) * 1.5);
+  border-bottom: 0; opacity: 0; pointer-events: none; translate: 0 110vh; transition: opacity 0.45s ease, translate 0s linear 0.45s;
 }
-.passations.est-epinglee .passation.est-active { opacity: 1; pointer-events: auto; }
-.passations.est-epinglee .passation__cote { background: transparent; border-right: 0; }
+/* Une passation éteinte sort de la scène (coupée par overflow: clip) une fois effacée : ses textes ne recouvrent jamais
+   ceux de la passation active, et ses liens restent atteignables au clavier (focusin ramène la course sur elle). */
+.passations.est-epinglee .passation.est-active { opacity: 1; translate: none; pointer-events: auto; transition: opacity 0.45s ease; }
+.passations.est-epinglee .passation__cote { background: transparent; border-right: 0; padding-top: calc(var(--u) * 0.75); padding-bottom: 4.5rem; }
 /* Le témoin : piste de la marge gauche à la marge droite, symétrique autour de la ligne de partage. */
-.passations.est-epinglee .passation__temoin { left: max(var(--marge), (100vw - var(--largeur)) / 2); right: max(var(--marge), (100vw - var(--largeur)) / 2); }
+.passations.est-epinglee .passation__temoin { bottom: 0.5rem; left: max(var(--marge), (100vw - var(--largeur)) / 2); right: max(var(--marge), (100vw - var(--largeur)) / 2); }
 .passations.est-epinglee .passation__filet { left: 0; right: 0; transform-origin: 0 50%; scale: var(--t, 0) 1; }
 /* Piste décalée de t × sa largeur, verbe recalé de −t × la sienne : à 0 il part du bord gauche, à 0,5 il est centré
    sur la ligne de partage, à 1 il finit au bord droit. Le bout du filet reste toujours sous le verbe. */
-.passations.est-epinglee .passation__piste { position: absolute; inset: 0; translate: calc(var(--t, 0) * 100%) 0; }
-.passations.est-epinglee .passation__verbe { left: 0; translate: calc(var(--t, 0) * -100%) 0; }
-/* Le repreneur passe du gris à la pleine encre dans la seconde moitié de la course ; l'entreprise et le secteur se
-   posent dessous à la fin. */
-.passations.est-epinglee .passation__cote--reprend .passation__noms {
-  color: color-mix(in oklab, var(--c-texte-sombre) clamp(0%, (var(--t, 0) - 0.45) * 220%, 100%), #7c7688);
-}
-.passations.est-epinglee :is(.passation__objet, .passation__precision) {
+/* Jury final 2 : le verbe se pose au milieu du filet tiré (à t = 1, centré sur la ligne de partage). */
+.passations.est-epinglee .passation__piste { position: absolute; inset: 0; translate: calc(var(--t, 0) * 50%) 0; }
+.passations.est-epinglee .passation__verbe { left: 0; translate: calc(var(--t, 0) * -50%) 0; }
+/* Les noms et l'entreprise sont lisibles dès l'entrée (jury p1) : seul le trait porte l'animation ; la précision de
+   la source se pose à la fin. */
+.passations.est-epinglee .passation__precision {
   opacity: clamp(0, (var(--t, 0) - 0.7) * 4, 1); translate: 0 calc((1 - clamp(0, (var(--t, 0) - 0.7) * 4, 1)) * 0.75rem);
 }
 
 /* ---------- mobile : relais vertical au passage ---------- */
 .passations.est-relais .passation__cote--cede { padding-bottom: 4.5rem; }
-.passations.est-relais .passation__filet { top: -4.25rem; height: 6.5rem; transform-origin: 50% 0; scale: 1 var(--t, 0); }
-.passations.est-relais .passation__verbe { translate: 0 calc((1 - var(--t, 0)) * -2.75rem); }
-.passations.est-relais .passation__cote--reprend .passation__noms {
-  color: color-mix(in oklab, var(--c-texte-sombre) clamp(0%, (var(--t, 0) - 0.35) * 160%, 100%), #7c7688);
+/* Jury final 2 : le verbe reste posé sur la jonction (état relié au repos) ; un filet fin va toujours du cédant au
+   repreneur, le filet plein le parcourt au défilement puis tire un trait sous le nom du repreneur. */
+.passations.est-relais .passation__temoin::before {
+  content: ''; position: absolute; left: calc(var(--marge) + 1rem + 1px); top: -3.75rem; height: calc(3.75rem + var(--u) * 5); width: 1px; background: var(--c-accent);
+}
+.passations.est-relais .passation__filet { top: -3.75rem; height: calc(3.75rem + var(--u) * 5); transform-origin: 50% 0; scale: 1 var(--t, 0); }
+.passations.est-relais .passation__cote--reprend .passation__tete {
+  background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 1rem 0 / calc(clamp(0, (var(--t, 0) - 0.6) * 2.5, 1) * (100% - 1rem)) 3px;
 }
 
 /* ---------- états de survol et de focus ---------- */
@@ -61,14 +65,103 @@ html.motion [data-motion='passations'] { opacity: 1; translate: none; }
 .passations__jauge { display: none; }
 .passations.est-epinglee .passations__titre {
   position: absolute; z-index: 1; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: nowrap;
-  top: calc(var(--entete-h) + var(--u) * 3); left: max(var(--marge), (100vw - var(--largeur)) / 2);
+  bottom: calc(var(--u) * 3 + 2.75rem); left: max(var(--marge), (100vw - var(--largeur)) / 2);
   font-family: var(--f-texte); font-size: var(--t-petit); font-weight: 600; letter-spacing: 0; color: var(--c-discret);
 }
 .passations.est-epinglee .passations__jauge {
-  display: flex; gap: 0.375rem; position: absolute; z-index: 1;
-  top: calc(var(--entete-h) + var(--u) * 3 + 1.75rem); left: max(var(--marge), (100vw - var(--largeur)) / 2);
+  display: flex; align-items: center; gap: 0.15rem; position: absolute; z-index: 1; margin: 0;
+  font-size: var(--t-m); font-weight: 600; color: var(--c-texte); font-variant-numeric: tabular-nums;
+  bottom: calc(var(--u) * 3); left: max(var(--marge), (100vw - var(--largeur)) / 2);
 }
-.passations__jauge span { width: 2rem; height: 3px; background: rgb(29 26 36 / 0.18); transition: background-color 0.3s ease; }
-.passations__jauge span.est-passee { background: var(--c-accent); }
+.passations__traits { display: flex; gap: 0.375rem; margin-left: 0.85rem; }
+.passations__traits span { width: 3.5rem; height: 6px; background: rgb(29 26 36 / 0.3); transition: background-color 0.3s ease; }
+.passations__traits span.est-passee { background: var(--c-accent); }
 .passations.est-epinglee .passation__cote { container-type: inline-size; }
 .passations.est-epinglee .passation__noms { font-size: min(clamp(2.5rem, 1rem + 4.2vw, 5rem), 12.5cqi); line-height: 1; }
+
+/* ---------- révision finale (revue de collection) : la phrase se lit dans l'ordre ----------
+   La passation se compose en diagonale, dans l'ordre de lecture : le cédant en haut à gauche, le témoin (l'entreprise
+   et le verbe) au milieu, le repreneur en dessous à droite ; noms à l'échelle d'affiche (prénom, puis nom).
+   Le panneau sombre arrive avec le repreneur pendant que l'entreprise traverse : --p suit --t ; le panneau et les
+   blocs du repreneur sont décalés ensemble de (1 − p) × 50vw (coupés par la scène), ils se posent quand l'entreprise
+   touche le bord droit. Le texte clair du repreneur reste toujours sur son panneau. */
+.passations.est-epinglee .passations__scene { background: var(--c-fond); }
+.passations.est-epinglee .passation {
+  --p: clamp(0, var(--t, 0), 1);
+  bottom: calc(var(--u) * 3); isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 3.75rem auto minmax(0, 1fr) auto;
+}
+.passations.est-epinglee .passation::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; right: 0;
+  top: calc(-1 * (var(--entete-h) + var(--u) * 1.5)); bottom: calc(-1 * var(--u) * 3);
+  background: var(--c-fond-sombre); box-shadow: inset 1px 0 0 var(--c-accent);
+}
+/* Les deux côtés passent en display: contents (subgrid absent du Chromium de contrôle) : leurs blocs se rangent
+   directement dans la grille de la passation ; couleurs et variables (.jour, .nuit) restent héritées. */
+.passations.est-epinglee .passation__cote { display: contents; }
+.passations.est-epinglee .passation__cote > * { min-width: 0; }
+.passations.est-epinglee .passation__cote--cede > * { grid-column: 1; padding-left: max(var(--marge), (100vw - var(--largeur)) / 2); padding-right: var(--marge); }
+.passations.est-epinglee .passation__cote--reprend > * {
+  grid-column: 2; padding-left: var(--marge); padding-right: max(var(--marge), (100vw - var(--largeur)) / 2);
+  --o: clamp(0, (var(--p) + 0.1) * 2, 1);
+  opacity: var(--o); translate: 0 calc((1 - var(--o)) * 1.5rem);
+}
+.passations.est-epinglee .passation__tete { container-type: inline-size; }
+.passations.est-epinglee .passation__cote--cede .passation__tete { grid-row: 1; padding-top: calc(var(--u) * 0.5); }
+.passations.est-epinglee .passation__cote--reprend .passation__tete { grid-row: 3; padding-top: calc(var(--u) * 0.75); }
+.passations.est-epinglee .passation__cote--cede .passation__faits { grid-row: 3; align-self: start; margin-top: calc(var(--u) * 2.5); max-width: none; }
+.passations.est-epinglee .passation__cote--reprend .passation__faits { grid-row: 5; align-self: end; margin-top: 0; max-width: none; }
+.passations.est-epinglee .passation__faits div, .passations.est-epinglee .passation__precision { max-width: 46ch; }
+.passations.est-epinglee .passation__noms {
+  font-size: min(clamp(3rem, min(7.5vw, 12svh - 1.5rem), 7.5rem), 22cqi); line-height: 0.92; letter-spacing: -0.025em; margin-top: calc(var(--u) * 0.75);
+}
+.passations.est-epinglee .passation__noms .passation__nom-suite { display: block; }
+.passations.est-epinglee .passation__noms--duo { font-size: min(clamp(2rem, min(5vw, 8.5svh - 1rem), 5rem), 11cqi); line-height: 1; }
+.passations.est-epinglee .passation__noms--duo .passation__nom-suite { display: inline; }
+.passations.est-epinglee .passation__temoin {
+  position: relative; grid-row: 2; grid-column: 1 / -1; left: auto; right: auto; bottom: auto; top: auto; height: auto;
+  margin-inline: max(var(--marge), (100vw - var(--largeur)) / 2);
+}
+.passations.est-epinglee .passation__filet { top: 1.85rem; }
+.passations.est-epinglee .passation__verbe { top: 0.55rem; }
+.passations.est-epinglee .passation__objet { margin-top: calc(var(--u) * 1.5); }
+.passations.est-epinglee .passation__bagage {
+  display: none; position: absolute; left: 0; top: 0.35rem; margin: 0; white-space: nowrap;
+  translate: calc(var(--t, 0) * -100%) 0;
+  font-family: var(--f-titre); font-size: clamp(1.5rem, 0.9rem + 1.2vw, 2.25rem); line-height: 1.1;
+  padding: 0.15rem 0.75rem 0.25rem; background: var(--c-fond-sombre); color: var(--c-texte-sombre); box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+/* Jury final 2 : le cédant reste à pleine encre (il ne paraît plus désactivé). */
+.passations.est-epinglee .passation__cote--reprend .passation__tete {
+  background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat var(--marge) 0 / calc(clamp(0, (var(--t, 0) - 0.55) * 2.5, 1) * (100% - var(--marge) * 2)) 3px;
+}
+
+/* ---------- sans mouvement (réduit ou sans JS), bureau : même diagonale, au repos ----------
+   Cédant en haut à gauche, verbe sur la ligne, repreneur en dessous à droite : la phrase se lit dans l'ordre. */
+@media (min-width: 900px) {
+  .passations:not(.est-epinglee):not(.est-relais) .passation {
+    grid-template-rows: auto 4.5rem auto auto;
+    background: linear-gradient(to right, var(--c-fond) 50%, var(--c-fond-sombre) 50%);
+    padding-block: calc(var(--u) * 3);
+  }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote { display: contents; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote > * { min-width: 0; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--cede > * { grid-column: 1; padding-left: max(var(--marge), (100vw - var(--largeur)) / 2); padding-right: var(--marge); }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--reprend > * { grid-column: 2; padding-left: var(--marge); padding-right: max(var(--marge), (100vw - var(--largeur)) / 2); }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--cede .passation__tete { grid-row: 1; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--reprend .passation__tete { grid-row: 3; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--cede .passation__faits { grid-row: 3 / span 2; align-self: start; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__cote--reprend .passation__faits { grid-row: 4; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__temoin { position: relative; grid-row: 2; grid-column: 1 / -1; inset: auto; height: auto; }
+  .passations:not(.est-epinglee):not(.est-relais) .passation__verbe { top: 50%; translate: 0 -50%; }
+}
+
+/* Jury final 3 (F2) : écrans bas (≤ 860 px de haut), prénom et nom sur une ligne et corps lié à la hauteur, pour que
+   le repreneur entre dans le premier écran sous le bandeau (1366×768, 1280×720, 1024×768). */
+@media (min-width: 900px) and (max-height: 860px) {
+  .passations.est-epinglee .passation__noms { font-size: min(clamp(2.25rem, min(6vw, 9svh - 0.75rem), 6rem), 13cqi); line-height: 1; }
+  .passations.est-epinglee .passation__noms .passation__nom-suite { display: inline; }
+  .passations.est-epinglee .passation__noms--duo { font-size: min(clamp(1.75rem, min(4.5vw, 7svh - 0.75rem), 4.5rem), 10cqi); }
+  .passations.est-epinglee .passation { grid-template-rows: auto 3.25rem auto minmax(0, 1fr) auto; }
+}

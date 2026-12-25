@@ -1,25 +1,26 @@
 ---
-// Accueil d04 : h1 sur fond clair, cinq passations en écran partagé, trois situations, autres opérations,
+// Accueil d04 : h1 sur fond clair, trois passations en écran partagé, trois situations, autres opérations,
 // équipe (typographie seule), invitation au premier entretien (V1).
 import Base from '../layouts/Base.astro';
 import Passation from '../components/Passation.astro';
+import Portrait from '../components/Portrait.astro';
 import { e, tel } from '../data/site';
 import { cabinet, consultants, references } from '../data/metier';
-import { passations, voix } from '../data/contenu';
+import { casPhrases, passations, voix } from '../data/contenu';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const dans = new Set(passations.map((p) => p.ref));
 const autres = references.filter((r) => !dans.has(r.id));
-const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-hbel-stassart': 'Acquisition', houppe: 'Augmentation de capital', solidfog: 'Rapprochement' };
+const nature: Record<string, string> = { fidusud: 'Cession', synaco: 'Cession', 'r-medic': 'Ouverture du capital', 'si-hbel-stassart': 'Acquisition', houppe: 'Augmentation de capital', solidfog: 'Rapprochement' };
 ---
 <Base type="accueil"
   description={fr(`Céder ou reprendre une PME : le cabinet ${e.nom}, à Namur, accompagne les transmissions jusqu’au bouclage. Premier entretien sans engagement.`)}>
   <section class="tete">
     <div class="enveloppe">
-      <h1>{voix.h1}</h1>
+      <h1><span class="h1__sur">{voix.h1Sur}</span> {voix.h1}</h1>
       <div class="tete__bas">
         <p class="chapeau">{voix.sousTitre}</p>
-        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{voix.entretien}</a></div>
+        <p class="tete__lien"><a class="lien" href={u('/etudes-de-cas/')}>{fr('Lire les études de cas')}</a></p>
       </div>
     </div>
   </section>
@@ -27,7 +28,7 @@ const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-
   <section class="passations" data-passations data-motion="passations" aria-labelledby="passations-titre">
     <div class="passations__scene">
       <h2 class="passations__titre sr-only" id="passations-titre">{voix.passationsTitre}</h2>
-      <div class="passations__jauge" aria-hidden="true">{passations.map(() => <span></span>)}</div>
+      <p class="passations__jauge" aria-hidden="true"><span class="passations__rang">1</span>{fr(` / ${passations.length}`)}<span class="passations__traits">{passations.map(() => <span></span>)}</span></p>
       {passations.map((p, i) => <Passation passation={p} rang={i + 1} />)}
     </div>
   </section>
@@ -52,13 +53,15 @@ const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-
       <ul class="lignes">
         {autres.map((r) => (
           <li class="autres__ligne" data-motion>
-            <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
-            <p>{nature[r.id]}</p>
-            <p>{r.secteur}</p>
+            <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{casPhrases[r.id]?.titre ?? r.client}</a></h3>
+            {casPhrases[r.id] && <p class="autres__verbe">{casPhrases[r.id].verbe}</p>}
+            <p class="autres__repreneur">{casPhrases[r.id]?.repreneur ?? nature[r.id]}</p>
+            <p class="autres__secteur">{fr(`${nature[r.id]} · ${r.secteur}`)}</p>
           </li>
         ))}
       </ul>
-      {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+      {/* Un seul chiffre, avec son année et le classement tiers ; jamais sa provenance (revue de collection, F0). */}
+      {cabinet.chiffres?.slice(0, 1).map((c) => <p class="chiffre">{fr(`${c.valeur} transactions M&A en 2025 · top 20 FUSACQ`)}</p>)}
       <p><a class="lien" href={u('/etudes-de-cas/')}>Lire les études de cas et le registre des transactions</a></p>
     </div>
   </section>
@@ -67,10 +70,10 @@ const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-
     <div class="enveloppe equipe">
       <h2 class="section__titre">{voix.equipeTitre}</h2>
       <div>
-        <ul class="equipe__noms">
-          {consultants.map((c) => <li><span class="equipe__nom">{c.nom}</span><span>{c.role}</span></li>)}
+        <ul class="equipe__portraits">
+          {consultants.map((c) => <li><Portrait consultant={c} /></li>)}
         </ul>
-        <p><a class="lien" href={u('/cabinet/')}>Découvrir le cabinet et ses portraits</a></p>
+        <p><a class="lien" href={u('/cabinet/#consultants')}>Découvrir le cabinet et son équipe</a></p>
       </div>
     </div>
   </section>
@@ -88,19 +91,28 @@ const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-
 </Base>
 
 <style>
+  .tete h1 { display: grid; gap: var(--u); }
+  /* Jury final 2 : bandeau resserré pour que cédant, verbe et repreneur tiennent dans le premier écran (1440×900). */
+  .tete { padding-block: calc(var(--u) * 2.5); }
+  .tete .tete__bas { margin-top: calc(var(--u) * 1.25); }
+  .h1__sur { font-family: var(--f-texte); font-size: var(--t-m); font-weight: 600; letter-spacing: 0; line-height: 1.3; color: var(--c-discret); }
+  .tete__lien { margin: 0; font-weight: 600; }
   .situations__ligne { display: grid; gap: var(--u); }
   .situations h3 { font-size: var(--t-l); }
   .autres__ligne { display: grid; gap: 0.25rem 2rem; }
   .autres__ligne h3 { font-size: var(--t-l); }
-  .autres__ligne p { color: var(--c-discret); margin: 0; }
+  .autres__ligne p { margin: 0; }
+  /* Jury final 3 : chaque ligne dit « cédant, verbe, repreneur » ; le verbe en framboise, comme le témoin. */
+  .autres__verbe { justify-self: start; width: max-content; max-width: 100%; background: var(--c-accent); color: var(--c-sur-accent); font-weight: 600; padding: 0.1rem 0.55rem 0.2rem; }
+  .autres__repreneur { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
+  .autres__secteur { color: var(--c-discret); font-size: var(--t-petit); grid-column: 1 / -1; }
   .chiffre { font-family: var(--f-titre); font-size: var(--t-m); max-width: 52ch; }
-  .equipe__noms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 2rem; margin-bottom: calc(var(--u) * 3); }
-  .equipe__noms li { display: grid; border-top: 1px solid var(--c-ligne); padding-block: var(--u); color: var(--c-discret); }
-  .equipe__nom { font-family: var(--f-titre); font-size: var(--t-l); color: var(--c-texte); line-height: 1.2; }
+  .equipe__portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); align-items: start; margin-bottom: calc(var(--u) * 3); }
+  .equipe__portraits li { min-width: 0; }
   .invitation h2 { font-size: var(--t-xl); max-width: 18ch; }
   @media (min-width: 900px) {
     .situations__ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
-    .autres__ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.6fr); align-items: baseline; }
+    .autres__ligne { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.8fr); align-items: baseline; }
     .equipe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem; }
   }
 </style>

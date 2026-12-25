@@ -19,7 +19,14 @@ const signaletique = [
 ].filter((l): l is [string, string] => Boolean(l[1]));
 const avecParcours = consultants.filter((c) => c.parcours);
 const sansParcours = consultants.filter((c) => !c.parcours);
-const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[0] : null);
+// Biographies harmonisées (jury final3) : phrases entières jusqu'à ~160 signes (une phrase d'une ligne ne suffit plus).
+const premiere = (p: string | null) => {
+  if (!p) return null;
+  const ph = p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/);
+  let t = ph[0];
+  for (let i = 1; i < ph.length && t.length < 160; i++) t += ` ${ph[i]}`;
+  return t;
+};
 ---
 <Base title="Le cabinet" type="page" ariane={ariane}
   description={fr(`${e.nom}, cabinet indépendant à ${e.adresse?.commune} : fiche du cabinet, méthode de travail et les ${consultants.length} personnes qui suivent les dossiers.`)}>
@@ -43,7 +50,8 @@ const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[
         </table>
         {cabinet.atouts && cabinet.atouts_intro && (
           <div>
-            <h3 class="faq__titre">{cabinet.atouts_intro}</h3>
+            <h3 class="faq__titre">{fr('Ce que nous apportons')}</h3>
+            <p class="note">{cabinet.atouts_intro}</p>
             <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
           </div>
         )}
@@ -68,22 +76,18 @@ const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[
     <div class="enveloppe folio">
       <div class="folio__tete"><h2 class="section__titre">{fr('Qui suit les dossiers')}</h2></div>
       <div>
-      <table class="fiche-table equipe">
-        <thead><tr><th scope="col" class="col-photo">portrait</th><th scope="col" style="width: 20ch">nom</th><th scope="col" style="width: 22ch">rôle</th><th scope="col">parcours</th></tr></thead>
-        <tbody>
-          {avecParcours.map((c) => (
-            <tr>
-              <td>{c.photo && <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="88px" class="vignette" largeurs={[88, 176]} />}</td>
-              <th scope="row">{c.nom}</th>
-              <td class="mono note">{c.role}</td>
-              <td>
-                {c.parcours && <p>{premiere(c.parcours)}</p>}
-                {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && <p class="note">{cabinet.labellisation_cheques.preuve}</p>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul class="equipe-cartes">
+        {avecParcours.map((c) => (
+          <li>
+            {c.photo && <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="(max-width: 599px) 120px, 260px" class="vignette" largeurs={[120, 260, 520]} />}
+            <div class="equipe-cartes__id"><h3>{c.nom}</h3><p class="mono note">{c.role}</p></div>
+            <div class="equipe-cartes__parcours">
+              {c.parcours && <p>{premiere(c.parcours)}</p>}
+              {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && <p class="note">{cabinet.labellisation_cheques.preuve}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
       {sansParcours.length > 0 && (
         <p class="equipe__aussi"><span class="note mono">{fr('Aussi au cabinet')}</span> {sansParcours.map((c, i) => <>{i > 0 && ' · '}<strong>{c.nom}</strong>{c.role && <span class="note">{fr(`, ${c.role.toLowerCase()}`)}</span>}</>)}</p>
       )}

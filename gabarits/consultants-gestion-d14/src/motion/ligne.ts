@@ -1,5 +1,5 @@
 // Signature d14 : la ligne des bureaux (components/LigneBureaux.astro), déclarée par data-motion="ligne" sur
-// l'ouverture de l'accueil. >= 900 px : ouverture épinglée 120 vh ; la ligne se trace de Namur à Watermael-Boitsfort
+// l'ouverture de l'accueil. >= 900 px : bloc [data-reseau] épinglé 70 vh sous l'en-tête ; la ligne se trace de Namur à Watermael-Boitsfort
 // sur 90 % de la course (50 % : Herstal), chaque station atteinte prend le panneau, qui glisse de deux colonnes ;
 // les 10 % restants tiennent Watermael-Boitsfort, état de fin et de repos. < 900 px : tracé vertical station par
 // station (IntersectionObserver), sans épinglage. Chargé seulement par motion/gsap.ts (donc jamais en mouvement réduit).
@@ -34,11 +34,13 @@ export function ligne(el: HTMLElement, gsap: typeof Gsap, ScrollTrigger: typeof 
     rendre();
     reseau.setAttribute('data-pilote', '');
     const tl = gsap.timeline({
+      // Révision finale : seul le bloc choix + panneau + ligne est épinglé, son haut calé sous l'en-tête collant (le h1
+      // a fini de défiler avant l'épinglage et n'est jamais figé sous l'en-tête).
       scrollTrigger: {
-        trigger: el,
-        start: 'clamp(bottom bottom)',
-        end: () => `+=${Math.round(innerHeight * 1.2)}`,
-        pin: true,
+        trigger: reseau,
+        pin: reseau,
+        start: () => `top ${(document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 76) + 12}px`,
+        end: () => `+=${Math.round(innerHeight * 0.7)}`,
         scrub: 0.5,
         invalidateOnRefresh: true,
       },

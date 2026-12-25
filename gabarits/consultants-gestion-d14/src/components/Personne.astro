@@ -6,15 +6,15 @@ import type { Personne } from '../data/types';
 import Photo from './Photo.astro';
 import { de, fr } from '../lib/fr';
 
-interface Props { personne: Personne; sizes?: string; as?: 'div' | 'li'; class?: string }
-const { personne: p, sizes = '(min-width: 1024px) 25vw, 50vw', as: Balise = 'div', class: classe } = Astro.props;
+interface Props { personne: Personne; sizes?: string; as?: 'div' | 'li'; class?: string; largeurs?: number[] }
+const { personne: p, sizes = '(min-width: 1024px) 25vw, 50vw', as: Balise = 'div', class: classe, largeurs } = Astro.props;
 const fichiers = import.meta.glob('../photos/**/*.{jpg,jpeg,png,webp,avif}');
 const aPhoto = Boolean(p.photo && fichiers[`../${p.photo}`]);
 ---
 {aPhoto ? (
   <Balise class:list={['personne', 'personne--portrait', classe]}>
     <figure>
-      <Photo src={p.photo} alt={fr(`Portrait en noir et blanc ${de(p.nom)}`)} sizes={sizes} />
+      <Photo src={p.photo} alt={fr(`Portrait en noir et blanc ${de(p.nom)}${p.role ? `, ${p.role.charAt(0).toLowerCase()}${p.role.slice(1)}` : ''}`)} sizes={sizes} largeurs={largeurs} />
       <figcaption>
         <span class="personne__nom">{p.nom}</span>
         {p.role && <span class="personne__role">{p.role}</span>}

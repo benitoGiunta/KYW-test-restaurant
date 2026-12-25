@@ -5,10 +5,20 @@ import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Portrait from '../components/Portrait.astro';
 import { site, e, adresseLigne } from '../data/site';
-import { cabinet, consultants, ressources } from '../data/metier';
-import { fr, telHref } from '../lib/fr';
-import { glose } from '../data/reperes';
+import { cabinet, consultants, ressources, references, transactions } from '../data/metier';
+import { fr, de, telHref, telAffiche } from '../lib/fr';
 import { u } from '../lib/url';
+const atouts = cabinet.atouts_intro ? cabinet.atouts ?? [] : [];
+// Révision final2 : les cinq atouts deviennent cinq intertitres, chacun avec une preuve tirée du dossier (table vérifiée).
+const certifs = consultants.flatMap((c) => c.certifications ?? []);
+const cessionsCedant = transactions.filter((t) => t.operation === 'cession' && t.role === 'conseil du cédant').length;
+const PREUVES = [
+  { titre: 'Une connaissance intime du monde des PME', preuve: `Fondé en ${cabinet.fondation ?? 2009} par Thierry Dehout, le cabinet a accompagné des dirigeants du recouvrement de créances aux glissières d’autoroute, en passant par une brasserie et le transport médical.` },
+  { titre: 'Une équipe dédiée à la transmission et au corporate finance', preuve: `${consultants.length} personnes, dont trois associés${certifs.length ? ` ; ${certifs.map((c) => c.replace(/, \d{4}$/, '')).join(', ')}` : ''}.` },
+  { titre: 'Un carnet d’acquéreurs et d’investisseurs', preuve: `${transactions.length} opérations au registre de 2026, dont ${cessionsCedant} cessions côté cédant. À la Brasserie Houppe, une dizaine d’investisseurs namurois sont entrés au capital.` },
+  { titre: 'Des relais en Flandre et dans les pays limitrophes', preuve: 'Jean-Marc Seghers a rejoint l’un des principaux cabinets de cession en Flandre pour y développer le marché francophone, avant Closing. Solidfog Technologies, à Ciney, a rejoint le groupe français Devea.' },
+  { titre: 'Des valeurs humaines', preuve: 'Dans une transmission familiale, le cabinet planifie le cédant, le successeur et l’entreprise, et assure la médiation familiale.' },
+];
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
 const fiche = [
   ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
@@ -18,6 +28,15 @@ const fiche = [
   ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
   ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
 ].filter((l): l is [string, string] => Boolean(l[1]));
+const avecParcours = consultants.filter((c) => c.parcours);
+// Révision 2 : parcours résumé à ses deux premières phrases, le reste se déplie (page moins longue à 390).
+const resume = (t: string): [string, string[]] => {
+  const phrases = t.replace(/\s*\n+\s*/g, ' ').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«])/);
+  const tete = phrases.slice(0, 2).join(' ');
+  const reste = phrases.slice(2).join(' ');
+  return [tete, reste ? [reste] : []];
+};
+const sansParcours = consultants.filter((c) => !c.parcours);
 const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
@@ -28,24 +47,29 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
       <h1>Le cabinet</h1>
       <p class="grand">{fr(`Indépendant, établi à ${e.adresse?.commune ?? 'Namur'}, ${e.nom} ne fait qu’un métier : la transmission et la finance d’entreprise.`)}</p>
       <dl class="fiche">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <nav class="ancres" aria-label="Sur cette page">
+        <ul>
+          {atouts.length > 0 && <li><a class="lien" href="#atouts">Nos atouts</a></li>}
+          <li><a class="lien" href="#equipe">L’équipe</a></li>
+          {ressources.length > 0 ? <li><a class="lien" href="#publications">Publications</a></li> : null}
+          {cabinet.bureaux && <li><a class="lien" href="#bureaux">Les bureaux</a></li>}
+        </ul>
+      </nav>
     </div>
   </section>
 
-  {site.methode && (
-    <section class="section" id="methode" data-motion="crans">
+  {atouts.length > 0 && (
+    <section class="section" id="atouts">
       <div class="enveloppe douze">
-        <div class="col-titre crans__tete">
-          <h2 class="section__titre">Cinq temps</h2>
-          <p class="crans__compteur" aria-hidden="true"><span class="crans__chiffre">1</span>/{site.methode.length}</p>
+        <h2 class="section__titre col-titre">Cinq atouts</h2>
+        <div class="col-corps pile">
+          <p class="grand" id="atouts-intro">{cabinet.atouts_intro}</p>
+          <ol class="atouts" aria-labelledby="atouts-intro">
+            {PREUVES.slice(0, atouts.length).map((a) => (
+              <li class="pile"><h3>{fr(a.titre)}</h3><p>{fr(a.preuve)}</p></li>
+            ))}
+          </ol>
         </div>
-        <ol class="col-corps suite" data-bascule>
-          {site.methode.map((m, i) => (
-            <li>
-              <div class="pile"><h3 class="temps">{m.titre}</h3>{glose(m.titre) && <p class="etroit">{glose(m.titre)}</p>}</div>
-              <span class="compteur">{`${i + 1}/${site.methode!.length}`}</span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   )}
@@ -54,15 +78,16 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     <div class="enveloppe pile">
       <h2 class="section__titre">Qui vous accompagne</h2>
       <div class="equipe">
-        {consultants.map((c) => (
-          <article class="membre" id={c.id}>
-            <div class="membre__portrait"><Portrait consultant={c} /></div>
-            <div class="pile">
-              {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+        {avecParcours.map((c) => (
+          <article class:list={['membre', { 'membre--associe': c.role === 'Associé' }]} id={c.id}>
+            <div class="membre__portrait"><Portrait consultant={c} sizes={c.role === 'Associé' ? '(min-width: 900px) 360px, (min-width: 600px) 240px, 160px' : '(min-width: 900px) 160px, (min-width: 600px) 140px, 112px'} /></div>
+            <div class="pile membre__bio">
+              <p>{resume(c.parcours!)[0]}</p>
+              {resume(c.parcours!)[1].length > 0 && <details class="membre__suite"><summary>{`Tout le parcours ${de(c.nom.split(" ")[0])}`}</summary>{resume(c.parcours!)[1].map((p) => <p>{p}</p>)}</details>}
               {c.certifications && <p class="ligne__detail">{c.certifications.join(', ')}</p>}
               {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
               <ul class="contacts">
-                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{telAffiche(c.telephone)}</a></li>}
                 {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
                 {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
               </ul>
@@ -70,11 +95,26 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
           </article>
         ))}
       </div>
+      {sansParcours.length > 0 && (
+        <div class="douze aussi">
+          <h3 class="col-titre">Aussi dans l’équipe</h3>
+          <ul class="col-corps lignes">
+            {sansParcours.map((c) => (
+              <li class="ligne" id={c.id}>
+                <span class="ligne__nom">{c.nom}</span>
+                <span class="ligne__detail">{[c.role, c.telephone ? telAffiche(c.telephone) : null].filter(Boolean).join(' · ')}</span>
+                {c.email && <a class="lien" href={`mailto:${c.email}`}>{c.email}</a>}
+                {c.linkedin && <a class="lien" href={c.linkedin} rel="noopener">{`LinkedIn de ${c.nom.split(' ')[0]}`}</a>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </section>
 
   {ressources.length > 0 && (
-    <section class="section">
+    <section class="section" id="publications">
       <div class="enveloppe douze">
         <h2 class="section__titre col-titre">Publications</h2>
         <ul class="col-corps lignes">
@@ -100,7 +140,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
               <span class="ligne__nom">{b.nom}</span>
               <span class="ligne__detail">{`${b.rue}, ${b.localite}`}</span>
               {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
-              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <a class="lien" href={telHref(b.telephone)}>{b.telephone}</a>}
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <a class="lien" href={telHref(b.telephone)}>{telAffiche(b.telephone)}</a>}
             </li>
           ))}
         </ul>
@@ -124,10 +164,48 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
   .fiche div { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
   .fiche dt { color: var(--c-compteur); }
   .fiche dd { margin: 0; }
-  .temps { font-size: var(--t-xl); color: var(--c-accent); }
-  .equipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: calc(var(--u) * 5) calc(var(--u) * 4); }
-  .membre { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
-  .membre__portrait { flex: 0 1 200px; min-width: 0; }
-  .membre > .pile { flex: 1 1 16rem; min-width: 0; }
+  .temps { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-l); line-height: 1.2; max-width: 34ch; color: var(--c-accent); }
+  /* Révision collection : les cinq atouts (sortis de l'accueil) en crans ; inactifs en encre, l'actif en vert */
+  [data-mode='crans'] .suite .temps { color: var(--c-texte); }
+  [data-mode='crans'] .suite > li.est-actif .temps { color: var(--c-accent); }
+  /* Révision 1 : une personne par rangée (portrait | parcours) ; sans parcours, liste compacte nom, rôle, contact */
+  .equipe { display: grid; gap: calc(var(--u) * 4); }
+  .membre { align-items: start; row-gap: calc(var(--u) * 1.5); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
+  .membre__portrait { max-width: 240px; min-width: 0; }
+  .membre__bio { min-width: 0; max-width: 64ch; font-size: 1.0625rem; line-height: 1.6; }
+  .aussi { margin-top: calc(var(--u) * 4); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
+  .aussi h3 { font-size: var(--t-l); }
+  .ancres ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: calc(var(--u) * 2); }
+  .ancres a { display: inline-flex; min-height: 44px; align-items: center; font-family: var(--f-titre); font-size: var(--t-m); }
+  .membre__suite summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.25em; }
+  .membre__suite > p + p, .membre__suite > summary + p { margin-top: var(--u); }
+  @media (max-width: 599px) { .membre__portrait { max-width: 160px; } }
   .contacts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; overflow-wrap: anywhere; }
+  /* Révision final2 : atouts en intertitres ; associés en grand format sur une rangée, autres membres en grille de deux */
+  .atouts { display: grid; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin-top: calc(var(--u) * 1.5); }
+  .atouts > li { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .atouts h3 { font-size: var(--t-l); color: var(--c-accent); max-width: 26ch; }
+  @media (min-width: 900px) { .atouts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .equipe { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3) calc(var(--u) * 3); }
+  .membre { display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: calc(var(--u) * 1.5); }
+  .membre__portrait { max-width: 160px; }
+  .membre--associe { grid-template-columns: minmax(0, 1fr); }
+  .membre--associe .membre__portrait { max-width: 360px; }
+  @media (min-width: 900px) {
+    .equipe { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .membre { grid-column: span 3; grid-template-columns: 160px minmax(0, 1fr); }
+    .membre--associe { grid-column: span 2; grid-template-columns: minmax(0, 1fr); }
+    /* Révision final3 : les trois bios des associés partent de la même ligne (rangées partagées en sous-grille). */
+    .membre--associe { grid-row: span 2; grid-template-rows: subgrid; row-gap: calc(var(--u) * 1.5); }
+    .membre--associe .membre__portrait { align-self: end; }
+  }
+  /* Révision final3 : à 390, photo et nom en tête (côte à côte), bio sur toute la largeur, parcours replié. */
+  @media (max-width: 599px) {
+    .membre, .membre--associe { grid-template-columns: minmax(0, 1fr); row-gap: var(--u); }
+    .membre__portrait, .membre--associe .membre__portrait { max-width: none; }
+    .membre__portrait > :global(div) { max-width: none !important; }
+    .membre__portrait :global(figure) { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; column-gap: var(--u); }
+    .membre--associe .membre__portrait :global(figure) { grid-template-columns: 160px minmax(0, 1fr); }
+    .membre__portrait :global(figcaption) { margin: 0; }
+  }
 </style>

@@ -6,8 +6,13 @@ import Photo from '../components/Photo.astro';
 import TroisAssocies from '../components/TroisAssocies.astro';
 import Invitation from '../components/Invitation.astro';
 import { site, e, adresseLigne } from '../data/site';
-import { cabinet, ressources } from '../data/metier';
-import { equipe, associes, aUnePage, recit } from '../data/voix';
+import { cabinet, ressources, references } from '../data/metier';
+import { lienPublication } from '../data/voix';
+import { equipe, associes, aUnePage, texteDesTemps, NB_ASSOCIES_EN_LETTRES, NB_EQUIPE_EN_LETTRES } from '../data/voix';
+// Révision 2 : faits du dossier à la place de la formule d'équipe (secteurs des cas, bureaux, partenaires).
+const secteursCas = [...new Set(references.map((r) => r.secteur).filter(Boolean))];
+const villes = (cabinet.bureaux ?? []).map((b) => (b.localite ?? '').replace(/^\d{4}\s+/, '')).filter(Boolean);
+const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
@@ -19,12 +24,13 @@ const fiche = [
   ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
   ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
 ].filter((l): l is [string, string] => Boolean(l[1]));
-const parEtape = [null, recit.reflexion, recit.preparation, recit.miseEnOeuvre, null];
+const parEtape = texteDesTemps;
+const NOMBRES: Record<number, string> = { 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix' };
 const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={associes[0]?.photo}
   description={fr(`Les onze personnes du cabinet ${e.nom}, sa méthode en cinq temps et ses affiliations${cabinet.fondation ? `, depuis ${cabinet.fondation}` : ''}.`)}>
-  <section class="section">
+  <section class="section cabinet-tete">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
       <div class="tete">
@@ -36,17 +42,22 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
 
   <section class="section equipe" id="equipe">
     <div class="enveloppe">
-      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <h2 class="section__titre">{fr(`${NB_ASSOCIES_EN_LETTRES} associés, une équipe de ${NB_EQUIPE_EN_LETTRES}${villes.length ? `, ${villes.length} bureaux` : ''}`)}</h2>
     </div>
     <TroisAssocies variante="fiches" />
     <div class="enveloppe autres">
-      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <div class="faits">
+        {secteursCas.length > 0 && <div><h3 class="faits__titre">{fr(`${maj(NOMBRES[secteursCas.length] ?? String(secteursCas.length))} secteurs dans les cas du cabinet`)}</h3><ul class="faits__liste">{references.filter((r) => r.secteur).map((r) => <li>{fr(`${maj(r.secteur!)}, cas ${r.client}`)}</li>)}</ul></div>}
+        {villes.length > 0 && <div><h3 class="faits__titre">Bureaux</h3><ul class="faits__liste">{villes.map((v) => <li>{v}</li>)}</ul></div>}
+        {cabinet.partenaires?.length ? <div><h3 class="faits__titre">Partenaires</h3><ul class="faits__liste">{cabinet.partenaires.map((p) => <li>{p}</li>)}</ul></div> : null}
+      </div>
+      <h3 class="faits__titre reste">{fr('Le reste de l’équipe')}</h3>
       <ul class="vignettes">
         {equipe.map((c) => (
           <li id={c.id} data-motion>
-            <div class="vignettes__image"><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
+            <div class="vignettes__image" data-vt-cadre={aUnePage(c) ? '' : undefined}><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
             {aUnePage(c)
-              ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)}>{c.nom}</a>
+              ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)} data-associe={c.id}>{c.nom.split(' ').slice(0, -1).join(' ')} <span class="vignettes__fin">{c.nom.split(' ').at(-1)}<span class="vignettes__fleche" aria-hidden="true">&nbsp;→</span></span></a>
               : <span class="vignettes__nom">{c.nom}</span>}
             <span class="vignettes__role">{c.role}</span>
           </li>
@@ -59,7 +70,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     <section class="section" id="methode">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('La méthode, en cinq temps')}</h2>
-        <ol class="colonnes" style="--n:5">
+        <ol class="colonnes methode" style="--n:5">
           {site.methode.map((m, i) => (
             <li class="pile" data-motion><h3>{m.titre}</h3>{parEtape[i] && <p>{parEtape[i]}</p>}</li>
           ))}
@@ -72,9 +83,9 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     <div class="enveloppe">
       <div class="colonnes" style="--n:2">
         {cabinet.atouts && cabinet.atouts_intro && (
-          <div class="pile">
+          <div class="pile" id="atouts">
             <h2 class="bloc">{cabinet.atouts_intro}</h2>
-            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+            <ul class="lignes">{cabinet.atouts.map((a) => <li>{maj(a)}</li>)}</ul>
           </div>
         )}
         <div class="pile">
@@ -91,7 +102,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
         <h2 class="section__titre">Publications</h2>
         <ul class="colonnes" style="--n:4">
           {ressources.map((r) => (
-            <li class="pile"><h3>{r.titre}</h3>{r.date && <p class="discret">{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>
+            <li class="pile"><h3>{r.titre}</h3>{r.date && <p class="discret">{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}{lienPublication(r.titre) && <p><a class="lien appel-texte" href={lienPublication(r.titre)} rel="noopener">{fr('Lire l’article sur closing.be')}</a></p>}</li>
           ))}
         </ul>
       </div>
@@ -102,12 +113,30 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
 
 <style>
   .equipe { padding-inline: 0; }
+  /* Révision collection : chapeau et titre resserrés, les trois visages entrent dans le premier écran (1440×900, 1024×768). */
+  .cabinet-tete { padding-block: calc(var(--u) * 2.5) calc(var(--u) * 1.5); }
+  .cabinet-tete .tete { row-gap: calc(var(--u) * 1.25); }
+  .cabinet-tete :global(.fil) { margin-bottom: calc(var(--u) * 1.5); }
+  .cabinet-tete .chapeau { font-size: var(--t-texte); max-width: 52ch; }
+  .section.equipe { border-top: 0; padding-top: calc(var(--u) * 2); }
+  .equipe .section__titre { font-size: var(--t-l); max-width: none; margin-bottom: calc(var(--u) * 1.5); }
   .autres { margin-top: calc(var(--u) * 6); }
-  .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: calc(var(--u) * 3) var(--u); margin-top: calc(var(--u) * 3); }
+  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: calc(var(--u) * 2) calc(var(--u) * 4); }
+  .faits__titre { font-size: var(--t-m); padding-bottom: 0.5rem; border-bottom: 2px solid var(--c-texte); }
+  .faits__liste > li { padding-block: 0.4rem; border-bottom: 1px solid var(--c-ligne); }
+  .vignettes__fleche { color: var(--c-accent); white-space: nowrap; }
+  /* Jury final 3 : titre de la grille des huit autres, comme sur l'accueil. */
+  .reste { margin-top: calc(var(--u) * 5); }
+  .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: calc(var(--u) * 3) var(--u); margin-top: calc(var(--u) * 2); }
+  /* Huit personnes : quatre par rangée, puis huit en une rangée (pas de portraits orphelins à 1024). */
+  @media (min-width: 640px) { .vignettes { grid-template-columns: repeat(4, minmax(0, 200px)); } }
+  @media (min-width: 1280px) { .vignettes { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
   .vignettes li { min-width: 0; max-width: 200px; }
   .vignettes__image { aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: 0.5rem; }
   .vignettes__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .vignettes__nom { display: flex; align-items: center; min-height: 28px; font-weight: 500; }
+  /* Jury final 3 : la flèche suit le dernier mot (plus de flèche seule à côté d'un nom sur deux lignes). */
+  .vignettes__nom { display: block; min-height: 28px; padding-block: 2px; font-weight: 500; }
+  .vignettes__fin { white-space: nowrap; }
   .vignettes__role { display: block; font-size: var(--t-petit); color: var(--c-discret); }
   .bloc { font-size: var(--t-m); }
   .fiche { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 1.5); }

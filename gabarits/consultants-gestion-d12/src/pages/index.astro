@@ -5,8 +5,8 @@ import Rangee from '../components/Rangee.astro';
 import Portrait from '../components/Portrait.astro';
 import Entrees from '../components/Entrees.astro';
 import { e, tel } from '../data/site';
-import { cabinet, consultants, references, transactionsDe, expertise, premierEntretien } from '../data/metier';
-import { etapesDe, ETAPES_LEVEE, VOISINES } from '../data/planches';
+import { cabinet, consultants, references, transactions, transactionsDe, expertise, premierEntretien } from '../data/metier';
+import { etapesDe, ETAPES_LEVEE, ETAPES_FICHE, VOISINES, legendeEtape } from '../data/planches';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -22,12 +22,38 @@ const levees = transactionsDe('levee-de-fonds')
     return { t, nom: nom === 'Carrières' ? 'Carrières de la Pierre Bleue Belge' : nom, ref };
   })
   .sort((a, b) => rang.findIndex((r) => a.t.titre.includes(r.replace('Brasserie ', ''))) - rang.findIndex((r) => b.t.titre.includes(r.replace('Brasserie ', ''))));
+const chiffre = cabinet.chiffres?.[0];
+const enTete = levees.filter((l) => l.ref && /R-Medic|Houppe/.test(l.nom));
 const autres = (cabinet.familles_services?.find((f) => f.expertises.includes(levee.id))?.expertises ?? [])
   .filter((id) => id !== levee.id).map((id) => expertise(id)!);
 const conseil = cabinet.familles_services?.find((f) => !f.expertises.includes(levee.id)) ?? null;
 const associes = consultants.filter((c) => c.role === 'Associé');
 const num = (i: number) => String(i + 1).padStart(2, '0');
 const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre levée'];
+// Route de la rangée : tronçons nommés (phases du déroulé, puis levées faites, puis l'arrivée = planche 12).
+const phases = [...new Set(etapes.map((x) => x.phase).filter(Boolean))] as string[];
+const troncons = [
+  ...phases.map((ph) => ({ nom: ph, debut: etapes.findIndex((x) => x.phase === ph), n: etapes.filter((x) => x.phase === ph).length })),
+  { nom: 'Levées faites', debut: etapes.length, n: levees.length },
+  { nom: 'Votre levée', debut: index.length - 1, n: 1, arrivee: true },
+];
+const cessions = transactionsDe('cession').length;
+const nbOperations = transactions.length;
+// Une phrase entière par levée (secteur, enjeu, suite), tirée du contexte, de l'intervention et du résultat publiés ;
+// Carrières et Thelis n'ont au dossier que le titre et le secteur : la phrase s'y limite.
+const PHRASES: Record<string, string> = {
+  'R-Medic': fr('Le groupe de transport médical ouvre son capital à Stéphane Masson, qui s’associe aux fondateurs pour poursuivre la croissance du groupe.'),
+  'Brasserie Houppe': fr('Une dizaine d’investisseurs namurois entrent au capital de la brasserie, avec le soutien de Namur Invest, pour porter son développement.'),
+  'Carrières de la Pierre Bleue Belge': fr('L’entreprise de carrières de pierre bleue ouvre son capital, avec l’accompagnement du cabinet.'),
+  Thelis: fr('Le bureau d’ingénierie Thelis ouvre son capital, avec l’accompagnement du cabinet.'),
+};
+// Atouts publiés par le cabinet (cinq fragments qui prolongent `atouts_intro`) regroupés en trois atouts titrés, mots du cabinet.
+const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const atouts = cabinet.atouts ?? [];
+const GROUPES = atouts.length === 5
+  ? [{ titre: 'Le monde des PME', ids: [0, 4] }, { titre: 'Une équipe spécialisée', ids: [1] }, { titre: 'Un carnet d’adresses étendu', ids: [2, 3] }]
+  : atouts.map((a, i) => ({ titre: '', ids: [i] }));
+const atoutsTitres = GROUPES.map((g) => ({ titre: g.titre, texte: fr(g.ids.map((i) => `${majuscule(atouts[i])}.`).join(' ')) }));
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Levée de fonds à Namur : ${e.nom} prépare votre dossier, cherche fonds et partenaires et mène les négociations jusqu’aux conventions.`)}>
@@ -38,10 +64,25 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
       <div class="actions">
         <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a>
       </div>
+      <div class="scene__preuves">
+        {chiffre && <p class="scene__preuve-chiffre"><strong class="scene__chiffre">{chiffre.valeur}</strong> <span>{fr('transactions M&A en 2025, top 20 du classement FUSACQ')}</span></p>}
+        {enTete.length > 0 && <p>{fr('Levées accompagnées : ')}{enTete.map((l, i) => <>{i > 0 && ', '}<a class="lien" href={u(`/etudes-de-cas/#${l.ref!.id}`)}>{l.nom}</a></>)}</p>}
+        {cessions > 0 && expertise('cession') && <p class="scene__cession">{fr(`Ici, la levée en entier. Notre mission la plus fréquente : la cession (${cessions} des ${nbOperations} opérations du registre), `)}<a class="lien" href={u('/expertises/cession/')}>{fr('voir son déroulé')}</a>.</p>}
+      </div>
     </div>
     <section class="scene__rail" aria-labelledby="titre-rangee">
-      <h2 id="titre-rangee" class="sr-only">Lever des fonds, planche après planche</h2>
-      <Rangee nom="Planches de la levée de fonds" etapes={index}>
+      <h2 id="titre-rangee" class="sr-only">Lever des fonds, étape après étape</h2>
+      <Rangee nom="Étapes de la levée de fonds" etapes={index} enTete>
+        <ol class="troncons" slot="route" aria-label="La route d’une levée">
+          {troncons.map((t) => (
+            <li class:list={['troncon', { 'troncon--arrivee': t.arrivee }]} style={`--n:${t.n}`} data-debut={t.debut} data-fin={t.debut + t.n - 1}>
+              <button type="button" data-troncon={t.debut}>
+                <span class="troncon__nom">{t.nom}</span>
+                <span class="troncon__nums">{t.n > 1 ? `${num(t.debut)}–${num(t.debut + t.n - 1)}` : num(t.debut)}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
         {etapes.map((x, i) => (
           <li class:list={['planche planche--colonne planche--etape', { 'planche--signature': /roadshow/i.test(x.nom) }]}>
             <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{x.phase}</span></p>
@@ -51,25 +92,27 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
                   style={`--j:${j}`}></li>
               ))}
             </ol>
-            <h3 class="planche__titre">{x.nom}</h3>
-            {ETAPES_LEVEE[x.nom] && <p class="planche__texte planche__bas">{ETAPES_LEVEE[x.nom]}</p>}
+            <p class="planche__legende">{legendeEtape(etapes, i)}{/roadshow/i.test(x.nom) && <strong class="planche__temps-fort">{fr(' · temps fort : le dossier devant les investisseurs')}</strong>}</p>
+            <h3 class="planche__titre">{x.nom.replace(/\//g, '/\u200b')}</h3>
+            {ETAPES_LEVEE[x.nom] && <p class="planche__texte">{ETAPES_LEVEE[x.nom]}</p>}
+            {ETAPES_FICHE[x.nom] && <p class="planche__livrable"><span>Pour vous</span>{ETAPES_FICHE[x.nom]}</p>}
           </li>
         ))}
         {levees.map((l, i) => (
           <li class="planche planche--colonne planche--fonce">
             <p class="planche__tete"><span class="planche__num">{num(etapes.length + i)}</span><span class="planche__phase">Levée accompagnée</span></p>
             <h3 class="planche__titre">{l.nom}</h3>
-            <p>{l.t.titre}</p>
-            {l.t.secteur && <p class="planche__texte">{fr(`Secteur : ${l.t.secteur}`)}</p>}
+            {l.t.secteur && <p class="planche__phase">{fr(`Secteur : ${l.t.secteur}`)}</p>}
+            <p class="planche__phrase">{PHRASES[l.nom] ?? l.t.titre}</p>
             {l.ref && (
               <div class="planche__bas pile">
-                {l.ref.intervention && <p>{l.ref.intervention}</p>}
                 <p><a class="lien" href={u(`/etudes-de-cas/#${l.ref.id}`)}>{fr(`Le dossier ${l.nom}`)}</a></p>
               </div>
             )}
+            {!l.ref && <p class="planche__bas"><a class="lien" href={u('/etudes-de-cas/#registre')}>{fr('Au registre des opérations')}</a></p>}
           </li>
         ))}
-        <li class="planche planche--colonne">
+        <li class="planche planche--colonne planche--ouverte">
           <p class="planche__tete"><span class="planche__num">{num(index.length - 1)}</span><span class="planche__phase">Et la vôtre</span></p>
           <h3 class="planche__titre">Votre levée</h3>
           <p class="planche__texte">{fr('Décrivez votre projet : la société, sa taille, ce que les fonds doivent permettre.')}</p>
@@ -92,7 +135,7 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
         ))}
       </ul>
       {conseil && (
-        <div class="pile">
+        <div class="pile conseil-bloc">
           <h3 class="sous-titre">{conseil.titre}</h3>
           {conseil.texte && <p>{conseil.texte}</p>}
           <ul class="registre liste-filets">
@@ -104,16 +147,16 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
   </section>
 
   {associes.length > 0 && (
-    <section class="section">
+    <section class="section section--claire">
       <div class="enveloppe pile">
         <h2 class="section__titre">Qui monte sur la route avec vous</h2>
-        <ul class="equipe">{associes.map((c) => <li data-entree><Portrait consultant={c} /></li>)}</ul>
+        <ul class="equipe">{associes.map((c) => <li data-entree><Portrait consultant={c} sizes="(max-width: 639px) 30vw, 320px" /></li>)}</ul>
         <p><a class="lien" href={u('/cabinet/')}>Toute l’équipe et ses parcours</a></p>
       </div>
     </section>
   )}
 
-  <section class="section">
+  <section class="section section--foncee">
     <div class="enveloppe">
       <div class="planche duo" data-entree>
         <div class="pile">
@@ -124,11 +167,12 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
             <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
             {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
           </div>
+          <p class="note-actions">{fr('L’entretien est un premier échange, sans engagement ; pour une offre qui part de votre situation décrite par écrit, demandez plutôt une ')}<a class="lien" href={u('/proposition/')}>proposition de mission</a>.</p>
         </div>
         {cabinet.atouts && cabinet.atouts_intro && (
           <div class="pile">
             <p><strong>{cabinet.atouts_intro}</strong></p>
-            <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+            <dl class="atouts">{atoutsTitres.map((a) => <div>{a.titre && <dt class="sous-titre">{a.titre}</dt>}<dd>{a.texte}</dd></div>)}</dl>
           </div>
         )}
       </div>

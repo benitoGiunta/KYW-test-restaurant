@@ -5,7 +5,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import { e, tel } from '../../data/site';
 import { cabinet, expertises, expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
-import { VERBES_FICHE } from '../../data/voix';
+import { VERBES, RESUMES } from '../../data/voix';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
 const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.expertises.map((id) => expertise(id)!).filter(Boolean) }));
@@ -16,7 +16,7 @@ const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>{fr('Que voulez-vous faire ?')}</h1>
-      <p class="chapeau">{fr('Choisissez la question qui est la vôtre : la phrase se prépare déjà remplie.')}</p>
+      <p class="chapeau">{fr('Huit besoins en deux familles : céder, reprendre ou ouvrir le capital, et piloter les finances au quotidien.')}</p>
     </div>
   </section>
 
@@ -25,14 +25,13 @@ const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.
       <div class="enveloppe colonnes">
         <div class="pile">
           <h2 class="section__titre">{f.titre}</h2>
-          <p class="questions__compte">{fr(`${f.liste.length} questions, ${f.liste.length} phrases déjà commencées.`)}</p>
         </div>
         <ol class="questions">
           {f.liste.map((x) => (
             <li>
-              <h3><a href={u(`/expertises/${x.id}/#phrase`)}>{x.problemes?.[0] ?? x.nom}</a></h3>
-              <p><strong>{x.nom}.</strong>{' '}{x.resume?.endsWith('?') ? x.deroule?.join('. ') : x.resume}</p>
-              {VERBES_FICHE[x.id] && <p class="questions__phrase">{fr('Votre phrase commence ainsi : je souhaite')}{' '}<a class="trou-lien" href={u(`/expertises/${x.id}/#phrase`)}>{VERBES_FICHE[x.id]}</a></p>}
+              <h3><a href={u(`/expertises/${x.id}/`)}>{x.problemes?.[0] ?? x.nom}</a></h3>
+              <p><strong>{x.nom}.</strong>{' '}{RESUMES[x.id] ?? x.resume}</p>
+              {VERBES[x.id] && <p class="questions__phrase">{fr('Votre phrase commence ainsi : je souhaite')}{' '}<a class="trou-lien" href={u(`/expertises/${x.id}/#phrase`)}>{fr(VERBES[x.id])}</a></p>}
             </li>
           ))}
         </ol>
@@ -44,7 +43,7 @@ const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.
     <div class="enveloppe colonnes">
       <h2 class="section__titre">{fr('Notre manière de faire')}</h2>
       <div class="pile">
-        {cabinet.approche?.map((a) => <p class="chapeau">{a}</p>)}
+        {cabinet.approche?.slice(1).map((a) => <p class="chapeau">{a}</p>)}
         <div class="actions">
           <a class="bouton bouton--principal" href={u('/proposition/')}>Recevoir une proposition</a>
           {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}

@@ -1,82 +1,74 @@
 ---
-// Bande indigo d'inscription acquéreur (signature d13) : promesse, champ e-mail soudé au bouton, mention.
-// `vers` : page ouverte après validation. Signature (phase 2) : l'e-mail validé, la bande monte du bas et couvre
-// l'écran (500 ms), puis la page s'ouvre par une transition de vue entre documents (@view-transition, base.css) :
-// la bande pleine page se replie sur la confirmation en tête de la destination (même view-transition-name).
-// Mouvement réduit : pas de montée, la page s'ouvre aussitôt (fondu seul).
+// Inscription acquéreur (signature d13). Deux variantes, toutes deux confirmées sur place (aucune redirection) :
+// - « outil » (premier écran de l'accueil, panneau violet de l'aplat bicolore) : titre « 29 Votre opération » (ligne qui
+//   prolonge les lignes 26-28 du registre posées à gauche), onglets reprendre / céder ; question, promesse, bouton, mention et succès
+//   suivent l'onglet. Validé : la ligne 29 s'encre de gauche à droite (clip-path, 500 ms) et porte l'e-mail ; le panneau reste violet.
+// - « page » (pied de fiche) : question de relance et mention reformulée.
+// Les onglets (name="porte") pilotent aussi, par :has, le registre sous le pli (.si-reprendre / .si-ceder).
 import Formulaire from './Formulaire.astro';
-import { cabinet } from '../data/metier';
-import { champsInscription, mentionInscription, mentionInscriptionPage, relanceInscription, inscrit } from '../data/d13';
-// `variante` : « accueil » (promesse du dossier telle quelle) ; « page » (pied de fiche : une question de relance et
-// une mention reformulée, pour ne pas recopier l'accueil ; succès sur place, sans `vers`).
-interface Props { id: string; vers?: string | null; variante?: 'accueil' | 'page' }
-const { id, vers = null, variante = 'accueil' } = Astro.props;
+import { cabinet, transactions, transactionsDe } from '../data/metier';
+import { u } from '../lib/url';
+import { fr } from '../lib/fr';
+import { champsInscription, mentionInscription, mentionInscriptionPage, relanceInscription, inscrit, cederOutil } from '../data/d13';
+interface Props { id: string; variante?: 'outil' | 'page' }
+const { id, variante = 'outil' } = Astro.props;
+const question = cabinet.inscription_acquereur?.titre;
 const promesse = cabinet.inscription_acquereur?.texte;
-const page = variante === 'page';
+const cession = transactionsDe('cession').length > 0;
+const envoyer = 'S’inscrire avec son e-mail';
 ---
-<div class:list={['bande inscription', page && 'inscription--page']} data-bande data-inscription data-vers={vers ?? undefined} data-inscrit={inscrit}>
-  <div class="enveloppe">
-    {page ? (
-      <>
-        <p class="question question--pied">{relanceInscription.question}</p>
-        <p class="inscription__promesse">{relanceInscription.texte}</p>
-      </>
-    ) : promesse && <p class="inscription__promesse">{promesse}</p>}
-    <Formulaire id={id} champs={champsInscription} envoyer="S’inscrire avec son e-mail" titreSucces={inscrit} />
-    <p class="inscription__mention">{page ? mentionInscriptionPage : mentionInscription}</p>
+{variante === 'page' ? (
+  <div class="bande inscription inscription--page" data-bande data-inscription>
+    <div class="enveloppe">
+      <p class="question question--pied">{relanceInscription.question}</p>
+      <p class="inscription__promesse">{relanceInscription.texte}</p>
+      <Formulaire id={id} champs={champsInscription} envoyer={envoyer} titreSucces={inscrit} />
+      <p class="inscription__mention">{mentionInscriptionPage}</p>
+    </div>
   </div>
-</div>
+) : (
+  <div class="inscription inscription--outil" data-inscription data-outil data-inscrit={inscrit} data-inscrit-ceder={cederOutil.inscrit} data-envoyer={envoyer} data-envoyer-ceder={cederOutil.envoyer}>
+    <div class="outil__ligne" data-ligne>
+      <h2 class="outil__titre"><span class="outil__no">{transactions.length + 1}</span> <span>Votre opération</span></h2>
+      <p class="outil__statut" data-statut>{fr('Ligne libre : elle attend votre e-mail')}</p>
+    </div>
+    {cession && (
+      <fieldset class="onglets">
+        <legend class="sr-only">Votre projet</legend>
+        <label class="onglet"><input type="radio" name="porte" value="reprendre" checked /><span>Vous reprenez</span></label>
+        <label class="onglet"><input type="radio" name="porte" value="ceder" /><span>Vous cédez</span></label>
+      </fieldset>
+    )}
+    {question && <p class="question outil__question"><span class="si-reprendre" data-ecrit>{question}</span>{cession && <span class="si-ceder">{cederOutil.question}</span>}</p>}
+    {promesse && <p class="inscription__promesse"><span class="si-reprendre">{promesse}</span>{cession && <span class="si-ceder">{cederOutil.promesse}</span>}</p>}
+    <Formulaire id={id} champs={champsInscription} envoyer={envoyer} titreSucces={inscrit} />
+    <p class="inscription__mention"><span class="si-reprendre">{mentionInscription}</span>{cession && <span class="si-ceder">{cederOutil.mention}</span>}</p>
+    <p class="outil__suite"><a class="lien" href="#registre">{fr(`En attendant : les ${transactions.length} opérations du registre`)}</a> · <a class="lien" href={u('/expertises/acquisition/')}>{fr('La démarche d’acquisition')}</a></p>
+  </div>
+)}
 
 <script>
-  const MONTEE = 500; // durée de la montée (cahier : transition CSS 500 ms)
-  const TENUE = 180; // bande pleine tenue avant l'ouverture de la page
-
-  /** Calque de montée : indigo plein écran, découpé par clip-path depuis le haut de la bande jusqu'à 0. */
-  function monter(bande: HTMLElement, email: string): Promise<void> {
-    const haut = Math.min(Math.max(bande.getBoundingClientRect().top, 0), innerHeight - 1);
-    const calque = document.createElement('div');
-    calque.className = 'montee';
-    calque.setAttribute('aria-hidden', 'true');
-    calque.style.setProperty('--depart', `${Math.round(haut)}px`);
-    const corps = document.createElement('div');
-    corps.className = 'enveloppe montee__corps';
-    const titre = document.createElement('p');
-    titre.className = 'montee__titre';
-    titre.textContent = bande.dataset.inscrit ?? '';
-    const adresse = document.createElement('p');
-    adresse.className = 'montee__adresse';
-    adresse.textContent = email;
-    corps.append(titre, adresse);
-    calque.append(corps);
-    document.body.append(calque);
-    return new Promise((fin) => {
-      let fait = false;
-      const finir = () => { if (!fait) { fait = true; fin(); } };
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        calque.classList.add('est-montee');
-        calque.addEventListener('transitionend', (ev) => { if (ev.propertyName === 'clip-path') finir(); }, { once: true });
-        setTimeout(finir, MONTEE + 120); // filet si transitionend ne vient pas
-      }));
+  document.querySelectorAll<HTMLElement>('[data-outil]').forEach((outil) => {
+    const bouton = outil.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const titre = outil.querySelector<HTMLElement>('.formulaire__titre');
+    const cede = () => !!outil.querySelector<HTMLInputElement>('input[name="porte"][value="ceder"]')?.checked;
+    const maj = () => { if (bouton) bouton.textContent = (cede() ? outil.dataset.envoyerCeder : outil.dataset.envoyer) ?? bouton.textContent; };
+    outil.addEventListener('change', (ev) => { if ((ev.target as HTMLInputElement).name === 'porte') maj(); });
+    addEventListener('pageshow', maj); // retour arrière : l'onglet restauré par le navigateur
+    maj();
+    // Succès sur place : le message suit l'onglet, l'aplat d'encre monte dans le panneau.
+    outil.addEventListener('formulaire:succes', (ev) => {
+      if (titre) titre.textContent = (cede() ? outil.dataset.inscritCeder : outil.dataset.inscrit) ?? titre.textContent;
+      // La demande s'inscrit sur la ligne 29 : statut remplacé par l'e-mail saisi.
+      const statut = outil.querySelector<HTMLElement>('[data-statut]');
+      const email = (ev as CustomEvent<Record<string, string>>).detail?.email;
+      if (statut && email) { statut.dataset.avant ??= statut.textContent ?? ''; statut.textContent = `Inscription notée\u00a0: ${email}`; }
+      outil.classList.add('est-inscrite');
     });
-  }
-
-  // Retour arrière (cache de page) : l'accueil revient sans le calque de montée.
-  addEventListener('pageshow', (ev) => {
-    if (!ev.persisted) return;
-    document.querySelectorAll('.montee').forEach((c) => c.remove());
-    document.documentElement.classList.remove('est-en-montee');
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-inscription][data-vers]').forEach((bande) => {
-    bande.addEventListener('formulaire:succes', async (ev) => {
-      const valeurs = (ev as CustomEvent<Record<string, string>>).detail;
-      try { sessionStorage.setItem('d13-inscrit', valeurs.email); } catch { /* stockage refusé : la page s'ouvre sans rappel */ }
-      if (document.documentElement.classList.contains('motion')) {
-        document.documentElement.classList.add('est-en-montee');
-        await monter(bande, valeurs.email);
-        await new Promise((r) => setTimeout(r, TENUE));
-      }
-      location.assign(bande.dataset.vers!);
+    outil.querySelector('.formulaire__modifier')?.addEventListener('click', () => {
+      const statut = outil.querySelector<HTMLElement>('[data-statut]');
+      if (statut?.dataset.avant) statut.textContent = statut.dataset.avant;
+      outil.classList.remove('est-inscrite');
     });
   });
 </script>

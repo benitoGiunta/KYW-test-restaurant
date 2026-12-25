@@ -5,7 +5,6 @@ import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Portrait from '../components/Portrait.astro';
 import Suite from '../components/Suite.astro';
-import Temoin from '../components/Temoin.astro';
 import { site, e } from '../data/site';
 import { cabinet, consultants, ressources } from '../data/metier';
 import { methodeTextes, temoins } from '../data/contenu';
@@ -28,16 +27,16 @@ const mois = (d: string | null) => d ? new Intl.DateTimeFormat('fr-BE', { month:
   <div class="partage equipe">
     <div class="jour">
       <div class="equipe__fixe pile">
-        {cabinet.fondation && <p class="fondation">{fr(`Fondé en ${cabinet.fondation}`)}{cabinet.forme && `, ${cabinet.forme}`}</p>}
+        {cabinet.forme && <p class="sur-titre">{cabinet.forme === 'SRL' ? fr('Société à responsabilité limitée (SRL)') : cabinet.forme}</p>}
+        {cabinet.fondation && <p class="fondation">{fr(`Fondé en ${cabinet.fondation}`)}</p>}
         {cabinet.approche?.map((p) => <p>{p}</p>)}
         {cabinet.atouts && cabinet.atouts_intro && (
-          <>
+          <div class="atouts">
             <h2 class="atouts__intro">{cabinet.atouts_intro}</h2>
-            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
-          </>
+            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a.charAt(0).toUpperCase() + a.slice(1)}</li>)}</ul>
+          </div>
         )}
       </div>
-      <Temoin verbe={temoins.cabinet} />
     </div>
     <section class="nuit" aria-labelledby="consultants">
       <h2 class="section__titre" id="consultants">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
@@ -46,17 +45,17 @@ const mois = (d: string | null) => d ? new Intl.DateTimeFormat('fr-BE', { month:
           <li>
             <Portrait consultant={c} />
             {c.certifications?.length ? <p class="portraits__note">{c.certifications.join(', ')}</p> : null}
-            {c.id === expert && cabinet.labellisation_cheques?.preuve && <p class="portraits__note">{cabinet.labellisation_cheques.preuve}</p>}
           </li>
         ))}
       </ul>
+      {expert && cabinet.labellisation_cheques?.preuve && <p class="portraits__label">{cabinet.labellisation_cheques.preuve}</p>}
     </section>
   </div>
 
   {site.methode && (
     <section class="section">
       <div class="enveloppe pile">
-        <h2 class="section__titre">La méthode</h2>
+        <h2 class="section__titre" id="methode">La méthode</h2>
         <ol class="lignes methode">
           {site.methode.map((m, i) => <li data-motion><h3>{m.titre}</h3>{methodeTextes[i] && <p>{methodeTextes[i]}</p>}</li>)}
         </ol>
@@ -98,8 +97,9 @@ const mois = (d: string | null) => d ? new Intl.DateTimeFormat('fr-BE', { month:
 <style>
   .fondation { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.15; }
   .atouts__intro { font-size: var(--t-m); font-family: var(--f-texte); font-weight: 600; letter-spacing: 0; padding-top: var(--u); }
-  .portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); align-items: start; }
+  .portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); align-items: start; }
   .portraits li { min-width: 0; }
+  .portraits__label { margin-top: calc(var(--u) * 3); max-width: 60ch; color: var(--c-discret); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 1.5); }
   .portraits__note { font-size: var(--t-petit); color: var(--c-discret); margin-top: var(--u); }
   .portraits :global(.personne__nom) { font-family: var(--f-titre); font-size: var(--t-m); font-weight: 500; line-height: 1.25; }
   .portraits :global(.personne__role) { font-size: var(--t-petit); }
@@ -108,5 +108,9 @@ const mois = (d: string | null) => d ? new Intl.DateTimeFormat('fr-BE', { month:
   .bureaux li { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
   .bureaux h3 { font-size: var(--t-l); margin-bottom: 0.3rem; }
   .date { color: var(--c-discret); font-size: var(--t-petit); }
-  @media (min-width: 900px) { .equipe__fixe { position: sticky; top: calc(var(--entete-h) + 2rem); } }
+  /* Jury final 2 : plus d'épinglage ; le texte du cabinet puis l'équipe, l'un sous l'autre (plus de demi-colonne vide). */
+  .partage.equipe { grid-template-columns: minmax(0, 1fr); }
+  .partage.equipe > :first-child { border-right: 0; padding-right: max(var(--marge), (100vw - var(--largeur)) / 2); }
+  .partage.equipe > .nuit { padding-inline: max(var(--marge), (100vw - var(--largeur)) / 2); }
+  @media (min-width: 900px) { .equipe__fixe { columns: 2; column-gap: calc(var(--u) * 5); } .equipe__fixe > * { break-inside: avoid; } .atouts { column-span: all; padding-top: calc(var(--u) * 2); } .atouts .lignes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 5); } }
 </style>

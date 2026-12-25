@@ -1,0 +1,38 @@
+---
+// Passage entre pages (View Transitions entre documents) : la bande cliquée devient la tête de la page suivante.
+// Les noms ne sont posés qu'au clic (jamais dans le balisage d'éléments répétés) et retirés au retour (pageshow).
+// - bande de situation, rangée du conseil, bande de /expertises, bande voisine → tête (.ouverte) de la fiche :
+//   l'aplat s'étire jusqu'à la tête, le nom glisse sur le libellé, la question devient le h1 ;
+// - histoire de l'accueil → tête du cas visé sur /etudes-de-cas/#id.
+// Mouvement réduit : aucune transition (base.css, @view-transition { navigation: none }).
+---
+<script>
+  const poser = (el: Element | null | undefined, nom: string) => { if (el) (el as HTMLElement).style.viewTransitionName = nom; };
+  const effacer = () => document.querySelectorAll<HTMLElement>('[data-vt]').forEach((el) => { el.style.removeProperty('view-transition-name'); el.removeAttribute('data-vt'); });
+  const marquer = (el: Element | null | undefined, nom: string) => { if (el) { poser(el, nom); el.setAttribute('data-vt', ''); } };
+  document.addEventListener('click', (ev) => {
+    const a = (ev.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+    effacer();
+    const bande = a.closest('[data-bande], .bande-lien, .depli, .voisines li');
+    if (bande && /\/expertises\/[^/]+\/$/.test(url.pathname)) {
+      // la tête de la page courante (fiche) cède son nom : un nom en double annulerait la transition
+      document.querySelectorAll('.ouverte, .ouverte__nom, .ouverte h1').forEach((el) => marquer(el, 'none'));
+      marquer(bande, 'situation');
+      marquer(bande.querySelector('.bande__nom, .depli__nom, .voisines__dedans > span:first-child'), 'situation-nom');
+      marquer(bande.querySelector('.bande__question, .depli__question'), 'situation-titre');
+      return;
+    }
+    const histoire = a.closest('.histoire');
+    if (histoire && url.pathname.endsWith('/etudes-de-cas/') && url.hash) marquer(histoire, 'cas');
+  });
+  addEventListener('pageshow', effacer);
+  // Arrivée sur /etudes-de-cas/#id : la tête du cas visé prend le nom de l'histoire cliquée.
+  addEventListener('pagereveal', () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const tete = id ? document.getElementById(id)?.querySelector('.cas__tete') : null;
+    if (tete) { poser(tete, 'cas'); setTimeout(() => (tete as HTMLElement).style.removeProperty('view-transition-name'), 1200); }
+  });
+</script>

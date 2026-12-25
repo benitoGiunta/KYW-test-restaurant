@@ -35,3 +35,14 @@ const OPERATION: Record<string, string> = { cession: 'cession', acquisition: 'ac
 export const transactionsDe = (id: string) => (OPERATION[id] ? transactions.filter((t) => t.operation === OPERATION[id]) : []);
 export const referencesDe = (id: string) => references.filter((r) => r.expertise === id);
 export const expertise = (id: string | null) => expertises.find((ex) => ex.id === id) ?? null;
+
+/** Intervention réduite à son fait (revue de collection, défaut 2) : « a eu le plaisir / est ravi / est fier d'avoir
+ *  accompagné » → « a accompagné », sans « avec succès » ni point d'exclamation. */
+export const fait = (t: string | null | undefined) => {
+  if (!t) return null;
+  return t
+    .replace(/(?:a eu le plaisir d[’']accompagner|est (?:ravi|fier|heureux) d[’']avoir accompagné)/, 'a accompagné')
+    .replace(/ et de mettre en œuvre/, ' et mis en œuvre')
+    .replace(/,? avec succès/g, '')
+    .replace(/\s*!\s*$/, '.');
+};

@@ -5,7 +5,6 @@ import Formulaire from '../components/Formulaire.astro';
 import TeteRegistre from '../components/TeteRegistre.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
 import { e, tel, parcours } from '../data/site';
-import { cabinet, expertise } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcours('V2');
@@ -23,18 +22,32 @@ const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') 
         <p class="note avertissement">{fr('N’envoyez aucune information confidentielle avant notre premier échange : décrivez le projet à grands traits dans « Votre message ».')}</p>
         {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
         <MentionDonnees />
-        <p><a class="lien" href={u('/contact/')}>{fr('Préférer un entretien individuel')}</a></p>
+        <p><a class="lien" href={u('/contact/')}>{fr('Vous préférez en parler de vive voix ? Demander un entretien individuel')}</a></p>
       </div>
-      <aside class="pile" aria-label="Domaines d’intervention">
-        {cabinet.familles_services?.map((f) => (
-          <div>
-            <h2 class="faq__titre">{f.titre}</h2>
-            {f.texte && <p class="note" style="margin-bottom: var(--u)">{f.texte}</p>}
-            <ul class="lignes">{f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => <li class="mono">{x!.nom}</li>)}</ul>
-          </div>
-        ))}
+      <aside class="pile" aria-label="De vive voix">
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
       </aside>
     </div>
   </section>
 </Base>
+<script>
+  // Champs facultatifs repliés derrière un bouton (sans script, tout reste visible) ; le Formulaire du socle est intact.
+  const champs = [...document.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif'));
+  if (champs.length) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bouton deplier-facultatifs';
+    b.setAttribute('aria-expanded', 'false');
+    const libelle = (ouvert: boolean) => (ouvert ? 'Masquer les précisions facultatives' : `Ajouter des précisions (${champs.length} champs facultatifs)`);
+    b.textContent = libelle(false);
+    champs[0].before(b);
+    champs.forEach((c) => (c.style.display = 'none'));
+    b.addEventListener('click', () => {
+      const ouvert = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = libelle(ouvert);
+      champs.forEach((c) => (c.style.display = ouvert ? '' : 'none'));
+      if (ouvert) champs[0].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    });
+  }
+</script>

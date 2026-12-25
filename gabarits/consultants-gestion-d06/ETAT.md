@@ -62,3 +62,28 @@
 - Build OK ; `controle-gabarit` 15 pages, 0 FAIL, 5 WARN page-pauvre (`qa/controle-build.json`).
 - `capture-gabarit` 0 erreur (`qa/captures/`), planches accueil et pages intérieures relues, aucune correction.
 - `apercu.png` (1440×900, haut de l'accueil), `FICHE.md`, `RAPPORT.md` écrits. Rien n'est commité.
+
+## Révision 1 (après JURY-1) : FAITE le 2026-12-25
+- Voir `REVISION-1.md`. Signature : active dès 600 px de haut (mosaïque réduite), plus de voile ni de 2 × 2, 50 % = cinq chiffres au laiton sur place, aimantation 0/50/100. Bilan supprimé (chiffres une seule fois). Fiches : bandeau de cases (action, chiffre, cas lié, associés), méthode réduite à une phrase + lien. Années retirées (toutes = 2026). `controle-gabarit` 0 FAIL, 7 WARN page-pauvre.
+
+## Révision 2 (après JURY-2) : FAITE le 2026-12-25
+- Voir `REVISION-2.md`. Signature : A mosaïque → B case 28 en 2 × 2 (grille 7 colonnes, portraits resserrés) → C chiffres sur la dernière rangée pleine largeur, chacun dans sa case ; course 70 vh, sans aimantation. < 1024 : chiffres en bandes, portraits 3 (< 640) ou 4 colonnes. Fiches : « Pour qui, et avec qui » (phrases de parcours), « À lire » (ressources). Études de cas : issue en grand, filtre. `controle-gabarit` 0 FAIL, 3 WARN page-pauvre.
+- Piège : `signature.ts` mesure la grille statique après `clearProps` (x, y, width, height) ; ne pas poser de largeur CSS sur `.mo > .case` au bureau.
+
+## Révision finale (revue de collection) : FAITE le 2026-12-25
+- Voir `REVISION-collection.md`. F0 méta-discours des chiffres retiré ; signature sans changement de taille (A → C en x/y, la 28 au laiton en chemin, phrase d'action gardée) ; bandeau des fiches sans quart vide à 640-1023 ; études de cas : issue courte en titre (`ISSUES` de metier.ts), R-Medic titré par l'opération, plus de promesse « chaque dossier ». `controle-gabarit` 0 FAIL, 3 WARN page-pauvre.
+- Piège : la 28 touche la case d'action au repos ; ne pas la teinter avant son départ.
+
+## Révision final 2 (après JURY-final2) : FAITE le 2026-12-25
+- Voir `REVISION-final2.md`. Signature A → B (chiffre 28 au laiton × 1,5 par transform, autres chiffres à 0,3) → C (rassemblement, case 28 laiton). Scène à hauteur de contenu, centrée (`--scene-top` posé par signature.ts) et alignée à gauche sur le h1. < 1024 : portraits ≤ 200 px, case « Les onze parcours », chiffres en liste, action en dernier. Études de cas : Fidusud à la une. Fiches : action après la réponse < 640, plus de « méthode du cabinet ». `controle-gabarit` 0 FAIL, 4 WARN.
+- Pièges : `.case--equipe` est exclue du plan de signature (display: none au bureau) ; styles sur la figcaption de Personne = `:global()`.
+
+## Révision final 3 (après JURY-final3) : FAITE le 2026-12-25
+- Voir `REVISION-final3.md`. Signature réécrite : A mosaïque (rangées `--rang` calées sous le titre) → B case 28 sur 2 × 2,
+  autres chiffres sortis, « Les onze parcours » dans la case libérée → C onze visages + action (une case) sur deux rangées,
+  bande des cinq chiffres à part (28 au centre). Bascules par volets (aucun croisement), snap 0 / 0,5 / 1, course 110 vh.
+  Or : action + 28 seulement. Mobile : 3 colonnes intercalées. Accueil : 3 dossiers + lien. Proposition : « En option : … »,
+  portrait de l'expert. Fiches : extraits entiers et autonomes, « Les étapes » retirées.
+- Restent (non faits) : 5 (/cabinet parcours déplié), 16 (murs de texte), 18 (structure /expertises), 22, 23, 24 ; 15 attend le client.
+- Pièges : `.case--equipe` est absolue et cachée en mode signature (visible en B seulement) ; l'ordre du DOM de la mosaïque
+  sert à 6 et à 3 colonnes (28 jamais contre l'action) ; ne pas remettre de translation des cases (volets seulement).

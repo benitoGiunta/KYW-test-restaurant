@@ -6,57 +6,117 @@ import Rangee from '../../components/Rangee.astro';
 import TeteCollection from '../../components/TeteCollection.astro';
 import Entrees from '../../components/Entrees.astro';
 import { e } from '../../data/site';
-import { cabinet, references, transactions, expertise } from '../../data/metier';
+import { cabinet, references, transactions, typeDe } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const num = (i: number) => String(i + 1).padStart(2, '0');
-const colonnes = references.map((r, j) => ({ relais: j > 0 && r.expertise !== references[j - 1].expertise }));
+// Face de chaque dossier : départ, rôle du cabinet, résultat ; le contexte entier se lit dans le détail.
+const cas = references.map((r) => ({ r, contexte: r.contexte ?? null, intervention: r.intervention ?? null }));
+// Face de chaque carte : la mission (le fait tiré de l'intervention) et l'issue (tirée de `resultat`, absente s'il est nul).
+// Situation de départ de chaque dossier, tirée du contexte (propriétaire, âge de l'entreprise) ; la difficulté propre
+// au dossier n'est pas au dossier client (a-demander-au-client.md).
+const DEPART: Record<string, string> = {
+  'fidusud': 'Société fondée en 1976, détenue depuis deux générations par la famille Legrain',
+  'yvelec': 'Entreprise fondée en 1994 par Yves Dauginet',
+  'synaco': 'Pascale Azzam cède une entreprise d’arômes fondée en 1983',
+  'omega-group': 'Petros Ioannou transmet une entreprise active depuis plus de dix ans',
+  'entreprises-denis': 'Fabrice Nibus, à la tête de Denis depuis près de deux décennies, passe la main',
+  'r-medic': 'Groupe soutenu par Sambrinvest, CBC et Wallonie Entreprendre, qui veut poursuivre sa croissance',
+  'si-hbel-stassart': 'JM Stassart, active depuis plus de 30 ans dans les glissières de sécurité, rejoint un autre spécialiste liégeois',
+  'houppe': 'Une dizaine d’investisseurs namurois et Namur Invest entrent au capital',
+  'solidfog': 'Yves Marée, actionnaire fondateur d’une société de niche basée à Ciney',
+};
+const FACE: Record<string, [mission: string, issue?: string]> = {
+  'fidusud': ['Accompagner la famille Legrain dans la cession à Thomas Decamps', 'Thomas Decamps prend la direction opérationnelle de Fidusud'],
+  'yvelec': ['Accompagner la transmission d’Yvelec', 'Reprise par Benoît Fabry et Jan Van der Beke'],
+  'synaco': ['Accompagner Pascale Azzam tout au long de la cession', 'Reprise par Geoffroy Dieu et Raphaël Mirgaux'],
+  'omega-group': ['Accompagner les parties et mettre en œuvre tout le processus', 'Petros Ioannou transmet les rênes à Jérémy Busiau (Management Buy-Out)'],
+  'entreprises-denis': ['Accompagner la cession à Jérémy Monciaux', 'Jérémy Monciaux prend la direction opérationnelle de Denis'],
+  'r-medic': ['Accompagner l’ouverture du capital à Stéphane Masson'],
+  'si-hbel-stassart': ['Accompagner le Groupe SI-HBEL dans l’acquisition de Travaux Publics JM Stassart', 'Positionnement renforcé et offre élargie pour le Groupe SI-HBEL'],
+  'houppe': ['Accompagner la Brasserie Houppe dans l’ouverture de son capital', 'La brasserie mise sur l’expertise de chaque investisseur'],
+  'solidfog': ['Accompagner Yves Marée dans le rapprochement avec devea-environnement', 'Solidfog rejoint Devea'],
+};
+const colonnes = references.map((r, j) => ({ relais: j > 0 && typeDe(r) !== typeDe(references[j - 1]) }));
+const libelleChiffre = (l: string) => l.replace(/ réalisées, classement FUSACQ (\d{4})/, ' réalisées en $1').replace(/\s*\((.*)\)$/, ', $1');
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
-  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
-  <TeteCollection num={num(references.length - 1)} phase="Dossiers racontés" colonnes={colonnes} fonce etiquette="Les études de cas, une planche chacune">
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, mission, issue et registre des transactions.`)}>
+  <TeteCollection num={num(references.length - 1)} phase="Dossiers racontés" colonnes={colonnes} fonce etiquette="Les études de cas, un dossier chacune">
     <FilAriane etapes={ariane} />
     <h1>Études de cas</h1>
-    {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+    {cabinet.chiffres?.map((c) => <><p class="chiffre-fort"><span class="chiffre-fort__valeur">{c.valeur}</span><span class="chiffre-fort__libelle">{fr(`${libelleChiffre(c.libelle)}.`)}</span></p><p class="note-source">{fr('Classement FUSACQ 2025')}</p></>)}
     <Fragment slot="planche">
       <ol class="planche__liens" style={`--rangs:${Math.ceil(references.length / 2)}`}>
         {references.map((r, j) => (
           <li><a href={`#${r.id}`}><span class="planche__liens-num">{num(j)}</span>{r.client}</a></li>
         ))}
       </ol>
-      {transactions.length > 0 && <p class="planche__texte"><a class="lien" href="#registre">{fr(`Le registre : ${transactions.length} transactions`)}</a></p>}
+      {transactions.length > 0 && <p class="planche__texte"><a class="lien" href="#registre">{fr(`${transactions.length} opérations accompagnées`)}</a></p>}
     </Fragment>
   </TeteCollection>
 
-  <section class="section">
-    <div class="enveloppe"><h2 class="section__titre">Dossier après dossier</h2></div>
-    <Rangee nom="Études de cas" etapes={references.map((r) => r.client)} large>
-      {references.map((r, i) => (
+  <section class="section section--foncee">
+    <div class="enveloppe">
+      <h2 class="section__titre">Dossier après dossier</h2>
+      <nav class="index-cas" aria-label="Aller à un dossier">
+        <ol>{references.map((r, j) => <li><a href={`#${r.id}`}><span class="index-cas__num">{num(j)}</span><span>{r.client}</span></a></li>)}</ol>
+        {transactions.length > 0 && <a class="lien" href="#registre">{fr(`${transactions.length} opérations accompagnées`)}</a>}
+      </nav>
+    </div>
+    <Rangee nom="Études de cas" etapes={references.map((r) => r.client)} large empile>
+      {cas.map(({ r, contexte, intervention }, i) => (
         <li class="planche planche--colonne" id={r.id}>
-          <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{expertise(r.expertise)?.nom}</span></p>
+          <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{typeDe(r)}</span></p>
           <h3 class="sous-titre">{r.titre}</h3>
-          {r.secteur && <p class="planche__texte">{fr(`Secteur : ${r.secteur}`)}</p>}
-          {r.contexte && <><h4>Contexte</h4><p>{r.contexte}</p></>}
-          {r.intervention && <><h4>Intervention</h4><p>{r.intervention}</p></>}
-          {r.resultat && <><h4>Suite</h4><p>{r.resultat}</p></>}
+          <dl class="planche__fiche cas__fiche">
+            {r.secteur && <div><dt>Secteur</dt><dd>{r.secteur}</dd></div>}
+            {DEPART[r.id] && <div><dt>Au départ</dt><dd>{fr(DEPART[r.id])}</dd></div>}
+            {FACE[r.id] && <div><dt>Rôle du cabinet</dt><dd>{fr(FACE[r.id][0])}</dd></div>}
+            {r.resultat && FACE[r.id]?.[1] && <div><dt>Résultat</dt><dd>{fr(FACE[r.id][1]!)}</dd></div>}
+          </dl>
+          <details class="cas__detail">
+            <summary>{fr(`Lire le dossier${r.resultat ? ' : contexte et suite' : ' : contexte'}`)}</summary>
+            {contexte && <><h4>Contexte</h4><p>{contexte}</p></>}
+            {!FACE[r.id] && intervention && <><h4>Intervention</h4><p>{intervention}</p></>}
+            {r.resultat && <><h4>Suite</h4><p>{r.resultat}</p></>}
+          </details>
         </li>
       ))}
     </Rangee>
   </section>
 
   {transactions.length > 0 && (
-    <section class="section" id="registre">
+    <section class="section section--claire" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
-        <ul class="registre liste-filets">
-          {transactions.map((t) => (
-            <li><strong>{t.titre}</strong><br /><span>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>
-          ))}
-        </ul>
+        <h2 class="section__titre section__titre--echelle"><span class="echelle__chiffre">{transactions.length}</span> {fr('opérations accompagnées')}</h2>
+        <p class="note-source">{fr(`Opérations 2026${cabinet.chiffres?.[0] ? `. En 2025 : ${cabinet.chiffres[0].valeur} ${cabinet.chiffres[0].libelle}` : ''}.`)}</p>
+        {[...new Set(transactions.map((t) => t.operation))].map((op) => {
+          const liste = transactions.filter((t) => t.operation === op);
+          return (
+            <div class="registre__groupe">
+              <h3 class="sous-titre">{fr(`${op.charAt(0).toUpperCase()}${op.slice(1)} : ${liste.length}`)}</h3>
+              <ul class="registre liste-filets">
+                {liste.map((t) => <li><span class="registre__secteur">{[t.secteur, t.role].filter(Boolean).join(', ')}</span><strong class="registre__titre">{t.titre}</strong></li>)}
+              </ul>
+            </div>
+          );
+        })}
         <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a></div>
       </div>
     </section>
   )}
   <Entrees />
 </Base>
+
+<script>
+  // Chaque dossier s'ouvre sur son résumé ; le détail se déplie. Une ancre (#r-medic, venue de l'accueil) ouvre le sien.
+  const ouvrir = () => {
+    if (!location.hash || location.hash.length < 2) return;
+    const li = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    li?.querySelector<HTMLDetailsElement>('details.cas__detail')?.setAttribute('open', '');
+  };
+  ouvrir();
+  addEventListener('hashchange', ouvrir);
+</script>

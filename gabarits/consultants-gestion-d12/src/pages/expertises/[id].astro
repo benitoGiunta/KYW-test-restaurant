@@ -6,8 +6,8 @@ import Rangee from '../../components/Rangee.astro';
 import TeteCollection from '../../components/TeteCollection.astro';
 import Entrees from '../../components/Entrees.astro';
 import { site, e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
-import { etapesDe, ETAPES_FICHE, REPERES, METHODE_TEXTES } from '../../data/planches';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, typeDe } from '../../data/metier';
+import { etapesDe, ETAPES_FICHE, REPERES, METHODE_TEXTES, LIGNES_DEROULE, COUVRE, AILLEURS, legendeEtape } from '../../data/planches';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -24,11 +24,27 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 const familleDe = (id: string) => cabinet.familles_services?.find((f) => f.expertises.includes(id))?.titre ?? null;
 const rang = expertises.findIndex((y) => y.id === x.id);
 const colonnes = expertises.map((y, j) => ({ ici: j === rang, relais: j > 0 && familleDe(y.id) !== familleDe(expertises[j - 1].id) }));
+// Place de la compétence sur la route des autres missions : l'étape de leur déroulé (ou le sujet couvert) où elle intervient.
+const bas = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const places = (AILLEURS[x.id] ?? []).map((a) => {
+  const cible = expertise(a.id);
+  if (!cible) return null;
+  const route = etapesDe(cible);
+  const i = route.findIndex((s) => bas(a.etape).startsWith(bas(s.nom)) || bas(s.nom).startsWith(bas(a.etape)));
+  if (route.length && i >= 0) {
+    const texte = a.id === 'levee-de-fonds' ? ETAPES_FICHE[route[i].nom] : LIGNES_DEROULE[a.id]?.[i];
+    return { cible, cols: route.map((s, j) => ({ ici: j === i, faite: j < i, relais: j > 0 && s.phase !== route[j - 1].phase })), legende: legendeEtape(route, i), titre: route[i].nom, texte };
+  }
+  const sujets = COUVRE[a.id] ?? [];
+  const k = sujets.findIndex((c) => bas(c.titre).startsWith(bas(a.etape).split(' ')[0]));
+  if (k >= 0) return { cible, cols: sujets.map((_, j) => ({ ici: j === k, faite: false, relais: false })), legende: fr(`Sujet ${k + 1} sur ${sujets.length}`), titre: sujets[k].titre, texte: sujets[k].texte };
+  return route.length ? { cible, cols: route.map((s, j) => ({ ici: false, faite: true, relais: j > 0 && s.phase !== route[j - 1].phase })), legende: fr(`Toute la mission, ${route.length} étapes`), titre: a.etape, texte: null } : null;
+}).filter(Boolean) as { cible: NonNullable<ReturnType<typeof expertise>>; cols: { ici: boolean; faite: boolean; relais: boolean }[]; legende: string; titre: string; texte: string | null | undefined }[];
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} avec le cabinet ${e.nom}, conseil en transmission et finance d’entreprise : ce que l’on prépare et comment l’on avance.`)}>
-  <TeteCollection num={num(rang)} phase={famille?.titre ?? 'Expertise'} colonnes={colonnes} etiquette={fr(`Planche ${num(rang)} sur ${num(expertises.length - 1)} des expertises`)}>
+  <TeteCollection num={num(rang)} phase={famille?.titre ?? 'Expertise'} colonnes={colonnes} etiquette={fr(`Expertise ${rang + 1} sur ${expertises.length}`)}>
     <FilAriane etapes={ariane} />
     <h1>{x.nom}</h1>
     {x.resume && <p class="chapeau">{x.resume}</p>}
@@ -37,8 +53,9 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
       <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
     </div>
+    <p class="note-actions">{fr('La proposition de mission part de votre situation décrite par écrit ; l’entretien est un premier échange, sans engagement, sur l’entreprise, vos objectifs et votre calendrier.')}</p>
     <Fragment slot="planche">
-      <p class="planche__texte">{fr(`Planche ${num(rang)} sur ${num(expertises.length - 1)}${etapes.length ? `, déroulé en ${etapes.length} temps` : ''}.`)}</p>
+      <p class="planche__texte">{fr(`Expertise ${rang + 1} sur ${expertises.length}${etapes.length ? `, déroulé en ${etapes.length} étapes` : ''}.`)}</p>
       <ol class="planche__liens" style={`--rangs:${Math.ceil(expertises.length / 2)}`}>
         {expertises.map((y, j) => (
           <li class:list={{ 'est-relais': colonnes[j].relais }}>{j === rang
@@ -49,8 +66,8 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </Fragment>
   </TeteCollection>
 
-  <section class="section">
-    <div class="enveloppe"><h2 class="section__titre">{etapes.length ? 'Le déroulé' : 'Sur la planche'}</h2></div>
+  <section class:list={['section', { 'section--claire': !etapes.length }]}>
+    <div class="enveloppe"><h2 class="section__titre">{etapes.length ? 'Le déroulé' : 'Ce que couvre la mission'}</h2></div>
     {etapes.length ? (
       <Rangee nom={`Déroulé, ${x.nom}`} etapes={etapes.map((s) => s.nom)}>
         {etapes.map((s, i) => (
@@ -61,27 +78,45 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
                 <li class:list={{ 'est-faite': j < i, 'est-ici': j === i, 'est-relais': j > 0 && y.phase !== etapes[j - 1].phase }} style={`--j:${j}`}></li>
               ))}
             </ol>
-            <h3 class="planche__titre">{s.nom}</h3>
-            {x.id === 'levee-de-fonds' && <p class="planche__texte planche__bas">{ETAPES_FICHE[s.nom]}</p>}
+            <p class="planche__legende">{legendeEtape(etapes, i)}</p>
+            <h3 class="planche__titre">{s.nom.replace(/\//g, '/\u200b')}</h3>
+            {(x.id === 'levee-de-fonds' ? ETAPES_FICHE[s.nom] : LIGNES_DEROULE[x.id]?.[i]) && <p class="planche__texte">{x.id === 'levee-de-fonds' ? ETAPES_FICHE[s.nom] : LIGNES_DEROULE[x.id][i]}</p>}
           </li>
         ))}
       </Rangee>
     ) : (
-      <div class="enveloppe">
-        <div class="planche pile" style="max-width: 36rem" data-entree>
-          <p class="planche__tete"><span class="planche__num">01</span><span class="planche__phase">{famille?.titre}</span></p>
-          <h3 class="planche__titre">{x.nom}</h3>
-          {famille?.texte && <p>{famille.texte}</p>}
-        </div>
+      <div class="enveloppe pile">
+        <ol class="quatuor quatuor--lecture">
+          {(COUVRE[x.id] ?? []).map((c, i, l) => (
+            <li class="planche planche--colonne" data-entree>
+              <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{fr(`Sujet ${i + 1} sur ${l.length}`)}</span></p>
+              <h3 class="sous-titre">{c.titre}</h3>
+              <p class="planche__texte">{c.texte}</p>
+            </li>
+          ))}
+        </ol>
+        <p>{fr('Pour la durée, le format et les livrables d’une mission, décrivez votre situation dans une demande de proposition.')}</p>
       </div>
     )}
   </section>
 
-  {etapes.length > 0 && (
+  {places.length > 0 && (
     <section class="section">
-      <div class="enveloppe duo">
-        <h2 class="section__titre">Au premier échange</h2>
-        <p>{fr('On parle de votre projet, du point où vous en êtes et de ce que vous attendez d’un accompagnement : l’entreprise, vos objectifs personnels, le calendrier que vous imaginez. Vous repartez avec une vue plus claire des étapes possibles.')}</p>
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Missions liées</h2>
+        <ol class="trio places">
+          {places.map((pl) => (
+            <li class="planche planche--colonne planche--etape planche--fiche est-active" data-entree>
+              <p class="planche__tete"><span class="planche__phase"><a href={u(`/expertises/${pl.cible.id}/`)}>{pl.cible.nom}</a></span></p>
+              <ol class="planche__route" aria-hidden="true">
+                {pl.cols.map((c, j) => <li class:list={{ 'est-ici': c.ici, 'est-faite': c.faite, 'est-relais': c.relais }} style={`--j:${j}`}></li>)}
+              </ol>
+              <p class="planche__legende">{pl.legende}</p>
+              <h3 class="planche__titre">{pl.titre.replace(/\//g, '/\u200b')}</h3>
+              {pl.texte && <p class="planche__texte">{pl.texte}</p>}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )}
@@ -94,7 +129,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
           {refs.map((r) => (
             <li class="planche pile" data-entree>
               <h3 class="sous-titre"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
-              {r.secteur && <p class="planche__texte">{fr(`Secteur : ${r.secteur}`)}</p>}
+              <p class="planche__texte">{fr([typeDe(r), r.secteur].filter(Boolean).join(', '))}</p>
             </li>
           ))}
         </ul>
@@ -103,11 +138,11 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   )}
 
   {ops.length > 0 && (
-    <section class="section">
+    <section class="section section--claire">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
+        <h2 class="section__titre">{fr(`${ops.length} opérations de ce type accompagnées`)}</h2>
         <ul class="registre liste-filets">
-          {ops.map((t) => <li data-entree><strong>{t.titre}</strong><br /><span>{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+          {ops.map((t) => <li data-entree><strong>{t.titre}</strong><br /><span>{[t.secteur, t.role].filter(Boolean).join(', ')}</span></li>)}
         </ul>
       </div>
     </section>
@@ -115,18 +150,13 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
 
   <section class="section">
     <div class="enveloppe duo">
-      {site.methode && (
-        <div class="pile">
-          <h2 class="section__titre">Le fil de la mission</h2>
-          <ol class="liste-filets">{site.methode.map((m, i) => <li><strong>{m.titre}</strong><br />{METHODE_TEXTES[i]}</li>)}</ol>
-        </div>
-      )}
       {voisines.length > 0 && (
         <div class="pile">
           <h2 class="section__titre">{fr(`Autres sujets, ${famille!.titre.toLowerCase()}`)}</h2>
           <ul class="liste-filets">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></li>)}</ul>
         </div>
       )}
+      <p><a class="lien" href={u('/cabinet/#methode')}>{fr(`La méthode du cabinet, en ${site.methode?.length ?? 5} temps`)}</a></p>
     </div>
   </section>
   <Entrees />

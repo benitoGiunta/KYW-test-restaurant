@@ -1,0 +1,30 @@
+# Révision 1 · consultants-gestion-d13 (verdict jury 1 : A_REVISER, 6.65)
+
+Rebuild OK. `controle-gabarit` complet : **0 FAIL**, 11 WARN (`qa/controle-revision.json`) ; page montage revérifiée après la dernière retouche (0 FAIL).
+Preuves : `<scratchpad>/consultants-gestion-d13/` (preuves.mjs, captures accueil/montée/arrivée/cas/fiches, r.json), port 5504 (serveur arrêté).
+`apercu.png` recopié (haut de l'accueil changé).
+
+| # | Niv. | Correction | Statut | Preuve |
+|---|---|---|---|---|
+| 7 | F1 créa | Registre comme principe de mise en page | **Fait** : composant `Carnet.astro` (n° = rang dans le registre complet, opération, secteur, côté), en premier écran face au titre (≥ 1024 ; sous 1024 après la bande pour garder la signature au premier écran), repris sur les fiches (opérations) et sur /etudes-de-cas (registre `op-NN`, mêmes numéros) ; listes numérotées sur /expertises et « Ce que couvre la mission ». Date non affichée (voir #10). | accueil-1440.png : h1 x 48-804, carnet x 852-1392, aucun chevauchement ; sw 1440/390 = largeur |
+| 8 | F1 design | Accueil 1440 : moitié droite vide | **Fait** : composition 7/5 sur toute la largeur, carnet en pièce forte ; h1 plafonné à 4,25rem et question à 2,75rem dans la colonne (hiérarchie tenue). Portraits des associés plus bas (#15). | accueil-1440.png |
+| 9 | F1 usab. | Études de cas : mur de texte | **Fait** : une ligne par cas (client en titre, issue, expertise · secteur), récit dans `details` fermé ; hauteur 1440 4244 px, 390 6176 px (dont registre 28 lignes). **Filtre collant non appliqué** : `controle-gabarit` le juge en FAIL chevauchement-texte à 1440 et 1024 (mesuré) ; le repli des récits rend la page courte. | r.json `cas` : 9 details, 0 ouvert |
+| 10 | F1 contenu | 28 opérations datées 2026, 23 vs 28 | **Fait** : années retirées partout (opérations, cas, fiches) ; note sous le registre : 28 opérations rendues publiques, les 23 de la page Cabinet viennent du classement FUSACQ 2025. Vraies années ajoutées à `client/a-demander-au-client.md`. | grep `· 2026` dans dist : 0 |
+| 1 | F2 contenu | Pavé « Vendre, acheter… » répété | **Fait** : gardé sur /cabinet seul (retiré des fiches et de /expertises). | grep « Vendre, acheter » dans dist/gabarits/…/ : 1 fichier (cabinet) |
+| 2 | F2 contenu | Promesse « un associé vous lit… » | **Fait** : « la mission se précise à partir de là ». | proposition.astro |
+| 3 | F2 design | Choix vends/reprends/finance en indigo | **Fait** : bande d'encre mince (`--c-bande`), légende petite, radios indigo clair ; marge sous le bouton et avant la mention (#19). | contact-1440.png |
+| 11 | F2 design | Signature : bande coupe l'en-tête, merci en bas | **Fait** : le calque garde la hauteur de la bande et glisse (`translate`, 500 ms) jusque sous l'en-tête, z-index sous l'en-tête ; message centré dans la bande, libellé « Adresse enregistrée au carnet » + e-mail sur un filet (entrée du carnet), même structure dans la confirmation d'arrivée. | montee-mi-1440 : haut 115 px, en-tête 77 px visible ; 390 fin : haut 64 = bas de l'en-tête 65 ; arrivée : #confirmation visible, focus au titre, 0 erreur |
+| 12 | F2 usab. | Bouton d'inscription en contour | **Fait** : rempli en indigo clair (texte encre), champ blanc ; survol blanc. | accueil-1440/390.png, couleur rgb(218,215,245) |
+| 13 | F2 contenu | Expertises clonées et pauvres | **Fait en partie** : méthode en cinq étapes retirée des fiches (reste sur /cabinet), pavé supprimé ; par expertise : périmètre numéroté tiré du résumé, second paragraphe propre (évaluation, conseil stratégique, montage, reporting, transmission), lecture liée réelle (MBO, multiples, invests régionaux). **Livrables et durée non écrits** : null au dossier et interdits par `exemples.json` (ajoutés à a-demander-au-client.md). Mots : 165 à 248 (WARN page-pauvre, plus de FAIL). | controle-revision.json |
+| 14 | F2 design | Grille d'équipe aux deux tiers, rythme uniforme | **Fait en partie** : équipe en 2/4/6 colonnes pleines (portraits ≤ 200 px conservés) ; carnet et listes numérotées varient les pages. Colonnes de /contact inchangées. | cabinet-1440.png |
+| 15 | F2 contenu | Méthode sans explication, associés sans visage | **Fait** : une phrase par temps (exemples.json, sans durée ni livrable) ; trois portraits des associés. | accueil fullpage |
+| 16 | F2 usab. | Lignes du registre et de la 404 non cliquables | **Fait** : ligne entière en lien (carnet → `/etudes-de-cas/#op-NN`, liste /expertises, portes de la 404) ; balayage indigo clair au survol + flèche mono (même langage que les boutons). | 404-1440.png (survol) |
+| 17 | F2 tech. | Fondu réduit superposant deux pages | **Fait** : `@view-transition { navigation: none }` en mouvement réduit. | arrivee-vol-1440r.png |
+| 4 | F3 contenu | h1 ≠ cahier | **Non fait** : la critique des directions (CRITIQUE-DIRECTIONS.md:118) a retiré « Reprendre une PME » ; DESIGN.md suit cette version. | |
+| 5 | F3 contenu | Années à confirmer | Fait avec #10. | |
+| 6/18 | F3 usab. | « Demander un entretien » sur deux lignes à 390/360 | **Fait** : libellé court « Entretien » sous 480 px (`action.court`). | r.json actionTxt « Entretien », hauteur 44 |
+| 19 | F3 design | Pavé violet, confidentialité collée au bouton | Fait avec #3. | |
+| 20 | F3 contenu | mailbox, linkedin, devea-environnement, Francois, article 2019, « Closing accompagne… » | **Fait** : corrections typographiques dans la copie du dossier du gabarit (« boîte mail », « Devea Environnement », « François ») et « LinkedIn » à l'affichage ; accueil : seule la lecture de 2025 ; cas titrés par le client. | grep dist |
+| 21 | F3 tech. | erreur-controle accueil 1440 | **Relancé, persiste** (WARN) : l'envoi de test du contrôle déclenche la signature, qui change de page pendant `page.evaluate` ; attendu. | controle-revision.json |
+
+WARN restants : page-pauvre 8 (fiches 165-248 mots, /expertises 293, acquisition 279), phrases-copiees-accueil (acquisition : titres du carnet, voulu), lexique-interdit (montage-financier, « provisoire », WARN), erreur-controle (ci-dessus).

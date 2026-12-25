@@ -105,7 +105,17 @@ export function a(nom: string): string {
 }
 
 /** Téléphone lisible et insécable : « 0479 25 26 16 » → « 0479 25 26 16 » (espaces U+00A0). */
-export function telAffiche(tel: string): string { return tel.trim().replace(/\s+/g, NBSP); }
+export function telAffiche(tel: string): string {
+  // Révision 1 : un seul format, national belge (0478 26 36 86 · 081 41 29 23 · 02 793 03 90).
+  const h = telHref(tel).slice(4);
+  if (!h.startsWith('+32')) return tel.trim().replace(/\s+/g, NBSP);
+  const n = '0' + h.slice(3);
+  const g = (...t: number[]) => { let k = 0; return t.map((l) => n.slice(k, (k += l))).join(NBSP); };
+  if (n.length === 10 && n.startsWith('04')) return g(4, 2, 2, 2);
+  if (n.length === 9 && /^0[2349]/.test(n)) return g(2, 3, 2, 2);
+  if (n.length === 9) return g(3, 2, 2, 2);
+  return tel.trim().replace(/\s+/g, NBSP);
+}
 
 /** Lien tel: au format international belge. */
 export function telHref(tel: string): string {

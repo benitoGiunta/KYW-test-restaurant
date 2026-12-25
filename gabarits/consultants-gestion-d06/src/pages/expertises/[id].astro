@@ -4,10 +4,11 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
+import CasePortrait from '../../components/CasePortrait.astro';
+import Photo from '../../components/Photo.astro';
+import { cabinet, consultants, expertises, expertise, referencesDe, transactionsDe, phrase1, premierEntretien, ressources } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { site } from '../../data/site';
-import { temps } from '../../data/temps';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -15,6 +16,9 @@ export function getStaticPaths() {
 }
 const x = expertise(Astro.params.id!)!;
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+// Famille « en support des transactions » : la phrase du dossier suivie des transactions concernées (liens réels).
+const autre = cabinet.familles_services?.find((f) => f !== famille) ?? null;
+const support = famille?.texte && /transaction/i.test(famille.texte) && autre ? famille.texte.replace(/\.\s*$/, '') : null;
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
@@ -24,9 +28,54 @@ const n = x.deroule ? 6 : 12;
 const question = x.problemes?.find((q) => q && q !== x.resume) ?? null;
 // Peu de cas liés : leur point de départ (contexte publié) se lit ici, sans aller à l'index.
 const recit = refs.length <= 3;
+// Bandeau de cases en tête (variante de la mosaïque d'accueil) : action, chiffre propre à l'expertise, cas lié, associés.
+// Aucun référent par expertise dans le dossier (demandé au client) : les portraits sont ceux des associés, nommés comme tels.
+const chiffreTete = ops.length
+  ? { valeur: String(ops.length), libelle: fr(`opérations de ${x.nom.toLowerCase()} au registre`) }
+  : refs.length
+    ? { valeur: String(refs.length), libelle: fr(refs.length > 1 ? 'dossiers publiés' : 'dossier publié') }
+    : null; // jury p2 : plus de « 4 expertises en … » (rien d'utile, répété d'une fiche à l'autre)
+const casTete = refs[0] ?? null;
+const associes = consultants.filter((c) => c.photo && /associé/i.test(c.role ?? ''));
+// Qui, dans l'équipe, a ce sujet dans son parcours publié (aucun référent par expertise dans le dossier) : la phrase du
+// parcours qui le dit est citée telle quelle. Ordre : dossier.
+const MOTS: Record<string, RegExp> = {
+  cession: /cession|transmission d/i, acquisition: /acquisition|\breprises?\b/i, 'transmission-familiale': /famil/i,
+  'levee-de-fonds': /levées? de fonds/i, evaluation: /valorisation|évaluation/i,
+  'conseil-financier-strategique': /finance d.entreprise|directeur financier|études financières et stratégiques/i,
+  'montage-financier': /business plan|modélis|financement|levées? de fonds/i, reporting: /reporting|contrôle de gestion|tableaux? de bord/i,
+};
+const phrases = (t: string | null | undefined) => (t ?? '').split(/\n+|(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«])/).map((p) => p.trim()).filter(Boolean);
+// Les profils les plus spécialisés d'abord (ceux dont le parcours touche le moins d'expertises), pour varier d'une fiche à l'autre.
+const etendue = (c: (typeof consultants)[number]) => Object.values(MOTS).filter((re) => phrases(c.parcours).some((p) => re.test(p))).length;
+const equipe = MOTS[x.id] ? consultants.map((c) => ({ c, p: phrases(c.parcours).find((p) => MOTS[x.id].test(p) && !/\b(celle|celui|ceux|celles)-ci\b/i.test(p)) ?? null, n: etendue(c) })).filter((m) => m.p).sort((a, b) => a.n - b.n) : [];
+const avecPhoto = equipe.map((m) => m.c).filter((c) => c.photo);
+// Jury final 3 (F1) : une ligne autonome et entière par personne (sujet nommé, sans « également » qui renvoie ailleurs).
+const autonome = (nom: string, t: string) => { const prenom = nom.split(' ')[0]; return t.replace(/^(Il|Elle) y a\b/, `${prenom} a`).replace(/^(Il|Elle)\b/, prenom).replace(/\s+(également|aussi)\b/, ''); };
+const portraits = [...new Set([...avecPhoto, ...associes, ...consultants.filter((c) => c.photo)])].slice(0, 6 - 2 - (chiffreTete ? 1 : 0) - (casTete ? 1 : 0));
+// Article publié par le cabinet sur le même sujet (titre, date, résumé du dossier).
+// Jury final (F2) : les fiches courtes reçoivent aussi l'article du cabinet qui touche leur sujet (transmission, financement).
+const LECTURE: Record<string, RegExp> = { evaluation: /valorisation/i, 'montage-financier': /financement/i, acquisition: /sourcer|reprise/i, cession: /MBO|Management Buy Out/i, 'levee-de-fonds': /financement/i, 'transmission-familiale': /MBO|Management Buy Out/i, 'conseil-financier-strategique': /financement/i };
+const lecture = LECTURE[x.id] ? ressources.find((r) => LECTURE[x.id].test(r.titre)) ?? null : null;
+const dateFr = (d: string) => new Date(d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+// Résumé publié en liste de mots-clés (« …, etc. ») : une phrase en titre, la liste en puces (jury p1, F1).
+const enListe = x.resume && x.resume !== question && (x.resume.split(',').length >= 3) && !/\?\s*$/.test(x.resume);
+// Résumés publiés qu'un découpage aux virgules casse (« Support du Board, CEO, CFO pour… ») : regroupés à la main, mots du dossier.
+const ITEMS: Record<string, string[]> = {
+  'conseil-financier-strategique': [
+    'Appui au Board, au CEO et au CFO',
+    'Gestion financière courante : reporting périodique, diagnostic spécifique',
+    'Opérations de « haut de bilan » : partenariat, scission, acquisition, investissement, ouverture du capital, refinancement',
+  ],
+};
+const items = ITEMS[x.id] ? ITEMS[x.id].map((t) => fr(t)) : enListe ? x.resume!.replace(/,?\s*etc\.?\s*$/, '').split(/,\s+(?![^()]*\))/).map((t) => t.trim()).filter(Boolean).reduce<string[]>((l, t) => (/^de\s/.test(t) && l.length ? [...l.slice(0, -1), `${l[l.length - 1]}, ${t}`] : [...l, t]), []).map((t) => t.charAt(0).toUpperCase() + t.slice(1)) : [];
+const VISIBLES = 5;
 const reponses: Record<string, string> = {
   evaluation: 'La valeur d’une entreprise ne sort pas d’une formule unique : rentabilité, perspectives, actifs et prix qu’un acquéreur est prêt à payer entrent en jeu. On croise plusieurs méthodes pour arriver à une fourchette argumentée, base de la négociation.',
-  'transmission-familiale': 'Transmettre à un enfant mêle entreprise, patrimoine et famille. Il faut préparer le successeur, organiser votre retrait et choisir un montage : vente, donation ou les deux.',
+  'conseil-financier-strategique': 'Un dirigeant de PME porte souvent seul les questions financières. On intervient à côté de vous, de votre conseil d’administration ou de votre directeur financier : lecture régulière des chiffres, diagnostic d’un point précis, puis préparation des opérations de haut de bilan quand elles se présentent.',
+  'montage-financier': 'Un projet d’investissement ou de reprise se finance mieux quand ses chiffres tiennent debout. On construit avec vous le plan d’affaires et les modèles qui le chiffrent, on teste la faisabilité, puis on prépare le dossier présenté aux banques ou aux investisseurs.',
+  reporting: 'Des chiffres de gestion utiles arrivent à temps et se lisent vite. On part de vos données comptables pour concevoir les tableaux de bord dont vous avez besoin, on les met en place et on prépare les rapports périodiques destinés à la direction ou aux actionnaires.',
+  'transmission-familiale': 'Transmettre à un enfant mêle entreprise, patrimoine et famille. Il faut préparer le successeur, organiser votre retrait et construire le montage fiscal et financier, avec une médiation familiale si elle est utile.',
 };
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
@@ -36,12 +85,37 @@ const reponses: Record<string, string> = {
     <h1>{x.nom}</h1>
     {question && <p class="chapeau">{fr(question)}</p>}
   </div>
+  <section class="mosaique bandeau" aria-label={fr(`${x.nom} : l’entretien, le chiffre et les associés`)}>
+    <ul class="mo">
+      <li class="case case--action">
+        <a class="case__lien" href={u('/contact/')}>
+          <span class="case__appel">Demander un entretien</span>
+          {premierEntretien && <span>{fr(`Premier entretien ${premierEntretien}.`)}</span>}
+          <span class="case__suite">{fr('Prendre contact →')}</span>
+        </a>
+      </li>
+      {chiffreTete && <li class="case case--chiffre"><span class="case__valeur">{chiffreTete.valeur}</span><span class="case__libelle">{chiffreTete.libelle}</span></li>}
+      {casTete && (
+        <li class="case case--chiffre case--cas">
+          <a href={u(`/etudes-de-cas/#${casTete.id}`)}><span class="case__libelle">Cas lié</span><span class="cas__nom">{casTete.client}</span><span class="case__libelle">{casTete.secteur}</span></a>
+        </li>
+      )}
+      {portraits.map((c) => <CasePortrait consultant={c} />)}
+    </ul>
+  </section>
   <div class="enveloppe">
     <div class="cases">
-      <div class="pile cases__or" style={`--n:${n}`}>
-        {x.resume && <p class="question">{x.resume}</p>}
-        {famille?.texte && <p>{famille.texte}</p>}
-        <p><a class="bouton" href={u('/contact/')}>Demander un entretien</a></p>
+      <div class="pile" style={`--n:${n}`}>
+        {enListe ? (
+          <>
+            <h2>{fr(`Ce que couvre la mission`)}</h2>
+            <ul class="puces">{items.map((t) => <li>{t}</li>)}</ul>
+          </>
+        ) : x.resume && x.resume !== question && <p class="question">{x.resume}</p>}
+        {/* Jury final (F2, usabilité) : sous 640 px, la demande d'entretien vient après la question et la réponse. */}
+        {support && <p>{fr(`${support} : `)}{autre!.expertises.map((id, i, l) => <>{i > 0 && (i === l.length - 1 ? ' et ' : ', ')}<a class="lien" href={u(`/expertises/${id}/`)}>{expertise(id)?.nom.toLowerCase()}</a></>)}.</p>}
+        <p class="action-mobile"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+        {associes.length > 0 && <p class="case__libelle">{fr(`Les associés du cabinet : ${associes.map((c) => c.nom).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`)}</p>}
       </div>
       {x.deroule && (
         <div class="pile" style="--n:6">
@@ -52,40 +126,67 @@ const reponses: Record<string, string> = {
       {refs.length > 0 && (
         <div class="pile" style={`--n:${ops.length ? 6 : 12}`}>
           <h2>Cas liés</h2>
-          <ul class="pile">
-            {refs.map((r) => (
+          <ul class="liste-cas">
+            {refs.slice(0, recit ? refs.length : 3).map((r) => (
               <li>
                 <a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>
-                <p class="case__libelle">{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-                {recit && r.contexte && <p>{r.contexte}</p>}
-                {r.resultat && <p class="case__libelle">{r.resultat}</p>}
+                {r.secteur && <p class="case__libelle">{r.secteur}</p>}
+                {recit && r.contexte && <p>{phrase1(r.contexte)}</p>}
+                {r.resultat && <p>{phrase1(r.resultat)}</p>}
               </li>
             ))}
           </ul>
+          {!recit && <p><a class="lien" href={u('/etudes-de-cas/')}>{fr(`Les ${refs.length - 3} autres dossiers dans les études de cas`)}</a></p>}
         </div>
       )}
       {ops.length > 0 && (
         <div class="pile" style={`--n:${refs.length ? 6 : 12}`}>
           <h2>{fr(`${ops.length} opérations au registre`)}</h2>
           <ul class="ops">
-            {ops.map((t) => <li>{t.titre}<span class="case__libelle">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+            {ops.slice(0, VISIBLES).map((t) => <li>{t.titre}<span class="case__libelle">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
           </ul>
+          {ops.length > VISIBLES && (
+            <details class="repli">
+              <summary>{fr(`Voir les ${ops.length - VISIBLES} autres opérations`)}</summary>
+              <ul class="ops">{ops.slice(VISIBLES).map((t) => <li>{t.titre}<span class="case__libelle">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}</ul>
+            </details>
+          )}
         </div>
       )}
     </div>
   </div>
-  {reponses[x.id] && (
-    <section class="section"><div class="enveloppe pile"><h2 class="section__titre">{fr('Ce qu’il faut savoir')}</h2><p class="chapeau">{fr(reponses[x.id])}</p></div></section>
-  )}
-  {site.methode && (
+  {(equipe.length > 0 || lecture) && (
     <section class="section">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">{fr('Comment ça se passe')}</h2>
-        {cabinet.approche?.map((p) => <p>{p}</p>)}
-        <ol class="etapes">{site.methode.map((m, i) => <li><h3>{m.titre}</h3><p>{temps[i]}</p></li>)}</ol>
+      <div class="enveloppe">
+        <div class="cases">
+          <div class="pile" style={`--n:${lecture ? 7 : 12}`}>
+            <h2>{fr('Pour qui, et avec qui')}</h2>
+            <p>{fr(`Pour l’entrepreneur qui se pose cette question${cabinet.zone ? `, en ${cabinet.zone}` : ''}. Dans l’équipe, le sujet revient dans le parcours de :`)}</p>
+            <ul class="liste-cas">
+              {equipe.slice(0, 3).map((m) => (
+                <li class="lien-equipe">
+                  {m.c.photo && <Photo src={m.c.photo} alt="" sizes="64px" largeurs={[128]} class="vignette" />}
+                  <div><a class="lien" href={u(`/cabinet/#${m.c.id}`)}><strong>{m.c.nom}</strong></a>{m.c.role && <span class="case__libelle">{fr(` · ${m.c.role}`)}</span>}<p class="extrait">{fr(autonome(m.c.nom, m.p!))}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {lecture && (
+            <div class="pile" style="--n:5">
+              <h2>{fr('À lire')}</h2>
+              <p class="cas__nom">{fr(lecture.titre)}</p>
+              {lecture.date && <p class="case__libelle">{fr(`Article du cabinet, ${dateFr(lecture.date)}`)}</p>}
+              {lecture.resume && <p>{fr(lecture.resume)}</p>}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )}
+  {reponses[x.id] && (
+    <section class="section"><div class="enveloppe pile"><h2 class="section__titre">{fr('Ce qu’il faut savoir')}</h2><p class="chapeau">{fr(reponses[x.id])}</p></div></section>
+  )}
+  {/* Jury final 3 (F2) : la rangée « Les étapes » (titres de la méthode de cession, sans rapport avec ces fiches) est retirée. */}
   <section class="section">
     <div class="enveloppe pile">
       {voisines.length > 0 && (
@@ -100,9 +201,35 @@ const reponses: Record<string, string> = {
 </Base>
 
 <style>
-  .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; }
-  .etapes li { display: grid; gap: 0.5rem; align-content: start; border-top: 2px solid var(--c-accent); padding-top: 0.75rem; }
-  .etapes h3 { font-size: var(--t-m); }
+  .bandeau { margin-block: calc(var(--u) * 2) calc(var(--u) * 3); }
+  /* Jury final (F2) : chiffre et légende groupés en haut de case, chiffre agrandi, légende lisible. */
+  .bandeau .case--chiffre { justify-content: flex-start; gap: 0.6rem; }
+  .bandeau .case--chiffre .case__valeur { font-size: clamp(3rem, 1.5rem + 4vw, 5.5rem); }
+  .bandeau .case--cas a { justify-content: flex-start; gap: 0.6rem; }
+  .action-mobile { display: none; }
+  @media (max-width: 639px) {
+    .bandeau .mo > .case--action { display: none; }
+    .action-mobile { display: block; }
+    .bandeau .mo > .case--chiffre { aspect-ratio: auto; min-height: 9rem; }
+    .bandeau .mo :global(.case--portrait figcaption) { min-height: 5.25em; align-content: start; }
+  }
+  .lien-equipe { grid-template-columns: 64px minmax(0, 1fr); align-items: start; column-gap: 1rem; }
+  .lien-equipe :global(.vignette) { width: 64px; height: 80px; object-fit: cover; }
+  .extrait { color: var(--c-discret); max-width: 68ch; }
+  /* Revue de collection (F1) : à 640-1023, la case d'action prend sa rangée (hauteur du texte), les quatre autres cases
+     remplissent la suivante ; plus de quart vide (4 colonnes, 2 rangées, 6 cases sur 8). */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .bandeau .mo { grid-template-rows: auto; }
+    .bandeau .mo > .case--action { grid-column: 1 / -1; }
+  }
+  .case--cas a { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; height: 100%; text-decoration: none; }
+  .case--cas a:hover .cas__nom, .case--cas a:focus-visible .cas__nom { text-decoration: underline; }
+  .cas__nom { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.1; overflow-wrap: break-word; hyphens: none; }
+  .puces { display: grid; gap: 0.5rem; padding-left: 1.25rem; list-style: square; }
+  .puces li::marker { color: var(--c-accent); }
+  .liste-cas { display: grid; gap: 1.25rem; }
+  .liste-cas li { display: grid; gap: 0.35rem; border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
+  .repli > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-accent); text-decoration: underline; font-weight: 500; }
   .question { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
   .ops { display: grid; gap: 0.75rem; }
   .ops li { display: grid; border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }

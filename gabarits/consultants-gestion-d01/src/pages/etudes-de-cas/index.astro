@@ -5,42 +5,47 @@ import TeteRegistre from '../../components/TeteRegistre.astro';
 import { e } from '../../data/site';
 import { references, transactions } from '../../data/metier';
 import { fr } from '../../lib/fr';
+import CasRecit from '../../components/CasRecit.astro';
+import { cas } from '../../data/voix';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const parType = [...new Set(references.map((r) => transactions.find((t) => t.titre === r.titre)?.operation).filter(Boolean))]
   .map((o) => ({ libelle: o as string, valeur: references.filter((r) => transactions.find((t) => t.titre === r.titre)?.operation === o).length }));
+// Issue : sa première phrase s'écrit sur la ligne fermée ; ouverte, la ligne cède la place au panneau commun (CasRecit).
+const coupe = (s: string | null) => { if (!s) return [null, null]; const m = s.match(/^(.+?[.!?])\s+(\S.*)$/s); return m ? [m[1], m[2]] : [s, null]; };
+const tete = (s: string | null) => coupe(s)[0];
+const issueDe = (r: (typeof references)[number]) => r.resultat ?? cas[r.id]?.issue ?? null;
+const pluriel = (l: string, n: number) => (n < 2 ? l : l.replace(/^(\S+)/, (m) => (m.endsWith('s') ? m : `${m}s`)));
 const ligne = (titre: string) => transactions.find((t) => t.titre === titre) ?? null;
 ---
 <Base title="Études de cas" type="page" ariane={ariane}
   description={fr(`Cessions, acquisition et levées de fonds racontées par ${e.nom} : contexte, intervention du cabinet et suite de l’opération.`)}>
   <TeteRegistre ariane={ariane} folio="f° 07" rubrique="Études de cas"
-    ecritures={[{ libelle: 'cas', valeur: references.length }, ...parType]}>
+    ecritures={[]}>
     <h1>{fr('Études de cas, ligne par ligne')}</h1>
-    <p class="chapeau">{fr('Ouvrez une ligne : la situation de départ, le travail du cabinet, ce qui a suivi.')}</p>
+    <p class="chapeau">{fr(`${references.length} opérations racontées : ${parType.map((p) => `${p.valeur} ${pluriel(p.libelle, p.valeur)}`).join(', ')}. Chaque ligne dit ce qui a suivi ; ouverte, la situation de départ et le travail du cabinet.`)}</p>
   </TeteRegistre>
   <section class="section">
     <div class="enveloppe">
       <div class="lignes">
         {references.map((r, i) => (
-          <details class="cas" id={r.id}>
+          <details class="cas" id={r.id} data-premier={i === 0 ? '' : undefined}>
             <summary>
               <span class="note">{String(i + 1).padStart(2, '0')}</span>
               <h2 class="cas__client">{r.client}</h2>
-              <span>{r.secteur}</span>
+              <span>{ligne(r.titre)?.secteur ?? r.secteur}</span>
               <span class="note">{ligne(r.titre)?.operation}</span>
+              {tete(issueDe(r)) && <p class="cas__issue">{tete(issueDe(r))}</p>}
             </summary>
             <div class="cas__corps">
               <div class="cas__recit">
-                {r.contexte && <><h3 class="note">Contexte</h3><p>{r.contexte}</p></>}
-                {r.intervention && <><h3 class="note">Intervention</h3><p>{r.intervention}</p></>}
-                {r.resultat && <><h3 class="note">Résultat</h3><p>{r.resultat}</p></>}
-                <p><a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a></p>
+                <CasRecit cas={r} />
+                <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
               </div>
               <dl class="cas__meta">
                 {ligne(r.titre)?.operation && <div><dt>opération</dt><dd>{ligne(r.titre)!.operation}</dd></div>}
                 {ligne(r.titre)?.role && <div><dt>rôle du cabinet</dt><dd>{ligne(r.titre)!.role}</dd></div>}
-                {r.secteur && <div><dt>secteur</dt><dd>{r.secteur}</dd></div>}
-                {(r.annee ?? ligne(r.titre)?.annee) && <div><dt>année</dt><dd>{r.annee ?? ligne(r.titre)!.annee}</dd></div>}
+                {(ligne(r.titre)?.secteur ?? r.secteur) && <div><dt>secteur</dt><dd>{ligne(r.titre)?.secteur ?? r.secteur}</dd></div>}
                 {ligne(r.titre) && <div><dt>au registre</dt><dd><a class="lien" href={u(`/?operation=${encodeURIComponent(ligne(r.titre)!.operation)}#registre`)}>{fr(`n° ${String(transactions.indexOf(ligne(r.titre)!) + 1).padStart(2, '0')}`)}</a></dd></div>}
               </dl>
             </div>
@@ -53,8 +58,11 @@ const ligne = (titre: string) => transactions.find((t) => t.titre === titre) ?? 
 <script>
   const ouvrirCible = () => {
     const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); }
+    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); return true; }
+    return false;
   };
+  // Premier dossier ouvert d'office seulement à partir de 1024 px (à 390, il occupait deux écrans avant le cas 02).
+  if (!location.hash && matchMedia('(min-width: 1024px)').matches) document.querySelector<HTMLDetailsElement>('details[data-premier]')?.setAttribute('open', '');
   addEventListener('hashchange', ouvrirCible);
   ouvrirCible();
 </script>

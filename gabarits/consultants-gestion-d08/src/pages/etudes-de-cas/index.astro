@@ -4,32 +4,46 @@ import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e, tel } from '../../data/site';
 import { references, transactions, expertise } from '../../data/metier';
-import { CAS, sansAge } from '../../data/voix';
+import { CAS, sansAge, premiere, sansCommunique } from '../../data/voix';
+import CasPhrase from '../../components/CasPhrase.astro';
+const REPLI = 10;
+// L'issue d'un dossier : l'opération inscrite au registre (même titre) et l'expertise ; aucune durée ni montant au dossier.
+const opDe = (titre: string) => transactions.find((t) => t.titre === titre) ?? null;
+const issue = (r: { titre: string; expertise: string | null; secteur: string | null }) => {
+  const o = opDe(r.titre)?.operation;
+  const nom = expertise(r.expertise)?.nom;
+  // Accord sur le genre de l'opération (rachat, rapprochement : masculin) ; l'expertise ne s'ajoute que sans opération connue.
+  if (o) return fr(o.charAt(0).toUpperCase() + o.slice(1) + (/^(rachat|rapprochement)/u.test(o) ? ' conclu' : ' conclue') + ' en 2026');
+  return nom ? fr(nom) : null;
+};
+const casDe = (titre: string) => references.find((r) => r.titre === titre)?.id ?? null;
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const ops = [...new Set(transactions.map((t) => t.operation).filter(Boolean))] as string[];
+const slugOp = (o: string) => o.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const cssFiltre = ops.map((o) => `.registre-zone:has(#op-${slugOp(o)}:checked) .registre li:not([data-op="${slugOp(o)}"]){display:none}`).join('');
 ---
 <Base title="Études de cas" type="liste" fond="accent" ariane={ariane}
   description={fr(`Cessions, acquisition et levées de fonds accompagnées par le cabinet ${e.nom} : neuf dossiers racontés et le registre des transactions.`)}>
   <section class="ton-outremer entete-page">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
-      <h1>{fr('Neuf dossiers, neuf phrases')}</h1>
-      <p class="chapeau">{fr('Chaque opération tient d’abord en une ligne. Ouvrez celle qui ressemble à la vôtre.')}</p>
+      <h1>{fr('Cessions, reprises, levées de fonds : les dossiers accompagnés')}</h1>
+      <p class="chapeau">{fr(`${references.length} dossiers détaillés sur ${transactions.length} opérations accompagnées en 2026.`)}</p>
     </div>
   </section>
 
   <section class="ton-clair section">
     <div class="enveloppe cas">
-      {references.map((r) => (
-        <details class="cas__un" id={r.id}>
-          <summary><h2 class="cas__phrase">{CAS[r.id] ?? r.titre}</h2></summary>
-          <div class="cas__detail pile">
-            <p class="cas__meta">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-            {r.contexte && <><h3>Contexte</h3><p>{sansAge(r.contexte)}</p></>}
-            {r.intervention && <><h3>Notre rôle</h3><p>{r.intervention}</p></>}
-            {r.resultat && <><h3>Et ensuite</h3><p>{r.resultat}</p></>}
-            <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
+      {references.map((r, i) => (
+        <details class="cas__un" id={r.id} open={i === 0 || undefined}>
+          <summary>{CAS[r.id] ? <CasPhrase texte={CAS[r.id]} tag="h2" classe="cas__phrase" /> : <h2 class="cas__phrase">{r.titre}</h2>}<span class="cas__issue">{issue(r)}</span></summary>
+          <div class="cas__detail">
+            {r.contexte && <div><h3>Contexte</h3><p>{premiere(sansAge(r.contexte))}</p></div>}
+            {r.intervention && <div><h3>Notre rôle</h3><p>{opDe(r.titre)?.role && <strong>{fr(`${opDe(r.titre)!.role!.charAt(0).toUpperCase() + opDe(r.titre)!.role!.slice(1)}.`)}</strong>}{' '}{sansCommunique(r.intervention)}</p></div>}
+            {r.resultat && <div><h3>Et ensuite</h3><p>{premiere(r.resultat)}</p></div>}
+            <p class="cas__suite"><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
           </div>
         </details>
       ))}
@@ -39,15 +53,26 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
   {transactions.length > 0 && (
     <section class="ton-fonce section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <h2 class="section__titre registre__titre"><strong>{transactions.length}</strong><span>{fr('opérations accompagnées en 2026')}</span></h2>
+        <div class="registre-zone" data-repli={transactions.length > REPLI + 2 ? REPLI : undefined}>
+        {ops.length > 1 && (
+          <fieldset class="filtre">
+            <legend class="sr-only">{fr('Filtrer le registre par opération')}</legend>
+            <label><input type="radio" name="op" id="op-toutes" checked /><span>{fr(`Toutes (${transactions.length})`)}</span></label>
+            {ops.map((o) => <label><input type="radio" name="op" id={`op-${slugOp(o)}`} /><span>{fr(`${o.charAt(0).toUpperCase() + o.slice(1)} (${transactions.filter((t) => t.operation === o).length})`)}</span></label>)}
+          </fieldset>
+        )}
+        <style is:inline set:html={cssFiltre}></style>
         <ul class="registre">
           {transactions.map((t) => (
-            <li>
-              <h3>{t.titre}</h3>
-              <p>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</p>
+            <li data-op={t.operation ? slugOp(t.operation) : undefined}>
+              {casDe(t.titre) ? <h3><a class="registre__lien" href={`#${casDe(t.titre)}`}>{t.titre}</a></h3> : <h3>{t.titre}</h3>}
+              <p>{[t.operation, t.secteur, t.role].filter(Boolean).join(', ')}</p>
             </li>
           ))}
         </ul>
+        {transactions.length > REPLI + 2 && <button type="button" class="bouton registre__tout" hidden>{fr(`Voir les ${transactions.length} opérations`)}</button>}
+        </div>
         <div class="actions">
           <a class="bouton bouton--principal" href={u('/proposition/')}>Recevoir une proposition</a>
           {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
@@ -64,4 +89,12 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
   };
   addEventListener('hashchange', ouvrir);
   ouvrir();
+  // Registre : dix lignes, puis « Voir les 28 » (sans script, tout reste affiché).
+  document.querySelectorAll<HTMLElement>('.registre-zone[data-repli]').forEach((z) => {
+    const b = z.querySelector<HTMLButtonElement>('.registre__tout');
+    if (!b) return;
+    z.classList.add('registre-zone--replie');
+    b.hidden = false;
+    b.addEventListener('click', () => { z.classList.remove('registre-zone--replie'); b.hidden = true; z.querySelector<HTMLElement>('.registre li:nth-child(11) h3')?.setAttribute('tabindex', '-1'); z.querySelector<HTMLElement>('.registre li:nth-child(11) h3')?.focus(); });
+  });
 </script>

@@ -4,10 +4,10 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Photo from '../../components/Photo.astro';
-import LeCabinet from '../../components/LeCabinet.astro';
 import TroisAssocies from '../../components/TroisAssocies.astro';
+import OperationsCabinet from '../../components/OperationsCabinet.astro';
 import { e, site } from '../../data/site';
-import { cabinet, consultants } from '../../data/metier';
+import { cabinet, consultants, references } from '../../data/metier';
 import { recit, paragraphes, NB_EQUIPE_EN_LETTRES as equipeEnLettres } from '../../data/voix';
 import { fr, telHref, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -18,46 +18,52 @@ export function getStaticPaths() {
 const c = consultants.find((p) => p.id === Astro.params.id)!;
 const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? 320 : 320;
 const associe = c.role === 'Associé';
-const largeur = Math.min(max, associe ? 720 : 480);
+// Révision 2 : même cadre pour toutes les fiches (480 px, 3:4, collant) ; seule une photo plus petite garde sa largeur.
+const largeur = Math.min(max, 640);
+const etroit = largeur < 480;
+// Jury final 2 : numéro lisible (« 0476767600 » → « 0476 76 76 00 »).
+const telLisible = (t: string) => t.replace(/\s+/g, '').replace('(0)', '').replace(/^(04\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4').replace(/^(0\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4').replace(/^\+32(4\d\d)(\d\d)(\d\d)(\d\d)$/, '+32 $1 $2 $3 $4').replace(/ /g, '\u00a0');
+const localites = (cabinet.bureaux ?? []).map((b) => (b.localite ?? '').replace(/^\d{4}\s+/, '')).filter(Boolean);
+const [chapo, ...suite] = paragraphes(c.parcours);
+const reperes = [
+  ['Certifications', c.certifications?.length ? c.certifications.join(', ') : null],
+  ['Secteurs', c.secteurs?.length ? c.secteurs.join(', ') : null],
+  ['Langues', c.langues?.length ? c.langues.join(', ') : null],
+].filter((l): l is [string, string] => Boolean(l[1]));
 const preuve = cabinet.labellisation_cheques?.porte_sur === c.id && !c.parcours?.includes('chèques-entreprises') ? cabinet.labellisation_cheques.preuve : null;
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, href: u(`/cabinet/${c.id}/`) }];
 ---
 <Base title={c.nom} type="a-propos" ariane={ariane} image={c.photo}
   description={fr(`Le parcours ${de(c.nom)}, ${c.role?.toLowerCase()} au cabinet ${e.nom} à ${e.adresse?.commune} : formation, expériences, et comment joindre le cabinet.`)}>
-  <article class="profil" style={`--vt-portrait: portrait-${c.id}; --vt-nom: nom-${c.id}`}>
-    <div class="profil__portrait" style={`max-width:${largeur}px`}>
-      <Photo src={c.photo} sizes={`(min-width: 900px) ${largeur}px, 100vw`} prioritaire />
+  <article class:list={['profil', { 'profil--etroit': etroit }]} style={`--vt-portrait: portrait-${c.id}; --vt-nom: nom-${c.id}; --larg: ${largeur}px`}>
+    <div class="profil__marge">
+      <div class="profil__portrait" style={`max-width:${largeur}px`}>
+        <Photo src={c.photo} sizes={`(min-width: 900px) ${largeur}px, (min-width: 640px) 40vw, 100vw`} prioritaire />
+      </div>
+      <div class="profil__complement">
+        {reperes.length > 0 && (
+          <dl class="profil__reperes">{reperes.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        )}
+        <ul class="profil__contacts">
+          {c.telephone && <li><a class="lien appel-texte" href={telHref(c.telephone)}>{telLisible(c.telephone)}</a></li>}
+          {c.email && <li><a class="lien appel-texte" href={`mailto:${c.email}`}>{c.email}</a></li>}
+          {c.linkedin && <li><a class="lien appel-texte" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+        </ul>
+      </div>
     </div>
     <div class="profil__texte">
       <FilAriane etapes={ariane} />
       <h1>{c.nom}</h1>
       <p class="profil__role">{c.role}</p>
-      {paragraphes(c.parcours).map((p) => <p>{p}</p>)}
-      {c.certifications && c.certifications.length > 0 && <p class="profil__certif">{c.certifications.join(', ')}</p>}
+      {chapo && <p class="profil__chapo">{chapo}</p>}
+      {suite.map((p) => <p>{p}</p>)}
       {preuve && <p>{preuve}</p>}
-      <ul class="profil__contacts">
-        {c.telephone && <li><a class="lien appel-texte" href={telHref(c.telephone)}>{c.telephone}</a></li>}
-        {c.email && <li><a class="lien appel-texte" href={`mailto:${c.email}`}>{c.email}</a></li>}
-        {c.linkedin && <li><a class="lien appel-texte" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
-      </ul>
       <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
     </div>
   </article>
 
-  <LeCabinet troisieme="metiers" methode="detaillee" />
 
-  <section class="section">
-    <div class="enveloppe tete">
-      <h2 class="section__titre">{fr('Un premier échange, dans l’un des bureaux')}</h2>
-      <div class="pile">
-        <p class="chapeau">{recit.premierEchange}</p>
-        {cabinet.bureaux && cabinet.bureaux.length > 0 && (
-          <ul class="bureaux">{cabinet.bureaux.map((b) => <li><strong>{b.nom}</strong> <span class="discret">{fr([b.rue, b.localite].filter(Boolean).join(', '))}</span></li>)}</ul>
-        )}
-        <p><a class="lien appel-texte" href={u('/contact/')}>{fr('Demander un entretien au cabinet')}</a></p>
-      </div>
-    </div>
-  </section>
+  <OperationsCabinet titre={fr(`Les ${references.length} opérations récentes du cabinet`)} />
 
   <section class="section associes">
     <div class="enveloppe">
@@ -79,21 +85,47 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, 
   @media (prefers-reduced-motion: no-preference) {
     .profil__portrait { view-transition-name: var(--vt-portrait); }
     h1 { view-transition-name: var(--vt-nom); }
+    /* Révision collection : le texte n'arrive qu'une fois le portrait posé (il monte de 3 rem après 0,35 s). */
+    .profil__texte { view-transition-name: profil-texte; }
   }
   .profil__portrait :global(img) { width: 100%; height: auto; max-height: 80svh; object-fit: cover; object-position: 50% 24%; }
+  /* Jury final 2 : repères et contacts sous le portrait (la colonne du portrait n'est plus vide sous lui) ; au téléphone,
+     ils passent après la biographie. Deux colonnes dès 640 px (plus de blanc à droite du portrait à 768). */
+  .profil__marge { display: contents; }
+  .profil__complement { order: 2; padding: 0 var(--marge) calc(var(--u) * 6); }
+  .profil__complement > * + * { margin-top: calc(var(--u) * 1.5); }
+  .profil__contacts { display: grid; gap: 0.25rem; }
+  /* Colonne étroite (283 px à 768) : libellé au-dessus de la valeur, plus de mots coupés. */
+  .profil__complement .profil__reperes > div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   .profil__texte { padding: calc(var(--u) * 3) var(--marge) calc(var(--u) * 6); }
   .profil__texte > * + * { margin-top: calc(var(--u) * 1.5); }
   h1 { font-size: var(--t-xxl); overflow-wrap: break-word; }
   .profil__role { font-size: var(--t-m); padding-bottom: 0.75rem; border-bottom: 3px solid var(--c-accent); }
-  .profil__certif { font-weight: 500; }
+  .profil__chapo { font-size: var(--t-l); line-height: 1.35; color: var(--c-texte); max-width: 34ch; }
+  .profil__texte > p:not(.profil__chapo, .profil__role) { color: var(--c-texte); max-width: 62ch; }
+  .profil__reperes { border-top: 2px solid var(--c-texte); }
+  .profil__reperes > div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--c-ligne); }
+  .profil__reperes dt { font-weight: 500; }
+  .bureaux { color: var(--c-discret); }
   .retour { margin-top: calc(var(--u) * 3); }
   .associes { padding-inline: 0; }
-  .bureaux > li { padding-block: 0.5rem; border-top: 1px solid var(--c-ligne); }
-  .bureaux .discret { display: block; font-size: var(--t-petit); }
+  @media (min-width: 640px) {
+    .profil { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--u) * 4); padding-left: var(--marge); padding-top: calc(var(--u) * 3); }
+    .profil__marge { display: block; }
+    .profil__complement { padding: calc(var(--u) * 3) 0 calc(var(--u) * 4); }
+    .profil__portrait { aspect-ratio: 3 / 4; overflow: hidden; }
+    .profil__portrait :global(img) { height: 100%; max-height: none; }
+    .profil--etroit .profil__portrait { aspect-ratio: auto; }
+    .profil--etroit .profil__portrait :global(img) { height: auto; }
+  }
   @media (min-width: 900px) {
-    .profil { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
-    .profil__portrait { position: sticky; top: var(--entete-h); }
     /* Un peu moins qu’un écran : la bande suivante affleure, et la tête diffère du premier écran de l’accueil. */
-    .profil__portrait :global(img) { height: calc(90svh - var(--entete-h)); max-height: none; }
+    /* Même cadre sur toutes les fiches : colonne de 480 px au plus (3:4, bornée par la hauteur d'écran), collante,
+       qui accompagne la biographie au lieu de laisser une demi-largeur vide. */
+    .profil { grid-template-columns: minmax(0, min(var(--larg), (100svh - var(--entete-h) - var(--u) * 6) * 0.75)) minmax(0, 1fr); column-gap: calc(var(--u) * 6); padding-left: var(--marge); padding-top: calc(var(--u) * 3); }
+    .profil__portrait { aspect-ratio: 3 / 4; overflow: hidden; }
+    .profil__portrait :global(img) { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 24%; }
+    .profil--etroit .profil__portrait { aspect-ratio: auto; }
+    .profil--etroit .profil__portrait :global(img) { height: auto; }
   }
 </style>

@@ -1,44 +1,48 @@
 ---
-// Accueil « Cinq atouts » : la phrase du cabinet et ses cinq compléments (signature, mouvement en phase 2),
-// l'approche et les associés, les deux familles d'expertises, les opérations, l'équipe, le premier entretien.
+// Accueil « Cinq temps » (révision collection) : la question fixe et les cinq temps réels de la méthode qui basculent
+// (signature épinglée, du premier contact au bouclage), l'approche, les deux familles d'expertises, les opérations, l'équipe (associés en portrait lisible), le premier entretien.
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/Portrait.astro';
-import { e, tel } from '../data/site';
-import { cabinet, consultants, references, transactions, expertise, premierEntretien } from '../data/metier';
+import { e, tel, site } from '../data/site';
+import { texteTemps } from '../data/reperes';
+import { cabinet, consultants, references, transactions, expertise, premierEntretien, roleDe } from '../data/metier';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 import '../styles/accueil.css';
 const commune = e.adresse?.commune;
-const atouts = cabinet.atouts_intro ? cabinet.atouts ?? [] : [];
+const temps = site.methode ?? [];
 const associes = consultants.filter((c) => c.role === 'Associé');
-const autres = consultants.filter((c) => c.role !== 'Associé');
+// Révision final3 : un dossier composé en grand (départ, rôle, suite), les autres clients en une ligne dense ;
+// l'équipe réduite aux trois associés et un lien.
+const premiere = (t: string | null) => t?.match(/^(.{40,}?[.!?])\s+(?=[A-ZÀ-Ý])/s)?.[1] ?? t;
+const dossier = references.find((r) => r.id === 'omega-group') ?? references[0];
+const clients = references.filter((r) => r !== dossier);
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Cession, acquisition, levée de fonds et transmission familiale : le cabinet ${e.nom} accompagne les dirigeants de PME. Premier entretien sans engagement.`)}>
-  <section class="manifeste" data-signature="atouts">
+  <section class="manifeste" id="methode" data-signature="atouts">
     <div class="enveloppe douze">
-      <h1>{fr(`Conseil en transmission d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
+      <h1>{fr(`${commune ? `À ${commune}, une` : 'Une'} transmission en cinq temps, du premier contact au\u00a0closing`)}</h1>
       <div class="manifeste__tete">
         {cabinet.presentation?.texte && <p class="manifeste__sous">{cabinet.presentation.texte}</p>}
         <a class="bouton bouton--principal manifeste__action" href={u('/contact/')}>Demander un entretien</a>
       </div>
-      {atouts.length > 0 && (
+      {temps.length > 0 && (
         <div class="phrase" data-motion="atouts">
-          <p class="phrase__intro grand" id="phrase-intro">{cabinet.atouts_intro}</p>
+          <p class="phrase__intro grand" id="phrase-intro">{fr('Où en est votre projet ?')}</p>
           <ol class="phrase__atouts suite" aria-labelledby="phrase-intro">
-            {atouts.map((a, i) => (
+            {temps.map((m, i) => (
               <li class="atout">
-                <div><span class="atout__texte">{a}{i < atouts.length - 1 ? ',' : '.'}</span></div>
-                <span class="compteur">{`${i + 1}/${atouts.length}`}</span>
+                <div><span class="atout__texte">{m.titre}</span>{texteTemps(m) && <p class="atout__glose">{texteTemps(m)}</p>}</div>
+                <span class="compteur">{`${i + 1}/${temps.length}`}</span>
               </li>
             ))}
           </ol>
           <ol class="phrase__index" aria-hidden="true">
-            {atouts.map((a, i) => (
-              <li><button type="button" tabindex="-1"><span class="phrase__cran">{`${i + 1}/${atouts.length}`}</span>{a}</button></li>
+            {temps.map((m, i) => (
+              <li><button type="button" tabindex="-1" aria-label={`Temps ${i + 1} sur ${temps.length}`}><span class="phrase__cran">{String(i + 1)}</span><span class="phrase__nom">{m.titre}</span></button></li>
             ))}
           </ol>
-          <p class="phrase__fin"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
         </div>
       )}
     </div>
@@ -51,11 +55,6 @@ const autres = consultants.filter((c) => c.role !== 'Associé');
         <div class="col-corps pile">
           {cabinet.approche.map((p, i) => <p class={i === 0 ? 'grand' : 'etroit'}>{p}</p>)}
         </div>
-        {associes.length > 0 && (
-          <ul class="col-corps associes">
-            {associes.map((c) => <li><Portrait consultant={c} sizes="(min-width: 900px) 270px, 30vw" /></li>)}
-          </ul>
-        )}
       </div>
     </section>
   )}
@@ -79,21 +78,24 @@ const autres = consultants.filter((c) => c.role !== 'Associé');
     </section>
   )}
 
-  {references.length > 0 && (
-    <section class="section">
+  {dossier && (
+    <section class="section dossier">
       <div class="enveloppe douze">
-        <h2 data-motion="bascule" class="section__titre col-titre">Des dirigeants accompagnés</h2>
+        <div class="col-titre pile">
+          <h2 data-motion="bascule" class="section__titre">Des dirigeants accompagnés</h2>
+          {cabinet.chiffres?.[0] && (
+            <p class="chiffre"><span class="chiffre__valeur">{cabinet.chiffres[0].valeur}</span><span class="chiffre__libelle">{fr(cabinet.chiffres[0].libelle)}</span></p>
+          )}
+        </div>
         <div class="col-corps pile">
-          <ul class="lignes">
-            {references.map((r) => (
-              <li class="ligne">
-                <a class="ligne__nom" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>
-                <span class="ligne__detail">{r.secteur}</span>
-              </li>
-            ))}
-          </ul>
-          {cabinet.chiffres?.map((c) => <p class="etroit">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
-          {transactions.length > 0 && <p><a class="lien" href={u('/etudes-de-cas/#registre')}>{`Voir les ${transactions.length} opérations du registre`}</a></p>}
+          <p class="dossier__client"><a class="ligne__nom" href={u(`/etudes-de-cas/#${dossier.id}`)}>{dossier.client}</a> <span class="ligne__detail">{expertise(dossier.expertise)?.nom ?? dossier.secteur}</span></p>
+          <ol class="dossier__temps">
+            {premiere(dossier.contexte) && <li><h3>Au départ</h3><p>{premiere(dossier.contexte)}</p></li>}
+            {roleDe(dossier) && <li><h3>Notre rôle</h3><p>{roleDe(dossier)}</p></li>}
+            {dossier.resultat && <li><h3>Ce qui a suivi</h3><p>{premiere(dossier.resultat)}</p></li>}
+          </ol>
+          <p class="dossier__autres"><span class="ligne__detail">{fr(`Et ${clients.length} autres mandats :`)}</span> {clients.map((r, i) => <><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>{i < clients.length - 1 ? ', ' : '.'}</>)}</p>
+          {transactions.length > 0 && <p><a class="lien" href={u('/etudes-de-cas/#registre')}>{fr(`Le registre des ${transactions.length} opérations de 2026`)}</a></p>}
         </div>
       </div>
     </section>
@@ -103,16 +105,15 @@ const autres = consultants.filter((c) => c.role !== 'Associé');
     <div class="enveloppe douze">
       <div class="col-titre pile">
         <h2 data-motion="bascule" class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
-        <p><a class="lien" href={u('/cabinet/#equipe')}>Voir les parcours</a></p>
+        <p><a class="lien" href={u('/cabinet/#equipe')}>{fr(`Les ${consultants.length} personnes de l’équipe et leurs parcours`)}</a></p>
       </div>
-      <ul class="col-corps lignes">
-        {autres.map((c) => (
-          <li class="ligne">
-            <span class="ligne__nom">{c.nom}</span>
-            <span class="ligne__detail">{c.role}</span>
-          </li>
-        ))}
-      </ul>
+      <div class="col-corps pile">
+      {associes.length > 0 && (
+        <ul class="associes" aria-label="Les associés">
+          {associes.map((c) => <li><Portrait consultant={c} sizes="(min-width: 1024px) 260px, 30vw" /></li>)}
+        </ul>
+      )}
+      </div>
     </div>
   </section>
 

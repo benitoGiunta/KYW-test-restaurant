@@ -5,73 +5,45 @@
 import Formulaire from './Formulaire.astro';
 import MentionDonnees from './MentionDonnees.astro';
 import Trou from './Trou.astro';
-import { parcours } from '../data/site';
+import { parcours, e } from '../data/site';
 import { expertises } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
-import { VERBES, TAILLES, AUTRE, VERBES_FICHE, AUTRE_FICHE, TAILLES_COURTES, AVERTISSEMENT } from '../data/voix';
+import { VERBES, TAILLES, AUTRE, AVERTISSEMENT, RESUMES } from '../data/voix';
 
 interface Props {
   id?: string;
   /** Identifiant d'expertise déjà rempli dans la phrase. */
   besoin?: string | null;
-  variante?: 'accueil' | 'fiche' | 'lettre';
+  /** Une seule phrase mère partout ; la lettre (/proposition) y ajoute fonction, échéance et téléphone ; l'entretien (V1, /contact) la porte avec ses champs facultatifs. */
+  variante?: 'accueil' | 'fiche' | 'lettre' | 'entretien';
   /** Affiche sous la phrase le résumé du besoin choisi. */
   resumes?: boolean;
 }
 const { id = 'proposition', besoin = null, variante = 'accueil', resumes = false } = Astro.props;
 const longue = variante === 'lettre';
-const champs = parcours('V2')!.formulaire!;
-const c = (nom: string) => champs.find((x) => x.nom === nom)!;
-const verbes = variante === 'accueil' ? VERBES : VERBES_FICHE;
-const textesBesoin: Record<string, string> = Object.fromEntries(expertises.map((x) => [x.nom, verbes[x.id] ?? x.nom]));
-for (const o of c('besoin').options!) if (!textesBesoin[o]) textesBesoin[o] = variante === 'accueil' ? AUTRE : AUTRE_FICHE;
+const entretien = variante === 'entretien';
+const champs = parcours(entretien ? 'V1' : 'V2')!.formulaire!;
+const a = (nom: string) => champs.find((x) => x.nom === nom);
+const c = (nom: string) => a(nom)!;
+const textesBesoin: Record<string, string> = Object.fromEntries(expertises.map((x) => [x.nom, VERBES[x.id] ?? x.nom]));
+for (const o of c('besoin').options!) if (!textesBesoin[o]) textesBesoin[o] = AUTRE;
 const choisi = expertises.find((x) => x.id === besoin)?.nom ?? null;
 // Signature : le besoin choisi complète la phrase et sa réponse se compose dans la marge (CSS seul, :has).
 const choix = (x: { nom: string }) => `.phrase:has(select[name="besoin"] option[value="${x.nom}"]:checked)`;
 const css = expertises.map((x) => `${choix(x)} [data-resume="${x.id}"]{--actif:1;color:#fff;display:grid}${choix(x)} [data-resume="${x.id}"] .reponse__detail{display:block}${choix(x)} [data-resume="${x.id}"] .reponse__nom{font-size:var(--t-m);font-weight:700}`).join('');
 ---
-<div class:list={['phrase', `phrase--${variante}`]}>
+<div class:list={['phrase', `phrase--${variante}`, entretien && 'phrase--courte']} data-cabinet={e.nom}>
   <Formulaire champs={champs} id={id} titreSucces="Votre demande est bien reçue">
     <div class:list={['phrase__grille', resumes && 'phrase__grille--reponse']}>
-    {variante === 'accueil' && (
+    {longue && <span class="sr-only">{fr('Demande de proposition de mission :')}</span>}
     <p class="phrase__texte">
-      {fr('Je m’appelle')}{' '}<span class="colle"><Trou champ={c('nom')} form={id} vide="prénom et nom" /><span class="ponct">,</span></span>{' '}
-      {fr('je dirige')}{' '}<span class="colle"><Trou champ={c('societe')} form={id} vide="ma société" /><span class="ponct">,</span></span>{' '}
-      <span class="colle"><Trou champ={c('taille')} form={id} vide="de quelle taille ?" textes={TAILLES} /><span class="ponct">,</span></span>{' '}
-      {fr('et je souhaite')}{' '}<span class="colle"><Trou champ={c('besoin')} form={id} vide="choisir mon besoin" textes={textesBesoin} choisi={choisi} /><span class="ponct">.</span></span>{' '}
-      {fr('Mon projet en quelques mots :')}{' '}<Trou champ={c('message')} form={id} vide="où j’en suis" />
+      <span class="prop">{fr('Je m’appelle')}{' '}<span class="colle"><Trou champ={c('nom')} form={id} vide="prénom et nom" /><span class="ponct">,</span></span>{longue && a('fonction') && <>{' '}<span class="colle"><Trou champ={c('fonction')} form={id} vide="ma fonction" /><span class="ponct">,</span></span></>}</span>{' '}
+      <span class="prop">{fr('je dirige')}{' '}<span class="colle"><Trou champ={c('societe')} form={id} vide="ma société" /><span class="ponct">,</span></span>{' '}
+      <span class="colle"><Trou champ={c('taille')} form={id} vide="de quelle taille ?" textes={TAILLES} /><span class="ponct">,</span></span></span>{' '}
+      <span class="prop">{fr('et je souhaite')}{' '}<span class="colle"><Trou champ={c('besoin')} form={id} vide="choisir mon besoin" textes={textesBesoin} choisi={choisi} /><span class="ponct">{longue && a('echeance') ? ',' : '.'}</span></span>{longue && a('echeance') && <>{' '}{fr('idéalement')}{' '}<span class="colle"><Trou champ={c('echeance')} form={id} vide="pour quand ?" textes={Object.fromEntries((c('echeance').options ?? []).map((o) => [o, o.charAt(0).toLowerCase() + o.slice(1)]))} /><span class="ponct">.</span></span></>}</span>{' '}
+      <span class="prop prop--message">{fr('Mon projet en quelques mots :')}{' '}<span class="colle colle--message"><Trou champ={c('message')} form={id} vide="où j’en suis" /><span class="ponct">.</span></span></span>
     </p>
-    )}
-    {variante === 'fiche' && (
-    <p class="phrase__texte">
-      {fr('Je souhaite')}{' '}<span class="colle"><Trou champ={c('besoin')} form={id} vide="choisir mon besoin" textes={textesBesoin} choisi={choisi} /><span class="ponct">.</span></span>{' '}
-      {fr('Je suis')}{' '}<span class="colle"><Trou champ={c('nom')} form={id} vide="prénom et nom" /><span class="ponct">,</span></span>{' '}
-      {fr('à la tête de')}{' '}<span class="colle"><Trou champ={c('societe')} form={id} vide="ma société" /><span class="ponct">,</span></span>{' '}
-      <span class="colle"><Trou champ={c('taille')} form={id} vide="combien de personnes ?" textes={TAILLES_COURTES} /><span class="ponct">.</span></span>{' '}
-      {fr('Où j’en suis :')}{' '}<Trou champ={c('message')} form={id} vide="deux ou trois lignes" />
-    </p>
-    )}
-    {variante === 'lettre' && (
-    <div class="lettre">
-      <p class="lettre__appel">{fr('Madame, Monsieur,')}</p>
-      <p class="phrase__texte">
-        {fr('Je suis')}{' '}<span class="colle"><Trou champ={c('nom')} form={id} vide="prénom et nom" /><span class="ponct">,</span></span>{' '}
-        <span class="colle"><Trou champ={c('fonction')} form={id} vide="ma fonction" /></span>{' '}
-        {fr('chez')}{' '}<span class="colle"><Trou champ={c('societe')} form={id} vide="ma société" /><span class="ponct">,</span></span>{' '}
-        {fr('une structure')}{' '}<span class="colle"><Trou champ={c('taille')} form={id} vide="de quelle taille ?" textes={TAILLES_COURTES} /><span class="ponct">.</span></span>
-      </p>
-      <p class="phrase__texte">
-        {fr('Je voudrais')}{' '}<span class="colle"><Trou champ={c('besoin')} form={id} vide="choisir mon besoin" textes={textesBesoin} choisi={choisi} /><span class="ponct">,</span></span>{' '}
-        {fr('idéalement')}{' '}<span class="colle"><Trou champ={c('echeance')} form={id} vide="pour quand ?" /><span class="ponct">.</span></span>{' '}
-        {fr('Voici où nous en sommes :')}{' '}<Trou champ={c('message')} form={id} vide="le contexte, en quelques lignes" />
-      </p>
-      <p class="phrase__texte">
-        {fr('Vous pouvez m’appeler au')}{' '}<span class="colle"><Trou champ={c('telephone')} form={id} vide="téléphone" /></span>{' '}
-        {fr('ou m’écrire à')}{' '}<span class="colle"><Trou champ={c('email')} form={id} vide="mon adresse e-mail" /><span class="ponct">.</span></span>
-      </p>
-    </div>
-    )}
     <span class="phrase__jauge" aria-hidden="true"><span></span></span>
     {longue && (
       <div class="phrase__suite">
@@ -92,7 +64,7 @@ const css = expertises.map((x) => `${choix(x)} [data-resume="${x.id}"]{--actif:1
             <li class="reponse__un" data-resume={x.id}>
               <span class="reponse__nom">{x.nom}</span>
               <span class="reponse__detail">
-                <span class="reponse__texte">{x.resume?.endsWith('?') && x.deroule?.[0] ? x.deroule[0] : x.resume}</span>{' '}
+                <span class="reponse__texte">{RESUMES[x.id] ?? x.resume}</span>{' '}
                 <a class="reponse__lien" href={u(`/expertises/${x.id}/`)}>{fr('Lire la fiche')}</a>
               </span>
             </li>
@@ -102,14 +74,19 @@ const css = expertises.map((x) => `${choix(x)} [data-resume="${x.id}"]{--actif:1
       </div>
     )}
     <div class="phrase__envoi">
-      {variante !== 'lettre' && <p class="phrase__retour">{fr(variante === 'fiche' ? 'Écrivez-moi à' : 'Répondez-moi à')}{' '}<Trou champ={c('email')} form={id} vide="mon adresse e-mail" /></p>}
-      <button class="bouton bouton--principal phrase__bouton" type="submit">{variante === 'lettre' ? 'Envoyer ma demande' : 'Recevoir une proposition'}</button>
+      <p class="phrase__retour">{fr('Répondez-moi à')}{' '}<span class="colle"><Trou champ={c('email')} form={id} vide="mon adresse e-mail" />{!(a('telephone') && (longue || entretien)) && <span class="ponct">.</span>}</span>{a('telephone') && (longue || entretien) && <>{' '}{fr('ou au')}{' '}<span class="colle"><Trou champ={c('telephone')} form={id} vide="téléphone" /><span class="ponct">.</span></span></>}</p>
+      <button class="bouton bouton--principal phrase__bouton" type="submit">{entretien ? 'Demander un entretien' : longue ? 'Envoyer ma demande' : 'Recevoir une proposition'}</button>
     </div>
     </div>
   </Formulaire>
   <div class="phrase__notes">
-    <p><strong>{AVERTISSEMENT[variante]}</strong></p>
+    {!entretien && <p><strong>{AVERTISSEMENT[variante]}</strong></p>}
     <MentionDonnees courte={variante !== 'accueil'} />
-    <p><a class="lien" href={u('/contact/')}>Préférer un entretien</a></p>
+    {entretien
+      ? <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition de mission</a></p>
+      : <p><a class="lien" href={u('/contact/')}>Préférer un entretien</a></p>}
   </div>
 </div>
+<script>
+  import '../lib/signee';
+</script>

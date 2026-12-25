@@ -1,6 +1,6 @@
 // Signature « Cinq atouts » : la phrase reste fixe, ses cinq compléments basculent l'un après l'autre.
 // - Volets (≥ 1024 px de large, ≥ 680 px de haut, et si tout le premier écran tient dans la fenêtre) : la section
-//   est épinglée 145 vh ; le complément bascule (rotateX + translateY, atout entier, sans opacité) à 20, 40, 60 et
+//   est épinglée 100 vh (révision 2 : 145 vh jugés trop longs) ; le complément bascule (rotateX + translateY, atout entier, sans opacité) à 20, 40, 60 et
 //   80 % ; compteur 1/5 → 5/5 ; la liste des cinq (index) reste dessous, l'atout courant allumé.
 // - Liste (mobile, fenêtre basse) : les cinq atouts restent listés et chacun bascule à son entrée (IO), sans épinglage.
 // - Sans JS ou mouvement réduit : la liste statique (ce module n'est jamais chargé).
@@ -31,7 +31,8 @@ export function atouts(phrase: HTMLElement) {
     let courant = 0;
     const poser = (i: number) => {
       items.forEach((it, k) => it.classList.toggle('est-actif', k === i));
-      index.forEach((b, k) => b.classList.toggle('est-actif', k === i));
+      index.forEach((b, k) => { b.classList.toggle('est-actif', k === i); b.classList.toggle('est-fait', k < i); });
+      phrase.classList.toggle('est-fini', i === items.length - 1);
     };
     items.forEach((it, k) => gsap.set(it, k === 0 ? { rotationX: 0, yPercent: 0 } : { rotationX: -90, yPercent: 100 }));
     poser(0);
@@ -46,7 +47,7 @@ export function atouts(phrase: HTMLElement) {
       courant = i; poser(i);
     };
     const st = ScrollTrigger.create({
-      trigger: section, start: 'top top', end: () => `+=${Math.round(innerHeight * 1.45)}`,
+      trigger: section, start: 'top top', end: () => `+=${Math.round(innerHeight * 1.0)}`,
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: (s) => aller(Math.min(items.length - 1, Math.floor(s.progress * items.length))),
     });
@@ -58,6 +59,7 @@ export function atouts(phrase: HTMLElement) {
     return () => {
       index.forEach((b) => b.removeEventListener('click', sauter));
       items.forEach((it) => it.classList.remove('est-actif'));
+      phrase.classList.remove('est-fini');
       delete phrase.dataset.mode; section.classList.remove('est-epinglee'); zone.style.removeProperty('--zone');
     };
   });

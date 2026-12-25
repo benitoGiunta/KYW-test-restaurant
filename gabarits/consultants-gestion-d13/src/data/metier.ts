@@ -23,10 +23,19 @@ export interface Cabinet {
 
 const x = site.extras as Record<string, any>;
 export const cabinet = x.cabinet as Cabinet;
-export const expertises = (x.expertises ?? []) as Expertise[];
+// Chapôs sans « etc. » final (jury final 3) : l'énumération du dossier s'arrête au dernier terme cité.
+const sansEtc = (v: string | null) => v && v.replace(/,\s*etc\.(\))?/g, (_m, p) => p ?? '').replace(/([^.?!])$/, '$1.');
+export const expertises = ((x.expertises ?? []) as Expertise[]).map((ex) => ({ ...ex, resume: sansEtc(ex.resume) }));
 export const consultants = (x.consultants ?? []) as Consultant[];
-export const references = (x.references ?? []) as Reference[];
-export const transactions = (x.transactions ?? []) as Transaction[];
+// Récits réduits à leur fait (revue de collection, section 2 ; jury final) : « a eu le plaisir d'accompagner »,
+// « est ravi / fier d'avoir accompagné » deviennent « a accompagné ». Aucun fait ajouté ni retiré.
+const aSonFait = (v: string | null) => v && v
+  .replace(/a eu le plaisir d[’']accompagner (avec succès )?/g, 'a accompagné ')
+  .replace(/est (ravi|fier|heureux) d[’']avoir accompagné (avec succès )?/g, 'a accompagné ')
+  .replace(/a accompagné (.*?) et de mettre en œuvre/g, 'a accompagné $1 et mis en œuvre');
+export const references = ((x.references ?? []) as Reference[]).map((r) => ({ ...r, contexte: aSonFait(r.contexte), intervention: aSonFait(r.intervention), resultat: aSonFait(r.resultat) }));
+// Titres d'annonce sans « ! » final (jury final 3) : le registre aligne des faits.
+export const transactions = ((x.transactions ?? []) as Transaction[]).map((t) => ({ ...t, titre: t.titre.replace(/\s*!\s*$/, '') }));
 export const ressources = (x.ressources ?? []) as Ressource[];
 export const premierEntretien = (x.honoraires?.premier_entretien?.cout ?? null) as string | null;
 

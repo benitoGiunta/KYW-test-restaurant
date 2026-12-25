@@ -3,21 +3,26 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Consultant } from '../data/metier';
-interface Props { consultant: Consultant; parcours?: boolean }
-const { consultant: c, parcours = false } = Astro.props;
+interface Props { consultant: Consultant; parcours?: boolean; sizes?: string }
+const { consultant: c, parcours = false, sizes } = Astro.props;
 // /cabinet : le parcours publié (aucun si null), sous le nom : deux lignes, le reste en dépliant (révision 1).
-const texte = parcours && c.parcours ? c.parcours.trim() : null;
+// Jury final 3 : coupure permise après « / » seulement (« privés/stratégiques/institutionnels »), jamais en plein mot.
+const texte = parcours && c.parcours ? c.parcours.trim().replace(/\//g, '/\u200B') : null;
+// Révision 2 : une phrase complète sous le nom (la première du parcours publié), le reste dans un dépliant.
+const phrase = texte ? (texte.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? texte) : null;
+const reste = texte && phrase ? texte.slice(phrase.length).trim() : '';
 const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
 const borne = Math.min(max ?? 320, 320);
 ---
 <div class="portrait personne personne--portrait" style={`max-width: ${borne}px`}>
   <figure>
-    <Photo src={c.photo} sizes={`${borne}px`} />
+    <Photo src={c.photo} sizes={sizes ?? `${borne}px`} />
     <figcaption><span class="personne__nom">{c.nom}</span>{c.role && <span class="personne__role">{c.role}</span>}</figcaption>
   </figure>
   {texte && (
-    <details class="personne__parcours personne__suite">
-      <summary><span class="personne__texte">{texte}</span><span class="personne__plus" aria-hidden="true">Lire la suite</span></summary>
+    <details class="personne__suite">
+      <summary>Tout le parcours</summary>
+      <p class="personne__parcours">{texte}</p>
     </details>
   )}
 </div>

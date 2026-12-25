@@ -3,8 +3,12 @@
 @font-face { font-family: 'Bodoni Moda'; src: url('../assets/fonts/bodoni-moda-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Supreme'; src: url('../assets/fonts/supreme-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Supreme'; src: url('../assets/fonts/supreme-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+/* Le trait d'union du Didone est un filet horizontal : il disparaît aux grandes tailles (« Faut il », « Rencontrons nous »).
+   Les traits d'union des titres viennent de la police de texte (unicode-range), le reste du Didone ne change pas. */
+@font-face { font-family: 'D15 Tiret'; src: url('../assets/fonts/supreme-400-normal.woff2') format('woff2'); font-weight: 400 500; font-style: normal; font-display: swap; unicode-range: U+002D, U+00AD, U+2010-2011; }
+:root { --f-titre: 'D15 Tiret', 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; }
 
-h1, h2, h3, h4 { font-weight: 400; line-height: 1.08; font-optical-sizing: auto; }
+h1, h2, h3, h4 { font-weight: 400; line-height: 1.08; font-optical-sizing: auto; font-kerning: normal; font-feature-settings: 'kern' 1; }
 h1 { letter-spacing: -0.02em; line-height: 1.02; }
 h2, h3 { letter-spacing: -0.008em; }
 h4 { font-size: var(--t-m); }
@@ -13,6 +17,10 @@ h4 { font-size: var(--t-m); }
 .entete__logo { font-family: var(--f-titre); font-size: 1.75rem; font-weight: 400; }
 .entete__nom { overflow: visible; line-height: 1.2; }
 .entete__appel { border-color: var(--c-ligne); }
+/* Révision 2 : sous 420 px, « Appeler » sans cadre pour laisser de l'air au logo. */
+@media (max-width: 420px) { .entete__appel { border-color: transparent; padding-inline: 0.35em; } }
+/* Révision 2 : signes de la FAQ et légendes plus présents. */
+.faq__item summary::after { color: var(--c-accent); font-weight: 500; font-size: 1.25em; }
 .bouton { padding-inline: 1.6em; }
 .bouton:hover { opacity: 1; background: var(--c-texte); color: var(--c-fond); border-color: var(--c-texte); }
 .bouton--principal:hover { background: var(--c-texte); border-color: var(--c-texte); }
@@ -23,7 +31,9 @@ h4 { font-size: var(--t-m); }
 .italique { font-family: var(--f-titre); font-style: italic; }
 
 /* L'arche : plein cintre, double liseré prune (phase 2 : canvas sur le bord en bureau). Aucune autre forme. */
-.arche { --trait: var(--c-accent); position: relative; padding: 9px; border: 1.5px solid var(--trait); border-radius: 999px 999px 0 0; }
+.arche { --trait: var(--c-accent); position: relative; display: flex; flex-direction: column; padding: 9px; border: 1.5px solid var(--trait); border-radius: 999px 999px 0 0; }
+/* Le liseré intérieur suit toujours l'arche extérieure (min-height posée sur .arche) : jamais de compartiment bas vide. */
+.arche > .arche__dedans { flex: 1 1 auto; }
 .arche__dedans { position: relative; overflow: clip; border: 1px solid var(--trait); border-radius: 999px 999px 0 0; height: 100%; }
 .arche__dedans > img { width: 100%; height: 100%; object-fit: cover; }
 .arche--texte .arche__dedans { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--u); padding: var(--creux, 6rem) clamp(1rem, 6%, 3rem) calc(var(--u) * 4); }
@@ -40,8 +50,10 @@ h4 { font-size: var(--t-m); }
 .famille__liste > li { border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 2); }
 .famille__liste > li:last-child { border-bottom: 1px solid var(--c-ligne); }
 .famille__liste h3 { font-size: var(--t-l); }
-.famille__liste h3 a { text-decoration: none; display: inline-block; min-height: 32px; }
-.famille__liste h3 a:hover { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 1px; }
+.famille__liste :is(h3, h4) a { display: inline-block; min-height: 32px; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.famille__liste :is(h3, h4) a::after { content: '\2192'; font-family: var(--f-texte); font-size: 0.6em; margin-left: 0.5em; color: var(--c-accent); display: inline-block; transition: translate 0.25s ease; }
+.famille__liste :is(h3, h4) a:hover { color: var(--c-accent); text-decoration-thickness: 2px; }
+.famille__liste :is(h3, h4) a:hover::after { translate: 0.3em 0; }
 .famille__liste p { margin-top: 0.35rem; }
 
 /* Listes à filets (registre, cas, équipe en lignes) */
@@ -67,3 +79,20 @@ h4 { font-size: var(--t-m); }
 
 /* L'ouverture de l'accueil n'entre pas par le fondu du socle : elle est pilotée par motion/arche.ts. */
 html.motion .ouverture[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+
+/* Porte d'une opération (components/Passage.astro) : le passage composé en grand dans l'arche. */
+.passage .arche__dedans { --creux: 4rem; justify-content: center; gap: 0.35rem; padding-bottom: 2rem; }
+.passage .passage__nature { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-accent); font-weight: 500; margin-bottom: 0.5rem; }
+.passage .passage__de, .passage .passage__vers { font-family: var(--f-titre); font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); line-height: 1.12; text-wrap: balance; }
+.passage .passage__lien { font-family: var(--f-titre); font-style: italic; color: var(--c-discret); font-size: 1.0625rem; }
+.passage .passage__lien::after { content: ''; display: block; width: 1px; height: 1.25rem; margin: 0.35rem auto 0; background: var(--c-accent); }
+.passage .passage__pied { margin-top: 0.75rem; font-size: var(--t-petit); color: var(--c-discret); }
+
+/* Révision final2 : signe des questions en prune pleine ; fil d'Ariane sans séparateur orphelin en tête de ligne. */
+.faq .faq__item summary::after, .faq__item summary::after { color: var(--c-accent) !important; opacity: 1 !important; }
+.fil li { white-space: nowrap; }
+.fil li + li::before { content: none; }
+.fil li:not(:last-child)::after { content: '/'; margin-left: 0.5rem; }
+
+/* Révision final3 (F2) : le « + » de la didone est un trait de cheveu ; on le compose dans la grotesque, en prune, à la taille du texte. */
+.faq .faq__item summary::after, .faq__item summary::after { font-family: var(--f-texte); font-weight: 400; font-size: 1.75rem; line-height: 1; }

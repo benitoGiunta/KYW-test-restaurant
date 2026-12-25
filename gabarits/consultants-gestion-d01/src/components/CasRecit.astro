@@ -1,0 +1,22 @@
+---
+// Panneau commun d'un cas (registre de l'accueil, fiches, /etudes-de-cas) : Situation, Travail du cabinet, Issue.
+// Le travail dit les faits publiés ; le déroulé de l'expertise n'est plus recopié (jury final3) : un lien vers sa fiche.
+import type { Reference } from '../data/metier';
+import { expertise, transactionsDe } from '../data/metier';
+import { cas as voix } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { cas: Reference }
+const { cas } = Astro.props;
+const v = voix[cas.id];
+const travail = v?.travail ?? cas.intervention;
+const issue = cas.resultat ?? v?.issue ?? null;
+const x = expertise(cas.expertise);
+// Le lien n'apparaît que si le registre range l'opération sous cette expertise (Solidfog : rapprochement, pas cession).
+const lienX = x && x.deroule?.length && transactionsDe(x.id).some((t) => t.titre === cas.titre) && !Astro.url.pathname.includes(`/expertises/${x.id}/`) ? { href: u(`/expertises/${x.id}/`), texte: fr(`Le déroulé d’une mission de ${x.nom.toLowerCase()}`) } : null;
+---
+<dl class="recit">
+  {cas.contexte && <div><dt>Situation</dt><dd>{cas.contexte}</dd></div>}
+  {travail && <div><dt>Travail du cabinet</dt><dd><p>{travail}</p>{lienX && <p class="recit__type"><a class="lien" href={lienX.href}>{lienX.texte}</a></p>}</dd></div>}
+  {issue && <div><dt>Issue</dt><dd>{issue}</dd></div>}
+</dl>

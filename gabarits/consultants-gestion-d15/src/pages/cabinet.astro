@@ -97,6 +97,38 @@ const commune = e.adresse?.commune;
   </section>
 </Base>
 
+<script>
+  // Révision finale : le bouton n'existe que si le parcours est réellement tronqué (sous 900 px, au-delà de trois
+  // lignes) ; recalculé au redimensionnement tant que le visiteur ne l'a pas ouvert.
+  const etroit = matchMedia('(max-width: 899px)');
+  document.querySelectorAll<HTMLElement>('.associe__parcours').forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'associe__suite';
+    b.setAttribute('aria-expanded', 'false');
+    b.textContent = 'Lire tout le parcours';
+    b.hidden = true;
+    p.after(b);
+    let ouvert = false;
+    const regler = () => {
+      if (ouvert) return;
+      p.classList.add('est-replie');
+      const tronque = etroit.matches && p.scrollHeight > p.clientHeight + 2;
+      p.classList.toggle('est-replie', tronque);
+      b.hidden = !tronque;
+    };
+    b.addEventListener('click', () => {
+      ouvert = !ouvert;
+      p.classList.toggle('est-replie', !ouvert);
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = ouvert ? 'Replier le parcours' : 'Lire tout le parcours';
+    });
+    regler();
+    etroit.addEventListener('change', regler);
+    window.addEventListener('resize', regler, { passive: true });
+  });
+</script>
+
 <style>
   .temps li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem 3rem; }
   .temps h3 { font-size: var(--t-xl); }
@@ -110,6 +142,21 @@ const commune = e.adresse?.commune;
   .associe__parcours { display: grid; gap: 0.9em; }
   .associe__parcours p { max-width: 62ch; }
   .associe__titres { margin-top: 1.25rem; font-size: var(--t-petit); }
+  /* Révision 2, sous 900 px : portrait réduit à côté du nom, parcours replié après trois lignes (bouton posé par
+     le script ; sans script, tout reste lisible). */
+  :global(.associe__suite) { display: none; }
+  @media (max-width: 899px) {
+    .associe :global(.personne) { max-width: none; }
+    /* Révision final2 (F1) : les associés gardent un grand portrait (15 rem), plus grand que les vignettes de l'équipe. */
+    .associe :global(.personne figure) { display: grid; grid-template-columns: minmax(0, 15rem); gap: 0.75rem; }
+    .associe :global(.personne img) { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+    .associe__parcours.est-replie { max-height: calc(1.6em * 3); overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+    :global(.associe__suite) { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; margin-top: 0.75rem; padding: 0 1.15em 0 1.3em; background: transparent; border: 1.5px solid var(--c-accent); border-radius: 999px; font: inherit; font-size: var(--t-petit); font-weight: 500; letter-spacing: 0.02em; color: var(--c-accent); cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease; }
+    :global(.associe__suite)::after { content: ''; width: 0.5em; height: 0.5em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; translate: 0 -0.15em; transition: rotate 0.25s ease, translate 0.25s ease; }
+    :global(.associe__suite[aria-expanded='true'])::after { rotate: -135deg; translate: 0 0.15em; }
+    :global(.associe__suite:hover), :global(.associe__suite:focus-visible) { background: var(--c-accent); color: var(--c-fond); }
+    :global(.associe__suite[hidden]) { display: none; }
+  }
   .associe__texte > p:last-child { margin-top: 1rem; }
   @media (min-width: 900px) {
     .associes > .associe { grid-template-columns: 18rem minmax(0, 1fr); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--c-ligne); }
@@ -122,7 +169,7 @@ const commune = e.adresse?.commune;
   .fiche dt { color: var(--c-discret); }
   .fiche dd { margin: 0; }
   .fiche > div { border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 1.5); }
-  .fin :global(.fin__arche) { max-width: 26rem; width: 100%; margin-inline: auto; --creux: 5rem; }
-  .fin :global(h2) { font-size: var(--t-xl); }
+  .fin :global(.fin__arche) { max-width: 28rem; width: 100%; margin-inline: auto; --creux: 8rem; }
+  .fin :global(h2) { font-size: var(--t-l); }
   @media (min-width: 900px) { .fin { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 5rem; } }
 </style>

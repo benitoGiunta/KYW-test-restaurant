@@ -1,12 +1,16 @@
 ---
 // /etudes-de-cas : neuf cas dépliés (ancre #id), une arche fixe par cas, issue en italique, puis le registre.
 import Base from '../../layouts/Base.astro';
-import Arche from '../../components/Arche.astro';
+import Passage from '../../components/Passage.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
 import { cabinet, references, transactions } from '../../data/metier';
 import { fr, de, du } from '../../lib/fr';
 import { u } from '../../lib/url';
+import { passages } from '../../data/voix';
+// Révision 2 : filtres par forme d'opération (nature du passage), cas phare en tête à une autre échelle, chaque cas
+// lu en situation, mission, issue ; plus d'année sur les portes (2026 partout : date de collecte, pas de signature).
+const natures = [...new Set(references.map((r) => passages[r.id]?.nature).filter(Boolean))] as string[];
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 ---
 <Base title="Études de cas" ariane={ariane}
@@ -22,21 +26,24 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 
   <section class="section">
     <div class="enveloppe">
-      {references.map((r) => (
-        <article class="cas" id={r.id}>
-          <Arche texte class="cas__arche">
-            {r.annee && <p class="cas__annee">{r.annee}</p>}
-            {r.secteur && <p>{r.secteur}</p>}
-            {r.province && <p>{fr(`Province de ${r.province}`)}</p>}
-          </Arche>
+      {natures.length > 1 && (
+        <div class="filtres" role="group" aria-label="Filtrer par forme d’opération" hidden>
+          <button type="button" class="filtre" aria-pressed="true" data-filtre="">Toutes</button>
+          {natures.map((n) => <button type="button" class="filtre" aria-pressed="false" data-filtre={n}>{n}</button>)}
+        </div>
+      )}
+      {references.map((r, i) => (
+        <article class:list={['cas', { 'cas--phare': i === 0 }]} id={r.id} data-nature={passages[r.id]?.nature ?? ''}>
+          <Passage id={r.id} lieu={r.province ? fr(`Province de ${r.province}`) : null} class="cas__arche" />
           <div class="pile">
             <h2>{r.client}</h2>
-            {r.contexte && <p>{r.contexte}</p>}
-            {r.intervention && <p>{r.intervention}</p>}
+            {r.secteur && <p class="cas__secteur discret">{r.secteur}</p>}
+            {r.contexte && <p><span class="cas__etiquette">{fr('Situation : ')}</span>{r.contexte}</p>}
+            {r.intervention && <p><span class="cas__etiquette">{fr('Mission : ')}</span>{r.intervention}</p>}
             {r.resultat && (() => {
               const m = r.resultat.match(/^(.{20,280}?[.!?])\s+(\S.+)$/s);
-              return m ? <><p class="cas__issue italique">{m[1]}</p><p class="cas__suite">{m[2]}</p></>
-                       : <p class={`cas__issue italique${r.resultat.length > 280 ? ' cas__issue--longue' : ''}`}>{r.resultat}</p>;
+              return m ? <p class="cas__issue"><span class="cas__etiquette">{fr('Issue : ')}</span>{m[1]} {m[2]}</p>
+                       : <p class="cas__issue"><span class="cas__etiquette">{fr('Issue : ')}</span>{r.resultat}</p>;
             })()}
             <p><a class="lien" href={u('/contact/')}>{fr(`Parler d’un projet proche de celui ${r.client.startsWith('Groupe') ? du(r.client) : de(r.client)}`)}</a></p>
           </div>
@@ -61,19 +68,41 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
     </section>
   )}
 </Base>
+<script>
+  // Filtres par forme d'opération : sans script, tous les cas restent visibles et la rangée de boutons cachée.
+  const groupe = document.querySelector<HTMLElement>('.filtres');
+  if (groupe) {
+    groupe.hidden = false;
+    const boutons = [...groupe.querySelectorAll<HTMLButtonElement>('.filtre')];
+    groupe.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.filtre');
+      if (!b) return;
+      const f = b.dataset.filtre ?? '';
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.cas').forEach((c) => { c.hidden = !!f && c.dataset.nature !== f; });
+    });
+  }
+</script>
 
 <style>
+  .filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .filtre { min-height: 44px; padding: 0 1rem; border: 1px solid var(--c-accent); border-radius: 999px; background: transparent; color: var(--c-texte); font: inherit; cursor: pointer; }
+  .filtre[aria-pressed='true'] { background: var(--c-accent); color: var(--c-sur-accent); }
+  .filtre:hover { border-width: 2px; padding: 0 calc(1rem - 1px); }
+  .cas[hidden] { display: none; }
+  .cas--phare h2 { font-size: var(--t-xxl); line-height: 1.02; }
+  .cas--phare .pile > p:first-of-type { font-size: var(--t-m, 1.125rem); }
+  @media (min-width: 900px) { .cas.cas--phare { grid-template-columns: 24rem minmax(0, 1fr); } .cas--phare :global(.cas__arche) { width: 24rem; min-height: 28rem; } }
   .chiffre { margin-top: 1.5rem; font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; max-width: 40ch; }
   .cas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; padding-block: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--c-ligne); }
   .cas:first-child { padding-top: 0; }
-  .cas :global(.cas__arche) { width: min(100%, 15rem); margin-inline: auto; --creux: 4.5rem; min-height: 19rem; }
-  .cas :global(.cas__arche p) { font-size: var(--t-petit); }
-  .cas :global(.cas__arche .cas__annee) { font-family: var(--f-titre); font-size: var(--t-l); color: var(--c-accent); }
+  .cas :global(.cas__arche) { width: min(100%, 17rem); margin-inline: auto; min-height: 20rem; }
   .cas h2 { font-size: var(--t-xl); }
-  .cas__issue { font-size: var(--t-m); line-height: 1.4; max-width: 46ch; padding-left: 1.25rem; border-left: 1px solid var(--c-accent); }
-  .cas__issue--longue { font-size: 1.1875rem; line-height: 1.5; max-width: 58ch; }
-  .cas__suite { padding-left: 1.25rem; max-width: 62ch; }
-  @media (min-width: 900px) { .cas { grid-template-columns: 16rem minmax(0, 1fr); gap: 5rem; } .cas :global(.cas__arche) { margin: 0; } }
+  .cas__issue { max-width: 62ch; }
+  .cas__etiquette { font-weight: 500; color: var(--c-accent); }
+  .chiffre__source { display: block; margin-top: 0.35rem; font-family: var(--f-texte); font-size: var(--t-petit); color: var(--c-discret); }
+  @media (max-width: 899px) { .cas :global(.cas__arche) { min-height: 17rem; } }
+  @media (min-width: 900px) { .cas { grid-template-columns: 17rem minmax(0, 1fr); gap: 5rem; } .cas :global(.cas__arche) { margin: 0; } }
   .registre__titre { font-family: var(--f-titre); font-size: 1.5rem; line-height: 1.2; }
   @media (min-width: 800px) { .registre { columns: 2; column-gap: 3rem; } .registre li { break-inside: avoid; } .registre > li:first-child { border-top: 1px solid var(--c-ligne); } }
 </style>

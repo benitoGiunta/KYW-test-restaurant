@@ -11,4 +11,4 @@ export const liens: LienNav[] = [
   { href: u('/contact/'), libelle: 'Contact' },
 ];
 
-export const action: Action | null = { href: u('/contact/'), libelle: 'Demander un entretien' };
+export const action: Action | null = { href: u('/contact/'), libelle: 'Demander un entretien', court: 'Entretien' };

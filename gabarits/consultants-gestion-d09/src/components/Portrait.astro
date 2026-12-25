@@ -3,10 +3,12 @@
 import Personne from './Personne.astro';
 import { site } from '../data/site';
 import type { Consultant } from '../data/metier';
-interface Props { consultant: Consultant }
-const { consultant: c } = Astro.props;
-const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
+interface Props { consultant: Consultant; max?: number; mobile?: string }
+// Même cadre pour tous (200 px, la plus petite source) : la grille reste régulière. Associés de l'accueil : 320 px
+// (révision final2, leurs sources dépassent 320 px).
+const { consultant: c, max = 200, mobile } = Astro.props;
+void site;
 ---
 <div style={max ? `max-width: ${Math.min(max, 320)}px` : undefined}>
-  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={`(min-width: 640px) ${Math.min(max ?? 320, 320)}px, ${Math.min(max ?? 320, 320)}px`} />
+  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={`(min-width: 640px) ${Math.min(max ?? 320, 320)}px, ${mobile ?? `${Math.min(max ?? 320, 320)}px`}`} />
 </div>

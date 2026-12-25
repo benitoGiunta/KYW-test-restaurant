@@ -6,14 +6,14 @@
 // Variantes : « heros » (premier écran), « fiches » (en grand, /cabinet), « bande » (basse, pages intérieures),
 // « vignettes » (au-dessus d'un formulaire). Chaque colonne mène à la page de parcours.
 import Photo from './Photo.astro';
-import { associes, prenom, nomFamille } from '../data/voix';
+import { associes, prenom, nomFamille, phraseAssocie } from '../data/voix';
 import { u } from '../lib/url';
-interface Props { variante?: 'heros' | 'fiches' | 'bande' | 'vignettes'; sauf?: string }
-const { variante = 'heros', sauf } = Astro.props;
+interface Props { variante?: 'heros' | 'fiches' | 'bande' | 'vignettes'; sauf?: string; tailles?: string }
+const { variante = 'heros', sauf, tailles } = Astro.props;
 const liste = associes.filter((c) => c.id !== sauf);
-const sizes = variante === 'vignettes' || variante === 'bande'
+const sizes = tailles ?? (variante === 'vignettes' || variante === 'bande'
   ? '(min-width: 900px) 50vw, 33vw'
-  : '(min-width: 900px) 50vw, 60vw';
+  : '(min-width: 900px) 50vw, 60vw');
 ---
 <ul class:list={['ta', `ta--${variante}`, { 'ta--deux': liste.length === 2 }]} id={variante === 'heros' ? 'associes-heros' : undefined}>
   {liste.map((c, i) => (
@@ -25,6 +25,12 @@ const sizes = variante === 'vignettes' || variante === 'bande'
         </span>
         <span class="ta__cadre">
           <Photo src={c.photo} sizes={sizes} prioritaire={variante === 'heros' && i === 0} immediat={variante === 'heros'} largeurs={[320, 480, 800, 1200]} />
+          {variante === 'heros' && (
+            <span class="ta__volet">
+              {phraseAssocie[c.id] && <span class="ta__phrase">{phraseAssocie[c.id]}</span>}
+              <span class="ta__lire" aria-hidden="true">Lire le parcours</span>
+            </span>
+          )}
         </span>
       </a>
     </li>
@@ -34,17 +40,18 @@ const sizes = variante === 'vignettes' || variante === 'bande'
 <script>
   // Nomme le portrait et le nom de la colonne quittée, seulement au départ (sinon les autres portraits traînent).
   const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const effacer = () => document.querySelectorAll<HTMLElement>('.ta [data-vt]').forEach((x) => { x.style.viewTransitionName = ''; });
+  const effacer = () => document.querySelectorAll<HTMLElement>('[data-vt]').forEach((x) => { x.style.viewTransitionName = ''; });
   addEventListener('pageswap', (ev: any) => {
     const dest = ev.activation?.entry?.url;
     if (!ev.viewTransition || !dest || reduit()) return;
-    const a = [...document.querySelectorAll<HTMLAnchorElement>('.ta a[data-associe]')].find((x) => x.href === dest);
-    const cadre = a?.querySelector<HTMLElement>('.ta__cadre');
+    // Tout lien de portrait vers une fiche (colonnes des associés, vignettes de l'équipe sur /cabinet) porte le portrait.
+    const a = [...document.querySelectorAll<HTMLAnchorElement>('a[data-associe]')].find((x) => x.href === dest);
+    const cadre = a?.querySelector<HTMLElement>('.ta__cadre') ?? a?.closest('li')?.querySelector<HTMLElement>('[data-vt-cadre]');
     if (!a || !cadre) return;
     const r = cadre.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     const id = a.dataset.associe;
-    const nom = a.querySelector<HTMLElement>('.ta__nom')!;
+    const nom = a.querySelector<HTMLElement>('.ta__nom') ?? a;
     cadre.dataset.vt = nom.dataset.vt = '1';
     cadre.style.viewTransitionName = `portrait-${id}`;
     nom.style.viewTransitionName = `nom-${id}`;
@@ -95,6 +102,20 @@ const sizes = variante === 'vignettes' || variante === 'bande'
   .ta__nom { display: block; font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: var(--t-nom); line-height: 1.02; letter-spacing: -0.02em; }
   .ta__nom > span { display: block; }
   .ta__role { display: block; margin-top: 0.25rem; font-size: var(--t-petit); color: var(--c-discret); }
+  /* Signe de clic : le nom souligné d'un trait vert. Jury final 3 : la phrase de parcours et « Lire le parcours » ne
+     repoussent plus les portraits ; elles montent dans un volet au bas de la colonne choisie (survol, focus, toucher),
+     la réponse propre au site : la colonne s'élargit et l'associé se présente. */
+  .ta--heros .ta__nom { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+  .ta__volet { position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 0.35rem; justify-items: start; padding: 0.75rem 1rem 1rem; background: var(--c-fond); color: var(--c-texte);
+    transform: translateY(101%); visibility: hidden; transition: transform 0.45s var(--ease), visibility 0s linear 0.45s; }
+  .ta__phrase { display: block; max-width: 40ch; font-size: var(--t-texte); line-height: 1.4; }
+  .ta__lire { font-weight: 500; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+  .ta__col:is(:focus-within, .est-choisi) .ta__volet { transform: none; visibility: visible; transition: transform 0.45s var(--ease) 0.12s, visibility 0s; }
+  @media (hover: hover) { .ta__col:hover .ta__volet { transform: none; visibility: visible; transition: transform 0.45s var(--ease) 0.12s, visibility 0s; } }
+  @media (min-width: 900px) {
+    .ta--heros .ta__role { font-size: var(--t-texte); color: var(--c-texte); }
+    .ta__volet { padding-inline: var(--marge); }
+  }
   .ta__cadre { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; view-transition-class: portrait; }
   .ta__nom { view-transition-class: nom; }
   .ta__cadre :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
@@ -121,15 +142,27 @@ const sizes = variante === 'vignettes' || variante === 'bande'
     .ta__legende { order: 0; padding: 0.75rem var(--marge) 0.75rem; }
     .ta__legende::after { inset: auto 0 0; }
     .ta--fiches .ta__cadre { aspect-ratio: 4 / 5; }
+    /* Jury final 3 : au premier écran, nom et rôle sous les portraits, sur une ligne : le cadre prend la hauteur. */
+    .ta--heros .ta__legende { order: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding-block: 0.875rem 0.5rem; }
+    .ta--heros .ta__legende::after { inset: 0 0 auto; }
+    .ta--heros .ta__nom > span { display: inline; }
+    .ta--heros .ta__nom { font-size: clamp(1.25rem, 0.4rem + 1.6vw, 2.125rem); }
     .ta--vignettes .ta__legende, .ta--bande .ta__legende { padding-inline: 1rem; }
   }
-  .ta--bande .ta__cadre { aspect-ratio: auto; height: clamp(10rem, 20vw, 16rem); }
-  .ta--vignettes .ta__cadre { aspect-ratio: auto; height: clamp(9rem, 18vw, 14rem); }
-  .ta--bande .ta__cadre :global(img), .ta--vignettes .ta__cadre :global(img) { object-position: 50% 33%; }
-  /* Deux colonnes seulement (page d'un associé) : la case est deux fois plus large, le visage remonte dans le cadre. */
-  .ta--bande.ta--deux .ta__cadre { height: clamp(12rem, 26vw, 23rem); }
+  /* Bande et vignettes cadrées en buste (révision 1) : le cadre suit la largeur de la colonne (ratio), la tête entière
+     tient entre 15 et 65 % de la hauteur de la photo, jamais coupée au menton ni au crâne. */
+  .ta--bande .ta__cadre { aspect-ratio: 5 / 4; }
+  .ta--vignettes .ta__cadre { aspect-ratio: 3 / 2; }
+  .ta--bande .ta__cadre :global(img), .ta--vignettes .ta__cadre :global(img) { object-position: 50% 30%; }
+  /* Deux colonnes seulement (page d'un associé) : case deux fois plus large, ratio plus allongé. */
+  .ta--bande.ta--deux .ta__cadre { aspect-ratio: 16 / 10; }
   .ta--bande .ta__nom, .ta--vignettes .ta__nom { font-size: clamp(0.9375rem, 1.5vw, 1.375rem); }
+  /* Jury final 2 : sous 900 px, bande et vignettes en 4:5 centrées sur le visage (plus de bandeau bas). */
+  @media (max-width: 899px) {
+    .ta--bande .ta__cadre, .ta--bande.ta--deux .ta__cadre, .ta--vignettes .ta__cadre { aspect-ratio: 4 / 5; }
+    .ta--bande .ta__cadre :global(img), .ta--vignettes .ta__cadre :global(img) { object-position: 50% 28%; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .ta__col, .ta__legende::after { transition: none; }
+    .ta__col, .ta__legende::after, .ta__volet { transition: none !important; }
   }
 </style>

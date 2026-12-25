@@ -205,7 +205,7 @@ h3 > a { text-decoration-color: var(--c-lavande); text-decoration-thickness: 2px
 .phrase__notes { display: grid; gap: 0.5rem; margin-top: 1.75rem; font-size: var(--t-petit); }
 .phrase__notes strong { font-weight: 500; }
 .phrase__notes .formulaire__note { color: var(--c-discret); max-width: 80ch; }
-.phrase:has(.formulaire__succes:not([hidden])) :is(.resumes, .phrase__notes) { display: none; }
+.phrase:has(.formulaire__succes:not([hidden])) :is(.reponse, .phrase__notes, .phrase__jauge) { display: none; }
 .phrase .formulaire__titre { font-size: var(--t-xl); }
 
 .aide { border: 0; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; min-width: 0; }
@@ -343,7 +343,6 @@ h1 { max-width: 24ch; }
 .reponse__un { box-shadow: inset calc(var(--actif, 0) * 4px) 0 0 #fff; padding-left: calc(var(--actif, 0) * 0.9rem); transition: padding-left 0.35s ease, box-shadow 0.35s ease; }
 
 @media (min-width: 1200px) {
-  .ouverture .enveloppe { --largeur: 88rem; }
   .phrase__grille--reponse { display: grid; grid-template-columns: minmax(0, 62rem) minmax(14rem, 18rem); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
   .phrase__grille--reponse > * { grid-column: 1; min-width: 0; }
   .phrase__grille--reponse > .reponse { grid-column: 2; grid-row: 1 / span 3; margin-top: 0.6rem; }
@@ -367,7 +366,7 @@ h1 { max-width: 24ch; }
 .phrase:has(.trou--besoin option:checked:not([value=''])) .reponse__un { padding-block: 0.45rem; }
 .reponse__detail { font-size: 0.9375rem; }
 @media (min-width: 1200px) {
-  .phrase__grille--reponse { grid-template-columns: minmax(0, 62rem) minmax(15rem, 20rem); }
+  .phrase__grille--reponse { grid-template-columns: minmax(0, 1fr) minmax(14rem, 16.5rem); }
 }
 /* Sous 1200 px : la réponse suit l'envoi et n'apparaît qu'au choix du besoin, seule. */
 @media (max-width: 1199px) {
@@ -417,7 +416,7 @@ h1 { max-width: 24ch; }
 .phrase--lettre .phrase__suite { margin-top: 0.5rem; }
 .phrase--lettre .phrase__envoi { margin-top: 1.5rem; }
 @media (min-width: 1200px) {
-  .entete-lettre { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); column-gap: clamp(2.5rem, 4vw, 4.5rem); align-items: start; }
+  .entete-lettre { display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); column-gap: clamp(2.5rem, 4vw, 4.5rem); align-items: start; }
   .entete-lettre > div:first-child { container-type: inline-size; }
   .entete-lettre h1 { font-size: min(var(--t-xl), 14.5cqi); line-height: 1.08; }
   .entete-lettre .phrase { margin-top: 0; }
@@ -441,3 +440,254 @@ h1 { max-width: 24ch; }
 /* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 main { flex: 1 0 auto; }
+
+/* ===== Révision 1 (25/12/2026) ===== */
+/* Grille : l'ouverture reste sur la largeur du site (75rem), alignée sur le nom de l'en-tête ; la réponse tient en marge dedans. */
+/* Une proposition par ligne : les retours à la ligne ne bougent plus pendant la saisie. */
+.prop { display: block; }
+@media (min-width: 640px) {
+  .trou input { field-sizing: fixed; width: 13ch; }
+  .trou--email input { width: 17ch; }
+  .prop--message .trou { display: grid; width: 100%; }
+  .prop--message .trou textarea { field-sizing: fixed; width: 100%; height: calc(1.3em + 4px); max-height: calc(1.3em + 4px); min-height: 44px; overflow-y: auto; }
+}
+@media (min-width: 1200px) {
+  .ouverture--accueil .phrase__texte { line-height: 1.55; }
+  .ouverture--accueil { --t-phrase: clamp(2rem, 0.2rem + 2.4vw, 2.5rem); }
+  .ouverture--accueil .ouverture__sous { display: none; }
+}
+@media (min-width: 1200px) and (max-height: 860px) { .ouverture--accueil { --t-phrase: clamp(2rem, 4.6vh, 2.5rem); } }
+
+/* Geste de la phrase : au chargement, les soulignés se tirent l'un après l'autre (CSS seul, coupé en mouvement réduit). */
+.phrase .trou { position: relative; }
+.phrase .trou::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--c-fond, #1F33C4); transform-origin: right; transform: scaleX(0); animation: tirer 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; pointer-events: none; }
+.phrase .trou--societe::after { animation-delay: 0.12s; } .phrase .trou--taille::after { animation-delay: 0.24s; }
+.phrase .trou--besoin::after { animation-delay: 0.36s; } .phrase .trou--message::after { animation-delay: 0.48s; } .phrase .trou--email::after { animation-delay: 0.6s; }
+@keyframes tirer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* Passage vers la fiche : la phrase de l'accueil devient celle de la fiche (transition de vue, CSS seul). */
+@view-transition { navigation: auto; }
+.phrase--accueil .phrase__texte, .phrase--fiche .phrase__texte { view-transition-name: phrase; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* Après l'envoi : la phrase complétée, en grand, signée ; le titre d'invitation s'efface (gardé pour les lecteurs d'écran). */
+.ouverture:has(.formulaire__succes:not([hidden])) :is(h1, .ouverture__sous) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.phrase .formulaire__succes { max-width: 62rem; gap: 1.25rem; }
+.phrase__signee { display: grid; gap: 0.4em; font-size: clamp(1.375rem, 0.6rem + 2.2vw, 2.5rem); line-height: 1.5; font-weight: 500; letter-spacing: -0.02em; }
+.phrase__signee p { max-width: none; }
+.phrase__rempli { border-bottom: 3px solid #fff; }
+.phrase__rempli--vide { border-bottom-color: var(--c-lavande); color: #C5CDFF; }
+.phrase__signature { margin-top: 0.4em; font-size: var(--t-m); font-weight: 700; letter-spacing: 0; }
+.phrase__signature::before { content: '— '; }
+.phrase__qui { font-size: var(--t-m); color: #E4E8FF; }
+.formulaire__succes:has(.phrase__signee) > :is(h3, .formulaire__resume) { display: none; }
+.phrase .formulaire__resume { grid-template-columns: minmax(12rem, max-content) 1fr; column-gap: 1.5rem; }
+@media (max-width: 479px) { .phrase .formulaire__resume { grid-template-columns: 1fr; } .phrase .formulaire__resume dd { border-top: 0; padding-top: 0; } }
+
+/* 390 : plus de bouton collant (il couvrait l'e-mail) ; la jauge passe au-dessus du bouton, comme à 1440. */
+@media (max-width: 639px) {
+  .phrase__grille { display: flex; flex-direction: column; }
+  .phrase__grille .phrase__retour { order: 1; }
+  .phrase__grille > .phrase__jauge { order: 2; display: block; width: 100%; margin-top: 1.5rem; }
+  .phrase__grille .phrase__bouton { order: 3; }
+  .phrase__grille > .reponse { order: 4; }
+  .phrase__bouton { position: static; box-shadow: none; background: #fff; }
+}
+
+/* Portraits : deux colonnes au téléphone, trois alignés dès 640 px. */
+.vignettes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.vignettes > div { width: auto; min-width: 0; }
+@media (min-width: 640px) { .vignettes { grid-template-columns: repeat(3, minmax(0, 15rem)); gap: 2rem; } }
+.equipe { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+@media (min-width: 640px) { .equipe { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 2.5rem 1.5rem; } }
+
+/* Menu : filets lisibles, page courante marquée, liens plus grands. */
+.entete__panneau li + li { border-top-color: rgb(255 255 255 / 0.45); }
+.entete__panneau nav > ul a { font-size: var(--t-l); font-weight: 500; min-height: 60px; }
+.entete__panneau a[aria-current='page'] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--c-lavande); text-decoration-thickness: 3px; text-underline-offset: 0.25em; }
+
+/* Fil d'Ariane : la barre termine la ligne au lieu d'ouvrir la suivante. */
+.fil li + li::before { content: none; }
+.fil li:not(:last-child)::after { content: '/'; margin-left: 0.5rem; }
+
+/* Registre filtrable par opération. */
+.filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0 0 2rem; min-width: 0; }
+.filtre label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid rgb(255 255 255 / 0.45); cursor: pointer; }
+.filtre input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.filtre label:has(input:checked) { background: #fff; color: var(--c-fonce); border-color: #fff; font-weight: 700; }
+.filtre label:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+/* La réponse dépliée en marge ne repousse plus l'envoi : sa hauteur en trop va dans une rangée vide sous l'envoi. */
+@media (min-width: 1200px) {
+  .phrase__grille--reponse { grid-template-rows: auto auto auto 1fr; }
+  .phrase__grille--reponse > .reponse { grid-row: 1 / 5; }
+}
+/* Fiches courtes : temps un peu plus aérés (décale aussi « Bouclage » hors de la bande de l'en-tête collant au pas de 900 px du contrôle). */
+.methode--courte > li { padding-block: 1.375rem; }
+
+/* ===== Révision 2 (25/12/2026) ===== */
+/* Une seule phrase mère : les champs prennent la taille de leur invite puis de leur valeur ; la ponctuation reste collée. */
+@media (min-width: 640px) {
+  .phrase .trou input { field-sizing: content; width: auto; min-width: 5ch; }
+  .phrase .prop--message .colle--message { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; white-space: normal; }
+}
+@supports not (field-sizing: content) {
+  @media (min-width: 640px) { .phrase .trou input { width: 13ch; } .phrase .trou--email input { width: 17ch; } }
+}
+/* Téléphone : la phrase reste un texte courant, les blancs en ligne (plus de pile de libellés et de champs). */
+@media (max-width: 639px) {
+  .phrase .trou { display: inline-grid; width: auto; max-width: calc(100% - 0.5em); }
+  .phrase .trou input, .phrase .trou select, .phrase .trou textarea { width: auto; field-sizing: content; min-height: 40px; }
+  .phrase .trou input { min-width: 4ch; }
+  .phrase .trou textarea { min-width: 8ch; }
+  .phrase .colle { display: inline; white-space: nowrap; }
+  .phrase .ponct { display: inline; }
+  .phrase .phrase__texte, .ouverture .phrase__texte { line-height: 1.85; }
+  .phrase .phrase__retour { width: auto; }
+}
+/* Le besoin choisi : son résumé s'ouvre sous la phrase (avant « Répondez-moi à ») sous 1200 px. */
+@media (max-width: 1199px) {
+  .phrase__grille--reponse > .reponse { order: 1; margin-top: 1.25rem; }
+  .phrase__grille--reponse > :is(.phrase__jauge, .phrase__envoi) { order: 2; }
+}
+/* 390 (revue de collection) : la fiche du besoin vient après le bouton, la phrase et l'envoi restent d'un tenant. */
+@media (max-width: 639px) {
+  .phrase__grille > .reponse { order: 4; margin-top: 1.5rem; }
+}
+/* 1200 px et plus : la marge « Selon votre besoin » ne compte plus dans la hauteur ; l'avertissement ne bouge plus au choix. */
+@media (min-width: 1200px) {
+  .phrase__grille--reponse > .reponse { contain: size; align-self: stretch; overflow: visible; }
+  .ouverture.ouverture--accueil .ouverture__sous { display: block; font-size: var(--t-m); color: #E4E8FF; margin-top: 0.6rem; }
+}
+/* État rempli et focus : même aplat (aucun), le focus se lit au filet épaissi. */
+.trou :focus-visible { background-color: transparent; }
+/* Portraits : trois sur une ligne au téléphone. */
+@media (max-width: 639px) {
+  .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+  .equipe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 0.75rem; }
+  .equipe li > p { font-size: var(--t-petit); }
+}
+/* Un dossier = une phrase en grand corps, client et opération soulignés comme des blancs remplis. */
+.cas-phrase__rempli { border-bottom: 3px solid var(--c-outremer); }
+.ton-fonce .cas-phrase__rempli, .ton-outremer .cas-phrase__rempli { border-bottom-color: var(--c-lavande); }
+.cas .cas__phrase { font-size: var(--t-xl); line-height: 1.35; letter-spacing: -0.02em; max-width: 32ch; }
+.cas summary { padding-block: 1.75rem; }
+.cas-phrase--grand { font-size: var(--t-l); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+.cas-lien { display: block; text-decoration: none; }
+.cas-lien:hover .cas-phrase__rempli { border-bottom-color: var(--c-lavande); }
+/* Registre : le chiffre à grande échelle, puis dix lignes et « Voir les 28 ». */
+.registre__titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; max-width: none; }
+.registre__titre strong { font-size: calc(var(--t-xxl) * 0.8); line-height: 0.9; letter-spacing: -0.03em; }
+.registre__titre span { max-width: 24ch; }
+.registre__note { max-width: 62ch; color: #E4E8FF; margin: -1rem 0 2rem; }
+.registre-zone--replie:has(#op-toutes:checked) .registre li:nth-child(n+11) { display: none; }
+.registre-zone:not(:has(#op-toutes:checked)) .registre__tout { display: none; }
+.registre__tout { margin-top: 1.5rem; }
+@media (max-width: 399px) { .equipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ===== Révision de collection (25/12/2026) ===== */
+/* Accueil, 1024 px et plus : les huit besoins et l'équipe occupent toute la grille, à l'échelle de la phrase du héros. */
+@media (min-width: 1024px) {
+  .familles--accueil { grid-template-columns: minmax(0, 1fr); row-gap: clamp(3rem, 5vw, 4.5rem); }
+  .familles--accueil .famille { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 4rem; align-items: baseline; }
+  .familles--accueil .famille__titre { grid-column: 1; font-size: var(--t-m); }
+  .familles--accueil .famille__texte { grid-column: 2; margin-bottom: 0; }
+  .familles--accueil .lignes { grid-column: 1 / -1; margin-top: 1.5rem; }
+  .familles--accueil .lignes a { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 2rem; padding-block: 1.1rem; }
+  .familles--accueil .lignes__q { font-size: var(--t-phrase); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+  .familles--accueil .lignes__r { font-size: var(--t-texte); text-align: right; }
+  .vignettes--accueil { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 3rem; }
+  .vignettes--accueil .personne__nom { font-size: var(--t-l); font-weight: 500; letter-spacing: -0.01em; }
+  .vignettes--accueil .personne__role { font-size: var(--t-m); }
+}
+
+/* ===== Révision final2 (jury final, 25/12/2026) ===== */
+/* F1 : le h1 reste le plus grand texte de l'accueil ; trois comptes datés et définis au même endroit. */
+.comptes { display: grid; gap: 1.5rem 3rem; margin-bottom: 3rem; padding: 0; list-style: none; }
+.comptes > li { display: grid; gap: 0.4rem; align-content: start; padding-top: 1rem; border-top: 3px solid var(--c-outremer); }
+.comptes strong { font-size: var(--t-xl); line-height: 1; color: var(--c-outremer); letter-spacing: -0.02em; }
+.comptes span { max-width: 34ch; }
+@media (min-width: 768px) { .comptes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chiffre strong { font-size: var(--t-xl); }
+/* Ce que contient une demande : chaque champ dit comme un trou de la phrase. */
+.demande__liste { display: grid; gap: 1.75rem 3rem; padding: 0; list-style: none; counter-reset: none; }
+.demande__liste > li { display: grid; gap: 0.5rem; align-content: start; }
+.demande__trou { font-size: var(--t-l); font-weight: 500; color: #fff; padding-bottom: 0.3rem; border-bottom: 3px solid var(--c-lavande); justify-self: start; }
+.demande__suite { margin-top: 2.5rem; max-width: 62ch; }
+@media (min-width: 900px) { .demande__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .demande__liste { grid-template-columns: repeat(5, minmax(0, 1fr)); } .demande__trou { font-size: var(--t-m); } }
+/* Rangées cliquables : une flèche, et elle seule, signale le lien. */
+.lignes a .lignes__q::after { content: '\00a0→'; color: var(--c-outremer); font-weight: 500; }
+.ton-fonce .lignes a .lignes__q::after, .ton-outremer .lignes a .lignes__q::after { color: var(--c-lavande); }
+.registre__lien { color: inherit; text-decoration: none; }
+.registre__lien::after { content: '\00a0→'; color: var(--c-lavande); }
+.registre__lien:hover { text-decoration: underline; text-decoration-color: var(--c-lavande); }
+/* Études de cas : noms en graisse (le souligné reste aux liens et aux champs), issue en colonne, « + » lisible. */
+.cas-phrase__rempli, .ton-fonce .cas-phrase__rempli, .ton-outremer .cas-phrase__rempli { border-bottom: 0; font-weight: 700; }
+.cas-lien { text-decoration: none; }
+.cas-lien .cas-phrase::after { content: '\00a0→'; color: var(--c-outremer); }
+.cas-lien:hover .cas-phrase { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--c-lavande); }
+.cas summary::after { content: '+'; display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border: 2px solid var(--c-outremer); font-size: 2rem; font-weight: 500; }
+.cas__issue { display: block; color: var(--c-discret); font-size: var(--t-petit); font-weight: 500; }
+.cas__detail { display: grid; gap: 1.25rem 3rem; padding-bottom: 2rem; max-width: none; }
+.cas__detail h3 { font-size: var(--t-m); margin-bottom: 0.35rem; }
+@media (min-width: 1024px) {
+  .cas summary { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr) auto; align-items: center; column-gap: 3rem; }
+  .cas .cas__phrase { max-width: none; }
+  .cas__issue { font-size: var(--t-texte); }
+  .cas__detail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cas__suite { grid-column: 1 / -1; }
+}
+/* Fiche : deux lignes propres au besoin en tête, la phrase vient après le contenu. */
+.entete-fiche__propre { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.entete-fiche__chapeau { font-size: var(--t-l); line-height: 1.4; font-weight: 500; max-width: 40ch; color: #fff; }
+.entete-fiche__amorce { color: #E4E8FF; max-width: 52ch; }
+.entete-fiche__trou { color: #fff; text-decoration: underline; text-decoration-color: var(--c-lavande); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.section--phrase .section__titre { color: #fff; }
+/* Cabinet : la méthode dite en phrase, puis cinq temps en piste. */
+.methode__phrase { font-size: var(--t-phrase); line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; max-width: 30ch; margin-bottom: 3rem; }
+.methode__rempli { font-weight: 700; color: var(--c-outremer); }
+.methode__n { display: block; font-size: var(--t-xl); font-weight: 700; line-height: 1; color: var(--c-outremer); margin-bottom: 0.75rem; }
+@media (min-width: 1024px) {
+  .methode__phrase { max-width: 40ch; }
+  .methode--piste { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 2rem; }
+  .methode--piste > li { border-top: 3px solid var(--c-outremer); }
+}
+/* 390 : le besoin choisi se lit juste sous la phrase (nom + « Lire la fiche ») ; l'envoi reste d'un tenant. */
+@media (max-width: 639px) {
+  /* final3 : la fiche du besoin vient après le bouton, avec son résumé (cœur de la signature). */
+  .phrase__grille--reponse > .reponse { order: 4; margin-top: 1.5rem; padding-top: 0.75rem; }
+  .phrase__grille--reponse .reponse__titre { display: none; }
+}
+/* /contact à 1440 : le bouton « Demander un entretien » tient dans le premier écran (interlignes resserrés). */
+@media (min-width: 1024px) {
+  .phrase--courte .phrase__texte { line-height: 1.5; }
+  .entete-page:has(.phrase--courte) { padding-top: 1.25rem; }
+  .entete-page:has(.phrase--courte) h1 { font-size: var(--t-xl); }
+}
+/* Études de cas sous 1024 : rangée en grille (phrase, issue dessous, « + » à droite), rien ne déborde. */
+@media (max-width: 1023px) {
+  .cas summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; }
+  .cas summary > * { min-width: 0; grid-column: 1; }
+  .cas summary::after { grid-column: 2; grid-row: 1 / span 2; width: 2.5rem; height: 2.5rem; font-size: 1.6rem; }
+}
+
+/* ===== Révision final3 (25/12/2026) ===== */
+/* /contact : le h1 domine la phrase d'entretien (35 px contre 44 à 1440). */
+.phrase--courte { --t-phrase: clamp(1.25rem, 0.75rem + 1.6vw, 2.125rem); }
+/* Radios : cercle vide au repos, point lavande une fois coché. */
+.aide input { appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; width: 1.375rem; height: 1.375rem; border: 2px solid currentColor; border-radius: 50%; background: transparent; cursor: pointer; }
+.aide input::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c-lavande); transform: scale(0); transition: transform 0.15s ease; }
+.aide input:checked::before { transform: scale(1); }
+.aide input:checked { border-color: var(--c-lavande); }
+.aide input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* Téléphone : « Mon projet en quelques mots » en zone multiligne pleine largeur. */
+@media (max-width: 639px) {
+  .prop--message .trou { display: block; width: 100%; }
+  .prop--message .trou textarea { display: block; width: 100%; height: auto; min-height: 4.8em; field-sizing: fixed; overflow-y: auto; }
+}
+/* Fiches : la page s'ouvre sur la phrase du besoin en grand corps. */
+.entete-fiche__amorce { font-size: var(--t-phrase); line-height: 1.3; font-weight: 500; letter-spacing: -0.02em; color: #fff; max-width: 24ch; margin-top: 1.25rem; }
+.entete-fiche__suite { display: block; margin-top: 0.75rem; font-size: var(--t-m); font-weight: 400; letter-spacing: 0; line-height: 1.5; color: #E4E8FF; max-width: 46ch; }
+.livrables { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.livrables li { padding-left: 1.25rem; border-left: 3px solid var(--c-lavande); font-size: var(--t-m); line-height: 1.5; }
+.fiche__methode { color: var(--c-discret, inherit); }
+@media (max-width: 639px) { .prop--message .ponct { display: none; } }

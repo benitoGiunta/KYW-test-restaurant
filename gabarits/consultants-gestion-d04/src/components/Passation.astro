@@ -4,22 +4,37 @@
 import type { Passation } from '../data/contenu';
 import { references } from '../data/metier';
 import { u } from '../lib/url';
+import { fr } from '../lib/fr';
+import { e } from '../data/site';
 interface Props { passation: Passation; rang: number }
 const { passation: p, rang } = Astro.props;
 const r = references.find((x) => x.id === p.ref);
+// Nom coupé après le premier mot : à l'échelle d'affiche (scène épinglée), prénom et nom passent chacun sur sa ligne.
+const mots = (n: string): [string, string] => { const i = n.indexOf(' '); return i < 0 ? [n, ''] : [n.slice(0, i), n.slice(i + 1)]; };
 ---
 <article class="passation" data-passation={rang} aria-labelledby={`passation-${p.ref}`}>
   <h3 class="sr-only" id={`passation-${p.ref}`}>{p.entreprise}</h3>
   <div class="passation__cote passation__cote--cede jour">
-    <p class="sur-titre">{p.roleCede}</p>
-    <p class="passation__noms">{p.cede.map((n) => <span>{n}</span>)}</p>
+    <div class="passation__tete">
+      <p class="sur-titre">{p.roleCede}</p>
+      <p class={`passation__noms${p.cede.length > 1 ? ' passation__noms--duo' : ''}`}>{p.cede.map((n) => <span class="passation__nom">{mots(n)[0]} <span class="passation__nom-suite">{mots(n)[1]}</span></span>)}</p>
+    </div>
+    <dl class="passation__faits">
+      {r?.secteur && <div><dt>Métier</dt><dd>{r.secteur}</dd></div>}
+      {r?.province && <div><dt>Province</dt><dd>{r.province}</dd></div>}
+      {r?.annee && <div><dt>Opération</dt><dd>{fr(`${r.annee}, accompagnée par ${e.nom}`)}</dd></div>}
+    </dl>
   </div>
-  <div class="passation__temoin" data-temoin><span class="passation__filet" aria-hidden="true"></span><div class="passation__piste"><p class="passation__verbe">{p.verbe}</p></div></div>
+  <div class="passation__temoin" data-temoin><span class="passation__filet" aria-hidden="true"></span><div class="passation__piste"><p class="passation__bagage" aria-hidden="true">{p.entreprise}</p><p class="passation__verbe">{p.verbe}</p></div></div>
   <div class="passation__cote passation__cote--reprend nuit">
-    <p class="sur-titre">{p.roleReprend}</p>
-    <p class="passation__noms">{p.reprend.map((n) => <span>{n}</span>)}</p>
-    <p class="passation__objet"><a class="lien" href={u(`/etudes-de-cas/#${p.ref}`)}>{p.entreprise}</a>{r?.secteur && <span>{r.secteur}</span>}</p>
-    {p.precision && <p class="passation__precision">{p.precision}</p>}
+    <div class="passation__tete">
+      <p class="sur-titre">{p.roleReprend}</p>
+      <p class={`passation__noms${p.reprend.length > 1 ? ' passation__noms--duo' : ''}`}>{p.reprend.map((n) => <span class="passation__nom">{mots(n)[0]} <span class="passation__nom-suite">{mots(n)[1]}</span></span>)}</p>
+    </div>
+    <div class="passation__faits passation__faits--apres">
+      {p.precision && <p class="passation__precision"><span class="passation__dt">{fr('Le rôle après')}</span>{p.precision}</p>}
+      <p class="passation__objet"><a class="lien" href={u(`/etudes-de-cas/#${p.ref}`)}>{fr(`Le cas ${p.entreprise}`)}</a></p>
+    </div>
   </div>
 </article>
 
@@ -27,14 +42,21 @@ const r = references.find((x) => x.id === p.ref);
   .passation { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
   .passation__cote { min-width: 0; padding: calc(var(--u) * 3.5) var(--marge); }
   .passation__noms { font-family: var(--f-titre); font-size: var(--t-nom); line-height: 1.04; letter-spacing: -0.015em; margin-top: var(--u); }
-  .passation__noms span { display: block; }
+  .passation__noms > .passation__nom { display: block; }
   .passation__temoin { position: relative; height: 0; z-index: 1; padding-left: calc(var(--marge) + 2.5rem); }
   .passation__filet { position: absolute; left: calc(var(--marge) + 1rem); top: -2.25rem; height: 4.5rem; width: 3px; background: var(--c-accent); }
   .passation__verbe { position: relative; width: max-content; max-width: 100%; background: var(--c-accent); color: var(--c-sur-accent); font-family: var(--f-titre); font-size: 1.5rem; line-height: 1.2; padding: 0.3rem 0.9rem 0.45rem; transform: translateY(-50%); }
   .passation__cote--reprend { padding-top: calc(var(--u) * 5); }
   .passation__objet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; margin-top: calc(var(--u) * 2.5); }
   .passation__objet .lien { font-weight: 600; }
-  .passation__objet span, .passation__precision { color: var(--c-discret); }
+  .passation__precision { color: var(--c-discret); }
+  .passation__bagage { display: none; }
+  .passation__faits { display: grid; gap: 0.35rem; margin-top: calc(var(--u) * 2.5); max-width: 46ch; }
+  .passation__faits div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; border-top: 1px solid var(--c-ligne); padding-top: 0.35rem; }
+  .passation__faits dt, .passation__dt { font-size: var(--t-petit); font-weight: 600; color: var(--c-discret); }
+  .passation__dt { display: block; }
+  .passation__faits--apres { gap: 0; }
+  .nuit .passation__faits dt, .nuit .passation__dt { color: var(--c-discret-sombre); }
   .passation__precision { margin-top: var(--u); max-width: 46ch; }
   @media (min-width: 900px) {
     .passation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid var(--c-accent); }

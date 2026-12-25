@@ -16,6 +16,10 @@ interface Props {
 }
 const { champ: c, form, vide, textes = {}, choisi = null } = Astro.props;
 const fid = `${form}-${c.nom}`;
+// Les options du contrat passent par fr() (espaces insécables) : les clés des textes se comparent espaces normalisés.
+const norm = (x: string) => x.replace(/\s+/gu, ' ').trim();
+const textesN: Record<string, string> = Object.fromEntries(Object.entries(textes).map(([k, v]) => [norm(k), v]));
+const videTexte = c.obligatoire ? vide : `${vide} (facultatif)`;
 const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel' };
 const commun = { id: fid, name: c.nom, 'aria-describedby': `${fid}-erreur`, 'data-libelle': c.libelle, 'data-type': c.type, required: c.obligatoire || undefined };
 ---
@@ -23,13 +27,13 @@ const commun = { id: fid, name: c.nom, 'aria-describedby': `${fid}-erreur`, 'dat
   <label class="sr-only" for={fid}>{c.libelle}{!c.obligatoire && ' (facultatif)'}</label>
   {c.type === 'select' ? (
     <select {...commun}>
-      <option value="">{fr(vide)}</option>
-      {c.options!.map((o) => <option value={o} selected={o === choisi || undefined}>{fr(textes[o] ?? o)}</option>)}
+      <option value="">{fr(videTexte)}</option>
+      {c.options!.map((o) => <option value={o} selected={o === choisi || undefined}>{fr(textes[o] ?? textesN[norm(o)] ?? o)}</option>)}
     </select>
   ) : c.type === 'message' ? (
-    <textarea {...commun} rows="1" placeholder={fr(vide)}></textarea>
+    <textarea {...commun} rows="1" placeholder={fr(videTexte)}></textarea>
   ) : (
-    <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined} inputmode={c.type === 'tel' ? 'tel' : undefined} placeholder={fr(vide)} />
+    <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined} inputmode={c.type === 'tel' ? 'tel' : undefined} placeholder={fr(videTexte)} />
   )}
   <span class="champ__erreur" id={`${fid}-erreur`} hidden></span>
 </span>

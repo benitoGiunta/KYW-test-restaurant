@@ -4,8 +4,10 @@ import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
+import Personne from '../components/Personne.astro';
+import { sujet } from '../data/sujet';
 import { e, tel, parcours } from '../data/site';
-import { cabinet, consultants } from '../data/metier';
+import { cabinet, consultants, premierEntretien } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const p = parcours('V2');
@@ -22,17 +24,58 @@ const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.p
   <div class="enveloppe">
     <div class="cases">
       <div class="pile" style="--n:8">
+        <p class="aide">{fr('Vous hésitez sur la bonne case à cocher pour votre besoin ? Choisissez « Autre sujet » et racontez-nous où vous en êtes.')}</p>
         {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
         <MentionDonnees />
       </div>
-      <aside class="pile cases__or" style="--n:4" aria-label="Avant d’écrire">
+      <aside class="pile cases__or colle" style="--n:4" aria-label="Avant d’écrire">
         <h2>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</h2>
         <p>{fr('Ni comptes, ni noms d’acquéreurs, ni prix espéré : décrivez la situation dans ses grandes lignes, le reste se dira de vive voix.')}</p>
-        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {premierEntretien && <p class="suite">{fr(`Après l’envoi : un premier entretien, ${premierEntretien}, pour voir ensemble la suite à donner.`)}</p>}
+        {/* Jury final 3 (F2) : l'expert labellisé avec son portrait, séparé de la consigne de confidentialité. */}
+        {expert && cabinet.labellisation_cheques?.preuve && (
+          <div class="expert">
+            {expert.photo && <Personne personne={{ nom: expert.nom, role: expert.role, detail: null, photo: expert.photo, email: null }} alt={sujet(expert.photo)} sizes="96px" class="expert__portrait" />}
+            <p>{cabinet.labellisation_cheques.preuve}</p>
+          </div>
+        )}
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
         <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
       </aside>
     </div>
   </div>
-  <section class="section"><div class="enveloppe"><p>{fr('Vous hésitez sur la bonne case à cocher ? Choisissez « Autre sujet » et racontez-nous où vous en êtes.')}</p></div></section>
 </Base>
+
+<style>
+  .aide { color: var(--c-discret); }
+  .suite { font-weight: 500; }
+  .expert { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: start; padding-top: 1rem; border-top: 1px solid currentColor; }
+  .expert :global(.personne figure) { margin: 0; display: grid; gap: 0.4rem; }
+  .expert :global(.personne img) { width: 6rem; height: 8rem; object-fit: cover; object-position: 50% 20%; }
+  .expert :global(.personne figcaption), .expert :global(.personne figcaption *) { display: grid; font-size: 0.875rem; line-height: 1.25; color: inherit; }
+  /* Case laiton collante à côté du formulaire (≥ 900 px), à sa hauteur utile (jury p1). */
+  @media (min-width: 900px) { .colle { position: sticky; top: calc(var(--entete-h) + 1rem); align-self: start; } }
+</style>
+
+<script>
+  // Jury p2 : les champs facultatifs sont repliés derrière un bouton (sans script, tout reste visible ; Formulaire du socle intact).
+  const facs = Array.from(document.querySelectorAll<HTMLElement>('.champ')).filter((c) => c.querySelector('.champ__facultatif') && !c.querySelector(':invalid'));
+  if (facs.length > 1) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bouton repli-champs'; b.setAttribute('aria-expanded', 'false');
+    const noms = facs.map((c) => (c.querySelector('label, legend')?.firstChild?.textContent ?? '').trim()).filter(Boolean);
+    // Jury final (F2) : libellé court ; le détail des champs en texte sous le bouton.
+    b.textContent = 'Ajouter des précisions (facultatif)';
+    const d = document.createElement('p');
+    d.className = 'aide repli-detail';
+    // Jury final 3 (F1) : une phrase, pas une note interne : « En option : téléphone, fonction, échéance, aide publique (…). »
+    const court = (n: string) => n.toLowerCase().replace(/^souhaitez-vous étudier\s+(une\s+)?/, '').replace(/\s+souhaitée?$/, '').replace(/\s*\?\s*$/, '');
+    d.textContent = noms.length ? `En option : ${noms.map(court).join(', ')}.`.replace(/ ([:;?!])/g, '\u00a0$1') : '';
+    facs[0].before(b);
+    if (d.textContent) b.after(d);
+    const poser = (ouvert: boolean) => { facs.forEach((c) => { c.style.display = ouvert ? '' : 'none'; }); b.setAttribute('aria-expanded', String(ouvert)); };
+    poser(false);
+    b.addEventListener('click', () => poser(b.getAttribute('aria-expanded') !== 'true'));
+  }
+</script>
+

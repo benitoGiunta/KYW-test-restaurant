@@ -43,7 +43,7 @@ export async function demarrer(els: NodeListOf<HTMLElement>, o: { lenis: boolean
  * Signature « Jusqu'au bouclage ». f (0 à n) = nombre d'arcs remplis ; l'arc i reçoit --r = clamp(f - i, 0, 1).
  * Au centre : le temps et le jalon en cours, puis « Jusqu'au closing » quand f = n.
  * ≥ 768 : scène collante (classe .est-pistee sur la section, piste de 120vh), f suit le défilement (scrub).
- * < 768 : pas d'épinglage ; l'anneau se remplit une fois, arc après arc, à l'arrivée (1,6 s).
+ * < 768 : pas d'épinglage ; l'anneau se remplit une fois, arc après arc, à l'arrivée (≈ 4 s), centre visible.
  */
 function anneau(el: HTMLElement) {
   const segs = Array.from(el.querySelectorAll<SVGGElement>('.anneau__seg'));
@@ -51,6 +51,7 @@ function anneau(el: HTMLElement) {
   const temps = el.querySelector<HTMLElement>('[data-temps]');
   const mot = el.querySelector<HTMLElement>('[data-mot]');
   const section = el.closest<HTMLElement>('[data-hero]');
+  const legende = Array.from(el.querySelectorAll<HTMLElement>('[data-legende]'));
   let seq: { t: string; j: string }[] = [];
   try { seq = JSON.parse(el.dataset.jalons || '[]'); } catch { seq = []; }
   const n = segs.length;
@@ -64,9 +65,12 @@ function anneau(el: HTMLElement) {
     const ferme = k >= n;
     const x = seq[Math.min(k, seq.length - 1)];
     temps.textContent = ferme ? finTemps : x?.t ?? '';
-    mot.textContent = ferme ? finMot : x?.j ?? '';
+    // Coupure permise après « / » seulement (« organisation/​coordination ») : jamais au milieu d'un mot.
+    mot.textContent = ferme ? finMot : (x?.j ?? '').replace(/\//g, '/\u200B');
     mot.classList.toggle('est-jalon', !ferme);
     libelles.forEach((l, i) => l.classList.toggle('est-courant', i === Math.min(k, n - 1)));
+    // Légende du premier écran (≥ 1100) : le jalon en cours s'allume, les jalons passés restent pleins.
+    legende.forEach((l, i) => { l.classList.toggle('est-courant', !ferme && i === k); l.classList.toggle('est-passe', ferme || i < k); });
     mot.animate([{ opacity: 0, translate: '0 0.35em' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
   };
   const etat = { f: 1 };
@@ -93,10 +97,12 @@ function anneau(el: HTMLElement) {
     return () => { t.scrollTrigger?.kill(); t.kill(); section.classList.remove('est-pistee'); etat.f = 1; rendre(); };
   });
   mm.add('(max-width: 767px)', () => {
-    // Téléphone : pas d'épinglage, l'anneau se ferme au défilement du premier écran (premier arc plein à l'arrivée).
+    // Téléphone (jury final 3) : pas d'épinglage. L'anneau se remplit à l'arrivée, dans le premier écran (son centre
+    // reste visible), arc après arc avec le nom de chaque étape au centre, et finit sur « Jusqu'au closing » (≈ 4 s).
     etat.f = 1; rendre();
-    const t = gsap.fromTo(etat, { f: 1 }, { f: n, ease: 'none', onUpdate: rendre, scrollTrigger: { trigger: el, start: 'top 12%', end: 'bottom 30%', scrub: 0.4 } });
-    return () => { t.scrollTrigger?.kill(); t.kill(); etat.f = n; rendre(); };
+    const t = gsap.fromTo(etat, { f: 1 }, { f: n, duration: 0.42 * (n - 1), delay: 0.5, ease: 'none', paused: true, onUpdate: rendre });
+    const st = ScrollTrigger.create({ trigger: el, start: 'top 95%', once: true, onEnter: () => t.play() });
+    return () => { st.kill(); t.kill(); etat.f = n; rendre(); };
   });
 }
 

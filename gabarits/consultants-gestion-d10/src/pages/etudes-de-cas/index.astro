@@ -4,11 +4,41 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Entoure from '../../components/rapport/Entoure.astro';
+import Note from '../../components/rapport/Note.astro';
+import Renvoi from '../../components/rapport/Renvoi.astro';
 import { e } from '../../data/site';
-import { references, transactions, expertise } from '../../data/metier';
+import { references, transactions, expertise, cabinet } from '../../data/metier';
+import { parType } from '../../data/rapport';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const an = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].sort().join('-');
+const fusacq = cabinet.chiffres?.[0] ?? null;
+// Final 2 : chaque cas se lit par l'opération (type et rôle tirés du registre), ce que le cabinet a fait (sans formule de
+// courtoisie), l'issue (resultat), puis l'entreprise (contexte). Rien n'est ajouté au dossier.
+const vides = new Set(['groupe', 'famille', 'entreprises', 'brasserie', 'société', 'legrain)']);
+const txDe = (r: { id: string; client: string }) => {
+  const mots = r.client.toLowerCase().replace(/[()]/g, ' ').split(/\s+/).filter((m) => m.length >= 4 && !vides.has(m));
+  return transactions.find((t) => mots.some((m) => t.titre.toLowerCase().includes(m))) ?? null;
+};
+const sobre = (t: string) => t
+  .replace(/Closing (a eu le plaisir d’|est ravi d’avoir |est fier d’avoir )accompagn(er|é)( avec succès)?( [^.]*?)? au cours de cette opération/, 'Closing a accompagné$4 au cours de l’opération')
+  .replace(/Closing (a eu le plaisir d’|est ravi d’avoir |est fier d’avoir )accompagn(er|é)( avec succès)?/, 'Closing a accompagné')
+  .replace(/Closing a accompagné avec succès/, 'Closing a accompagné')
+  .replace(/ et de mettre en œuvre/, ' et mis en œuvre')
+  .replace(/\s*!\s*$/, '.');
+// Première phrase d'une issue (≥ 40 caractères avant un point suivi d'une majuscule) ; le reste reste dans le détail.
+const premiere = (t: string) => t.match(/^.{40,}?[.!](?=\s+[A-ZÀ-Ý])/)?.[0] ?? t;
+const cas = references.map((r) => {
+  const t = txDe(r);
+  const op = t?.operation ?? expertise(r.expertise)?.nom?.toLowerCase() ?? null;
+  return { r, op, role: t?.role ?? null, fait: r.intervention ? sobre(r.intervention) : null };
+});
+const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+// Final 3 : trois cas ouverts en tête (une cession, une acquisition, une levée de fonds), l'issue en clair et une note rouge.
+const UNE = ['omega-group', 'si-hbel-stassart', 'houppe'];
+const une = UNE.map((id) => cas.find((c) => c.r.id === id)).filter((c) => c && c.r.resultat && c.fait) as typeof cas;
+const groupes = parType.map(([type, n]) => ({ type, n, lignes: transactions.filter((t) => t.operation === type) }));
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
   description={fr(`Cessions, acquisitions et levées de fonds du cabinet ${e.nom} : les cas publiés, dépliables, et le registre des transactions.`)}>
@@ -16,24 +46,53 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>Études de cas</h1>
-      <p class="chapeau">{fr('Chaque ligne se déplie : la situation de départ, le rôle du cabinet et, quand elle est connue, la suite.')}</p>
+      <p class="chapeau">{fr('Une ligne par cas : le client, le secteur, l’opération et le rôle du cabinet. Chaque ligne se déplie : ce que le cabinet a fait, l’issue, puis l’entreprise.')}</p>
     </div>
   </section>
 
+  {une.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`${une.length === 3 ? 'Trois' : une.length} cas ouverts`)}</h2>
+        <ol class="une">
+          {une.map(({ r, op, role, fait }, k) => (
+            <li class="marge">
+              <div class="pile">
+                <h3 class="une__titre">{r.client}</h3>
+                <p>{fr(fait!)}</p>
+                <p class="une__issue trait-marge"><span class="une__etiquette">{fr('L’issue')}</span>{premiere(r.resultat!)}<Renvoi n={k + 1} /></p>
+              </div>
+              <Note n={k + 1}>
+                {op && <p><strong>{fr(maj(op))}</strong>{r.secteur && fr(`, ${r.secteur}`)}.</p>}
+                {role && <p>{fr(`Rôle du cabinet : ${role}.`)}</p>}
+                <p><a class="note__lien" href={`#${r.id}`}>{fr('Le cas en entier')}</a></p>
+              </Note>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
   <section class="section">
     <div class="enveloppe">
-      <h2 class="section__titre"><Entoure>{fr('Les cas')}</Entoure></h2>
+      <h2 class="section__titre">{fr('Les cas')}</h2>
       <div class="cas">
         <div class="cas__ligne cas__tete" aria-hidden="true"><span>Client</span><span>Secteur</span><span>Opération</span></div>
-        {references.map((r, i) => (
-          <details open={i === 0}>
-            <summary class="cas__ligne"><strong>{r.client}</strong><span>{r.secteur}</span><span>{expertise(r.expertise)?.nom}</span></summary>
+        {cas.map(({ r, op, role, fait }) => (
+          <details>
+            <summary class="cas__ligne"><strong>{r.client}</strong><span>{r.secteur}</span><span>{op && fr(maj(op))}{role && <span class="role">{fr(` · ${role}`)}</span>}</span></summary>
             <div class="cas__detail">
               <span id={r.id}></span>
-              <h3>{r.titre}</h3>
-              {r.contexte && <><h4>La situation</h4><p>{r.contexte}</p></>}
-              {r.intervention && <><h4>Le rôle du cabinet</h4><p>{r.intervention}</p></>}
-              {r.resultat && <><h4>La suite</h4><p>{r.resultat}</p></>}
+              <h3>{fr(`${op ? maj(op) : 'Opération'} : ${r.client}${r.annee ? `, ${r.annee}` : ''}`)}</h3>
+              <dl class="cas__fiche">
+                {op && <div><dt>Opération</dt><dd>{fr(maj(op))}</dd></div>}
+                {role && <div><dt>{fr('Rôle du cabinet')}</dt><dd>{fr(maj(role))}</dd></div>}
+                {r.secteur && <div><dt>Secteur</dt><dd>{r.secteur}</dd></div>}
+              </dl>
+              {fait && <><h4>{fr('Ce que le cabinet a fait')}</h4><p>{fr(fait)}</p></>}
+              {r.resultat && <><h4>{fr('L’issue')}</h4><p>{r.resultat}</p></>}
+              {r.contexte && <><h4>{fr('L’entreprise')}</h4><p>{r.contexte}</p></>}
               <p><a class="renvoi-proposition" href={u('/proposition/')}>Demander une proposition</a></p>
             </div>
           </details>
@@ -45,15 +104,22 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
   {transactions.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Registre des ${transactions.length} opérations`)}</h2>
-        <table class="tableau">
-          <thead><tr><th scope="col">Opération</th><th scope="col">Intitulé</th><th scope="col">Secteur</th></tr></thead>
-          <tbody>
-            {transactions.map((t) => (
-              <tr><td>{[t.operation, t.annee].filter(Boolean).join(', ')}</td><th scope="row">{t.titre}{t.role && <span class="role">{` (${t.role})`}</span>}</th><td>{t.secteur}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <h2 class="section__titre">{fr(`Opérations ${an} : le registre`)}</h2>
+        <p class="chapeau"><span class="souligne">{fr(`${transactions.length} opérations`)}</span>{fr(', groupées par type ; chaque groupe se déplie.')}</p>
+        <div class="registre">
+          {groupes.map((g, i) => (
+            <details class="registre__groupe">
+              <summary><span class="registre__type">{fr(g.type)}</span><span class="registre__n">{i === 0 ? <Entoure trace="chiffre">{g.n}</Entoure> : g.n}</span></summary>
+              <table class="tableau">
+                <thead><tr><th scope="col">Intitulé</th><th scope="col">Secteur</th></tr></thead>
+                <tbody>
+                  {g.lignes.map((t) => <tr><th scope="row">{t.titre}{t.role && <span class="role">{` (${t.role})`}</span>}</th><td>{t.secteur}</td></tr>)}
+                </tbody>
+              </table>
+            </details>
+          ))}
+          <p class="registre__total"><span>Total</span><strong>{transactions.length}</strong></p>
+        </div>
       </div>
     </section>
   )}
@@ -79,6 +145,19 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
   .cas__detail > * + * { margin-top: 0.5rem; }
   .cas__detail h3 { font-size: var(--t-l); }
   .cas__detail h4 { margin-top: 1rem; }
+  .cas__fiche { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 1.25rem; border-top: 1px solid var(--c-texte); padding-top: 0.6rem; }
+  .cas__fiche > div { display: contents; }
+  .cas__fiche dt { font-weight: 600; }
   tbody th { font-weight: 400; }
   .role { color: var(--c-discret); }
+  .registre { border-top: 1px solid var(--c-texte); margin-top: calc(var(--u) * 2); }
+  .registre__groupe summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 2rem; align-items: center; gap: 1rem; min-height: 56px; padding-block: 0.5rem; cursor: pointer; }
+  .registre__groupe summary::after { grid-column: 3; }
+  .registre__type { font-family: var(--f-titre); font-size: var(--t-l); }
+  .registre__type::first-letter { text-transform: uppercase; }
+  .registre__n { font-family: var(--f-titre); font-size: var(--t-l); font-variant-numeric: tabular-nums lining-nums; justify-self: end; }
+  .registre__n :global(.entoure) { margin-left: 0; }
+  .registre__groupe .tableau { margin-bottom: var(--u); }
+  .registre__total { display: grid; grid-template-columns: minmax(0, 1fr) auto 2rem; gap: 1rem; padding-block: 0.8rem; border-top: 1px solid var(--c-texte); border-bottom: 3px double var(--c-texte); font-weight: 600; }
+  .registre__total strong { font-family: var(--f-titre); font-size: var(--t-l); grid-column: 2; }
 </style>

@@ -1,15 +1,15 @@
 ---
-// /cabinet : présentation, fiche signalétique, méthode (les cinq titres), équipe, bureaux, publications.
+// /cabinet : présentation, fiche signalétique, méthode (rangée des cinq temps), équipe, bureaux.
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
-import Rangee from '../components/Rangee.astro';
 import TeteCollection from '../components/TeteCollection.astro';
 import Entrees from '../components/Entrees.astro';
+import Rangee from '../components/Rangee.astro';
 import { METHODE_TEXTES } from '../data/planches';
 import Portrait from '../components/Portrait.astro';
 import { site, e, adresseLigne } from '../data/site';
-import { cabinet, consultants, ressources } from '../data/metier';
-import { fr, telHref } from '../lib/fr';
+import { cabinet, consultants } from '../data/metier';
+import { fr, de, telHref } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
 const fiche = [
@@ -20,20 +20,40 @@ const fiche = [
   ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
   ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
 ].filter((l): l is [string, string] => Boolean(l[1]));
-const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+// Résumé visible court et entier : la proposition principale de la première phrase (« Titulaire de…, David a… » → « David a… »).
+const court = (phrase: string, prenom: string) => {
+  if (phrase.length <= 160) return phrase;
+  const i = phrase.indexOf(`, ${prenom} `);
+  if (i > 0) { const t = phrase.slice(i + 2); return t.charAt(0).toUpperCase() + t.slice(1); }
+  const j = phrase.indexOf(', ', 60);
+  return phrase.startsWith(prenom) && j > 0 ? `${phrase.slice(0, j)}.` : phrase;
+};
+const libelleChiffre = (l: string) => l.replace(/ réalisées, classement FUSACQ (\d{4})/, ' réalisées en $1').replace(/\s*\((.*)\)$/, ', $1');
+// Les personnes dont le dossier ne publie aucun parcours ferment la grille (sinon des fiches vides au milieu).
+const fiches = [...consultants].sort((a, b) => Number(!a.parcours) - Number(!b.parcours)).map((c) => {
+  const texte = (c.parcours ?? '').trim();
+  const m = texte.match(/^([\s\S]+?[.!?])(\s+|$)/);
+  const premiere = m ? m[1] : texte;
+  const suite = m ? texte.slice(m[0].length) : '';
+  const lc = cabinet.labellisation_cheques;
+  const label = lc?.porte_sur === c.id && lc.preuve && !texte.includes('chèques-entreprises') ? lc.preuve : null;
+  const resume = premiere ? court(premiere, c.nom.split(' ')[0]) : '';
+  const paragraphes = [...(resume !== premiere ? [premiere] : []), ...(suite ? suite.split(/\n+/) : [])];
+  return { c, premiere: resume, suite: paragraphes, label, plus: Boolean(paragraphes.length || c.certifications || label || c.telephone || c.email || c.linkedin) };
+});
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et ses bureaux : conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}>
-  <TeteCollection num={cabinet.fondation ? String(cabinet.fondation) : String(consultants.length).padStart(2, '0')} phase={cabinet.fondation ? 'Fondation' : 'Consultants'}
+  <TeteCollection num={String(consultants.length).padStart(2, '0')} phase="Consultants"
     colonnes={consultants.map(() => ({}))} etiquette="Fiche du cabinet">
     <FilAriane etapes={ariane} />
     <h1>Le cabinet</h1>
     {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
     {cabinet.approche?.map((p) => <p>{p}</p>)}
-    {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+    {cabinet.chiffres?.map((c) => <><p>{fr(`${c.valeur} ${libelleChiffre(c.libelle)}.`)}</p><p class="note-source">{fr('Classement FUSACQ 2025')}</p></>)}
     <Fragment slot="planche">
-      <p class="planche__texte"><a class="lien" href="#equipe">{fr(`${consultants.length} consultants, une colonne chacun`)}</a></p>
-      <dl class="planche__fiche">{fiche.filter(([k]) => k !== 'Fondation' || !cabinet.fondation).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="planche__texte"><a class="lien" href="#equipe">{fr(`L’équipe : ${consultants.length} consultants, analystes et stagiaires compris`)}</a></p>
+      <dl class="planche__fiche">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </Fragment>
   </TeteCollection>
 
@@ -41,42 +61,55 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     <section class="section" id="methode">
       <div class="enveloppe pile">
         <h2 class="section__titre">La méthode</h2>
-        <ol class="methode-planches">{site.methode.map((m, i) => (
-          <li class="planche planche--colonne planche--etape planche--fiche" data-entree>
+      </div>
+      <Rangee nom="La méthode" etapes={site.methode.map((m) => m.titre)}>
+        {site.methode.map((m, i) => (
+          <li class="planche planche--colonne planche--etape planche--fiche">
             <p class="planche__tete"><span class="planche__num">{String(i + 1).padStart(2, '0')}</span><span class="planche__phase">{fr(`Temps ${i + 1} sur ${site.methode!.length}`)}</span></p>
             <ol class="planche__route" aria-hidden="true">{site.methode!.map((_, j) => <li class:list={{ 'est-faite': j < i, 'est-ici': j === i, }} style={`--j:${j}`}></li>)}</ol>
             <h3 class="sous-titre">{m.titre}</h3>
             <p class="planche__texte planche__bas">{METHODE_TEXTES[i]}</p>
           </li>
-        ))}</ol>
-      </div>
+        ))}
+      </Rangee>
     </section>
   )}
 
-  <section class="section" id="equipe">
+  <section class="section section--foncee" id="equipe">
     <div class="enveloppe">
-      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <h2 class="section__titre section__titre--echelle">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
       {cabinet.equipe_intro?.texte && <p>{cabinet.equipe_intro.texte}</p>}
     </div>
-    <Rangee nom="L’équipe" etapes={consultants.map((c) => c.nom)}>
-      {consultants.map((c) => (
-        <li class="planche pile" id={c.id}>
-          <Portrait consultant={c} />
-          {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
-          {c.certifications && <p>{c.certifications.join(', ')}</p>}
-          {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
-          <ul>
-            {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
-            {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
-            {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
-          </ul>
-        </li>
-      ))}
-    </Rangee>
+    <div class="enveloppe">
+      <ul class="equipe-grille">
+        {fiches.map((f) => {
+          const { c, premiere, suite, label, plus } = f;
+          return (
+            <li class="planche pile" id={c.id}>
+              <Portrait consultant={c} sizes="(max-width: 767px) 42vw, 320px" />
+              {premiere && <p class="equipe__resume">{premiere}</p>}
+              {plus && (
+                <details class="equipe__detail">
+                  <summary>{fr(`Parcours ${de(c.nom.split(' ')[0])}`)}</summary>
+                  {suite.map((p) => <p>{p}</p>)}
+                  {c.certifications && <p>{c.certifications.join(', ')}</p>}
+                  {label && <p>{label}</p>}
+                  <ul>
+                    {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                    {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                    {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+                  </ul>
+                </details>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   </section>
 
   {cabinet.bureaux && (
-    <section class="section" id="bureaux">
+    <section class="section section--claire" id="bureaux">
       <div class="enveloppe pile">
         <h2 class="section__titre">Les bureaux</h2>
         <ul class="grille">
@@ -93,17 +126,5 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     </section>
   )}
 
-  {ressources.length > 0 && (
-    <section class="section" id="publications">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">Publications</h2>
-        <ul class="grille">
-          {ressources.map((r) => (
-            <li class="pile"><h3>{r.titre}</h3>{r.date && <p>{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
   <Entrees />
 </Base>

@@ -7,14 +7,13 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const W0 = 240;
-const H0 = 320;
+// Fenêtre de départ : 68 % de la hauteur d'écran (bornée par l'arche pleine), au rapport 3:4 (cf. --h0 / --w0).
 const MARGE = 24; // débord du canvas autour de la figure (inset: -24px)
 
 function lisere(canvas: HTMLCanvasElement, fig: HTMLElement) {
   const ctx = canvas.getContext('2d');
   const couleur = getComputedStyle(fig).getPropertyValue('--c-accent').trim() || '#7A2E5C';
-  const st = { o: 0, trace: 0, souffle: 0 };
+  const st = { o: 0, trace: 0, souffle: 0, h0: 0 };
   let W = 0;
   let H = 0;
   let dpr = 1;
@@ -37,9 +36,11 @@ function lisere(canvas: HTMLCanvasElement, fig: HTMLElement) {
     if (!ctx || !W) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W + 2 * MARGE, H + 2 * MARGE);
+    const H0 = st.h0 || Math.min(window.innerHeight * 0.4, H), W0 = H0 * 0.75;
     const w = W0 + st.o * (W - W0);
     const h = H0 + st.o * (H - H0);
-    const pas = 9 + 7 * (1 - st.o) + st.souffle;
+    // Révision final2 (F1) : le second trait reste calé sur la découpe (6 à 9 px), à toutes les étapes.
+    const pas = 6 + 3 * (1 - st.o) + st.souffle * 0.6;
     ctx.strokeStyle = couleur;
     ctx.lineCap = 'butt';
     for (const [d, epaisseur, retard] of [[0.5, 1, 0], [pas, 1.5, 0.18]] as const) {
@@ -49,6 +50,14 @@ function lisere(canvas: HTMLCanvasElement, fig: HTMLElement) {
       ctx.lineWidth = epaisseur;
       ctx.setLineDash(t < 1 ? [long * t, long] : []);
       ctx.stroke(p);
+    }
+    // Révision final3 (F2) : le seuil ferme le dessin de la porte (arche entière dès 0 %), tracé après les piédroits.
+    const ts = Math.min(1, Math.max(0, (st.trace - 0.5) / 0.5));
+    if (ts > 0) {
+      const cx = MARGE + W / 2, base = MARGE + H - 0.75, demi = (w / 2 + pas + 10) * ts;
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx - demi, base); ctx.lineTo(cx + demi, base); ctx.stroke();
     }
   };
 
@@ -79,6 +88,7 @@ function lisere(canvas: HTMLCanvasElement, fig: HTMLElement) {
 
   return {
     poser(o: number) { st.o = o; dessiner(); },
+    fenetre(h0: number) { st.h0 = h0; taille(); },
     arreter() { entree.kill(); gsap.ticker.remove(respirer); io.disconnect(); ro.disconnect(); },
   };
 }
@@ -92,9 +102,30 @@ export function ouvrir(section: HTMLElement) {
     section.classList.add('est-epinglee', 'est-pilotee');
     const lis = lisere(canvas, fig);
     const etat = { o: 0 };
+    // Révision 2 : le h1 se range (échelle) au lieu de s'effacer. On mesure sa hauteur à l'échelle 1 (--h1h, qui
+    // place la ligne commune sous le h1 rangé) puis la fenêtre de départ --h0 : sous le h1 entier, avec 2 rem d'air.
+    const h1 = section.querySelector<HTMLElement>('h1');
+    const scene = section.querySelector<HTMLElement>('.ouverture__scene');
+    const mesurer = () => {
+      if (!h1 || !scene) return;
+      const h1h = h1.offsetHeight;
+      section.style.setProperty('--h1h', `${h1h}px`);
+      // Révision finale : fenêtre de départ à 68 % de l'écran (jamais plus que l'arche pleine), au rapport 3:4.
+      const fr = fig.getBoundingClientRect();
+      const h0 = Math.max(160, Math.min(window.innerHeight * 0.68, fr.height));
+      section.style.setProperty('--h0', `${Math.round(h0)}px`);
+      lis.fenetre(Math.round(h0));
+    };
+    mesurer();
+    ScrollTrigger.addEventListener('refreshInit', mesurer);
     const poser = () => {
+      // En haut de page, l'arche est fermée quoi que dise le lissage du scrub (un tween de retour peut encore tourner
+      // après le saut en haut : h1 effacé ~0,5 s, FAIL h1-accueil intermittent du contrôle en parallèle).
+      if (window.scrollY <= 1) etat.o = 0;
       section.style.setProperty('--o', etat.o.toFixed(4));
-      lis.poser(etat.o);
+      lis.poser(Math.min(1, etat.o / 0.4));
+      // Révision final3 : le lien de la porte fermée n'existe (visible, focalisable) qu'une fois la porte fermée.
+      section.classList.toggle('est-signee', etat.o > 0.93);
     };
     const tw = gsap.to(etat, {
       o: 1,
@@ -118,10 +149,13 @@ export function ouvrir(section: HTMLElement) {
     window.addEventListener('scroll', enHaut, { passive: true });
     return () => {
       window.removeEventListener('scroll', enHaut);
+      ScrollTrigger.removeEventListener('refreshInit', mesurer);
+      section.style.removeProperty('--h1h');
+      section.style.removeProperty('--h0');
       tw.scrollTrigger?.kill();
       tw.kill();
       lis.arreter();
-      section.classList.remove('est-epinglee');
+      section.classList.remove('est-epinglee', 'est-signee');
       section.style.removeProperty('--o');
     };
   });

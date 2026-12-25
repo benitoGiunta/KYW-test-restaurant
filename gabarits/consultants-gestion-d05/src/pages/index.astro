@@ -6,9 +6,12 @@ import Invitation from '../components/Invitation.astro';
 import Photo from '../components/Photo.astro';
 import { e, site } from '../data/site';
 import { cabinet, references, expertise, premierEntretien } from '../data/metier';
-import { voix, associes, equipe, aUnePage, debut } from '../data/voix';
+import { voix, associes, equipe, aUnePage, typeCas } from '../data/voix';
+import { transactions } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+// « classement FUSACQ 2025 (top 20 …) » → « Classement FUSACQ 2025 : top 20 … » (citation d'un classement tiers, sans commentaire).
+const noteClassement = (t: string) => (t.charAt(0).toUpperCase() + t.slice(1)).replace(/\s*\((.+)\)\s*$/, ' : $1') + '.';
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Cession, acquisition, levée de fonds et transmission familiale à ${e.adresse?.commune} : rencontrez les trois associés du cabinet ${e.nom}.`)}>
@@ -35,8 +38,10 @@ import { u } from '../lib/url';
       <h1>{voix.h1}</h1>
       <div class="ecran__chapeau">
         <p class="chapeau">{voix.sousTitre}</p>
-        <p><a class="bouton bouton--principal" href={u('/contact/')}>{voix.action}</a></p>
-        {premierEntretien && <p class="discret">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <div class="ecran__action">
+          <a class="bouton bouton--principal" href={u('/contact/')}>{voix.action}</a>
+          {premierEntretien && <p class="discret">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        </div>
       </div>
     </div>
     <TroisAssocies variante="heros" />
@@ -59,26 +64,22 @@ import { u } from '../lib/url';
             </div>
           ))}
         </div>
-        {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        {cabinet.chiffres?.map((c) => {
+          const [court, ...reste] = c.libelle.split(/,\s*(?=classement)/);
+          const annee = /\b(20\d\d)\b/.exec(c.libelle)?.[1];
+          return (
+            <div class="chiffre">
+              <p class="chiffre__valeur">{c.valeur}</p>
+              <div class="pile pile--serree">
+                <p class="chiffre__libelle">{fr(`${court}${annee ? ` en ${annee}` : ''}`)}</p>
+                {reste.length > 0 && <p class="chiffre__note">{fr(noteClassement(reste.join(', ')))}</p>}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   )}
-
-  <section class="section" id="associes">
-    <div class="enveloppe">
-      <h2 class="section__titre">{voix.parcours}</h2>
-      <div class="colonnes" style="--n:3">
-        {associes.map((c) => (
-          <article class="pile" data-motion>
-            <h3>{c.nom}</h3>
-            <p>{debut(c.parcours)}</p>
-            {c.certifications && c.certifications.length > 0 && <p class="discret">{c.certifications.join(', ')}</p>}
-            <p><a class="lien appel-texte" href={u(`/cabinet/${c.id}/`)}>Lire le parcours<span class="sr-only">{` de ${c.nom}`}</span></a></p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
 
   <section class="section">
     <div class="enveloppe">
@@ -86,9 +87,9 @@ import { u } from '../lib/url';
       <ul class="vignettes">
         {equipe.map((c) => (
             <li data-motion>
-              <div class="vignettes__image"><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
+              <div class="vignettes__image" data-vt-cadre={aUnePage(c) ? '' : undefined}><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
               {aUnePage(c)
-                ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)}>{c.nom}</a>
+                ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)} data-associe={c.id}>{c.nom.split(' ').slice(0, -1).join(' ')} <span class="vignettes__fin">{c.nom.split(' ').at(-1)}<span class="vignettes__fleche" aria-hidden="true">&nbsp;→</span></span></a>
                 : <span class="vignettes__nom">{c.nom}</span>}
               <span class="vignettes__role">{c.role}</span>
             </li>
@@ -107,8 +108,8 @@ import { u } from '../lib/url';
               <a href={u(`/etudes-de-cas/#${r.id}`)}>
                 <span class="cas__client">{r.client}</span>
                 <span class="cas__secteur">{r.secteur}</span>
-                <span class="cas__type">{expertise(r.expertise)?.nom}</span>
-                <span class="cas__an">{r.annee}</span>
+                <span class="cas__type">{typeCas(r, expertise(r.expertise)?.nom)}</span>
+                <span class="cas__an">Lire le cas</span>
               </a>
             </li>
           ))}
@@ -125,26 +126,43 @@ import { u } from '../lib/url';
   .ecran__tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block: calc(var(--u) * 2); flex: none; }
   .ecran__tete > * { min-width: 0; }
   .ecran__chapeau { display: grid; gap: 0.75rem; justify-items: start; }
-  .ecran__chapeau .discret { font-size: var(--t-petit); }
+  .ecran__chapeau .discret { font-size: var(--t-texte); color: var(--c-texte); }
+  /* Jury final 3 : bouton et mention sur une ligne, tête resserrée, pour rendre la hauteur aux portraits. */
+  .ecran__action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   @media (min-width: 900px) {
-    .ecran__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); align-items: end; }
+    .ecran__tete { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: calc(var(--u) * 3); align-items: end; padding-block: calc(var(--u) * 1.25); }
+    .ecran__chapeau { gap: 0.5rem; }
   }
   .famille { font-size: var(--t-l); }
-  .chiffre { margin-top: calc(var(--u) * 4); padding-left: 1rem; border-left: 8px solid var(--c-accent); font-size: var(--t-m); }
+  .chiffre { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1.25rem; align-items: center; margin-top: calc(var(--u) * 4); padding-left: 1rem; border-left: 8px solid var(--c-accent); max-width: 52rem; }
+  .chiffre__valeur { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: clamp(2rem, 1rem + 2.4vw, 3rem); line-height: 0.9; letter-spacing: -0.03em; }
+  .chiffre__libelle { font-size: var(--t-m); font-weight: 500; }
+  .chiffre__note { font-size: var(--t-petit); color: var(--c-discret); margin-top: 0.35rem; }
+  .pile--serree > * + * { margin-top: 0.35rem; }
+  /* Titre au téléphone : trois ou quatre lignes équilibrées (« cession » ne reste plus seul). */
+  /* Jury final 3 : deux lignes au bureau (8 colonnes sur 13), quatre lignes équilibrées au téléphone. */
+  h1 { font-size: clamp(1.875rem, 0.6rem + 2.6vw, 3.25rem); text-wrap: balance; }
+  @media (max-width: 599px) { h1 { font-stretch: 112%; } }
+  @media (max-width: 379px) { h1 { font-size: 1.75rem; } }
   .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: calc(var(--u) * 3) var(--u); }
+  @media (min-width: 640px) { .vignettes { grid-template-columns: repeat(4, minmax(0, 200px)); } }
+  @media (min-width: 1280px) { .vignettes { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
   .vignettes li { min-width: 0; max-width: 200px; }
   .vignettes__image { aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: 0.5rem; }
   .vignettes__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .vignettes__nom { display: flex; align-items: center; min-height: 28px; font-weight: 500; }
+  .vignettes__fleche { color: var(--c-accent); }
+  /* Jury final 3 : la flèche suit le dernier mot (plus de flèche seule à côté d'un nom sur deux lignes). */
+  .vignettes__nom { display: block; min-height: 28px; padding-block: 2px; font-weight: 500; }
+  .vignettes__fin { white-space: nowrap; }
   .vignettes__role { display: block; font-size: var(--t-petit); color: var(--c-discret); }
   .cas a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; align-items: baseline; text-decoration: none; min-height: 44px; }
   .cas a:hover .cas__client { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; }
   .cas__client { font-family: var(--f-titre); font-stretch: 125%; font-weight: 700; font-size: var(--t-m); }
   .cas__secteur { grid-column: 1; grid-row: 2; color: var(--c-discret); }
   .cas__type { grid-column: 2; grid-row: 1; text-align: right; }
-  .cas__an { grid-column: 2; grid-row: 2; text-align: right; color: var(--c-discret); }
+  .cas__an { grid-column: 2; grid-row: 2; text-align: right; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
   @media (min-width: 900px) {
-    .cas a { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) 3rem; }
+    .cas a { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) auto; }
     .cas__secteur, .cas__type, .cas__an, .cas__client { grid-row: 1; grid-column: auto; text-align: left; }
   }
 </style>

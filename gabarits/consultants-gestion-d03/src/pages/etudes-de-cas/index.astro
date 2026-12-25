@@ -1,45 +1,80 @@
 ---
-// /etudes-de-cas : chaque cas est un anneau à trois arcs (contexte, intervention, résultat), puis le registre.
+// /etudes-de-cas : trois cas phares en grand (la situation, le rôle de Closing, la suite), les autres en liste resserrée,
+// puis le registre des opérations ; le classement FUSACQ 2025 est daté et séparé de la liste comptée.
 import Base from '../../layouts/Base.astro';
 import Anneau from '../../components/Anneau.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
-import { cabinet, references, transactions } from '../../data/metier';
+import { references, transactions } from '../../data/metier';
+import { CAS, roleDe, fait, premiere, chiffre, enumererTypes } from '../../lib/cas';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const annees = [...new Set(transactions.map((t) => t.annee).filter(Boolean))];
+const NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+// Cas phares : ceux dont le registre publie le rôle de Closing et l'issue ; complétés par les cas qui ont une issue.
+const avecRole = references.filter((r) => roleDe(r.titre) && r.resultat);
+const phares = [...avecRole, ...references.filter((r) => r.resultat && !avecRole.includes(r))].slice(0, 3);
+const autres = references.filter((r) => !phares.includes(r));
+const titre = (r: (typeof references)[number]) => CAS[r.id]?.operation ?? r.titre;
+const typeLu = (id: string) => CAS[id]?.type ?? null;
+const capitale = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const liste = enumererTypes(references.map((r) => r.id));
+// Jury final 3 : filtre par type d'opération (radios, sans JS, :has) sur les cas phares et la liste des autres dossiers.
+const cle = (t: string | null) => (t ?? 'autre').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const types = [...new Map(references.map((r) => [cle(typeLu(r.id)), typeLu(r.id) ?? 'Autre'])).entries()].map(([k, nom]) => ({ k, nom, nb: references.filter((r) => cle(typeLu(r.id)) === k).length }));
+const regles = types.map((t) => `main:has(#filtre-${t.k}:checked) [data-type]:not([data-type="${t.k}"]), main:has(#filtre-${t.k}:checked) [data-types]:not([data-types~="${t.k}"]) { display: none; }`).join('\n');
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
-  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention, suite et registre des opérations.`)}>
+  description={fr(`Cessions, transmissions, acquisitions et ouvertures de capital accompagnées par le cabinet ${e.nom} : l’opération, le rôle du cabinet, la suite.`)}>
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>{fr('Études de cas : cessions, acquisitions et levées de fonds')}</h1>
-      <p class="lead">{fr('Chaque cas se lit en arcs : la situation de départ, ce que Closing a fait, puis ce qui suit quand c’est connu.')}</p>
+      <p class="lead">{fr(`${capitale(NOMBRES[references.length] ?? String(references.length))} dossiers accompagnés par Closing${liste ? ` : ${liste}` : ''}. Pour chacun, l’opération, le secteur et ce qu’a fait le cabinet ; la suite pour l’entreprise quand elle est connue.`)}</p>
+      <fieldset class="filtre-cas">
+        <legend>{fr('Filtrer par opération')}</legend>
+        <label><input type="radio" name="filtre-cas" id="filtre-tous" checked /> {fr(`Tous (${references.length})`)}</label>
+        {types.map((t) => <label><input type="radio" name="filtre-cas" id={`filtre-${t.k}`} /> {fr(`${capitale(t.nom)} (${t.nb})`)}</label>)}
+      </fieldset>
+      <style is:global set:html={regles}></style>
       <nav aria-label="Les cas">
         <ul class="sommaire-cas">
           {references.map((r) => <li><a class="lien" href={`#${r.id}`}>{r.client}</a></li>)}
-          {transactions.length > 0 && <li><a class="lien" href="#registre">{fr('Le registre des opérations')}</a></li>}
+          {transactions.length > 0 && <li><a class="lien" href="#registre">{fr(annees.length === 1 ? `Opérations ${annees[0]}` : 'Toutes les opérations')}</a></li>}
         </ul>
       </nav>
     </div>
   </section>
 
-  {references.map((r, n) => {
-    const parties = [['Contexte', r.contexte], ['Intervention', r.intervention], ['Résultat', r.resultat]].filter((p) => p[1]) as [string, string][];
+  {phares.map((r, n) => {
+    const role = roleDe(r.titre);
+    const parties = [
+      ['La situation', premiere(r.contexte)],
+      ['Le rôle de Closing', fait(r.intervention)],
+      ['Ce que devient l’entreprise', r.resultat],
+    ].filter((p) => p[1]) as [string, string][];
     return (
-      <section class="section" id={r.id}>
+      <section class="section cas--phare" id={r.id} data-type={cle(typeLu(r.id))}>
         <div class:list={['enveloppe lecture lecture--cas', { 'lecture--inverse': n % 2 === 1 }]} data-motion="lecture">
-          <div class="lecture__anneau">
-            <Anneau n={parties.length} numeros libelles={parties.map((p) => p[0])} label={fr(`${r.client} : ${parties.map((p) => p[0].toLowerCase()).join(', ')}`)}>
-              <span>{r.client}</span>
-            </Anneau>
+          <div class="lecture__anneau cas__fiche">
+            {r.annee && <p class="cas__annee" aria-hidden="true">{r.annee}</p>}
+            {typeLu(r.id) && <p class="cas__type">{typeLu(r.id)}</p>}
+            <p class="cas__client">{r.client}</p>
+            <dl class="cas__faits">
+              {r.secteur && <div><dt>Secteur</dt><dd>{r.secteur}</dd></div>}
+              {role && <div><dt>Rôle</dt><dd>{role}</dd></div>}
+              {r.annee && <div><dt>Année</dt><dd>{r.annee}</dd></div>}
+            </dl>
+            <div class="cas__picto">
+              <Anneau n={parties.length} class="anneau--picto" label={fr(`${r.client} : ${parties.map((p) => p[0].toLowerCase()).join(', ')}`)} />
+              <ol class="cas__picto-legende">{parties.map(([t]) => <li>{fr(t)}</li>)}</ol>
+            </div>
           </div>
           <div class="pile">
-            <h2 class="section__titre">{r.titre}</h2>
-            {r.secteur && <p class="petit">{r.secteur}</p>}
-            {parties.map(([t, texte], i) => <div class="cas__partie" data-etape={i + 1}><h3>{`${i + 1}. ${t}`}</h3><p>{texte}</p></div>)}
+            <h2 class="section__titre">{fr(titre(r))}</h2>
+            {parties.map(([t, texte], i) => <div class="cas__partie" data-etape={i + 1}><h3>{fr(`${i + 1}. ${t}`)}</h3><p>{fr(texte)}</p></div>)}
+            {r.contexte && premiere(r.contexte) !== r.contexte && <details class="cas__contexte"><summary>{fr(`L’entreprise : ${r.client}`)}</summary><p>{r.contexte}</p></details>}
             <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
           </div>
         </div>
@@ -47,12 +82,32 @@ const annees = [...new Set(transactions.map((t) => t.annee).filter(Boolean))];
     );
   })}
 
+  {autres.length > 0 && (
+    <section class="section" data-types={[...new Set(autres.map((r) => cle(typeLu(r.id))))].join(' ')}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`${capitale(NOMBRES[autres.length] ?? String(autres.length))} autres dossiers`)}</h2>
+        <ul class="cas-liste">
+          {autres.map((r) => {
+            const role = roleDe(r.titre);
+            return (
+              <li id={r.id} data-type={cle(typeLu(r.id))}>
+                <p class="cas-liste__type">{[typeLu(r.id), r.secteur, role].filter(Boolean).join(' · ')}</p>
+                <h3>{fr(titre(r))}</h3>
+                {fait(r.intervention) && <p>{fr(fait(r.intervention)!)}</p>}
+                {r.resultat && <p class="cas-liste__suite">{fr(premiere(r.resultat)!)}</p>}
+                {r.contexte && <details class="cas__contexte"><summary>{fr(`L’entreprise : ${r.client}`)}</summary><p>{r.contexte}</p></details>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
   {transactions.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr('Le registre des opérations')}</h2>
-        {annees.length === 1 && <p class="petit">{fr(`Opérations annoncées par le cabinet en ${annees[0]} (site du cabinet).`)}</p>}
-        {cabinet.chiffres?.map((c) => <p class="lead">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        <h2 class="section__titre">{fr(annees.length === 1 ? `Opérations ${annees[0]} : ${transactions.length} dossiers` : `Toutes les opérations : ${transactions.length} dossiers`)}</h2>
         <ul class="colonnes filets">
           {transactions.map((t) => (
             <li>
@@ -61,6 +116,9 @@ const annees = [...new Set(transactions.map((t) => t.annee).filter(Boolean))];
             </li>
           ))}
         </ul>
+        {chiffre?.classement && (
+          <p class="repere-fusacq"><strong>{fr(`${chiffre.classement}`)}</strong>{'\u00a0: ' + fr(`${chiffre.valeur} ${chiffre.court}${chiffre.precision ? `, ${chiffre.precision}` : ''}.`)}</p>
+        )}
       </div>
     </section>
   )}

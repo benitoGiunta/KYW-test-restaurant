@@ -1,19 +1,22 @@
 ---
-// Direction d09 : un mot vertical collant en marge (bandeau horizontal en mobile) et des chapitres de couleur.
+// Direction d09 : un mot vertical collant en marge (sous 900 px : enseigne horizontale en tête, puis bandeau collant de 48 px) et des chapitres de couleur.
 // Les enfants sont des <section class="chapitre" data-ton="…">. Le mot fait partie du h1.
 // `pivot` : la dernière section (.entretien, rangée suivante) reçoit le mot, qui y pivote à l'horizontale (motion/gsap.ts).
 import { fr } from '../lib/fr';
-interface Props { mot: string; metier?: string | null; rangees: number; pivot?: boolean; ton?: string }
+// `court` : mot visible de la marge quand le titre est long (le h1 lisible garde `mot` entier).
+interface Props { mot: string; court?: string; metier?: string | null; rangees: number; pivot?: boolean; ton?: string }
 // `ton` : couleur d'ouverture (fond du h1 et du mot avant le premier chapitre) ; l'accueil ouvre sur le violet plein.
-const { mot, metier = null, rangees, pivot = false, ton = 'ivoire' } = Astro.props;
-const lignes = metier ? rangees + 1 : rangees;
+const { mot, court, metier = null, rangees, pivot = false, ton = 'ivoire' } = Astro.props;
+const vu = court ?? mot;
+// Révision final2 : la rangée 1 porte la tête (enseigne horizontale sous 900 px, métier sur l'accueil) sur toutes les pages.
+const lignes = rangees + 1;
 ---
 <div class:list={['marge', metier ? 'marge--accueil' : 'marge--page']} data-ton={ton} data-ouverture={ton} data-marge data-pivot={pivot ? '' : undefined} style={`--rangees: ${lignes}; --rangees-pivot: ${lignes + 1}`}>
   <h1 class="marge__h1">
     <span class="sr-only">{fr(mot)}</span>
-    <span class="marge__colle" aria-hidden="true"><span class="marge__mot" style={`--n: ${Math.max(3, mot.length)}`}>{fr(mot)}</span></span>
+    <span class="marge__colle" aria-hidden="true"><span class="marge__mot" style={`--n: ${Math.max(3, vu.length)}`}>{fr(vu)}</span><span class="marge__jauge"></span></span>
     {metier && <span class="sr-only">{' '}</span>}
-    {metier && <span class="marge__metier">{metier}</span>}
+    <span class="marge__tete"><span class="marge__enseigne" aria-hidden="true" style={`--n: ${Math.max(3, vu.length)}`}>{fr(vu)}</span>{metier && <span class="marge__metier">{metier}</span>}</span>
   </h1>
   <slot />
 </div>
@@ -22,17 +25,62 @@ const lignes = metier ? rangees + 1 : rangees;
   // Couleur du mot selon le chapitre qu'il traverse.
   const marge = document.querySelector<HTMLElement>('[data-marge]');
   if (marge) {
+    const h1 = marge.querySelector<HTMLElement>('.marge__h1');
+    const colle = marge.querySelector<HTMLElement>('.marge__colle');
+    const mot = marge.querySelector<HTMLElement>('.marge__mot');
+    // Fin de la marge. Bureau (révision final3) : la colle ne relâche plus ; elle se resserre avec le dernier chapitre
+    // (hauteur = bas du h1 − haut collant) et le mot se range à sa mesure (--echelle) : jamais tranché, jamais effacé.
+    // Bandeau (sous 900 px) : le mot s'efface sur les 120 px qui précèdent le relâchement.
+    // Sans objet pendant le pivot de l'accueil (le mot y devient le titre).
+    const effacer = () => {
+      if (!h1 || !colle || !mot || marge.classList.contains('est-pivot')) return;
+      const haut = parseFloat(getComputedStyle(colle).top) || 0;
+      if (matchMedia('(min-width: 900px)').matches) {
+        mot.style.opacity = '';
+        const plein = innerHeight - haut;
+        const reste = Math.floor(h1.getBoundingClientRect().bottom - haut);
+        if (reste < plein) {
+          colle.style.height = `${Math.max(0, reste)}px`;
+          const long = mot.offsetHeight || 1;
+          mot.style.setProperty('--echelle', String(Math.min(1, Math.max(0.2, (reste - 48) / long))));
+        } else { colle.style.height = ''; mot.style.removeProperty('--echelle'); }
+        return;
+      }
+      colle.style.height = ''; mot.style.removeProperty('--echelle');
+      const coupe = scrollY + h1.getBoundingClientRect().bottom - haut - colle.offsetHeight;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      let o = 1;
+      if (coupe < max - 1) o = coupe > 1 ? (coupe - scrollY) / Math.min(120, coupe) : 1 - scrollY / 80;
+      mot.style.opacity = String(Math.min(1, Math.max(0, o)));
+    };
+    // Place du pied (scène finale de l'accueil, révision final3).
+    const pied = () => {
+      const f = document.querySelector<HTMLElement>('.pied');
+      if (f) marge.style.setProperty('--pied-h', `${Math.ceil(document.documentElement.scrollHeight - (f.getBoundingClientRect().top + scrollY))}px`);
+    };
     const chapitres = [...marge.querySelectorAll<HTMLElement>(':scope > section')];
+    // Révision final2 : une seule couleur par écran. Le mot (et la colle, qui a désormais le fond du chapitre) prennent
+    // la couleur du chapitre qui occupe le milieu de l'écran ; plus de mot peint en tranches.
+    // Sous 900 px, la colle est un bandeau horizontal de 48 px qui n'apparaît qu'une fois l'enseigne de tête sortie.
+    const enseigne = marge.querySelector<HTMLElement>('.marge__enseigne');
     let attente = false;
     const suivre = () => {
       attente = false;
       const etroit = matchMedia('(max-width: 899px)').matches;
-      const y = etroit ? 100 : innerHeight * 0.5;
+      const y = etroit ? innerHeight * 0.4 : innerHeight * 0.5;
       const courant = chapitres.filter((c) => c.getBoundingClientRect().top <= y).pop();
       marge.dataset.ton = courant?.dataset.ton ?? marge.dataset.ouverture ?? 'ivoire';
+      // Avancement du dossier : étape courante et part de la page lue.
+      // Sur la scène du pivot (accueil), l'onglet se retire : le mot devient le titre.
+      marge.classList.toggle('est-fin', !!courant?.classList.contains('entretien') && marge.hasAttribute('data-pivot'));
+      if (enseigne && colle) marge.classList.toggle('est-range', !etroit || enseigne.getBoundingClientRect().bottom < colle.getBoundingClientRect().top + 48);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      marge.style.setProperty('--avance', String(max > 0 ? Math.min(1, scrollY / max) : 1));
+      effacer();
     };
     addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(suivre); } }, { passive: true });
-    addEventListener('resize', suivre);
+    addEventListener('resize', () => { pied(); suivre(); });
+    pied();
     suivre();
   }
 </script>

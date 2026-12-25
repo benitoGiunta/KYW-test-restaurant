@@ -75,3 +75,36 @@
 ## Pièges (révision 1)
 - Textes SVG (numéros 11 u, libellés 9 u) : rester ≥ 12 px → anneau ≥ 218 px avec numéros ; libellés masqués sous 900 px.
 - Colonne collante sous 900 px = FAIL chevauchement-texte : `lecture__anneau` n'est collant qu'à partir de 900 px.
+
+## Fait (révision 2, 2026-12-25)
+- `JURY-2.md`, `REVISION-2.md` ; 23 corrections : 22 faites, 1 en partie (#15 : livrables et exemples non publiés, non inventés).
+- Accueil : libellés courbes retirés partout ; liste des jalons fusionnée en légende Préparation | anneau | Action (≥ 1100,
+  `[data-legende]`, allumée par le moteur) ; téléphone : anneau fermé à l'arrivée (2,7 s) ; anneau ≤ 100svh − 490px.
+- Fiches sans déroulé : pictogramme + « Ce que couvre la mission » ; cas : fiche type/client/secteur ; portraits 200 px.
+- Contrôle 0 FAIL, 7 WARN (`qa/controle-revision.json`). `apercu.png` recopié. Serveur 5484 arrêté. Pas commité.
+
+## Pièges (révision 2)
+- Puce de légende allumée sur l'aplat : pas de transition de fond (le contrôle mesure le contraste en plein fondu).
+
+## Fait (révision finale, revue de collection, 2026-12-25)
+- `REVISION-collection.md` ; 3 corrections faites : F0 méta-discours (note 1 de l'accueil, registre « Opérations 2026 »,
+  titres « Opérations 2026 : <expertise> ») ; F1 déroulé mobile (section `.deroule` < 1100 : neuf jalons nommés, mini-anneau
+  par ligne, arc courant rempli à l'entrée) ; F1 études de cas (titre = opération, fiche secteur/rôle/année, rôle réduit
+  à son fait, issue = `resultat`, contexte replié).
+- Build OK ; contrôle 0 FAIL, 7 WARN (`qa/controle-revision.json`). `apercu.png` inchangé. Serveur 5484 arrêté. Pas commité.
+
+## Pièges (révision finale)
+- Titres d'opération des cas : table `OPERATION` dans `etudes-de-cas/index.astro`, écrite depuis les textes publiés ; un
+  nouveau cas sans entrée retombe sur `r.titre`. Rôle = `transactions[].role` rapproché par titre normalisé.
+
+## Fait (révision finale 2, 2026-12-25)
+- `JURY-final2.md`, `REVISION-final2.md` ; 24 corrections : 21 faites, 3 en partie (#14 difficulté `null`, #16 pas de filtre, #19 livrables non publiés).
+- `lib/cas.ts` partagé ; accueil < 768 rempli au scrub (sans épinglage) ; légende Préparation à droite ; fiches : un seul anneau, bande « même famille ».
+- Build OK ; contrôle 0 FAIL, 8 WARN (`qa/controle-revision.json`). Serveur 5484 arrêté. Pas commité.
+
+## Fait (révision finale 3, 2026-12-25)
+- `JURY-final3.md`, `REVISION-final3.md` ; 22 corrections : 19 faites, 1 en partie (#17), 2 non faites (#12 données absentes, #19).
+- Nouveau : fiches à déroulé en une grille `lecture--tete` (tête, anneau collant à côté du titre, chemin) ; anneaux
+  `anneau--parts` (préparation pleine, action au trait, remplie au survol/focus) ; accueil < 768 rempli à l'arrivée ;
+  filtre par opération sur /etudes-de-cas (radios + `:has`, règles générées) ; « Le premier échange » = matière faq.
+- Build OK ; contrôle 0 FAIL, 9 WARN (`qa/controle-revision.json`) ; preuves `qa/etats/`. Serveur 5484 arrêté. Pas commité.

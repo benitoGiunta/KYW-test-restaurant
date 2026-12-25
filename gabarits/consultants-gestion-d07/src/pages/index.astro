@@ -8,12 +8,15 @@ import Entretien from '../components/Entretien.astro';
 import Portrait from '../components/Portrait.astro';
 import { e, tel } from '../data/site';
 import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
-import { conseil, question, couleur, SITUATIONS } from '../data/situations';
+import { conseil, question, couleur, resumeCas, chiffresSources, SITUATIONS } from '../data/situations';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const associes = consultants.filter((c) => c.role === 'Associé');
 const commune = e.adresse?.commune;
+// Une histoire par situation : pour la cession, celle que le cabinet décrit comme une transmission.
 const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.filter((r) => r.expertise === id) })).filter((g) => g.cas.length > 0);
+const histoires = SITUATIONS.map((id) => { const cas = references.filter((r) => r.expertise === id); return { x: expertise(id)!, r: cas.find((r) => /transmission/i.test(r.titre)) ?? cas.find((r) => r.resultat) ?? cas[0] ?? null }; }).filter((h) => h.x);
+const chiffres = chiffresSources(cabinet.chiffres);
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Vendre, reprendre, transmettre ou lever des fonds : le cabinet ${e.nom} accompagne les dirigeants. Choisissez votre situation et demandez un entretien.`)}>
@@ -28,17 +31,15 @@ const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.fil
   </div>
 
   {conseil.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('Et quand la question porte sur vos chiffres ?')}</h2>
-        <ul class="lignes" data-motion="cascade">
-          {conseil.map((x) => (
-            <li>
-              <a href={u(`/expertises/${x.id}/`)}><span class="lignes__question">{question(x)}</span><span class="lignes__nom">{x.nom}</span></a>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section class="conseil-bandes">
+      <div class="enveloppe"><h2 class="section__titre">{fr('Et quand la question porte sur vos chiffres ?')}</h2></div>
+      <ul data-motion="cascade">
+        {conseil.map((x) => (
+          <li>
+            <a class="bande-lien" data-couleur={couleur(x.id)} href={u(`/expertises/${x.id}/`)}><span class="depli__dedans"><span class="depli__nom">{x.nom}</span><span class="depli__question">{question(x)}</span></span></a>
+          </li>
+        ))}
+      </ul>
     </section>
   )}
 
@@ -46,19 +47,31 @@ const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.fil
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Des dirigeants passés par là')}</h2>
-        <div class="groupes" data-motion="cascade">
-          {groupes.map((g) => (
-            <div class="groupe">
-              <h3 class="groupe__titre" data-couleur={couleur(g.x.id)}>{g.x.nom}</h3>
-              <ul>
-                {g.cas.map((r) => (
-                  <li><a href={u(`/etudes-de-cas/#${r.id}`)}><span class="groupe__client">{r.client}</span><span class="groupe__secteur">{[r.secteur, r.annee].filter(Boolean).join(', ')}</span></a></li>
-                ))}
-              </ul>
-            </div>
+        <div class="histoires" data-motion="cascade">
+          {histoires.filter((h) => h.r).map((h) => (
+            <article class="histoire" data-situation={h.x.id} data-couleur={couleur(h.x.id)}>
+              <p class="histoire__situation">{h.x.nom}</p>
+              <div class="histoire__corps">
+                <h3>{h.r!.client}</h3>
+                {h.r!.secteur && <p class="histoire__secteur">{h.r!.secteur.charAt(0).toUpperCase() + h.r!.secteur.slice(1)}</p>}
+                <p class="histoire__issue">{fr(resumeCas(h.r!))}</p>
+              </div>
+              <a class="lien" href={u(`/etudes-de-cas/#${h.r!.id}`)}>{fr(`Lire l’histoire ${de(h.r!.client)}`)}</a>
+            </article>
           ))}
         </div>
-        {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        <p class="actions histoires__liens">
+          <a class="lien" href={u('/etudes-de-cas/')}>{fr(`Les ${references.length} histoires, par situation`)}</a>
+          {histoires.filter((h) => !h.r).map((h) => <a class="lien" href={u(`/expertises/${h.x.id}/`)}>{fr(`Comment se mène une ${h.x.nom.charAt(0).toLowerCase()}${h.x.nom.slice(1)}`)}</a>)}
+        </p>
+      </div>
+    </section>
+  )}
+
+  {chiffres.length > 0 && (
+    <section class="chiffre-bande">
+      <div class="enveloppe">
+        {chiffres.map((c) => <><p class="chiffre-grand"><span class="chiffre-grand__valeur">{c.valeur}</span> <span class="chiffre-grand__libelle">{fr(c.libelle)}</span></p>{c.source && <p class="chiffre__source">{fr(`${c.source}.`)}</p>}</>)}
       </div>
     </section>
   )}
@@ -66,20 +79,24 @@ const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.fil
   {associes.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr('Les associés qui vous répondent')}</h2>
-        <div class="portraits" data-motion="cascade">{associes.map((c) => <Portrait consultant={c} />)}</div>
-        <p class="actions"><a class="lien" href={u('/cabinet/')}>{fr(`Toute l’équipe ${de(e.nom)}`)}</a></p>
+        <div class="associes">
+          <div class="pile">
+            <h2 class="section__titre">{fr('Les associés qui vous répondent')}</h2>
+            <p class="actions"><a class="lien" href={u('/cabinet/')}>{fr(`Toute l’équipe ${de(e.nom)}`)}</a></p>
+          </div>
+          <div class="portraits" data-motion="cascade">{associes.map((c) => <Portrait consultant={c} sizes="(min-width: 900px) 22vw, 30vw" />)}</div>
+        </div>
       </div>
     </section>
   )}
 
-  <section class="contact-encre" id="entretien">
+  <section class="contact-encre" id="entretien" data-suit-choix>
     <div class="enveloppe contact-encre__colonnes">
       <div class="pile">
         <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? 'Demander un entretien'}</h2>
         {cabinet.contact_invitation?.texte && <p>{cabinet.contact_invitation.texte}</p>}
         {premierEntretien && <p>{fr(`Le premier entretien est ${premierEntretien}.`)}</p>}
-        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {tel && <p class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a> <a class="bouton" href={u('/contact/')}>Écrire au cabinet</a></p>}
       </div>
       <div><Entretien id="entretien-accueil" /></div>
     </div>

@@ -1,0 +1,23 @@
+---
+// Carnet d13 : entrées numérotées du registre (n°, opération, secteur). Le numéro est le rang dans le registre
+// complet (/etudes-de-cas/#registre), identique partout. Avec `href`, la ligne entière est un lien.
+import { transactions, type Transaction } from '../data/metier';
+import LigneSuivante from './LigneSuivante.astro';
+interface Entree { t: Transaction; href?: string | null }
+interface Props { entrees: Entree[]; classe?: string; serre?: boolean; idPrefixe?: string | null; suivante?: boolean }
+const { entrees, classe, serre = false, idPrefixe = null, suivante = false } = Astro.props;
+const no = (t: Transaction) => String(transactions.indexOf(t) + 1).padStart(2, '0');
+const meta = (t: Transaction) => [t.operation, t.secteur, t.role].filter(Boolean).join(' · ');
+const cote: Record<string, string> = { cession: 'vendeur', acquisition: 'acquereur', 'levée de fonds': 'fonds' };
+---
+<ol class:list={['carnet', serre && 'carnet--serre', classe]} data-motion="cascade">
+  {entrees.map(({ t, href }) => {
+    const corps = (<><span class="carnet__no" aria-hidden="true">{no(t)}</span><span class="carnet__titre">{t.titre}</span><span class="carnet__meta">{meta(t)}</span></>);
+    return (
+      <li id={idPrefixe ? `${idPrefixe}${no(t)}` : undefined} data-cote={cote[t.operation] ?? 'autre'}>
+        {href ? <a class="carnet__ligne" href={href}>{corps}</a> : <div class="carnet__ligne">{corps}</div>}
+      </li>
+    );
+  })}
+  {suivante && <LigneSuivante balise="li" />}
+</ol>

@@ -1,4 +1,4 @@
-# ETAT · consultants-gestion-d11 (Cinq atouts)
+# ETAT · consultants-gestion-d11 (Cinq temps, ex Cinq atouts)
 
 ## Fait : phase 1 (structure, contenu, voix), 24/12/2026
 - Copie du socle, `motion` = M2, polices dans `src/fonts`, tokens et base.css « sombre », DESIGN.md.
@@ -54,3 +54,40 @@
 - Captures complètes (`qa/captures`, 96 Mo, à ne pas commiter si la clôture les exclut) et contrôle
   (`qa/controle-build.json`) : 0 FAIL, 5 WARN page-pauvre justifiés. FICHE.md, RAPPORT.md, apercu.png écrits.
 - Aucun code modifié, build inchangé.
+
+## Fait : révision 1 (jury p1), 25/12/2026
+- JURY-1.md (verdict calculé) et REVISION-1.md (22 corrections faites ou en partie, 2 F3 non faites et pourquoi).
+- Signature : index en cinq volets chiffrés, bouton sous la phrase à 5/5 ; « 23 » composé en grand ; frise du registre.
+- Équipe une par rangée + liste compacte ; études de cas avec sommaire, fiche, contexte replié ; formulaires à côté du titre.
+- `reperes` supprimés ; fiches complétées par voisines et cas liés (205-232 mots) ; année 2026 retirée (non vérifiée).
+- Contrôle : 0 FAIL, 7 WARN page-pauvre (`qa/controle-revision.json`).
+
+## Fait : révision 2 (jury p2), 25/12/2026
+- JURY-2.md (verdict calculé) et REVISION-2.md (25 corrections : 20 faites, 2 en partie, 3 non faites et pourquoi).
+- Accueil : associés à droite du titre ≥ 1280 (dans « Un moment clé » dessous), épinglage 100 vh, section pleine fenêtre
+  et phrase en bas, bouton sous la jauge retiré, chiffres lining ; 1280×720 désormais en volets.
+- Études de cas : titre = client, « Au départ » visible ; cabinet : parcours résumés + ancres ; proposition : repères avant
+  le formulaire ; fiches : frise couverte, registre à 5 lignes, temps inactifs en encre.
+- controle-gabarit : 0 FAIL, 7 WARN page-pauvre (`qa/controle-revision.json`).
+## Reste
+- Données à demander (durée, livrables, déclencheur, FAQ par expertise ; période du registre) : `client/a-demander-au-client.md`.
+
+## Fait : révision de collection (REVUE-COLLECTION § 7 d11), 25/12/2026
+- REVISION-collection.md : 3 corrections faites (F0 contenu, F1 diversité, F1 créativité) ; directions.json (nom, pitch,
+  pitch_galerie, concept) mis à jour, matrice-diversite 0 FAIL ; apercu.png recopié.
+- controle-gabarit : 0 FAIL, 7 WARN page-pauvre (`qa/controle-revision.json`).
+
+## Fait : révision final2 (jury final), 25/12/2026
+- JURY-final2.md (verdict calculé) et REVISION-final2.md (23 corrections : 18 faites, 3 en partie, 1 non faite, 1 vérifiée).
+- Accueil : h1 avec Namur, « 23 » sous le h1, rail des temps franchis (fin en aplat vert), une phrase 2025/2026.
+- `data/temps.ts` + `components/Frise.astro` (repère des cinq temps, fiches et cas) ; fiches sans bloc commun ; cas en avant.
+- Cabinet : atouts en intertitres prouvés, associés en grand ; proposition : formulaire d'abord, facultatifs repliés.
+- controle-gabarit : 0 FAIL, 7 WARN (`qa/controle-revision.json`). apercu.png recopié. Reste : cahier (consigne 17) à aligner.
+
+## Fait : révision final3 (jury final2), 25/12/2026
+- JURY-final3.md (verdict calculé) et REVISION-final3.md (26 corrections : 24 faites, 1 en partie, 1 F3 non faite).
+- `data/temps.ts` : premier contact et bouclage allumés pour les quatre opérations ; `Frise.astro` : légende, pas de frise
+  éteinte (reporting), compacte en liste verticale ; fiches : un seul bloc « Où nous intervenons », cas résumés,
+  « Qui s'en charge » ; accueil : rail vertical + pavé final sous 1024, dossier Omega en grand, équipe = associés.
+- Cabinet : bios en sous-grille, 390 photo + nom en tête ; études de cas : faits saillants, registre replié à 8.
+- controle-gabarit : 0 FAIL, 9 WARN (`qa/controle-revision.json`).

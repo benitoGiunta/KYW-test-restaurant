@@ -3,10 +3,12 @@
 import Personne from './Personne.astro';
 import { site } from '../data/site';
 import type { Consultant } from '../data/metier';
-interface Props { consultant: Consultant }
-const { consultant: c } = Astro.props;
-const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
+// `cadre` : largeur commune imposée à toute une grille (la plus petite largeur_max de l'équipe), même cadre pour tous.
+interface Props { consultant: Consultant; cadre?: number }
+const { consultant: c, cadre } = Astro.props;
+const propre = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
+const max = cadre ?? propre;
 ---
 <div style={max ? `max-width: ${Math.min(max, 320)}px` : undefined}>
-  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={`(min-width: 640px) ${Math.min(max ?? 320, 320)}px, ${Math.min(max ?? 320, 320)}px`} />
+  <Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: c.email }} sizes={`(min-width: 600px) ${Math.min(max ?? 320, 320)}px, 88px`} largeurs={[176, 320, 480]} />
 </div>

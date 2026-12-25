@@ -46,13 +46,14 @@ Accueil (1440x900 : h1, noms et visages sans défiler)
 390 : h1 34 px, chapô, bouton, puis trois portraits en colonnes étroites, noms sous les portraits.
 
 /expertises : intro (approche) ; deux colonnes de familles (nom + résumé) ; atouts ; bande basse des trois portraits.
-/expertises/[id] : trois colonnes bord à bord : titre + résumé | déroulé (ou question) | cas liés ; sans portrait.
-/etudes-de-cas : neuf cas en 3 rangées de 3 colonnes dépliables (la colonne ouverte s'élargit) ; registre des 28.
+/expertises/[id] (révision 2) : deux colonnes égales, titre + question | déroulé, questions ou ce que recouvre la mission ;
+  cas liés en bande pleine largeur (situation, cabinet, issue) ; registre (5 lignes + repli) ; famille en bas ; sans portrait.
+/etudes-de-cas : neuf cas en 3 rangées de 3 colonnes dépliables (le cas ouvert prend toute la largeur, trois temps côte à côte) ; registre des 28.
 /cabinet : présentation + fiche ; trois associés bord à bord ; 8 vignettes ; méthode (5 titres) ; atouts ; publications.
-/cabinet/[id] : portrait en tête (moitié), nom en grand, rôle ; parcours, certifications ; « Demander un entretien ».
+/cabinet/[id] : portrait collant (cadre 3:4 de 480 px, même sur toutes les fiches), nom en grand, rôle ; parcours, certifications ; « Demander un entretien ».
 /contact : trois vignettes bord à bord ; formulaire V1 | premier échange, téléphone, bureaux.
 /proposition : avertissement ; formulaire V2 | un portrait en marge, méthode, labellisation (Thierry Dehout).
-404 : « Page introuvable », lien vers l'équipe, aucun portrait.
+404 : « Page introuvable », lien vers l'équipe, trois associés en vignettes (révision 2).
 
 ## Test de généricité
 Ces trois visages et ces trois noms sont ceux des associés réels ; aucun autre cabinet ne peut reprendre la page.

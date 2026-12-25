@@ -19,8 +19,9 @@ interface Props {
   /** Force ou retire « Appeler » ; par défaut : V1 ou V3 essentiel et téléphone connu. */
   appeler?: boolean;
   fond?: 'clair' | 'sombre' | 'accent';
+  secondaire?: LienNav | null;
 }
-const { liens, action = null, appeler = appelerEnTete(), fond = 'clair' } = Astro.props;
+const { liens, action = null, appeler = appelerEnTete(), fond = 'clair', secondaire = null } = Astro.props;
 const ici = Astro.url.pathname.replace(/\/+$/, '');
 const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
 const montrerAppel = appeler && tel;
@@ -53,6 +54,8 @@ const montrerAppel = appeler && tel;
     <nav aria-label="Menu">
       <ul>
         {liens.map((l) => <li><a href={l.href} aria-current={courant(l.href)}>{l.libelle}</a></li>)}
+        {action && <li class="entete__panneau-action"><a href={action.href} aria-current={courant(action.href)}>{action.libelle}</a></li>}
+        {secondaire && <li class="entete__panneau-second"><a href={secondaire.href} aria-current={courant(secondaire.href)}>{secondaire.libelle}</a></li>}
       </ul>
       {(tel || e.email) && (
         <p class="entete__contact">

@@ -1,0 +1,27 @@
+---
+// Repère « où cela s'inscrit » dans les cinq temps, allumé selon la table vérifiée de data/temps.ts.
+// Révision final3 : légende du vert ; sans temps concerné (reporting), seule la phrase reste, sans frise éteinte ;
+// la frise compacte (études de cas) est une liste verticale, sans coupure de mot.
+import { site } from '../data/site';
+import { places, HORS } from '../data/temps';
+import { fr } from '../lib/fr';
+interface Props { id: string | null; phrases?: boolean; compact?: boolean }
+const { id, phrases = true, compact = false } = Astro.props;
+const methode = site.methode ?? [];
+const p = places(id);
+const allume = new Set(p.map((x) => x.k));
+---
+{methode.length > 0 && p.length > 0 && (
+  <div class:list={['frise-bloc', { 'frise-bloc--compacte': compact }]}>
+    <p class="frise__legende"><span class="frise__puce" aria-hidden="true"></span>{fr(`En vert, les temps où nous intervenons (${p.length} sur ${methode.length})`)}</p>
+    <ol class="frise" aria-label={fr(`Les cinq temps de la méthode : ${p.map((x) => methode[x.k]?.titre).join(', ')} concerné${p.length > 1 ? 's' : ''}`)}>
+      {methode.map((m, i) => <li class:list={[{ 'est-couvert': allume.has(i) }]}><span class="frise__n">{`${i + 1}/${methode.length}`}</span><span class="frise__t">{m.titre}</span></li>)}
+    </ol>
+    {phrases && (
+      <dl class="frise__places">
+        {p.map((x) => <div><dt>{methode[x.k]?.titre}</dt><dd>{fr(x.texte.charAt(0).toUpperCase() + x.texte.slice(1))}</dd></div>)}
+      </dl>
+    )}
+  </div>
+)}
+{methode.length > 0 && !p.length && phrases && id && HORS[id] && <p class="etroit">{HORS[id]}</p>}

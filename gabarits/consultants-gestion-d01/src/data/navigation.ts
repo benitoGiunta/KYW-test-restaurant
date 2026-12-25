@@ -1,5 +1,5 @@
-// Navigation du site (arborescence de la fiche métier, pages à matière). L'en-tête porte la demande de proposition
-// (V2) ; le premier entretien (V1) est proposé dans les pages et sur /contact.
+// Navigation du site (arborescence de la fiche métier, pages à matière). L'en-tête porte la demande d'entretien
+// (V1) ; la proposition écrite (V2) est un lien secondaire (menu mobile, /contact).
 import { u } from '../lib/url';
 import { parcours } from './site';
 import { transactions } from './metier';
@@ -14,4 +14,7 @@ export const liens: LienNav[] = [
   { href: u('/contact/'), libelle: 'Contact' },
 ];
 
-export const action: Action | null = parcours('V2')?.formulaire ? { href: u('/proposition/'), libelle: 'Demander une proposition', court: 'Proposition' } : null;
+// Jury final3 : un seul appel principal partout, l'entretien (V1) ; la proposition écrite (V2) en lien secondaire
+// (menu, /contact, fiches).
+export const action: Action | null = { href: u('/contact/'), libelle: 'Demander un entretien', court: 'Entretien' };
+export const secondaire: LienNav | null = parcours('V2')?.formulaire ? { href: u('/proposition/'), libelle: 'Demander une proposition écrite' } : null;

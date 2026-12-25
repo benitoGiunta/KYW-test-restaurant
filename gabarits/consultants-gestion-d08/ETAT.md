@@ -79,3 +79,56 @@
 - Captures (`qa/captures`) et contrôle (`qa/controle-build.json`) : 0 FAIL, 2 WARN justifiés (RAPPORT.md).
 - Corrigé : bouton d'envoi sous l'écran à 1280×800 ; virgule orpheline de la 404 à 360.
 - `FICHE.md`, `RAPPORT.md`, `apercu.png` écrits. Reste : rien (les captures de `qa/captures` précèdent ces deux retouches).
+
+## Fait (révision 1, 25/12/2026) — détail dans REVISION-1.md
+- Ouverture sur 75rem (alignée sur l'en-tête, accueil et 404) ; une proposition par ligne, champs à largeur fixe, réponse en marge
+  sans effet sur la hauteur (rangée 1fr) ; plus de bouton collant à 390, jauge au-dessus du bouton ; lettre signée après l'envoi ;
+  soulignés qui se tirent au chargement + transition de vue accueil → fiche ; section « Ce que contient votre demande » retirée ;
+  doublons de l'accueil retirés ; DEROULE_PHRASES ; registre filtrable, premier dossier ouvert ; portraits 2 colonnes / 3 à 768 ; menu.
+- controle-gabarit : 0 FAIL, 2 WARN justifiés.
+## Reste
+- Recomposer les pages intérieures (expertises, cabinet) autour de la phrase (F2 n° 15, fait en partie).
+- Délai de réponse et associé par besoin : questions au client.
+
+## Fait (révision 2, 25/12/2026) — détail dans REVISION-2.md
+- Phrase mère unique (accueil, fiche, lettre /proposition, entretien /contact via `Phrase.astro` variante `entretien`) ;
+  confirmation en phrase signée partout (`src/lib/signee.ts`), sans promesse ; champs à la taille de leur invite ; texte
+  courant au téléphone ; résumé du besoin sous la phrase sous 1200 px ; marge sans effet sur la hauteur à 1440.
+- `CasPhrase.astro` (dossier en grand corps), registre ouvert par le chiffre, replié à 10 lignes ; récits resserrés ; chiffres
+  FUSACQ / registre sourcés ; `RESUMES` par besoin.
+- controle-gabarit : 0 FAIL, 10 WARN justifiés.
+## Reste
+- Recomposer /cabinet (portrait ou chiffre à grande échelle, portrait cliquable) ; résumé sous la phrase à 1440 (gardé en marge).
+- Délai de réponse et associé par besoin : questions au client.
+
+## Fait (révision de collection, 25/12/2026) — détail dans REVISION-collection.md
+- F0 contenu : plus aucun méta-discours sur l'origine des chiffres (accueil, /cabinet/, /etudes-de-cas/) ; registre titré
+  « 28 opérations accompagnées en 2026 », le 23 garde son libellé FUSACQ 2025.
+- F0 technique : la phrase signée retire la ponctuation finale saisie avant le point de la phrase (`signee.ts`).
+- F1 usabilité : à 390, la fiche du besoin vient après le bouton (`order: 4`).
+- F1 design : à 1024 px et plus, huit besoins en lignes pleine grille au corps de la phrase (verbe à gauche, nom à droite),
+  trois associés sur toute la largeur (373 px à 1440, `Portrait` prop `plafond`).
+- controle-gabarit : 0 FAIL, 10 WARN (phrases-copiees-accueil 9, page-pauvre 1).
+## Reste
+- Le « 23 » à grande échelle (jury p3 n° 4, non repris par la revue) ; recomposer /cabinet.
+
+## Fait (révision final2, 25/12/2026) — détail dans REVISION-final2.md
+- Accueil : trois comptes datés côte à côte (28 en 2026, 9 détaillés, 23 FUSACQ 2025) sous la taille du h1 ; section
+  « Ce que contient une demande » rétablie (cinq trous de V2) ; flèche sur toute rangée-lien ; à 390, besoin choisi sous la phrase.
+- Fiches : résumé propre en tête, phrase dans une section après le contenu ; h2 « Études de cas » / « Opérations 2026 » sans doublon.
+- /etudes-de-cas/ pleine largeur (issue, « + » carré, détail en 3 colonnes), registre lié aux cas ; /cabinet/ méthode en phrase
+  et piste de cinq temps ; /contact bouton dans le premier écran à 1440 ; intros réécrites.
+- controle-gabarit : 0 FAIL, 9 WARN (phrases-copiees-accueil).
+## Reste
+- /expertises/ et bureaux/publications de /cabinet/ en « titre / filets » ; équipe sans grammaire de phrase ; F3 non faits (REVISION-final2).
+
+## Fait (révision final3, 25/12/2026) — détail dans REVISION-final3.md
+- F0 : en-tête des fiches sur le libellé exact de l'option (`VERBES`) ; accords « conclu » (rachat, rapprochement), sans suffixe d'expertise.
+- F1 : `LIVRABLES` (4 fiches sans déroulé), cinq temps renvoyés vers `/cabinet/#methode` ; confirmation « Ce site n'envoie rien » ;
+  page `/confidentialite/` (Closing SRL, BCE) liée sous chaque formulaire et dans le pied.
+- F2 : h1 dominant sur /contact et /etudes-de-cas ; radios en cercle vide ; zone projet multiligne à 390 ; réponse + résumé après
+  le bouton à 390 ; phrase remontée après « Ce que nous faisons » ; fiches ouvertes sur « Je souhaite … » en grand corps ;
+  une seule liste d'opérations typée ; e-mail d'un associé sur /contact ; virgule collée ; Thierry Dehout, fondateur.
+## Reste
+- /cabinet : recomposition autour de la phrase, vide de « Parcours » à 1440, portrait Demeyer ≤ 50 % à 390, 5 + 5 + 1 à 1024.
+- Publications sans URL, délai de réponse, e-mail général, durée de conservation : questions au client.

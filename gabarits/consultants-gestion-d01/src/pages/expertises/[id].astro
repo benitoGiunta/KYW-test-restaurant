@@ -6,7 +6,7 @@ import Faq from '../../components/Faq.astro';
 import Registre from '../../components/Registre.astro';
 import { e, tel } from '../../data/site';
 import { cabinet, expertise, expertises, transactions, transactionsDe, referencesDe, references, premierEntretien } from '../../data/metier';
-import { questions } from '../../data/voix';
+import { questions, couvre } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -24,8 +24,8 @@ const temps = (x.deroule ?? []).map((d) => {
 });
 const FAQ: Record<string, (keyof typeof questions)[]> = {
   cession: ['quand', 'valeur'], acquisition: ['reprendre', 'valeur'], 'transmission-familiale': ['famille', 'quand', 'valeur'],
-  'levee-de-fonds': ['premierEchange', 'valeur'], evaluation: ['valeur', 'quand'], reporting: ['quand', 'premierEchange'],
-  'montage-financier': ['premierEchange', 'reprendre'], 'conseil-financier-strategique': ['premierEchange', 'valeur'],
+  'levee-de-fonds': ['premierEchange', 'valeur'], evaluation: ['valeur', 'premierEchange'], reporting: ['premierEchange'],
+  'montage-financier': ['premierEchange'], 'conseil-financier-strategique': ['premierEchange'],
 };
 const faq = (FAQ[x.id] ?? ['premierEchange']).map((k) => questions[k]);
 const rang = expertises.findIndex((v) => v.id === x.id) + 1;
@@ -37,6 +37,19 @@ const parType = [...new Set(transactions.map((t) => t.operation))]
   .map((o) => ({ o, nb: transactions.filter((t) => t.operation === o).length }))
   .sort((a, b) => b.nb - a.nb);
 const transac = famille?.titre === 'Transactions';
+// Fiches sans registre : les étapes publiées des AUTRES expertises qui nomment ce travail (déroulé ou résumé, mot exact).
+const MOTS: Record<string, RegExp> = {
+  evaluation: /valoris|évaluation/i, 'montage-financier': /business plan|financement/i,
+  reporting: /reporting|tableaux de bord/i, 'conseil-financier-strategique': /diagnostic|acquisition|investissement/i,
+};
+// Jury final3 : une ligne par mission (la première étape qui nomme ce travail), avec les cas racontés de cette mission.
+const liens = lignes.length || !MOTS[x.id] ? [] : expertises.filter((v) => v.id !== x.id).map((v) => {
+  const texte = [...(v.deroule ?? []), ...(v.deroule?.length ? [] : [v.resume ?? ''])].find((t) => MOTS[x.id].test(t));
+  return texte ? { x: v, texte, cas: referencesDe(v.id).slice(0, 3) } : null;
+}).filter((l): l is NonNullable<typeof l> => l !== null);
+const ouDans = [...new Set(liens.map((l) => l.x).filter((v) => cabinet.familles_services?.find((f) => f.titre === 'Transactions')?.expertises.includes(v.id)).map((v) => v.nom.toLowerCase()))];
+const liste = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} ou ${a[a.length - 1]}` : a[0]);
+const points = couvre[x.id] ?? [];
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} faq={faq} service={x.nom}
@@ -45,13 +58,24 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     ecritures={[
       { libelle: 'au registre', valeur: lignes.length ? `${lignes.length}\u00A0opérations` : null },
       { libelle: 'cas racontés', valeur: nbCas },
-      { libelle: 'déroulé', valeur: temps.length ? `${temps.length}\u00A0temps` : null },
     ]}>
     <h1>{x.nom}</h1>
     {x.problemes?.[0] && x.problemes[0] !== x.resume && <p class="chapeau"><strong>{x.problemes[0]}</strong></p>}
-    {x.resume && <p class="chapeau">{x.resume}</p>}
-    <div class="actions" slot="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('En parler avec un associé')}</a></div>
+    {x.resume && !points.length && <p class="chapeau">{x.resume}</p>}
+    <div class="actions" slot="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
   </TeteRegistre>
+
+  {points.length > 0 && (
+    <section class="section">
+      <div class="enveloppe folio">
+        <div class="folio__tete"><h2 class="section__titre">{fr('Ce que couvre la mission')}</h2></div>
+        <table class="fiche-table couvre">
+          <caption class="sr-only">{fr(`${x.nom} : ce que couvre la mission`)}</caption>
+          <tbody>{points.map((t, k) => <tr><th scope="row" class="mono" style="width: 6ch">{String(k + 1).padStart(2, '0')}</th><td>{t}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  )}
 
   {temps.length > 0 && (
     <section class="section">
@@ -69,26 +93,20 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <div class="enveloppe folio">
         <div class="folio__tete">
           <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
-          {depliables > 0 && <p class="note">{fr(`${depliables} des ${lignes.length} lignes s’ouvrent sur le cas raconté : contexte, intervention, résultat.`)}</p>}
         </div>
         <Registre variante="fiche" operation={lignes[0].operation} id={`reg-${x.id}`} legende={`Opérations de type ${lignes[0].operation}`} />
       </div>
     </section>
-  ) : (
+  ) : liens.length > 0 && (
     <section class="section">
       <div class="enveloppe folio">
         <div class="folio__tete">
-          <h2 class="section__titre">{fr('Au registre du cabinet')}</h2>
-          {famille?.texte && <p class="note">{famille.texte}</p>}
+          <h2 class="section__titre">{fr('Quand le cabinet intervient')}</h2>
+          <p class="note">{fr('L’étape de chaque mission où ce travail entre en jeu, et les dossiers racontés de cette mission.')}</p>
         </div>
-        <div>
-          <ul class="registre-types">
-            {parType.map((t) => (
-              <li><a href={u(`/?operation=${encodeURIComponent(t.o)}#registre`)}><span class="registre-types__nb">{t.nb}</span><span>{t.o}</span><span class="registre-types__fleche" aria-hidden="true">→</span></a></li>
-            ))}
-          </ul>
-          <p class="note" style="margin-top: var(--u)">{fr(`Chaque ligne ouvre le registre des ${transactions.length} opérations publiées, filtré par type.`)}</p>
-        </div>
+        <table class="fiche-table renvois">
+          <tbody>{liens.map((l) => <tr><th scope="row"><a class="lien" href={u(`/expertises/${l.x.id}/`)}>{l.x.nom}</a></th><td><p>{fr(l.texte)}</p>{l.cas.length > 0 && <p class="note">{fr(l.cas.length > 1 ? 'Dossiers racontés : ' : 'Dossier raconté : ')}{l.cas.map((c, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/etudes-de-cas/#${c.id}`)}>{c.client}</a></>)}</p>}</td></tr>)}</tbody>
+        </table>
       </div>
     </section>
   )}
@@ -106,7 +124,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
               {voisines.map((v) => (
                 <li>
                   <a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a>
-                  {v.resume && <p class="note">{v.resume}</p>}
+                  {transac ? (v.resume && !liens.some((l) => l.texte === v.resume) && <p class="note">{v.resume}</p>) : (v.problemes?.[0] && <p class="note">{v.problemes[0]}</p>)}
                 </li>
               ))}
             </ul>
@@ -120,13 +138,12 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <div class="enveloppe folio">
       <div class="folio__tete"><h2 class="section__titre">{fr(`Votre dossier : ${x.nom.toLowerCase()}`)}</h2></div>
       <div class="pile">
-        {x.problemes?.[0] && <p class="chapeau">{x.problemes[0]}</p>}
         <p>{fr(transac
           ? `En ${x.nom.toLowerCase()}, le cabinet intervient à vos côtés soit de A à Z (mandat), soit comme conseil ponctuel${lignes.length ? ` ; ${lignes.length} opérations de ce type sont inscrites au registre` : ''}.`
-          : `${x.nom} : ${famille?.texte ? famille.texte.charAt(0).toLowerCase() + famille.texte.slice(1) : 'une expertise du cabinet.'}`)}</p>
+          : `Le plus souvent, cette mission accompagne une transaction suivie par le cabinet${ouDans.length ? ` : ${liste(ouDans)}` : ''}.`)}</p>
         {premierEntretien && <p class="note">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
         <div class="actions">
-          <a class="bouton bouton--principal" href={u('/proposition/')}>{fr(`Décrire votre besoin ${de(x.nom.toLowerCase())}`)}</a>
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
           {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
         </div>
       </div>

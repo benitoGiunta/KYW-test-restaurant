@@ -33,3 +33,41 @@
 - Phase 2b non commitée (avec la phase 2) : fichiers modifiés = pages/*.astro, styles/base.css (bloc « Phase 2b » en fin), components/TeteCollection.astro, DESIGN.md, ETAT.md.
 - Une planche « active » ne dépend que de la classe `est-active` posée par Rangee.astro : sans JS, ni bandeau ni curseur (repli : soulignement de `aria-current`).
 - Ne pas agrandir de numéro au-delà du h1 (consigne du cahier) ; la jauge reste à colonnes égales (pas de graphique).
+
+## Révision 1 (jury p1, A_REVISER 6,3) : TERMINÉE (25/12/2026)
+- JURY-1.md (verdict recopié), REVISION-1.md (26 corrections : 23 faites, 2 partielles — H1 imposé par le cahier,
+  `atouts_intro` texte client attribué —, 1 vérifiée sans changement : taille du corps déjà 19-21 px).
+- Signature : routes verticales → frise d'étapes de 8 px + légende écrite (acte, rang) ; « Pour vous » sur les
+  planches de l'accueil ; « Votre levée » en planche ouverte ; sections ardoise / claire / foncée à l'accueil.
+- Pages : /expertises en grille (plus de rangée) ; /cabinet en grille de fiches dépliables ; études de cas empilées
+  et dépliables sous 768, registre groupé par type ; fiches conseil « Ce que couvre la mission » + renvois aux
+  déroulés ; lignes de déroulé cession, acquisition, transmission ; 404 centrée + destinations ; têtes réduites
+  sous 768 ; index « 01 / 12 » de 768 à 1279.
+- Rebuild OK ; `controle-gabarit` (qa/controle-revision.json) : 0 FAIL, 1 WARN (contraste /contact, faux positif
+  connu). apercu.png recopié. Serveur 5502 arrêté. Rien de commité.
+- Piège : les années d'`annee` (registre, cas) sont la date de collecte : ne jamais les afficher.
+
+## Révision 2 (jury p2, A_REVISER 6,4) : TERMINÉE (25/12/2026)
+- JURY-2.md (verdict recopié), REVISION-2.md (24 corrections : 21 faites, 1 confirmée artefact, 2 F3 non faites).
+- Accueil ≥ 1024 : titre pleine largeur en haut, rangée de 3 planches exactes bornée aux marges (`--bord`), arrêts sur les
+  bords ; levées en phrases entières ; atouts titrés. Têtes intérieures retirées sous 768. Fonds alternés, corps 20 px.
+- Études de cas : résumé + détail replié partout (chevron, ancre). Cabinet : résumés entiers, fiches égales.
+- controle-gabarit : 0 FAIL, 1 WARN (contraste acquisition, artefact d'en-tête). apercu.png recopié. 5502 arrêté. Rien de commité.
+
+## Révision de collection (25/12/2026)
+- Les 5 corrections de la revue sont faites (REVISION-collection.md) ; controle-gabarit 0 FAIL, 1 WARN. 5502 arrêté. Rien de commité.
+
+## Révision finale 2 (jury final, A_REVISER 6,65) : TERMINÉE (25/12/2026)
+- JURY-final2.md (verdict recopié), REVISION-final2.md (23 corrections : 19 faites dont 5 en partie, 4 F3 non faites).
+- Type d'une opération = registre (`typeDe`, metier.ts) ; routes sur les 9 dossiers, places sur la route des fiches de conseil,
+  méthode de /cabinet en `Rangee` ; blocs communs des fiches retirés ; publications retirées ; index d'ancres des cas sous 768.
+- controle-gabarit (qa/controle-revision.json) : 0 FAIL, 5 WARN (page-pauvre). apercu.png recopié. 5502 arrêté. Rien de commité.
+- Piège : ne jamais afficher « 2026 » comme année des opérations (date de collecte), même si le jury le demande.
+
+## Révision finale 3 (jury final 3, A_REVISER 6,7) : TERMINÉE (25/12/2026)
+- JURY-final3.md (verdict recopié), REVISION-final3.md (25 corrections : 20 faites dont 3 en partie, 5 non faites dont 2 faute de donnée au dossier).
+- Accueil : route en quatre tronçons nommés (slot `route` de Rangee.astro, `data-troncon`), cession justifiée au premier écran,
+  tête regroupée, fenêtres basses resserrées. /etudes-de-cas : route des dossiers retirée, fiche « Au départ / Rôle / Résultat ».
+  /expertises en rangées larges ; moments d'échelle (`section__titre--echelle`) ; équipe en grille de 12 composée ; pagination « 01 / n » sous 768.
+- Données manquantes ajoutées à data/portfolio-consultants-gestion/client/a-demander-au-client.md. apercu.png recopié. Rien de commité.
+- Piège : une carte `data-entree` garde `translate: 40px` tant qu'elle n'est pas vue (FAIL texte-hors-ecran à 390/360) : pas d'entrée glissée sur les cartes d'équipe.

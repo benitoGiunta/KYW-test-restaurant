@@ -62,3 +62,81 @@ export const ETAPES_FICHE: Record<string, string> = t({
   'Négociations': 'Montant, place de chacun, gouvernance : tout se discute avant de signer.',
   'Conventions': 'Les textes fixent les droits et les devoirs de chaque actionnaire.',
 });
+
+/** Révision 1 · une ligne par étape des déroulés sans description (rang dans etapesDe, texte descriptif, sans fait). */
+export const LIGNES_DEROULE: Record<string, string[]> = Object.fromEntries(Object.entries({
+  'cession': [
+    'Pourquoi vendre, à qui, quand : la décision se pose avant le dossier.',
+    'Repérer ce qu’un acquéreur regardera en premier et ce qui peut encore se corriger.',
+    'Une fourchette de valeur argumentée, à défendre face aux offres.',
+    'Le dossier qui présente la société à un repreneur qui ne la connaît pas.',
+    'Dresser la liste des repreneurs possibles, industriels ou financiers.',
+    'Approcher les candidats retenus, dans la discrétion.',
+    'Tenir le calendrier et coordonner tous les intervenants jusqu’au bout.',
+    'Prix, garanties, calendrier de sortie du cédant : tout se discute avant de signer.',
+    'Les actes fixent ce qui a été convenu, jusqu’au transfert des parts.',
+  ],
+  'acquisition': [
+    'Écrire ce que vous cherchez : secteur, taille, région, rôle que vous voulez tenir.',
+    'Lister les sociétés qui correspondent au profil.',
+    'Une première idée de valeur, pour ne pas viser hors de portée.',
+    'Approcher les dirigeants des cibles retenues.',
+    'Une valeur argumentée de la cible, base de l’offre.',
+    'Organiser l’achat de bout en bout : calendrier, conseils, banques.',
+    'Réunir les fonds de l’achat : apport, crédit, partenaires.',
+    'Prix, garanties, accompagnement du cédant : tout se discute avant de signer.',
+    'Les actes de l’achat signés, la reprise peut commencer.',
+  ],
+  'transmission-familiale': [
+    'Le calendrier du dirigeant qui se retire : quand, à quel rythme, avec quel rôle ensuite.',
+    'Préparer celui ou celle qui reprend : formation, responsabilités, autorité.',
+    'Ce que l’entreprise doit tenir pendant le passage de témoin.',
+    'Faire parler la famille de l’entreprise, enfants repreneurs ou non.',
+    'Choisir le montage : ce qu’il coûte, ce qu’il transmet, à qui.',
+    'La transmission elle-même : vente, donation ou les deux combinées.',
+  ],
+}).map(([k, v]) => [k, v.map(fr)]));
+
+/** Fiches sans déroulé : ce que couvre la mission, repris des sujets cités par le cabinet (résumé de la fiche). */
+export const COUVRE: Record<string, { titre: string; texte: string }[]> = Object.fromEntries(Object.entries({
+  'conseil-financier-strategique': [
+    { titre: 'Reporting périodique', texte: 'Les chiffres de la gestion courante, présentés à la même date et de la même façon à chaque période.' },
+    { titre: 'Diagnostic spécifique', texte: 'Un point précis de la situation financière examiné à part, quand une question se pose.' },
+    { titre: 'Opérations de haut de bilan', texte: 'Partenariat, scission, acquisition, investissement, ouverture du capital, refinancement.' },
+    { titre: 'Support du Board, du CEO et du CFO', texte: 'Les options chiffrées mises sur la table avant la décision.' },
+  ],
+  'evaluation': [
+    { titre: 'Choisir les méthodes', texte: 'Celles qui conviennent à l’entreprise ou à la branche d’activités à valoriser.' },
+    { titre: 'Rentabilité et perspectives', texte: 'Ce que l’entreprise gagne aujourd’hui et ce qu’elle peut gagner demain.' },
+    { titre: 'Actifs', texte: 'Ce que l’entreprise possède, et ce que cela pèse dans la valeur.' },
+    { titre: 'Une fourchette argumentée', texte: 'Plusieurs méthodes croisées, pour une valeur que l’on peut défendre.' },
+  ],
+  'montage-financier': [
+    { titre: 'Business plan', texte: 'Le projet écrit en chiffres : marché, moyens, besoin de financement.' },
+    { titre: 'Modélisation de projets d’investissement', texte: 'Le modèle montre ce qui change quand une hypothèse bouge.' },
+    { titre: 'Analyse d’opportunité et de faisabilité', texte: 'Le projet tient-il, et à quelles conditions ?' },
+    { titre: 'Dossier de financement', texte: '(Re)financement, levée de fonds ou rachat d’entreprise : le dossier présenté au financeur.' },
+  ],
+  'reporting': [
+    { titre: 'Design du système de reporting', texte: 'Choisir peu d’indicateurs et la façon de les calculer, toujours la même.' },
+    { titre: 'Implémentation', texte: 'Mettre le système en place dans les outils de la société.' },
+    { titre: 'Tableaux de bord de gestion', texte: 'Des chiffres lisibles par ceux qui dirigent, pour décider.' },
+    { titre: 'Reportings périodiques', texte: 'Préparer les rapports de chaque période, à la même date.' },
+  ],
+}).map(([k, v]) => [k, v.map((c) => ({ titre: fr(c.titre), texte: fr(c.texte) }))]));
+
+/** Fiches sans déroulé : où la même compétence intervient dans les autres missions (étapes lues dans les déroulés). */
+export const AILLEURS: Record<string, { id: string; etape: string }[]> = {
+  'evaluation': [{ id: 'cession', etape: 'Valorisation' }, { id: 'acquisition', etape: 'Pré-évaluation, valorisation de la cible' }, { id: 'levee-de-fonds', etape: 'Évaluation' }],
+  'montage-financier': [{ id: 'levee-de-fonds', etape: 'Business plan' }, { id: 'acquisition', etape: 'Financement' }, { id: 'transmission-familiale', etape: 'Montage fiscal et financier' }],
+  'reporting': [{ id: 'conseil-financier-strategique', etape: 'Reporting périodique' }],
+  'conseil-financier-strategique': [{ id: 'acquisition', etape: 'Acquisition' }, { id: 'levee-de-fonds', etape: 'Ouverture du capital' }, { id: 'reporting', etape: 'Reporting financier' }],
+};
+
+/** Légende lisible de la frise d'étapes : acte (phase) et rang dans l'acte, sinon rang dans le déroulé. */
+export const legendeEtape = (etapes: EtapeDeroule[], i: number): string => {
+  const s = etapes[i];
+  if (!s.phase) return fr(`Étape ${i + 1} sur ${etapes.length}`);
+  const acte = etapes.filter((y) => y.phase === s.phase);
+  return fr(`${s.phase}, étape ${acte.indexOf(s) + 1} sur ${acte.length}`);
+};

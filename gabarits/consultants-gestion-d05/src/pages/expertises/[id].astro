@@ -1,14 +1,16 @@
 ---
-// /expertises/[id] : trois colonnes bord à bord (l'expertise, son déroulé ou ses questions, les cas liés).
-// Ni portrait ni interlocuteur désigné. Sous les colonnes, ce que le dossier dit de tout projet (approche, méthode, atouts).
+// /expertises/[id] (révision 2) : deux colonnes (l'expertise | son déroulé, ses questions ou ce qu'elle recouvre),
+// puis les cas en bande pleine largeur (situation, rôle, issue), le registre replié après cinq lignes, la famille en bas.
+// Jury final 2 : les trois associés ensemble sous l'appel (aucun désigné pour l'expertise, consignes 17 et 20).
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Invitation from '../../components/Invitation.astro';
-import LeCabinet from '../../components/LeCabinet.astro';
-import { e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
-import { lectureDe, debut, moisAnnee } from '../../data/voix';
-import { recitExpertise } from '../../data/voix';
+import OperationsCabinet from '../../components/OperationsCabinet.astro';
+import TroisAssocies from '../../components/TroisAssocies.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertises, expertise, references, referencesDe, transactionsDe } from '../../data/metier';
+import { lectureDe, debut, moisAnnee, lienPublication } from '../../data/voix';
+import { recitExpertise, roleCas, titreCas, missionDe } from '../../data/voix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -23,8 +25,13 @@ const ops = transactionsDe(x.id);
 const questions = recitExpertise[x.id] ?? [];
 const deroule = x.deroule?.length ? x.deroule : null;
 const lecture = lectureDe(x.id);
-const aDroite = refs.length > 0 || voisines.length > 0;
-const colonnes = 1 + (deroule || questions.length ? 1 : 0) + (aDroite ? 1 : 0);
+// Année affichée une seule fois quand toutes les opérations la partagent (le dossier date les annonces du cabinet).
+const annees = [...new Set(ops.map((t) => t.annee).filter(Boolean))];
+const anneeUnique = annees.length === 1 ? annees[0] : null;
+const mission = missionDe[x.id] ?? null;
+const aDroite = Boolean(deroule || questions.length || mission);
+const VISIBLES = 5;
+const CAS_OUVERTS = 2;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
@@ -32,14 +39,19 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   <section class="section">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <div class="colonnes colonnes--elargir" style={`--n:${colonnes}`}>
+      <div class="colonnes fiche" style={`--n:${aDroite ? 2 : 1}`}>
         <div class="pile">
           <h1>{x.nom}</h1>
           {x.problemes?.filter((q) => q !== x.resume).map((q) => <p class="chapeau"><strong>{q}</strong></p>)}
-          {x.resume && <p class="chapeau">{x.resume}</p>}
+          {x.resume && !mission && <p class="chapeau">{x.resume}</p>}
           <p><a class="bouton" href={u('/proposition/')}>Demander une proposition</a></p>
+          <div class="fiche__associes">
+            <h2 class="colonne__titre">{fr('Les trois associés du cabinet')}</h2>
+            <TroisAssocies variante="bande" tailles="(min-width: 900px) 220px, 33vw" />
+            {tel && <p><a class="lien appel-texte" href={tel.href}>{fr(`Appeler le cabinet au ${tel.texte}`)}</a></p>}
+          </div>
         </div>
-        {(deroule || questions.length > 0) && (
+        {aDroite && (
           <div class="pile">
             {deroule && (
               <>
@@ -47,56 +59,83 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
                 <ol class="lignes">{deroule.map((d) => <li>{d}</li>)}</ol>
               </>
             )}
+            {mission && (
+              <>
+                <h2 class="colonne__titre">{fr('Ce que recouvre la mission')}</h2>
+                <ul class="lignes">{mission.map((m) => <li>{m}</li>)}</ul>
+              </>
+            )}
             {questions.map((q) => (<><h2 class="colonne__titre">{q.titre}</h2><p>{q.texte}</p></>))}
-          </div>
-        )}
-        {aDroite && (
-          <div class="pile">
-            {refs.length > 0 && (
-              <>
-                <h2 class="colonne__titre">Ce que cela a donné</h2>
-                <ul class="lignes">
-                  {refs.map((r) => (
-                    <li class="pile pile--serree"><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a><span class="discret">{fr([r.secteur, r.annee].filter(Boolean).join(', '))}</span>{r.contexte && refs.length <= 2 && <p>{debut(r.contexte, 1)}</p>}{r.intervention && <p>{r.intervention}</p>}</li>
-                  ))}
-                </ul>
-                {ops.length > 0 && <p><a class="lien appel-texte" href="#registre">{fr(`Au registre : ${ops.length} ${ops.length > 1 ? 'opérations' : 'opération'}`)}</a></p>}
-              </>
-            )}
-            {voisines.length > 0 && (
-              <>
-                <h2 class="colonne__titre">{fr(`Dans la même famille : ${famille!.titre.toLowerCase()}`)}</h2>
-                <ul class="lignes">{voisines.map((v) => <li class="pile pile--serree"><a class="lien" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a>{v!.resume && <p>{v!.resume}</p>}</li>)}</ul>
-              </>
-            )}
           </div>
         )}
       </div>
     </div>
   </section>
+  {refs.length > 0 && (
+    <section class="section cas-lies">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce que cela a donné')}</h2>
+        <ul class="cas-lies__liste">
+          {refs.map((r) => (
+            <li>
+              {/* Jury final 3 : même forme partout, une ligne de résultat par cas, le détail à la demande. */}
+              <details class="cas-lies__repli">
+                <summary>
+                  <span class="cas-lies__client">{r.client}</span>
+                  <span class="cas-lies__operation">{titreCas(r)}</span>
+                  {(r.resultat || r.contexte) && <span class="cas-lies__issue">{debut(r.resultat ?? r.contexte, 1)}</span>}
+                </summary>
+                {r.secteur && <p class="discret">{fr(`Secteur : ${r.secteur}`)}</p>}
+                <dl class="cas-lies__temps">
+                  {r.contexte && r.resultat && <div><dt>{fr('La situation')}</dt><dd>{debut(r.contexte, 1)}</dd></div>}
+                  {roleCas(r) && <div><dt>Rôle</dt><dd>{roleCas(r)}</dd></div>}
+                </dl>
+                <p><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{fr(`Le cas ${r.client} en entier`)}</a></p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
   {ops.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Au registre du cabinet, ${ops.length} ${ops.length > 1 ? 'opérations' : 'opération'} de ce type`)}</h2>
-        <ul class="registre">{ops.map((t) => <li><span>{t.titre}</span> <span class="discret">{fr([t.secteur, t.annee, t.role].filter(Boolean).join(', '))}</span></li>)}</ul>
+        <h2 class="section__titre">{fr(`Au registre, ${ops.length} ${ops.length > 1 ? 'opérations' : 'opération'} de ce type`)}</h2>
+        <ul class="registre">{ops.slice(0, VISIBLES).map((t) => <li><span>{t.titre}</span> <span class="registre__meta">{fr([t.secteur, t.role].filter(Boolean).join(', '))}</span></li>)}</ul>
+        {ops.length > VISIBLES && (
+          <details class="registre__plus">
+            <summary>{fr(`Les ${ops.length - VISIBLES} autres opérations`)}</summary>
+            <ul class="registre">{ops.slice(VISIBLES).map((t) => <li><span>{t.titre}</span> <span class="registre__meta">{fr([t.secteur, t.role].filter(Boolean).join(', '))}</span></li>)}</ul>
+          </details>
+        )}
         <p class="registre__suite"><a class="lien appel-texte" href={u('/etudes-de-cas/#registre')}>Tout le registre, toutes opérations</a></p>
       </div>
     </section>
   )}
   {lecture && (
     <section class="section lecture">
-      <div class="enveloppe tete">
+      <div class="enveloppe tete tete--haut">
         <h2 class="section__titre">{fr('Le cabinet a écrit sur le sujet')}</h2>
         <div class="pile">
           <p class="lecture__titre">{lecture.titre}</p>
           {lecture.date && <p class="discret">{fr(`Publié en ${moisAnnee(lecture.date)}`)}</p>}
           {lecture.resume && <p class="chapeau">{lecture.resume}</p>}
+          {lienPublication(lecture.titre) && <p><a class="lien appel-texte" href={lienPublication(lecture.titre)} rel="noopener">{fr('Lire l’article sur closing.be')}</a></p>}
           <p><a class="lien appel-texte" href={u('/cabinet/#publications')}>Les autres publications</a></p>
         </div>
       </div>
     </section>
   )}
-  <LeCabinet troisieme="atouts" methode="detaillee" />
+  {voisines.length > 0 && (
+    <section class="section famille">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Dans la même famille : ${famille!.titre.toLowerCase()}`)}</h2>
+        <ul class="famille__liste">{voisines.map((v) => <li class="pile pile--serree"><a class="lien lien--grand" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a>{v!.resume && <p>{v!.resume}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  {refs.length === 0 && <OperationsCabinet titre={fr(`Les ${references.length} opérations récentes du cabinet`)} />}
   <Invitation titre={fr('Parlons de votre situation')} texte={null} />
 </Base>
 
@@ -109,6 +148,28 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
   .registre { columns: 3 18rem; column-gap: calc(var(--u) * 4); border-top: 2px solid var(--c-texte); }
   .registre > li { break-inside: avoid; padding-block: 0.75rem; border-bottom: 1px solid var(--c-ligne); }
   .registre__suite { margin-top: calc(var(--u) * 3); }
-  .registre .discret { display: block; font-size: var(--t-petit); }
+  .registre__meta { display: block; font-size: var(--t-petit); color: var(--c-discret); }
+  .registre__plus { margin-top: 0.5rem; }
+  .registre__plus > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .registre__plus > .registre { border-top: 0; }
+  /* Cas liés et famille : bande pleine largeur, colonnes égales à filet haut (pas de carte). */
+  .cas-lies__liste, .famille__liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 4); border-top: 2px solid var(--c-texte); padding-top: calc(var(--u) * 2); }
+  .cas-lies__client { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: var(--t-m); }
+  .cas-lies__operation { font-weight: 500; }
+  .cas-lies__repli > summary { display: grid; gap: 0.35rem; min-height: 44px; cursor: pointer; list-style: none; padding-right: 2rem; position: relative; }
+  .cas-lies__repli > summary::-webkit-details-marker { display: none; }
+  .cas-lies__repli > summary::after { content: '+'; position: absolute; right: 0; top: 0; font-size: var(--t-m); line-height: 1; color: var(--c-accent); }
+  .cas-lies__repli[open] > summary::after { content: '–'; }
+  .cas-lies__repli > summary:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+  .cas-lies__repli > * + * { margin-top: 0.35rem; }
+  .cas-lies__issue { color: var(--c-texte); }
+  .cas-lies__repli { border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 1.5); }
+  .cas-lies__temps > div { padding-block: 0.5rem; border-bottom: 1px solid var(--c-ligne); }
+  .cas-lies__temps dt { font-size: var(--t-petit); font-weight: 500; color: var(--c-accent); }
+  .cas-lies__temps dd { margin: 0.15rem 0 0; }
+  .fiche__associes { margin-top: calc(var(--u) * 4); }
+  .fiche__associes > * + * { margin-top: calc(var(--u) * 1.5); }
+  .fiche__associes :global(.ta.ta--bande .ta__cadre) { aspect-ratio: 4 / 5; }
+  .fiche__associes :global(.ta.ta--bande .ta__legende) { padding-inline: 0.5rem; }
   .lecture__titre { font-family: var(--f-titre); font-stretch: 125%; font-weight: 700; font-size: var(--t-m); line-height: 1.15; }
 </style>

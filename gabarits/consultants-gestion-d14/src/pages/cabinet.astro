@@ -11,7 +11,13 @@ import { cabinet, consultants } from '../data/metier';
 import { temps } from '../data/voix';
 import { fr, telHref } from '../lib/fr';
 import { u } from '../lib/url';
+import { premiere } from '../data/parcours';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+// Même cadre pour tous les portraits : la plus petite largeur_max de l'équipe (aucune photo agrandie au-delà).
+const cadre = Math.min(320, ...consultants.filter((c) => c.photo).map((c) => site.actifs[c.photo!]?.largeur_max ?? 320));
+// Numéro saisi sans espaces (0476767600) : groupé à la belge (0476 76 76 00).
+const telLisible = (t: string) => (/^04\d{8}$/.test(t) ? `${t.slice(0, 4)} ${t.slice(4, 6)} ${t.slice(6, 8)} ${t.slice(8)}` : t);
+const phrase = (a: string) => fr(`${a.charAt(0).toUpperCase()}${a.slice(1)}${/[.!?]$/.test(a) ? '' : '.'}`);
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et ses appartenances : conseil en transmission et finance d’entreprise.`)}>
@@ -51,7 +57,7 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
         <div>
           <h2 class="section__titre">{fr('Nos atouts')}</h2>
           <p>{cabinet.atouts_intro}</p>
-          <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{phrase(a)}</li>)}</ul>
         </div>
       )}
     </div>
@@ -61,20 +67,34 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
     <div class="enveloppe">
       <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
       {cabinet.equipe_intro?.texte && <p class="equipe__texte">{cabinet.equipe_intro.texte}</p>}
-      <div class="trois">
-        {consultants.map((c) => (
-          <article class="pile personne-fiche" id={c.id}>
-            <Portrait consultant={c} />
-            {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
-            {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
-            {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
-            <ul>
-              {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+      <div class="equipe" style={`--cadre: ${cadre}px`}>
+        {consultants.map((c) => {
+          const bio = c.parcours?.replace(/\s*\n+\s*/g, ' ').trim() ?? '';
+          const tete = premiere(bio);
+          // Une ligne : la première phrase entière ; trop longue, aucune coupe (jury final 2) : le parcours entier se déplie.
+          const longue = tete && tete.length > 240;
+          const ligne = longue ? null : tete;
+          const reste = longue ? bio : tete && bio.length > tete.length ? bio.slice(tete.length).trim() : '';
+          const cheques = cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !bio.includes('chèques-entreprises') ? cabinet.labellisation_cheques.preuve : null;
+          const certifs = c.certifications && c.certifications.length > 0 ? c.certifications.join(', ') : null;
+          return (
+          <article class="personne-fiche" id={c.id}>
+            <Portrait consultant={c} cadre={cadre} />
+            {/* Jury final 3 (F2 usabilité) : une ligne de rôle (sous le portrait) ; biographie et coordonnées dans le dépliant. */}
+            <details class="personne-fiche__bio">
+              <summary>{fr('Parcours et coordonnées')}</summary>
+              {bio && <p>{bio}</p>}
+              {certifs && <p>{certifs}</p>}
+              {cheques && <p>{cheques}</p>}
+            <ul class="personne-fiche__contact">
+              {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{telLisible(c.telephone)}</a></li>}
               {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
               {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">{fr(`${c.nom} sur LinkedIn`)}</a></li>}
             </ul>
+            </details>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
@@ -82,6 +102,31 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
 
 <style>
   .equipe__texte { margin-bottom: calc(var(--u) * 4); }
-  .personne-fiche { border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
-  .personne-fiche :global(.personne__nom) { font-size: var(--t-m); font-weight: 800; }
+  /* Grille de portraits égaux : nom, rôle, une ligne, contact ; le parcours complet se déplie. */
+  .equipe { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 3); align-items: start; }
+  @media (min-width: 600px) { .equipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .equipe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .equipe { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .personne-fiche { display: grid; gap: var(--u); align-content: start; min-width: 0; border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 1.5); }
+  .equipe :global(.personne img) { aspect-ratio: 3 / 4; width: 100%; height: auto; object-fit: cover; }
+  .equipe :global(.personne figcaption) { display: grid; padding-top: var(--u); }
+  .personne-fiche :global(.personne__nom) { font-size: var(--t-m); font-weight: 800; line-height: 1.2; }
+  .personne-fiche__ligne { font-size: var(--t-texte); line-height: 1.45; }
+  .personne-fiche__contact { display: grid; gap: 0.15rem; overflow-wrap: anywhere; }
+  .personne-fiche__contact a { display: inline-flex; align-items: center; min-height: 28px; }
+  /* Jury final 2 : « Parcours complet » a l'habit d'un lien dépliant (soulignement, signe + / −). */
+  .personne-fiche__bio summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font-weight: 500; text-decoration: underline; text-decoration-color: var(--c-trait); text-underline-offset: 0.25em; list-style: none; }
+  .personne-fiche__bio summary::-webkit-details-marker { display: none; }
+  .personne-fiche__bio summary::before { content: '+'; display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border: 2px solid var(--c-trait); border-radius: 50%; font-weight: 800; line-height: 1; text-decoration: none; }
+  .personne-fiche__bio[open] summary::before { content: '−'; }
+  .personne-fiche__bio summary:hover { text-decoration-thickness: 2px; }
+  /* Jury final 2 : au téléphone, une ligne compacte par personne (portrait à gauche, nom et rôle à droite). */
+  @media (max-width: 599px) {
+    .equipe { gap: calc(var(--u) * 2.5); }
+    .personne-fiche > :global(div:first-child) { max-width: none !important; }
+    .equipe :global(.personne figure) { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: calc(var(--u) * 1.5); align-items: center; }
+    .equipe :global(.personne img) { width: 5.5rem; }
+    .equipe :global(.personne figcaption) { padding-top: 0; }
+  }
+  .personne-fiche__bio p + p { margin-top: var(--u); }
 </style>

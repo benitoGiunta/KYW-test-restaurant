@@ -1,5 +1,5 @@
 ---
-// Accueil : le registre est la page. Puis chiffre déclaré, deux familles, neuf cas, associés, premier entretien.
+// Accueil : le registre est la page. Puis classement FUSACQ 2025, deux familles, neuf cas, associés, premier entretien.
 import Base from '../layouts/Base.astro';
 import Registre from '../components/Registre.astro';
 import Photo from '../components/Photo.astro';
@@ -9,35 +9,35 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const associes = consultants.filter((c) => c.role === 'Associé');
 const commune = e.adresse?.commune;
-const ans = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].sort();
-const annees = ans.length ? (ans.length === 1 ? String(ans[0]) : `${ans[0]} à ${ans[ans.length - 1]}`) : null;
+import { cas as voixCas } from '../data/voix';
+// Liste des cas : l'issue (première phrase) plutôt que le secteur (jury final3).
+const issue = (r: (typeof references)[number]) => { const s = r.resultat ?? voixCas[r.id]?.issue ?? null; if (!s) return null; const t = s.match(/^(.{40,}?[.!?])\s+[A-ZÀ-Ý]/s)?.[1] ?? s; return t.length <= 170 ? t : `${t.slice(0, 170).replace(/[\s,;:]+\S*$/, '')}…`; };
 const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null;
 ---
 <Base type="accueil"
-  description={fr(`Le registre des ${transactions.length} opérations publiées par ${e.nom} : cessions, acquisitions et levées de fonds de PME, avec les cas détaillés.`)}>
+  description={fr(`Les ${transactions.length} opérations de ${e.nom} : cessions, acquisitions et levées de fonds de PME, avec les cas détaillés.`)}>
   <section class="section heros">
     <div class="enveloppe">
       <h1>{fr(`Cession et acquisition de PME${commune ? ` à ${commune}` : ''}`)}</h1>
       <div class="heros__ligne">
-        <p>{fr(`${e.nom}, conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''} : le registre des opérations publiées par le cabinet.`)}</p>
-        <a class="bouton bouton--encre" href={u('/contact/')}>Demander un entretien</a>
+        <p>{fr(`${e.nom}, conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}</p>
+        <a class="bouton bouton--principal" href={u("/contact/")}>Demander un entretien</a>
       </div>
       <Registre filtres limite={10} />
     </div>
   </section>
 
   {cabinet.chiffres?.length && (
-    <section class="section" data-motion="filet">
+    <section class="section section--total" data-motion="filet">
       <div class="enveloppe">
         {cabinet.chiffres.map((c, i) => (
           <div class="chiffre folio">
-            <div class="folio__tete">{i === 0 && <span class="folio__n" aria-hidden="true">f° 01</span>}<p class="chiffre__rubrique">{fr('Classement extérieur')}</p></div>
+            <div class="folio__tete">{i === 0 && <span class="folio__n" aria-hidden="true">f° 01</span>}<p class="chiffre__rubrique">{fr('Classement FUSACQ 2025')}</p></div>
             <div class="chiffre__corps">
               <p class="chiffre__valeur">{c.valeur}</p>
               <div>
                 <p class="chiffre__libelle">{c.libelle}</p>
-                {i === 0 && <p class="chiffre__ecart">{fr(`${c.valeur} : les transactions retenues par le classement FUSACQ 2025, établi hors du cabinet. ${transactions.length} : les opérations que le cabinet publie lui-même${annees ? `, datées de ${annees}` : ''}, inscrites au registre ci-dessus.`)}</p>}
-                <p class="note">{fr('Chiffre déclaré par le cabinet.')} {source(c.source) && <a class="lien" href={source(c.source)!} rel="noopener">{fr('Source : FUSACQ 2025')}</a>}</p>
+                {source(c.source) && <p class="note"><a class="lien" href={source(c.source)!} rel="noopener">{fr('Source : FUSACQ 2025')}</a></p>}
               </div>
             </div>
           </div>
@@ -70,15 +70,15 @@ const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null
   {references.length > 0 && (
     <section class="section" data-motion="filet">
       <div class="enveloppe folio">
-        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 03</span><h2 class="section__titre">{fr(`Les cas racontés, au nombre de ${references.length}`)}</h2></div>
+        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 03</span><h2 class="section__titre">{fr(`${references.length} cas racontés`)}</h2></div>
         <ul class="lignes">
           {references.map((r, k) => (
             <li class="cas-lien">
               <a href={u(`/etudes-de-cas/#${r.id}`)}>
                 <span class="note">{String(k + 1).padStart(2, '0')}</span>
                 <strong>{r.client}</strong>
-                <span>{transactions.find((t) => t.titre === r.titre)?.secteur}</span>
-                <span class="cas-lien__lire" aria-hidden="true">{fr('lire le cas →')}</span>
+                <span class="cas-lien__issue">{issue(r) ?? transactions.find((t) => t.titre === r.titre)?.secteur}</span>
+                <span class="cas-lien__lire" aria-hidden="true">{fr('le cas +')}</span>
               </a>
             </li>
           ))}
@@ -95,7 +95,7 @@ const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null
         <ul class="associes">
           {associes.map((c) => (
             <li>
-              <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="112px" class="vignette" largeurs={[112, 224, 336]} />
+              <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="(max-width: 767px) 128px, 240px" class="vignette" largeurs={[128, 240, 480]} />
               <p><strong>{c.nom}</strong><br />{c.role}</p>
             </li>
           ))}

@@ -16,6 +16,7 @@
 //
 // Règles : aucune valeur par défaut inventée ; chaîne vide, « à confirmer », « non communiqué », tableau vide → null ;
 // les champs de type `pieces_jointes` / fichier sont retirés des formulaires (G13).
+import { registreCabinet } from './registre';
 import { lireHoraire, type Semaine } from '../lib/horaires';
 import type { Site, Champ, TypeChamp, Parcours, Actif, Personne, Realisation, Caracteristique, CodeM, Horaires } from './types';
 
@@ -144,7 +145,7 @@ function realisations(brut: any, actifs: Record<string, Actif>): Realisation[] |
 
 /** donnees.json (+ actifs.json, + fiche.json) → Site. */
 export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): Site {
-  const d = donnees;
+  const d = registreCabinet(donnees);
   const e: Brut = d.entreprise ?? d.cabinet ?? d.etablissement ?? d.restaurant ?? {};
   const adr = nul<Brut>(e.adresse);
   const zone = nul<Brut>(typeof (d.zone ?? e.zone) === 'string' ? { note: d.zone ?? e.zone } : d.zone ?? e.zone);
@@ -177,7 +178,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
       slogan: texteDe(premier(e, 'slogan', 'accroche')), presentation: texteDe(e.presentation),
       adresse: adr ? { rue: str(adr.rue), cp: str(adr.cp), commune: str(adr.commune) } : null,
       telephone: str(e.telephone), email: str(e.email), whatsapp: str(e.whatsapp), responsable: str(e.responsable),
-      reseaux: reseaux ? Object.entries(reseaux).filter(([, u]) => typeof u === 'string').map(([nom, url]) => ({ nom, url: url as string })) : null,
+      reseaux: reseaux ? Object.entries(reseaux).filter(([, u]) => typeof u === 'string').map(([nom, url]) => ({ nom: ({ linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', twitter: 'X (Twitter)', x: 'X' } as Record<string, string>)[nom.toLowerCase()] ?? nom, url: url as string })) : null,
       prix: str(e.prix ?? fiche?.prix),
     },
     zone: zone ? { communes: strs(zone.communes), rayon_km: num(zone.rayon_km), siege: zone.siege ?? null, note: str(zone.note) } : null,

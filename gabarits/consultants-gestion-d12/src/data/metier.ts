@@ -33,5 +33,14 @@ export const premierEntretien = (x.honoraires?.premier_entretien?.cout ?? null) 
 // L'opération d'une transaction qui correspond à une expertise (aucune autre expertise n'en a).
 const OPERATION: Record<string, string> = { cession: 'cession', acquisition: 'acquisition', 'levee-de-fonds': 'levée de fonds' };
 export const transactionsDe = (id: string) => (OPERATION[id] ? transactions.filter((t) => t.operation === OPERATION[id]) : []);
-export const referencesDe = (id: string) => references.filter((r) => r.expertise === id);
+// Type d'une opération racontée = celui du registre (même titre) ; un seul type par opération, affiché partout.
+const norme = (s: string) => s.replace(/\s+/g, ' ').trim();
+export const operationDe = (r: Reference) => transactions.find((t) => norme(t.titre) === norme(r.titre))?.operation ?? null;
+export const typeDe = (r: Reference) => {
+  const op = operationDe(r);
+  return op ? op.charAt(0).toUpperCase() + op.slice(1) : (expertises.find((ex) => ex.id === r.expertise)?.nom ?? null);
+};
+// Dossiers d'une fiche : ceux de l'expertise dont le type au registre est bien celui de la fiche.
+export const referencesDe = (id: string) =>
+  references.filter((r) => r.expertise === id && (!OPERATION[id] || !operationDe(r) || operationDe(r) === OPERATION[id]));
 export const expertise = (id: string | null) => expertises.find((ex) => ex.id === id) ?? null;

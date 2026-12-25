@@ -77,7 +77,7 @@ export const tempsDossier: Record<string, Record<'reflexion' | 'preparation' | '
   cession: {
     reflexion: 'Vendre tout ou partie, à un tiers ou à l’équipe déjà en place : le choix du repreneur change la manière de préparer le dossier.',
     preparation: 'Le diagnostic pré-cession repère ce qui freinerait un repreneur ; la valorisation et les documents de présentation lui donnent de quoi juger.',
-    action: 'Recherche des acquéreurs, premiers contacts, négociation : le cabinet tient le calendrier commun de vos conseillers jusqu’aux conventions.',
+    action: 'Recherche des acquéreurs, premiers contacts, négociation : le cabinet organise et coordonne l’ensemble du processus, jusqu’aux conventions.',
     bouclage: 'La signature des conventions de cession clôt le dossier.',
   },
   acquisition: {
@@ -107,4 +107,22 @@ export const publicationsDe: Record<string, { mot: string; citer: boolean; sujet
   evaluation: [{ mot: 'Valorisation', citer: false, sujet: 'la méthode des multiples appliquée aux PME, et la rareté des multiples fiables relevés dans leurs transactions' }],
   'montage-financier': [{ mot: 'invests', citer: false, sujet: 'le financement d’une reprise par les invests régionaux' }],
   'levee-de-fonds': [{ mot: 'invests', citer: false, sujet: 'le financement d’une entreprise par les invests régionaux' }],
+};
+
+// Final 3 : listes « Ce que vous recevez » et « À réunir » retirées (le cahier veut les sections de conseil courtes, sans
+// livrable). Le stylo rouge souligne une phrase du repère (`cible`, sous-chaîne de reperes[id].texte[0]) et la note de
+// marge la commente : relecture du résumé publié ou conseil pour la demande, sans donnée nouvelle.
+export const annotation: Record<string, { cible: string; note: string }> = Object.fromEntries(Object.entries({
+  'conseil-financier-strategique': { cible: 'part de cette décision', note: 'Ici le cabinet travaille aux côtés de la direction et du conseil d’administration, dans la gestion courante, et pas seulement le jour d’une opération.' },
+  evaluation: { cible: 'une fourchette argumentée', note: 'La valeur vient avec son raisonnement : de quoi la défendre devant un acquéreur, un associé ou un financeur.' },
+  'montage-financier': { cible: 'rester lisible', note: 'Le dossier remis aux financeurs doit tenir seul, sans le cabinet pour l’expliquer.' },
+  reporting: { cible: 'que chacun comprend', note: 'Joignez à la demande les tableaux que la direction suit aujourd’hui, même incomplets : le travail part de ces chiffres.' },
+}).map(([id, v]) => [id, { cible: fr(v.cible), note: fr(v.note) }]));
+
+// Final 3 : mot de la fiche de conseil, en grand et entouré dans la note 1 (mot tiré de sa ligne de sommaire ou de son repère).
+export const motFiche: Record<string, string> = {
+  'conseil-financier-strategique': 'décision',
+  evaluation: 'valeur',
+  'montage-financier': 'modèle',
+  reporting: 'chiffres',
 };

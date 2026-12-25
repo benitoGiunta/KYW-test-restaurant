@@ -4,7 +4,7 @@
 // avec JS, il ouvre la chemise à plat dans une fenêtre (précédent, suivant, Échap).
 import Chemise from './Chemise.astro';
 import { voix, ordreTiroir, dossierSouleve } from '../data/voix';
-import { expertise } from '../data/metier';
+import { nature, premierePhrase } from '../data/metier';
 import { u } from '../lib/url';
 ---
 <div class="tiroir" id="tiroir">
@@ -14,10 +14,10 @@ import { u } from '../lib/url';
         <li class:list={['chemise', i % 2 ? 'chemise--droite' : 'chemise--gauche', { 'est-souleve': r.id === dossierSouleve }]} style={`--i:${i}`}>
           <a class="onglet" href={u(`/etudes-de-cas/#${r.id}`)} data-dossier={r.id}>
             <span class="onglet__client">{r.client}</span>
-            {r.expertise && <span class="onglet__expertise">{expertise(r.expertise)?.nom}</span>}
+            {nature(r) && <span class="onglet__expertise">{nature(r)}</span>}
             {r.secteur && <span class="onglet__secteur">{r.secteur}</span>}
           </a>
-          <span class="chemise__titre" aria-hidden="true">{r.titre.replace(/\s*!\s*$/, '')}</span>
+          <span class="chemise__titre" aria-hidden="true"><span class="chemise__titre-h">{r.titre.replace(/\s*!\s*$/, '')}</span>{r.annee && <span class="chemise__titre-meta">{r.annee}</span>}{r.contexte && <span class="chemise__titre-texte">{premierePhrase(r.contexte)}</span>}</span>
         </li>
       ))}
     </ul>
@@ -26,16 +26,16 @@ import { u } from '../lib/url';
 </div>
 
 {ordreTiroir.map((r) => (
-  <dialog class="fenetre" id={`fenetre-${r.id}`} data-fenetre={r.id} aria-labelledby={`titre-${r.id}`}>
+  <dialog class:list={['fenetre', ordreTiroir.indexOf(r) % 2 ? 'fenetre--droite' : 'fenetre--gauche']} id={`fenetre-${r.id}`} data-fenetre={r.id} aria-labelledby={`titre-${r.id}`}>
     <div class="fenetre__barre">
-      <p class="ouverte__onglet">{r.client}</p>
+      <p class="ouverte__onglet"><span class="ouverte__client">{r.client}</span>{[nature(r), r.secteur].some(Boolean) && <span class="ouverte__secteur">{[nature(r), r.secteur].filter(Boolean).join(' · ')}</span>}</p>
       <span class="fenetre__boutons">
       <button type="button" data-aller="-1" aria-label={voix.dossier.precedent}>{voix.dossier.court.precedent}</button>
       <button type="button" data-aller="1" aria-label={voix.dossier.suivant}>{voix.dossier.court.suivant}</button>
       <button type="button" data-fermer aria-label={voix.dossier.fermer}>{voix.dossier.court.fermer}</button>
       </span>
     </div>
-    <Chemise dossier={r} titreId={`titre-${r.id}`} onglet={false} />
+    <Chemise dossier={r} titreId={`titre-${r.id}`} onglet={false} meta="annee" />
   </dialog>
 ))}
 

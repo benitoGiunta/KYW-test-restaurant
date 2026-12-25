@@ -18,3 +18,29 @@ export const etapes: Record<string, string> = {
   'Bouclage (le « closing »)': fr('Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.'),
 };
 // Les « Repères » des fiches peu documentées ont été retirés en révision 1 (faits et livrables non publiés).
+
+// Cas (jury final) : le travail du cabinet réécrit sans ton de communiqué, à partir des seuls faits des données
+// (qui le cabinet représentait, quelle opération, entre qui). La difficulté propre à chaque dossier n'est pas publiée :
+// elle n'est pas écrite (demandée au client). `issue` ne remplace le résultat que s'il manque (R-Medic).
+export const cas: Record<string, { travail: string; issue?: string }> = {
+  fidusud: { travail: fr('Pour la famille Legrain, qui détenait l’entreprise depuis deux générations, le cabinet a accompagné la cession de Fidusud à Thomas Decamps.') },
+  yvelec: { travail: fr('Le cabinet a accompagné Yves Dauginet, fondateur d’Yvelec, dans la transmission de l’entreprise à deux repreneurs, Benoît Fabry et Jan Van der Beke.') },
+  synaco: { travail: fr('Le cabinet a suivi la cédante, Pascale Azzam, du début à la fin du processus de cession.') },
+  'omega-group': { travail: fr('Le cabinet a accompagné les deux parties et conduit tout le processus du rachat par la direction (MBO) : Petros Ioannou cède l’entreprise à Jérémy Busiau.') },
+  'entreprises-denis': { travail: fr('Le cabinet a accompagné la cession des Entreprises Denis, dirigées depuis près de vingt ans par Fabrice Nibus, à Jérémy Monciaux.') },
+  'r-medic': {
+    travail: fr('Le cabinet a conseillé le groupe dans l’ouverture de son capital à Stéphane Masson, aux côtés des actionnaires fondateurs Stéphane Richter et Éric Romain.'),
+    issue: fr('Stéphane Masson entre au capital et s’associe aux fondateurs. Le groupe, soutenu par Wallonie Entreprendre, entend poursuivre sa croissance dans les transports médico-sanitaires, l’aide médicale urgente et le transport de personnes à mobilité réduite.'),
+  },
+  'si-hbel-stassart': { travail: fr('Côté acquéreur, le cabinet a accompagné le Groupe SI-HBEL dans l’achat de Travaux Publics JM Stassart SA.') },
+  houppe: { travail: fr('Le cabinet a accompagné la brasserie dans cette augmentation de capital, jusqu’à l’entrée des nouveaux actionnaires.') },
+  solidfog: { travail: fr('Le cabinet a conseillé Yves Marée, actionnaire fondateur, dans le rapprochement de Solidfog Technologies avec l’entreprise française Devea Environnement.') },
+};
+
+// Fiches conseil sans déroulé publié (jury final) : ce que couvre la mission, repris terme à terme du résumé publié
+// par le cabinet (aucun livrable, rythme ni délai ajouté : demandés au client). Remplace le résumé en chapeau.
+export const couvre: Record<string, string[]> = {
+  reporting: [fr('Conception et mise en place d’un système de reporting financier'), fr('Tableaux de bord de gestion'), fr('Préparation des reportings périodiques')],
+  'montage-financier': [fr('Business plan'), fr('Modélisation de projets d’investissement'), fr('Analyse d’opportunité et de faisabilité'), fr('Dossier de financement ou de refinancement'), fr('Dossier de levée de fonds'), fr('Dossier de rachat d’entreprise')],
+  'conseil-financier-strategique': [fr('Appui au conseil d’administration, au CEO et au CFO'), fr('Gestion financière courante : reporting périodique, diagnostic spécifique'), fr('Opérations de haut de bilan : partenariat, scission, acquisition, investissement, ouverture du capital, refinancement')],
+};

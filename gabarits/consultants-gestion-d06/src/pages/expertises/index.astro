@@ -8,12 +8,9 @@ import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
 const famille = (id: string) => cabinet.familles_services?.find((f) => f.expertises.includes(id))?.titre ?? null;
-// Après la 1re et la 4e case : le compte des opérations de ce type.
-const comptes: Record<number, { n: number; libelle: string; span: number }> = {
-  0: { n: transactionsDe('cession').length, libelle: 'cessions au registre du cabinet', span: 3 },
-  3: { n: transactionsDe('levee-de-fonds').length, libelle: 'levées de fonds au registre du cabinet', span: 3 },
-};
-const largeurs = [5, 4, 6, 6, 5, 4, 6, 6];
+// Jury p2 : le compte des opérations au registre vit dans la carte de l'expertise (plus de tuiles or isolées).
+const compte = (id: string) => transactionsDe(id).length;
+const largeurs = [7, 5, 6, 6, 6, 6, 6, 6];
 ---
 <Base title="Expertises" type="liste" ariane={ariane}
   description={fr(`Cession, acquisition, transmission familiale, levée de fonds et conseil financier : les huit expertises du cabinet ${e.nom}.`)}>
@@ -38,12 +35,8 @@ const largeurs = [5, 4, 6, 6, 5, 4, 6, 6];
               {x.resume && <p>{x.resume}</p>}
               {x.problemes?.filter((q) => q && q !== x.resume).slice(0, 1).map((q) => <p class="question">{fr(q)}</p>)}
               {x.deroule?.map((d) => <p class="case__libelle">{d}</p>)}
+              {compte(x.id) > 0 && <p class="compte"><span class="case__valeur">{compte(x.id)}</span><span>{fr(`opérations récentes de ${x.nom.toLowerCase()}`)}</span></p>}
             </li>
-            {comptes[i] && comptes[i].n > 0 && (
-              <li class="cases__or compte" style={`--n:${comptes[i].span}`}>
-                <span class="case__valeur">{comptes[i].n}</span><span>{fr(comptes[i].libelle)}</span>
-              </li>
-            )}
           </>
         ))}
       </ul>
@@ -55,8 +48,8 @@ const largeurs = [5, 4, 6, 6, 5, 4, 6, 6];
 </Base>
 
 <style>
-  .compte { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
-  .question { color: var(--c-discret); }
-  .cases__or .question { color: inherit; }
+  .compte { display: flex; align-items: baseline; gap: 0.75rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--c-ligne); }
+  .compte .case__valeur { color: var(--c-accent); font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); }
+  .question { font-family: var(--f-titre); font-size: var(--t-m); }
   h3 a { display: inline-flex; min-height: 32px; align-items: center; }
 </style>

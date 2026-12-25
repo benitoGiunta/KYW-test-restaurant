@@ -22,8 +22,8 @@ const totaux = parType.length > 1 ? `${parType.slice(0, -1).join(', ')} et ${par
 
 export const voix = frProfond({
   accueil: {
-    titre: `Transmission et levée de fonds${commune ? ` à ${commune}` : ''} : ${DOSSIERS.mot} dossiers`,
-    sous: `${DOSSIERS.mot.charAt(0).toUpperCase()}${DOSSIERS.mot.slice(1)} dossiers accompagnés par ${e.nom} : soulevez un onglet pour lire son histoire.`,
+    titre: `Cabinet de conseil en transmission d’entreprise${commune ? ` à ${commune}` : ''}`,
+    sous: `${DOSSIERS.mot.charAt(0).toUpperCase()}${DOSSIERS.mot.slice(1)} dossiers accompagnés par ${e.nom} : soulevez un onglet, ou touchez une chemise, pour lire son histoire.`,
     aPlat: 'Voir les dossiers à plat',
     sansEngagement: premierEntretien ? `Premier entretien ${premierEntretien}.` : null,
     tiroir: 'Dossiers de transmission',
@@ -40,6 +40,7 @@ export const voix = frProfond({
     registreIntro: `Une ligne par opération bouclée${ANNEE_REGISTRE ? ` en ${ANNEE_REGISTRE}` : ''}, et le métier de l’entreprise : ${totaux}.`,
     registreVoir: `Voir les ${OPERATIONS.n} opérations`,
     registreApercu: 7,
+    registreTypes: Object.entries(transactions.reduce((a, t) => ((a[t.operation] = (a[t.operation] ?? 0) + 1), a), {} as Record<string, number>)).sort((x, y) => y[1] - x[1]).map(([op, n]) => ({ n, mot: n > 1 ? PLURIEL[op] ?? op : op })),
     associesTitre: 'Les trois associés',
     associesIntro: 'Trois associés conduisent les dossiers du cabinet, chacun avec son parcours.',
     associesMetier: {
@@ -60,57 +61,30 @@ export const voix = frProfond({
     titre: `${DOSSIERS.mot.charAt(0).toUpperCase()}${DOSSIERS.mot.slice(1)} dossiers à plat`,
     intro: 'Chaque chemise raconte une opération : ce qu’était l’entreprise, ce que le cabinet a fait et ce qui a suivi. Ouvrez celle qui ressemble à votre situation.',
     lire: 'Déplier le dossier',
+    filtres: 'Trier les dossiers par opération',
+    tous: 'Tous',
+    index: 'Les dossiers du tiroir',
   },
   expertises: {
     titre: 'Expertises',
     methode: 'Cinq étapes, du premier contact au bouclage',
+    etapesCourtes: ['Une conversation, sans engagement.', 'Ce que vous voulez céder, à qui, à quel moment.', 'Analyse, valorisation, documents de présentation.', 'Contacts, négociations, conventions.', 'Conditions vérifiées, actes signés, prix réglé.'],
     lien: 'Ouvrir la fiche',
   },
   fiche: {
     question: 'La question que vous posez',
     deroule: 'Le déroulé',
     cas: 'Les dossiers de ce tiroir',
+    casLies: 'Où elle entre dans un dossier',
     registre: 'Ouvrir le registre',
-    suite: 'Poser la question au cabinet',
+    suite: 'Votre situation ne ressemble à aucune de ces questions ? Un premier contact suffit à ouvrir votre dossier.',
+    voisines: 'Les autres chemises de la famille',
     vedette: 'Un dossier de ce tiroir',
-    registreType: `opérations de ce type au registre${ANNEE_REGISTRE ? ` ${ANNEE_REGISTRE}` : ''}`,
+    registreType: `opérations de ce type au registre${ANNEE_REGISTRE ? ` ${ANNEE_REGISTRE}` : ''}, racontées en dossier ou non`,
     avant: 'Avant d’en parler',
-    questions: {
-      cession: [
-        { q: 'Faut-il prévenir l’équipe dès le départ ?', r: 'Rarement. La confidentialité protège l’entreprise tant que rien n’est signé ; le moment et la manière d’informer se décident avec le repreneur.' },
-        { q: 'Vendre tout, ou une partie seulement ?', r: 'Les deux se font. Garder une part pour quelques années rassure souvent l’acquéreur et laisse au cédant un rôle dans la suite.' },
-      ],
-      acquisition: [
-        { q: 'Faut-il déjà avoir une cible en tête ?', r: 'Non. Un portrait précis de l’entreprise recherchée suffit pour commencer ; il évite de passer du temps sur des dossiers qui n’y répondent pas.' },
-      ],
-      'transmission-familiale': [
-        { q: 'Et si plusieurs enfants ne reprennent pas tous ?', r: 'C’est fréquent. Le montage doit alors traiter équitablement ceux qui reprennent l’entreprise et ceux qui n’y travaillent pas.' },
-        { q: 'Le cédant peut-il rester dans l’entreprise ?', r: 'Oui, pour un temps et dans un rôle défini à l’avance : transmettre les relations prend souvent plus longtemps que transmettre les parts.' },
-      ],
-      'levee-de-fonds': [
-        { q: 'Combien faut-il lever ?', r: 'Ce que le plan d’affaires justifie : un montant trop faible oblige à revenir vers les investisseurs trop tôt, un montant trop élevé coûte des parts.' },
-      ],
-      'conseil-financier-strategique': [
-        { q: 'À quel moment faire appel à un regard extérieur ?', r: 'Quand une décision engage plusieurs années : un refinancement, une association, la scission d’une activité, un investissement lourd. Ou quand les chiffres du mois ne suffisent plus à trancher.' },
-        { q: 'Faut-il un directeur financier à temps plein ?', r: 'Pas toujours. Une PME peut faire préparer un diagnostic, un reporting ou une opération de haut de bilan sans créer le poste, et garder la main sur la décision.' },
-        { q: 'Qui doit être autour de la table ?', r: 'Le dirigeant d’abord, puis selon le sujet le conseil d’administration, le comptable ou la banque : chacun lit les mêmes chiffres avec ses propres questions.' },
-      ],
-      evaluation: [
-        { q: 'Pourquoi faire évaluer son entreprise sans vouloir la vendre ?', r: 'Pour préparer une transmission à long terme, accueillir un associé, racheter les parts d’un autre, ou simplement savoir ce que l’on a construit.' },
-        { q: 'Une seule méthode suffit-elle ?', r: 'Rarement. Rentabilité, actifs et transactions comparables donnent des valeurs différentes ; c’est leur rapprochement qui donne une fourchette défendable.' },
-        { q: 'Que faut-il préparer ?', r: 'Les comptes des derniers exercices, une idée honnête des perspectives et la liste de ce qui appartient vraiment à l’entreprise, et de ce qui appartient au dirigeant.' },
-      ],
-      'montage-financier': [
-        { q: 'Un plan d’affaires, pour qui ?', r: 'Pour le dirigeant d’abord : il oblige à écrire les hypothèses. Pour la banque ou l’investisseur ensuite, qui les vérifiera une à une.' },
-        { q: 'Quelle différence entre financement et refinancement ?', r: 'Le premier porte un projet neuf ; le second réorganise des dettes existantes pour donner de l’air à la trésorerie ou préparer une opération.' },
-        { q: 'Et si les hypothèses changent ?', r: 'Un bon modèle se met à jour en quelques minutes : on y change un taux, un délai ou un volume et l’on voit tout de suite ce qui tient encore.' },
-      ],
-      reporting: [
-        { q: 'Combien d’indicateurs suivre ?', r: 'Peu : ceux qui changent une décision. Trésorerie, marges et écart au budget suffisent souvent à une réunion de direction mensuelle.' },
-        { q: 'Faut-il un nouveau logiciel ?', r: 'Pas forcément. Un bon tableau de bord part souvent des outils déjà en place ; l’effort porte sur la définition des chiffres et le rythme de leur mise à jour.' },
-        { q: 'Qui le tient à jour ?', r: 'Quelqu’un de la maison, une fois le système posé : un reporting qui dépend d’un tiers chaque mois finit par ne plus être lu.' },
-      ],
-    } as Record<string, { q: string; r: string }[]>,
+    // Questions « Avant d'en parler » : rangs dans contact.faq (matière d'exemples.json), rien d'autre (révision final3).
+    questions: { cession: [1, 2], acquisition: [3], 'transmission-familiale': [4], evaluation: [2] } as Record<string, number[]>,
+    questionDefaut: [0],
     textes: {
       cession: [
         'Vendre l’entreprise que l’on a construite se prépare longtemps avant la première offre. L’organisation, la place qu’y tient le dirigeant et la lisibilité des comptes pèsent sur ce qu’un repreneur voit. Plus la réflexion démarre tôt, plus il reste de marge pour corriger ce qui peut l’être.',

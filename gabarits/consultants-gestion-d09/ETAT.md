@@ -72,3 +72,27 @@
 
 ## Phase 3 (QA, étape heros, essai 1, 24/12)
 - Build, capture-gabarit (625 captures, 0 erreur), controle-gabarit : 0 FAIL, 1 WARN canonical-404 (qa/controle-heros.json). Aucun code modifié. apercu.png, FICHE.md, RAPPORT.md à jour. Serveur 5496 arrêté. Rien n'est commité.
+
+## Révision 1 (jury p1, 25/12)
+- JURY-1.md recopié ; REVISION-1.md : 7 F0/F1 faits, F2 faits (cas : sans « difficulté », absente du dossier), F3 bon marché faits sauf logo.
+- Changements de fond : marge verticale étroite (2,75 rem) sous 900 px au lieu du bandeau (tokens `--col-nom`) ; mot de marge en `text-orientation: sideways` et prop `court` ; fondu du mot avant relâchement (PageMarge) ; pivot posé sur la colonne de contenu, texte de la scène à 80 %, fondu du mot après la course (gsap.ts).
+- controle-gabarit : 0 FAIL, 3 WARN page-pauvre (qa/controle-revision.json) ; apercu.png recopié ; serveur 5496 arrêté. Rien n’est commité.
+
+## Révision 2 (jury p2, 25/12)
+- JURY-2.md recopié ; REVISION-2.md : 2 F1, 12 F2 et 6 F3 sur 7 faits (non fait : vide à droite des associés).
+- Changements de fond : pivot calculé image par image sous deux bornes (`motion/gsap.ts`, texte visible dès le début, course 170/135 svh) ; colle transparente + onglet de dossier (numéro d'étape, jauge) dans `PageMarge` ; enseigne horizontale sous 900 px (accueil) ; `src/data/cas.ts` (cas réécrits) ; lignes empilées ; publications retirées.
+- controle-gabarit : 0 FAIL, 0 WARN (qa/controle-revision.json) ; apercu.png recopié ; serveur 5496 arrêté. Rien n'est commité.
+
+## Révision finale (revue de collection, 25/12)
+- REVISION-collection.md : 2 F0 et 2 F1 faits. Accueil sans « chiffre déclaré par le cabinet » ; en-tête 1024-1279 compact (marge.css : sans « Accueil », « Appeler », liens nowrap) ; mot de marge, compteur et jauge peints en tranches à chaque frontière de section (PageMarge, `est-tranche`) ; pivot sans fondu final, arrivée tenue (course 190/150 svh, posé à 78/70 %) puis passation à `.entretien__nom`.
+- controle-gabarit : 0 FAIL, 0 WARN (qa/controle-revision.json) ; serveur 5496 arrêté. Rien n'est commité.
+
+## Révision final2 (jury final, 25/12)
+- JURY-final2.md recopié ; REVISION-final2.md : 4 F1 faits, F2 faits sauf objet propre par expertise (n° 17) et regroupement des champs facultatifs (socle) ; difficulté par cas absente du dossier.
+- Changements de fond : sous 900 px plus de colonne de marge (`--col-nom: 0`), enseigne horizontale en tête de chaque page puis bandeau collant de 48 px (`est-range`) ; colle au fond du chapitre du milieu d'écran (plus de tranches) ; compteur de chapitres retiré ; pivot sans fondu du texte, course 165/135 svh, départ mobile dans le bandeau ; cas groupés par type en deux colonnes, rôle du cabinet tiré de `transactions[].role`, années retirées de l'affichage.
+- controle-gabarit : 0 FAIL, 0 WARN (qa/controle-revision.json) ; apercu.png recopié ; serveur 5496 arrêté. Rien n'est commité.
+
+## Révision final3 (jury final2 → verdict final3, 25/12)
+- JURY-final3.md recopié ; REVISION-final3.md : F1 mobile fait (pivot vertical puis couché), F2 faits sauf preuves des 4 expertises (données absentes, demandées au client) ; 12 et 13 en partie.
+- Changements de fond : colle bureau qui se resserre en fin de page (`--echelle`, plus d'effacement) ; scène finale de l'accueil = 100svh − en-tête − pied (`--pied-h`) ; preuve à droite du premier écran (≥ 1100) ; associés 3 colonnes dès 600 ; filet plein + jauge dans la tranche et le bandeau.
+- controle-gabarit : 0 FAIL, 0 WARN (qa/controle-revision.json) ; apercu.png recopié ; serveur 5496 arrêté. Rien n'est commité.

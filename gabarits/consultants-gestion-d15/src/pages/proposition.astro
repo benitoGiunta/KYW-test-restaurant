@@ -2,6 +2,7 @@
 // /proposition : V2 sous une arche fermée (pleine, prune) qui porte l'avertissement de confidentialité.
 import Base from '../layouts/Base.astro';
 import Arche from '../components/Arche.astro';
+import Photo from '../components/Photo.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
@@ -25,26 +26,63 @@ const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.p
   <section class="section">
     <div class="enveloppe devis">
       <aside class="pile">
-        <Arche texte class="fermee">
-          <p class="italique avertissement">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
-        </Arche>
         <p>{fr('Une proposition porte sur un périmètre précis : ce que vous voulez obtenir, la taille de la société et le moment où vous voulez agir. Plus ces trois points sont clairs, plus la réponse l’est aussi.')}</p>
-        {expert && cabinet.labellisation_cheques?.preuve && <p class="discret">{cabinet.labellisation_cheques.preuve}</p>}
+        {expert && cabinet.labellisation_cheques?.preuve && (
+          <figure class="expert">
+            {expert.photo && <Arche class="expert__arche"><Photo src={expert.photo} sizes="7rem" /></Arche>}
+            <figcaption class="expert__tete">
+              <p class="expert__nom">{expert.nom}</p>
+              {expert.role && <p class="discret">{expert.role}</p>}
+            </figcaption>
+            <p class="expert__texte">{fr(cabinet.labellisation_cheques.preuve.replace(/^Thierry\b/, expert.nom))}</p>
+          </figure>
+        )}
         {tel && <p><a class="lien" href={tel.href}>{fr(`Appeler le ${tel.texte}`)}</a></p>}
       </aside>
       <div class="pile">
         {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <p class="note">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
         <MentionDonnees />
         <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
       </div>
     </div>
   </section>
 </Base>
+<script>
+  // Révision 2 : seuls les champs obligatoires restent visibles ; les facultatifs se replient sous un bouton (sans
+  // script, tout reste affiché).
+  const form = document.querySelector<HTMLFormElement>('.devis form');
+  const facultatifs = form ? [...form.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif')) : [];
+  if (form && facultatifs.length > 0) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lien replier';
+    b.setAttribute('aria-expanded', 'false');
+    b.textContent = `Préciser le projet (${facultatifs.length} champs facultatifs)`;
+    facultatifs[0].before(b);
+    facultatifs.forEach((c) => { c.hidden = true; });
+    b.addEventListener('click', () => {
+      const ouvert = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(ouvert));
+      facultatifs.forEach((c) => { c.hidden = !ouvert; });
+    });
+  }
+</script>
 
 <style>
   .devis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: start; }
-  .devis :global(.fermee) { max-width: 26rem; width: 100%; margin-inline: auto; --creux: clamp(5rem, 14vw, 8rem); }
-  .devis :global(.fermee .arche__dedans) { background: var(--c-accent); color: var(--c-sur-accent); min-height: 22rem; justify-content: center; }
-  .devis :global(.fermee .avertissement) { font-size: var(--t-l); line-height: 1.3; max-width: 16ch; }
+  /* Révision 2 : photo et nom sur une ligne, texte dessous en pleine largeur. */
+  .expert { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem 1.25rem; align-items: center; padding-top: 1.5rem; border-top: 1px solid var(--c-ligne); }
+  .expert :global(.expert__arche) { width: 7rem; padding: 5px; }
+  .expert__texte { grid-column: 1 / -1; }
+  .expert :global(.expert__arche .arche__dedans) { aspect-ratio: 3 / 4; height: auto; }
+  .expert__tete { display: grid; gap: 0.35rem; }
+  .expert__nom { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; }
+  .replier { justify-self: start; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .replier::after { content: ' +'; color: var(--c-accent); }
+  .replier[aria-expanded='true']::after { content: ' −'; }
+  :global(.devis .champ[hidden]) { display: none; }
+  .note { font-size: var(--t-petit); padding-left: 0.9rem; border-left: 2px solid var(--c-accent); }
+  @media (max-width: 479px) { .expert { grid-template-columns: 5.5rem minmax(0, 1fr); } .expert :global(.expert__arche) { width: 5.5rem; } }
   @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } }
 </style>

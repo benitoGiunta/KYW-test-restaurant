@@ -13,15 +13,13 @@ const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') 
 <Base title="Demander une proposition" type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
   <section class="section">
-    <div class="enveloppe pile titre-page">
-      <FilAriane etapes={ariane} />
-      <h1>Demander une proposition</h1>
-      <p class="grand vert">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
-      <p class="etroit">{fr('Restez général : le métier de l’entreprise, l’opération que vous envisagez, ce que vous attendez de nous. Les détails viendront de vive voix.')}</p>
-    </div>
-  </section>
-  <section class="section">
-    <div class="enveloppe douze">
+    <div class="enveloppe douze saisie-haut">
+      <div class="pile titre-page saisie-haut__tete">
+        <FilAriane etapes={ariane} />
+        <h1>Demander une proposition</h1>
+        <p class="avertissement">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
+        <p class="etroit">{fr('Restez général : le métier de l’entreprise, l’opération que vous envisagez, ce que vous attendez de nous. Les détails viendront lors de notre premier échange.')}</p>
+      </div>
       <div class="col-saisie pile">
         {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
         <MentionDonnees />
@@ -43,9 +41,26 @@ const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') 
 
 <style>
   .repere { font-size: var(--t-l); }
-  .douze { row-gap: calc(var(--u) * 5); }
-  @media (min-width: 900px) {
-    .douze > .col-saisie { grid-column: 1 / 8; }
-    .douze > .col-aside { grid-column: 9 / -1; }
-  }
+  .avertissement { font-weight: 600; max-width: 46ch; border-left: 3px solid var(--c-accent); padding-left: var(--u); }
 </style>
+<script>
+  // Révision final2 : champs facultatifs repliés derrière un bouton (sans script, tout reste visible) ; Formulaire du socle intact.
+  const champs = [...document.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif'));
+  if (champs.length) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bouton deplier-facultatifs';
+    b.setAttribute('aria-expanded', 'false');
+    const libelle = (ouvert: boolean) => (ouvert ? 'Masquer les précisions facultatives' : `Ajouter des précisions (${champs.length} champs facultatifs)`);
+    b.textContent = libelle(false);
+    champs[0].before(b);
+    champs.forEach((c) => (c.style.display = 'none'));
+    b.addEventListener('click', () => {
+      const ouvert = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = libelle(ouvert);
+      champs.forEach((c) => (c.style.display = ouvert ? '' : 'none'));
+      if (ouvert) champs[0].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    });
+  }
+</script>

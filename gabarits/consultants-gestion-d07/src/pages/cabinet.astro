@@ -3,9 +3,10 @@
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Portrait from '../components/Portrait.astro';
+import FiletsSituations from '../components/FiletsSituations.astro';
 import { site, e, adresseLigne } from '../data/site';
 import { cabinet, consultants, ressources } from '../data/metier';
-import { fr, telHref } from '../lib/fr';
+import { fr, de, telHref } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
 const fiche = ([
@@ -23,11 +24,16 @@ const ETAPES: Record<string, string> = {
   'Préparation': 'On réunit ce qu’un acheteur ou un investisseur demandera pour juger : analyse de la société, valeur argumentée, documents qui la présentent.',
   'Mise en œuvre': 'Place aux contacts, aux discussions et aux conventions à signer. Le conseil fait avancer avocats, comptables et banques au même pas.',
 };
+const NBSP = new RegExp('\u00A0', 'g');
+// Équipe : nom, rôle, première phrase du parcours et contact visibles ; le reste du parcours replié.
+const premiere = (t: string | null) => { if (!t) return [null, null] as const; const i = t.search(new RegExp('[.!?](\\s|$)')); return i < 0 || i > t.length - 3 ? [t, null] as const : [t.slice(0, i + 1), t.slice(i + 1).trim()] as const; };
 const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+// Numéro national collé (« 0476767600 ») : espacé comme les autres (0476 76 76 00).
+const telTexte = (t: string) => (/^0\d{9}$/.test(t) ? `${t.slice(0, 4)} ${t.slice(4, 6)} ${t.slice(6, 8)} ${t.slice(8)}` : t);
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`Qui vous accompagne chez ${e.nom} : une méthode en cinq temps, l’équipe et ses parcours${cabinet.fondation ? `, depuis ${cabinet.fondation}` : ''}.`)}>
-  <section class="section">
+  <section class="tete-encre tete-encre--filets">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>{fr(`Avec qui vous avancez`)}</h1>
@@ -35,13 +41,14 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
       {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
     </div>
   </section>
+  <FiletsSituations titre="Les quatre situations que le cabinet accompagne" />
 
   {site.methode && (
     <section class="methode" id="methode">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('La méthode, en cinq temps')}</h2>
         <ol>
-          {site.methode.map((m) => <li data-motion><h3>{m.titre}</h3>{ETAPES[m.titre.replace(/\u00A0/g, ' ')] && <p>{fr(ETAPES[m.titre.replace(/\u00A0/g, ' ')])}</p>}</li>)}
+          {site.methode.map((m) => { const d = m.texte ?? ETAPES[m.titre.replace(NBSP, ' ')] ?? null; return <li data-motion><h3>{m.titre}</h3>{d && <p>{fr(d)}</p>}</li>; })}
         </ol>
       </div>
     </section>
@@ -49,21 +56,29 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
 
   <section class="section" id="equipe">
     <div class="enveloppe">
-      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <h2 class="section__titre">{fr(`L’équipe ${de(e.nom)}`)}</h2>
       {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
       <div class="equipe">
         {consultants.map((c) => (
-          <article class="pile" id={c.id}>
-            <Portrait consultant={c} />
-            {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
-            {c.certifications && <p>{c.certifications.join(', ')}</p>}
-            {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
-            {(c.telephone || c.linkedin) && (
-              <ul class="equipe__liens">
-                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
-                {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
-              </ul>
-            )}
+          <article class="membre" id={c.id}>
+            <Portrait consultant={c} sizes="(min-width: 1200px) 260px, (min-width: 480px) 220px, 30vw" />
+            <div class="membre__texte">
+              {(c.parcours || c.certifications || (cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises'))) && (
+                <details>
+                  <summary>{fr(`Le parcours ${de(c.nom.split(' ')[0])}`)}</summary>
+                  {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+                  {c.certifications && <p>{c.certifications.join(', ')}</p>}
+                  {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+                </details>
+              )}
+              {(c.telephone || c.email || c.linkedin) && (
+                <ul class="equipe__liens">
+                  {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{telTexte(c.telephone)}</a></li>}
+                  {c.email && <li><a class="lien" href={`mailto:${c.email}`}>E-mail</a></li>}
+                  {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+                </ul>
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -75,7 +90,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
       {cabinet.atouts && cabinet.atouts_intro && (
         <div class="pile">
           <h2 class="section__titre">{cabinet.atouts_intro}</h2>
-          <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          <ul class="atouts">{cabinet.atouts.filter((a) => !/font la différence/i.test(a)).map((a) => <li>{a.charAt(0).toUpperCase() + a.slice(1)}</li>)}</ul>
         </div>
       )}
       <div class="pile">
@@ -91,7 +106,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
     </div>
   </section>
 
-  <section class="appel-bande" data-couleur="cession">
+  <section class="appel-bande" data-couleur="encre">
     <div class="enveloppe">
       <h2 class="section__titre">{fr('Mettre votre projet sur la table')}</h2>
       <p class="actions"><a class="bouton" href={u('/contact/')}>Demander un entretien</a></p>

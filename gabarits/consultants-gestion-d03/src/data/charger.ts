@@ -16,6 +16,7 @@
 //
 // Règles : aucune valeur par défaut inventée ; chaîne vide, « à confirmer », « non communiqué », tableau vide → null ;
 // les champs de type `pieces_jointes` / fichier sont retirés des formulaires (G13).
+import { registreCabinet } from './registre';
 import { lireHoraire, type Semaine } from '../lib/horaires';
 import type { Site, Champ, TypeChamp, Parcours, Actif, Personne, Realisation, Caracteristique, CodeM, Horaires } from './types';
 
@@ -144,7 +145,7 @@ function realisations(brut: any, actifs: Record<string, Actif>): Realisation[] |
 
 /** donnees.json (+ actifs.json, + fiche.json) → Site. */
 export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): Site {
-  const d = donnees;
+  const d = registreCabinet(donnees);
   const e: Brut = d.entreprise ?? d.cabinet ?? d.etablissement ?? d.restaurant ?? {};
   const adr = nul<Brut>(e.adresse);
   const zone = nul<Brut>(typeof (d.zone ?? e.zone) === 'string' ? { note: d.zone ?? e.zone } : d.zone ?? e.zone);

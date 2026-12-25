@@ -64,3 +64,46 @@
 - Contrôle complet après corrections : 0 FAIL, 6 WARN (`qa/controle-build.json`) ; captures dans `qa/captures/`.
 - Corrigé : mention « Chiffre déclaré » (études de cas), associés côte à côte à 1024, FAIL h1-accueil intermittent
   (`motion/arche.ts`, écouteur `scroll`). `apercu.png`, FICHE.md, RAPPORT.md écrits. Rien n'est commité.
+
+## Fait (révision 1, 25/12/2026)
+- Verdict JURY-1 traité : voir `REVISION-1.md` (27 corrections : 23 faites, 2 partielles, 2 non faites avec raison).
+- Nouveaux : `components/Passage.astro`, `passages` et `missions` dans `data/voix.ts` ; arche des fiches qui s'ouvre
+  (IntersectionObserver dans `[id].astro`) ; fenêtre de départ de la signature à 52svh ; h1 de l'accueil effacé par
+  `animation-timeline: scroll(root)`. `apercu.png` recopié. Contrôle : 0 FAIL, 6 WARN page-pauvre. Rien n'est commité.
+
+## Révision 2 (25/12/2026) : voir REVISION-2.md
+- Signature : h1 rangé (échelle 0,42) au lieu d'effacé ; arche ouverte jusqu'à la ligne du h1 rangé ; la porte livre
+  les cinq opérations (colonne gauche, 55-95 %). `--h1h` et `--h0` mesurés par `motion/arche.ts` (refreshInit).
+  L'animation-timeline d'opacité du h1 est retirée (plus de risque du FAIL h1-accueil intermittent).
+- Fiches : arche = phrase + preuve (registre, usages, publication) ; sans preuve, pas d'arche. Déroulé hors de l'arche.
+- controle-gabarit : 0 FAIL, 7 WARN (page-pauvre 6, image-surdimensionnee 1 corrigée après mesure).
+- Reste : arche finale 33 % à 1440 (bornée par la hauteur), geste vers une étude de cas, intros à mi-largeur.
+
+## Révision finale, revue de collection (25/12/2026) : voir REVISION-collection.md
+- Accueil ≥ 1024 : héros en deux colonnes (texte serré à gauche, arche à droite sur toute la hauteur utile) ; arche à
+  68 % de la fenêtre au premier écran, pleine hauteur (83-84 %) en fin de course ; cinq portes d'opérations sortent de
+  l'arche (50-96 %), départ mesuré par `motion/arche.ts` (`--dx`, `--dy`). Légende couchée le long du piédroit.
+- Fiches : grille 5fr/6fr aussi sans preuve (phrase à gauche, collante), intertitres `--t-l` précédés d'un grand blanc.
+- /cabinet : bouton « Lire tout le parcours » seulement si tronqué, styles en `:global` (élément créé par script).
+- /etudes-de-cas : mention « Chiffre déclaré par le cabinet » retirée.
+- controle-gabarit : 0 FAIL, 7 WARN (page-pauvre 6, image-surdimensionnee 1 : portraits de /cabinet à 390, antérieur).
+  `apercu.png` recopié. Rien n'est commité.
+
+## Révision final 2 (25/12/2026) : voir REVISION-final2.md
+- Faites : liseré de l'arche (scène `overflow: visible clip`, pas 6-9 px), portraits des associés à 15 rem sous 900 px,
+  focus des portes, preuve au repos (23 transactions, FUSACQ 2025, depuis 2009), « + » de FAQ, fil d'Ariane.
+- Reste (ordre du critique) : signature (passage cédant → repreneur dans les portes, fermeture au bouclage), une
+  grammaire d'arche pour les 8 fiches et rythme de la colonne gauche, question sous le H1 (cession, acquisition, levée,
+  transmission), page mentions légales/confidentialité (Closing SRL, BCE 0600.960.629, adresse), déliés de la didone
+  (taille optique), /etudes-de-cas repliées au mobile + filtres collants, portrait de /proposition ≥ 120 px, F3.
+- controle-gabarit : 0 FAIL, 6 WARN page-pauvre. Rien n'est commité. `apercu.png` à recopier.
+
+## Révision final 3 (25/12/2026) : voir REVISION-final3.md
+- Signature : passages des cinq opérations dans un cartouche au bas de l'arche (42-86 %), battants prune qui se ferment
+  sur « Bouclage / 23 / libellé FUSACQ complet » (86-95 %), course 150vh ; approche dans la case de la preuve (plus de
+  recouvrement, mesuré à 7 tailles). Section « Cinq entreprises » masquée quand la scène tourne ; carrousel tactile
+  sous 1280 avec timeline de vue.
+- Fiches : arche partout (repli « Elle se mène avec »), colonne gauche collante, chemin du dossier retiré sauf
+  transmission familiale. Pied : mentions légales (forme, BCE, siège). « + » FAQ en grotesque.
+- Reste : crénage « va/ve » (police sans paire), Situation repliée et /etudes-de-cas au mobile, portrait /proposition,
+  même article montage/levée. controle-gabarit : 0 FAIL, 8 WARN page-pauvre. Rien n'est commité.

@@ -15,9 +15,9 @@ export const champProjet: Champ = {
 
 export const mentionInscription = fr(`Votre e-mail et votre nom servent à vous adresser des profils d’entreprises. ${e.nom} en est responsable ; vous pouvez demander à les consulter, les corriger ou les supprimer.`);
 
-export const mentionInscriptionPage = fr(`Responsable du traitement : ${e.nom}. Vos données ne servent qu’à l’envoi de profils ; consultation, correction ou suppression sur simple demande.`);
+export const mentionInscriptionPage = mentionInscription;
 
-export const relanceInscription = { question: fr('Pas encore au carnet ?'), texte: fr('Laissez votre e-mail : les dossiers à reprendre vous arrivent directement.') };
+export const relanceInscription = { question: fr('Pas encore au carnet ?'), texte: fr('Laissez votre e-mail : vous recevez les profils d’entreprises susceptibles de vous intéresser.') };
 
 export const inscrit = fr('Merci, c’est noté : vous êtes inscrit au carnet des repreneurs.');
 
@@ -54,3 +54,57 @@ export const methodeTextes: (string | null)[] = [
   fr('On mène les contacts et les négociations, avec vos avocats, comptables et banques.'),
   fr('Les conventions sont signées : le projet est bouclé.'),
 ];
+
+// Une phrase par temps du déroulé d'acquisition (accueil). Matière : exemples.json (methode-preparation,
+// methode-mise-en-oeuvre), sans durée, livrable ni prix.
+export const tempsTextes: Record<string, string> = {
+  'Préparation': fr('Avant tout contact, on fixe ce que vous cherchez et on repère les entreprises qui y répondent : une première valeur situe chaque cible.'),
+  'Action': fr('Viennent les contacts, la valorisation de la cible choisie, le financement et les négociations, jusqu’aux conventions ; nous coordonnons avocats, comptables et banques.'),
+};
+
+// Lecture liée à une expertise (titre de ressources[] du dossier, date réelle).
+export const lectureDe: Record<string, string> = {
+  cession: 'Le Management Buy Out (MBO)',
+  'transmission-familiale': 'Le Management Buy Out (MBO)',
+  evaluation: 'Valorisation des PME',
+  'levee-de-fonds': 'Le financement par les invests régionaux',
+  'montage-financier': 'Le financement par les invests régionaux',
+};
+
+// Second paragraphe propre à chaque expertise peu documentée (révision jury 1) : reformulation du résumé et du
+// déroulé du dossier, sans durée, livrable, prix ni chiffre (interdits d'exemples.json).
+export const suiteFaq: Record<string, string> = {
+  evaluation: fr('On fait évaluer une entreprise à plusieurs moments : avant de la vendre, pour savoir d’où partir ; avant d’en racheter une, pour situer une offre ; à l’entrée d’un associé ou d’un investisseur ; lors d’une transmission familiale, quand il faut répartir les parts.'),
+  'conseil-financier-strategique': fr('Concrètement, le cabinet se place à côté du conseil d’administration, du CEO ou du CFO : dans le suivi financier courant, comme lors d’un partenariat, d’une scission, d’un refinancement ou d’une ouverture du capital. Un regard extérieur aide à trancher quand l’opération sort du quotidien.'),
+  'montage-financier': fr('Un business plan et un modèle financier servent à décider d’un investissement, à vérifier la faisabilité d’un projet, puis à convaincre une banque, un investisseur ou le vendeur d’une entreprise à racheter. Le même modèle, tenu à jour, accompagne ensuite la négociation.'),
+  reporting: fr('Le même tableau de bord sert le dirigeant, son conseil d’administration et, le jour venu, celui qui reprend ou qui finance : un reporting périodique tenu à jour évite de reconstruire les chiffres dans l’urgence d’une opération.'),
+  'transmission-familiale': fr('Le successeur n’est pas toujours prêt quand le cédant veut se retirer, et l’entreprise a son propre calendrier : on aligne ces trois plannings avant de choisir entre vente, donation et succession. La médiation familiale aide quand les attentes divergent.'),
+};
+
+// Périmètre de mission écrit à la main (révision jury 2) : énumérations du résumé du dossier, sans découpe aux
+// virgules ; rien d'ajouté au dossier.
+export const perimetres: Record<string, string[]> = {
+  'montage-financier': [fr('Business plan'), fr('Modélisation de projets d’investissement'), fr('Analyse d’opportunité et de faisabilité'), fr('Dossier de financement ou de refinancement'), fr('Dossier de levée de fonds'), fr('Dossier de rachat d’entreprise')],
+  'conseil-financier-strategique': [fr('Support du conseil d’administration, du CEO et du CFO'), fr('Gestion financière courante : reporting périodique'), fr('Diagnostic financier spécifique'), fr('Opérations de haut de bilan : partenariat, scission, acquisition, investissement'), fr('Ouverture du capital et refinancement')],
+  reporting: [fr('Conception de systèmes de reporting financier'), fr('Mise en place de tableaux de bord de gestion'), fr('Préparation de reportings périodiques')],
+};
+
+// Méthode du cabinet (/cabinet) : ce qui se passe à chaque temps. Matière : donnees.json (premier contact) et
+// exemples.json (methode-*), sans durée, livrable nommé ni prix (interdits d'exemples.json).
+export const methodeDetails: string[] = [
+  fr('Que vous soyez déjà bien avancé ou au début de votre réflexion, on se parle d’abord, sans engagement : où en est l’entreprise, où en êtes-vous.'),
+  fr('On clarifie ce que vous voulez : céder tout ou partie, reprendre, à qui, à quel moment, et ce que vous attendez pour vous et pour l’entreprise. Ce cap guide la suite.'),
+  fr('On rassemble ce dont un acquéreur ou un investisseur aura besoin pour se forger une opinion : l’analyse de l’entreprise, sa valorisation et les documents de présentation.'),
+  fr('Viennent les contacts, les échanges et les négociations. Le cabinet coordonne vos avocats, comptables et banques pour que chacun avance au même rythme.'),
+  fr('Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.'),
+];
+
+// Onglet « Vous cédez » de l'outil d'accueil (révision finale) : la question, la promesse, la mention et le succès
+// suivent l'onglet. Aucune offre inventée : le cabinet propose un premier entretien sans engagement (dossier).
+export const cederOutil = {
+  question: fr('Vous souhaitez céder votre entreprise ?'),
+  promesse: fr('Laissez votre e-mail : nous revenons vers vous pour un premier entretien, sans engagement.'),
+  envoyer: fr('Être recontacté'),
+  mention: fr(`Votre e-mail et votre nom servent seulement à vous recontacter au sujet de votre cession. ${e.nom} en est responsable ; vous pouvez demander à les consulter, les corriger ou les supprimer.`),
+  inscrit: fr('Merci, c’est noté : nous vous écrivons pour fixer un premier entretien, sans engagement.'),
+};

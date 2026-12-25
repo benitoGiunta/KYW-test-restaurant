@@ -1,13 +1,12 @@
 ---
 // Accueil : h1, mosaïque des onze et des cinq chiffres, bande des chiffres, familles, cas, bureaux, invitation.
-// Signature (motion/signature.ts) : la scène [data-scene] colle pendant 110 vh ; la case « operations » s'agrandit sur 2 × 2,
-// puis les cinq chiffres se réunissent en bande sur la dernière rangée. Sans JS ni mouvement : mosaïque puis bande statique.
+// Signature (motion/signature.ts) : la scène [data-scene] colle pendant 70 vh ; les cinq chiffres se rassemblent sur la
+// dernière rangée, chacun dans sa case, sans qu'aucune case change de taille ni perde son texte (revue de collection).
 import Base from '../layouts/Base.astro';
 import CaseChiffre from '../components/CaseChiffre.astro';
 import CasePortrait from '../components/CasePortrait.astro';
 import { e, tel } from '../data/site';
-import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
-import { chiffres } from '../data/chiffres';
+import { cabinet, consultants, references, expertise, premierEntretien, issue } from '../data/metier';
 import { fr, a } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -22,7 +21,7 @@ const lignes: Record<string, string> = {
   Transactions: 'Vendre, reprendre, transmettre ou ouvrir le capital : on tient le dossier avec vous.',
   'Conseil financier': 'Valeur, montage et chiffres de gestion, pour décider les yeux ouverts.',
 };
-const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
+// Jury final (F1, F3) : l'issue entière de chaque dossier (celle de /etudes-de-cas/), plus d'amorce coupée ; grille régulière.
 ---
 <Base title={titre} type="accueil" image={P(0)?.photo} description={fr(`${titre} : ${e.nom} accompagne la cession, la reprise et le financement des PME. Premier entretien ${premierEntretien ?? ''}.`)}>
   <div class="ouverture mosaique">
@@ -33,38 +32,34 @@ const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
   <section class="equipe-chiffres mosaique" aria-label={fr('L’équipe et les chiffres du cabinet')} data-mosaique data-motion="signature">
     <div class="scene" data-scene>
     <ul class="mo">
+      {/* Jury final 3 : ordre tenu à 6 colonnes (bureau) comme à 3 (mobile), chiffres et action intercalés parmi les
+          visages ; la 28 (laiton) ne touche jamais la case d'action par un côté. */}
       <CasePortrait consultant={P(0)} prioritaire />
       <CaseChiffre id="fondation" />
       <CasePortrait consultant={P(1)} />
-      <CaseChiffre id="bureaux" />
       <CasePortrait consultant={P(2)} />
       <CasePortrait consultant={P(3)} />
+      <CaseChiffre id="operations" />
       <li class="case case--action">
         <a class="case__lien" href={u('/contact/')}>
           <span class="case__appel">Demander un entretien</span>
-          {premierEntretien && <span>{fr(`Vous avez une cession ou une reprise en tête ? Le premier entretien est ${premierEntretien}.`)}</span>}
+          {premierEntretien && <span class="case__phrase">{fr(`Vous avez une cession ou une reprise en tête ? Le premier entretien est ${premierEntretien}.`)}</span>}
           <span class="case__suite">{fr('Prendre contact →')}</span>
         </a>
       </li>
-      {/* « operations » avant P4 : en colonne 1 sous 640 px, elle s'élargit sans changer de rangée. */}
-      <CaseChiffre id="operations" />
       <CasePortrait consultant={P(4)} />
+      <CaseChiffre id="bureaux" />
       <CasePortrait consultant={P(5)} />
-      <CaseChiffre id="fusacq" />
       <CasePortrait consultant={P(6)} />
       <CasePortrait consultant={P(7)} />
+      <CaseChiffre id="fusacq" />
+      <CasePortrait consultant={P(8)} />
+      <CasePortrait consultant={P(9)} />
       <CaseChiffre id="expertises" />
-      {equipe.slice(8).map((c) => <CasePortrait consultant={c} />)}
+      {equipe.slice(10).map((c) => <CasePortrait consultant={c} />)}
+      {/* État B de la signature seulement (bureau) : occupe la case libérée par la 28 sur 2 × 2. */}
+      <li class="case case--equipe"><a href={u('/cabinet/#equipe')}>{fr('Les onze parcours →')}</a></li>
     </ul>
-    </div>
-  </section>
-
-  <section class="section bilan" aria-labelledby="bilan-titre">
-    <div class="mosaique">
-      <h2 class="section__titre" id="bilan-titre">{fr('Le cabinet en cinq chiffres')}</h2>
-      <ul class="bande" data-bande>
-        {chiffres.map((c) => <li data-chiffre={c.id}><span class="case__valeur">{c.valeur}</span><span class="case__libelle">{c.long}</span></li>)}
-      </ul>
     </div>
   </section>
 
@@ -90,16 +85,20 @@ const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
       <div class="enveloppe pile">
         <h2 class="section__titre" id="cas-titre">{fr('Ils nous ont confié leur dossier')}</h2>
         <ul class="cases" data-motion>
-          {references.map((r, i) => (
-            <li class:list={['cas', { 'cases__or': i === 3 }]} style={`--n:${spans[i] ?? 4}`}>
+          {/* Jury final 3 (F2) : trois dossiers à l'accueil, les neuf dans les études de cas. */}
+          {references.slice(0, 3).map((r) => (
+            <li class="cas" style="--n:4">
               <a href={u(`/etudes-de-cas/#${r.id}`)}>
                 <span class="cas__client">{r.client}</span>
                 <span>{[expertise(r.expertise)?.nom, r.annee].filter(Boolean).join(', ')}</span>
                 <span class="cas__secteur">{r.secteur}</span>
+                <span class="cas__issue">{fr(issue(r) ?? r.titre)}</span>
+                <span class="cas__suite">{fr('Lire le dossier →')}</span>
               </a>
             </li>
           ))}
         </ul>
+        {references.length > 3 && <p><a class="lien" href={u('/etudes-de-cas/')}>{fr(`Les ${references.length} dossiers dans les études de cas →`)}</a></p>}
       </div>
     </section>
   )}
@@ -131,12 +130,6 @@ const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
   .ouverture { display: grid; align-content: center; gap: calc(var(--u) * 1.5); padding-block: calc(var(--u) * 3) calc(var(--u) * 2); }
   .ouverture h1 { max-width: 22ch; }
   .ouverture__chapeau { font-size: var(--t-m); color: var(--c-discret); }
-  /* 1440×900 : titre puis exactement deux rangées entières de cases de 200 px. */
-  @media (min-width: 1200px) and (min-height: 820px) { .ouverture { min-height: clamp(16rem, 100svh - var(--entete-h) - 536px, 22rem); } .ouverture h1 { max-width: 22ch; } }
-  .case__lien { display: flex; flex-direction: column; justify-content: space-between; gap: var(--u); height: 100%; text-decoration: none; }
-  .case__lien:focus-visible { outline-color: var(--c-sur-accent); outline-offset: -2px; }
-  .case__lien:hover .case__suite { text-decoration-thickness: 3px; }
-  .bilan .section__titre { margin-bottom: calc(var(--u) * 3); }
   .familles { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); }
   @media (min-width: 800px) { .familles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .famille { display: grid; gap: var(--u); align-content: start; }
@@ -147,8 +140,14 @@ const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
   .cas a { display: grid; gap: 0.35rem; align-content: space-between; height: 100%; min-height: 9rem; padding: 1.25rem; text-decoration: none; }
   .cas a:hover .cas__client, .cas a:focus-visible .cas__client { text-decoration: underline; }
   .cas__client { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; }
-  .cas__secteur { font-size: var(--t-petit); }
+  .cas__secteur { font-size: var(--t-petit); color: var(--c-discret); }
+  .case--equipe a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .case--equipe a::after { content: ''; position: absolute; inset: 0; }
+  .cas__issue { max-width: 62ch; }
+  .cas__suite { font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
   .bureaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1.5rem 1rem; }
+  @media (min-width: 900px) { .bureaux { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .bureaux { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
   .bureaux li { display: grid; align-content: start; gap: 0.25rem; border-top: 2px solid var(--c-accent); padding-top: 0.75rem; }
   .bureaux span { font-size: var(--t-petit); color: var(--c-discret); }
 </style>

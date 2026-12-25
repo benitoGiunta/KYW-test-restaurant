@@ -64,3 +64,54 @@
 - Captures pleine page : faire défiler avant la prise, sinon les vignettes en chargement différé manquent.
 - Comptes par type (15, 5, 4, 3, 1, total 28) calculés au build : à justifier dans `FICHE.md`. « 23 » (FUSACQ) est un
   autre chiffre, toujours avec son libellé complet et « chiffre déclaré par le cabinet ».
+
+## Fait (révision 1 après jury p1, 25/12/2026)
+- `JURY-1.md` (verdict calculé A_REVISER 6,65) et `REVISION-1.md` (25 corrections : 23 faites, 1 en partie — durée absente du
+  dossier, ajoutée à `a-demander-au-client.md` —, 1 non traitée — liseré kraft sous le pied, voulu).
+- Premier écran : h1 96 px, souligné « 28 opérations publiées en 2026 » → flèche (ancrage `--souligne-heros` / `--note-heros`)
+  → note 1 avec 28 entouré ; « Sommaire » sans encre. 50 % : note 6 collante avec 15 entouré. Annexe : chiffres 88 px.
+- Notes 16 px encre noire, grille 3fr/2fr ; renvois visibles partout ; folio seulement à l'accueil ; encre tracée à
+  l'ouverture (CSS, `prefers-reduced-motion: no-preference`) ; survol au stylo étendu.
+- /cabinet : note FUSACQ, tableau d'équipe, parcours repliés, portraits 120 px, téléphones normalisés. /proposition : note
+  « Aide publique », 4 champs facultatifs repliés par script de page. /etudes-de-cas : registre groupé par type, total.
+  Fiches de conseil : « Ce que la section remet », « À réunir », note « Un cas du registre » (`preparer` dans rapport.ts).
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 1 WARN (page-pauvre reporting 267). apercu.png recopié. Pas commité.
+
+## Pièges (révision 1)
+- Deux flèches ancrées sur l'accueil : noms d'ancre distincts (`--souligne-annote`/`--note-annotee` en section 3,
+  `--souligne-heros`/`--note-heros` au premier écran) ; le souligné du héros est en `nowrap` ≥ 900 px.
+- L'encre tracée est une animation au chargement, pas au défilement : une capture pleine page doit montrer les traits posés.
+
+## Fait (révision 2 après jury p2, 25/12/2026)
+- `JURY-2.md` (verdict calculé A_REVISER 6,85) et `REVISION-2.md` (20 corrections : 17 faites, 3 F3 non faites et justifiées).
+- Menu mobile en feuille numérotée ; FUSACQ une seule fois (annexe A) ; entourages réservés aux chiffres sourcés ; fiches :
+  note 1 chiffrée par section, section « Au registre » en grands chiffres, phrases au lieu de notes de construction ;
+  reporting : tableau de bord en questions ; /cabinet en une liste dépliable ; accueil : chapeau réécrit, annexe B aux associés.
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 0 WARN. apercu.png recopié. Pas commité.
+
+## Fait (révision finale, revue de collection, 25/12/2026)
+- `REVISION-collection.md` : 4 corrections faites (F0 méta-discours : 0 nœud ; titres de /expertises en encre + flèche
+  rouge ; « Société » facultative ; section annotée au stylo dans les 8 fiches, soulignés sur /cabinet, /contact,
+  /etudes-de-cas, /proposition). Build OK ; `qa/controle-revision.json` : 0 FAIL, 0 WARN ; apercu.png recopié. Pas commité.
+- Piège : une seule section `.section--annotee` par page (noms d'ancre uniques) ; numéros des notes des fiches calculés
+  dans l'ordre du DOM (`nAction`, `nRep`, `nRecu`, `nTdb`).
+
+## Fait (révision final 2 après jury final, 25/12/2026)
+- `JURY-final2.md` (verdict calculé A_REVISER 7,2) et `REVISION-final2.md` (20 corrections : 16 faites, 4 en partie — lien note-texte
+  hors note 3 des fiches, enjeu et difficulté des cas absents du dossier, menu sans action ni adresse —).
+- Encre posée sans animation (cause du F0 de la flèche section 3) ; appel de note = numéro cerclé, repris par « Note ① » ;
+  « Mise en œuvre » en trait de marge (ancre de la flèche) ; feuillet 88 % au bureau ; /cabinet en grille de fiches ; registre des
+  fiches en un tableau ; études de cas repliées, fiche opération / rôle / ce que le cabinet a fait / issue / entreprise ;
+  tableau de bord du reporting supprimé ; folios retirés.
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 1 WARN page-pauvre. apercu.png non recopié (seule la note 1 du premier écran a
+  changé). Pas commité.
+
+## Fait (révision final 3 après jury final 2, 25/12/2026)
+- `JURY-final3.md` (verdict calculé A_REVISER 6,95) et `REVISION-final3.md` (22 corrections : 17 faites, 1 faite autrement — encre
+  statique, le cahier interdit le tracé animé —, 1 en partie — marge droite des listes basses des fiches —, 3 non faites et justifiées).
+- Fiches de conseil : plus de compte d'opérations « qui l'ont demandée » (déroulé type seulement), listes « Ce que vous recevez » /
+  « À réunir » supprimées, repère annoté (souligné court, flèche, note) ; tête de fiche en grande composition (chiffre ou mot entouré).
+- Études de cas : trois cas ouverts en tête ; annexe A : « 15 + 5 + 4 + 3 + 1 = 28 » à l'encre ; associés en portraits de 220 px ;
+  menu avec entretien et adresse ; notes de publication « La demander au cabinet ».
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 3 WARN page-pauvre (conseil stratégique 285, montage 299, reporting 245 : fiches courtes voulues). apercu.png recopié. Pas commité.
+- Piège : un souligné en milieu de ligne fait barrer la suite du texte par la flèche ancrée ; toujours un `<br class="saut">` après.

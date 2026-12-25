@@ -70,3 +70,23 @@
 - Ne pas nommer la chemise (li) pour la VT de fermeture : nommer l'onglet.
 - Ce que l'accueil contient dans les fenêtres (`dialog`) compte comme texte de l'accueil pour phrases-copiees.
 - `frProfond` parcourt la voix : n'y mettre que des chaînes (pas de fonction).
+
+## Révision 2 (JURY-2, 25/12/2026) : FAITE. Non commité.
+- Voir `REVISION-2.md`. Contrôle `qa/controle-revision.json` : 0 FAIL, 7 WARN (page-pauvre ×4, phrases-copiees-accueil ×3). Preuves `qa/revision-2/`.
+- Nature d'un dossier = opération du registre (`nature()` dans `data/metier.ts`), partout ; /etudes-de-cas : filtres par opération (radio + `:has`), index collant ≥ 1024.
+- Pièges : onglets du tiroir rehaussés (78/84/100 px), secteur à la ligne (pas d'ellipse : FAIL texte-hors-ecran).
+
+## Révision finale (REVUE-COLLECTION, 25/12/2026) : FAITE. Non commité.
+- Voir `REVISION-collection.md`. Contrôle 0 FAIL, 9 WARN. Preuves `qa/revision-finale/`. `apercu.png` recopié.
+- Tiroir : 1 couloir < 40rem, 2 en quinconce ≥ 40rem, 3 au tiers ≥ 52rem ; texte de l'onglet dans la bande --pas ; soulèvement 5 px (3 px en couloir unique). Héros < 1200 : titre, actions, tiroir.
+- Pages intérieures : `Facade` avec slot `titre` = chemise tirée (h1 sur l'onglet, `rang` = couloir).
+- Piège : le soulèvement (translate) mord la bande de l'onglet précédent ; garder bande − contenu ≥ soulèvement.
+
+## Révision final 2 (JURY-final2, 25/12/2026) : FAITE. Non commité.
+- Voir `REVISION-final2.md`. Contrôle 0 FAIL, 7 WARN. Preuves `qa/revision-final2/`.
+- Textes de dossier réduits au fait : `AU_FAIT` dans `data/metier.ts` ; `nature()`/`role()` appariés par le titre BRUT (`TITRES_BRUTS`), deux titres ayant changé.
+- Reste : registre en intercalaires filtrables (F2), phrases copiées de l'accueil, F3 de bascule/404.
+
+## Révision final 3 (JURY-final3, 25/12/2026) : FAITE. Non commité.
+- Voir `REVISION-final3.md`. Preuves `qa/revision-final3/`. Registre complet déplacé sur /etudes-de-cas (#registre), compteurs à l'accueil ; questions des fiches = rangs de `contact.faq` ; `LIES` accepte des `ids` (transmission familiale, reporting).
+- Reste : onglet rogné à mi-bascule, bandeaux intérieurs (étiquette, onglets vides), un moment propre par fiche d'expertise.

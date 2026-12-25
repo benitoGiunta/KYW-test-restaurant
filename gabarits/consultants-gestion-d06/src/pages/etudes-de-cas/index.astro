@@ -3,30 +3,43 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
-import { references, transactions, expertise } from '../../data/metier';
+import { references, transactions, expertise, issue } from '../../data/metier';
+const VISIBLES = 8;
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const types = [...new Set(references.map((r) => r.expertise).filter(Boolean))].map((id) => ({ id: id!, nom: expertise(id!)?.nom ?? id!, n: references.filter((r) => r.expertise === id).length }));
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
   description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
   <div class="enveloppe entete-page pile">
     <FilAriane etapes={ariane} />
     <h1>Études de cas</h1>
-    <p class="chapeau">{fr('Qui vendait, qui reprenait, ce que nous avons fait. Ouvrez une case pour lire l’histoire.')}</p>
+    <p class="chapeau">{fr('Des dossiers récents en une phrase, la situation et notre rôle à déplier, puis le registre des opérations.')}</p>
   </div>
-  <div class="enveloppe">
+  <div class="enveloppe pile">
+    {/* Filtre par type d'opération (jury p2) : caché sans script, tout reste visible. */}
+    <div class="filtre" role="group" aria-label={fr('Filtrer les dossiers par type d’opération')} data-filtre hidden>
+      <button type="button" aria-pressed="true" data-type="">{fr(`Tous (${references.length})`)}</button>
+      {types.map((t) => <button type="button" aria-pressed="false" data-type={t.id}>{fr(`${t.nom} (${t.n})`)}</button>)}
+    </div>
     <ul class="cases">
-      {references.map((r) => (
-        <li class="pile" id={r.id} style="--n:4">
-          <h2>{r.client}</h2>
-          <p class="case__libelle">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-          {r.intervention && <p>{r.intervention}</p>}
-          {(r.contexte || r.resultat) && (
+      {/* Jury final (F1) : un dossier à la une (secteur en titre court, issue en second niveau), les huit autres en grille
+          régulière. Aucun intervenant par dossier dans le données : pas de portrait (demandé au client). */}
+      {references.map((r, i) => (
+        <li class:list={['cas', { 'cas--une': i === 0 }]} id={r.id} data-type={r.expertise} style={`--n:${i === 0 ? 12 : 3}`}>
+          {i === 0 && r.secteur ? (
+            <div class="une__tete"><p class="case__libelle">{expertise(r.expertise)?.nom}</p><p class="une__secteur">{fr(r.secteur.charAt(0).toUpperCase() + r.secteur.slice(1))}</p></div>
+          ) : <p class="case__libelle">{[expertise(r.expertise)?.nom, r.secteur].filter(Boolean).join(' · ')}</p>}
+          {/* Revue de collection (F1) : l'issue (15 à 20 mots) en titre ; sans issue publiée (R-Medic), l'opération. */}
+          <h2 class="cas__titre">{fr(issue(r) ?? r.titre)}</h2>
+          <p class="cas__client">{r.client}</p>
+          {(r.contexte || r.intervention || r.resultat) && (
             <details>
-              <summary>Lire la suite</summary>
+              <summary>{fr('La situation et notre rôle')}</summary>
               <div class="pile">
                 {r.contexte && <><h3>Au départ</h3><p>{r.contexte}</p></>}
+                {r.intervention && <><h3>Notre rôle</h3><p>{r.intervention}</p></>}
                 {r.resultat && <><h3>Ensuite</h3><p>{r.resultat}</p></>}
               </div>
             </details>
@@ -35,18 +48,46 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
       ))}
     </ul>
   </div>
+  <script>
+    const f = document.querySelector<HTMLElement>('[data-filtre]');
+    const cas = Array.from(document.querySelectorAll<HTMLElement>('li.cas[data-type]'));
+    if (f) {
+      f.hidden = false;
+      f.addEventListener('click', (ev) => {
+        const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-type]');
+        if (!b) return;
+        f.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        cas.forEach((li) => { li.hidden = !!b.dataset.type && li.dataset.type !== b.dataset.type; });
+      });
+    }
+    const ouvrir = () => { const li = location.hash && document.getElementById(location.hash.slice(1)); if (li) li.querySelector('details')?.setAttribute('open', ''); };
+    ouvrir(); addEventListener('hashchange', ouvrir);
+  </script>
   {transactions.length > 0 && (
     <section class="section" id="registre">
       <div class="enveloppe pile">
-        <h2 class="section__titre">{fr(`Le registre : ${transactions.length} opérations`)}</h2>
+        <h2 class="section__titre">{fr(`Le registre des opérations`)}</h2>
         <ul class="registre">
-          {transactions.map((t) => (
+          {transactions.slice(0, VISIBLES).map((t) => (
             <li>
               <span>{t.titre}</span>
               <span class="case__libelle">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
             </li>
           ))}
         </ul>
+        {transactions.length > VISIBLES && (
+          <details class="repli">
+            <summary>{fr(`Voir les ${transactions.length - VISIBLES} autres opérations`)}</summary>
+            <ul class="registre">
+              {transactions.slice(VISIBLES).map((t) => (
+                <li>
+                  <span>{t.titre}</span>
+                  <span class="case__libelle">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
       </div>
     </section>
@@ -56,14 +97,31 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 <style>
   summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; color: var(--c-accent); }
   details h3 { font-size: var(--t-m); }
+  /* Carte : libellé, issue en titre (serif, taille moyenne), client et détail en corps ; le dépli toujours en bas. */
+  li.cas { display: flex; flex-direction: column; gap: 0.75rem; }
+  .cas h2.cas__titre { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.25; font-weight: 500; text-wrap: pretty; }
+  .cas__client { font-weight: 500; }
+  .case__libelle { color: var(--c-discret); }
+  @media (min-width: 768px) and (max-width: 1199px) { li.cas:not(.cas--une) { grid-column: span 6; } }
+  li.cas--une { border-top: 4px solid var(--c-accent); }
+  .une__secteur { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.05; }
+  .cas--une h2.cas__titre { font-size: var(--t-l); max-width: 34ch; }
+  @media (min-width: 900px) {
+    li.cas--une { display: grid; grid-template-columns: 5fr 7fr; column-gap: 3rem; row-gap: 0.75rem; align-items: start; }
+    .cas--une .une__tete { grid-row: 1 / span 2; display: grid; gap: 0.5rem; }
+    .cas--une details { grid-column: 1 / -1; }
+  }
+  .cas details { margin-top: auto; }
+  li.cas[hidden] { display: none; }
+  .filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .filtre[hidden] { display: none; }
+  .filtre button { min-height: 44px; padding: 0.4rem 1rem; border: 1px solid var(--c-ligne); background: transparent; color: inherit; font: inherit; white-space: normal; cursor: pointer; }
+  .filtre button[aria-pressed='true'] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-sur-accent); }
+  .cas__etiquette { display: block; font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-accent); }
+  .repli > summary { font-weight: 500; }
   li { align-content: start; }
   li:has(details[open]) { grid-column: 1 / -1; }
   .registre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2rem; }
   .registre li { display: grid; gap: 0.25rem; padding-block: 1rem; border-top: 1px solid var(--c-ligne); }
   .registre .case__libelle { color: var(--c-discret); }
 </style>
-<script>
-  const ouvrir = () => document.getElementById(location.hash.slice(1))?.querySelector('details')?.setAttribute('open', '');
-  ouvrir();
-  addEventListener('hashchange', ouvrir);
-</script>

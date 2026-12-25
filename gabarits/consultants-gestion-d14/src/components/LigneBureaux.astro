@@ -17,7 +17,7 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
           <address>{b.rue}<br />{b.localite}</address>
           {b.tel && <p><a class="panneau__tel" href={b.tel.href}>{b.tel.texte}</a></p>}
         </div>
-        <p class="panneau__choisir"><a href={entretien(b.commune)}>{fr(`Choisir ${b.commune}`)}</a></p>
+        <p class="panneau__choisir"><a href={entretien(b.commune)}>{fr(`Demander un entretien à ${b.commune}`)}</a></p>
         {b.region && <p class="panneau__region">{fr(`Bureau ${b.region}`)}</p>}
         <p class="panneau__commune">{b.commune}</p>
       </div>
@@ -37,7 +37,7 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
           <div class="station__fiche">
             <address>{b.rue}<br />{b.localite}</address>
             {b.tel && <p><a href={b.tel.href}>{b.tel.texte}</a></p>}
-            <p><a href={entretien(b.commune)}>{fr(`Choisir ${b.commune}`)}</a></p>
+            <p><a href={entretien(b.commune)}>{fr(`Demander un entretien à ${b.commune}`)}</a></p>
           </div>
         </li>
       ))}
@@ -56,6 +56,7 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
     const panneau = reseau.querySelector<HTMLElement>('.panneau');
     const fondu = document.documentElement.classList.contains('motion');
     if (fondu) vues.forEach((v, k) => { v.hidden = false; v.classList.toggle('est-masquee', k > 0); });
+    reseau.setAttribute('data-replie', '');
     let actif = 0;
     const montrer = (i: number, annoncer: boolean) => {
       if (i === actif) return;
@@ -99,11 +100,19 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
   .trace-vertical .station.est-active::before { border-color: var(--c-accent); }
   .trace-vertical .station:not(:last-child)::after { background: linear-gradient(var(--c-trait), var(--c-trait)) no-repeat 0 0 / 100% 0%, var(--c-ligne); transition: background-size 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s; }
   .trace-vertical .station.est-atteinte:not(:last-child)::after { background-size: 100% 100%, auto; }
+  /* Liste compacte (JS présent, sous 900 px) : seule la station active montre son adresse ; toucher un nom l'ouvre. */
+  @media (max-width: 899.98px) {
+    [data-replie] .station:not(.est-active) { padding-bottom: calc(var(--u) * 0.75); }
+    [data-replie] .station:not(.est-active) .station__fiche { display: none; }
+    [data-replie] .station:not(.est-active) .station__bouton { font-size: 1.125rem; font-weight: 500; }
+    [data-replie] .station:not(.est-active) .station__bouton::after { content: ' +'; color: var(--c-discret); font-weight: 400; }
+    [data-replie] .station::before { top: 12px; }
+  }
 
   @media (min-width: 900px) {
-    /* Grand panneau sur 10 colonnes de 12, qui glisse de 2 colonnes le long de la ligne (--p de 0 à 1). Plaque de
+    /* Grand panneau sur toute la grille (bords du h1 et du bouton), fixe : seule la flèche suit la station. Plaque de
        station : adresse et téléphone en haut, commune posée en bas, au-dessus de la flèche qui désigne la station. */
-    .panneau { position: relative; display: grid; width: calc(100% * 10 / 12); min-height: 42vh; padding: calc(var(--u) * 3) calc(var(--u) * 3.5) calc(var(--u) * 2.5); background: var(--c-accent); color: #fff; --focus: #fff; translate: calc(var(--p) * 20%) 0; }
+    .panneau { position: relative; display: grid; width: 100%; min-height: 30vh; padding: calc(var(--u) * 3) calc(var(--u) * 3.5) calc(var(--u) * 2.5); background: var(--c-accent); color: #fff; --focus: #fff; }
     .panneau__vue { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto auto; column-gap: calc(var(--u) * 4); }
     .panneau__infos { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u) calc(var(--u) * 4); font-size: var(--t-m); line-height: 1.35; }
     .panneau__tel { display: inline-flex; align-items: center; min-height: 32px; font-weight: 800; font-size: var(--t-l); text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px; transition: background-size 0.3s; }
@@ -113,7 +122,7 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
     .panneau__choisir a:hover { text-decoration-thickness: 2px; }
     .panneau__region { grid-column: 1 / -1; grid-row: 3; align-self: end; margin-bottom: 0.2em; font-size: var(--t-l); font-weight: 500; line-height: 1.2; }
     .panneau__commune { grid-column: 1 / -1; grid-row: 4; align-self: end; font-size: calc(var(--t-xxl) * 0.86); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; max-width: none; }
-    .panneau__fleche { position: absolute; top: calc(100% - 1px); left: calc(((var(--i) + 0.5) / var(--n) - var(--p) / 6) * 120%); width: 0; height: 0; border-inline: 11px solid transparent; border-top: 13px solid var(--c-accent); translate: -50% 0; }
+    .panneau__fleche { position: absolute; top: calc(100% - 1px); left: calc((var(--i) + 0.5) / var(--n) * 100%); width: 0; height: 0; border-inline: 11px solid transparent; border-top: 13px solid var(--c-accent); translate: -50% 0; }
 
     .reseau__voie { position: relative; margin-top: calc(var(--u) * 2.5); }
     .reseau__trace { display: block; position: absolute; left: 0; top: 4px; width: 100%; height: 4px; }

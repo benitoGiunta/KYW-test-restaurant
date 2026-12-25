@@ -7,8 +7,9 @@ import Note from '../components/rapport/Note.astro';
 import Renvoi from '../components/rapport/Renvoi.astro';
 import Vignette from '../components/rapport/Vignette.astro';
 import { e } from '../data/site';
-import { cabinet, consultants, ressources, transactions, premierEntretien } from '../data/metier';
+import { cabinet, consultants, ressources, transactions, premierEntretien, references } from '../data/metier';
 import { conseil, operations, parType, publication, annee } from '../data/rapport';
+import { transactionsDe } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -17,6 +18,11 @@ const [transactionsFam, conseilFam] = [cabinet.familles_services?.[0] ?? null, c
 const pubValeur = publication(ressources, 'Valorisation');
 const pubInvests = publication(ressources, 'invests');
 const fusacq = cabinet.chiffres?.[0] ?? null;
+// Final 3 : la note 6 donne une preuve (un cas publié et son issue) au lieu de redire la ventilation de l'annexe A.
+const casNote = references.find((r) => r.id === 'synaco' && r.resultat) ?? references.find((r) => r.expertise === 'cession' && r.resultat) ?? null;
+const associes = consultants.filter((c) => /^associ/i.test(c.role ?? ''));
+// Période du registre : années des transactions publiées (2026 dans le dossier).
+const an = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].sort().join('-');
 
 // Phrase du résumé à souligner, section par section.
 const cibles: Record<string, string> = {
@@ -57,20 +63,14 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
     <div class="enveloppe">
       <h1>{titreH1}</h1>
       <div class="marge heros__corps">
-        <p class="chapeau">{fr('Reporting, modélisation, évaluation, conseil stratégique : quatre sections, le plus souvent en support des transactions que Closing accompagne.')}</p>
-        <p class="pleine"><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
-        <div class="heros__sommaire">
-          <div class="releve">
-            <h2 class="heros__titre-sommaire"><Entoure>Sommaire</Entoure></h2>
-            <Fleche />
-          </div>
-          <Fleche bas />
-        </div>
-        {conseilFam && (
-          <Note n={1}>
-            <p><cite>{conseilFam.titre}.</cite> {conseilFam.texte}</p>
-          </Note>
-        )}
+        <p class="chapeau">{fr(`Vendre ou reprendre une entreprise, la transmettre, lever des fonds, l’évaluer : ${e.nom} conduit l’opération et l’appuie de son conseil financier. Au registre :`)} <span class="insec"><span class="souligne">{fr(`${transactions.length} opérations en ${an}`)}</span>.<Renvoi n={1} /></span></p>
+        <p class="heros__action"><a class="bouton bouton--principal" href={u('/proposition/')}><span>Demander une proposition<span class="long"> de mission</span></span></a></p>
+        <Note n={1}>
+          <p class="note__chiffre"><Entoure trace="chiffre">{transactions.length}</Entoure></p>
+          <p>{fr('Les opérations accompagnées en 2026 : chaque ligne nomme l’entreprise, son secteur et, le cas échéant, le rôle du cabinet.')} <a class="note__lien" href={u('/etudes-de-cas/#registre')}>{fr('Lire le registre')}</a></p>
+        </Note>
+        <Fleche variante="heros" />
+        <h2 class="heros__titre-sommaire">Sommaire</h2>
         <ol class="sommaire">
           {sommaire.map((s) => <li><a href={`#${s.ancre}`}><span class="sommaire__num">{s.num}</span><span>{s.titre}</span></a></li>)}
         </ol>
@@ -92,13 +92,12 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
             </div>
             <Note n={n}>
               {i === 0 && cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
-              {i === 1 && pubValeur && <p>{fr('Publication du cabinet')}{annee(pubValeur.date) && `, ${annee(pubValeur.date)}`}{'\u00A0: '}<cite>{pubValeur.titre}</cite></p>}
-              {i === 2 && pubInvests && <p>{fr('Publication du cabinet')}{annee(pubInvests.date) && `, ${annee(pubInvests.date)}`}{'\u00A0: '}<cite>{pubInvests.titre}</cite></p>}
-              {i === 3 && cabinet.atouts && cabinet.atouts_intro && <p>{cabinet.atouts_intro} <cite>{cabinet.atouts[0]}</cite></p>}
+              {i === 1 && pubValeur && <p>{fr('Publication du cabinet')}{annee(pubValeur.date) && `, ${annee(pubValeur.date)}`}{'\u00A0: '}<cite>{pubValeur.titre}</cite> <a class="note__lien" href={u('/contact/')}>{fr('La demander au cabinet')}</a></p>}
+              {i === 2 && pubInvests && <p>{fr('Publication du cabinet')}{annee(pubInvests.date) && `, ${annee(pubInvests.date)}`}{'\u00A0: '}<cite>{pubInvests.titre}</cite> <a class="note__lien" href={u('/contact/')}>{fr('La demander au cabinet')}</a></p>}
+              {i === 3 && <p>{fr('Joignez à la demande les tableaux que la direction suit aujourd’hui, même incomplets : le travail part de ces chiffres.')} <a class="note__lien" href={u('/expertises/reporting/')}>{fr('Lire la section')}</a></p>}
             </Note>
             {fleche(i) && cible && <Fleche ancree />}
           </div>
-          <p class="folio" aria-hidden="true"></p>
         </div>
       </section>
     );
@@ -106,12 +105,15 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
 
   <section class="section" id="s5">
     <div class="enveloppe">
-      <div class="tete"><span class="tete__num">5</span><h2>Transactions</h2></div>
+      <div class="tete"><span class="tete__num">5</span><h2>Transactions<Renvoi n={6} /></h2></div>
       <div class="marge">
         <ul class="lignes">
           {operations.map((x) => (
             <li>
-              <h3><a href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h3>
+              <div>
+                <h3><a href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h3>
+                {transactionsDe(x.id).length > 0 && <p class="compte">{transactionsDe(x.id).length} au registre</p>}
+              </div>
               <div>
                 <p class="question">{x.resume}</p>
                 <p class="reponse">{fr(reponses[x.id] ?? '')}</p>
@@ -119,21 +121,19 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
             </li>
           ))}
         </ul>
-        {transactionsFam?.texte && <Note n={6}><p><cite>{transactionsFam.titre}.</cite> {transactionsFam.texte}</p></Note>}
+        <Note n={6}>{casNote && <p><cite>{fr(`Cas publié, ${casNote.client}`)}</cite>{casNote.secteur && fr(` (${casNote.secteur})`)}{'\u00A0: '}{casNote.resultat} <a class="note__lien" href={u(`/etudes-de-cas/#${casNote.id}`)}>{fr('Lire le cas')}</a></p>}{transactionsFam?.texte && <p><cite>{transactionsFam.titre}.</cite> {transactionsFam.texte}</p>}</Note>
         <p><a class="renvoi-proposition" href={u('/proposition/')}>Demander une proposition de transaction</a></p>
       </div>
-      <p class="folio" aria-hidden="true"></p>
     </div>
   </section>
 
   <section class="section" id="annexe-a">
     <div class="enveloppe">
       <p class="surtitre">Annexe A</p>
-      <h2 class="section__titre">Opérations par type</h2>
-      <p class="chapeau">{fr('Comptées une à une dans le registre des transactions publiées par le cabinet.')}</p>
+      <h2 class="section__titre">{fr(`Opérations ${an}, par type`)}</h2>
       <dl class="chiffres">
         {parType.map(([type, n]) => <div><dt>{fr(type)}</dt><dd>{n}</dd></div>)}
-        <div class="chiffres__total"><dt>opérations au registre</dt><dd><Entoure trace="chiffre">{transactions.length}</Entoure></dd></div>
+        <div class="chiffres__total"><dt>{fr(`opérations en ${an}`)}</dt><dd><span class="addition" aria-hidden="true">{parType.map(([, n]) => n).join(' + ')} =</span><Entoure trace="chiffre">{transactions.length}</Entoure></dd></div>
       </dl>
       {fusacq && (
         <div class="marge source-bloc">
@@ -142,12 +142,11 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
             <Fleche />
           </div>
           <Note n={7}>
-            <p>{fr(`${fusacq.valeur} ${fusacq.libelle}. Chiffre déclaré par le cabinet.`)}</p>
+            <p>{fr(`${fusacq.valeur} ${fusacq.libelle}.`)}</p>
           </Note>
         </div>
       )}
       <p><a class="renvoi-proposition" href={u('/etudes-de-cas/')}>Lire les opérations une à une</a></p>
-      <p class="folio" aria-hidden="true"></p>
     </div>
   </section>
 
@@ -155,13 +154,13 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
     <div class="enveloppe">
       <p class="surtitre">Annexe B</p>
       <h2 class="section__titre">Équipe</h2>
-      <ul class="equipe">
-        {consultants.map((c) => (
-          <li><Vignette c={c} /><p><strong>{c.nom}</strong><span>{c.role}</span></p></li>
+      <p class="chapeau">{fr(`Les ${associes.length} associés du cabinet ; l’équipe compte ${consultants.length} personnes.`)}</p>
+      <ul class="equipe equipe--associes">
+        {associes.map((c) => (
+          <li><Vignette c={c} grand /><p><strong>{c.nom}</strong><span>{c.role}</span></p></li>
         ))}
       </ul>
-      <p><a class="renvoi-proposition" href={u('/cabinet/')}>Parcours de chacun sur la note du cabinet</a></p>
-      <p class="folio" aria-hidden="true"></p>
+      <p><a class="renvoi-proposition" href={u('/cabinet/#equipe')}>{fr(`Les ${consultants.length} personnes et leur parcours`)}</a></p>
     </div>
   </section>
 
@@ -177,26 +176,30 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
           <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
         </div>
       </div>
-      <p class="folio" aria-hidden="true"></p>
     </div>
   </section>
 </Base>
 
 <style>
   .heros { padding-top: calc(var(--u) * 3); }
-  .heros h1 { margin-bottom: calc(var(--u) * 2); max-width: 17em; }
+  .heros h1 { margin-bottom: calc(var(--u) * 2); max-width: 15em; font-size: clamp(2.125rem, 0.6rem + 6vw, 6rem); }
   .heros__corps { row-gap: var(--u); }
   .heros__titre-sommaire { font-size: var(--t-l); }
-  .heros__titre-sommaire :global(.entoure) { padding-inline: 0.6em; margin-left: 0; }
-  .heros .releve { padding-block: 0.5rem; }
+  .heros__titre-sommaire { margin-top: var(--u); }
+  .heros__corps :global(.note__chiffre) { font-family: var(--f-titre); font-size: clamp(2.5rem, 1rem + 3.4vw, 4rem); line-height: 1; margin-block: 0.3rem 0.6rem; color: var(--c-texte); }
+  @media (max-width: 899px) { .heros__corps :global(.note__chiffre) { font-size: 1.75rem; } }
+  @media (max-width: 399px) { .heros__action .long { display: none; } }
+  .compte { margin-top: 0.35rem; font-size: var(--t-petit); }
+  @media (min-width: 900px) { #s5 :global(.note) { position: sticky; top: calc(var(--entete-h) + 2rem); grid-row: 1 / span 2; } }
+  #annexe-a :global(.chiffres dd) { font-size: clamp(2rem, 0.6rem + 5.6vw, 5.5rem); }
   @media (min-width: 900px) {
-    .heros__corps > :global(.note) { grid-row: 3 / span 2; }
-    .heros__corps > .sommaire { grid-column: 1; }
+    .heros__corps > :global(.note) { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+    .heros__corps > .sommaire, .heros__corps > .heros__titre-sommaire, .heros__action { grid-column: 1; }
   }
   .tete__lien { display: inline; padding-block: 2px; text-decoration: none; }
   .suite { margin-top: var(--u); }
   .question { font-family: var(--f-titre); font-size: var(--t-m); }
-  .reponse { color: var(--c-discret); }
+  .reponse { color: var(--c-texte); font-size: var(--t-texte); }
   dt { order: 0; }
   .source-bloc { margin-block: calc(var(--u) * 2); }
   .source { margin-top: 0; }

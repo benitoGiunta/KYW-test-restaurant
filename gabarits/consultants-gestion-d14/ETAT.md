@@ -44,6 +44,25 @@
 - Build OK, captures complètes, `qa/controle-build.json` : 0 FAIL, 7 WARN `page-pauvre`. `apercu.png`, `FICHE.md`,
   `RAPPORT.md` écrits. Correction : noms de la plaque /cabinet sur deux rangs (`Plaque.astro`, `.plaque--dense`).
 
+## Révision 1 (jury p1) : FAITE
+- Détail et preuves : `REVISION-1.md`. Contrôle : 0 FAIL, 5 WARN page-pauvre (`qa/controle-revision.json`).
+- Fichiers : `index.astro` (h1, bande du chiffre), `LigneBureaux.astro` (repli mobile, panneau fixe), `motion/ligne.ts` (70 vh),
+  `contact.astro` + `Panneaux.astro` (formulaire d'abord, liste sur un tracé), `cabinet.astro` + `Portrait.astro` (cadre commun),
+  `etudes-de-cas/index.astro` (groupes, détails), `expertises/[id].astro` (plaque, cas liés, sans atouts), `Plaque.astro`, `voix.ts`.
+
+## Révision 2 (jury p2) : FAITE
+- Détail et preuves : `REVISION-2.md`. Contrôle : 0 FAIL, 6 WARN (`qa/controle-revision.json`).
+- Signature de l'accueil = cinq temps de la méthode suivis sur un cas au choix (`components/LigneParcours.astro`,
+  `data/parcours.ts`) ; `LigneBureaux.astro` n'est plus utilisé ; bureaux en liste (`Panneaux.astro compacte`).
+- Fichiers : `index.astro`, `cabinet.astro`, `etudes-de-cas/index.astro`, `expertises/[id].astro`, `proposition.astro`,
+  `Plaque.astro`, `Ligne.astro`, `Personne.astro`, `Panneaux.astro`, `voix.ts` (`concret`), `base.css` (`.coiffe`).
+
+## Révision finale (revue de collection) : FAITE
+- Détail et preuves : `REVISION-collection.md`. Contrôle : 0 FAIL, 6 WARN (`qa/controle-revision.json`).
+- Épinglage du seul bloc `[data-reseau]` sous l'en-tête ; h1 resserré, panneau compact (ligne au pli à 1440) ; panneau
+  réservé à `html.motion` (cinq temps visibles en mouvement réduit) ; cas suivi sans déroulé générique ; plaque des
+  fiches = place de la mission (temps 3 et 4) ; études de cas : année, ligne d'issue, détail replié ; `fait()` dans `metier.ts`.
+
 ## Reste
 - Hors gabarit : `pitch_galerie` demandé par la critique à reporter dans `directions.json` et la galerie.
 
@@ -55,3 +74,18 @@
 - Liens de 14 px dans les plaques : `inline-block`, `min-height: 24px` (sinon WARN `cible-trop-petite`).
 - Le socle force `[hidden] { display: none !important }` : un fondu entre vues passe par une classe (`est-masquee`).
 - La course d'épinglage dépend de `innerHeight` (120 vh) ; `ScrollTrigger.refresh()` en rAF après création.
+
+## Révision final 2 (jury final) : FAITE (en partie)
+- Détail et preuves : `REVISION-final2.md`. Contrôle : 0 FAIL, 7 WARN (page-pauvre 5, image-surdimensionnee 1, phrases-copiees-accueil 1) (`qa/controle-revision.json`).
+- Fichiers : `LigneParcours.astro` (ligne au-dessus du panneau, bloc plein écran, dossier du cas qui s'enrichit, frise verticale réduite 900-1279),
+  `index.astro` (bande 23 stations, chiffre sous le h1), `Plaque.astro` (ligne horizontale ≥ 1280), `expertises/[id].astro` (« Mise en œuvre »,
+  « en 2026 »), `expertises/index.astro`, `etudes-de-cas/index.astro` (résumé structuré, un lien), `cabinet.astro` (lignes compactes < 600,
+  summary en lien, plus de « … »), `Panneaux.astro`, `404.astro` ; `directions.json` d14 (signature réalignée).
+- Reste : F2 21 (rythme des pages intérieures, logotype), F3 25 (colonne du formulaire, listes), bureaux/familles hors trait (20), WARN image-surdimensionnee à identifier.
+
+## Révision final 3 : FAITE (en partie)
+- Détail : `REVISION-final3.md`. Contrôle : 0 FAIL, 5 WARN (`qa/controle-revision.json`).
+- Fichiers : `data/parcours.ts` (TEXTES par projet, PIECES par cas, `textesPour`), `LigneParcours.astro` (panneau titre+texte, dossier lisible, F0 1024 réduit, fond du bloc épinglé),
+  `expertises/[id].astro` (ligne des cinq temps, cas courts, plaque famille), `etudes-de-cas/index.astro` (issue en tête), `cabinet.astro` (dépliant), `Portrait.astro`/`Personne.astro` (176 px),
+  `index.astro` (bande 23 datée, totaux), `404.astro`, `proposition.astro`.
+- Reste : F2 18 (libellés sur deux rangs, /cabinet 1440), F3 20 (vide sous « La suite »), contenus null (13, 16) chez le client.

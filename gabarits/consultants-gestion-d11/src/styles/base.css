@@ -215,7 +215,7 @@ a.ligne__nom:hover { text-decoration: none; }
 [data-motion='reponse'][data-mode='liste'] > .sans-anim { transition: none; }
 /* Crans : la suite reste listée ; le cran actif en vert, les autres en encre discrète ; grand compteur à gauche */
 .crans__compteur { display: none; }
-[data-mode='crans'] .suite :is(h3, .bascule) { color: var(--c-discret); }
+[data-mode='crans'] .suite :is(h3, .bascule) { color: var(--c-texte); } /* révision 2 : même contraste aux temps inactifs */
 [data-mode='crans'] .suite > li.est-actif :is(h3, .bascule) { color: var(--c-accent); }
 [data-mode='crans'] .suite > li.est-actif .compteur { color: var(--c-texte); }
 @media (min-width: 900px) {
@@ -228,3 +228,69 @@ a.ligne__nom:hover { text-decoration: none; }
 /* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 main { flex: 1 0 auto; }
+
+/* ---------- Révision 1 (jury p1) ---------- */
+/* Lignes d'expertise et de cas : visiblement cliquables (flèche verte qui avance au survol, comme un volet qui passe) */
+a.ligne__nom::after { content: '\00a0→'; display: inline; padding-left: 0.2em; color: var(--c-accent); font-family: var(--f-texte); font-weight: 400; }
+@media (hover: hover) { a.ligne__nom:hover::after { padding-left: 0.5em; } }
+a.ligne__nom:focus-visible::after { padding-left: 0.5em; }
+@media (prefers-reduced-motion: no-preference) { a.ligne__nom::after { transition: padding-left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); } }
+/* Le vert est réservé à l'action et au repère : les réponses qui basculent passent en encre */
+.bascule { color: var(--c-texte); }
+[data-mode='crans'] .suite > li.est-actif .bascule { color: var(--c-texte); }
+/* Textes secondaires lisibles à 1440 : 17 px, mesure bornée */
+.ligne__detail { font-size: max(var(--t-texte), 1.0625rem); }
+.etroit { line-height: 1.6; }
+@media (min-width: 1280px) { body { font-size: 1.0625rem; } }
+/* En-tête à 400 px et moins : « Appeler » devient une icône (nom accessible conservé) */
+@media (max-width: 400px) {
+  .entete__appel { position: relative; width: 44px; justify-content: center; padding: 0; }
+  .entete__appel .entete__court { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .entete__appel::before { content: ''; width: 1.15rem; height: 1.15rem; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+/* Contact et proposition : le formulaire monte à côté du titre (≥ 900 px) */
+.saisie-haut { row-gap: calc(var(--u) * 3); align-items: start; }
+@media (min-width: 900px) {
+  .saisie-haut > .saisie-haut__tete { grid-column: 1 / 6; grid-row: 1; }
+  .saisie-haut > .col-saisie { grid-column: 7 / -1; grid-row: 1 / span 2; }
+  .saisie-haut > .col-aside { grid-column: 1 / 6; grid-row: 2; }
+}
+
+/* ---------- Révision 2 (jury p2) ---------- */
+/* Chiffres alignés partout (Zilla Slab est elzévirien par défaut) */
+body { font-variant-numeric: lining-nums; }
+.compteur, .crans__compteur, .frise__n { font-variant-numeric: lining-nums tabular-nums; }
+/* Titres des pages de saisie à 900-1279 : deux lignes au plus dans la colonne de gauche */
+@media (min-width: 900px) and (max-width: 1279px) { .saisie-haut__tete h1 { font-size: clamp(2.125rem, 4vw, var(--t-xxl)); } }
+
+/* ---------- Révision final2 : repère des cinq temps (fiches, études de cas) ---------- */
+.frise { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--u); margin-block: calc(var(--u) * 0.75) calc(var(--u) * 1.5); }
+.frise li { display: flex; flex-direction: column; gap: 0.35em; padding: 0.75em 0.6em 0.6em; border-top: 2px solid var(--c-ligne); }
+.frise li.est-couvert { border-top: 6px solid var(--c-accent); padding-top: calc(0.75em - 4px); background: color-mix(in srgb, var(--c-accent) 12%, transparent); }
+.frise li:not(.est-couvert) :is(.frise__n, .frise__t) { color: var(--c-discret); }
+.frise li.est-couvert .frise__t { color: var(--c-texte); }
+.frise__n { font-family: var(--f-titre); color: var(--c-accent); font-variant-numeric: lining-nums tabular-nums; }
+.frise__t { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.25; hyphens: none; overflow-wrap: normal; word-break: normal; }
+.frise__legende { display: flex; align-items: center; gap: 0.6em; margin: 0; font-size: 0.9375rem; color: var(--c-discret); }
+.frise__puce { flex: none; width: 1.1em; height: 0.7em; background: var(--c-accent); }
+.frise__places { display: grid; gap: 0.75em; }
+.frise__places div { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: 0.25em 1em; border-top: 1px solid var(--c-ligne); padding-top: 0.6em; }
+.frise__places dt { font-family: var(--f-titre); font-weight: 600; color: var(--c-accent); }
+.frise__places dd { margin: 0; max-width: 60ch; }
+/* Liste verticale (compacte partout, toute frise sous 900 px) : filet latéral et fond sur la ligne allumée. */
+.frise-bloc--compacte .frise { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block: 0.5em 0; }
+.frise-bloc--compacte .frise li, .frise-bloc--compacte .frise li.est-couvert { flex-direction: row; align-items: baseline; gap: 0.75em; padding: 0.4em 0.6em; border-top: 1px solid var(--c-ligne); border-left: 4px solid transparent; }
+.frise-bloc--compacte .frise li.est-couvert { border-left-color: var(--c-accent); }
+.frise-bloc--compacte .frise__t { font-size: 1rem; }
+@media (max-width: 899px) {
+  .frise { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .frise li, .frise li.est-couvert { flex-direction: row; gap: 0.75em; align-items: baseline; padding: 0.5em 0.6em; border-top: 1px solid var(--c-ligne); border-left: 4px solid transparent; }
+  .frise li.est-couvert { border-left-color: var(--c-accent); }
+  .frise__places div { grid-template-columns: minmax(0, 1fr); }
+}
+/* Révision final2 : contact et proposition, la colonne gauche s'empile en un bloc (la hauteur du formulaire va à la
+   dernière rangée, plus de vide entre le chapeau et l'aide) ; sous 900 px le formulaire passe avant l'aide (ordre du DOM). */
+@media (min-width: 900px) { .saisie-haut { grid-template-rows: auto 1fr; } .saisie-haut > .col-aside { align-self: start; } }
+.deplier-facultatifs { justify-self: start; align-self: start; }

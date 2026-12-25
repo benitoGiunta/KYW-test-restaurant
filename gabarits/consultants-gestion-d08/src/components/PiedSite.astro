@@ -5,10 +5,14 @@
 import KywFooter from '@kyw/footer';
 import { site, e, tel, adresseLigne } from '../data/site';
 import Horaires from './Horaires.astro';
+import { cabinet } from '../data/metier';
+import { u } from '../lib/url';
 import type { LienNav } from './EnTete.astro';
 interface Props { liens: LienNav[]; fond?: 'clair' | 'sombre' | 'accent' }
 const { liens, fond = 'clair' } = Astro.props;
 const adresse = adresseLigne();
+const RESEAUX: Record<string, string> = { linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
+const nomReseau = (n: string) => RESEAUX[n.toLowerCase()] ?? n.charAt(0).toUpperCase() + n.slice(1);
 ---
 <section class="pied" aria-label="Coordonnées" data-fond={fond}>
   <div class="enveloppe pied__colonnes">
@@ -18,6 +22,8 @@ const adresse = adresseLigne();
       {tel && <p><a href={tel.href}>{tel.texte}</a></p>}
       {e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
       {e.tva && <p>TVA {e.tva}</p>}
+      {(cabinet as any).bce && <p>{`${(cabinet as any).forme ? (cabinet as any).forme + ', ' : ''}BCE ${(cabinet as any).bce}`}</p>}
+      <p><a href={u('/confidentialite/')}>Confidentialité et mentions légales</a></p>
     </div>
     {site.horaires && <div class="pied__bloc"><Horaires statut={false} /></div>}
     {site.zone?.communes && (
@@ -28,7 +34,7 @@ const adresse = adresseLigne();
     )}
     <nav class="pied__bloc" aria-label="Plan du site">
       <ul>{liens.map((l) => <li><a href={l.href}>{l.libelle}</a></li>)}</ul>
-      {e.reseaux && <ul>{e.reseaux.map((r) => <li><a href={r.url} rel="noopener">{r.nom}</a></li>)}</ul>}
+      {e.reseaux && <ul>{e.reseaux.map((r) => <li><a href={r.url} rel="noopener">{nomReseau(r.nom)}</a></li>)}</ul>}
     </nav>
   </div>
 </section>

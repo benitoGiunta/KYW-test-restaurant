@@ -17,14 +17,37 @@ h3 { font-size: var(--t-l); }
 .marge[data-ouverture='violet'] .marge__metier { color: var(--c-texte-sombre); }
 
 .marge__h1 { grid-column: 1 / -1; grid-row: 1 / span var(--rangees); display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; z-index: 2; pointer-events: none; font-size: inherit; }
-.marge__colle { grid-column: 1 / -1; grid-row: 1 / -1; align-self: start; position: sticky; top: var(--entete-h); height: var(--bandeau); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--fond-nom); color: var(--nom); transition: color 0.3s, background-color 0.3s; }
-.marge__mot { display: block; white-space: nowrap; text-transform: uppercase; line-height: 1; font-size: min(3rem, max(1.5rem, calc((100vw - 2rem) / (var(--n) * 0.52)))); }
-.marge__metier { grid-column: 1 / -1; grid-row: 1; display: block; padding: calc(var(--bandeau) + 2rem) var(--marge) 0.5rem; font-size: 2.125rem; line-height: 1; text-transform: uppercase; color: var(--c-texte); text-wrap: balance; }
+/* Révision final2 : la colle prend le fond du chapitre qui occupe le milieu de l'écran (une seule couleur par écran,
+   plus de mot coupé en deux teintes). Historique — révision 2 : la colle était transparente, la marge prend la couleur de la section qu'elle longe (bords communs, pas
+   de marche en L) ; seul le mot change de couleur. Onglet de dossier : jauge d'avancement et numéro d'étape. */
+.marge__colle { grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: var(--entete-h); height: calc(100svh - var(--entete-h)); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--fond-nom); color: var(--nom); transition: color 0.3s, background-color 0.3s; }
+.marge__jauge { position: absolute; top: 0; bottom: 0; right: 0; width: 4px; background: currentColor; transform-origin: 50% 0; transform: scaleY(var(--avance, 0)); opacity: 0.85; }
+.marge.est-pivot .marge__jauge { transition: opacity 0.3s; }
+.marge.est-fin .marge__jauge { opacity: 0; }
+/* Tous les glyphes couchés (sideways) : une apostrophe ou un signe ne se redresse jamais dans le mot vertical. */
+.marge__mot { display: block; white-space: nowrap; text-transform: uppercase; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); line-height: 0.9; transition: opacity 0.2s; }
+/* Sous 900 px (révision final2) : plus de colonne de marge. Le mot est d'abord une enseigne horizontale à la largeur de
+   la page (.marge__enseigne), puis, une fois sortie, se range dans un bandeau collant de 48 px sous l'en-tête. */
+@media (max-width: 899px) {
+  .marge__colle { grid-column: 1 / -1; height: 48px; justify-content: flex-start; padding-inline: var(--marge); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s, color 0.3s, background-color 0.3s; }
+  .marge.est-range .marge__colle { opacity: 1; visibility: visible; }
+  .marge__mot { writing-mode: horizontal-tb; transform: none; line-height: 1; font-size: min(2rem, calc((100vw - 2 * var(--marge)) / (var(--n) * 0.5))); }
+  .marge__jauge { top: auto; left: 0; width: auto; height: 3px; transform-origin: 0 50%; transform: scaleX(var(--avance, 0)); }
+}
+/* Tête (toutes les pages) : sous 900 px, le mot en enseigne horizontale à la largeur de la page (au-dessus du métier
+   sur l'accueil) ; au-dessus de 900 px, seule la tête de l'accueil (métier) reste. */
+.marge__tete { grid-column: 2; grid-row: 1; display: block; min-width: 0; }
+.marge--page .marge__tete { background: var(--c-fond); }
+@media (min-width: 900px) { .marge--page .marge__tete { display: none; } }
+.marge__enseigne { display: block; padding: 2.25rem var(--marge) 0; font-family: var(--f-titre); font-weight: 800; text-transform: uppercase; white-space: nowrap; line-height: 0.85; font-size: min(9rem, calc((100vw - var(--col-nom) - 2 * var(--marge)) / (var(--n) * 0.46))); color: var(--c-texte); }
+.marge[data-ouverture='violet'] .marge__enseigne { color: var(--c-texte-sombre); }
+@media (min-width: 900px) { .marge__enseigne { display: none; } }
+.marge__metier { display: block; padding: 0.75rem var(--marge) 0.5rem; font-size: clamp(2.25rem, 10vw, 3.25rem); line-height: 1; text-transform: uppercase; color: var(--c-texte); text-wrap: balance; }
 
 @media (min-width: 900px) {
-  .marge__colle { grid-column: 1; height: calc(100svh - var(--entete-h)); }
-  .marge__mot { writing-mode: vertical-rl; transform: rotate(180deg); line-height: 0.9; font-size: min(calc((100svh - var(--entete-h) - 2rem) / (var(--n) * 0.5)), calc(var(--col-nom) * 0.74)); }
-  .marge__metier { grid-column: 2; padding: clamp(2rem, 8svh, 6rem) var(--marge) 1rem; font-size: clamp(3rem, 5.4vw, 5.5rem); max-width: 22ch; }
+  .marge__mot { font-size: min(calc((100svh - var(--entete-h) - 8rem) / (var(--n) * 0.5)), calc(var(--col-nom) * 0.74)); }
+  /* h1 d'accueil : nettement au-dessus des h2 (rapport ~2), il occupe la droite du premier écran. */
+  .marge__metier { padding: clamp(2rem, 8svh, 6rem) var(--marge) 1rem; font-size: clamp(4rem, 7.6vw, 8.25rem); max-width: 13ch; line-height: 0.95; }
 }
 
 /* Chapitres */
@@ -44,11 +67,11 @@ h3 { font-size: var(--t-l); }
 .marge--accueil > section:nth-of-type(3) { grid-row: 4; }
 .marge--accueil > section:nth-of-type(4) { grid-row: 5; }
 .marge--accueil > section:nth-of-type(5) { grid-row: 6; }
-.marge--page > section:nth-of-type(1) { grid-row: 1; }
-.marge--page > section:nth-of-type(2) { grid-row: 2; }
-.marge--page > section:nth-of-type(3) { grid-row: 3; }
-.marge--page > section:nth-of-type(4) { grid-row: 4; }
-.marge--page > section:nth-of-type(5) { grid-row: 5; }
+.marge--page > section:nth-of-type(1) { grid-row: 2; }
+.marge--page > section:nth-of-type(2) { grid-row: 3; }
+.marge--page > section:nth-of-type(3) { grid-row: 4; }
+.marge--page > section:nth-of-type(4) { grid-row: 5; }
+.marge--page > section:nth-of-type(5) { grid-row: 6; }
 
 /* Boutons et liens */
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -69,21 +92,38 @@ h3 { font-size: var(--t-l); }
 .entete__nom { font-family: var(--f-titre); font-size: 1.5rem; font-weight: 800; text-transform: uppercase; }
 .entete__action { background: var(--c-nuit); color: var(--c-texte-sombre); }
 @media (max-width: 899px) { .entete__logo { font-size: 1rem; } }
+/* Revue de collection : de 1024 à 1279 px, la rangée ne tient pas (action coupée au bord, « Études de cas » sur deux lignes).
+   Le logo mène déjà à l'accueil : le lien « Accueil » s'efface, le téléphone passe à « Appeler », les liens ne se coupent plus. */
+.entete__nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .entete__rang { gap: 1.25rem; }
+  .entete__nav ul { gap: 1.25rem; }
+  .entete__nav li:first-child { display: none; }
+  .entete__appel .entete__long { display: none; }
+  .entete__appel .entete__court { display: inline; }
+}
 
 /* Listes en lignes : expertises, fiches, transactions */
 .lignes { margin-top: 2rem; border-top: 2px solid currentColor; }
 .lignes > li { display: grid; gap: 0.4rem 2rem; padding-block: 1.4rem; border-bottom: 1px solid var(--c-ligne); }
-@media (min-width: 1100px) { .lignes > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; } }
+/* Révision 2 : titre puis texte, à toutes les largeurs (un titre long tient sur la largeur de la colonne). */
+.lignes > li > p, .lignes > li > div > p { max-width: 62ch; }
 .lignes h3 { text-transform: uppercase; font-size: var(--t-xl); }
-.lignes h3 a { text-decoration: none; }
+.lignes h3 a { text-decoration: none; display: inline-flex; align-items: baseline; gap: 0.35em; }
+.lignes h3 a::after { content: '→'; font-family: var(--f-texte, sans-serif); font-weight: 600; font-size: 0.7em; transition: translate 0.25s var(--ease-sortie, ease-out); }
+.lignes h3 a:is(:hover, :focus-visible)::after { translate: 0.3em 0; }
 .lignes h3 a:hover { text-decoration: underline; text-decoration-thickness: 4px; }
 .registre { margin-top: 2rem; border-top: 2px solid currentColor; }
 .registre li { padding-block: 0.8rem; border-bottom: 1px solid var(--c-ligne); }
-.registre span { display: block; color: var(--c-discret); font-size: var(--t-petit); }
+.registre span { display: block; color: inherit; opacity: 0.92; font-size: 1rem; margin-top: 0.15rem; }
 .colonnes { display: grid; gap: 2rem 3rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
 .colonnes > * { min-width: 0; }
 .chapeau { font-size: var(--t-m); margin-top: 1rem; }
 .chapitre p + p { margin-top: 0.75rem; }
+.chapitre h3 + p, .chapitre h3 + ul, .chapitre h3 + ol { margin-top: 0.6rem; }
+.chapitre .colonnes h3, .renvoi { margin-top: 2rem; }
+.formulaire + p, .chapitre p + .formulaire, .formulaire ~ p { margin-top: 1.25rem; }
+.atouts li::first-letter { text-transform: uppercase; }
 .chapitre .actions { margin-top: 1.75rem; }
 .chapitre .fil { margin-bottom: 1.25rem; }
 .chiffre { margin-top: 2.5rem; border-left: 6px solid var(--c-violet-clair); padding-left: 1rem; }
@@ -104,11 +144,13 @@ h3 { font-size: var(--t-l); }
 .reperes > li { min-width: 0; border-top: 6px solid var(--c-accent); padding-top: 1rem; }
 .reperes h3 { text-transform: uppercase; font-size: var(--t-l, 1.5rem); line-height: 1.05; margin-bottom: 0.6rem; }
 .famille__intro { max-width: 60ch; margin-top: 1rem; }
-.lignes .questions { margin-top: 0.6rem; font-size: var(--t-petit); color: var(--c-discret); }
+.lignes .questions { margin-top: 0.6rem; font-size: 1rem; color: inherit; }
 
 /* Équipe */
-.portraits { display: grid; gap: 1.5rem; margin-top: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+.portraits { display: grid; gap: 2rem 1.5rem; margin-top: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 12.5rem)); align-items: start; }
+.portraits img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .portraits > * { min-width: 0; }
+@media (max-width: 599px) { .portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; } .portraits .personne__nom { font-size: 1.25rem; } }
 .personne__nom { font-family: var(--f-titre); font-size: 1.625rem; font-weight: 800; text-transform: uppercase; margin-top: 0.5rem; }
 .portraits a { overflow-wrap: anywhere; }
 details > summary { min-height: 44px; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: underline; }
@@ -117,10 +159,10 @@ details[open] > summary::after { content: '−'; }
 
 /* Dernier chapitre : l'entretien. Sans pivot (mouvement réduit, sans JS) : le mot s'arrête avant, copie horizontale. */
 .marge > .entretien { grid-column: 1 / -1; min-width: 0; }
-.entretien { padding: clamp(3rem, 10svh, 7rem) var(--marge); background: var(--c-nuit); color: var(--c-texte-sombre); --focus: var(--focus-sombre); container-type: inline-size; text-align: center; }
-.entretien__nom { display: block; font-family: var(--f-titre); font-weight: 800; text-transform: uppercase; line-height: 0.9; white-space: nowrap; color: var(--c-violet-clair); font-size: min(24rem, calc(100cqi / (var(--n) * 0.52))); }
-.entretien p { margin-inline: auto; }
-.entretien .actions { justify-content: center; margin-top: 1.75rem; }
+.entretien { padding: clamp(3rem, 10svh, 7rem) var(--marge); padding-left: calc(var(--col-nom) + var(--marge)); background: var(--c-nuit); color: var(--c-texte-sombre); --focus: var(--focus-sombre); container-type: inline-size; text-align: start; }
+.entretien__nom { display: block; font-family: var(--f-titre); font-weight: 800; text-transform: uppercase; line-height: 0.9; white-space: nowrap; color: var(--c-violet-clair); font-size: min(24rem, calc(100cqi / (var(--n) * 0.56))); }
+.entretien p { margin-inline: 0; max-width: 46ch; }
+.entretien .actions { justify-content: flex-start; margin-top: 1.75rem; }
 .entretien h2 { margin-block: 2rem 1rem; }
 .entretien .bouton:hover { background: var(--c-texte-sombre); color: var(--c-nuit); }
 .entretien .bouton--principal { background: var(--c-violet-clair); border-color: var(--c-violet-clair); color: var(--c-nuit); }
@@ -129,15 +171,15 @@ details[open] > summary::after { content: '−'; }
    (motion/gsap.ts, genre « pivot ») et se pose sur la copie, devenue une cible invisible qui garde sa place. */
 html.motion .entretien[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
 html.motion .marge[data-pivot] .marge__h1 { grid-row: 1 / span var(--rangees-pivot); }
-html.motion .marge[data-pivot] > .entretien { padding: 0; min-height: calc(200svh - var(--entete-h)); text-align: start; }
+html.motion .marge[data-pivot] > .entretien { padding: 0; min-height: calc(165svh - var(--entete-h)); text-align: start; }
 html.motion .marge[data-pivot] .entretien__scene { position: sticky; top: var(--entete-h); height: calc(100svh - var(--entete-h)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: calc(var(--bandeau) + 1.5rem) var(--marge) clamp(2rem, 8svh, 5rem) calc(var(--col-nom) + var(--marge)); }
-html.motion .marge[data-pivot] .entretien__nom { visibility: hidden; width: max-content; margin-left: calc(-1 * var(--col-nom)); font-size: min(24rem, calc((100cqi - 2 * var(--marge)) / (var(--n) * 0.52)), 30svh); }
+html.motion .marge[data-pivot] .entretien__nom { visibility: hidden; width: max-content; font-size: min(24rem, calc((100cqi - var(--col-nom) - 2 * var(--marge)) / (var(--n) * 0.56)), 30svh); }
 html.motion .marge[data-pivot] .entretien h2 { margin-block: 1.5rem 0.75rem; }
-@media (min-width: 900px) { html.motion .marge[data-pivot] .entretien__nom { margin-bottom: auto; } }
 html.motion .marge[data-pivot] .entretien p { margin-inline: 0; max-width: 46ch; }
 html.motion .marge[data-pivot] .entretien .actions { justify-content: flex-start; }
-/* Mobile : la colle relâche en même temps que la scène, sinon le mot posé reste en place et couvre le titre. */
-@media (max-width: 899px) { .marge.est-pivot .marge__colle { margin-bottom: calc(100svh - var(--entete-h) - var(--bandeau)); } }
+html.motion .marge[data-pivot] .entretien__scene:focus-within > * { opacity: 1 !important; translate: none; }
+/* Mobile : course plus courte (une demi-hauteur d'écran) ; la colle a la hauteur de la scène et relâche avec elle. */
+@media (max-width: 899px) { html.motion .marge[data-pivot] > .entretien { min-height: calc(170svh - var(--entete-h)); } html.motion .marge[data-pivot] .entretien__scene { padding-top: calc(48px + 1.5rem); } }
 .marge.est-pivot .marge__colle { overflow: visible; }
 .marge.est-pivot .marge__mot { writing-mode: horizontal-tb; position: absolute; left: 0; top: 0; line-height: 0.9; transform-origin: 0 100%; }
 
@@ -150,3 +192,127 @@ html.motion .marge[data-pivot] .entretien .actions { justify-content: flex-start
 @media (prefers-reduced-motion: reduce) { .marge__colle { transition: none; } }
 
 .pied { background: var(--c-fond); }
+
+/* Révision jury 1 : cas mis en avant, page 404 sur un écran */
+.cas__issue { font-size: var(--t-m); }
+.cas--avant { border-left: 6px solid var(--c-accent); padding-left: 1.25rem !important; }
+.cas--avant h3 { font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem); }
+.cas details p { margin-top: 0.75rem; }
+.cas-vedette { margin-top: 2.5rem; padding: 1.5rem 0 0 1rem; border-left: 6px solid var(--c-accent); border-top: 1px solid var(--c-ligne); max-width: 46rem; }
+.cas-vedette__sur { font-size: var(--t-petit); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.cas-vedette h3 { text-transform: uppercase; font-size: var(--t-xl); margin-block: 0.3rem 0.6rem; }
+.page-404 { min-height: calc(100svh - var(--entete-h)); display: flex; flex-direction: column; justify-content: center; }
+.liens-404 { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* Révision 2 : cas en trois temps, conseil avant le formulaire */
+.cas__temps { display: grid; gap: 0.9rem; margin-top: 1rem; max-width: 62ch; }
+.cas__temps dt { font-size: var(--t-petit); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.cas__temps dd { margin: 0.15rem 0 0; }
+.cas--avant .cas__temps dd { font-size: var(--t-m); }
+.avant-envoi { margin-top: 2rem; padding-left: 1rem; border-left: 6px solid var(--c-accent); max-width: 62ch; }
+.avant-envoi h3 { font-size: var(--t-l); margin-bottom: 0.6rem; }
+/* Révision 2 (F3) : le logo se centre sur la colonne de marge, à l'aplomb du mot vertical. */
+@media (min-width: 900px) {
+  .entete__rang { width: 100%; padding-right: var(--marge); }
+  .entete__logo { flex: 0 0 var(--col-nom); justify-content: center; margin-right: auto; }
+}
+
+/* Révision final2 : études de cas groupées par type, deux colonnes (nom à gauche, récit à droite), issue en évidence. */
+.cas__sommaire ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+.cas__sommaire a { font-weight: 600; }
+.cas__sommaire span, .cas__type span { margin-left: 0.4em; font-family: var(--f-texte, sans-serif); font-size: var(--t-petit); font-weight: 600; opacity: 0.8; }
+.cas__groupe { margin-top: 3rem; scroll-margin-top: calc(var(--entete-h) + 4rem); }
+.cas__type { text-transform: uppercase; font-size: var(--t-xl); }
+.lignes--cas { margin-top: 1rem; }
+.lignes--cas > li { scroll-margin-top: calc(var(--entete-h) + 4rem); }
+.cas h4 { font-family: var(--f-titre); font-weight: 800; text-transform: uppercase; font-size: var(--t-l, 1.5rem); line-height: 1.05; }
+.cas__tete p { font-size: var(--t-petit); margin-top: 0.3rem; }
+.cas__fait { font-weight: 600; }
+.cas__recit > * + * { margin-top: 0.9rem; }
+.cas__recit p { max-width: 62ch; }
+.cas__issue { font-size: var(--t-m); line-height: 1.4; }
+.cas__lib { display: block; font-size: var(--t-petit); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 0.2rem; }
+.cas__situation p { margin-top: 0.4rem; }
+@media (min-width: 1100px) { .lignes--cas > li.cas { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); column-gap: 3rem; } }
+
+/* Révision final2 : preuve chiffrée au premier écran, associés en grand, cinq temps numérotés, pied sur la grille. */
+.preuve { display: flex; align-items: baseline; gap: 0.4rem 1rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--c-ligne); max-width: 46rem; }
+.preuve__n { font-family: var(--f-titre); font-weight: 800; font-size: clamp(3.5rem, 2.5rem + 4vw, 6rem); line-height: 0.85; }
+.preuve__lib { flex: 1 1 18rem; font-size: var(--t-m); line-height: 1.35; }
+.portraits--associes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 20rem)); max-width: 66rem; }
+@media (max-width: 599px) { .portraits--associes { grid-template-columns: minmax(0, 1fr); } .portraits--associes > div { max-width: 20rem !important; } }
+.temps__n { display: inline-block; min-width: 2.2ch; margin-right: 0.5em; color: var(--c-accent); }
+.apres-envoi { margin-top: 1.75rem; max-width: 62ch; }
+.apres-envoi p + p { margin-top: 0.75rem; }
+@media (min-width: 900px) { .pied > .enveloppe { width: auto; margin-inline: 0; padding-inline: calc(var(--col-nom) + var(--marge)) var(--marge); } }
+/* Fenêtres basses (1280x720) : le h1 d'accueil se resserre pour que le bouton principal tienne dans le premier écran. */
+@media (min-width: 900px) and (max-height: 800px) { .marge__metier { padding-top: 1.25rem; font-size: clamp(3.5rem, 6.4vw, 7rem); } .chapitre--ouverture .chapeau { margin-top: 0.5rem; } }
+
+/* Révision final3 · tranche : filet plein sur toute la hauteur (bureau) ou toute la largeur (bandeau), jauge dessinée
+   à l'intérieur ; en fin de page, la colle se resserre avec le dernier chapitre et le mot se range à sa mesure (--echelle,
+   PageMarge) au lieu de s'effacer. */
+.marge__colle { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-size: 1px 100%; background-position: right top; }
+.marge.est-fin .marge__colle { background-image: none; }
+.marge__jauge { width: 6px; opacity: 1; }
+.marge__mot { transform: rotate(180deg) scale(var(--echelle, 1)); }
+@media (max-width: 899px) { .marge__colle { background-size: 100% 1px; background-position: left bottom; } .marge__jauge { width: auto; height: 4px; } }
+
+/* Révision final3 · accueil : la preuve chiffrée à droite du premier écran, en grand. */
+@media (min-width: 1100px) {
+  .chapitre--ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); column-gap: 4rem; align-items: start; max-width: none; }
+  .chapitre--ouverture > .chapeau { grid-column: 1; grid-row: 1; }
+  .chapitre--ouverture > .actions { grid-column: 1; grid-row: 2; }
+  .chapitre--ouverture > .preuve { grid-column: 2; grid-row: 1 / span 2; margin-top: 1rem; flex-direction: column; align-items: flex-start; gap: 0.75rem; border-top: 0; border-left: 6px solid currentColor; padding: 0.25rem 0 0.25rem 1.25rem; }
+  .chapitre--ouverture .preuve__n { font-size: clamp(5rem, 2rem + 5vw, 8rem); }
+  .chapitre--ouverture .preuve__lib { flex: none; }
+}
+
+/* Révision final3 · associés : trois colonnes dès 600 px ; au téléphone, portrait réduit à côté du nom. */
+@media (min-width: 600px) { .portraits--associes { grid-template-columns: repeat(3, minmax(0, 20rem)); } }
+@media (max-width: 599px) {
+  .portraits--associes { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .portraits--associes > div { max-width: none !important; }
+  .portraits--associes figure { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: end; }
+  .portraits--associes .personne__nom { margin-top: 0; }
+}
+
+/* Révision final3 · équipe : « Parcours » et « Profil LinkedIn » alignés en bas de carte. */
+.portraits:has(> .pile) { align-items: stretch; }
+.portraits > .pile { display: flex; flex-direction: column; }
+.portraits > .pile > details { margin-top: auto; }
+.portraits > .pile:not(:has(> details)) > p:last-child { margin-top: auto; }
+
+/* Révision final3 · fil d'Ariane au téléphone : sans le dernier maillon (le titre de la page le dit), une ligne. */
+@media (max-width: 599px) { .fil li:last-child { display: none; } }
+
+/* Révision final3 · études de cas : l'issue en grand, un cas en tête de chaque famille. */
+.lignes--cas .cas__issue { font-size: var(--t-l, 1.5rem); line-height: 1.25; }
+.cas--tete { border-left: 6px solid var(--c-accent); padding-left: 1.25rem !important; }
+.cas--tete h4 { font-size: var(--t-xl); }
+
+/* Révision final3 · formulaires : listes et choix stylés, explications en colonne latérale (proposition). */
+.formulaire select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.8rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
+.formulaire input[type='radio'], .formulaire input[type='checkbox'] { accent-color: var(--c-accent); width: 1.15rem; height: 1.15rem; }
+@media (min-width: 1200px) {
+  .chapitre > .proposition__corps { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 22rem); column-gap: 4rem; align-items: start; max-width: none; }
+  .proposition__corps > .apres-envoi { margin-top: 2rem; padding-left: 1.25rem; border-left: 6px solid var(--c-accent); }
+}
+
+/* Révision final3 · entretien : titre à gauche, phrase et boutons à droite (bloc plus bas) ; sur la scène du pivot, la
+   scène laisse la place du pied (--pied-h, PageMarge) : en bas de page, mot, texte, boutons et pied tiennent sans coupe. */
+@media (min-width: 900px) {
+  .entretien__scene { display: grid; grid-template-columns: minmax(0, 46rem); column-gap: 3rem; align-content: end; justify-content: start; }
+  .entretien__scene > h2 { font-size: clamp(1.75rem, 0.9rem + 1.6vw, 2.75rem); }
+}
+@media (min-width: 1200px) and (min-height: 820px) {
+  .entretien__scene { grid-template-columns: minmax(0, 26rem) minmax(0, 30rem); }
+  .entretien__scene > .entretien__nom { grid-column: 1 / -1; }
+  .entretien__scene > h2 { grid-column: 1; grid-row: 2 / span 2; align-self: start; }
+  .entretien__scene > p { grid-column: 2; grid-row: 2; margin-top: 1.5rem; }
+  .entretien__scene > .actions { grid-column: 2; grid-row: 3; }
+}
+@media (min-width: 900px) {
+  .marge > .entretien { padding-block: 2.5rem; }
+  .entretien__nom { font-size: min(24rem, calc(100cqi / (var(--n) * 0.56)), max(4rem, calc((100svh - var(--entete-h) - var(--pied-h, 0px) - 19rem) / 0.9))); }
+  html.motion .marge[data-pivot] .entretien__scene { display: grid; justify-content: start; align-content: end; align-items: start; height: max(22rem, calc(100svh - var(--entete-h) - var(--pied-h, 0px))); padding-bottom: 2rem; }
+}

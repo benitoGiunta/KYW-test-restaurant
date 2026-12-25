@@ -1,21 +1,36 @@
 ---
 // En-tête des pages intérieures : la façade du tiroir, fermée. Le porte-étiquette porte la cote de la page
 // (libellé du tiroir · rubrique) ; le h1 et le chapeau viennent par le slot. L'accueil, lui, montre le tiroir ouvert.
+// Avec le slot « titre » (fiches, dossiers, contact) : la chemise de la page est tirée devant la façade ; le h1 est
+// écrit sur son onglet (couloir --rang : gauche, milieu, droite, comme les onglets du tiroir de l'accueil), deux
+// onglets de chemises voisines dépassent derrière, et le chapeau est posé sur le haut de la chemise.
 import FilAriane from './FilAriane.astro';
 import { voix } from '../data/voix';
-interface Props { ariane: { libelle: string; href: string }[]; rubrique?: string | null }
-const { ariane, rubrique = ariane.at(-1)?.libelle ?? null } = Astro.props;
+interface Props { ariane: { libelle: string; href: string }[]; rubrique?: string | null; rang?: number }
+const { ariane, rubrique = ariane.at(-1)?.libelle ?? null, rang = 0 } = Astro.props;
 const cote = [voix.accueil.tiroir, rubrique].filter(Boolean).join(' · ');
+const tiree = Astro.slots.has('titre');
+const corps = tiree && Astro.slots.has('default');
 ---
-<section class="section tete facade">
+<section class:list={['section tete facade', { 'facade--tiree': tiree }]}>
   <div class="enveloppe facade__grille">
     <div class="facade__texte">
       <FilAriane etapes={ariane} />
-      <slot />
+      {!tiree && <slot />}
     </div>
     <div class="facade__porte" aria-hidden="true">
       <span class="tiroir__porte"><span class="tiroir__etiquette">{cote}</span></span>
       <span class="tiroir__poignee"></span>
     </div>
   </div>
+  {tiree && (
+    <div class="enveloppe">
+      <div class="chemise-tiree" data-rang={rang % 3}>
+        <span class="chemise-tiree__voisine chemise-tiree__voisine--a" aria-hidden="true"></span>
+        <span class="chemise-tiree__voisine chemise-tiree__voisine--b" aria-hidden="true"></span>
+        <div class="chemise-tiree__onglet"><slot name="titre" /></div>
+        <div class:list={['chemise-tiree__corps', { 'chemise-tiree__corps--vide': !corps }]}>{corps && <slot />}</div>
+      </div>
+    </div>
+  )}
 </section>

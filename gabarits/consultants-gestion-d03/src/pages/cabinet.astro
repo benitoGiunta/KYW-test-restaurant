@@ -1,5 +1,5 @@
 ---
-// /cabinet : présentation, méthode en cinq arcs, fondation, équipe (onze), atouts, affiliations.
+// /cabinet : présentation, méthode en cinq temps, fondation, équipe, atouts, affiliations.
 import Base from '../layouts/Base.astro';
 import Anneau from '../components/Anneau.astro';
 import FilAriane from '../components/FilAriane.astro';
@@ -12,11 +12,15 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
 // Descriptions des étapes du milieu : matière générique du métier (exemples.json, usage methode), sans durée ni livrable.
 const textes: Record<number, string> = {
   1: fr('On commence par vos intentions : céder tout ou une partie, à qui, à quel moment, et ce que vous voulez pour vous comme pour l’entreprise. Le reste du projet en découle.'),
-  2: fr('On rassemble ce qu’un acquéreur ou un investisseur voudra connaître avant de se décider : lecture de l’entreprise, valorisation, documents. Un dossier solide évite les mauvaises surprises à la table.'),
+  2: fr('On rassemble ce qu’un acquéreur ou un investisseur voudra connaître avant de se décider : lecture de l’entreprise, valorisation, documents. Un dossier solide limite les surprises à la table.'),
+  4: fr('Le projet est bouclé : c’est le « closing ». Nous restons à vos côtés jusqu’à ce dernier temps, comme dans chacun des précédents.'),
   3: fr('Viennent les prises de contact, les discussions et la négociation, jusqu’aux conventions signées. Le conseil fait avancer au même rythme avocats, comptables et banques.'),
 };
 const chef = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
 const methode = site.methode ?? [];
+// Atouts rédigés en phrases (majuscule, point), toujours après atouts_intro.
+// Jury final 3 : l'atout « valeurs humaines » (formule sans fait) n'est pas repris.
+const atouts = (cabinet.atouts ?? []).filter((a) => !/valeurs humaines/i.test(a)).map((a) => fr(`${a.charAt(0).toUpperCase()}${a.slice(1).replace(/[.\s]+$/, '')}.`));
 ---
 <Base title="Le cabinet" type="page" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`Le cabinet ${e.nom}, fondé en ${cabinet.fondation} à ${e.adresse?.commune} : sa méthode en cinq temps et les personnes qui mènent les opérations.`)}>
@@ -34,7 +38,7 @@ const methode = site.methode ?? [];
   {methode.length > 0 && (
     <section class="section">
       <div class="enveloppe lecture" data-motion="lecture">
-        <div class="lecture__anneau"><Anneau n={methode.length} numeros label={fr(`Anneau à ${methode.length} arcs : la méthode`)} libelles={methode.map((m) => m.titre)}><span>{fr('Cinq temps')}</span></Anneau></div>
+        <div class="lecture__anneau"><Anneau n={methode.length} numeros label={fr(`La méthode en ${methode.length} temps`)}><span>{fr('Cinq temps')}</span></Anneau></div>
         <div>
         <h2 class="section__titre">{fr('Cinq temps, dans cet ordre')}</h2>
         <ol class="jalons">
@@ -49,7 +53,7 @@ const methode = site.methode ?? [];
 
   <section class="section">
     <div class="enveloppe">
-      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <h2 class="section__titre">{fr(`${consultants.length} personnes dans l’équipe`)}</h2>
       {cabinet.equipe_intro?.texte && <p class="lead">{cabinet.equipe_intro.texte}</p>}
       <div class="equipe">
         {consultants.map((c) => <Portrait consultant={c} parcours />)}
@@ -63,7 +67,7 @@ const methode = site.methode ?? [];
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Ce qu’on nous reconnaît')}</h2>
         <p class="lead">{cabinet.atouts_intro}</p>
-        <ul class="colonnes filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        <ul class="colonnes filets">{atouts.map((a) => <li>{a}</li>)}</ul>
         {cabinet.affiliations && <p style="margin-top: 2rem">{fr(`Affiliations : ${cabinet.affiliations.join(', ')}.`)}</p>}
       </div>
     </section>

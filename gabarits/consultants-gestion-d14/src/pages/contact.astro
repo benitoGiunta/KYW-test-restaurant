@@ -1,5 +1,5 @@
 ---
-// /contact : la ligne complète, sept petits panneaux, puis le parcours V1 (bureau prérempli par ?bureau=).
+// /contact : le parcours V1 d'abord (bureau prérempli par ?bureau=), puis la ligne complète des sept bureaux.
 import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
@@ -9,6 +9,8 @@ import { e, tel, parcours } from '../data/site';
 import { cabinet } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+import { bureaux, enMots } from '../data/bureaux';
+const nb = enMots(bureaux.length);
 const p = parcours('V1');
 const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
 ---
@@ -20,8 +22,6 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
     {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
     {tel && <p class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
   </div>
-
-  <div class="enveloppe contact__ligne"><Panneaux /></div>
 
   <section class="section" id="demande">
     <div class="enveloppe deux">
@@ -36,11 +36,15 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
       </div>
     </div>
   </section>
+
+  <section class="section" aria-labelledby="titre-bureaux">
+    <div class="enveloppe">
+      <h2 class="section__titre" id="titre-bureaux">{fr(`${nb.charAt(0).toUpperCase()}${nb.slice(1)} bureaux sur une même ligne`)}</h2>
+      <Panneaux />
+    </div>
+  </section>
 </Base>
 
-<style>
-  .contact__ligne { padding-bottom: calc(var(--u) * 5); }
-</style>
 
 <script>
   const voulu = new URLSearchParams(location.search).get('bureau');

@@ -18,4 +18,20 @@ const champs = parcours('V1')?.formulaire;
     const s = r.querySelector<HTMLSelectElement>('select[name="besoin"]');
     if (s) s.value = r.dataset.besoin!;
   });
+  // Formulaire court : nom, e-mail, situation, message ; les champs facultatifs sont repliés derrière un bouton
+  // (au téléphone ; sans script, tout reste visible ; le Formulaire du socle n'est pas modifié).
+  // Repli au téléphone seulement (< 900 px) : à côté du texte, le formulaire entier tient dans sa colonne.
+  if (matchMedia('(max-width: 899px)').matches) document.querySelectorAll<HTMLFormElement>('[data-entretien] form').forEach((f) => {
+    const fac = [...f.querySelectorAll<HTMLElement>('.champ')].filter((c) => c.querySelector('.champ__facultatif') && !c.querySelector('[name="message"]'));
+    if (fac.length < 2 || f.querySelector('.formulaire__plus')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'formulaire__plus';
+    b.setAttribute('aria-expanded', 'false');
+    b.textContent = `Préciser votre projet (${fac.length} champs facultatifs)`;
+    fac[0].before(b);
+    const montrer = (o: boolean) => { b.setAttribute('aria-expanded', String(o)); fac.forEach((c) => { c.style.display = o ? '' : 'none'; }); };
+    montrer(false);
+    b.addEventListener('click', () => montrer(b.getAttribute('aria-expanded') !== 'true'));
+  });
 </script>

@@ -6,14 +6,21 @@ import Portrait from '../components/Portrait.astro';
 import { e, tel, adresseLigne } from '../data/site';
 import { cabinet, expertises, expertise, consultants, references, transactions, premierEntretien } from '../data/metier';
 import { fr } from '../lib/fr';
-import { VERBES } from '../data/voix';
+import { VERBES, DEMANDE } from '../data/voix';
 // Les besoins se lisent dans les mots de la phrase (« céder mon entreprise ») ; les questions restent aux pages Expertises.
 const verbe = (x: { id: string; nom: string }) => (VERBES[x.id] ? VERBES[x.id][0].toUpperCase() + VERBES[x.id].slice(1) : x.nom);
 import { u } from '../lib/url';
 
 const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.expertises.map((id) => expertise(id)!).filter(Boolean) }));
-const levees = transactions.filter((t) => t.operation === 'levée de fonds');
 const casMis = ['r-medic', 'houppe', 'omega-group', 'synaco'].map((id) => references.find((r) => r.id === id)!).filter(Boolean);
+// Une seule liste sans répétition : les ouvertures de capital déjà racontées à gauche ne reviennent pas à droite.
+const levees = transactions.filter((t) => t.operation === 'levée de fonds' && !casMis.some((r) => r.titre === t.titre));
+// Une seule liste (jury final2) : cas racontés puis levées du registre, chacun avec son type d'opération et son secteur.
+const typeDe = (op: string | null | undefined, secteur: string | null | undefined) => fr([op ? op.charAt(0).toUpperCase() + op.slice(1) : null, secteur].filter(Boolean).join(' · '));
+const operations = [
+  ...casMis.map((r) => ({ titre: r.titre, type: typeDe(transactions.find((t) => t.titre === r.titre)?.operation, r.secteur), href: u(`/etudes-de-cas/#${r.id}`) })),
+  ...levees.map((t) => ({ titre: t.titre, type: typeDe(t.operation, t.secteur), href: u('/etudes-de-cas/#registre') })),
+];
 const associes = consultants.filter((c) => c.role === 'Associé');
 const chiffre = cabinet.chiffres?.[0] ?? null;
 const invitation = cabinet.contact_invitation;
@@ -23,8 +30,8 @@ const adresse = adresseLigne();
   description={fr(`Finance d’entreprise à Namur : décrivez votre projet de levée de fonds, de cession ou de reprise au cabinet ${e.nom} et demandez une proposition de mission.`)}>
   <section class="ton-outremer ouverture ouverture--accueil">
     <div class="enveloppe">
-      <h1>{fr('Finance d’entreprise à Namur : décrivez votre projet')}</h1>
-      <p class="ouverture__sous">{fr('Décrivez votre besoin en une phrase : c’est le début de votre demande de proposition de mission.')}</p>
+      <h1>{fr('Finance d’entreprise à\u00a0Namur : décrivez votre projet')}</h1>
+      <p class="ouverture__sous">{fr('Une phrase suffit : c’est le début de votre demande de proposition de mission.')}</p>
       <Phrase resumes />
     </div>
   </section>
@@ -32,7 +39,7 @@ const adresse = adresseLigne();
   <section class="ton-clair section" aria-labelledby="t-besoins">
     <div class="enveloppe">
       <h2 class="section__titre" id="t-besoins">{fr(`${expertises.length === 8 ? 'Huit' : expertises.length} besoins, une réponse par besoin`)}</h2>
-      <div class="familles">
+      <div class="familles familles--accueil">
         {familles.map((f) => (
           <div class="famille">
             <h3 class="famille__titre">{f.titre}</h3>
@@ -48,35 +55,28 @@ const adresse = adresseLigne();
     </div>
   </section>
 
-  <section class="ton-fonce section" aria-labelledby="t-demande">
-    <div class="enveloppe colonnes">
-      <h2 class="section__titre" id="t-demande">{fr('Ce que contient votre demande')}</h2>
-      <dl class="demande">
-        <div><dt>{fr('Qui vous êtes')}</dt><dd>{fr('Votre nom, votre société et sa taille, pour savoir à qui nous répondons et à quelle échelle.')}</dd></div>
-        <div><dt>{fr('Ce que vous voulez faire')}</dt><dd>{fr('Vendre, acheter, transmettre, lever des fonds, valoriser, modéliser, suivre vos chiffres ou autre chose.')}</dd></div>
-        <div><dt>{fr('Votre projet')}</dt><dd>{fr('Quelques lignes suffisent. Ne joignez rien de confidentiel à ce stade.')}</dd></div>
-        <div><dt>{fr('Où vous joindre')}</dt><dd>{fr('Votre adresse e-mail. Sur la page de proposition, vous pouvez ajouter fonction, calendrier et téléphone.')}</dd></div>
-      </dl>
-      <p class="colonnes__suite"><a class="bouton" href={u('/proposition/')}>Compléter la phrase longue</a></p>
+
+  <section class="ton-fonce section demande" aria-labelledby="t-demande">
+    <div class="enveloppe">
+      <h2 class="section__titre" id="t-demande">{fr('Ce que contient une demande')}</h2>
+      <ol class="demande__liste">
+        {DEMANDE.map((d) => <li><p class="demande__trou">{d.trou}</p><p>{d.texte}</p></li>)}
+      </ol>
+      <p class="demande__suite">{fr('La demande longue, sur la page')}{' '}<a class="lien" href={u('/proposition/')}>{fr('Votre demande de proposition')}</a>,{fr(' ajoute votre fonction, une échéance et la question d’une aide publique (chèques-entreprises).')}</p>
     </div>
   </section>
-
   <section class="ton-clair section" aria-labelledby="t-operations">
     <div class="enveloppe">
-      <h2 class="section__titre" id="t-operations">{fr('Levées de fonds et opérations')}</h2>
-      {chiffre && <p class="chiffre"><strong>{chiffre.valeur}</strong><span>{fr(`${chiffre.libelle}, chiffre déclaré par le cabinet.`)}</span></p>}
-      <div class="colonnes colonnes--egales">
-        <ul class="cas-courts">
-          {casMis.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3><p>{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p></li>)}
-        </ul>
-        <div>
-          <h3 class="famille__titre">{fr('Ouvertures de capital')}</h3>
-          <ul class="lignes lignes--fines">
-            {levees.map((t) => <li><span class="lignes__q">{t.titre}</span><span class="lignes__r">{t.secteur}</span></li>)}
-          </ul>
-          <p class="apres"><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
-        </div>
-      </div>
+      <h2 class="section__titre" id="t-operations">{fr('Opérations accompagnées')}</h2>
+      <ul class="comptes">
+        <li><strong>{transactions.length}</strong><span>{fr('opérations accompagnées en 2026')}</span></li>
+        <li><strong>{references.length}</strong><span>{fr(`dossiers détaillés parmi ces ${transactions.length}, en études de cas`)}</span></li>
+        {chiffre && <li><strong>{chiffre.valeur}</strong><span>{fr(`${chiffre.libelle}.`)}</span></li>}
+      </ul>
+      <ul class="lignes lignes--fines operations">
+        {operations.map((o) => <li><a href={o.href}><span class="lignes__q">{o.titre}</span><span class="lignes__r">{o.type}</span></a></li>)}
+      </ul>
+      <p class="apres"><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
     </div>
   </section>
 
@@ -84,7 +84,7 @@ const adresse = adresseLigne();
     <div class="enveloppe">
       <h2 class="section__titre" id="t-equipe">{fr('Vos interlocuteurs')}</h2>
       {cabinet.equipe_intro?.titre && <p class="chapeau">{cabinet.equipe_intro.titre}</p>}
-      <div class="vignettes">{associes.map((c) => <Portrait consultant={c} />)}</div>
+      <div class="vignettes vignettes--accueil">{associes.map((c) => <Portrait consultant={c} plafond={420} />)}</div>
       <p class="apres"><a class="lien" href={u('/cabinet/')}>Toute l’équipe</a></p>
     </div>
   </section>

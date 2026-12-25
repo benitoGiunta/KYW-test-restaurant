@@ -2,13 +2,15 @@
 // Une chemise ouverte à plat : onglet (client), titre, deux pages (contexte | intervention, résultat s'il existe),
 // appel à l'entretien. Utilisée à l'accueil, dans la fenêtre du tiroir et dans l'index des dossiers.
 import { voix } from '../data/voix';
-import { expertise, type Reference } from '../data/metier';
+import { nature, type Reference } from '../data/metier';
 import { u } from '../lib/url';
-interface Props { dossier: Reference; niveau?: 2 | 3; titreId?: string; onglet?: boolean; fin?: boolean }
-const { dossier: r, niveau = 2, titreId, onglet = true, fin = true } = Astro.props;
+// meta : « complet » (nature, secteur, année) ; « sans-secteur » quand le secteur est déjà écrit sur l'onglet du tiroir
+// de la même page ; « annee » dans la fenêtre du tiroir, dont la barre porte déjà nature et secteur (une seule fois).
+interface Props { dossier: Reference; niveau?: 2 | 3; titreId?: string; onglet?: boolean; fin?: boolean; meta?: 'complet' | 'sans-secteur' | 'annee' }
+const { dossier: r, niveau = 2, titreId, onglet = true, fin = true, meta: m = 'complet' } = Astro.props;
 const H = `h${niveau}` as 'h2';
 const S = `h${niveau + 1}` as 'h3';
-const meta = [r.expertise ? expertise(r.expertise)?.nom : null, r.secteur, r.annee].filter(Boolean).join(', ');
+const meta = (m === 'annee' ? [r.annee] : [nature(r), m === 'complet' ? r.secteur : null, r.annee]).filter(Boolean).join(', ');
 ---
 <article class="ouverte">
   {onglet && <p class="ouverte__onglet">{r.client}</p>}

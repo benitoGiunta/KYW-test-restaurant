@@ -34,4 +34,13 @@ export const premierEntretien = (x.honoraires?.premier_entretien?.cout ?? null) 
 const OPERATION: Record<string, string> = { cession: 'cession', acquisition: 'acquisition', 'levee-de-fonds': 'levée de fonds' };
 export const transactionsDe = (id: string) => (OPERATION[id] ? transactions.filter((t) => t.operation === OPERATION[id]) : []);
 export const referencesDe = (id: string) => references.filter((r) => r.expertise === id);
+/** Intervention dite en faits : « a eu le plaisir d'accompagner (avec succès) », « est ravi / fier d'avoir accompagné » → « a accompagné ». */
+export const faits = (t: string | null): string | null => t ? t.replace(/(a eu le plaisir d[’']accompagner|est (?:ravi|fier|heureux) d[’']avoir accompagné|a accompagné)(?: avec succès)?/, 'a accompagné').replace(/(a accompagné les parties et )de mettre en œuvre/, '$1mis en œuvre') : t;
 export const expertise = (id: string | null) => expertises.find((ex) => ex.id === id) ?? null;
+
+// Révision final3 : rôle du cabinet réécrit quand la source ne dit rien de ce qu'il a fait (« accompagné … au cours de
+// cette opération ») ; la phrase ne reprend que des faits du contexte de la même référence.
+const ROLES: Record<string, string> = {
+  houppe: 'Closing a accompagné la Brasserie Houppe dans son augmentation de capital : l’entrée d’une dizaine d’investisseurs namurois, soutenue par Namur Invest.',
+};
+export const roleDe = (r: { id: string; intervention: string | null }): string | null => ROLES[r.id] ?? faits(r.intervention);

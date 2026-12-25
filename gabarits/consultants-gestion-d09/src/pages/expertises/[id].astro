@@ -5,6 +5,7 @@ import PageMarge from '../../components/PageMarge.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e, tel } from '../../data/site';
 import { cabinet, expertises, referencesDe, transactionsDe, type Expertise } from '../../data/metier';
+import { cas } from '../../data/cas';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import { reperes } from '../../data/reperes';
@@ -15,7 +16,11 @@ export function getStaticPaths() {
 interface Props { x: Expertise }
 const { x } = Astro.props;
 const refs = referencesDe(x.id);
-const ops = transactionsDe(x.id);
+// Registre sans les opérations déjà racontées plus haut (même société que l'un des cas).
+const cle = (t: string) => t.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const ops = transactionsDe(x.id).filter((t) => !refs.some((r) => cle(t.titre).includes(cle(r.client.split(' (')[0]))));
+// Mot de marge court : un titre long devenait un filet maigre (le h1 lisible garde le nom entier).
+const courts: Record<string, string> = { 'transmission-familiale': 'Famille', 'levee-de-fonds': 'Fonds', 'conseil-financier-strategique': 'Conseil', evaluation: 'Valeur', 'montage-financier': 'Montage', reporting: 'Reporting' };
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 
@@ -37,7 +42,7 @@ const aPoints = (rep?.points.length ?? 0) > 0;
 const rangees = 1 + (aPoints ? 1 : 0) + (aOperations ? 1 : 0) + 1;
 ---
 <Base title={x.nom} ariane={ariane} description={fr(`${x.nom} : comment le cabinet ${e.nom} mène ce type de mission auprès des dirigeants de PME. Demandez un premier entretien.`)}>
-  <PageMarge mot={x.nom} rangees={rangees}>
+  <PageMarge mot={x.nom} court={courts[x.id]} rangees={rangees}>
     <section class="chapitre chapitre--haut" data-ton="ivoire">
       <FilAriane etapes={ariane} />
       <h2 class="titre">{x.problemes?.[0] ?? x.nom}</h2>
@@ -87,7 +92,7 @@ const rangees = 1 + (aPoints ? 1 : 0) + (aOperations ? 1 : 0) + 1;
               {refs.map((r) => (
                 <li>
                   <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
-                  <p>{r.intervention}</p>
+                  <p>{r.secteur}{cas[r.id] ? '\u00a0: ' + cas[r.id].fait : ''}</p>
                 </li>
               ))}
             </ul>
@@ -95,9 +100,9 @@ const rangees = 1 + (aPoints ? 1 : 0) + (aOperations ? 1 : 0) + 1;
         )}
         {ops.length > 0 && (
           <>
-            <h2 class="titre" style="margin-top: 3rem">{fr('Au registre du cabinet')}</h2>
+            <h2 class="titre" style="margin-top: 3rem">{fr('Opérations accompagnées')}</h2>
             <ul class="registre">
-              {ops.map((t) => <li>{t.titre}<span>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+              {ops.map((t) => <li>{t.titre}<span>{[t.operation, t.secteur, t.role].filter(Boolean).join(', ')}</span></li>)}
             </ul>
           </>
         )}
@@ -107,23 +112,12 @@ const rangees = 1 + (aPoints ? 1 : 0) + (aOperations ? 1 : 0) + 1;
     <section class="chapitre" data-ton="prune">
       <h2 class="titre">{famille ? famille.titre : 'Expertises'}</h2>
       {famille && <p class="chapeau">{fr(`Les autres missions du groupe « ${famille.titre} » :`)}</p>}
-      <ul class="pile" style="margin-top: 1rem">
+      <ul class="lignes">
         {(famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertises.find((a) => a.id === id)).filter(Boolean).map((a) => (
-          <li><a class="lien" href={u(`/expertises/${a!.id}/`)}>{a!.nom}</a></li>
+          <li><h3><a href={u(`/expertises/${a!.id}/`)}>{a!.nom}</a></h3>{a!.resume && <p>{a!.resume}</p>}</li>
         ))}
       </ul>
-      {cabinet.atouts && cabinet.atouts_intro && (
-        <div style="margin-top: 2.5rem">
-          <p><strong>{cabinet.atouts_intro}</strong></p>
-          <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
-        </div>
-      )}
-      {site.methode && (
-        <div style="margin-top: 2.5rem">
-          <h3>{fr('Les temps d’une mission')}</h3>
-          <ol class="pile">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
-        </div>
-      )}
+      {site.methode && <p class="renvoi">{fr(`La méthode du cabinet, en ${site.methode.length} temps, et ce qui le distingue : `)}<a class="lien" href={u('/cabinet/#methode')}>{fr('voir la page du cabinet')}</a>.</p>}
       {tel && <div class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></div>}
     </section>
   </PageMarge>

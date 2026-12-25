@@ -5,9 +5,17 @@ import PageMarge from '../../components/PageMarge.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e } from '../../data/site';
 import { references, expertise } from '../../data/metier';
+import { cas } from '../../data/cas';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+// Révision final2 : cas groupés par type d'opération (ordre d'apparition), avec un sommaire de groupes en tête.
+const groupes: { id: string; nom: string; liste: typeof references }[] = [];
+for (const r of references) {
+  let g = groupes.find((x) => x.id === r.expertise);
+  if (!g) { g = { id: r.expertise, nom: expertise(r.expertise)?.nom ?? r.expertise, liste: [] }; groupes.push(g); }
+  g.liste.push(r);
+}
 ---
 <Base title="Études de cas" ariane={ariane}
   description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : le contexte, l’intervention et la suite, cas par cas.`)}>
@@ -15,27 +23,33 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
     <section class="chapitre chapitre--haut" data-ton="ivoire">
       <FilAriane etapes={ariane} />
       <h2 class="titre">{fr('Des entreprises qui ont franchi le pas')}</h2>
-      <p class="chapeau">{fr('Derrière chaque opération, il y a une société, des dirigeants et un moment de leur histoire. Dépliez un cas pour lire d’où il partait et ce qui a suivi.')}</p>
-      <ul class="lignes">
-        {references.map((r) => (
-          <li id={r.id}>
-            <div>
-              <h3>{r.client}</h3>
-              <p>{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
-            </div>
-            <div>
-              {r.intervention && <p>{r.intervention}</p>}
-              {(r.contexte || r.resultat) && (
-                <details>
-                  <summary>{fr(`Lire le cas ${r.client}`)}</summary>
-                  {r.contexte && <p>{r.contexte}</p>}
-                  {r.resultat && <p>{r.resultat}</p>}
-                </details>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <p class="chapeau">{fr('Derrière chaque opération, il y a une société, des dirigeants et un moment de leur histoire. Pour chacun : d’où il partait, ce que le cabinet a fait et ce qui a suivi.')}</p>
+      <nav class="cas__sommaire" aria-label="Types d’opération">
+        <ul>{groupes.map((g) => <li><a class="lien" href={`#type-${g.id}`}>{g.nom}<span>{g.liste.length}</span></a></li>)}</ul>
+      </nav>
+      {groupes.map((g) => (
+        <div class="cas__groupe" id={`type-${g.id}`}>
+          <h3 class="cas__type">{g.nom}<span>{fr(`${g.liste.length} cas`)}</span></h3>
+          <ul class="lignes lignes--cas">
+            {g.liste.map((r, j) => (
+              <li id={r.id} class:list={['cas', j === 0 && 'cas--tete']}>
+                <div class="cas__tete">
+                  <h4>{r.client}</h4>
+                  <p>{r.secteur}</p>
+                  {cas[r.id] && <p class="cas__fait">{cas[r.id].fait}</p>}
+                </div>
+                {cas[r.id] ? (
+                  <div class="cas__recit">
+                    {cas[r.id].issue && <p class="cas__issue"><span class="cas__lib">Issue</span>{cas[r.id].issue}</p>}
+                    <p class="cas__role"><span class="cas__lib">{fr('Rôle du cabinet')}</span>{cas[r.id].intervention}</p>
+                    <details class="cas__situation" open><summary>{fr('Situation de départ')}</summary><p>{cas[r.id].situation}</p></details>
+                  </div>
+                ) : <p class="cas__issue">{r.resultat ?? r.intervention}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
     <section class="chapitre" data-ton="nuit">
       <h2 class="titre">{fr('Et votre entreprise ?')}</h2>
@@ -47,12 +61,8 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
     </section>
   </PageMarge>
 </Base>
-
 <script>
-  const ouvrir = () => {
-    const d = location.hash ? document.getElementById(location.hash.slice(1))?.querySelector('details') : null;
-    if (d) d.open = true;
-  };
-  addEventListener('hashchange', ouvrir);
-  ouvrir();
+  // Téléphone : la situation de départ se replie (l'issue et le rôle restent lisibles d'un coup d'œil).
+  if (matchMedia('(max-width: 599px)').matches) document.querySelectorAll('.cas__situation').forEach((d) => d.removeAttribute('open'));
 </script>
+

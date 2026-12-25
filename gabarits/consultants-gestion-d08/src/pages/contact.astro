@@ -1,10 +1,11 @@
 ---
 // /contact : parcours V1 (premier entretien) en phrase courte, téléphone, bureaux, questions.
 import Base from '../layouts/Base.astro';
-import PhraseEntretien from '../components/PhraseEntretien.astro';
+import Phrase from '../components/Phrase.astro';
 import FilAriane from '../components/FilAriane.astro';
 import { e, tel, adresseLigne } from '../data/site';
-import { cabinet, premierEntretien } from '../data/metier';
+import { cabinet, consultants, premierEntretien } from '../data/metier';
+const ecrire = e.email ? null : consultants.find((c) => c.email && /associ/iu.test(c.role ?? '')) ?? null;
 import { fr } from '../lib/fr';
 import { telHref } from '../lib/fr';
 import { u } from '../lib/url';
@@ -18,7 +19,7 @@ const adresse = adresseLigne();
       <FilAriane etapes={ariane} />
       <h1>{fr('Parlons-en de vive voix')}</h1>
       {premierEntretien && <p class="ouverture__sous">{fr(`Un premier entretien ${premierEntretien}, pour voir ensemble ce que vous avez en tête.`)}</p>}
-      <PhraseEntretien />
+      <Phrase variante="entretien" id="entretien" />
     </div>
   </section>
 
@@ -29,8 +30,8 @@ const adresse = adresseLigne();
         {cabinet.contact_invitation?.texte && <p class="chapeau">{cabinet.contact_invitation.texte}</p>}
         <h3>{fr('À quoi sert ce premier échange ?')}</h3>
         <p>{fr('À poser votre projet sur la table : où vous en êtes, ce que vous attendez d’un conseil, ce que vous visez pour l’entreprise et pour vous. Vous repartez en voyant mieux les étapes possibles.')}</p>
-        <h3>{fr('Faut-il avoir un dossier prêt ?')}</h3>
-        <p>{fr('Non. Une intention suffit pour commencer. Gardez les documents sensibles chez vous tant que nous ne nous sommes pas parlé.')}</p>
+        <h3>{fr('Quand faut-il commencer à préparer une cession ?')}</h3>
+        <p>{fr('Une cession se prépare bien avant la vente : l’organisation, la place du dirigeant et la lisibilité des comptes pèsent sur l’intérêt des repreneurs. Plus la réflexion commence tôt, plus il reste de marge pour corriger ce qui peut l’être.')}</p>
       </div>
     </div>
   </section>
@@ -42,10 +43,11 @@ const adresse = adresseLigne();
         {tel && <p><a class="grand-tel" href={tel.href}>{tel.texte}</a></p>}
         {adresse && <address>{adresse}</address>}
         {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {ecrire && <p>{fr(`Par e-mail, ${ecrire.nom}, ${(ecrire.role ?? '').toLowerCase()} :`)}{' '}<a class="lien" href={`mailto:${ecrire.email}`}>{ecrire.email}</a></p>}
       </div>
       {cabinet.bureaux && (
         <ul class="bureaux">
-          {cabinet.bureaux.map((b) => (
+          {cabinet.bureaux.filter((b) => !(adresse && b.nom === e.adresse?.commune && adresse.includes(b.rue))).map((b) => (
             <li>
               <h3>{b.nom}</h3>
               <address>{b.rue}<br />{b.localite}</address>

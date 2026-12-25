@@ -37,3 +37,32 @@
 ## Phase 3 (QA, essai 1, étape build, 24/12)
 - Build OK ; capture-gabarit (qa/captures) ; controle-gabarit (qa/controle-build.json) : 15 pages, 0 FAIL, 6 WARN justifiés.
 - FICHE.md, RAPPORT.md, apercu.png écrits. Aucun code modifié. Reste : la revue (jury).
+
+## Révision 1 (jury p1 A_REVISER, 25/12)
+- Corrections : voir REVISION-1.md (F1 ×3 faites, F2 ×11 faites dont la 15 en partie, F3 ×7 sur 8).
+- Contrôle révision 1 : 15 pages, 0 FAIL, 3 WARN (page-pauvre ×3), qa/controle-revision.json.
+- Reste : WARN page-pauvre évaluation / montage / reporting (aucun cas de la source à rattacher) .
+
+## Révision 2 (jury p2, 25/12)
+- JURY-2.md recopié ; REVISION-2.md écrit. Contrôle : qa/controle-revision.json, 15 pages, 0 FAIL, 5 WARN (page-pauvre au-dessus de la moitié du seuil).
+- Signature : passation en 5 rangs (noms | vide | témoin 8rem | vide | faits), côtés en display: contents ; l'entreprise (`.passation__bagage`) voyage sur le filet avec le verbe ; le cédant pâlit après la ligne, un trait framboise se tire au-dessus du repreneur ; faits (métier, opération) et « Le rôle après » en bas.
+- Accueil : portraits de l'équipe (Portrait.astro). Fiches : précisions + question (contenu.ts → precisions), méthode renvoyée vers /cabinet#methode, registre compact en tableau. Études de cas : sommaire, filtre radio (CSS :has), enjeu / issue / rôle, suites repliées.
+- Reste : apercu.png non recopié (le haut de l'accueil, tête et h1, n'a pas changé) ; 5 passations du cahier non rétablies (voir REVISION-2) ; filet carmin des fiches (F3 16) non traité.
+
+## Révision finale (revue de collection, 25/12)
+- REVISION-collection.md : F0 FUSACQ et 4 F1 faits (diagonale cédant → verbe → repreneur, panneau sombre et repreneur qui arrivent avec l'entreprise, noms à l'échelle d'affiche, études de cas sur rôle + fait + issue).
+- Contrôle : qa/controle-revision.json, 15 pages, 0 FAIL, 5 WARN (page-pauvre). apercu.png régénéré.
+- Pièges : le panneau sombre est le ::before de la passation (isolation: isolate, z-index −1) ; la première passation est jouée par un tween à l'entrée (intro.v), pas par la course.
+
+## Révision finale 2 (jury final, A_REVISER, 25/12)
+- JURY-final2.md recopié ; REVISION-final2.md écrit. Contrôle : qa/controle-revision.json, 15 pages, 0 FAIL, 5 WARN (page-pauvre). apercu.png recopié (bandeau resserré).
+- Signature : plus de bagage sur le filet (verbe seul, au milieu du filet à t = 1), pan encre fixe et repreneur en fondu, cédant à pleine encre ; mobile : verbe sur la jonction, filet en L.
+- Fiches : questions du dirigeant dans « Avant », interlocuteur (Portrait + phrase du parcours) dans « Avec Closing », témoin réservé aux transmissions.
+- Reste : cas et livrables des fiches peu documentées, URL des publications (a-demander), 1024×768 repreneur 23 px sous le pli.
+
+## Révision finale 3 (jury final 3, A_REVISER, 25/12)
+- JURY-final3.md recopié ; REVISION-final3.md écrit. Contrôle : qa/controle-revision.json, 15 pages, 0 FAIL, 0 WARN.
+- Fiches : plus d'interlocuteur (F0) ; « Avant » = situation du dirigeant + questions (`avant`), texte descriptif dans « Avec Closing », « Le bon moment » (`moments`) sur les 4 fiches courtes ; plus de témoin entre Avant et Avec.
+- Paires de noms (études de cas, cas des fiches) : `.paire-tete` + `.partage.a-paire` (passage.css) ; cédant nommé (`casCedants`) quand la source le nomme.
+- Signature : transition à durée fixe (1,1 s) à chaque changement de passation ; noms sur une ligne sous 860 px de haut.
+- Reste : 3 passations au lieu de 5 ; fiches au même gabarit (pas de cas au dossier pour 4 d'entre elles) ; portraits orphelins.

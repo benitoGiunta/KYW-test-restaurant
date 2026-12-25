@@ -1,13 +1,15 @@
 ---
 // /expertises/[id] : question de l'expertise, déroulé ou méthode, opérations du type. Pour l'acquisition : la
-// confirmation d'inscription en tête (arrivée depuis l'accueil), les articles et la bande d'inscription en pied.
+// les articles et la bande d'inscription en pied.
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Inscription from '../../components/Inscription.astro';
 import Mouvement13 from '../../components/Mouvement13.astro';
 import { e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe, ressources, premierEntretien } from '../../data/metier';
-import { texteFaq, methodeTextes, dateFr, articlesRepreneurs, inscrit } from '../../data/d13';
+import { cabinet, expertises, expertise, referencesDe, transactions, transactionsDe, ressources, premierEntretien } from '../../data/metier';
+import { texteFaq, suiteFaq, dateFr, articlesRepreneurs, inscrit, lectureDe, perimetres, temps } from '../../data/d13';
+import LigneSuivante from '../../components/LigneSuivante.astro';
+import Carnet from '../../components/Carnet.astro';
 import { site } from '../../data/site';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -20,117 +22,113 @@ const reprise = x.id === 'acquisition';
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
 const refs = referencesDe(x.id);
-const ops = transactionsDe(x.id);
+const opsType = transactionsDe(x.id);
+// Sans opération de son type au registre (jury final 3) : la fiche garde le registre et la ligne 29. Les opérations
+// que son résumé cite (levée de fonds, rachat pour le montage ; partenariat pour le conseil stratégique), sinon les
+// trois dernières publiées. Le titre dit ce que montre la liste, sans l'attribuer à l'expertise.
+const CITEES: Record<string, { ops: string[]; titre: string }> = {
+  'montage-financier': { ops: ['levée de fonds', 'rachat par la direction'], titre: 'Au registre : levées de fonds et rachat par la direction' },
+  'conseil-financier-strategique': { ops: ['rapprochement'], titre: 'Au registre : les rapprochements' },
+};
+const citees = CITEES[x.id];
+const ops = opsType.length ? opsType : citees ? transactions.filter((t) => citees.ops.includes(t.operation)) : transactions.slice(-3);
+const titreOps = opsType.length ? fr(`Au registre : ${ops.length} ${ops.length > 1 ? 'opérations' : 'opération'} de ce type`)
+  : fr(citees?.titre ?? `Au registre : les ${ops.length} dernières opérations publiées, sur ${transactions.length}`);
 const question = x.problemes?.[0] ?? null;
 const bloc = texteFaq[x.id];
-const articles = ressources.filter((r) => articlesRepreneurs.some((t) => r.titre.startsWith(t)));
+const articles = reprise ? ressources.filter((r) => articlesRepreneurs.some((t) => r.titre.startsWith(t)))
+  : ressources.filter((r) => lectureDe[x.id] && r.titre.startsWith(lectureDe[x.id]));
+// Sans déroulé au dossier : le périmètre de la mission, écrit à la main dans d13.ts (révision jury 2).
+const perimetre = !x.deroule?.length ? (perimetres[x.id] ?? []) : [];
+const etapes = x.deroule?.length ? temps(x.deroule) : [];
+// Matière la plus fournie à gauche : opérations nombreuses (cession) en colonne large, sinon le déroulé.
+const opsLarges = ops.length > 8;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
-  {reprise && (
-    <div class="bande confirmation" id="confirmation" data-confirmation role="status" hidden>
-      <div class="enveloppe">
-        <p class="confirmation__titre" tabindex="-1">{inscrit}</p>
-        <p>{fr('Adresse enregistrée :')} <strong data-email></strong></p>
-      </div>
-    </div>
-  )}
-  {reprise && (
-    <script is:inline>
-      /* Synchrone, juste après la bande : la confirmation est visible avant la première image, donc capturée par la
-         transition de vue venue de l'accueil (la bande pleine page s'y replie). */
-      (function () {
-        var zone = document.querySelector('[data-confirmation]');
-        var email = null;
-        try { email = sessionStorage.getItem('d13-inscrit'); sessionStorage.removeItem('d13-inscrit'); } catch (e) { /* sans stockage */ }
-        if (!zone || !email) return;
-        zone.querySelector('[data-email]').textContent = email;
-        zone.hidden = false;
-        var titre = zone.querySelector('.confirmation__titre');
-        var viser = function () { if (document.activeElement === document.body || !document.activeElement) titre.focus({ preventScroll: true }); };
-        viser();
-        addEventListener('load', function () { setTimeout(viser, 0); });
-      })();
-    </script>
-  )}
 
   <section class="section">
-    <div class="enveloppe pile">
+    <div class="enveloppe tete">
       <FilAriane etapes={ariane} />
-      <h1>{x.nom}</h1>
-      {question && <p class="question">{question}</p>}
-      {x.resume && x.resume !== question && <p class="chapeau">{x.resume}</p>}
-      {famille?.texte && <p>{famille.texte}</p>}
-      <div class="actions">
-        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
-        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      <div class="tete__titre">
+        <h1>{x.nom}</h1>
+        {question && <p class="question">{question}</p>}
+      </div>
+      <div class="tete__texte pile">
+        {x.resume && x.resume !== question && <p class="chapeau">{x.resume}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+        </div>
       </div>
     </div>
   </section>
 
-  {x.deroule?.length ? (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Le déroulé</h2>
-        <ol class="registre" data-motion="cascade">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+  <section class="section">
+    <div class:list={['enveloppe', 'fiche', opsLarges && 'fiche--ops', !ops.length && 'fiche--seule']}>
+      <div class="fiche__deroule">
+        {etapes.length > 0 && (<>
+          <h2 class="section__titre">Le déroulé</h2>
+          <ol class="etapes" data-motion="cascade">
+            {etapes.map((t, i) => (
+              <li>
+                <p class="etapes__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+                <h3>{t.titre}</h3>
+                <ul class="lignes">{t.points.map((pt) => <li>{pt}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+        </>)}
+        {perimetre.length > 0 && (<>
+          <h2 class="section__titre">Ce que couvre la mission</h2>
+          <ul class="registre" data-motion="cascade">{perimetre.map((pt) => <li>{pt}</li>)}</ul>
+        </>)}
+        {bloc && (
+          <div class="fiche__bloc pile">
+            <h2 class="section__titre">{bloc.titre}</h2>
+            <p class="chapeau">{bloc.texte}</p>
+            {suiteFaq[x.id] && <p>{suiteFaq[x.id]}</p>}
+          </div>
+        )}
       </div>
-    </section>
-  ) : null}
-
-  {x.id !== 'cession' && site.methode && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Comment on avance</h2>
-        <ol class="registre" data-motion="cascade">
-          {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{methodeTextes[i] && <p>{methodeTextes[i]}</p>}</li>)}
-        </ol>
-      </div>
-    </section>
-  )}
-
-  {bloc && (
-    <section class="section bande-claire">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">{bloc.titre}</h2>
-        <p class="chapeau">{bloc.texte}</p>
-        {x.id !== 'cession' && cabinet.approche?.map((a) => <p>{a}</p>)}
-      </div>
-    </section>
-  )}
-
-  {ops.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Opérations de ce type</h2>
-        <ul class:list={['registre', ops.length > 8 && 'registre--serre']} data-motion="cascade">
-          {ops.map((t) => <li><h3>{t.titre}</h3><p>{[t.annee, t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>)}
-        </ul>
-      </div>
-    </section>
-  )}
+      {ops.length > 0 && (
+        <div class="fiche__ops">
+          <h2 class="section__titre">{titreOps}</h2>
+          <Carnet entrees={ops.map((t) => ({ t, href: `${u('/etudes-de-cas/')}#op-${String(transactions.indexOf(t) + 1).padStart(2, '0')}` }))} serre={opsLarges} classe={opsLarges ? 'carnet--repliable' : undefined} />
+          {opsLarges && <p class="carnet__plus" hidden><button type="button" class="lien" data-deplier>{fr(`Voir les ${ops.length - 5} autres`)}</button></p>}
+          <LigneSuivante />
+        </div>
+      )}
+    </div>
+  </section>
 
   {refs.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">Cas racontés</h2>
-        <ul class="registre" data-motion="cascade">
-          {refs.map((r) => (
-            <li>
-              <h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
-              <p class="discret">{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p>
-              {(r.intervention ?? r.resultat) && <p>{r.intervention ?? r.resultat}</p>}
-            </li>
+        <h2 class="section__titre">{refs.length > 1 ? 'Opérations racontées' : 'Une opération racontée'}</h2>
+        <div class="recits" data-recits>
+          {refs.map((r, i) => (
+            <details class="recit" open>
+              <summary><span class="recit__titre">{r.client.replace(/\s*\(.*\)\s*$/, '')}</span>{r.secteur && <span class="discret">{r.secteur}</span>}</summary>
+              <div class="recit__corps">
+                {r.contexte && <div><h3>Contexte</h3><p>{r.contexte}</p></div>}
+                {r.intervention && <div><h3>Intervention</h3><p>{r.intervention}</p></div>}
+                {r.resultat && <div><h3>Issue</h3><p>{r.resultat}</p></div>}
+              </div>
+              <p class="recit__lien"><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{fr('Le cas dans les études de cas')}</a></p>
+            </details>
           ))}
-        </ul>
+        </div>
+        <script is:inline set:html={"(function(){var s=document.currentScript.previousElementSibling;if(matchMedia('(max-width: 767px)').matches){s.querySelectorAll('details').forEach(function(d,i){if(i>0)d.open=false;});}})();"} />
       </div>
     </section>
   )}
 
-  {reprise && articles.length > 0 && (
+  {articles.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">À lire côté repreneur</h2>
+      <div class="enveloppe marge">
+        <h2 class="section__titre">{reprise ? 'À lire côté repreneur' : 'À lire'}</h2>
         <ul class="registre" data-motion="cascade">
           {articles.map((r) => (
             <li><h3>{r.titre}</h3>{r.date && <p class="discret">{dateFr(r.date)}</p>}{r.resume && <p>{r.resume}</p>}</li>
@@ -142,8 +140,8 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
 
   {voisines.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">À côté</h2>
+      <div class="enveloppe marge">
+        <h2 class="section__titre">Expertises voisines</h2>
         <ul class="voisines">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
       </div>
     </section>
@@ -161,5 +159,6 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       </div>
     </div>
   )}
+  {opsLarges && <script is:inline set:html={"document.querySelectorAll('[data-deplier]').forEach(function(b){var c=b.closest('.fiche__ops').querySelector('.carnet--repliable');c.classList.add('carnet--replie');b.parentNode.hidden=false;b.addEventListener('click',function(){c.classList.remove('carnet--replie');b.parentNode.remove();});});"} />}
   <Mouvement13 />
 </Base>

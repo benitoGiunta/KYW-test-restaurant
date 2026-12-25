@@ -48,6 +48,8 @@ h1 { line-height: 1.08; }
 .reg { font-family: var(--f-titre); }
 .reg__barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); border-bottom: 1px solid var(--c-texte); padding-bottom: 0; }
 .reg__compte { font-weight: 600; margin-right: auto; font-variant-numeric: tabular-nums; }
+.reg__legende { font-weight: 400; }
+.reg__legende::after { content: ' · '; }
 .reg__filtres { display: flex; gap: 0; overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
 .reg__filtres button { flex: none; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); border-bottom: 0; margin-left: -1px; background: transparent; font-size: 0.875rem; cursor: pointer; white-space: nowrap; }
 .reg__filtres button[aria-pressed='true'] { background: var(--c-texte); color: var(--c-fond); border-color: var(--c-texte); }
@@ -63,7 +65,7 @@ html.js .reg__ligne[data-sup] { display: none; }
 .reg__ligne td { height: 41px; padding-block: 0.2rem; line-height: 1.35; }
 .reg th:first-child, .reg td:first-child { padding-left: 0.5rem; }
 .reg__ligne.est-paire { background: var(--c-voile); }
-.reg__ligne:hover { background: var(--c-survol); }
+.reg__ligne[data-cas]:hover { background: var(--c-survol); }
 .reg__ligne[data-cas] { cursor: pointer; }
 .reg__ligne.est-active { background: var(--c-accent); }
 .reg__ligne.est-active td { color: var(--c-texte); border-bottom-color: var(--c-texte); }
@@ -81,7 +83,8 @@ html.js .reg__detail.est-ouvert { display: table-row; }
 .reg__fiche dt { font-family: var(--f-titre); font-size: var(--t-petit); color: var(--c-discret); }
 .reg__fiche-titre { font-family: var(--f-titre); font-weight: 600; margin-bottom: var(--u); }
 .reg__fiche .actions { margin-top: calc(var(--u) * 2); }
-.reg__fermer { float: right; }
+.reg__fiche-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: var(--u); }
+.reg__fiche-tete .reg__fiche-titre { margin-bottom: 0; }
 .reg__plus { margin-top: var(--u); width: 100%; }
 @media (max-width: 1099px) { .reg col.c-role, .reg th.reg__role, .reg td.reg__role { display: none; } .reg col.c-op { width: 17ch; } .reg col.c-sec { width: 24ch; } }
 @media (max-width: 859px) {
@@ -118,10 +121,12 @@ html.js .reg__detail.est-ouvert { display: table-row; }
 .lignes a.lien { font-family: var(--f-titre); }
 .cas summary { display: grid; grid-template-columns: 3.5ch minmax(0, 2fr) minmax(0, 3fr) minmax(0, 1.3fr) 2ch; gap: 0.75rem; align-items: center; min-height: 44px; padding: 0.4rem 0.5rem; font-family: var(--f-titre); font-size: 0.875rem; }
 .cas summary::after { content: '+'; font-size: 1.25rem; }
-.cas[open] summary { background: var(--c-accent); }
+.cas[open] summary { background: none; }
+.cas[open] .cas__client { background: linear-gradient(var(--c-accent), var(--c-accent)); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.2em; margin-left: -0.2em; justify-self: start; }
+.cas[open] .cas__issue { display: none; }
 .cas[open] summary::after { content: '–'; }
 .cas summary:hover { background: var(--c-survol); }
-.cas[open] summary:hover { background: var(--c-accent); }
+.cas[open] summary:hover { background: var(--c-survol); }
 .cas__corps { padding: calc(var(--u) * 2) 0.5rem calc(var(--u) * 2.5); }
 .cas__corps > * + * { margin-top: var(--u); }
 .cas__client { font-weight: 600; }
@@ -186,7 +191,7 @@ html.motion .reg__ligne.est-trace { animation: reg-surligner 0.55s cubic-bezier(
 button.reg__titre::after { transition: translate 0.25s cubic-bezier(0.3, 0.6, 0.2, 1); }
 button.reg__titre:focus-visible { outline-offset: 2px; }
 @media (hover: hover) {
-  .reg__ligne:hover td:first-child { box-shadow: inset 4px 0 0 var(--c-texte); }
+  .reg__ligne[data-cas]:hover td:first-child { box-shadow: inset 4px 0 0 var(--c-texte); }
   .reg__ligne[data-cas]:hover button.reg__titre::after { translate: 5px 0; }
 }
 /* Fiche dépliée : la fiche se déroule sous sa ligne (bureau), monte comme une feuille (mobile). */
@@ -302,14 +307,9 @@ html.motion .tete-reg__ligne { animation: reg-surligner 0.6s cubic-bezier(0.3, 0
 /* Filtres : à la ligne à toutes les largeurs (aucun type hors champ à 390 ni à 768). */
 .reg__filtres { flex-wrap: wrap; overflow: visible; padding-left: 1px; }
 .reg__filtres button { border-bottom: 1px solid var(--c-ligne); margin: 0 0 -1px -1px; }
-/* Année : colonne étroite ; le rôle du cabinet s'écrit sous l'intitulé quand il est publié (plus de colonne vide). */
-.reg col.c-an { width: 7ch; }
-.reg td.reg__an { font-variant-numeric: tabular-nums; color: var(--c-discret); }
+/* Le rôle du cabinet s'écrit sous l'intitulé quand il est publié (plus de colonne vide). */
 .reg .reg__cellule-titre .reg__role { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--c-discret); }
-@media (max-width: 1099px) { .reg col.c-an { width: 6ch; } }
 @media (max-width: 859px) {
-  .reg__ligne td.reg__an { display: inline; font-size: 0.8125rem; }
-  .reg__ligne td.reg__an::after { content: ' ·'; }
   .reg__ligne td.reg__op::after { content: ' ·'; }
 }
 /* Lignes dépliables : signe de lien lisible (intitulé souligné + « le cas + »), toute la ligne est cliquable. */
@@ -331,7 +331,7 @@ button.reg__titre[aria-expanded='true']::after { content: 'fermer –'; }
 .chiffre { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 960px) { .chiffre { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 .chiffre__rubrique { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-petit); border-top: 1px solid var(--c-texte); padding-top: 0.4rem; max-width: 22ch; }
-.chiffre__corps { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: calc(var(--u) * 2.5); align-items: end; }
+.chiffre__corps { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: calc(var(--u) * 2.5); align-items: start; }
 .chiffre__corps .chiffre__valeur { font-size: clamp(6.5rem, 17vw, 15rem); line-height: 0.8; letter-spacing: -0.04em; padding: 0; background: none; }
 .chiffre__ecart { margin-block: calc(var(--u) * 0.75); max-width: 52ch; padding-left: 0.75rem; border-left: 1px solid var(--c-texte); }
 @media (max-width: 599px) { .chiffre__corps { grid-template-columns: minmax(0, 1fr); gap: var(--u); } .chiffre__corps .chiffre__valeur { font-size: 7.5rem; } }
@@ -363,3 +363,159 @@ html.motion .tete-reg__ligne { animation: none; }
 .registre-types a:focus-visible { outline-offset: -3px; }
 /* /cabinet : les personnes sans parcours publié en liste compacte sous le tableau. */
 .equipe__aussi { margin-top: var(--u); }
+
+/* ── Révision 2 (jury p2) ─────────────────────────────────────────────────────────────────────────────── */
+/* Consigne 1 : le h1 reste le plus grand texte de l'accueil ; le 23 se compose juste en dessous. */
+.chiffre__corps .chiffre__valeur, .chiffre__corps .chiffre__valeur { font-size: calc(var(--t-xxl) * 0.9); line-height: 1; letter-spacing: -0.02em; }
+@media (max-width: 599px) { .chiffre__corps .chiffre__valeur { font-size: calc(var(--t-xxl) * 0.9); } }
+/* Filtres à 390 : grille régulière à deux colonnes (plus d'escalier ni de filet orphelin). */
+@media (max-width: 599px) {
+  .reg__filtres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: 0; }
+  .reg__filtres button { margin: 0; border: 1px solid var(--c-ligne); border-width: 1px 0 0 1px; text-align: left; padding-inline: 0.5rem; min-width: 0; font-size: 0.8125rem; white-space: normal; line-height: 1.2; }
+  .reg__filtres button:nth-child(2n) { border-right-width: 1px; }
+  .reg__filtres button[aria-pressed='true'] { border-color: var(--c-texte); }
+}
+/* Aucune ligne allumée au repos : le citron répond au survol et au focus (balayage, coupé en mouvement réduit),
+   reste sur la ligne ouverte ; la zébrure garde sa couleur de fond. */
+.reg__ligne, .reg__ligne.est-paire, .reg__ligne.est-active { background-image: linear-gradient(var(--c-accent), var(--c-accent)); background-repeat: no-repeat; background-position: 0 0; background-size: 0% 100%; }
+/* Signature au repos : la première ligne retenue QUI S'OUVRE porte un surlignage posé sur le texte de son intitulé,
+   ligne de texte par ligne de texte (box-decoration-break), jamais une bande à hauteur fixe sur la rangée. */
+.reg__surligne { background: linear-gradient(var(--c-accent), var(--c-accent)) 0 0 / 0% 100% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.05em 0.2em; margin: 0 -0.2em; }
+.reg__ligne.est-marquee .reg__surligne { background-size: 100% 100%; }
+.reg__ligne.est-marquee td { color: var(--c-texte); }
+@keyframes reg-marquer { from { background-size: 0% 100%; } }
+html.motion .reg__ligne.est-marquee.est-marque-trace .reg__surligne { animation: reg-marquer 0.55s cubic-bezier(0.3, 0.6, 0.2, 1) 0.3s backwards; }
+.reg__ligne.est-paire { background-color: var(--c-voile); }
+.reg__ligne.est-active, .reg__ligne:has(:focus-visible) { background-size: 100% 100%; }
+@media (hover: hover) { .reg__ligne[data-cas]:hover, .reg__ligne.est-paire[data-cas]:hover { background-color: transparent; background-size: 100% 100%; } }
+html.motion .reg__ligne { transition: background-size 0.28s cubic-bezier(0.3, 0.6, 0.2, 1); }
+/* /etudes-de-cas : ce qui a suivi, lisible sur la ligne fermée ; le signe d'ouverture rejoint la phrase. */
+.cas__issue { grid-column: 2 / -1; font-family: var(--f-texte); font-size: 0.9375rem; font-weight: 400; color: var(--c-texte); max-width: 80ch; padding-bottom: 0.2rem; }
+@media (max-width: 699px) { .cas__issue { grid-column: 2 / -1; } }
+/* /cabinet sous 1200 px : l'équipe passe en fiches (portrait, nom, rôle ; parcours en pleine largeur dessous). */
+@media (max-width: 1199px) {
+  .folio:has(.equipe) { grid-template-columns: minmax(0, 1fr); }
+  .equipe thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .equipe, .equipe tbody { display: block; }
+  .equipe tr { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--u); align-items: end; padding-block: var(--u); border-bottom: 1px solid var(--c-ligne); }
+  .equipe tr > * { display: block; border: 0 !important; padding: 0 !important; width: auto !important; }
+  .equipe tr > td:first-child { grid-row: 1 / span 2; }
+  .equipe tr > th, .equipe tr > td:nth-child(3) { grid-column: 2; }
+  .equipe tr > td:nth-child(4) { grid-column: 1 / -1; margin-top: calc(var(--u) * 0.75); max-width: 72ch; }
+  .equipe tr > td:nth-child(4) > * + * { margin-top: 0.5rem; }
+  .equipe .vignette { width: 96px; }
+}
+/* Portraits des associés : plus grands, même traitement (noir et blanc posé sur le papier, fonds clairs fondus). */
+.associes li { grid-template-columns: 168px minmax(0, 1fr); }
+.associes .vignette { width: 168px; }
+.vignette { filter: grayscale(1) contrast(1.04); mix-blend-mode: multiply; }
+@media (max-width: 599px) { .associes li { grid-template-columns: 128px minmax(0, 1fr); } .associes .vignette { width: 128px; } }
+/* Têtes des pages intérieures à moins de 860 px : le fil d'Ariane et le h1 suffisent (folio et rubrique masqués). */
+@media (max-width: 859px) { .tete-reg .folio__tete { display: none; } }
+/* Fiches de conseil : renvois vers les étapes des autres expertises. */
+.renvois th { width: 30%; }
+@media (min-width: 700px) { .cas summary::after { grid-column: -2 / -1; grid-row: 1; } }
+@media (max-width: 1199px) { .equipe tr > th { align-self: end; margin-bottom: 0.15rem !important; } .equipe tr > td:nth-child(3) { align-self: start; } }
+
+/* f° 01 (jury final) : le total s'aligne sur la première ligne du libellé (cap height), la section remonte vers le
+   registre ; le chiffre reste sous le h1 (consigne du cahier), surligné au trait comme la ligne marquée. */
+.heros:has(+ .section--total) { padding-bottom: calc(var(--u) * 3.5); }
+.section--total { padding-block: calc(var(--u) * 3.5) calc(var(--u) * 5); }
+.chiffre__corps .chiffre__valeur { justify-self: start; font-size: calc(var(--t-xxl) * 0.95); line-height: 0.82; margin-top: 0.12rem; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 92% / 100% 0.32em no-repeat; padding: 0 0.06em; }
+.chiffre__corps .chiffre__libelle { margin-top: 0; }
+/* Panneau commun d'un cas (CasRecit) : mêmes intertitres partout, déroulé type en note. */
+.recit { display: grid; gap: calc(var(--u) * 1.25); max-width: 74ch; font-family: var(--f-texte); }
+.recit dt { font-family: var(--f-titre); font-size: var(--t-petit); color: var(--c-discret); margin-bottom: 0.2rem; }
+.recit dd { margin: 0; }
+.recit dd > p + p { margin-top: 0.5rem; }
+.recit__type { font-size: var(--t-petit); color: var(--c-discret); padding-left: 0.75rem; border-left: 1px solid var(--c-ligne); }
+/* Une seule action principale (jury final) : « Demander un entretien », citron, dans les pages ; la demande de
+   proposition de l'en-tête passe en contour ; sous 480 px, l’en-tête garde deux boutons (Appeler, Menu ; la proposition reste sur /contact/). */
+.entete .entete__action { background: transparent; color: var(--c-texte); border-color: var(--c-texte); }
+@media (max-width: 479px) { .entete .entete__action { display: none; } }
+/* Équipe et associés (jury final) : portraits plus grands, trois colonnes, parcours à mesure limitée. */
+.equipe-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2.5) calc(var(--u) * 2); border-top: 1px solid var(--c-texte); padding-top: calc(var(--u) * 1.5); }
+.equipe-cartes li { display: grid; grid-template-rows: auto auto 1fr; gap: calc(var(--u) * 0.6); align-content: start; }
+.equipe-cartes .vignette { width: 100%; max-width: 260px; }
+.equipe-cartes h3 { font-size: 1.0625rem; letter-spacing: 0; }
+.equipe-cartes__parcours { max-width: 40ch; font-size: 0.9375rem; line-height: 1.5; }
+.equipe-cartes__parcours > * + * { margin-top: 0.5rem; }
+@media (max-width: 1199px) { .folio:has(.equipe-cartes) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .equipe-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) {
+  .equipe-cartes { grid-template-columns: minmax(0, 1fr); }
+  .equipe-cartes li { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto; column-gap: var(--u); }
+  .equipe-cartes .vignette { width: 120px; grid-row: 1; }
+  .equipe-cartes__id { align-self: end; }
+  .equipe-cartes__parcours { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) {
+  .associes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); }
+  .associes li { grid-template-columns: minmax(0, 1fr); align-items: start; padding-right: 0; }
+  .associes .vignette { width: 100%; max-width: 240px; }
+}
+/* Filtres (jury final) : sous 1280 px, une seule rangée défilante (plus d'onglet seul sur une 2e ligne à 768, plus
+   de grille de six boîtes à 390) ; la rangée prend toute la largeur sous le compte. */
+@media (max-width: 1279px) {
+  .reg__barre { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+  .reg__filtres { display: flex; flex-wrap: nowrap; overflow-x: auto; min-width: 0; max-width: 100%; padding-left: 1px; scrollbar-width: none; }
+  .reg__filtres::-webkit-scrollbar { display: none; }
+  .reg__filtres button, .reg__filtres button:nth-child(2n) { flex: none; margin: 0 0 0 -1px; border: 1px solid var(--c-ligne); border-bottom: 0; white-space: nowrap; padding-inline: 0.75rem; font-size: 0.875rem; text-align: center; }
+  .reg__filtres button[aria-pressed='true'] { border-color: var(--c-texte); }
+}
+/* Lignes à 390 : secteur et rôle en corps lisible, encre pleine. */
+@media (max-width: 859px) {
+  .reg .reg__ligne .reg__op, .reg .reg__ligne .reg__sec, .reg .reg__cellule-titre .reg__role { font-size: 0.875rem; color: var(--c-texte); }
+}
+
+/* ── Révision final3 (jury final2) ─────────────────────────────────────────────────────────────────────── */
+/* Portraits : jamais affichés au-delà de la largeur servie (largeur_max du recadrage, posée en --lmax par Photo). */
+.equipe-cartes .vignette { max-width: min(260px, var(--lmax, 260px)); }
+.associes .vignette { max-width: min(240px, var(--lmax, 240px)); }
+@media (min-width: 768px) { .associes .vignette { max-width: min(240px, var(--lmax, 240px)); } }
+/* Rangée de filtres défilante : fondu et chevron tant qu'un type reste hors champ. */
+.reg__filtres-cadre { position: relative; min-width: 0; max-width: 100%; }
+@media (max-width: 1279px) {
+  .reg__filtres-cadre::after { content: '›'; position: absolute; inset: 0 0 0 auto; width: 3.25rem; display: flex; align-items: center; justify-content: flex-end; padding-right: 0.4rem; background: linear-gradient(to right, rgb(244 244 241 / 0), var(--c-fond) 62%); font-family: var(--f-titre); font-size: 1.5rem; font-weight: 600; pointer-events: none; transition: opacity 0.2s; }
+  .reg__filtres-cadre.est-fin::after { opacity: 0; }
+}
+/* Corps du registre lisible au bureau : lignes à 16 px, mentions à l'encre pleine. */
+@media (min-width: 860px) {
+  .reg table { font-size: 1rem; }
+  .reg th { font-size: 0.875rem; color: var(--c-texte); }
+  .reg__ligne td { height: 46px; }
+  .reg .reg__op, .reg .reg__sec { color: var(--c-texte); }
+  .reg .reg__cellule-titre .reg__role { font-size: 0.875rem; color: var(--c-texte); }
+}
+/* Lignes ouvrables : « + » contre le numéro, toute la ligne répond (gris + taquet), « ouvrir le cas » collé à l'intitulé ;
+   le citron plein est réservé à la ligne ouverte. */
+.reg__ligne[data-cas] .reg__n::after { content: '+'; margin-left: 0.3em; font-weight: 700; color: var(--c-texte); }
+.reg__ligne[data-cas] .reg__n { color: var(--c-texte); }
+button.reg__titre::after { content: 'ouvrir le cas'; margin-left: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 0.2em; }
+button.reg__titre[aria-expanded='true']::after { content: 'fermer'; }
+@media (hover: hover) {
+  .reg__ligne[data-cas]:hover:not(.est-active), .reg__ligne.est-paire[data-cas]:hover:not(.est-active) { background-size: 0% 100%; background-color: var(--c-survol); }
+  .reg__ligne[data-cas]:hover td:first-child { box-shadow: inset 4px 0 0 var(--c-texte); }
+}
+.reg__ligne:has(:focus-visible):not(.est-active) { background-size: 0% 100%; background-color: var(--c-survol); }
+/* Signature au repos : un trait de surligneur SOUS l'intitulé de la première ligne ouvrable (pas un aplat). */
+.reg__ligne.est-marquee .reg__surligne { background-size: 100% 0.3em; background-position: 0 100%; }
+.reg__ligne.est-marquee.est-active .reg__surligne { background-size: 0% 0.3em; }
+@keyframes reg-marquer-trait { from { background-size: 0% 0.3em; } }
+html.motion .reg__ligne.est-marquee.est-marque-trace .reg__surligne { animation-name: reg-marquer-trait; }
+/* f° 01 : la preuve extérieure devient un temps fort, en bande encre sur la largeur du registre. */
+.section--total { background: var(--c-fond-sombre); color: var(--c-texte-sombre); --c-texte: #f4f4f1; --c-discret: #c4c4bc; --c-ligne: rgb(244 244 241 / 0.28); --c-fond: #151515; }
+.section--total::before { content: none !important; }
+.section--total .chiffre__corps .chiffre__valeur { color: var(--c-accent); background: none; }
+.section--total .chiffre__rubrique { border-top-color: var(--c-accent); }
+.section--total .chiffre__libelle { font-size: var(--t-l); line-height: 1.35; max-width: 34ch; font-family: var(--f-titre); font-weight: 400; }
+@media (min-width: 700px) { .cas-lien a { grid-template-columns: 3.5ch minmax(0, 1.3fr) minmax(0, 4fr) max-content; } }
+.section--total .folio__n { color: var(--c-discret); }
+.heros:has(+ .section--total) { padding-bottom: calc(var(--u) * 4); }
+/* Accueil, cas racontés : l'issue de chaque cas à la place du secteur. */
+.cas-lien__issue { font-family: var(--f-texte); font-size: 0.9375rem; line-height: 1.4; }
+/* /expertises : « 15 opérations » sur une ligne. */
+.fiche-table td.mono a { white-space: nowrap; }
+/* Menu mobile : l'entretien, puis la proposition écrite en lien secondaire. */
+.entete__panneau-action a { font-weight: 600; }
+.entete__panneau-second a { font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 0.2em; }

@@ -1,12 +1,14 @@
 ---
-// /expertises/[id] : repère, déroulé sur une ligne à deux stations, opérations du type, approche et méthode.
+// /expertises/[id] : repère, déroulé (séquence réelle) sur une ligne, « Concrètement » (pièces, production, points
+// d'attention), cas, opérations du type, autres situations de la famille (sans ordre de station).
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Ligne from '../../components/Ligne.astro';
 import Plaque from '../../components/Plaque.astro';
 import { e, tel } from '../../data/site';
-import { cabinet, expertises, referencesDe, transactionsDe, type Expertise } from '../../data/metier';
-import { reperes, nuances, temps } from '../../data/voix';
+import { cabinet, expertises, referencesDe, transactions, transactionsDe, fait, type Expertise } from '../../data/metier';
+import { reperes, nuances, concret } from '../../data/voix';
+import { temps, textesPour, premiere } from '../../data/parcours';
 import { site } from '../../data/site';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -18,30 +20,43 @@ interface Props { x: Expertise }
 const { x } = Astro.props;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 const deroule = (x.deroule ?? []).map((d) => {
-  const [titre, ...reste] = d.split(/\s*:\s*/);
+  const [brut, ...reste] = d.split(/\s*:\s*/);
+  // Un seul nom par station sur tout le site (jury final 2) : le déroulé « Action » est le temps « Mise en œuvre » de la méthode.
+  const titre = brut === 'Action' && temps[3] ? temps[3].titre : brut;
   const texte = reste.join(', ');
   return { titre, texte: texte ? fr(`${texte.charAt(0).toUpperCase()}${texte.slice(1)}.`) : null };
 });
+// Jury final 3 (F1 créativité) : une seule ligne des cinq temps ; Préparation et Mise en œuvre portent le déroulé propre à
+// la situation (donnees.json), les trois autres la première phrase du temps pour ce type de projet (parcours.ts).
+const propre = (titre: string) => deroule.find((d) => d.titre === titre)?.texte ?? null;
+const cinq = temps.map((t, i) => ({ titre: t.titre, texte: propre(t.titre) ?? premiere(textesPour(x.id)[i]) }));
 const cas = referencesDe(x.id);
 const operations = transactionsDe(x.id);
 const courte = deroule.length === 0;
 const famille = (cabinet.familles_services ?? []).find((f) => f.expertises.includes(x.id));
 const voisines = (famille?.expertises ?? []).map((id) => expertises.find((y) => y.id === id)).filter((y): y is Expertise => !!y);
 const rang = voisines.findIndex((y) => y.id === x.id);
+const autres = voisines.filter((y) => y.id !== x.id);
+const c = concret[x.id] ?? null;
+const promesse = (y: Expertise) => y.problemes?.[0] ?? y.resume;
+const chapeau = x.resume && x.resume.length <= 140 ? x.resume : promesse(x);
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} avec le cabinet ${e.nom} : déroulé de la mission, opérations accompagnées et prise de contact.`)}>
-  <div class="enveloppe tete tete--plaque">
+  <div class="enveloppe tete tete--plaque tete--alignee">
+    <FilAriane etapes={ariane} />
     <div>
-      <FilAriane etapes={ariane} />
       <h1>{x.nom}</h1>
-      {x.resume && <p class="chapeau">{x.resume}</p>}
+      {chapeau && <p class="chapeau">{chapeau}</p>}
     </div>
     {famille && (
-      <Plaque surtitre={fr(`Station ${rang + 1} sur ${voisines.length}`)} grand={famille.titre}
-        infos={[operations.length > 0 && fr(`${operations.length} opération${operations.length > 1 ? 's' : ''} au registre`), cas.length > 0 && fr(`${cas.length} cas publié${cas.length > 1 ? 's' : ''}`)]}
-        stations={voisines.map((y) => ({ libelle: y.nom, href: u(`/expertises/${y.id}/`) }))} actif={rang}
-        libelle={fr(`Ligne ${famille.titre}`)} />
+      <Plaque surtitre={fr(`Famille ${famille.titre}`)}
+        grand={fr(`Expertise ${rang + 1} sur ${voisines.length}`)}
+        stations={voisines.map((y) => ({ libelle: y.nom, href: u(`/expertises/${y.id}/`) }))}
+        actif={rang} etendue={0}
+        libelle={fr(`Famille ${famille.titre}`)}
+        infos={[operations.length > 0 && fr(`${operations.length} des ${transactions.length} opérations publiées en 2026`), cas.length > 0 && fr(`${cas.length} cas raconté${cas.length > 1 ? 's' : ''}`)]}
+        />
     )}
   </div>
 
@@ -49,9 +64,9 @@ const rang = voisines.findIndex((y) => y.id === x.id);
     <div class="enveloppe deux">
       <h2 class="section__titre">{fr('Avant de commencer')}</h2>
       <div class="pile">
-        {reperes[x.id] && <p class="chapeau">{reperes[x.id]}</p>}
+        {reperes[x.id] && <p class="chapeau fiche__repere">{reperes[x.id]}</p>}
         {nuances[x.id] && <p>{nuances[x.id]}</p>}
-        {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
+        {famille?.texte && <p>{fr(`${famille.titre} : ${famille.texte.charAt(0).toLowerCase()}${famille.texte.slice(1)}`)}</p>}
         <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
       </div>
     </div>
@@ -60,8 +75,8 @@ const rang = voisines.findIndex((y) => y.id === x.id);
   {!courte && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr('Le déroulé')}</h2>
-        <Ligne stations={deroule} libelle={fr(`Déroulé : ${x.nom}`)} />
+        <h2 class="section__titre">{fr(`Les cinq temps d’un projet : ${x.nom.toLowerCase()}`)}</h2>
+        <Ligne stations={cinq} libelle={fr(`Les cinq temps : ${x.nom}`)} />
       </div>
     </section>
   )}
@@ -69,12 +84,13 @@ const rang = voisines.findIndex((y) => y.id === x.id);
   {cas.length > 0 && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">{fr('Cas publiés')}</h2>
+        <h2 class="section__titre">{fr('Cas accompagnés')}</h2>
         <ul class="trois">
           {cas.map((r) => (
             <li class="coiffe pile">
-              <h3><a href={`${u('/etudes-de-cas/')}#${r.id}`}>{r.client}</a></h3>
-              {r.secteur && <p class="discret">{r.secteur}</p>}
+              <h3><a href={`${u('/etudes-de-cas/')}#${r.id}`}>{r.client ?? r.titre}</a></h3>
+              {r.secteur && <p class="discret">{fr(r.secteur.charAt(0).toUpperCase() + r.secteur.slice(1))}</p>}
+              {(premiere(r.resultat) ?? (r.intervention ? fait(r.intervention) : null)) && <p>{premiere(r.resultat) ?? fait(r.intervention)}</p>}
             </li>
           ))}
         </ul>
@@ -85,7 +101,7 @@ const rang = voisines.findIndex((y) => y.id === x.id);
   {operations.length > 0 && (
     <section class="section">
       <div class="enveloppe deux">
-        <h2 class="section__titre">{fr(`${operations.length} opérations au registre`)}</h2>
+        <h2 class="section__titre">{fr(`${operations.length} opérations en 2026`)}</h2>
         <ul class="liste-filets">
           {operations.map((t) => <li><strong>{t.titre}</strong><br /><span class="discret">{[t.secteur, t.role].filter(Boolean).join(', ')}</span></li>)}
         </ul>
@@ -93,27 +109,16 @@ const rang = voisines.findIndex((y) => y.id === x.id);
     </section>
   )}
 
-  {courte && (
-    <>
-      {site.methode && (
-        <section class="section">
-          <div class="enveloppe">
-            <h2 class="section__titre">{fr('Cinq temps, une même ligne')}</h2>
-            <Ligne petit stations={site.methode.map((m, i) => ({ titre: m.titre, texte: temps[i] }))} libelle="La méthode" />
-          </div>
-        </section>
-      )}
-    </>
-  )}
-
-  {cabinet.atouts && cabinet.atouts_intro && (
-    <section class="section">
-      <div class="enveloppe deux">
-        <h2 class="section__titre">{fr('Nos atouts')}</h2>
-        <div>
-          <p>{cabinet.atouts_intro}</p>
-          <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+  {c && (
+    <section class="section concret" aria-labelledby="titre-concret">
+      <div class="enveloppe">
+        <h2 class="section__titre" id="titre-concret">{fr('Concrètement')}</h2>
+        <div class="concret__grille">
+          <div class="pile"><h3>{fr('À réunir')}</h3><ul class="liste-filets">{c.reunir.map((t) => <li>{fr(t)}</li>)}</ul></div>
+          <div class="pile concret__obtenir"><h3>{fr('Ce que produit la mission')}</h3><p>{fr(c.obtenir)}</p></div>
+          <div class="pile"><h3>{fr('Points d’attention')}</h3><ul class="liste-filets">{c.attention.map((t) => <li>{fr(t)}</li>)}</ul></div>
         </div>
+        {expertises.find((y) => y.id === c.voir.id) && <p class="concret__voir">{fr(c.voir.texte)} <a class="lien" href={u(`/expertises/${c.voir.id}/`)}>{expertises.find((y) => y.id === c.voir.id)!.nom}</a></p>}
       </div>
     </section>
   )}
@@ -123,6 +128,14 @@ const rang = voisines.findIndex((y) => y.id === x.id);
       <h2 class="section__titre">{fr('La suite')}</h2>
       <div class="pile">
         <p>{fr('Vous pouvez demander une proposition de mission écrite, ou appeler le cabinet.')}</p>
+        {autres.length > 0 && famille && (
+          <div class="fiche__autres">
+            <h3>{fr(`Autres situations, famille ${famille.titre}`)}</h3>
+            <ul class="liste-filets">
+              {autres.map((y) => <li><a class="lien" href={u(`/expertises/${y.id}/`)}>{y.nom}</a><br /><span class="discret">{promesse(y)}</span></li>)}
+            </ul>
+          </div>
+        )}
         <div class="actions">
           <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
           {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
@@ -131,3 +144,18 @@ const rang = voisines.findIndex((y) => y.id === x.id);
     </div>
   </section>
 </Base>
+
+<style>
+  .fiche__repere { color: var(--c-texte); }
+  .fiche__cas { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .fiche__cas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fiche__cas > :only-child { grid-column: 1 / -1; max-width: 46rem; } }
+  .fiche__suite { font-weight: 500; }
+  .fiche__autres .lien { font-weight: 800; }
+  .fiche__autres h3 { font-size: var(--t-m); margin-bottom: var(--u); }
+  .concret { background: color-mix(in srgb, var(--c-accent) 9%, var(--c-fond)); }
+  .concret__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); }
+  @media (min-width: 900px) { .concret__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 4); } }
+  .concret h3 { font-size: var(--t-m); }
+  .concret__obtenir p { font-size: var(--t-m); line-height: 1.4; }
+  .concret__voir { margin-top: calc(var(--u) * 3); }
+</style>

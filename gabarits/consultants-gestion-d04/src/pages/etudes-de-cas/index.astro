@@ -4,12 +4,44 @@ import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Suite from '../../components/Suite.astro';
 import Temoin from '../../components/Temoin.astro';
-import { passations, temoins } from '../../data/contenu';
+import { casApres, casCedants, casFaits, casPhrases } from '../../data/contenu';
 import { e } from '../../data/site';
 import { references, transactions } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
-const verbe = (id: string) => passations.find((p) => p.ref === id)?.verbe ?? temoins.cas[id] ?? null;
+const phrase = (id: string) => casPhrases[id] ?? null;
+const sansParen = (c: string) => c.replace(/\s*\(.*\)$/, '');
+// Rôle du cabinet : transactions[].role de la même opération (appariée par égalité du titre), sinon rien.
+const roleDe = (r: (typeof references)[number]) => { const v = transactions.find((t) => t.titre === r.titre)?.role; return v ? v.charAt(0).toUpperCase() + v.slice(1) : null; };
+// Registre : par année (la plus récente d'abord), sans les opérations déjà racontées plus haut ; replié après huit lignes.
+const racontees = new Set(references.map((r) => r.titre));
+const registre = transactions.filter((t) => !racontees.has(t.titre));
+const annees = [...new Set(registre.map((t) => t.annee))].sort((a, b) => (b ?? 0) - (a ?? 0));
+const parAnnee = annees.map((a) => ({ annee: a, lignes: registre.filter((t) => t.annee === a) }));
+const OUVERT = 8;
+let vues = 0;
+const groupes = parAnnee.map((g) => { const debut = vues; vues += g.lignes.length; return { ...g, visibles: g.lignes.slice(0, Math.max(0, OUVERT - debut)), repliees: g.lignes.slice(Math.max(0, OUVERT - debut)) }; });
+const ouverts = groupes.filter((g) => g.visibles.length);
+const replies = groupes.filter((g) => g.repliees.length);
+// Sommaire et filtre : type d'opération tiré de references[].expertise ; Solidfog est un rapprochement (« unissent leurs forces »).
+const TYPES = [
+  { id: 'cession', nom: 'Cession', pluriel: 'Cessions' },
+  { id: 'acquisition', nom: 'Acquisition', pluriel: 'Acquisitions' },
+  { id: 'capital', nom: 'Ouverture du capital', pluriel: 'Capital' },
+  { id: 'rapprochement', nom: 'Rapprochement', pluriel: 'Rapprochements' },
+];
+const typeDe = (r: (typeof references)[number]) => r.id === 'solidfog' ? 'rapprochement' : r.expertise === 'levee-de-fonds' ? 'capital' : r.expertise === 'acquisition' ? 'acquisition' : 'cession';
+const libelle = (r: (typeof references)[number]) => TYPES.find((t) => t.id === typeDe(r))!.nom;
+const compte = (id: string) => references.filter((r) => typeDe(r) === id).length;
+// Texte long : la première ou les deux premières phrases restent ouvertes, la suite se déplie.
+const coupe = (t: string): [string, string | null] => {
+  if (t.length <= 320) return [t, null];
+  const phrases = t.match(/[^.!?]+[.!?]+(\s+|$)/g) ?? [t];
+  let tete = '';
+  for (const p of phrases) { if (tete.length > 140) break; tete += p; }
+  const reste = t.slice(tete.length).trim();
+  return reste.length < 60 ? [t, null] : [tete.trim(), reste];
+};
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 ---
 <Base title="Études de cas" type="page" ariane={ariane}
@@ -18,37 +50,93 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
       <h1>{fr('Avant et après la signature')}</h1>
-      <p class="chapeau">{fr('À gauche, l’entreprise au moment de l’opération. À droite, ce qui a été fait et la suite.')}</p>
+      <p class="chapeau">{fr('L’entreprise au moment de l’opération, puis qui la reprend ou la rejoint, et la suite.')}</p>
     </div>
   </section>
 
-  {references.map((r) => (
-    <article class="partage cas" id={r.id} aria-labelledby={`cas-${r.id}`}>
-      <div class="jour pile">
-        <p class="sur-titre">{r.secteur}</p>
-        <h2 id={`cas-${r.id}`}>{r.client}</h2>
-        {r.contexte && <p>{r.contexte}</p>}
-        {verbe(r.id) && <Temoin verbe={verbe(r.id)!} variante="cas" />}
+  <div class="etudes">
+    <section class="section sommaire" aria-labelledby="sommaire-titre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre" id="sommaire-titre">{fr(`${references.length} opérations racontées`)}</h2>
+        <fieldset class="filtre">
+          <legend>{fr('Afficher')}</legend>
+          <label><input type="radio" name="filtre" value="tous" class="sr-only" checked /><span>{fr(`Toutes (${references.length})`)}</span></label>
+          {TYPES.filter((t) => compte(t.id)).map((t) => (
+            <label><input type="radio" name="filtre" value={t.id} class="sr-only" data-filtre={t.id} /><span>{fr(`${t.pluriel} (${compte(t.id)})`)}</span></label>
+          ))}
+        </fieldset>
+        <ol class="sommaire__liste">
+          {references.map((r) => (
+            <li data-type={typeDe(r)}><a href={`#${r.id}`}><span class="sommaire__nom">{phrase(r.id)?.titre ?? r.client}</span><span class="sommaire__type">{libelle(r)}</span><span class="sommaire__secteur">{r.secteur}</span></a></li>
+          ))}
+        </ol>
       </div>
-      <div class="nuit pile">
-        {r.intervention && <p class="cas__intervention">{r.intervention}</p>}
-        {r.resultat && <p>{r.resultat}</p>}
-      </div>
-    </article>
-  ))}
+    </section>
 
-  <section class="section">
+    {references.map((r) => (
+      <article class="partage a-paire cas" id={r.id} data-type={typeDe(r)} aria-labelledby={`cas-${r.id}`}>
+        <div class="jour pile">
+          <div class="paire-tete">
+            <p class="sur-titre">{casCedants[r.id] ? fr(`${libelle(r)} · ${sansParen(phrase(r.id)?.titre ?? r.client)}`) : libelle(r)}</p>
+            <h2 id={`cas-${r.id}`} class:list={['cas__nom', { 'cas__nom--cedant': casCedants[r.id] }]}>{casCedants[r.id] ? <><span class="sr-only">{fr(`${phrase(r.id)?.titre ?? r.client} : `)}</span>{casCedants[r.id].nom}</> : (phrase(r.id)?.titre ?? r.client)}</h2>
+            {phrase(r.id) && <Temoin verbe={casCedants[r.id]?.verbe ?? phrase(r.id)!.verbe} variante="cas" />}
+          </div>
+          {(casFaits[r.id] || roleDe(r)) && (
+            <div class="cas__bloc cas__legende">
+              <h3 class="cas__etiquette">{fr(`Le rôle de ${e.nom}`)}{roleDe(r) && <span class="cas__role">{'\u00a0: ' + fr(roleDe(r)!.charAt(0).toLowerCase() + roleDe(r)!.slice(1))}</span>}</h3>
+              {casFaits[r.id] && <p>{casFaits[r.id]}</p>}
+            </div>
+          )}
+          <p class="cas__secteur">{fr(`Secteur : ${r.secteur}`)}</p>
+          {r.contexte && (
+            <details class="cas__bloc cas__plus">
+              <summary>{fr(`Lire le cas ${phrase(r.id)?.titre ?? r.client}`)}</summary>
+              <p>{r.contexte}</p>
+            </details>
+          )}
+        </div>
+        <div class="nuit pile">
+          <p class="sur-titre">{fr('Après')}</p>
+          {phrase(r.id) && <p class="cas__repreneur">{phrase(r.id)!.repreneur}</p>}
+          {(r.resultat || casApres[r.id]) && (
+            <div class="cas__bloc">
+              <h3 class="cas__etiquette">{fr('L’issue')}</h3>
+              <p class="cas__suite">{r.resultat ?? casApres[r.id]}</p>
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <section class="section" id="registre">
     <div class="enveloppe pile">
       <h2 class="section__titre">{fr('Le registre des transactions')}</h2>
-      <ul class="lignes registre">
-        {transactions.map((t) => (
-          <li>
-            <p class="registre__titre">{t.titre}</p>
-            <p>{fr([t.operation, t.role].filter(Boolean).join(', '))}</p>
-            <p>{t.secteur}</p>
-          </li>
-        ))}
-      </ul>
+      {ouverts.map((g) => (
+        <div class="registre__annee">
+          <h3 class="registre__an">{g.annee ?? fr('Sans date')}</h3>
+          <ul class="lignes registre">
+            {g.visibles.map((t) => (
+              <li><p class="registre__titre">{t.titre}</p><p>{fr([t.operation, t.role].filter(Boolean).join(', '))}</p><p>{t.secteur}</p></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {replies.length > 0 && (
+        <details class="registre__plus">
+          <summary>{fr(`Voir les ${registre.length - OUVERT} autres transactions`)}</summary>
+          {replies.map((g) => (
+            <div class="registre__annee">
+              <h3 class="registre__an">{g.annee ?? fr('Sans date')}</h3>
+              <ul class="lignes registre">
+                {g.repliees.map((t) => (
+                  <li><p class="registre__titre">{t.titre}</p><p>{fr([t.operation, t.role].filter(Boolean).join(', '))}</p><p>{t.secteur}</p></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      )}
     </div>
   </section>
 
@@ -57,8 +145,49 @@ const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 
 <style>
   .cas { border-bottom: 1px solid var(--c-accent); }
+  .sommaire { padding-bottom: calc(var(--u) * 3); }
+  .filtre { display: flex; flex-wrap: wrap; gap: var(--u); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .filtre legend { font-size: var(--t-petit); font-weight: 600; color: var(--c-discret); margin-bottom: var(--u); }
+  .filtre label { position: relative; cursor: pointer; }
+  .filtre span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--c-texte); font-weight: 600; font-size: var(--t-petit); }
+  .filtre label:hover span { border-color: var(--c-accent); }
+  .filtre input:checked + span { background: var(--c-texte); color: var(--c-fond); }
+  .filtre input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sommaire__liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; margin-top: calc(var(--u) * 2); }
+  .sommaire__liste li { border-top: 1px solid var(--c-ligne); }
+  .sommaire__liste a { display: grid; gap: 0.1rem; padding-block: var(--u); min-height: 44px; text-decoration: none; color: inherit; }
+  .sommaire__liste a:hover .sommaire__nom, .sommaire__liste a:focus-visible .sommaire__nom { text-decoration: underline; text-decoration-color: var(--c-accent); }
+  .sommaire__nom { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
+  .sommaire__type { font-size: var(--t-petit); font-weight: 600; color: var(--c-accent); }
+  .sommaire__secteur { font-size: var(--t-petit); color: var(--c-discret); }
+  .etudes:has(input[value='cession']:checked) [data-type]:not([data-type='cession']),
+  .etudes:has(input[value='acquisition']:checked) [data-type]:not([data-type='acquisition']),
+  .etudes:has(input[value='capital']:checked) [data-type]:not([data-type='capital']),
+  .etudes:has(input[value='rapprochement']:checked) [data-type]:not([data-type='rapprochement']) { display: none; }
+  .cas { scroll-margin-top: var(--entete-h, 5rem); }
+  .cas__etiquette { font-family: var(--f-texte); font-size: var(--t-petit); font-weight: 600; color: var(--c-discret); margin-bottom: 0.3rem; }
+  .cas__bloc + .cas__bloc { margin-top: calc(var(--u) * 2); }
+  .cas__plus summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
+  .cas__plus p { margin-top: var(--u); }
+  @media (max-width: 639px) {
+    .sommaire__liste { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
+    .sommaire__nom { font-size: var(--t-m); }
+    .sommaire__secteur { display: none; }
+    /* Jury final 3 (F1) : les filtres passent à la ligne, tous visibles à 360. */
+    .filtre span { padding: 0 0.75rem; }
+    .cas__suite { font-size: var(--t-texte); }
+  }
+
   .cas h2 { font-size: var(--t-xl); }
-  .cas__intervention { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.3; }
+  .cas__repreneur { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.1; letter-spacing: -0.01em; }
+  .cas__suite { font-size: var(--t-m); line-height: 1.45; max-width: 52ch; }
+  .cas__role { font-weight: 400; }
+  /* Jury final 3 : le rôle du cabinet en légende, sous la paire de noms. */
+  .cas__legende { margin-top: calc(var(--u) * 3); font-size: var(--t-petit); color: var(--c-discret); max-width: 52ch; }
+  .cas__secteur { font-size: var(--t-petit); color: var(--c-discret); margin-top: var(--u); }
+  .cas__nom--cedant { font-size: var(--t-xl); }
+  .registre__an { font-size: var(--t-l); margin-top: calc(var(--u) * 2); }
+  .registre__plus summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; margin-top: calc(var(--u) * 2); text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
   .registre li { display: grid; gap: 0.2rem 2rem; padding-block: var(--u); }
   .registre p { margin: 0; color: var(--c-discret); }
   .registre .registre__titre { color: var(--c-texte); font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.3; }
