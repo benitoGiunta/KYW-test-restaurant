@@ -42,13 +42,13 @@ export const avocats: Avocat[] = [
     bce: '0792.758.036', email: 'e.ramaekers@helius-avocats.be', photo: eve,
     matieres: [ // page Notre cabinet, mots de sa fiche
       'Droit de l’immobilier (droit des biens et droit de la construction)',
-      'Droit administratif (urbanisme, environnement, marchés publics et aides d’état)',
+      'Droit administratif (urbanisme, environnement, marchés publics et aides d’État)',
     ],
     langues: ['Français'],
     formation: ['Doctorat en sciences économiques', 'Master en droit'],
     bio: [
       'Eve Ramaekers est titulaire d’un doctorat en sciences économiques et d’un master en droit.',
-      'Elle traite de dossiers qui relèvent du droit de l’immobilier (droit des biens et droit de la construction) et du droit administratif (urbanisme, environnement, marchés publics et aides d’état).',
+      'Elle traite de dossiers qui relèvent du droit de l’immobilier (droit des biens et droit de la construction) et du droit administratif (urbanisme, environnement, marchés publics et aides d’État).',
       'La pratique de ces dernières matières s’inscrit dans la perspective de ses cours et travaux universitaires liés notamment aux politiques publiques et à l’économie publique. En effet, avant de se consacrer à la profession d’avocate, elle a enseigné et mené des recherches tant à l’étranger (USA, UK, France, Canada, Inde) qu’en Belgique (Université de Namur et Université catholique de Louvain).',
     ],
     aideJuridique: true, // annuaire : « Accepte l'aide juridique »
@@ -75,8 +75,8 @@ export const matieres: Matiere[] = [
   {
     slug: 'droit-administratif', nom: 'Droit administratif', court: 'L’action des administrations, jusqu’au Conseil d’État.',
     texte: 'L’action administrative est complexe tant pour les citoyens et les entreprises que pour les administrations elles-mêmes. Elle est à l’origine d’un contentieux abondant qui touche la forme ou la procédure suivie ainsi que les droits mis en œuvre. Des atteintes peuvent être portées, non seulement aux droits subjectifs du citoyen, mais également à ses intérêts légitimes.',
-    situations: ['Préparation des dossiers de demande', 'Choix des procédures', 'Motivation des décisions', 'Accès aux documents, transparence', 'Expropriation', 'Contacts avec les administrations', 'Responsabilité des pouvoirs publics', 'Recours internes et procédures devant le Conseil d’État', 'Ombudsman', 'Économie publique : aides d’état'],
-    qui: [['eve-ramaekers', 'Droit administratif (urbanisme, environnement, marchés publics et aides d’état)'], ['gilles-vandermeeren', 'Droit administratif']],
+    situations: ['Préparation des dossiers de demande', 'Choix des procédures', 'Motivation des décisions', 'Accès aux documents, transparence', 'Expropriation', 'Contacts avec les administrations', 'Responsabilité des pouvoirs publics', 'Recours internes et procédures devant le Conseil d’État', 'Ombudsman', 'Économie publique : aides d’État'],
+    qui: [['eve-ramaekers', 'Droit administratif (urbanisme, environnement, marchés publics et aides d’État)'], ['gilles-vandermeeren', 'Droit administratif']],
   },
   {
     slug: 'droit-immobilier', nom: 'Droit immobilier', court: 'Les immeubles et les droits dont on peut disposer.',

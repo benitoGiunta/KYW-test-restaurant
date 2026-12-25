@@ -38,12 +38,12 @@ export const avocats = [
     photo: { nom: 'eve', petit: 400, grand: 800, w: 800, h: 1063 },
     matieres: [
       'Droit de l’immobilier (droit des biens et droit de la construction)',
-      'Droit administratif (urbanisme, environnement, marchés publics et aides d’état)',
+      'Droit administratif (urbanisme, environnement, marchés publics et aides d’État)',
     ],
     aideJuridique: true,
     bio: [
       'Eve Ramaekers est titulaire d’un doctorat en sciences économiques et d’un master en droit.',
-      'Elle traite de dossiers qui relèvent du droit de l’immobilier (droit des biens et droit de la construction) et du droit administratif (urbanisme, environnement, marchés publics et aides d’état).',
+      'Elle traite de dossiers qui relèvent du droit de l’immobilier (droit des biens et droit de la construction) et du droit administratif (urbanisme, environnement, marchés publics et aides d’État).',
       'La pratique de ces dernières matières s’inscrit dans la perspective de ses cours et travaux universitaires liés notamment aux politiques publiques et à l’économie publique. En effet, avant de se consacrer à la profession d’avocate, elle a enseigné et mené des recherches tant à l’étranger (USA, UK, France, Canada, Inde) qu’en Belgique (Université de Namur et Université catholique de Louvain).',
     ],
   },
@@ -90,7 +90,7 @@ export const matieres = [
     id: 'droit-administratif', nom: 'Droit administratif',
     qui: [['eve-ramaekers', 'droit administratif'], gil('droit administratif')],
     texte: 'L’action administrative est complexe tant pour les citoyens et les entreprises que pour les administrations elles-mêmes. Elle est à l’origine d’un contentieux abondant qui touche la forme ou la procédure suivie ainsi que les droits mis en œuvre. Des atteintes peuvent être portées, non seulement aux droits subjectifs du citoyen, mais également à ses intérêts légitimes.',
-    situations: ['Préparation des dossiers de demande', 'Choix des procédures', 'Motivation des décisions', 'Accès aux documents et transparence', 'Expropriation', 'Contacts avec les administrations', 'Responsabilité des pouvoirs publics', 'Recours internes et procédures devant le Conseil d’État', 'Ombudsman', 'Économie publique, aides d’état'],
+    situations: ['Préparation des dossiers de demande', 'Choix des procédures', 'Motivation des décisions', 'Accès aux documents et transparence', 'Expropriation', 'Contacts avec les administrations', 'Responsabilité des pouvoirs publics', 'Recours internes et procédures devant le Conseil d’État', 'Ombudsman', 'Économie publique, aides d’État'],
   },
   {
     id: 'droit-immobilier', nom: 'Droit immobilier',

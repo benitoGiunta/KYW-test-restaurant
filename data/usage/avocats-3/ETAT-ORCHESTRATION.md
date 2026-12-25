@@ -11,3 +11,4 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 00:39 : bouvier-avocats développé (a7b8d5311). Dev stubla lancé (wf_8d45d9bf-723). Captures bouvier puis correction v3.
 - 25/12 00:51 : helius-avocats développé (e733f3c78). Dev huet-duvivier lancé (wf_44b73db2-276). Captures helius puis correction v3.
 - 25/12 00:54 : bouvier-avocats corrigé (6 mineurs, 0 déontologie).
+- 25/12 01:03 : helius-avocats corrigé (3 mineurs, 0 déontologie).
