@@ -1,4 +1,5 @@
 // Aides du métier « entreprise générale » : types, état et légende des photos, liens service ↔ réalisations.
+import { legendeCourte } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 
@@ -9,6 +10,7 @@ export const libelleType = (t: string | null) => (t ? TYPES[t] ?? t : null);
 
 /** Réalisation montrée à l'ouverture de l'accueil. */
 export const CHANTIER_OUVERTURE = 'maison-brique-baie-cintree';
+// Passe défauts communs (25/12) : ouverture sur une photo « fini » qu'aucun autre gabarit n'ouvre (d02 neuf-01, d15 neuf-04).
 export const PHOTO_OUVERTURE = 'photos/neuf-01.webp';
 
 /** Statut lu dans actifs.json (`phase`, jamais le drapeau `avant` des données). */
@@ -20,7 +22,8 @@ export const etat = (src: string): string | null => {
   if (/neuf-0[456]/.test(src)) return 'gros œuvre';
   return a.chantier === CHANTIER_OUVERTURE ? 'clos et couvert' : 'en cours';
 };
-export const legende = (src: string) => [sujet(src), etat(src)].filter(Boolean).join(', ') || null;
+/** Légende visible : courte, de métier, sans état (passe défauts communs) ; le sujet complet reste dans l'alt. */
+export const legende = (src: string) => legendeCourte(src, sujet(src));
 
 /** Largeur d'affichage maximale : `largeur_max` de la photo, 640 px pour les intérieurs. */
 export const largeurMax = (src: string) => {
@@ -38,19 +41,13 @@ export const vignette = (r: Realisation) => {
   // révision 2 : une vue d'ensemble nettement plus large l'emporte sur une petite photo finie (douche sombre à 700 px, grange à 500 px)
   const large = plusLarge(ph);
   const brute = (p: string) => (site.actifs[p] as any)?.largeur_max ?? 0; // sans le plafond des intérieurs
-  return choix && large && brute(large) >= 1.5 * brute(choix) ? large : choix;
+  // Passe défauts communs : une photo « fini » reste la couverture quand le chantier en a une.
+  return choix && !enCours(choix) ? choix : choix && large && brute(large) >= 1.5 * brute(choix) ? large : choix;
 };
 /** Révision 2 : le sujet d'une photo (actifs.json) découpé en nom d'étape (« Coffrage et armature d'une grande arche »)
  *  et légende (le détail), sans les mentions de description d'image (pelouse, étiquettes, outils, lumière). */
 const PARASITE = /pelouse|premier plan|feuilles et outils|étiquettes|film de protection|visages|faible lumière|contre-jour/i;
-export const decouper = (src: string): { nom: string; detail: string | null } => {
-  const s = (sujet(src) ?? '').split(';')[0].trim();
-  const m = s.match(/^(.+?)\s:\s(.+)$/); // espace insécable possible avant les deux-points
-  const [nom, reste] = m ? [m[1], m[2]] : [s.split(', ')[0], s.split(', ').slice(1).join(', ')];
-  const detail = reste.split(', ').filter((c) => c && !PARASITE.test(c)).join(', ');
-  const n = enCours(src) ? nom.replace(/^(\S+) r[ée]nov[ée]e$/i, '$1 en rénovation') : nom; // révision finale 2 : « Grange rénovée » sur une photo en cours
-  return { nom: n.replace(/,? ?\(?visages[^)]*\)?/i, '').trim(), detail: detail ? detail[0].toUpperCase() + detail.slice(1) : null };
-};
+export const decouper = (src: string): { nom: string; detail: string | null } => ({ nom: legendeCourte(src, sujet(src)) ?? "", detail: null }); // passe défauts communs : légende courte, détail en alt
 /** Titre court : pas de décalage aux deux bords sous 19 signes (« Votre projet », « Garage et piscine »). */
 export const titreCourt = (g: string, d: string) => (g + ' ' + d).length <= 18;
 /** Rang d'une photo dans le récit du chantier : avant travaux, pendant, terminé. */

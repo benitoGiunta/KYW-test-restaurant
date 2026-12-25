@@ -1,4 +1,5 @@
 // Propre au gabarit d09 : photos de chaque triptyque (même service dans actifs.json), deux voies, légendes.
+import { legendeCourte } from './legendes';
 import { site } from './site';
 import { enCours, libelleType, realisationsDe, servicesDe } from './metier';
 import { fr } from '../lib/fr';
@@ -116,9 +117,8 @@ export function sujetCourt(src: string) {
 }
 /** Légende d'une photo (jury final 2, F1) : l'ouvrage, le matériau et l'étape ; la description entière reste en alt. */
 export function legende(src: string, _ouvrage?: string | null) {
-  const c = sujetCourt(src);
-  const t = c ? `${c}, ${etape(src)}` : etape(src);
-  return { texte: fr(t.charAt(0).toUpperCase() + t.slice(1)), realisation: realisationDe(src) };
+  // Passe défauts communs : légende courte de métier (legendes.ts), sans état de la photo.
+  return { texte: fr(legendeCourte(src, site.actifs[src]?.sujet) ?? sujetCourt(src)), realisation: realisationDe(src) };
 }
 
 /** Largeur d'affichage permise : les photos d'intérieur restent sous 640 px. */

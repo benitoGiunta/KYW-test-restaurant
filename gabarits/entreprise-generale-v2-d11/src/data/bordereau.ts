@@ -1,4 +1,5 @@
 // Valeurs du bordereau, toutes lues dans les données au build (aucune valeur en dur).
+import { legendeCourte } from './legendes';
 import { site, e } from './site';
 import { etatPhoto, sujet } from './metier';
 import { fr } from '../lib/fr';
@@ -36,10 +37,7 @@ export const servicesDeCapacite = (c: string) =>
   (site.services ?? []).filter((s) => (LIENS[s.id] ?? []).some((m) => c.startsWith(m)));
 export const capacitesDe = (id: string) => listeCapacites.filter((c) => (LIENS[id] ?? []).some((m) => c.startsWith(m)));
 
-export const legendePhoto = (src: string) => {
-  const s = sujet(src)?.split(/\s*;/)[0] ?? null;
-  const etat = etatPhoto(src)?.toLowerCase() ?? null;
-  return [s, etat && !(s ?? '').toLowerCase().includes(etat) ? etat : null].filter(Boolean).join(' · ');
-};
+/** Légende visible : courte, de métier, sans état (passe défauts communs) ; le sujet complet reste dans l'alt. */
+export const legendePhoto = (src: string) => legendeCourte(src, sujet(src)) ?? '';
 
 export const numero = (n: number) => String(n).padStart(2, '0');

@@ -29,7 +29,7 @@ const suite = photos.filter((p) => p !== tete);
 const rangs: number[] = [];
 { let k = suite.length; let n = Math.ceil(k / 3); while (k > 0) { const t = Math.ceil(k / n); rangs.push(t); k -= t; n -= 1; } }
 const portee = rangs.flatMap((t) => Array(t).fill(6 / t) as number[]);
-const etape = (p: string) => fr(moment(p).charAt(0).toUpperCase() + moment(p).slice(1));
+const etape = (_p: string) => ''; // passe défauts communs : aucun état de photo affiché
 const longue = fr(`${r.titre}, par ${e.nom} : ${minuscule(r.texte ?? '')} Les photos et la demande à préparer.`);
 const description = r.texte && longue.length <= 160 ? longue : fr(`${r.titre}, par ${e.nom} : le détail du chantier, les photos et la demande à préparer.`);
 // Proportions réelles (galerie en rangées justifiées : chaque vue à son format, jamais au-delà de sa largeur maximale).
@@ -38,9 +38,9 @@ const ratio = (p: string) => { const m = fichiers[`../../photos/exposees/${p.spl
 const grande = !!tete && maxFiche(tete) >= 1000;
 // Le chantier raconté (JURY final3) : chaque étape photographiée, dans l'ordre, avec ce que les photos montrent
 // (sujets d'actifs.json). Ni demande, ni contrainte, ni commune, ni année : `null` au dossier (client/a-demander-au-client.md).
-const ETIQUETTES: Record<string, string> = { 'avant travaux': 'Au départ', 'pendant le chantier': 'Pendant le chantier', 'finitions en cours': 'Finitions en cours', 'travail fini': 'Résultat' };
+const ETIQUETTES: Record<string, string> = { 'avant travaux': 'Au départ', 'pendant le chantier': 'Pendant le chantier', 'finitions en cours': 'Finitions', 'travail fini': 'Résultat' };
 const phrase = (l: string[]) => l.map((x, i) => (i ? minuscule(x) : x)).join(' ; ') + '.';
-const etapes = MOMENTS.map((m) => ({ m, l: [...new Set(photos.filter((p) => moment(p) === m).map((p) => (site.actifs[p]?.sujet ?? '').split(/\s*;/)[0].replace(/^avant travaux\s*:\s*/i, '')).filter(Boolean))] }))
+const etapes = MOMENTS.map((m) => ({ m, l: [...new Set(photos.filter((p) => moment(p) === m).map((p) => (court(p) ?? '')).filter(Boolean))] }))
   .filter((x) => x.l.length > 0).map((x) => ({ dt: ETIQUETTES[x.m], dd: phrase(x.l) }));
 const reste = tete && moment(tete) !== 'travail fini' ? (site.actifs[tete]?.sujet ?? '').split(/\s*;\s*/)[1] ?? null : null;
 const devis = u(services[0] ? `/devis/?service=${services[0].id}` : '/devis/');

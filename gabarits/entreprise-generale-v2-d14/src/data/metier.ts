@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 import actifsBruts from './client/actifs.json';
@@ -12,16 +13,8 @@ export const libelleType = (t: string | null) => (t ? TYPES[t] ?? t : null);
 export const enCours = (src: string) => site.actifs[src]?.phase === 'en_cours';
 export const sujet = (src: string) => site.actifs[src]?.sujet ?? null;
 /** Légende courte : avant le « ; », puis coupée à la dernière virgule avant 60 signes (le sujet entier reste dans l'alt). */
-export const court = (src: string) => {
-  const s = sujet(src)?.split(/\s*;/)[0] ?? null;
-  if (!s || s.length <= 34) return s;
-  // Légende plus courte que l'alt (JURY final, défaut commun 6) : première proposition, coupée à « , », « : » ou « avec ».
-  const m = s.match(/^(.{16,}?)(?:, | : | avec )/);
-  return m ? m[1] : s;
-};
-export const legende = (src: string) =>
-  // Légende courte (avant le « ; », le reste vit dans l'alt) ; aucun état ajouté (méta-discours retiré, revue de collection).
-  court(src)?.replace(/\ben construction\b/, 'en cours de construction') ?? null;
+export const court = (src: string) => courteSocle(src, sujet(src));
+export const legende = (src: string) => courteSocle(src, sujet(src));
 
 /** Aboutissement d'une vue (revue de collection) : 0 travail fini, 1 ouvrage fini d'après le sujet, 2 chantier visible,
  *  3 avant travaux ; +2 si la photo est floue, +1 pour un détail. `phase` vaut souvent `en_cours` sur une vue finie. */

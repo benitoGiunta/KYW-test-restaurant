@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 
@@ -14,17 +15,7 @@ export const sujet = (src: string) => site.actifs[src]?.sujet ?? null;
 const SCENE = /non pos|sans menuiserie|à poser|terre nue|abords en terre|en attente|bâch|non jointoy|non recouvert|outils|ouvrier|faible lumière|film de protection|protection|brut|fils au plafond|chape|bonbonne|big bag|étai|contre-jour/i;
 /** Un état déjà dit par la légende (fini ou chantier) : pas de suffixe « en cours ». */
 const ETAT_DIT = /avant travaux|en cours|gros œuvre|coffrage|construction|élévation|terrassement|fondation|échafaudage|armature|treillis|rénov|posé|terminé|aménagé|enduit|monté/i;
-export const legende = (src: string) => {
-  // Légende courte qui dit l'ouvrage et le travail fait ; la description complète de l'image reste dans l'alt.
-  const brut = sujet(src);
-  if (!brut) return enCours(src) ? 'Chantier en cours' : null;
-  const tete = brut.split(/\s*;/)[0];
-  const [avant, apres] = tete.split(/\s+:\s+/);
-  const parts = apres === undefined ? tete.split(/,\s+/).filter((x, k) => k === 0 || !SCENE.test(x))
-    : /avant travaux/i.test(avant) ? [`${avant}\u00a0: ${apres.split(/,\s+/)[0]}`] : [avant];
-  const s = parts.slice(0, 2).join(', ').replace(/\ben construction\b/, 'en cours de construction');
-  return enCours(src) && !ETAT_DIT.test(s) ? `${s}, en cours` : s;
-};
+export const legende = (src: string) => courteSocle(src, sujet(src));
 
 /** Couvertures choisies (le résultat, une photo lisible) quand la première photo ne convient pas. */
 const COUVERTURES: Record<string, string> = {

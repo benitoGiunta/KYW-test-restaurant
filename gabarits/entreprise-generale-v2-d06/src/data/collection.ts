@@ -1,4 +1,5 @@
 // Réglages propres à « Cinq engagements » : teintes, photo de chaque engagement, voix. Les faits viennent de site.ts.
+import { legendeCourte as courteSocle } from './legendes';
 import { site, e } from './site';
 import { sujet, enCours } from './metier';
 import actifsBruts from './client/actifs.json';
@@ -107,17 +108,8 @@ export const capacitesDe = (id: string) =>
 /** Réponse de la FAQ dont la question contient le motif. */
 export const reponse = (motif: RegExp) => site.faq?.find((q) => motif.test(q.q))?.r ?? null;
 
-/** Légende d'une photo : son sujet, et « en cours » quand le chantier n'est pas fini. */
-export const legendeCourte = (src: string) => {
-  // Ouvrage et état : le sujet jusqu'à la première virgule, parenthèse ou point-virgule (le reste vit dans l'alt) ;
-  // « en cours » seulement si le sujet ne dit pas déjà l'état (« Avant travaux », « en construction ») ; « rénovée »,
-  // « posé » décrivent l'ouvrage, pas la fin du chantier : actifs.json (phase) fait foi.
-  const brut = sujet(src);
-  if (!brut) return null;
-  const s = brut.split(/\s*[,;(]/)[0].trim();
-  const etatDit = /^avant\b|en cours|en construction/i.test(s) || poseDit(src);
-  return enCours(src) && !etatDit ? `${s}, en cours` : s;
-};
+/** Légende visible : courte, de métier, sans état (passe défauts communs) ; le sujet complet reste dans l'alt. */
+export const legendeCourte = (src: string) => courteSocle(src, sujet(src));
 
 /** Largeur affichée maximale d'une photo (consignes : largeur_max, intérieurs <= 640 px) et son ratio largeur/hauteur ;
  *  null quand la photo n'a pas besoin d'être bornée (>= 1000 px). Même règle que Photo.astro. */

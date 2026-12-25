@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 
@@ -33,15 +34,7 @@ export const etatDe = (src: string | null | undefined): Etat => {
 };
 const LIBELLE_ETAT: Record<string, string> = { avant: 'Avant travaux', gros: 'Gros œuvre', chantier: 'En cours', finitions: 'Finitions en cours' };
 /** Mention d'état à poser sous la légende, ou null (déjà dite par la légende, ou photo d'un ouvrage fini). */
-export const etat = (src: string | null | undefined, surFiche = false): string | null => {
-  const e = etatDe(src);
-  if (!e || !src) return null;
-  // Sur la fiche, « finitions » est dit une fois au niveau du chantier (étapes photographiées), pas sous chaque photo.
-  if (surFiche && e === 'finitions') return null;
-  const l = (legende(src) ?? '').toLowerCase();
-  if (/avant travaux|en cours|gros œuvre|encore/.test(l)) return null;
-  return LIBELLE_ETAT[e];
-};
+export const etat = (_src: string | null | undefined, _surFiche = false): string | null => null; // passe défauts communs : aucun état de photo affiché
 /** Rang pour trier une série de photos : ouvrage fini d'abord, puis finitions, chantier, gros œuvre, avant travaux. */
 export const rangEtat = (src: string | null | undefined) => ({ finitions: 1, chantier: 2, gros: 3, avant: 4 } as Record<string, number>)[etatDe(src) ?? ''] ?? 0;
 /** Légendes arbitrées (une seule vérité par photo sur tout le site) : la grange en cours d'isolation n'est pas dite
@@ -53,19 +46,7 @@ const LEGENDES: Record<string, string> = {
 };
 /** Photo d'intérieur (service « interieur ») : jamais au-delà de 640 px (cahier). */
 export const interieur = (src: string | null | undefined) => Boolean(src && site.actifs[src]?.services?.includes('interieur'));
-export const legende = (src: string) => {
-  const id = src.match(/([\w-]+)\.webp$/)?.[1] ?? '';
-  if (LEGENDES[id]) return LEGENDES[id];
-  // Légende courte : avant le « ; », puis la première proposition si le sujet est long (le détail vit dans l'alt) ;
-  // l'état n'est ajouté que si le sujet ne le dit pas, en deux mots.
-  let s = sujet(src)?.split(/\s*;/)[0].replace(/\ben construction\b/, 'en cours de construction') ?? null;
-  if (s && s.length > 48) {
-    const parts = s.split(', ');
-    s = parts.reduce((acc, x) => (acc.length >= 24 ? acc : acc ? `${acc}, ${x}` : x), '');
-  }
-  // L'état « en cours » est dit une fois par page (fiche, galerie), plus sous chaque photo (jury 2).
-  return s ?? (enCours(src) ? 'Chantier en cours' : null);
-};
+export const legende = (src: string) => courteSocle(src, sujet(src)) ?? "";
 
 /** Avant / après de la grange (réalisation « bâtiment en pierre ») : deux états du même bâtiment, côte à côte.
  *  L'étape « pendant » (transformation-02) est retirée tant que le client n'a pas confirmé que c'est le même bâtiment. */

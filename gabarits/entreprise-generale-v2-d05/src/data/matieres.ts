@@ -1,4 +1,5 @@
 // La matière dominante de chaque réalisation et de chaque service : elle donne la teinte de la page.
+import { legendeCourte } from './legendes';
 import { site } from './site';
 import { enCours, sujet, vignette } from './metier';
 import type { Realisation } from './types';
@@ -69,11 +70,7 @@ const interieur = (src: string) => /(^|\/)(sanitaire-|renovation-|direct-2592)/.
 export const largeurMax = (src: string): number => Math.min(site.actifs[src]?.largeur_max ?? 1600, floues.has(src) ? 480 : 1600, interieur(src) ? 640 : 1600);
 export const largeurs = (src: string): number[] | undefined => (floues.has(src) ? [480] : interieur(src) ? [240, 400, 640] : undefined);
 
-/** Légende : le sujet, et « en cours » quand le chantier n'est pas fini. */
-export const legendeVue = (src: string): string | null => {
-  const s = sujet(src);
-  if (!s) return null;
-  return etatVue(src) === 'pendant' && !/en cours|en construction/i.test(s) ? `${s} · en cours` : s;
-};
+/** Légende visible : courte, de métier, sans état (passe défauts communs) ; le sujet complet reste dans l'alt. */
+export const legendeVue = (src: string): string | null => legendeCourte(src, sujet(src));
 export const realisationDePhoto = (src: string) => site.realisations?.find((r) => r.photos?.includes(src)) ?? null;
 export const realisationSlug = (slug: string) => site.realisations?.find((r) => r.slug === slug) ?? null;

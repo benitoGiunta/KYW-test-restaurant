@@ -1,4 +1,5 @@
 // Contenu propre à la direction « L'enveloppe » : libellés, photos liées aux onglets, garde-fous du cahier.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import { fr } from '../lib/fr';
 import type { Realisation } from './types';
@@ -49,7 +50,7 @@ export function legendeD10(src: string): string | null {
   if (!a?.sujet) return null;
   const id = src.split('/').pop()!.replace('.webp', '');
   if (remarquer[id]) return fr(remarquer[id]);
-  return fr(a.sujet);
+  return fr(courteSocle(src, a.sujet) ?? '');
 }
 
 /** annexe-05 est réservée à l'onglet « Toiture plate » : elle n'entre pas dans les fiches ni l'index. */
@@ -67,13 +68,9 @@ export const couvertureDe = (r: Realisation): string | null => {
 /** Légende courte (fiches, vignettes) : la première proposition du sujet, jusqu'au premier « ; » puis à la première
  *  virgule ; le sujet entier reste dans l'alt. Aucun état ajouté (revue de collection : méta-discours). */
 export function legendeCourte(src: string): string | null {
-  const a = site.actifs[src];
-  if (!a?.sujet) return null;
-  const s = a.sujet.split(/\s*;\s*/)[0].split(/,\s+/)[0].trim();
-  const enCours = a.phase === 'en_cours' && !/avant travaux|en cours|en construction|gros œuvre|en élévation|avant coulage/i.test(s);
-  // « Grange rénovée (chantier en cours) » se contredit : « Grange en rénovation ».
-  if (enCours && /\brénovée?s?\b/.test(s)) return fr(s.replace(/\brénovée?s?\b/, 'en rénovation'));
-  return fr(s);
+  // Passe défauts communs : légende courte de métier (legendes.ts), sans état.
+  const l = courteSocle(src, site.actifs[src]?.sujet);
+  return l ? fr(l) : null;
 }
 
 /** Note de métier propre à chaque page de service : comment se lit ce type de travaux (aucun fait sur l'entreprise). */
@@ -112,6 +109,7 @@ export const exemple = (id: string): string | null => {
 
 /** Étiquettes d'une photo : son sujet découpé à chaque deux-points, point-virgule ou virgule, reliées par des filets. */
 export function etiquettesDe(src: string): string[] {
+  if (src) return []; // passe défauts communs : pas de description d'image en étiquettes visibles (elle reste dans l'alt)
   const a = site.actifs[src];
   if (!a?.sujet) return [];
   const morceaux = a.sujet.split(/\s*[:;,]\s+/).map((m) => m.trim()).filter(Boolean)

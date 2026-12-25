@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 import actifsBruts from './client/actifs.json';
@@ -34,9 +35,9 @@ export const LIBELLES_ETAT: Record<CleEtat, string> = { avant: 'Avant travaux', 
 /** État d'une photo, pour la mention de chaque pièce. */
 export const etatPhoto = (src: string) => { const c = cleEtat(src); return c ? LIBELLES_ETAT[c] : null; };
 /** Moment de la photo (révision finale 2) : l'état se dit de la photo, pas du chantier (une fiche mêle photos finies et en cours). */
-export const MOMENTS: Record<CleEtat, string> = { avant: 'Photo avant travaux', cours: 'Photo prise pendant les travaux', finitions: 'Photo prise aux finitions', fini: 'Photo des travaux finis' };
+export const MOMENTS: Record<CleEtat, string> = { avant: 'Avant travaux', cours: 'En chantier', finitions: 'Finitions', fini: 'Travaux finis' };
 export const momentPhoto = (src: string) => { const c = cleEtat(src); return c ? MOMENTS[c] : null; };
-export const TAMPONS_MOMENT: Record<CleEtat, [string, string]> = { avant: ['Photo', 'avant travaux'], cours: ['Photo prise', 'en chantier'], finitions: ['Photo prise', 'aux finitions'], fini: ['Photo', 'travaux finis'] };
+export const TAMPONS_MOMENT: Record<CleEtat, [string, string]> = { avant: ['Avant', 'travaux'], cours: ['En', 'chantier'], finitions: ['Aux', 'finitions'], fini: ['Travaux', 'finis'] };
 const RANG: Record<CleEtat, number> = { fini: 0, finitions: 1, cours: 2, avant: 3 };
 /** Photos rangées de la plus aboutie à la moins aboutie (nettes d'abord, ordre des données à égalité). */
 export const parAboutissement = (liste: string[]) => [...liste].sort((a, b) =>
@@ -87,13 +88,7 @@ export const ratio = (src: string) => {
 };
 /** Photos d'intérieur : jamais au-delà de 640 px (cahier). */
 export const interieur = (src: string) => /sanitaire-|renovation-|direct-2592/.test(src);
-export const legende = (src: string) => {
-  // Légende courte (avant le « ; », le reste vit dans l'alt) ; l'état n'est ajouté que si le sujet ne le dit pas.
-  const s = sujet(src)?.split(/\s*;/)[0].replace(/\ben construction\b/, 'en cours de construction') ?? null;
-  if (!enCours(src)) return s;
-  if (!s) return 'Chantier en cours';
-  return /avant travaux|en cours|gros œuvre|coffrage/i.test(s) ? s : `${s} (chantier en cours)`;
-};
+export const legende = (src: string) => courteSocle(src, sujet(src));
 
 /** Première photo terminée de la réalisation, sinon la première. */
 export const vignette = (r: Realisation) => principale(r);

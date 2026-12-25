@@ -2,6 +2,7 @@
 import { site, e } from './site';
 import { fondateur, sujet, enCours } from './metier';
 import { fr, de } from '../lib/fr';
+import { legendeCourte } from './legendes';
 import type { Realisation } from './types';
 
 /** Nom peint sur l'enseigne : la raison sociale sans « Entreprise ». */
@@ -24,7 +25,7 @@ export const PHOTOS = {
 export const ORBITE = [
   { src: 'photos/annexe-07.webp', mot: 'Blocs, gros œuvre', cadrage: '50% 50%' },
   { src: 'photos/annexe-06.webp', mot: 'Portique métallique', cadrage: '50% 40%' },
-  { src: 'photos/annexe-03.webp', mot: 'Brique foncée, en cours', cadrage: '50% 50%' },
+  { src: 'photos/annexe-03.webp', mot: 'Brique foncée', cadrage: '50% 50%' },
   { src: 'photos/annexe-01.webp', mot: 'Panneaux gris, bardage', cadrage: '60% 50%' },
   { src: 'photos/annexe-08.webp', mot: 'Bardage en bois clair', cadrage: '50% 50%' },
   { src: 'photos/recadrages/annexe-05.webp', mot: 'Baies coulissantes', cadrage: '75% 55%' },
@@ -38,12 +39,8 @@ export const postesDe = (r: Realisation): string[] => [...new Set((site.services
 
 export const realisationDe = (src: string) => site.realisations?.find((r) => r.photos?.includes(src)) ?? null;
 
-/** Légende : sujet de la photo, et « en cours » quand le sujet ne le dit pas déjà. */
-export const legendeVue = (src: string) => {
-  const s = sujet(src);
-  if (!s) return null;
-  return enCours(src) && !/gros œuvre|en cours|en construction|chantier|avant travaux/i.test(s.replace(/\u00A0/g, ' ')) ? `${s}, en cours` : s;
-};
+/** Légende visible : courte, de métier, sans état (passe défauts communs) ; le sujet complet reste dans l'alt. */
+export const legendeVue = (src: string) => legendeCourte(src, sujet(src));
 
 /** Photo qui représente une réalisation : terminée, sinon la première qui ne montre pas un début de chantier. */
 export const vueDe = (r: Realisation) =>

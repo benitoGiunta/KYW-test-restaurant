@@ -6,7 +6,7 @@ import Cliche from '../../components/Cliche.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site, e } from '../../data/site';
-import { libelleType, servicesDe, vignette, etatPhoto, sujet, ratioSource, plafondCadre } from '../../data/metier';
+import { libelleType, servicesDe, vignette, etatPhoto, legendeCourte, sujet, ratioSource, plafondCadre } from '../../data/metier';
 import { PARTIES_REALISATION, GROUPES, partie, realisation, couverture } from '../../data/parties';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -42,7 +42,7 @@ const finie = photos.filter((p) => actif(p)?.phase === 'fini' && (actif(p)?.larg
 const une = finie ?? photos.find((p) => p === OUVERTURES[r.slug]) ?? couverture(r);
 const rang = (p: string) => ['Avant travaux', 'En cours', 'Terminé'].indexOf(etatPhoto(p));
 const etapes = photos.filter((p) => p !== une && sujet(p)).sort((x, y) => rang(x) - rang(y))
-  .map((p) => ({ p, etat: etatPhoto(p), texte: fr(`${majuscule((etatPhoto(p) === 'En cours' ? (sujet(p) ?? '').replace(/\b(rénové|aménagé)e?s?\b/i, (_m, v) => `en cours ${v.toLowerCase() === 'rénové' ? 'de rénovation' : "d'aménagement"}`) : (sujet(p) ?? '')).replace(/^avant travaux\s*:\s*/i, '').replace(/\s*\(visages non reconnaissables\)/, ''))}.`) }));
+  .map((p) => ({ p, etat: etatPhoto(p), texte: legendeCourte(p) ?? '' }));
 const titreEtapes = etapes.every((x) => x.etat === 'Terminé') ? 'Autres vues du chantier' : etapes.length === 1 ? 'Pendant les travaux' : 'Le chantier, étape par étape';
 // Voisines : le même groupe d'abord, puis les fiches qui touchent une même partie (jury 2 : jamais de fiche isolée).
 const memes = Object.entries(PARTIES_REALISATION).filter(([slug, ps]) => slug !== r.slug && ps.some((x) => parties.includes(x))).map(([slug]) => slug);
@@ -86,7 +86,7 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
                 <div class="cadre etape__cadre" style={`max-width:${l}px;--ratio:${ratioSource(p) ?? 4 / 3}`} data-agrandir tabindex="0" role="button" aria-label={fr(`Agrandir la photo : ${sujet(p) ?? r.titre}`)}>
                   <Photo src={p} sizes={`(min-width: 900px) min(${l}px, 44vw), 100vw`} />
                 </div>
-                <p class="etape__legende">{etapes.length > 1 && <span class="etape__num">{String(k + 1).padStart(2, '0')}</span>}{etat !== (k === 0 ? (une ? etatPhoto(une) : '') : etapes[k - 1].etat) && <span class="etat">{etat}</span>}<span class="etape__texte">{texte}</span></p>
+                <p class="etape__legende">{etapes.length > 1 && <span class="etape__num">{String(k + 1).padStart(2, '0')}</span>}<span class="etape__texte">{texte}</span></p>
               </li>
             );
           })}

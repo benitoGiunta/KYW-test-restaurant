@@ -1,5 +1,6 @@
 // Matière propre à la direction « Cadres emboîtés » : le chantier raconté, les aplats et les plafonds d'affichage.
 // Tout vient des données du client ; seuls les couleurs et les repères d'étape sont des choix d'apparence.
+import { legendeCourte as courteSocle } from './legendes';
 import donnees from './client/donnees.json';
 import actifsBruts from './client/actifs.json';
 import { site } from './site';
@@ -48,7 +49,7 @@ export const libellePhase = (src: string): string => {
   if (/avant travaux/.test(s)) return 'Avant travaux';
   if (phaseActif(src) === 'fini') return 'Ouvrage fini';
   if (GROS_OEUVRE.test(s)) return /terrassement|fouilles|fondation/.test(s) ? 'Terrain et fondations' : 'Gros œuvre';
-  return INTERIEUR.test(s) ? 'Finitions en cours' : 'Chantier en cours';
+  return INTERIEUR.test(s) ? 'Finitions' : 'Pendant le chantier';
 };
 export const codePhase = (src: string): Aplat => {
   const s = sujetBrut(src);
@@ -112,13 +113,11 @@ export const couverture = (r: { photos?: string[] | null }): string | null => {
   const ph = r.photos ?? [];
   // Jury final 2 : « en construction », « sans menuiserie » et « terre nue » disent aussi l'inachevé (annexe-01).
   const finies = ph.filter((p) => !/avant travaux|détail|chantier|fouilles|terrassement|gros œuvre|en cours|en construction|sans menuiserie|terre nue|coffrage|ouvriers|dalle|élévation|non posée/i.test(sujet(p)));
-  return finies[0] ?? ph.at(-1) ?? null;
+  // Passe défauts communs : une photo « fini » d'actifs.json passe d'abord quand le chantier en a une.
+  return ph.find((p) => !enCours(p)) ?? finies[0] ?? ph.at(-1) ?? null;
 };
 /** Légende courte visible (révision 2) : le premier membre du sujet (lieu, poste) ; la description entière reste en alt. */
-export const legende = (src: string) => {
-  const s = sujet(src).split(/,|\s+avec\s+|\s+et\s+(?:des?|un|une|les)\s+/)[0].trim();
-  return s.length > 3 ? s : sujet(src);
-};
+export const legende = (src: string) => fr(courteSocle(src, site.actifs[src]?.sujet) ?? sujet(src));
 
 /** Suite photographique d'UNE réalisation (jury final 3, consigne 5) : la première réalisation de la liste, hors
  *  exclusions, qui a au moins deux photos assez grandes (≥ 500 px) dans deux états différents ; ses photos restent

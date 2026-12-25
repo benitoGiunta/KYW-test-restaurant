@@ -4,12 +4,15 @@
 import Photo from './Photo.astro';
 import { sujetPhoto, realisationDe, statutPhoto, largeurAffichee } from '../data/coupe';
 import { u } from '../lib/url';
+import { legendeCourte } from '../data/legendes';
+import { site } from '../data/site';
 interface Props { src: string; largeur?: number; prioritaire?: boolean; titreRealisation?: boolean; sizes?: string; class?: string; motion?: string; prefixe?: string | null; statut?: boolean; id?: string }
 const { src, largeur = 1600, prioritaire = false, titreRealisation = true, sizes, class: classe, motion, prefixe = null, statut: avecStatut = true, id } = Astro.props;
 const max = largeurAffichee(src, largeur);
 const r = titreRealisation ? realisationDe(src) : null;
-const statut = avecStatut ? statutPhoto(src) : null;
-const sujet = prefixe ? `${prefixe} · ${sujetPhoto(src)}` : sujetPhoto(src);
+// Passe défauts communs : légende courte de métier, sans état de la photo (le sujet complet reste dans l'alt).
+const statut = null;
+const sujet = legendeCourte(src, site.actifs[src]?.sujet) ?? sujetPhoto(src);
 ---
 <figure id={id} class:list={['ouvrage', classe]} style={`--max:${max}px`} data-motion={motion}>
   <Photo src={src} sizes={sizes ?? `(min-width: ${max + 120}px) ${max}px, 100vw`} prioritaire={prioritaire} />

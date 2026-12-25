@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { site } from './site';
 import { enCours, libelleType } from './metier';
 import { fr } from '../lib/fr';
+import { legendeCourte as courteSocle } from './legendes';
 import type { Realisation } from './types';
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
@@ -55,10 +56,9 @@ const LEGENDES: Record<string, string> = {
   'renovation-01': 'Palier et salle de bain', 'renovation-03': 'Combles sous fenêtre de toit', 'renovation-05': 'Sous-pente en plaques de plâtre',
   'renovation-02': 'Parquet posé',
 };
+/** Légende visible : courte, de métier, sans état ni compte de photos (passe défauts communs). */
 export function legende(src: string): string {
-  const base = LEGENDES[idPhoto(src)];
-  if (!base) return legendeCourte(src);
-  return fr(chantierEnCours(src) && !/gros œuvre|avant travaux|en cours/i.test(base) ? `${base}, en cours` : base);
+  return fr(LEGENDES[idPhoto(src)] ?? courteSocle(src, site.actifs[src]?.sujet) ?? '');
 }
 
 export const num = (i: number) => String(i).padStart(2, '0');
@@ -92,7 +92,7 @@ export const finies = (r: Realisation) => (r.photos ?? []).filter((p) => site.ac
 export const rang = (r: Realisation) => num(realisations.findIndex((x) => x.slug === r.slug) + 1);
 /** Jury final 2 (F0) : plus d'état « en cours / terminé » (chantiers_en_cours est null, groupes illustratifs). */
 export const vueDe = (r: Realisation) => { const c = VIGNETTES[r.slug]; return (c && (r.photos ?? []).find((p) => idPhoto(p) === c.id)) || photosDe(r)[0] || null; };
-export const metaDe = (r: Realisation) => [libelleType(r.type), r.photos?.length ? nbPhotos(r.photos.length) : null].filter(Boolean) as string[];
+export const metaDe = (r: Realisation) => [libelleType(r.type)].filter(Boolean) as string[];
 /** Fiches aux photos d'intérieur sous-exposées : éclaircies à l'affichage. */
 export const SOMBRES = ['combles-amenages', 'salle-de-bain-sous-toiture'];
 
@@ -107,7 +107,7 @@ export function photosDe(r: Realisation, tete?: string, fin: string[] = []): str
 /** Vignette d'une ligne fermée (jury 2) : la vue la plus lisible à 144 x 96, recadrée sur son sujet ; `eclaircir`
  *  pour les intérieurs sombres. Sans entrée : la première vue. */
 export const VIGNETTES: Record<string, { id: string; pos?: string; eclaircir?: boolean }> = {
-  'salle-de-bain-sous-toiture': { id: 'sanitaire-05', pos: '50% 62%' },
+  'salle-de-bain-sous-toiture': { id: 'sanitaire-04', pos: '50% 50%' }, // passe défauts communs : vue « fini »
   'combles-amenages': { id: 'renovation-03', pos: '50% 30%', eclaircir: true },
   'batiment-en-pierre': { id: 'transformation-03', pos: '50% 30%', eclaircir: true },
 };

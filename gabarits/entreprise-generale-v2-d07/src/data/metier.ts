@@ -1,4 +1,5 @@
 // Aides propres au métier « entreprise générale » : libellés des types, photos d'une réalisation, liens service ↔ réalisations.
+import { legendeCourte as courteSocle } from './legendes';
 import { site } from './site';
 import type { Realisation, Service } from './types';
 import actifsBruts from './client/actifs.json';
@@ -21,24 +22,12 @@ export const libelleType = (t: string | null) => (t ? TYPES[t] ?? t : null);
 /** Statut lu dans actifs.json (`phase`, jamais le drapeau `avant` des données). */
 export const enCours = (src: string) => site.actifs[src]?.phase === 'en_cours';
 export const sujet = (src: string) => site.actifs[src]?.sujet ?? null;
-export const legende = (src: string) => {
-  // Légende courte (avant le « ; », le reste vit dans l'alt) ; l'état n'est ajouté que si le sujet ne le dit pas.
-  const s = sujet(src)?.split(/\s*;/)[0].replace(/\ben construction\b/, 'en cours de construction') ?? null;
-  if (!enCours(src)) return s;
-  if (!s) return 'Chantier en cours';
-  return /avant travaux|en cours|gros œuvre|coffrage/i.test(s) ? s : `${s} (chantier en cours)`;
-};
+export const legende = (src: string) => courteSocle(src, sujet(src));
 
 /** Légende affichée (jury 1) : l'état, puis le premier segment du sujet (matériau, ouvrage) ; le sujet complet reste
  *  dans l'attribut alt. Un sujet « Avant travaux » ne reçoit jamais « en cours ». */
 export const etatPhoto = (src: string) => (/avant travaux/i.test(sujet(src) ?? '') ? 'Avant travaux' : enCours(src) ? 'En cours' : 'Terminé');
-export const legendeCourte = (src: string) => {
-  const segments = (sujet(src) ?? '').split(/\s*[:;,(]\s*/).filter(Boolean);
-  const tete = /^avant travaux$/i.test(segments[0] ?? '') ? segments[1] ?? '' : segments[0] ?? '';
-  // Jury 2 : une photo « en cours » ne se légende jamais « rénovée » ou « aménagés » (état contradictoire).
-  const t = enCours(src) && !/^avant travaux$/i.test(segments[0] ?? '') ? tete.replace(/\s+(rénové|aménagé)e?s?\b/i, (_m, v) => ` en cours de ${v.toLowerCase() === 'rénové' ? 'rénovation' : 'aménagement'}`) : tete;
-  return t ? t.charAt(0).toUpperCase() + t.slice(1) : null;
-};
+export const legendeCourte = (src: string) => courteSocle(src, sujet(src));
 
 /** Première photo terminée de la réalisation, sinon la première. */
 export const vignette = (r: Realisation) => r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
