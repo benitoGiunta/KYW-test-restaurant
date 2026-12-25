@@ -105,7 +105,7 @@ components:
 ## Overview
 
 ### Implementation principles (tirés de la direction choisie)
-- **Typographie** : une seule famille, Archivo (Google Fonts, axe de largeur 62–125). Le nom et les prix d'affiche en Archivo large (wdth 125) grasse, en capitales, comme l'écartement du logo réel ; les titres de section en Archivo semi-large (wdth 112), casse normale ; le corps en Archivo normale 17 px. Pas de serif, pas d'italique de mise en valeur, pas de script (le « Japanese Sushi & take away » manuscrit du site actuel n'est pas repris).
+- **Typographie** : une seule famille, Archivo (Google Fonts, auto-hébergée : un seul woff2 variable latin, axes wght 400–800 et wdth 100–125). Le nom et les prix d'affiche en Archivo large (wdth 125) grasse, en capitales, comme l'écartement du logo réel ; les titres de section en Archivo semi-large (wdth 112), casse normale ; le corps en Archivo normale 17 px. Pas de serif, pas d'italique de mise en valeur, pas de script (le « Japanese Sushi & take away » manuscrit du site actuel n'est pas repris).
 - **Couleur** : le noir pur du fond des photos studio (18 à 23) et le rouge des traits du logo. Le rouge est la couleur d'action et de bandeau plein ; le texte posé sur le rouge est noir (5,0:1). Le riz (#FAF8F3) sert aux sections claires (le blanc du riz du nigiri, photo 23).
 - **Espacement** : sections de 96 à 144 px de marge verticale à 1440, 64 à 80 px à 390. Grille de 12 colonnes, marges latérales de 4 vw.
 - **Imagerie** : la nourriture pleine, en couleur, posée sans cadre sur le noir (les photos studio n'ont pas de bord : leur fond est le fond de la page). Les photos de téléphone (barquettes, udon) passent dans un cadre franc 4:3, jamais floutées ni désaturées.
@@ -147,7 +147,7 @@ Palette relevée sur les fichiers (pipette, médiane des pixels) :
 
 ## Typography
 
-Archivo variable (Google Fonts CDN, axes wght 100–900 et wdth 62–125, `display=swap`, sous-ensemble latin). Corps 17 px (1,0625 rem), interligne 1,55, mesure ≤ 68 ch. Échelle : corps 17 · h3 24 (×1,41) · h2 56 à 1440 / 34 à 390 (×3,3) · h1 accueil 168 à 1440 (clamp), h1 intérieur 88 à 1440. Chiffres tabulaires pour prix et heures, `white-space: nowrap`. Repli : `Arial Black`/`Arial` puis `sans-serif`. Un seul fichier de police par visite (variable).
+Archivo variable auto-hébergée (woff2 Google Fonts, sous-ensemble latin, axes wght 400–800 et wdth 100–125, préchargée, `font-display: swap`). Corps 17 px (1,0625 rem), interligne 1,55, mesure ≤ 68 ch. Échelle : corps 17 · h3 24 (×1,41) · h2 56 à 1440 / 34 à 390 (×3,3) · h1 accueil 168 à 1440 (clamp), h1 intérieur 88 à 1440. Chiffres tabulaires pour prix et heures, `white-space: nowrap`. Repli : `Arial Black`/`Arial` puis `sans-serif`. Un seul fichier de police par visite (variable).
 
 ## Layout
 
@@ -163,7 +163,7 @@ Angles droits (0 px) partout, comme les traits du logo. Pas de pilule, pas de ca
 
 ## Motion & Micro-interaction
 
-Survols de 180 ms (fond ou trait rouge qui s'étend), appui à 120 ms (`scale(0.97)`), `@view-transition { navigation: auto; }` entre pages. Aucune animation d'entrée de contenu : tout est visible sans JS. Tout est neutralisé sous `prefers-reduced-motion: reduce`.
+Survols de 180 ms (fond ou trait rouge qui s'étend), appui à 120 ms ; le bouton Commander de l'en-tête reste en contour rouge pour qu'un écran ne porte jamais deux boutons pleins (`scale(0.97)`), `@view-transition { navigation: auto; }` entre pages. Aucune animation d'entrée de contenu : tout est visible sans JS. Tout est neutralisé sous `prefers-reduced-motion: reduce`.
 
 ## Voice & Content Strategy
 
@@ -224,7 +224,7 @@ Bouton principal (rouge plein, texte noir, capitales larges 15 px, icône télé
 | 04 à 08 | ≤ 1080, fond blanc | autre ensemble détouré | — | écartées (incohérentes avec le noir) |
 | 24-fond-sakura | 1980×953 | décor sans nourriture | — | écartée (S4, cliché) |
 
-**Ratios** : 4:3 (photos de téléphone en cadre franc, et toutes les vignettes de rubrique) et 1280:929 natif ≈ 4:3 pour les photos studio posées sur le noir sans cadre. Deux ratios en tout : 4:3 et 1:1 (vignettes de carte à 390).
+**Ratios** : deux en tout. 4:3 (photos de téléphone en cadre franc, têtes de page et vignettes de rubrique) et 1280:929 (1,38, ratio natif des photos studio posées sans cadre sur le noir : héros de l'accueil, spreads de la maison).
 **Traitement commun** : aucun filtre. Les photos studio sont posées sur un fond noir identique au leur (bord invisible) ; les photos de téléphone ont un cadre franc à angle droit. Pas de voile, pas de flou, pas de grain.
 **Héros** : un par page (accueil 23, carte 18, maison 02, infos 10), `fetchpriority="high"`, jamais réutilisé sur un autre héros. Une photo au plus une fois par page.
 **Substitut sans photo** : le trait rouge et le nom en Archivo large (bande d'appel, temaki, nigiri sans photo propre).
