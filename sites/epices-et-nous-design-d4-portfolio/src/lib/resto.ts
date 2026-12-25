@@ -24,7 +24,7 @@ export const horaires: Jour[] = jours.map((j) => {
   if (!ferme) {
     for (const plage of v.split(',').map((s) => s.trim())) {
       const [a, b] = plage.split('-');
-      const txt = `${a.replace(':', ' h ')} – ${b.replace(':', ' h ')}`.replace(/ h 00/g, ' h');
+      const txt = `${a.replace(':', ' h ')} à ${b.replace(':', ' h ')}`.replace(/ h 00/g, ' h');
       if (parseInt(a, 10) < 16) midi = txt; else soir = txt;
     }
   }
