@@ -22,3 +22,4 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 12:37 : huet-duvivier corrigé (3 problèmes, 2 déontologie : responsabilité médicale retirée de Me Huet).
 - 25/12 12:46 : lydie-potelle corrigé (2 problèmes, 1 déontologie : libellé du barreau).
 - 25/12 13:13 : strepenne-avocat corrigé (4 mineurs, 0 déontologie). LOT 12 TERMINÉ (7 cabinets).
+- 25/12 13:17 : run 21 clos (saisie KYN 087, b82afbc), BILAN (42c7c0b2b), suivi/pilotage/couverture mis à jour. claude/avocats-publication = lots 1, 2 (pied 17 px) et 3 (d6896bfa1, fusionnée avec publication 244a9bfd5 ; diff = dist/<31 avocats> + index). Tâche planifiée horaire supprimée (chantier terminé). Publication en attente de l'accord de Benito.
