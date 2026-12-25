@@ -21,3 +21,4 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 12:28 : dethier-confidentielles HORS MÉTIER (médiatrices agréées, non avocates) → retiré. Lot 12 = 7 cabinets.
 - 25/12 12:37 : huet-duvivier corrigé (3 problèmes, 2 déontologie : responsabilité médicale retirée de Me Huet).
 - 25/12 12:46 : lydie-potelle corrigé (2 problèmes, 1 déontologie : libellé du barreau).
+- 25/12 13:13 : strepenne-avocat corrigé (4 mineurs, 0 déontologie). LOT 12 TERMINÉ (7 cabinets).
