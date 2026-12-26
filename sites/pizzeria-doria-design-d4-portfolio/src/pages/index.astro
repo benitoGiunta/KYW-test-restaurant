@@ -1,0 +1,108 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
+import Horaires from '../components/Horaires.astro';
+import friture from '../assets/02-plat-friture-poisson.jpg';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import { data, telHref, telAffiche, commandeUrl, plat, prix, desc, cornets, paninis, adresse } from '../lib.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const signatures = [
+  ['Pizzas', 'Diego Armando Maradona'],
+  ['Pizzas', 'Margherita'],
+  ['Pasta', 'Zozzona'],
+  ['Viandes', 'Osso Buco Milanese'],
+  ['Viandes', 'Escalope de veau Panée Vesuvio'],
+].map(([c, n]) => plat(c, n));
+const avis = data.extraits_avis[2];
+---
+<Base
+  title="Pizzeria Doria · pizzas et cuisine italienne dans une ancienne banque à Malonne"
+  description="Pizzeria-trattoria familiale à Malonne : pizzas au fior di latte et San Marzano, pâtes fraîches Eggusto, salle des coffres d'une ancienne banque. Réservation au 081 44 44 08."
+  page="accueil"
+  appel="Une table pour ce soir, ou des pizzas à emporter ?"
+  appelDetail="Réservation par téléphone. Pour toute commande à emporter à partir de 50 €, une bouteille est offerte."
+>
+  <section class="heros" aria-labelledby="h1">
+    <div class="wrap">
+      <h1 id="h1" class="affiche">Pizzeria Doria</h1>
+      <div class="heros__split">
+        <figure class="heros__photo cadre">
+          <Picture src={friture} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 58vw, 100vw" alt="Assiette de calamars frits et de gambas, citron et salade, dans la cuisine de la Pizzeria Doria" loading="eager" fetchpriority="high" />
+        </figure>
+        <div class="heros__panneau">
+          <p class="heros__chapeau">Pizzas et cuisine italienne maison, dans l'ancienne banque de Malonne.</p>
+          <p class="heros__actions">
+            <a class="bouton bouton--grand" href={telHref}><Icone /><span>Réserver au {telAffiche}</span></a>
+            <a class="lien-fort" href={commandeUrl} rel="noopener">Commander à emporter</a>
+          </p>
+          <p class="heros__adresse">{adresse}, Malonne · fermé mardi et mercredi</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="signatures" aria-labelledby="sig-titre">
+    <div class="wrap signatures__grille">
+      <div class="signatures__tete">
+        <h2 id="sig-titre">Cinq plats que la maison met en avant</h2>
+        <p>Le fior di latte et la tomate San Marzano sur les pizzas, les pâtes fraîches bio Eggusto en option (+2,50 €) sur toutes les pâtes.</p>
+        <p><a class="lien-texte" href={`${base}carte/`}>Toute la carte, 181 lignes</a></p>
+      </div>
+      <ol class="signatures__liste">
+        {signatures.map((p) => (
+          <li>
+            <span class="sig__nom">{p.nom.replace('Escalope de veau Panée', 'Escalope de veau panée').replace('Osso Buco', 'Osso buco')}</span>
+            <span class="sig__prix">{prix(p.prix)}</span>
+            <span class="sig__desc">{desc(p.description)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="salle" aria-labelledby="salle-titre">
+    <div class="wrap salle__grille">
+      <figure class="salle__photo cadre cadre--sombre">
+        <Picture src={salle} formats={['avif', 'webp']} widths={[400, 533]} sizes="(min-width: 1024px) 533px, 90vw" alt="La salle des coffres : murs de coffres en acier, tables en bois et chaises noires" loading="eager" decoding="async" />
+      </figure>
+      <div class="salle__texte">
+        <h2 id="salle-titre">Une table entre les coffres de l'ancienne banque</h2>
+        <p>Depuis mai 2023, la Pizzeria Doria occupe une ancienne banque restaurée, Rue Fond de Malonne. La salle des coffres a gardé ses murs de casiers en acier : on y mange au milieu.</p>
+        <blockquote class="citation">
+          <p>« Bel endroit, simple et efficace, la nourriture est très bonne, décors spécial (nous avons mangé dans un coffre de banque). »</p>
+          <footer>Un client sur Tripadvisor, mai 2023</footer>
+        </blockquote>
+        <p><a class="lien-texte lien-texte--clair" href={`${base}la-banque/`}>L'histoire de la maison</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="semaine" aria-labelledby="sem-titre">
+    <div class="wrap semaine__grille">
+      <div>
+        <h2 id="sem-titre">Le four s'allume cinq jours sur sept</h2>
+        <p>Deux services du jeudi au lundi, le dimanche le soir seulement. Les jours fériés, ouvert de 18 h à 21 h 30, sauf s'ils tombent un mardi ou un mercredi.</p>
+        <p><a class="lien-texte lien-texte--sombre" href={`${base}infos/`}>Adresse, accès et contact</a></p>
+      </div>
+      <Horaires titreId="sem-titre" />
+    </div>
+  </section>
+
+  <section class="midis" aria-labelledby="midi-titre">
+    <div class="wrap">
+      <h2 id="midi-titre">À midi en semaine, un cornet de pâtes pour 5 €</h2>
+      <p class="midis__quand">Les lundis, jeudis et vendredis midi des jours scolaires.</p>
+      <div class="midis__grille">
+        <div>
+          <h3>Cornets de pâtes</h3>
+          <ul class="ledger">{cornets.map((c) => <li><span>{c.nom}</span><span class="prix">{c.prix}</span></li>)}</ul>
+        </div>
+        <div>
+          <h3>Paninis maison</h3>
+          <ul class="ledger">{paninis.map((c) => <li><span>{c.nom.replaceAll('-', ', ')}</span><span class="prix">{c.prix}</span></li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

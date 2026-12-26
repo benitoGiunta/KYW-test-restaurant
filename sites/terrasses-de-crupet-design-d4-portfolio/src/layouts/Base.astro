@@ -1,0 +1,73 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Appel from '../components/Appel.astro';
+import PiedResto from '../components/PiedResto.astro';
+import KywFooter from '@kyw/footer';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'accueil' | 'carte' | 'maison' | 'infos';
+  appel: string;
+}
+const { title, description, page, appel } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#285052" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="preload" href={`${base}fonts/jost-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/publicsans-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+      @font-face{font-family:"Jost";src:url("${base}fonts/jost-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+      @font-face{font-family:"Public Sans";src:url("${base}fonts/publicsans-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+    `} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Header page={page} />
+    <main id="contenu">
+      <slot />
+      <Appel phrase={appel} />
+    </main>
+    <PiedResto />
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      // Jour courant (fuseau de Crupet) sur chaque tableau d'horaires : le contenu reste lisible sans JS.
+      const jours: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const court = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+      const auj = String(jours[court]);
+      document.querySelectorAll<HTMLElement>('[data-jour]').forEach((ligne) => {
+        if (ligne.dataset.jour !== auj) return;
+        ligne.classList.add('est-aujourdhui');
+        const tag = document.createElement('span');
+        tag.className = 'tag-auj';
+        tag.textContent = 'aujourd’hui';
+        ligne.querySelector('th')?.append(' ', tag);
+      });
+
+      // En-tête : filet bas quand la page a défilé.
+      const entete = document.querySelector('.entete');
+      const sonde = document.createElement('div');
+      sonde.setAttribute('aria-hidden', 'true');
+      sonde.style.cssText = 'position:absolute;top:0;height:8px;width:1px';
+      document.body.prepend(sonde);
+      new IntersectionObserver(([e]) => entete?.classList.toggle('est-colle', !e.isIntersecting)).observe(sonde);
+    </script>
+  </body>
+</html>

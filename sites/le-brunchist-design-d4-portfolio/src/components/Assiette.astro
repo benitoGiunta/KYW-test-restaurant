@@ -1,0 +1,166 @@
+---
+/**
+ * Plats du Brunchist dessinés vus de dessus (direction « Le jaune qui coule »).
+ * Aucun fichier photo n'existe : seuls les plats nommés dans donnees.json sont dessinés.
+ * Aplats francs, contour encre, ombre pleine décalée, aucun flou.
+ */
+import type { Assiette } from '../lib/donnees';
+interface Props { dessin: Assiette; label?: string; class?: string; decoratif?: boolean }
+const { dessin, label, class: cls = '', decoratif = false } = Astro.props;
+
+const INK = '#1C2417';
+const libelles: Record<Assiette, string> = {
+  benedict: 'Assiette d’eggs benedict vue de dessus, jaune d’œuf et sauce hollandaise',
+  avocat: 'Toast à l’avocat vu de dessus',
+  pancakes: 'Pile de pancakes vue de dessus',
+  granola: 'Bol de granola maison vu de dessus',
+  bowl: 'Granola bowl aux fruits vu de dessus',
+  jus: 'Verre de jus frais vu de dessus',
+  cafe: 'Tasse de café vue de dessus',
+};
+const aria = label ?? libelles[dessin];
+
+// Pseudo-aléatoire déterministe pour les grappes de granola.
+function rng(seed: number) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function grappes(seed: number, n: number, cx: number, cy: number, r: number, a0: number, a1: number) {
+  const rand = rng(seed); const out: { x: number; y: number; w: number; h: number; rot: number; c: string }[] = [];
+  const tons = ['#C98A3E', '#A9652C', '#D9A35B', '#8E5424'];
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * rand(); const d = r * Math.sqrt(rand());
+    out.push({ x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), w: 6 + rand() * 9, h: 5 + rand() * 7, rot: rand() * 180, c: tons[Math.floor(rand() * tons.length)] });
+  }
+  return out;
+}
+const granolaA = grappes(7, 46, 110, 110, 58, Math.PI * 0.55, Math.PI * 1.45);
+const granolaB = grappes(19, 30, 110, 110, 56, -Math.PI * 0.35, Math.PI * 0.35);
+---
+<svg class={`assiette assiette--${dessin} ${cls}`} viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"
+  role={decoratif ? undefined : 'img'} aria-label={decoratif ? undefined : aria} aria-hidden={decoratif ? 'true' : undefined} focusable="false">
+  {dessin !== 'jus' && dessin !== 'cafe' && (
+    <g>
+      <circle cx="116" cy="116" r="98" fill={INK} />
+      <circle cx="110" cy="110" r="98" fill="#FFFFFF" stroke={INK} stroke-width="3" />
+      <circle cx="110" cy="110" r="80" fill="none" stroke={INK} stroke-width="1.5" stroke-opacity=".3" />
+    </g>
+  )}
+
+  {dessin === 'benedict' && (
+    <g stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      <!-- salade -->
+      <ellipse cx="62" cy="150" rx="22" ry="11" fill="#5E8C3A" transform="rotate(-35 62 150)" />
+      <ellipse cx="80" cy="166" rx="18" ry="9" fill="#7FA94B" transform="rotate(15 80 166)" />
+      <ellipse cx="52" cy="128" rx="14" ry="7" fill="#7FA94B" transform="rotate(-70 52 128)" />
+      <!-- muffins -->
+      <circle cx="88" cy="88" r="40" fill="#D9A35B" />
+      <circle cx="138" cy="128" r="40" fill="#D9A35B" />
+      <!-- blancs pochés -->
+      <path d="M58 92c-4-20 12-36 32-34 20 1 32 14 28 34-3 17-16 26-31 24-15-1-26-9-29-24z" fill="#FFFDF5" />
+      <path d="M108 132c-3-21 14-35 33-33 20 2 31 16 27 35-4 16-17 25-32 23-16-2-25-10-28-25z" fill="#FFFDF5" />
+      <!-- hollandaise -->
+      <path d="M66 86c2-12 14-20 26-18 13 2 21 10 19 23-1 6 4 9 2 14-3 5-9 1-12 5-4 5-10 8-17 6-10-2-15-9-14-17-6-2-6-8-4-13z" fill="#F4B223" />
+      <path d="M116 126c2-13 15-20 27-18 12 2 20 11 18 23-1 7 5 11 1 15-4 3-8-1-12 4-5 5-11 7-18 5-9-3-14-10-13-18-5-3-5-7-3-11z" fill="#F4B223" />
+      <!-- jaunes -->
+      <circle cx="88" cy="88" r="11" fill="#E8890C" />
+      <circle cx="139" cy="128" r="11" fill="#E8890C" />
+    </g>
+  )}
+  {dessin === 'benedict' && (
+    <g fill="#3A5A2C">
+      <rect x="74" y="74" width="9" height="2.6" rx="1.3" transform="rotate(30 78 75)" />
+      <rect x="96" y="98" width="8" height="2.6" rx="1.3" transform="rotate(-20 100 99)" />
+      <rect x="128" y="112" width="9" height="2.6" rx="1.3" transform="rotate(60 132 113)" />
+      <rect x="148" y="138" width="8" height="2.6" rx="1.3" transform="rotate(-40 152 139)" />
+      <circle cx="104" cy="80" r="2.4" fill="#C8402A" /><circle cx="76" cy="100" r="2" fill="#C8402A" />
+      <circle cx="152" cy="118" r="2.4" fill="#C8402A" /><circle cx="126" cy="142" r="2" fill="#C8402A" />
+    </g>
+  )}
+
+  {dessin === 'avocat' && (
+    <g stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      <path d="M52 78c0-22 16-32 34-30 8-10 30-12 40-2 20-4 40 8 40 30v76c0 10-6 16-16 16H68c-10 0-16-6-16-16z" fill="#B8732F" transform="rotate(-8 110 110)" />
+      <path d="M62 82c0-16 12-24 26-22 7-8 24-9 32-1 16-3 34 5 34 22v68c0 6-4 10-10 10H72c-6 0-10-4-10-10z" fill="#E8C48A" stroke-width="1.5" transform="rotate(-8 110 110)" />
+      <g transform="rotate(-8 110 110)">
+        <path d="M70 96c14-10 50-12 72-4-2 7-6 10-12 11-20-3-40-2-58 4-3-3-4-7-2-11z" fill="#8DB255" />
+        <path d="M68 116c18-8 54-8 76 0-2 7-6 10-12 11-22-4-42-3-60 3-3-4-5-9-4-14z" fill="#9FC266" />
+        <path d="M70 136c16-7 50-7 72 1-2 7-7 10-13 10-20-4-38-3-55 3-3-4-5-9-4-14z" fill="#8DB255" />
+      </g>
+    </g>
+  )}
+  {dessin === 'avocat' && (
+    <g fill="#C8402A">
+      <circle cx="82" cy="98" r="2.2" /><circle cx="148" cy="132" r="2.2" /><circle cx="92" cy="142" r="2" /><circle cx="140" cy="92" r="2" /><circle cx="78" cy="124" r="1.8" />
+    </g>
+  )}
+
+  {dessin === 'pancakes' && (
+    <g stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="114" cy="114" r="66" fill="#C98A3E" />
+      <circle cx="108" cy="108" r="64" fill="#D9A35B" />
+      <circle cx="108" cy="108" r="50" fill="#E6B873" stroke-width="1.2" stroke-opacity=".4" />
+      <path d="M84 70c18-8 44-6 58 10 10 12 8 26 0 34 6 10 4 22-6 26-8 4-14-2-16-8-12 6-30 4-40-6-12-12-14-28-8-40-4-6 2-14 12-16z" fill="#8A4A1C" fill-opacity=".85" />
+      <rect x="94" y="92" width="28" height="22" rx="4" fill="#FBE38A" transform="rotate(14 108 103)" />
+      <circle cx="152" cy="160" r="9" fill="#C8402A" />
+      <circle cx="168" cy="146" r="8" fill="#2E3550" />
+      <circle cx="140" cy="174" r="7" fill="#2E3550" />
+      <circle cx="60" cy="164" r="8" fill="#C8402A" />
+    </g>
+  )}
+
+  {(dessin === 'granola' || dessin === 'bowl') && (
+    <g stroke={INK} stroke-width="2.5">
+      <circle cx="110" cy="110" r="70" fill="#FFFFFF" />
+      <circle cx="110" cy="110" r="62" fill="#F4EEE0" stroke-width="1.2" stroke-opacity=".4" />
+    </g>
+  )}
+  {dessin === 'granola' && (
+    <g>
+      {granolaA.map((g) => <rect x={g.x - g.w / 2} y={g.y - g.h / 2} width={g.w} height={g.h} rx="2.5" fill={g.c} stroke={INK} stroke-width="1" transform={`rotate(${g.rot.toFixed(1)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})`} />)}
+      <g stroke={INK} stroke-width="2">
+        <circle cx="138" cy="86" r="11" fill="#F7E39A" /><circle cx="150" cy="108" r="11" fill="#F7E39A" /><circle cx="140" cy="130" r="11" fill="#F7E39A" />
+        <circle cx="122" cy="148" r="7" fill="#C8402A" /><circle cx="160" cy="132" r="6" fill="#2E3550" /><circle cx="128" cy="70" r="6" fill="#2E3550" />
+      </g>
+      <g fill="#C9A23B"><circle cx="138" cy="86" r="2" /><circle cx="150" cy="108" r="2" /><circle cx="140" cy="130" r="2" /></g>
+    </g>
+  )}
+  {dessin === 'bowl' && (
+    <g>
+      {granolaB.map((g) => <rect x={g.x - g.w / 2} y={g.y - g.h / 2} width={g.w} height={g.h} rx="2.5" fill={g.c} stroke={INK} stroke-width="1" transform={`rotate(${g.rot.toFixed(1)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})`} />)}
+      <g stroke={INK} stroke-width="2">
+        <path d="M66 82c6-8 14-10 20-6 4 8 0 18-8 22-8 2-14-6-12-16z" fill="#C8402A" />
+        <path d="M60 112c4-9 12-12 19-9 5 8 2 18-6 22-8 3-15-4-13-13z" fill="#C8402A" />
+        <circle cx="86" cy="140" r="12" fill="#8DB255" /><circle cx="86" cy="140" r="5" fill="#F4EEE0" />
+        <circle cx="104" cy="160" r="12" fill="#8DB255" /><circle cx="104" cy="160" r="5" fill="#F4EEE0" />
+        <circle cx="96" cy="66" r="7" fill="#2E3550" /><circle cx="84" cy="100" r="6" fill="#2E3550" />
+      </g>
+    </g>
+  )}
+
+  {dessin === 'jus' && (
+    <g stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="116" cy="116" r="74" fill={INK} />
+      <circle cx="110" cy="110" r="74" fill="#FFFFFF" />
+      <circle cx="110" cy="110" r="62" fill="#F59A23" />
+      <circle cx="110" cy="110" r="48" fill="#F7B04A" stroke-width="1" stroke-opacity=".3" />
+      <rect x="84" y="88" width="24" height="24" rx="5" fill="#FFFFFF" fill-opacity=".6" transform="rotate(12 96 100)" />
+      <rect x="112" y="112" width="22" height="22" rx="5" fill="#FFFFFF" fill-opacity=".6" transform="rotate(-18 123 123)" />
+      <!-- rondelle d'orange sur le bord -->
+      <circle cx="160" cy="62" r="30" fill="#F4B223" />
+      <circle cx="160" cy="62" r="23" fill="#F9CE5C" stroke-width="1.5" />
+      <g stroke-width="1.5"><line x1="160" y1="39" x2="160" y2="85" /><line x1="137" y1="62" x2="183" y2="62" /><line x1="144" y1="46" x2="176" y2="78" /><line x1="176" y1="46" x2="144" y2="78" /></g>
+      <!-- paille -->
+      <rect x="64" y="40" width="10" height="90" rx="5" fill="#C8402A" transform="rotate(-38 69 85)" />
+    </g>
+  )}
+
+  {dessin === 'cafe' && (
+    <g stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="114" cy="116" r="92" fill={INK} />
+      <circle cx="108" cy="110" r="92" fill="#FFFFFF" />
+      <circle cx="108" cy="110" r="74" fill="none" stroke-width="1.5" stroke-opacity=".3" />
+      <rect x="150" y="98" width="44" height="24" rx="12" fill="#FFFFFF" />
+      <circle cx="108" cy="110" r="56" fill="#FFFFFF" />
+      <circle cx="108" cy="110" r="45" fill="#8A5A33" />
+      <path d="M108 140c-24-14-32-26-28-36 4-9 16-10 22-2 2 3 4 5 6 9 2-4 4-6 6-9 6-8 18-7 22 2 4 10-4 22-28 36z" fill="#F1DCC0" stroke-width="1.5" />
+    </g>
+  )}
+</svg>

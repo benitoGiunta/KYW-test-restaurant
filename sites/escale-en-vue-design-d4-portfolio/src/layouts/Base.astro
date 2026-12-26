@@ -1,0 +1,44 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta name="theme-color" content="#DCEBF5" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Urbanist:wght@700;800&display=swap" />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Entete page={page} />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Pied />
+    <script>
+      // Jour courant : la classe est posée en JS, le contenu reste lisible sans JS.
+      const j = new Date().getDay();
+      document.querySelectorAll(`[data-jour="${j}"]`).forEach((el) => {
+        el.classList.add('est-aujourdhui');
+        const m = el.querySelector('.mention-jour');
+        if (m) m.hidden = false;
+      });
+    </script>
+  </body>
+</html>

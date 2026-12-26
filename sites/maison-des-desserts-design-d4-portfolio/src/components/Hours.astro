@@ -1,0 +1,31 @@
+---
+import { jours, services } from '../data/site';
+interface Props { id?: string }
+const { id = 'horaires-grille' } = Astro.props;
+---
+<div class="hours">
+  <table class="hours__table" aria-describedby={`${id}-note`}>
+    <caption class="sr-only">Horaires de la semaine et services du salon</caption>
+    <thead>
+      <tr>
+        <th scope="col">Jour</th>
+        <th scope="col">Maison</th>
+        {services.map((s) => <th scope="col" class="svc">{s.nom}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {jours.map((j) => (
+        <tr class:list={[{ 'is-closed': j.ferme }]} data-day={j.js}>
+          <th scope="row">{j.nom} <span class="today-tag" hidden>aujourd'hui</span></th>
+          <td class="open">{j.texte}</td>
+          {j.ferme
+            ? <td class="svc svc--closed" colspan={services.length}>Boutique et salon fermés</td>
+            : services.map((s) => <td class="svc">{s.h}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="hours__note" id={`${id}-note`}>
+    Du mardi au samedi : petit déjeuner de 8 h 30 à 10 h 30, desserts et boissons de 9 h à 17 h 30, cuisine de 12 h à 15 h, et une partie de la carte en continu de 11 h 30 à 17 h 30. Le samedi, les croques se servent de 12 h à 17 h 30.
+  </p>
+</div>

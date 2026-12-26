@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Appel from '../../components/Appel.astro';
+import { lieu, horaires, itineraire } from '../../data/lieu.js';
+const debut = 11, fin = 22;
+const pct = (h) => ((h - debut) / (fin - debut)) * 100;
+const reperes = [11, 13, 15, 17, 19, 21];
+---
+<Base title="Infos pratiques · Escale en Vue !" description="Adresse, téléphone, horaires de la saison 2026 et itinéraire jusqu'à la terrasse d'Escale en Vue !, rue de la Rêche-Terre 21 à Dave." page="infos">
+  <section class="tete-page tete-page--infos" aria-labelledby="titre-page">
+    <div class="enveloppe tete-page__grille">
+      <div>
+        <h1 id="titre-page" class="tete-page__titre">Rue de la Rêche-Terre 21, à Dave</h1>
+        <p class="tete-page__chapeau">Réservation par téléphone uniquement. Le plat du jour maison se prépare sur réservation.</p>
+      </div>
+      <dl class="coordonnees">
+        <div><dt>Adresse</dt><dd>{lieu.adresse.rue}<br />{lieu.adresse.cp} {lieu.adresse.commune}</dd></div>
+        <div><dt>Téléphone</dt><dd><a class="lien-texte lien-fort chiffres" href={`tel:${lieu.tel}`}>{lieu.telephone}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a class="lien-texte" href={`mailto:${lieu.email}`}>{lieu.email}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="semaine" aria-labelledby="titre-semaine">
+    <div class="enveloppe">
+      <h2 id="titre-semaine" class="titre-section">Quatre jours ouverts, du jeudi soir au dimanche après-midi</h2>
+      <p class="semaine__saison">{lieu.saison}</p>
+      <div class="frise" role="table" aria-label="Horaires de la saison 2026, jour par jour">
+        <div class="frise__entete" role="row">
+          <span role="columnheader">Jour</span>
+          <span role="columnheader">Heures</span>
+          <span class="frise__echelle" role="columnheader" aria-label="Frise de 11 h à 22 h">
+            {reperes.map((h) => <span class="frise__repere" style={`left:${pct(h)}%`} aria-hidden="true">{h} h</span>)}
+          </span>
+        </div>
+        {horaires.map((h) => (
+          <div class={`frise__ligne ${h.plage ? '' : 'est-ferme'}`} role="row" data-jour={h.js}>
+            <span class="frise__jour" role="rowheader">{h.nom} <span class="mention-jour" hidden>aujourd'hui</span></span>
+            <span class="frise__heures chiffres" role="cell">{h.texte}</span>
+            <span class="frise__piste" role="cell" aria-hidden="true">
+              {h.plage && <span class="frise__barre" style={`left:${pct(h.plage[0])}%;width:${pct(h.plage[1]) - pct(h.plage[0])}%`}></span>}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="venir" aria-labelledby="titre-venir">
+    <div class="enveloppe venir__grille">
+      <h2 id="titre-venir" class="titre-section titre-section--moyen">Pour trouver la terrasse, suivez l'itinéraire</h2>
+      <div class="venir__liens">
+        <a class="bouton bouton--contour" href={itineraire} rel="noopener">Ouvrir l'itinéraire</a>
+        <p>Escale en Vue ! sur les réseaux :</p>
+        <ul class="venir__reseaux">
+          <li><a class="lien-texte lien-fort" href={lieu.facebook} rel="noopener">Facebook</a></li>
+          <li><a class="lien-texte lien-fort" href={lieu.instagram} rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <Appel id="appel-infos" titre="Une question, une réservation : un seul numéro" texte="Réservation par téléphone uniquement." />
+</Base>

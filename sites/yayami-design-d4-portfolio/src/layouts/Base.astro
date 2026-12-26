@@ -1,0 +1,95 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import logo from '../assets/logo.png';
+import { R, tel, telHref, commande, adresse, ville, itineraire, horaires, pages } from '../data';
+import Tel from '../components/Tel.astro';
+
+interface Props { title: string; description: string; page: string; appel: string }
+const { title, description, page, appel } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preload" href={b + 'fonts/archivo-latin.woff2'} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Archivo';font-style:normal;font-weight:400 800;font-stretch:100% 125%;font-display:swap;src:url(${b}fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="tete">
+    <a class="tete__nom" href={b}>Yayami Sushi</a>
+    <nav class="tete__nav" aria-label="Pages">
+      <button class="tete__menu" popovertarget="menu" aria-controls="menu">Menu</button>
+      <ul id="menu" class="tete__liens" popover="auto">
+        {pages.map((p) => (
+          <li><a href={b + p.href} aria-current={p.href === page ? 'page' : undefined}>{p.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn--tete" href={commande} rel="noopener">Commander</a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+
+    <section class="appel" aria-labelledby="appel-titre">
+      <div class="appel__inner">
+        <h2 id="appel-titre" class="appel__phrase">{appel}</h2>
+        <a class="appel__num" href={telHref}><Tel /><span>{tel}</span></a>
+        <p class="appel__suite">
+          <a class="btn btn--noir" href={commande} rel="noopener">Commander en ligne</a>
+          <span>Midi 12 h – 14 h, soir 18 h – 22 h, tous les jours.</span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="pied__grille">
+      <div class="pied__lieu">
+        <Image src={logo} alt="Yayami" widths={[320, 640]} sizes="320px" class="pied__logo" />
+        <p class="pied__adr">{adresse}<br />{ville}</p>
+        <p><a href={itineraire} rel="noopener">Itinéraire jusqu’à la rue de Bruxelles</a></p>
+        <p><a class="pied__tel" href={telHref}><Tel />{tel}</a></p>
+      </div>
+      <div class="pied__horaires">
+        <h2 class="pied__titre">Ouvert midi et soir</h2>
+        <table class="horaires horaires--pied">
+          <caption class="sr">Horaires de la semaine</caption>
+          <tbody>
+            {horaires.map((h) => (
+              <tr data-jour={h.i}><th scope="row">{h.jour}</th><td>{h.services.length ? h.services.join(' · ') : 'Fermé'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="pied__pages">
+        <h2 class="pied__titre">Tout Yayami en quatre pages</h2>
+        <ul>
+          {pages.map((p) => <li><a href={b + p.href}>{p.label}</a></li>)}
+        </ul>
+        <a class="btn" href={commande} rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+
+  <script>
+    // Jour courant (lundi = 0), contenu lisible sans JS
+    const j = (new Date().getDay() + 6) % 7;
+    document.querySelectorAll<HTMLElement>(`[data-jour="${j}"]`).forEach((tr) => {
+      tr.classList.add('aujourdhui');
+      tr.setAttribute('aria-current', 'date');
+    });
+  </script>
+</body>
+</html>

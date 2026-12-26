@@ -1,0 +1,96 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import Icone from '../components/Icone.astro';
+import Horaires from '../components/Horaires.astro';
+import Appel from '../components/Appel.astro';
+import logo from '../assets/05-logo-doria.png';
+import { data, telHref, telAffiche, commandeUrl, itineraire, adresse, commune } from '../lib.js';
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'banque' | 'infos'; appel: string; appelDetail?: string }
+const { title, description, page, appel, appelDetail } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'banque', href: `${base}la-banque/`, label: 'La banque' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="wrap entete__rang">
+      <a class="entete__nom" href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Pizzeria Doria</a>
+      <nav class="nav" aria-label="Pages">
+        <button class="nav__bouton" type="button" popovertarget="menu" aria-controls="menu">Menu</button>
+        <ul id="menu" class="nav__liste" popover="auto">
+          <li><a href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+          {liens.map((l) => <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="bouton bouton--entete" href={telHref}><Icone /><span>Réserver<span class="bouton__num"> · {telAffiche}</span></span></a>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <Appel phrase={appel} detail={appelDetail} />
+  <footer class="pied">
+    <div class="wrap pied__grille">
+      <div class="pied__bloc pied__marque">
+        <Image src={logo} alt="Doria Pizzeria" width={180} class="pied__logo" loading="eager" decoding="async" />
+        <p><a href={itineraire} rel="noopener" class="lien-pied">{adresse}<br />{commune}</a></p>
+        <p><a href={itineraire} rel="noopener" class="lien-pied lien-pied--fort">Itinéraire</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre" id="pied-horaires">Horaires</p>
+        <Horaires compact titreId="pied-horaires" />
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Réserver, emporter</p>
+        <p><a class="lien-pied lien-pied--fort" href={telHref}>{telAffiche}</a></p>
+        <p><a class="lien-pied" href={`mailto:${data.email}`}>{data.email}</a></p>
+        <p class="pied__actions"><a class="bouton" href={telHref}><Icone /><span>Réserver</span></a> <a class="bouton bouton--clair" href={commandeUrl} rel="noopener">Commander</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Pages</p>
+        <ul class="pied__liste">
+          <li><a class="lien-pied" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien-pied" href={l.href}>{l.label}</a></li>)}
+        </ul>
+        <p class="pied__titre pied__titre--2">Ailleurs</p>
+        <ul class="pied__liste">
+          <li><a class="lien-pied" href={data.reseaux.facebook} rel="noopener">Facebook</a></li>
+          <li><a class="lien-pied" href="https://fr.tripadvisor.be/Restaurant_Review-g188663-d15148602-Reviews-Pizzeria_Doria-Namur_The_Ardennes_Wallonia.html" rel="noopener">Tripadvisor</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>
+    // Jour courant à Malonne (Europe/Brussels) : allume la ligne du jour dans chaque grille d'horaires.
+    const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+    document.querySelectorAll(`.horaires tr[data-jour="${jour}"]`).forEach((tr) => {
+      tr.classList.add('aujourdhui');
+      tr.querySelector('th')?.insertAdjacentHTML('beforeend', '<span class="auj"> · aujourd’hui</span>');
+    });
+  </script>
+</body>
+</html>

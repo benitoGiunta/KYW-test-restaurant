@@ -1,0 +1,69 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Tel from '../components/Tel.astro';
+import udon from '../assets/10-udon-poulet.jpg';
+import boeuf from '../assets/13-udon-boeuf.jpg';
+import { R, tel, telHref, commande, adresse, ville, itineraire, horaires } from '../data';
+
+const zones = R.offre_pratique.livraison.match(/\b\d{4}\b/g)!.sort();
+const seuil = R.offre_pratique.livraison.match(/(\d+)\s*€/)![1];
+const remise = R.offre_pratique.emporter.match(/-?\s*\d+\s*%/)![0].replace(/\s/g, '').replace('-', '−').replace('%', '\u00a0%');
+const paiements = R.offre_pratique.paiement as string[];
+---
+<Base
+  page="infos/"
+  title="Infos pratiques · Yayami Sushi, Namur"
+  description={`Yayami Sushi, ${adresse}, ${ville}. Tél. ${tel}. Ouvert tous les jours de 12 h à 14 h et de 18 h à 22 h. Livraison gratuite dès ${seuil} €, −10 % à emporter.`}
+  appel="Une question sur la livraison ? Un appel suffit."
+>
+  <section class="page-tete page-tete--infos jour" aria-labelledby="titre">
+    <div class="page-tete__texte">
+      <h1 id="titre">Rue de Bruxelles 15, sept jours sur sept</h1>
+      <p class="page-tete__chapeau">{adresse}, {ville}. <a href={itineraire} rel="noopener">Ouvrir l’itinéraire</a></p>
+      <p class="page-tete__tel"><a class="lien-tel" href={telHref}><Tel />{tel}</a></p>
+    </div>
+    <figure class="page-tete__photo cadre">
+      <Picture src={udon} formats={['avif', 'webp']} widths={[400, 700, 900, 1200]}
+        sizes="(min-width: 1024px) 36vw, 92vw" loading="eager" fetchpriority="high"
+        alt="Nouilles udon sautées au poulet et au sésame dans leur barquette" />
+    </figure>
+  </section>
+
+  <section class="semaine ombre" aria-labelledby="semaine-titre">
+    <h2 id="semaine-titre">Deux services par jour, du lundi au dimanche</h2>
+    <table class="horaires horaires--grand">
+      <caption class="sr">Horaires d’ouverture</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((h) => (
+          <tr data-jour={h.i}>
+            <th scope="row">{h.jour}</th>
+            {h.services.length ? h.services.map((s) => <td>{s}</td>) : <td colspan="2">Fermé</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="livrer nuit" aria-labelledby="livrer-titre">
+    <h2 id="livrer-titre">Livré chez vous dès {seuil} € de commande</h2>
+    <dl class="conditions">
+      <div><dt>Livraison</dt><dd>Gratuite à partir de {seuil} € de commande.</dd></div>
+      <div><dt>Codes postaux livrés</dt><dd class="zones">{zones.map((z) => <span>{z}</span>)}</dd></div>
+      <div><dt>Commande</dt><dd>En ligne sur <a href={commande} rel="noopener">la boutique Yayami</a> ou au <a href={telHref}>{tel}</a>.</dd></div>
+      <div><dt>Paiement</dt><dd>{paiements.join(', ')}.</dd></div>
+    </dl>
+  </section>
+
+  <section class="emporter jour" aria-labelledby="emporter-titre">
+    <div class="emporter__texte">
+      <h2 id="emporter-titre">Venez la chercher, gardez {remise.replace('−', '')}</h2>
+      <p>Une commande retirée sur place, au {adresse}, coûte {remise.replace('−', '')} de moins. Commandez en ligne ou par téléphone, puis passez la prendre rue de Bruxelles.</p>
+    </div>
+    <figure class="emporter__photo cadre">
+      <Picture src={boeuf} formats={['avif', 'webp']} widths={[400, 700, 900]}
+        sizes="(min-width: 1024px) 40vw, 92vw" alt="Nouilles sautées au bœuf, poivrons et oignons" />
+    </figure>
+  </section>
+</Base>

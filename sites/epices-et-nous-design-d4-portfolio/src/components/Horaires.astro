@@ -1,0 +1,27 @@
+---
+import { horaires } from '../lib/resto';
+import Disque from './Disque.astro';
+interface Props { compact?: boolean; legende?: string }
+const { compact = false, legende } = Astro.props;
+---
+<table class:list={['horaires', { 'horaires--compact': compact }]}>
+  {legende && <caption class="sr-only">{legende}</caption>}
+  <thead>
+    <tr><th scope="col"><span class="sr-only">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+  </thead>
+  <tbody>
+    {horaires.map((j) => (
+      <tr data-jour={j.cle} class:list={{ 'est-ferme': j.ferme }}>
+        <th scope="row"><Disque taille={16} class="horaires__disque" /><span class="horaires__jour">{j.nom}</span><span class="horaires__auj"> · aujourd'hui</span></th>
+        {j.ferme ? (
+          <td colspan="2" class="horaires__ferme">Fermé</td>
+        ) : (
+          <>
+            <td>{j.midi ?? <span class="horaires__vide">fermé</span>}</td>
+            <td>{j.soir ?? <span class="horaires__vide">fermé</span>}</td>
+          </>
+        )}
+      </tr>
+    ))}
+  </tbody>
+</table>

@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { rubriques, familles } from '../data/site';
+import pMille from '../assets/photos/06-patisserie-millefeuille.jpg';
+
+const byId = Object.fromEntries(rubriques.map((r) => [r.id, r]));
+const total = rubriques.reduce((n, r) => n + r.plats.length, 0);
+---
+<Base
+  title="La carte · La Maison des Desserts, Namur"
+  description="Toute la carte du salon de thé : suggestions, cuisine de midi, crêpes, glaces, gaufres, boissons, boulangerie et commandes de fêtes, avec les prix."
+  page="carte"
+  appel={{ phrase: 'Une envie repérée sur cette carte ?', detail: 'Pour une commande de fêtes ou une question sur un plat, appelez la maison du mardi au samedi.' }}
+>
+  <header class="page-head bg-paper on-light">
+    <div class="wrap page-head__grid">
+      <div>
+        <h1>Du croque de midi à la crêpe flambée</h1>
+        <p class="page-head__lead">{total} lignes, de la cuisine de midi aux bûches de fêtes. Les pâtisseries du jour se choisissent au comptoir.</p>
+      </div>
+      <figure class="ph ratio-45">
+        <Picture src={pMille} formats={['avif', 'webp']} widths={[320, 480, 640]} sizes="(max-width: 860px) 90vw, 28vw" alt="Tranche de gâteau feuilleté au chocolat et à la crème" loading="eager" />
+      </figure>
+    </div>
+  </header>
+
+  <div class="bg-white on-light">
+    <div class="wrap menu-layout sec" style="padding-top: clamp(32px,4vw,64px)">
+      <aside class="menu-index" aria-label="Rubriques de la carte">
+        <nav>
+          {familles.map((f) => (
+            <>
+              <p class="menu-index__fam">{f.nom}</p>
+              <ul>
+                {f.ids.map((id) => <li><a href={`#${id}`} data-target={id}>{byId[id].titre}</a></li>)}
+              </ul>
+            </>
+          ))}
+        </nav>
+      </aside>
+      <div class="menu-body">
+        {familles.map((f) => (
+          <div class="fam" aria-labelledby={`${f.id}-h`} role="group">
+            <h2 class="fam__h" id={`${f.id}-h`}>{f.h}</h2>
+            {f.ids.map((id) => {
+              const r = byId[id];
+              return (
+                <section class="rub" id={r.id} aria-labelledby={`${r.id}-h`} tabindex="-1">
+                  <div class="rub__head">
+                    <h3 class="rub__h" id={`${r.id}-h`}>{r.titre}</h3>
+                    {r.sous && <p class="rub__sous">{r.sous}</p>}
+                  </div>
+                  <ul class="dishes">
+                    {r.plats.map((p) => (
+                      <li class="dish">
+                        <span><span class="dish__n">{p.nom}</span>{p.desc && <span class="dish__d"> · {p.desc}</span>}</span>
+                        <span class:list={['dish__p', { long: p.prix.length > 14 }]}>{p.prix}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('.menu-index a[data-target]'));
+      if (!('IntersectionObserver' in window) || !links.length) return;
+      var map = {};
+      links.forEach(function (a) { map[a.dataset.target] = a; });
+      var visible = {};
+      function setActive(id) {
+        links.forEach(function (a) {
+          var on = a.dataset.target === id;
+          a.classList.toggle('is-active', on);
+          if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+        });
+        var a = map[id], box = a && a.closest('.menu-index');
+        if (a && box && box.scrollWidth > box.clientWidth) {
+          box.scrollTo({ left: a.offsetLeft - 20, behavior: 'auto' });
+        }
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+        var first = links.map(function (a) { return a.dataset.target; }).filter(function (id) { return visible[id]; })[0];
+        if (first) setActive(first);
+      }, { rootMargin: '-140px 0px -55% 0px', threshold: 0 });
+      document.querySelectorAll('.rub').forEach(function (s) { io.observe(s); });
+    })();
+  </script>
+</Base>

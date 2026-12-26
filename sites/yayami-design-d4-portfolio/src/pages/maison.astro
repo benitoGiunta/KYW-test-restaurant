@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+import maki from '../assets/19-maki-assortiment-noir.jpg';
+import tempura from '../assets/14-tempura-crevettes.jpg';
+import ramune from '../assets/20-ramune.jpg';
+import { R, prix, nomPlat, desc } from '../data';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = (c: string) => R.carte.find((x: any) => x.categorie === c)!.plats;
+const p = (c: string, n: string) => cat(c).find((x: any) => nomPlat(x.nom) === n)!;
+const fourchette = (ps: any[]) => {
+  const v = ps.map((x) => parseFloat(x.prix));
+  const [a, z] = [Math.min(...v), Math.max(...v)];
+  return a === z ? prix(a.toFixed(2)) : `${prix(a.toFixed(2))} à ${prix(z.toFixed(2))}`;
+};
+const nigiri = cat('Nigiri');
+const maki6 = cat('Maki').filter((x: any) => /6/.test(x.description ?? ''));
+const maki3 = cat('Maki').filter((x: any) => /3/.test(x.description ?? ''));
+const temaki = cat('Temaki');
+const chirashi_ = R.menus.find((m: any) => m.nom === 'Chirashi bowl')!;
+const udon = ['Nouilles udon au poulet', 'Nouilles udon au boeuf', 'Nouilles udon aux scampis'].map((n) => p('Plats chauds', n));
+const riz = ['Riz japonais au poulet', 'Riz japonais au bœuf', 'Riz japonais aux scampis'].map((n) => p('Plats chauds', n));
+const petits = ['Yakitori', 'Brochettes de poulets', 'Tempura de crevettes', 'Raviolis grillés', 'Boules de sésame'].map((n) => p('Plats chauds', n));
+---
+<Base
+  page="maison/"
+  title="La maison · Yayami Sushi, Namur"
+  description="Yayami Sushi, cuisine japonaise de quartier à Namur : sushi, maki, temaki et chirashi bowl côté froid, nouilles udon, riz japonais et grillades côté chaud."
+  appel="Le plus simple reste de nous appeler."
+>
+  <section class="page-tete jour" aria-labelledby="titre">
+    <div class="page-tete__texte">
+      <h1 id="titre">Un japonais de quartier, rue de Bruxelles</h1>
+      <p class="page-tete__chapeau">Yayami prépare des sushi et des plats chauds à emporter ou à se faire livrer dans Namur. On commande en ligne ou par téléphone, midi et soir, tous les jours de la semaine.</p>
+    </div>
+    <figure class="page-tete__photo cadre">
+      <Picture src={chirashi} formats={['avif', 'webp']} widths={[400, 700, 900, 1200]}
+        sizes="(min-width: 1024px) 40vw, 92vw" loading="eager" fetchpriority="high"
+        alt="Un chirashi bowl : riz au sésame, saumon, thon, crevettes, avocat et omelette" />
+    </figure>
+  </section>
+
+  <section class="froid nuit" aria-labelledby="froid-titre">
+    <figure class="froid__photo">
+      <Picture src={maki} formats={['avif', 'webp']} widths={[480, 800, 1066]}
+        sizes="(min-width: 1024px) 50vw, 100vw" alt="Maki et california au sésame alignés sur fond noir" />
+    </figure>
+    <div class="froid__texte">
+      <h2 id="froid-titre">Le froid se compte à la pièce</h2>
+      <dl class="familles">
+        <div><dt>Nigiri</dt><dd>Par deux, en {nigiri.length} garnitures, du saumon au bœuf mi-cuit</dd><dd class="familles__prix">{fourchette(nigiri)}</dd></div>
+        <div><dt>Maki</dt><dd>Par six ({maki6.map((x: any) => nomPlat(x.nom).toLowerCase()).join(', ')}) ou par trois, dont le dragon roll</dd><dd class="familles__prix">{fourchette([...maki6, ...maki3])}</dd></div>
+        <div><dt>Temaki</dt><dd>À l’unité, en {temaki.length} garnitures, dont l’anguille</dd><dd class="familles__prix">{fourchette(temaki)}</dd></div>
+        <div><dt>Chirashi bowl</dt><dd>Le bol de riz garni</dd><dd class="familles__prix">{prix(chirashi_.prix)}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="chaud jour" aria-labelledby="chaud-titre">
+    <h2 id="chaud-titre">Le chaud passe par les nouilles udon et le riz japonais</h2>
+    <div class="chaud__grille">
+      <div class="chaud__listes">
+        <h3>Nouilles udon sautées</h3>
+        <ul class="ledger">
+          {udon.map((x: any) => <li><span class="ledger__nom">{nomPlat(x.nom).replace('Nouilles udon ', '')}</span><span class="ledger__prix">{prix(x.prix)}</span></li>)}
+        </ul>
+        <h3>Riz japonais</h3>
+        <ul class="ledger">
+          {riz.map((x: any) => <li><span class="ledger__nom">{nomPlat(x.nom).replace('Riz japonais ', '')}</span><span class="ledger__prix">{prix(x.prix)}</span></li>)}
+        </ul>
+        <h3>À partager</h3>
+        <ul class="ledger">
+          {petits.map((x: any) => <li><span class="ledger__nom">{nomPlat(x.nom)}{x.description && <small>{desc(x.description)}</small>}</span><span class="ledger__prix">{prix(x.prix)}</span></li>)}
+        </ul>
+      </div>
+      <figure class="chaud__photo cadre">
+        <Picture src={tempura} formats={['avif', 'webp']} widths={[400, 700, 1000]}
+          sizes="(min-width: 1024px) 42vw, 92vw" alt="Crevettes en tempura autour d’un bol de sauce au sésame" />
+        <figcaption>Tempura de crevettes, {prix(p('Plats chauds', 'Tempura de crevettes').prix)}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="boire nuit" aria-labelledby="boire-titre">
+    <div class="boire__texte">
+      <h2 id="boire-titre">Une ramune ou une bière japonaise avec ça</h2>
+      <p>La ramune se décline en {cat('Boissons').map((x: any) => nomPlat(x.nom).replace('Ramune ', '')).join(', ').replace(/, ([^,]*)$/, ' et $1')}, à {prix(cat('Boissons')[0].prix)}. Côté bière : {cat('Bières').map((x: any) => `${nomPlat(x.nom)} (${prix(x.prix)})`).join(', ')}.</p>
+      <p><a href={b + 'carte/#boissons'}>Boissons et bières sur la carte</a></p>
+    </div>
+    <figure class="boire__photo">
+      <Picture src={ramune} formats={['avif', 'webp']} widths={[400, 800]}
+        sizes="(min-width: 1024px) 40vw, 100vw" alt="Une bouteille de ramune verte sur fond noir" />
+    </figure>
+  </section>
+</Base>

@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import BandeAppel from '../../components/BandeAppel.astro';
+import sale from '../../assets/illus/sale.svg?raw';
+import { formules, brunchs, aLaCarte, boissons } from '../../data.js';
+const rubriques = [
+  { id: 'formules', titre: 'Deux formules au prix fixe', court: 'Formules', plats: formules.map((f) => ({ nom: f.nom, prix: f.prix })) },
+  { id: 'brunchs', titre: 'Le brunch en trois versions', court: 'Brunchs', plats: brunchs, note: 'Prix affichés sur place' },
+  { id: 'carte', titre: 'Des pancakes au gravlax au plateau apéritif', court: 'À la carte', plats: aLaCarte, note: 'Prix affichés sur place' },
+  { id: 'boissons', titre: 'Les boissons qu’on prépare ici', court: 'Boissons', plats: boissons, note: 'Prix affichés sur place' },
+];
+---
+<Base title="La carte · Café Fleuri, Namur" description="La carte du Café Fleuri : formules brunch et petit-déjeuner, brunch salé, sucré ou mixte, pancakes au gravlax, limonades et thé glacé maison." page="carte">
+  <section class="tete-page tete-page--citron">
+    <div class="wrap tete-page__in">
+      <div class="tete-page__texte">
+        <h1 class="titre-page">Ce qu’on sert au 38</h1>
+        <p class="tete-page__chapeau">Trois brunchs, des pancakes au gravlax et des boissons préparées sur place.</p>
+      </div>
+      <figure class="tete-page__illus illus" set:html={sale} />
+    </div>
+  </section>
+
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <ul class="wrap">
+      {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte">
+    <div class="wrap">
+      {rubriques.map((r) => (
+        <section class="rubrique" id={r.id} aria-labelledby={`${r.id}-t`}>
+          <div class="rubrique__tete">
+            <h2 id={`${r.id}-t`} class="rubrique__titre">{r.titre}</h2>
+            {r.note && <p class="rubrique__note">{r.note}</p>}
+          </div>
+          <ul class="carte__grille">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                {p.prix && <span class="plat__prix">{p.prix} €</span>}
+                {p.desc && <span class="plat__desc">{p.desc}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="bandeau-mardi" aria-label="Offre du mardi">
+    <p class="wrap">Le mardi, les étudiants ont la boisson offerte avec un brunch.</p>
+  </section>
+
+  <script is:inline>
+    (function(){
+      var liens=[].slice.call(document.querySelectorAll('.rubriques a'));
+      var secs=liens.map(function(a){return document.querySelector(a.getAttribute('href'));});
+      function marque(id){liens.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'true':'false');});}
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)marque(e.target.id);});},{rootMargin:'-45% 0px -54% 0px',threshold:0});
+        secs.forEach(function(s){if(s)io.observe(s);});
+      }
+      marque(secs[0].id);
+    })();
+  </script>
+
+  <BandeAppel phrase="Une envie précise ? Demandez ce qui sort de la cuisine aujourd’hui." />
+</Base>
