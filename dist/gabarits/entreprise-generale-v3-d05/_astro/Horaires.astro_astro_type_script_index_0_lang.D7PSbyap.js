@@ -1,0 +1,1 @@
+import{s as a}from"./horaires.lFpCTo3g.js";document.querySelectorAll(".horaires[data-horaires]").forEach(e=>{const t=e.querySelector("[data-statut]");if(!t)return;const r=a(JSON.parse(e.dataset.horaires));t.textContent=r.texte,t.dataset.ouvert=String(r.ouvert),t.hidden=!1});
