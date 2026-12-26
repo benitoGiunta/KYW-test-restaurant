@@ -1,0 +1,225 @@
+---
+// La demande, une question à la fois, au-dessus de Formulaire.astro (validation, brouillon d'e-mail et succès du
+// socle). Ce composant ajoute le pas à pas, la progression et le récapitulatif modifiable.
+// Sans JavaScript, toutes les questions se suivent. Mouvement (phase 2, seulement sous html.motion) : aller() passe
+// d'une question à l'autre par une View Transition de 300 ms (vers le haut en bureau, de côté sous 640 px, sens
+// inversé au retour ; repli WAAPI sans l'API) ; la réponse touchée se tasse avant ; les sept réponses montent en
+// cascade à l'arrivée. Mouvement réduit : les questions changent sans transition.
+import Formulaire from './Formulaire.astro';
+import { site, tel, e } from '../data/site';
+import { CHAMPS, ETAPES, COURTS, CHOIX } from '../data/d13';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  /** Lien « Voir les services » sous les réponses. */
+  services?: string | null;
+}
+const { services = null } = Astro.props;
+const ids = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<div class="demande" data-demande data-etapes={JSON.stringify(ETAPES)} data-courts={JSON.stringify(COURTS)} data-ids={JSON.stringify(ids)} data-autre={CHOIX.at(-1)}>
+  <ol class="demande__segments" aria-hidden="true">
+    {ETAPES.map((_, i) => <li class={i === 0 ? 'est-plein' : undefined}></li>)}
+  </ol>
+  <p class="sr-only" aria-live="polite" data-annonce></p>
+  <div class="demande__tete"><slot /></div>
+  <div class="demande__scene">
+    <p class="demande__rappel" data-rappel hidden><button class="lien" type="button"></button></p>
+    <div class="demande__recap" data-recap hidden>
+      <h2 class="demande__question">Votre demande</h2>
+      <dl></dl>
+      <p class="demande__joindre">{fr('Comment vous joindre ?')}</p>
+    </div>
+    <Formulaire champs={CHAMPS} replier={false} id="demande" envoyer={e.email ? 'Envoyer ma demande' : 'Préparer ma demande'}
+      photosEnReponse titreSucces={fr('Merci. Votre e-mail est prêt, il reste à l’envoyer.')} />
+    <div class="demande__nav">
+      <button class="lien" type="button" data-precedent hidden>{fr('Question précédente')}</button>
+      <button class="bouton bouton--principal" type="button" data-suivant hidden>{fr('Question suivante')}</button>
+    </div>
+  </div>
+  <p class="demande__appel">
+    {tel && <span>{fr('Ou par téléphone :')} <a href={tel.href}>{tel.texte}</a></span>}
+    {services && <a class="lien" href={u(services)}>Voir les services</a>}
+  </p>
+  {e.email && <p class="demande__mode" data-mode>{fr('La demande se termine par un e-mail prêt à envoyer à ')}<a href={`mailto:${e.email}`}>{e.email}</a>.</p>}
+  {e.email && (
+    <div class="demande__copie" data-copie hidden>
+      <p>{fr('Votre messagerie ne s’ouvre pas ? Copiez le message et envoyez-le à ')}<a href={`mailto:${e.email}`}>{e.email}</a>{fr(', avec vos photos ou plans.')}</p>
+      <p><button class="bouton" type="button" data-copier>Copier le message</button> <span class="demande__copie-etat" aria-live="polite" data-copie-etat></span></p>
+    </div>
+  )}
+  <slot name="photo" />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demande]').forEach((racine) => {
+    const etapes: string[][] = JSON.parse(racine.dataset.etapes!);
+    const courts: Record<string, string> = JSON.parse(racine.dataset.courts!);
+    const ids: Record<string, string> = JSON.parse(racine.dataset.ids!);
+    const form = racine.querySelector('form')!;
+    const blocs = [...form.querySelectorAll<HTMLElement>('[data-champ]')];
+    const de = (nom: string) => blocs.find((b) => b.dataset.champ === nom)!;
+    const prec = racine.querySelector<HTMLButtonElement>('[data-precedent]')!;
+    const suiv = racine.querySelector<HTMLButtonElement>('[data-suivant]')!;
+    const nav = racine.querySelector<HTMLElement>('.demande__nav')!;
+    const envoyer = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const [note, notePhotos] = [...form.querySelectorAll<HTMLElement>('.formulaire__note')];
+    const recap = racine.querySelector<HTMLElement>('[data-recap]')!;
+    const segments = [...racine.querySelectorAll<HTMLElement>('.demande__segments li')];
+    const annonce = racine.querySelector<HTMLElement>('[data-annonce]')!;
+    const rappel = racine.querySelector<HTMLElement>('[data-rappel]')!;
+    const scene = racine.querySelector<HTMLElement>('.demande__scene')!;
+    const fin = etapes.length - 1;
+    const mode = racine.querySelector<HTMLElement>('[data-mode]');
+    let i = 0;
+    const html = document.documentElement;
+    const anime = () => html.classList.contains('motion');
+    const etroit = () => matchMedia('(max-width: 639.98px)').matches;
+    const DOUX = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+
+    const saisie = (b: HTMLElement) => b.matches('fieldset')
+      ? b.querySelector<HTMLInputElement>('input:checked')?.value ?? ''
+      : b.querySelector<HTMLInputElement>('input, textarea')!.value.trim();
+    // Libellés courts pour le résumé et le brouillon d'e-mail.
+    blocs.forEach((b) => { const c = courts[b.dataset.champ!]; if (c) b.dataset.libelle = c; });
+    // « Autre chose » reste en retrait.
+    form.querySelector<HTMLInputElement>(`input[value="${CSS.escape(racine.dataset.autre!)}"]`)?.closest('label')?.classList.add('champ__option--autre');
+
+    function remplirRecap() {
+      const dl = recap.querySelector('dl')!;
+      dl.replaceChildren();
+      etapes.slice(0, fin).forEach((noms, k) => noms.forEach((nom) => {
+        const ligne = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = courts[nom];
+        const dd = document.createElement('dd');
+        const retour = document.createElement('button');
+        retour.type = 'button';
+        retour.className = 'demande__ligne';
+        const v = saisie(de(nom));
+        retour.textContent = v || 'Ajouter';
+        retour.toggleAttribute('data-vide', !v);
+        retour.setAttribute('aria-label', `${courts[nom]}\u00A0: ${retour.textContent}. Modifier`);
+        retour.addEventListener('click', () => aller(k, true));
+        dd.append(retour);
+        ligne.append(dt, dd);
+        dl.append(ligne);
+      }));
+    }
+
+    function montrer(n: number, focus = false) {
+      i = Math.max(0, Math.min(fin, n));
+      racine.dataset.etape = String(i);
+      if (mode) mode.hidden = i !== etapes.length - 1;
+      blocs.forEach((b) => (b.hidden = !etapes[i].includes(b.dataset.champ!)));
+      segments.forEach((s, k) => s.classList.toggle('est-plein', k <= i));
+      // Revue de collection (F1, R2) : la progression n'apparaît qu'après la première réponse.
+      racine.toggleAttribute('data-commence', i > 0 || !!saisie(de('type_travaux')));
+      recap.hidden = i !== fin;
+      racine.classList.toggle('est-au-recap', i === fin);
+      const travaux = saisie(de('type_travaux'));
+      rappel.hidden = i === 0 || i === fin || !travaux;
+      rappel.firstElementChild!.textContent = `Travaux\u00A0: ${travaux}`;
+      if (i === fin) remplirRecap();
+      envoyer.hidden = i !== fin;
+      if (note) note.hidden = i !== fin;
+      if (notePhotos) notePhotos.hidden = i !== fin - 1;
+      prec.hidden = i === 0;
+      // Appel primaire dès la première question (« Continuer ») : sans réponse, il signale « Choisissez une réponse ».
+      suiv.hidden = i === fin;
+      suiv.textContent = i === 0 ? 'Demander mon devis' : 'Question suivante';
+      annonce.textContent = i === fin ? 'Récapitulatif de votre demande' : `Question ${i + 1} sur ${fin}`;
+      if (focus) {
+        const cible = de(etapes[i][0]).querySelector<HTMLElement>('input:checked, input, textarea');
+        cible?.focus({ preventScroll: true });
+        const haut = racine.getBoundingClientRect().top;
+        if (haut < 0) racine.scrollIntoView({ block: 'start' });
+        // Écran bas (portable 1366×768, 1280×720) : la question et son bouton restent ensemble dans la vue.
+        const bas = (i === fin ? envoyer : nav).getBoundingClientRect().bottom + 16 - innerHeight;
+        const marge = scene.getBoundingClientRect().top - 96;
+        if (bas > 0 && marge > 0) window.scrollBy({ top: Math.min(bas, marge), behavior: 'instant' as ScrollBehavior });
+      }
+    }
+
+    // Obligatoires de la question courante (le reste est validé par le socle à l'envoi).
+    function complet(): boolean {
+      for (const nom of etapes[i]) {
+        const b = de(nom);
+        const manque = b.hasAttribute('data-obligatoire') && !saisie(b);
+        const erreur = b.querySelector<HTMLElement>('.champ__erreur')!;
+        erreur.textContent = manque ? (nom === 'commune' ? 'Indiquez la commune du chantier.' : 'Choisissez une réponse.') : '';
+        erreur.hidden = !manque;
+        if (manque) { b.querySelector<HTMLElement>('input, textarea')?.focus(); return false; }
+      }
+      return true;
+    }
+
+    // Passage d'une question à l'autre. Sans mouvement : montrer() seul.
+    function aller(n: number, focus = false) {
+      const cible = Math.max(0, Math.min(fin, n));
+      if (!anime() || cible === i) { montrer(cible, focus); return; }
+      const sens = cible > i ? 'avant' : 'arriere';
+      if (!('startViewTransition' in document)) {
+        montrer(cible, focus);
+        const d = (sens === 'avant' ? 1 : -1) * 24;
+        scene.animate([{ opacity: 0, transform: etroit() ? `translateX(${d}px)` : `translateY(${d}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: DOUX });
+        return;
+      }
+      html.dataset.d13Sens = sens;
+      html.classList.add('d13-vt');
+      const vt = (document as any).startViewTransition(() => montrer(cible, focus));
+      vt.finished.finally(() => html.classList.remove('d13-vt'));
+    }
+    const suivant = () => { if (complet()) aller(i + 1, true); };
+
+    // Un clic ou un toucher sur une réponse fait avancer (au clavier : « Question suivante » ou Entrée).
+    ['type_travaux', 'echeance'].forEach((nom) => de(nom).querySelectorAll('label').forEach((l) =>
+      l.addEventListener('click', (ev) => {
+        if (ev.detail === 0 || ev.target === l.querySelector('input')) return;
+        // La réponse passe à l'ambre et se tasse, puis la question suivante arrive.
+        if (anime()) l.animate([{ transform: 'scale(0.97)' }, { transform: 'none' }], { duration: 220, easing: DOUX });
+        setTimeout(() => aller(i + 1, true), anime() ? 170 : 120);
+      })));
+    de('type_travaux').addEventListener('change', () => {
+      suiv.hidden = false;
+      racine.toggleAttribute('data-commence', true);
+      const err = de('type_travaux').querySelector<HTMLElement>('.champ__erreur');
+      if (err) { err.hidden = true; err.textContent = ''; }
+    });
+    form.addEventListener('keydown', (ev) => {
+      const t = ev.target as HTMLElement;
+      if (ev.key === 'Enter' && i < fin && t.tagName === 'INPUT') { ev.preventDefault(); suivant(); }
+    });
+    suiv.addEventListener('click', suivant);
+    prec.addEventListener('click', () => aller(i - 1, true));
+    rappel.firstElementChild!.addEventListener('click', () => aller(0, true));
+    // Après la validation du socle : rouvrir la question en défaut.
+    racine.addEventListener('submit', () => {
+      const faux = blocs.find((b) => b.classList.contains('est-invalide'));
+      if (!faux) return;
+      montrer(etapes.findIndex((n) => n.includes(faux.dataset.champ!)));
+      faux.querySelector<HTMLElement>('input, textarea')?.focus();
+    });
+    const copie = racine.querySelector<HTMLElement>('[data-copie]');
+    racine.addEventListener('formulaire:succes', () => { nav.hidden = true; recap.hidden = true; if (copie) copie.hidden = false; if (mode) mode.hidden = true; });
+    racine.querySelector('.formulaire__modifier')!.addEventListener('click', () => { nav.hidden = false; if (copie) copie.hidden = true; montrer(fin, true); });
+    // Copie du message (repli quand aucune messagerie ne s'ouvre) : le même texte que le brouillon d'e-mail.
+    racine.querySelector('[data-copier]')?.addEventListener('click', async () => {
+      const etat = racine.querySelector<HTMLElement>('[data-copie-etat]')!;
+      const texte = [...racine.querySelectorAll('.formulaire__resume dt')].map((dt) => `${dt.textContent} : ${dt.nextElementSibling?.textContent ?? ''}`).join('\n');
+      try { await navigator.clipboard.writeText(texte); etat.textContent = 'Message copié.'; }
+      catch { etat.textContent = 'Copie impossible : sélectionnez le récapitulatif ci-dessus.'; }
+    });
+
+    // Page service ou réalisation : la demande arrive avec ses travaux (?travaux=identifiant).
+    const venu = ids[new URLSearchParams(location.search).get('travaux') ?? ''];
+    const coche = venu ? form.querySelector<HTMLInputElement>(`input[value="${CSS.escape(venu)}"]`) : null;
+    if (coche) coche.checked = true;
+    racine.classList.add('est-pilote');
+    montrer(coche ? 1 : 0);
+    // Arrivée : les réponses de la première question montent en cascade (le h1, image LCP, ne bouge pas).
+    if (anime() && !coche) de('type_travaux').querySelectorAll('label').forEach((l, k) =>
+      l.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 140 + k * 45, easing: DOUX, fill: 'backwards' }));
+  });
+</script>

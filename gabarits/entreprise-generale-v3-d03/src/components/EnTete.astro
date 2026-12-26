@@ -1,0 +1,106 @@
+---
+// En-tête de référence (G14). GARANTIES (un gabarit ne peut pas les retirer) :
+// - une seule rangée de 64 à 72 px sous 1024 px : logo, action principale, « Appeler » si V1/V3 essentiel, Menu ;
+// - collant (position: sticky), jamais plus de 15 % de la hauteur d'écran ;
+// - panneau de navigation accessible : aria-expanded/aria-controls, Échap ferme, focus piégé dans l'en-tête tant
+//   que le panneau est ouvert, retour du focus sur le bouton, clic hors du panneau ferme ;
+// - au moins 1024 px : liens en ligne, bouton Menu masqué ;
+// - aucune barre basse en plus d'un en-tête collant qui porte la même action.
+// APPARENCE (libre) : couleurs, typographie, logo (slot « logo »), disposition interne, effets de survol.
+import { e, tel, appelerEnTete } from '../data/site';
+import { u } from '../lib/url';
+
+export interface LienNav { href: string; libelle: string }
+export interface Action { href: string; libelle: string; court?: string }
+interface Props {
+  liens: LienNav[];
+  /** Action principale (parcours essentiel) ; `court` est affiché sous 480 px. */
+  action?: Action | null;
+  /** Force ou retire « Appeler » ; par défaut : V1 ou V3 essentiel et téléphone connu. */
+  appeler?: boolean;
+  fond?: 'clair' | 'sombre' | 'accent';
+}
+const { liens, action = null, appeler = appelerEnTete(), fond = 'clair' } = Astro.props;
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const montrerAppel = appeler && tel;
+---
+<header class="entete" data-entete data-fond={fond}>
+  <div class="entete__rang">
+    <a class="entete__logo" href={u('/')} aria-label={`${e.nom}, accueil`}>
+      <slot name="logo"><span class="entete__nom">{e.nom}</span></slot>
+    </a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul>
+        {liens.map((l) => <li><a href={l.href} aria-current={courant(l.href)}>{l.libelle}</a></li>)}
+      </ul>
+    </nav>
+    <div class="entete__actions">
+      {montrerAppel && (
+        <a class="entete__appel" href={tel!.href}>
+          <span class="entete__long">{tel!.texte}</span><span class="entete__court">Appeler</span>
+        </a>
+      )}
+      {action && (
+        <a class="entete__action" href={action.href} aria-current={courant(action.href)}>
+          {action.court ? (<><span class="entete__long">{action.libelle}</span><span class="entete__court">{action.court}</span></>) : action.libelle}
+        </a>
+      )}
+      <button class="entete__menu" type="button" aria-expanded="false" aria-controls="entete-panneau">Menu</button>
+    </div>
+  </div>
+  <div class="entete__panneau" id="entete-panneau" hidden>
+    <nav aria-label="Menu">
+      <ul>
+        {liens.map((l) => <li><a href={l.href} aria-current={courant(l.href)}>{l.libelle}</a></li>)}
+      </ul>
+      {/* Extension d03 (jury final) : contenu facultatif du panneau mobile (les services), vide par défaut. */}
+      <slot name="panneau" />
+      {(tel || e.email) && (
+        <p class="entete__contact">
+          {tel && <a href={tel.href}>{tel.texte}</a>}
+          {e.email && <a href={`mailto:${e.email}`}>{e.email}</a>}
+        </p>
+      )}
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Menu mobile : un seul en-tête par page.
+  const entete = document.querySelector<HTMLElement>('[data-entete]');
+  const bouton = entete?.querySelector<HTMLButtonElement>('.entete__menu');
+  const panneau = entete?.querySelector<HTMLElement>('.entete__panneau');
+  if (entete && bouton && panneau) {
+    const focusables = () => [bouton, ...panneau.querySelectorAll<HTMLElement>('a[href], button')];
+    const ouvrir = (oui: boolean) => {
+      bouton.setAttribute('aria-expanded', String(oui));
+      bouton.textContent = oui ? 'Fermer' : 'Menu';
+      panneau.hidden = !oui;
+      entete.classList.toggle('est-ouvert', oui);
+      if (oui) panneau.querySelector<HTMLElement>('a[href]')?.focus();
+    };
+    bouton.addEventListener('click', () => ouvrir(panneau.hidden));
+    document.addEventListener('keydown', (ev) => {
+      if (panneau.hidden) return;
+      if (ev.key === 'Escape') { ouvrir(false); bouton.focus(); }
+      if (ev.key === 'Tab') {
+        const f = focusables();
+        const i = f.indexOf(document.activeElement as HTMLElement);
+        if (i === -1) { ev.preventDefault(); f[0].focus(); }
+        else if (ev.shiftKey && i === 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+        else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+      }
+    });
+    document.addEventListener('click', (ev) => { if (!panneau.hidden && !entete.contains(ev.target as Node)) ouvrir(false); });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) ouvrir(false); });
+  }
+</script>
+
+<style is:global>
+  /* Menu ouvert : « Fermer » est plus large que « Menu » ; le téléphone (repris dans le panneau) laisse sa place à la marque. */
+  @media (max-width: 1023.98px) {
+    .entete.est-ouvert .entete__appel { display: none; }
+    .entete.est-ouvert .entete__panneau:not([hidden]) { min-height: calc(100dvh - var(--entete-h)); }
+  }
+</style>

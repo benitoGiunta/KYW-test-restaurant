@@ -1,0 +1,118 @@
+---
+// Page service (R6) : nom sur le bois, pour quels projets, déroulé, réalisations liées, appel pré-rempli.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, tel, parcoursPrincipal } from '../../data/site';
+import type { Service } from '../../data/types';
+import { SERVICES, FLOUES, largeurCase, plafond } from '../../data/pages';
+import { p } from '../../data/chemin';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const lien = `${u('/contact/')}?type=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const page = SERVICES[s.id];
+// Au plus deux questions : celle du service, puis la zone (FAQ générale) quand il n'y en a qu'une.
+const zone = site.faq?.find((x) => /où intervenez/i.test(x.q));
+const questions = [...(page?.questions ?? []), ...((page?.questions?.length ?? 0) < 2 && zone ? [zone] : [])];
+const preuves = Object.fromEntries(Object.entries(page?.preuves ?? {}).map(([k, v]) => [fr(k), v]));
+const titres = Object.fromEntries((site.realisations ?? []).map((r) => [r.slug, r.titre]));
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+// « Pour quels projets » ne reprend pas la vignette d'un chantier montré plus bas : autre vue nette du même service.
+const vignettes = new Set(liees.slice(0, 6).map((slug) => site.realisations?.find((r) => r.slug === slug)?.photos?.[0]));
+const autres = Object.keys(site.actifs).filter((k) => site.actifs[k]?.services?.includes(s.id) && !vignettes.has(k) && !FLOUES.has(k) && largeurCase(k) >= 600)
+  .sort((a, b) => (site.actifs[b]?.phase === 'fini' ? 1 : 0) - (site.actifs[a]?.phase === 'fini' ? 1 : 0));
+// Révision finale 2 : photo du métier dans la tête (toiture : la longère à toiture neuve, seule toiture finie du dossier),
+// jamais une vignette de la rangée plus bas ; « Pour quels projets » prend une autre vue.
+const TETE: Record<string, string> = { 'toiture-facade': p('transformation-08') };
+const tete = [TETE[s.id], s.photo, ...autres].find((x) => x && !vignettes.has(x) && !FLOUES.has(x) && plafond(x) >= 560) ?? null;
+const photoProjets = [s.photo, ...autres].find((x) => x && x !== tete && !vignettes.has(x)) ?? null;
+// Déroulé propre au métier : les étapes publiées (méthode), l'étape « Chantier » nommant les travaux du service.
+const inclus = (s.inclus ?? []).map((i, k) => (k === 0 ? i : i.charAt(0).toLowerCase() + i.slice(1)));
+// Révision final3 : l'étape « Chantier » dit l'ordre des travaux du métier (pages.ts, `chantier`) et qui intervient
+// (equipe de donnees.json), au lieu de recopier la liste « Pour quels projets ».
+const [chef, ...aides] = site.equipe ?? [];
+const qui = chef ? fr(`${chef.nom} suit chaque étape sur place${aides.length ? `, avec ${liste(aides.map((x) => x.nom.toLowerCase()))}` : ''}.`) : '';
+const etapes = (site.methode ?? []).map((m) => (/chantier/i.test(m.titre) && page?.chantier
+  ? { ...m, titre: fr(`Chantier : ${s.nom.toLowerCase()}`), texte: fr(`${page.chantier} ${qui}`.trim()) }
+  : m));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  action={{ href: lien, libelle: appel, court: 'Devis' }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
+  <Enseigne titre={s.nom} chapeau={page?.intro ?? s.resume} photo={tete}>
+    <FilAriane slot="avant" etapes={ariane} />
+    <p class="actions"><a class="bouton bouton--creme" href={lien}>{appel}</a></p>
+  </Enseigne>
+
+  {s.inclus && (
+    <section class="section plan-ivoire">
+      <div class:list={['enveloppe projets', !photoProjets && 'projets--seul']}>
+        <div>
+          <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+          <ul>{s.inclus.map((i) => <li><span>{i}</span>{preuves[i] && titres[preuves[i]] && <a class="projets__preuve" href={u(`/realisations/${preuves[i]}/`)}>{fr(`À voir : ${titres[preuves[i]]}`)}</a>}</li>)}</ul>
+          {page?.capacite && <p class="projets__bce">{fr(`Accès à la profession reconnu : ${page.capacite.charAt(0).toLowerCase() + page.capacite.slice(1)}.`)}</p>}
+        </div>
+        {photoProjets && <div class="projets__photo" style={`max-width: ${plafond(photoProjets)}px`}><Photo src={photoProjets} sizes="(min-width: 900px) 600px, 100vw" prioritaire /></div>}
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section plan-gris">
+      <div class="enveloppe"><Deroule etapes={etapes} titre={fr('Comment se passe le chantier')} appel={{ libelle: appel, href: `/contact/?type=${s.id}`, etape: 0 }} /></div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section plan-ivoire">
+      <div class:list={['enveloppe', { 'liees--deux': liees.length === 2 }]}><RangeeRealisations slugs={liees} titre={fr('Chantiers de ce métier')} /></div>
+    </section>
+  )}
+
+  {questions.length > 0 && (
+    <section class="section plan-gris">
+      <div class="enveloppe questions">
+        <h2 class="section__titre">{fr('Questions sur ce service')}</h2>
+        <dl>{questions.map((x) => <div><dt>{x.q}</dt><dd>{x.r}</dd></div>)}</dl>
+      </div>
+    </section>
+  )}
+
+  <section class="section plan-bois">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un projet de ce genre ?')}</h2>
+      <p>{fr(`Décrivez vos travaux en quelques lignes, avec la commune du chantier${tel ? `, ou appelez le ${tel.texte}` : ''}.`)}</p>
+      <p><a class="bouton bouton--creme" href={lien}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .actions { margin-top: calc(var(--u) * 2); }
+  /* Deux chantiers : deux colonnes larges, pas un tiers vide. */
+  @media (min-width: 1024px) { .liees--deux :global(.rangee.rangee) { --rangee-n: 2; } }
+  .projets { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  @media (min-width: 900px) { .projets { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .projets li { font-size: var(--t-m); padding-block: var(--u); border-top: 2px solid var(--c-ligne); }
+  .projets li { display: grid; gap: 0.2rem; }
+  /* Révision final3 : sans photo propre, la liste prend toute la largeur en deux colonnes (plus de moitié droite vide). */
+  @media (min-width: 900px) { .projets--seul { grid-template-columns: minmax(0, 1fr); } .projets--seul ul { columns: 2; column-gap: calc(var(--u) * 4); } .projets--seul li { break-inside: avoid; } }
+  .projets__preuve { display: inline-flex; align-items: center; min-height: 24px; justify-self: start; font-size: var(--t-texte); color: var(--c-discret); }
+  .projets__bce { margin-top: calc(var(--u) * 2); color: var(--c-discret); max-width: 52ch; }
+  .questions dl { display: grid; gap: calc(var(--u) * 2); }
+  @media (min-width: 900px) { .questions dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 4); } }
+  .questions dt { font-weight: 700; font-size: var(--t-m); margin-bottom: 0.4rem; }
+  .questions dd { margin: 0; max-width: 56ch; }
+  .projets__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  /* R5 garde l'appel sur l'étape d'échange ; il y prend le poids d'un lien, pas d'un second bouton principal. */
+  :global(.deroule .deroule__etape--appel .bouton) { min-height: 44px; padding: 0; background: none; border: 0; color: inherit; text-decoration: underline 2px; text-underline-offset: 0.2em; font-weight: 600; }
+</style>

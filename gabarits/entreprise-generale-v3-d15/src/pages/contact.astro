@@ -1,0 +1,60 @@
+---
+// Contact : panneau collant des coordonnées à gauche (≥ 900 px), formulaire à droite.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Prefill from '../components/Prefill.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const a = e.adresse;
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Décrivez vos travaux à ${e.nom}, à Malonne : formulaire de devis, téléphone, e-mail et horaires.`)}>
+  <section class="section creme">
+    <div class="enveloppe contact">
+      <div>
+        <div class="contact__colle">
+          <FilAriane etapes={ariane} />
+          <h1 class="titre-trace">{p?.libelle_court ?? 'Contact'}</h1>
+          <ul class="contact__liste">
+            {tel && <li><a class="contact__tel" href={tel.href}>{tel.texte}</a></li>}
+            {e.email && <li><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></li>}
+            {a && <li><address>{a.rue && <span>{a.rue}</span>}<span>{[a.cp, a.commune].filter(Boolean).join('\u00A0')}</span></address></li>}
+          </ul>
+          {e.email && <p>{fr('Photos ou plans des lieux : joignez-les à un e-mail, ils aident à préparer le devis.')}</p>}
+          <Horaires />
+          {site.zone?.communes && <p>{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</p>}
+        </div>
+      </div>
+      <div class="contact__formulaire">
+        <p class="chapeau">{fr('Quelques lignes sur les lieux et les travaux envisagés suffisent. Le bouton prépare un e-mail dans votre messagerie ; il vous restera à l’envoyer.')}</p>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />}
+      </div>
+    </div>
+  </section>
+  <Prefill />
+</Base>
+
+<style>
+  .contact { display: grid; gap: calc(var(--u) * 4); }
+  .contact__colle { display: grid; gap: calc(var(--u) * 2); }
+  .contact h1 { font-size: var(--t-xl); }
+  .contact__liste { display: grid; gap: 0.5rem; }
+  .contact__liste address span { display: block; }
+  .contact__tel { font-family: var(--f-titre); font-size: var(--t-l); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .contact__formulaire { display: grid; gap: calc(var(--u) * 3); align-content: start; min-width: 0; }
+  /* Sous 900 px : le formulaire vient juste sous le numéro ; horaires, zone et note passent après. */
+  @media (max-width: 899px) {
+    .contact > div:first-child, .contact__colle { display: contents; }
+    .contact__formulaire { order: 1; }
+    .contact__colle > :nth-child(n+4) { order: 2; }
+  }
+  @media (min-width: 900px) {
+    .contact { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .contact__colle { position: sticky; top: calc(var(--entete-h) + 1.5rem); }
+  }
+</style>

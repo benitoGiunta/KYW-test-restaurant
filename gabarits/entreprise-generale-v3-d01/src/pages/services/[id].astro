@@ -1,0 +1,104 @@
+---
+// Fiche service (R6) : le service, ce qu'il comprend, le déroulé, les chantiers, le numéro.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import ColonneNumero from '../../components/ColonneNumero.astro';
+import Photo from '../../components/Photo.astro';
+import { site } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { photosServices, photosCorps, couvertures, reperes, questionsService, etapesService, travaux, largeurPermise, ratioDe, floue, couverture } from '../../data/direction';
+import type { Service } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Chantiers de ce type : au moins la moitié des photos du chantier relèvent du service (et non une seule vue).
+const part = (ps: string[] | null) => (ps?.length ? ps.filter((p) => site.actifs[p]?.services?.includes(s.id)).length / ps.length : 0);
+const parType = (site.realisations ?? []).filter((r) => serviceDe(r)?.id === s.id).map((r) => r.slug);
+const liees = parType.length ? parType : (site.realisations ?? []).filter((r) => part(r.photos) >= 0.5).map((r) => r.slug);
+const corps = photosCorps[s.id] ?? null;
+const repere = reperes[s.id];
+const questions = questionsService[s.id] ?? [];
+const devis = `/contact/?type_travaux=${encodeURIComponent(s.nom)}`;
+// Travaux propres au service, lus sur les chantiers liés (données réelles, jamais un bloc commun).
+const vus = liees.map((slug) => ({ slug, titre: site.realisations?.find((r) => r.slug === slug)?.titre ?? slug, faits: travaux[slug] ?? [] })).filter((v) => v.faits.length).slice(0, 3);
+// Déroulé propre au service : l'échange part du premier conseil de préparation du service (le reste des conseils suit plus haut).
+// Jury final : jamais une carte seule sous les chantiers ; les chantiers du service d'abord, complétés par ceux dont les
+// photos relèvent le plus du service, puis les autres (couvertures nettes seulement).
+const nette = (x: string) => !floue(couverture(x, site.realisations?.find((r) => r.slug === x)?.photos ?? null) ?? '');
+const propres = liees.filter(nette);
+const complement = (site.realisations ?? []).filter((r) => !propres.includes(r.slug) && nette(r.slug))
+  .sort((a, b) => part(b.photos) - part(a.photos)).map((r) => r.slug);
+const chantiers = propres.length >= 3 ? propres : [...propres, ...complement].slice(0, 3);
+const titreChantiers = propres.length >= 3 ? (parType.length ? 'Chantiers de ce type' : 'Chantiers où l’on voit ce travail') : 'Sur nos chantiers';
+const etapes = etapesService(s.id).map((m) => (m.titre === 'Échange' && repere ? { ...m, texte: repere.texte[0] } : m));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={photosServices[s.id]} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class="plan plan--noir">
+    <div class="enveloppe tete-service tete-service--large">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+      </div>
+      <div class="cadre-large"><Photo src={photosServices[s.id]} sizes="(min-width: 900px) 880px, 100vw" prioritaire /></div>
+    </div>
+  </section>
+
+  {s.inclus && (
+    <section class="plan plan--creme">
+      <div class:list={['enveloppe groupe', { 'groupe--photo': corps }]}>
+        <h2 class="groupe__nom">{fr('Ce que nous faisons')}</h2>
+        <div class="pile">
+          <ul class="filets filets--courts">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          {vus.length > 0 && (
+            <div class="vus">
+              <h3 class="vus__titre">{fr('Vu sur nos chantiers')}</h3>
+              <ul class="vus__liste">{vus.map((v) => <li><a href={u(`/realisations/${v.slug}/`)}>{v.titre}</a>{'\u00a0: ' + fr(v.faits.join(', ').toLowerCase())}</li>)}</ul>
+            </div>
+          )}
+        </div>
+        {corps && <div class="groupe__photo" style={`--lmax:${largeurPermise(corps)}px;--ratio:${ratioDe(corps).toFixed(3)}`}><Photo src={corps} sizes="(min-width: 1240px) 520px, (min-width: 900px) 42vw, 100vw" /></div>}
+      </div>
+    </section>
+  )}
+
+  {(repere || questions.length > 0) && (
+    <section class="plan plan--gris">
+      <div class="enveloppe groupe">
+        <h2 class="groupe__nom">{repere ? repere.titre : fr('Avant de commencer')}</h2>
+        <div class="pile preparer">
+          {repere?.texte.slice(1).map((t) => <p>{t}</p>)}
+          {questions.length > 0 && <dl class="questions">{questions.map((x) => <div><dt>{x.q}</dt><dd>{x.r}</dd></div>)}</dl>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="plan plan--noir">
+    <div class="enveloppe"><Deroule etapes={etapes} titre={fr('De l’appel au chantier')} appel={{ libelle: 'Demander un devis', href: devis }} /></div>
+  </section>
+
+  {chantiers.length > 0 && (
+    <section class="plan plan--gris">
+      <div class="enveloppe"><RangeeRealisations slugs={chantiers} couvertures={couvertures} titre={fr(titreChantiers)} tout={{ libelle: 'Voir tous les chantiers', href: '/realisations/' }} /></div>
+    </section>
+  )}
+
+
+  <section class="plan plan--creme">
+    <div class="enveloppe fin">
+      <div class="pile">
+        <h2 class="section__titre">{fr(`${s.nom} : un appel pour commencer`)}</h2>
+      </div>
+      <ColonneNumero devis={devis} />
+    </div>
+  </section>
+</Base>

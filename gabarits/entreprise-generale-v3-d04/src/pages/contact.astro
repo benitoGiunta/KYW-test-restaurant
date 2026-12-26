@@ -1,0 +1,53 @@
+---
+// Devis : « Demander un devis » en bande d'enseigne (la marque reste dans l'en-tête), le formulaire, les coordonnées en clair, les horaires et la zone.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Enseigne from '../components/Enseigne.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const titre = p?.libelle_court ?? 'Contact';
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+const a = e.adresse;
+---
+<Base title={titre} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : décrivez vos travaux ou appelez le ${tel?.texte}.`)}>
+  <Enseigne titre={titre}>
+    <FilAriane slot="avant" etapes={ariane} />
+  </Enseigne>
+  <section class="section plan-gris">
+    <div class="enveloppe grille-contact">
+      <div class="cartouche" data-noms={JSON.stringify(noms)}>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="numero tel lettres" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {a && <address><span>{a.rue},</span> <span>{a.cp} {a.commune}</span></address>}
+        <Horaires titre={fr('Horaires du bureau')} />
+        {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+      </aside>
+    </div>
+  </section>
+</Base>
+<script>
+  // Type de travaux pré-rempli depuis la page d'origine (?type=id).
+  const zone = document.querySelector<HTMLElement>('[data-noms]');
+  const id = new URLSearchParams(location.search).get('type');
+  const nom = zone && id ? JSON.parse(zone.dataset.noms!)[id] : null;
+  if (zone && nom) {
+    const liste = zone.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    const option = liste && [...liste.options].find((o) => o.textContent?.trim() === nom || o.value === nom);
+    if (option) liste!.value = option.value;
+    zone.querySelectorAll<HTMLInputElement>('input[name="type_travaux"]').forEach((c) => { if (c.value === nom) c.checked = true; });
+  }
+</script>
+<style>
+  .grille-contact { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  @media (min-width: 900px) { .grille-contact { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+  .numero { display: inline-block; min-height: 44px; font-size: clamp(1.4rem, 1rem + 1vw, 1.9rem); }
+</style>

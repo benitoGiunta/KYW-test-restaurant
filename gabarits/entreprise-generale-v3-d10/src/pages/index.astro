@@ -1,0 +1,96 @@
+---
+// Accueil d10 : le seuil (services de part et d'autre de la porte), réalisations, déroulé, demande de devis.
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Formulaire from '../components/Formulaire.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Deroule from '../components/Deroule.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const slugs = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'terrasses-et-allees', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'combles-amenages'];
+---
+<Base type="accueil" image="photos/neuf-03.webp" faq={site.faq}
+  description={fr(`${e.nom} construit, transforme et aménage à ${e.adresse?.commune} : du gros œuvre aux abords, de la transformation à la salle de bain.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <h1>{fr(`Entreprise générale à ${e.adresse?.commune}, pour toute la maison`)}</h1>
+      <div class="ouverture__ligne">
+        <p class="chapeau">{fr('Du gros œuvre aux abords, de la transformation à la salle de bain.')}</p>
+        <p class="ouverture__actions"><a class="bouton bouton--principal" href="#devis">{fr('Demander un devis')}</a><a class="bouton" href={u('/realisations/')}>{fr('Voir les réalisations')}</a></p>
+      </div>
+      <Seuil />
+    </div>
+  </section>
+
+  <section class="section clair" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre={fr('Des chantiers, dehors comme dedans')} slugs={slugs} class="mosaique" tout={{ libelle: fr('Toutes les réalisations'), href: '/realisations/' }} />
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section pierre" id="methode">
+      <div class="enveloppe">
+        <Deroule titre={fr('De l’échange au chantier')} appel={{ libelle: appel, href: '/contact/', etape: 0 }} />
+      </div>
+    </section>
+  )}
+
+  {principal?.formulaire && (
+    <section class="section" id="devis">
+      <div class="enveloppe devis">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Parlez-nous de votre maison')}</h2>
+          <p class="chapeau">{fr('Quelques lignes sur vos travaux suffisent pour commencer.')}</p>
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        </div>
+        <Formulaire champs={principal.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  /* Revue de collection (F1 R8) : bas du premier écran resserré (plus de bande vide sous la bascule). */
+  .ouverture { padding-block: clamp(1rem, 2.5vh, 2rem) calc(var(--u) * 3); }
+  .ouverture h1 { text-align: center; font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.25rem); line-height: 1.05; }
+  .ouverture__ligne { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; text-align: center; margin-block: 0.75rem clamp(1rem, 2.5vh, 1.75rem); }
+  .ouverture__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--u) calc(var(--u) * 2); }
+  @media (min-width: 1100px) { .ouverture h1 { white-space: nowrap; font-size: min(4.25rem, 4.4vw); } }
+  @media (min-width: 900px) and (max-width: 1099px) { .ouverture h1 { white-space: nowrap; font-size: 4vw; } .ouverture__ligne { margin-block: 0.4rem 0.75rem; } }
+  /* Chapeau et bouton sur une ligne en bureau : la photo agrandie garde sa place au premier écran. */
+  @media (min-width: 1200px) { .ouverture__ligne { flex-direction: row; gap: calc(var(--u) * 2.5); } }
+  @media (max-width: 899px) { .ouverture h1 { font-size: clamp(1.75rem, 8.4vw, 2.75rem); } .ouverture .chapeau, .ouverture__ligne { text-align: center; } }
+  :global(#realisations .mosaique .rangee__piste) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); overflow: visible; }
+  :global(#realisations .mosaique .rangee__commandes) { display: none; }
+  :global(#realisations .mosaique .rangee__nom) { font-size: 1.5rem; }
+  /* Écho de la signature sur les réalisations : au survol, la photo se resserre entre deux filets, comme au seuil. */
+  :global(#realisations .mosaique .rangee__lien) { position: relative; }
+  :global(#realisations .mosaique .rangee__lien::before) { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 4 / 3; border-inline: 2px solid #3F5A2D; opacity: 0; pointer-events: none; }
+  :global(#realisations .mosaique .rangee__photo) { clip-path: inset(0); }
+  :global(#realisations .mosaique .rangee__lien:is(:hover, :focus-visible)::before) { opacity: 1; }
+  :global(#realisations .mosaique .rangee__lien:is(:hover, :focus-visible) .rangee__photo) { clip-path: inset(0 0.75rem); }
+  :global(#realisations .mosaique .rangee__lien:is(:hover, :focus-visible) .rangee__nom) { text-decoration-color: #3F5A2D; text-decoration-thickness: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(#realisations .mosaique .rangee__photo) { transition: clip-path 250ms cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(#realisations .mosaique .rangee__lien::before) { transition: opacity 250ms; }
+  }
+  /* Déroulé : les noms d'étape prennent le corps des titres ; le filet de l'étape d'échange reste seul en mousse. */
+  :global(#methode .deroule__flux) { margin-top: calc(var(--u) * 1); }
+  :global(#methode .deroule__titre) { font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.05; margin-block: 0.25rem 0.5rem; }
+  :global(#methode .deroule__etape) { padding-top: calc(var(--u) * 2.5); gap: 0.35rem; }
+  :global(#methode .deroule__rang) { font-size: 1rem; color: var(--c-discret); }
+  :global(#methode .deroule__texte) { font-size: 1.125rem; line-height: 1.5; }
+  :global(#methode .deroule__etape .bouton) { margin-top: calc(var(--u) * 1.5); }
+  .devis { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  .devis .section__titre { font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem); line-height: 1.05; }
+  /* Le formulaire est cadré par les deux filets mousse du seuil. */
+  .devis :global(.formulaire) { border-inline: 2px solid var(--c-accent); padding-inline: clamp(1rem, 2.5vw, 2.5rem); }
+  @media (min-width: 900px) {
+    .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .devis .pile { position: sticky; top: calc(var(--entete-h) + calc(var(--u) * 3)); }
+  }
+</style>

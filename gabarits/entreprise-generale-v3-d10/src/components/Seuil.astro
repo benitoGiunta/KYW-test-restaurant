@@ -1,0 +1,200 @@
+---
+// Signature d10 : le seuil. Services Dehors à gauche, une seule photo verticale au centre, services Dedans à droite ;
+// la bascule change la photo et dévoile, sous chaque nom du côté choisi, ce que le service comprend (3 lignes au plus).
+import Photo from './Photo.astro';
+import Services from './Services.astro';
+import { categories } from '../data/categories';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+import type { Service } from '../data/types';
+
+// Revue de collection (F1 R8) : le premier élément se lit au repos (la réserve des lignes n'est plus un vide) ; la
+// bascule dévoile la suite (2 éléments de plus au plus) du côté choisi.
+// Révision final2 (F1) : un résumé de 3 à 5 mots par service, tiré de ses `inclus`, identique au repos et du côté choisi
+// (plus de fragment ni de redite du nom, plus de saut de texte à la bascule).
+const COURT: Record<string, string> = {
+  'construction-neuve': 'Terrassement, dalle, maçonnerie, ossature bois',
+  extensions: 'Garages et volumes contre la maison',
+  'toiture-facade': 'Toit plat EPDM, bardage bois ou Eternit',
+  exterieur: 'Pavage, terrasses, murets, gabions',
+  renovation: 'Granges anciennes, ouverture de baies',
+  interieur: 'Carrelage, salle de bain, grenier',
+};
+const detail = (s: Service): [string, string] | null => (COURT[s.id] ? [fr(COURT[s.id]), ''] : null);
+// Correction collection : repos = neuf-03 (photo du cahier ; neuf-01 ouvre d04). Révision final3 : façade à baie cintrée (l'arche
+// visible, jamais dite terminée) ; Dehors = l'allée en pierre bleue (terrasse-05, ouvrage fini, vue du cahier) ;
+// Dedans = la salle de bain (direct-2592). Chaque côté est une vue distincte du repos ; un second clic revient au repos.
+const vues = [
+  { cote: '', src: 'photos/neuf-03.webp', position: '50% 45%' },
+  { cote: 'dehors', src: 'photos/recadrages/terrasse-05.webp', position: '50% 55%' },
+  { cote: 'dedans', src: 'photos/recadrages/direct-2592.webp', position: '40% 50%' },
+];
+const legendes = [
+  { cote: '', texte: fr('Maison neuve en brique à grande baie cintrée'), href: u('/realisations/maison-brique-baie-cintree/') },
+  { cote: 'dehors', texte: fr('Allée en pierre bleue le long de la façade'), href: u('/realisations/terrasses-et-allees/') },
+  { cote: 'dedans', texte: fr('Salles de bain : aménagements intérieurs'), href: u('/services/interieur/') },
+];
+---
+<div class="seuil" data-seuil data-cote="">
+  <Services categories={categories} titre={null} niveau="h2" detail={detail} class="seuil__services" />
+  <div class="seuil__centre">
+    <figure class="seuil__photo">
+      <div class="seuil__vues" data-glisser>
+        {vues.map((v) => (
+          <div class="seuil__vue" data-vue={v.cote} aria-hidden={v.cote === '' ? undefined : 'true'}>
+            <Photo src={v.src} position={v.position} sizes="(min-width: 1200px) 32vw, (min-width: 640px) 44rem, 100vw" prioritaire={v.cote === ''} />
+          </div>
+        ))}
+      </div>
+    </figure>
+    <div class="seuil__bascule" role="group" aria-label={fr('Choisir un côté de la maison')}>
+      <button type="button" data-choix="dehors" aria-pressed="false">Dehors</button>
+      <button type="button" data-choix="dedans" aria-pressed="false">Dedans</button>
+    </div>
+    <p class="seuil__legendes" aria-live="polite">
+      {legendes.map((l) => <a class="seuil__legende" data-legende={l.cote} href={l.href}>{l.texte} <span aria-hidden="true">→</span></a>)}
+    </p>
+  </div>
+</div>
+
+<script>
+  // Bascule : un clic choisit un côté (un second clic sur le même revient à la porte). À 390, un glissé horizontal
+  // sur la photo choisit aussi un côté (vers la droite : Dehors, qui est à gauche ; vers la gauche : Dedans).
+  document.querySelectorAll<HTMLElement>('[data-seuil]').forEach((seuil) => {
+    const boutons = seuil.querySelectorAll<HTMLButtonElement>('[data-choix]');
+    const choisir = (cote: string) => {
+      seuil.dataset.cote = cote;
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.choix === cote)));
+      seuil.querySelectorAll<HTMLElement>('[data-vue]').forEach((v) => v.setAttribute('aria-hidden', String(v.dataset.vue !== cote)));
+    };
+    boutons.forEach((b) => b.addEventListener('click', () => choisir(seuil.dataset.cote === b.dataset.choix ? '' : b.dataset.choix!)));
+    const zone = seuil.querySelector<HTMLElement>('[data-glisser]');
+    let x0 = 0, y0 = 0, actif = false;
+    zone?.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; actif = true; });
+    zone?.addEventListener('pointercancel', () => { actif = false; });
+    zone?.addEventListener('pointerup', (e) => {
+      if (!actif) return; actif = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) choisir(dx > 0 ? 'dehors' : 'dedans');
+    });
+  });
+</script>
+
+<style>
+  .seuil { --h-photo: min(48vh, 540px); --h-bascule: 3.25rem; --duree: 250ms; --courbe: cubic-bezier(0.6, 0, 0.2, 1); display: grid; gap: calc(var(--u) * 2); }
+  .seuil__centre { display: grid; gap: 0.75rem; order: -1; justify-items: center; }
+  /* Révision final2 (R8) : relief, la photo posée sur un plan mousse décalé (écho des filets), sans ornement de plus. */
+  .seuil__photo { margin: 0; width: 100%; box-shadow: 0.75rem 0.75rem 0 rgb(63 90 45 / 0.22); }
+  .seuil__vues { position: relative; aspect-ratio: 4 / 5; overflow: clip; touch-action: pan-y; }
+  /* Vues : la porte entre en fondu ; Dehors entre par la gauche, Dedans par la droite (côté de son libellé). */
+  .seuil__vue { position: absolute; inset: 0; opacity: 0; z-index: 1; }
+  .seuil__vue[data-vue='dehors'] { clip-path: inset(0 100% 0 0); }
+  .seuil__vue[data-vue='dedans'] { clip-path: inset(0 0 0 100%); }
+  .seuil__vue :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .seuil[data-cote=''] [data-vue=''], .seuil[data-cote='dehors'] [data-vue='dehors'], .seuil[data-cote='dedans'] [data-vue='dedans'] { opacity: 1; clip-path: inset(0); z-index: 2; }
+  /* Légende de la vue choisie : place réservée (aucun décalage), visible seulement pour le côté choisi. */
+  .seuil__legendes { display: grid; min-height: 1.6em; margin: 0; text-align: center; }
+  :global(html:not(.js)) .seuil__legendes { display: none; }
+  .seuil__legende { grid-area: 1 / 1; visibility: hidden; color: var(--c-texte); font-size: 1rem; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
+  .seuil[data-cote=''] [data-legende=''], .seuil[data-cote='dehors'] [data-legende='dehors'], .seuil[data-cote='dedans'] [data-legende='dedans'] { visibility: visible; }
+  /* La bascule : deux boutons, le plein mousse glisse de l'un à l'autre. */
+  .seuil__bascule { position: relative; display: none; order: -1; width: 100%; grid-template-columns: 1fr 1fr; border: 1px solid var(--c-accent); }
+  :global(html.js) .seuil__bascule { display: grid; }
+  .seuil__bascule::before { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--c-accent); opacity: 0; }
+  .seuil[data-cote='dehors'] .seuil__bascule::before { opacity: 1; }
+  .seuil[data-cote='dedans'] .seuil__bascule::before { opacity: 1; translate: 100% 0; }
+  .seuil__bascule button { position: relative; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .seuil__bascule button[aria-pressed='true'] { color: var(--c-sur-accent); }
+  .seuil__bascule button:focus-visible { outline-color: var(--c-texte); outline-offset: -6px; }
+  @media (hover: hover) { .seuil__bascule button[aria-pressed='false']:hover { background: rgb(63 90 45 / 0.12); } }
+  /* Listes de services : les six noms, liens soulignés mousse avec flèche (révision 1). */
+  .seuil :global(.seuil__services) { display: contents; }
+  .seuil :global(.services__categorie) { align-content: start; gap: 0.25rem; }
+  .seuil :global(.services__categorie-nom) { font-size: 1.125rem; font-weight: 600; color: var(--c-accent); }
+  .seuil :global(.services__liste) { grid-template-columns: minmax(0, 1fr); border-top-color: var(--c-ligne); }
+  .seuil :global(.services__item) { padding-block: 0.55rem; }
+  .seuil :global(.services__lien) { padding: 0; }
+  .seuil :global(.services__nom) { font-size: 1.75rem; transition: color var(--duree); text-decoration: underline; text-decoration-color: rgb(63 90 45 / 0.55); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .seuil :global(.services__nom)::after { content: ' →'; font-family: var(--f-texte); font-size: 0.6em; color: var(--c-accent); text-decoration: none; display: inline-block; margin-inline-start: 0.2em; }
+  .seuil :global(.services__lien:hover .services__nom), .seuil :global(.services__lien:focus-visible .services__nom) { text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+  .seuil :global(.services__ligne) { display: none; }
+  .seuil :global(.services__inclus) { font-size: 1rem; line-height: 1.35; color: var(--c-discret); margin-top: 0.2rem; }
+  /* Le côté choisi garde l'ardoise, l'autre passe en brun pierre (6,9:1) : les six noms restent lisibles. */
+  .seuil[data-cote='dehors'] :global([data-categorie='dedans'] .services__nom),
+  .seuil[data-cote='dedans'] :global([data-categorie='dehors'] .services__nom) { color: var(--c-discret); }
+  /* Ce que comprend le service : la suite (après le premier élément) n'apparaît que du côté choisi (place des deux
+     lignes réservée en bureau par min-height : aucun décalage hors de la rangée). */
+  :global(html.js) .seuil :global(.services__inclus-suite) { display: none; }
+  :global(html.js) .seuil[data-cote='dehors'] :global([data-categorie='dehors'] .services__inclus-suite),
+  :global(html.js) .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__inclus-suite) { display: inline; }
+  .seuil[data-cote='dedans'] :global([data-categorie='dedans']) { order: -1; }
+  .seuil[data-cote='dedans'] .seuil__centre { order: -2; }
+  /* Révision final3 : sous 1200 px, la photo passe en pleine largeur au-dessus des services (bascule de même largeur) ;
+     la bascule nomme les côtés, les têtes de liste ne le redisent pas (lecteurs d'écran gardés). */
+  @media (max-width: 1199px) {
+    :global(html.js) .seuil :global(.services__categorie-nom) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 899px) {
+    :global(html.js) .seuil :global(.services__inclus) { display: none; }
+    :global(html.js) .seuil[data-cote='dehors'] :global([data-categorie='dehors'] .services__inclus),
+    :global(html.js) .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__inclus) { display: block; }
+  }
+  @media (max-width: 639px) {
+    .seuil__vues { aspect-ratio: 16 / 9; max-height: 26svh; } .seuil__photo { max-width: 34rem; }
+  }
+  @media (min-width: 640px) and (max-width: 1199px) {
+    .seuil { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 1.5) calc(var(--u) * 3); }
+    .seuil__centre, .seuil[data-cote='dedans'] .seuil__centre { grid-column: 1 / -1; order: -1; }
+    .seuil__photo, .seuil__bascule { max-width: 44rem; }
+    .seuil__vues { aspect-ratio: auto; height: clamp(11rem, 30svh, 22rem); }
+    .seuil :global([data-categorie='dehors']) { grid-column: 1; grid-row: 2; }
+    .seuil :global([data-categorie='dedans']), .seuil[data-cote='dedans'] :global([data-categorie='dedans']) { grid-column: 2; grid-row: 2; order: 0; }
+  }
+  @media (min-width: 1200px) {
+    /* Les deux boutons de la bascule deviennent les titres des colonnes (« Dehors » et « Dedans » écrits une fois) :
+       le côté choisi prend le plein mousse et un filet mousse en tête de sa liste, l'autre passe en brun pierre. La
+       photo occupe la colonne centrale sur la hauteur des titres et des listes. */
+    .seuil { --h-photo: clamp(19rem, 42vh, 25rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: 'bdehors centre bdedans' 'dehors centre dedans' '. legende .'; gap: 0 calc(var(--u) * 2.5); align-items: start; }
+    .seuil__centre, .seuil[data-cote='dedans'] .seuil__centre { display: contents; }
+    .seuil__photo { grid-area: centre; }
+    .seuil__legendes { grid-area: legende; margin-top: 0.6rem; }
+    :global(html.js) .seuil__bascule { display: contents; }
+    .seuil__bascule::before { display: none; }
+    .seuil__bascule button { min-height: var(--h-bascule); padding-inline: 1rem; border: 1px solid var(--c-accent); font-family: var(--f-titre); font-size: 1.75rem; font-weight: 400; }
+    .seuil__bascule [data-choix='dehors'] { grid-area: bdehors; text-align: right; }
+    .seuil__bascule [data-choix='dedans'] { grid-area: bdedans; text-align: left; }
+    .seuil__bascule button[aria-pressed='true'] { background: var(--c-accent); }
+    .seuil :global(.services__categorie), :global(html.js) .seuil :global(.services__categorie) { grid-template-rows: none; gap: 0.35rem; }
+    :global(html.js) .seuil :global(.services__categorie-nom) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .seuil :global(.services__liste) { border-top: 0; border-bottom: 1px solid var(--c-ligne); }
+    .seuil[data-cote='dehors'] :global([data-categorie='dehors'] .services__liste),
+    .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__liste) { box-shadow: inset 0 2px 0 var(--c-accent); }
+    .seuil :global([data-categorie='dehors'] .services__liste) { min-height: var(--h-photo); grid-auto-rows: 1fr; }
+    .seuil :global([data-categorie='dedans'] .services__liste) { grid-auto-rows: auto; }
+    .seuil :global(.services__item) { border-bottom: 0; padding-block: clamp(0.4rem, 1.1vh, 0.75rem) 0.25rem; }
+    .seuil :global(.services__nom) { font-size: min(1.75rem, 3.6vh); }
+    .seuil :global(.services__lien) { min-height: 0; }
+    .seuil :global(.services__inclus) { min-height: 2.7em; }
+    .seuil :global([data-categorie='dehors']) { grid-area: dehors; text-align: right; }
+    .seuil :global([data-categorie='dedans']), .seuil[data-cote='dedans'] :global([data-categorie='dedans']) { grid-area: dedans; order: 0; }
+    .seuil :global([data-categorie='dehors'] .services__lien) { justify-items: end; }
+    .seuil__photo { width: 100%; }
+    .seuil__vues { height: calc(var(--h-photo) + var(--h-bascule)); aspect-ratio: auto; }
+  }
+  /* Survol ou focus d'un nom : ce service seul montre toute sa ligne, sans changer de côté ni de photo. */
+  @media (min-width: 1200px) and (hover: hover) {
+    :global(html.js) .seuil :global(.services__item:hover .services__inclus-suite) { display: inline; }
+  }
+  @media (min-width: 1200px) {
+    :global(html.js) .seuil :global(.services__item:focus-within .services__inclus-suite) { display: inline; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .seuil__vue { transition: opacity 0s var(--duree), clip-path 0s var(--duree); }
+    .seuil[data-cote=''] [data-vue=''] { transition: opacity var(--duree) ease; }
+    .seuil[data-cote='dehors'] [data-vue='dehors'], .seuil[data-cote='dedans'] [data-vue='dedans'] { transition: clip-path var(--duree) var(--courbe); }
+    .seuil__bascule::before { transition: translate var(--duree) var(--courbe), opacity var(--duree); }
+    .seuil__bascule button { transition: color var(--duree), background-color var(--duree); }
+    :global(html.js) .seuil :global(.services__inclus-suite) { animation: seuil-suite var(--duree) ease; }
+  }
+  @keyframes seuil-suite { from { opacity: 0; } }
+</style>

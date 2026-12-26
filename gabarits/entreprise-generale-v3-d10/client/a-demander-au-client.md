@@ -1,0 +1,1 @@
+- Adresse ou service de réception des demandes du formulaire (envoi réel au lancement du site ; la maquette prépare un e-mail) — révision final3.

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Services from '../components/Services.astro';
+import { e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { f, SERVICE } from '../data/photos';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+// Révision finale 3 (F2 usabilité) : trois prestations par service, en phrase (plus de pavé à points médians).
+const trois = (l: string[] | null | undefined) => {
+  const t = (l ?? []).slice(0, 3).map((x, i) => { const c = x.split(',')[0].trim(); return i ? c.charAt(0).toLowerCase() + c.slice(1) : c; });
+  if (!t.length) return null;
+  const fin = t.length > 1 && !t[t.length - 1].includes(' et ') && !t[t.length - 2].includes(' et ') ? ' et ' : ', ';
+  return fr(t.length > 1 ? t.slice(0, -1).join(', ') + fin + t[t.length - 1] : t[0]);
+};
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+---
+<Base title="Services" type="services" ariane={ariane}
+  description={fr(`Les travaux ${e.nom ? 'de l’entreprise' : ''} : construire, rénover et aménager, service par service.`)}>
+  <section class="section plan-sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <div class="panneau">
+        <div class="panneau__cases">
+          <div class="case tete-page"><h1>Services</h1><p>{fr('Choisissez le travail qui vous occupe : chaque page dit ce qu’il comprend et montre des chantiers.')}</p></div>
+          <div class="case services-page"><Services categories={categories} titre={null} niveau="h2" photoDe={(x) => f(SERVICE[x.id] ?? '')} ligneDe={(x) => trois(x.inclus)} /></div>
+          <div class="case pile"><h2 class="libelle">{fr('Plusieurs travaux à la fois')}</h2><p>{fr('Une maison demande souvent plusieurs métiers : agrandir, refaire le toit, reprendre la salle de bain. Décrivez l’ensemble dans une seule demande, nous regardons avec vous l’ordre des travaux.')}</p><p>{fr('Eric Depasse est présent chaque jour sur le chantier, de Malonne à la province de Namur, au Hainaut et au Brabant wallon.')}</p></div>
+          {p && <div class="case case--nuit"><a class="bouton bouton--principal" href={u('/contact/')}>{p.libelle_court}</a></div>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

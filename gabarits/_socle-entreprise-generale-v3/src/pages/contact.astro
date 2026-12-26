@@ -1,0 +1,34 @@
+---
+// Parcours principal : formulaire piloté par le contrat de champs du parcours essentiel, téléphone, horaires.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis gratuit à ${e.nom} : décrivez vos travaux en quelques lignes ou appelez le ${tel?.texte}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{p?.libelle_court ?? 'Contact'}</h1>
+      <p class="chapeau">{fr('Décrivez votre projet : nous vous conseillons et établissons un devis gratuit, clair et détaillé.')}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe grille" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { fr, de } from '../lib/fr';
+import { e } from '../data/site';
+import { u } from '../lib/url';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+---
+<Base title="Page introuvable" type="404" motion="M0"
+  description={fr(`Cette adresse ne mène à aucune page du site ${de(e.nom)} : retrouvez la liste des services ou envoyez une demande.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <div class="vide cadre-trait pile">
+        <h1>{fr('Page introuvable')}</h1>
+        <p>{fr('La page demandée n’existe pas ou a changé d’adresse.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/services/')}>{fr('Voir les services')}</a>
+          <a class="bouton" href={u('/contact/')}>{fr('Nous écrire')}</a>
+        </div>
+        <ul class="vide__services">
+          {categories.map((c) => (
+            <li><span>{c.nom}</span> {c.services.map((id) => site.services?.find((x) => x.id === id)).filter(Boolean).map((x) => <a href={u(`/services/${x!.id}/`)}>{x!.nom}</a>)}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .vide__services { display: grid; gap: 0.5rem; font-size: var(--t-petit); padding-top: var(--u); border-top: var(--trait) solid var(--c-texte); }
+  .vide__services li { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
+  .vide__services span { font-family: var(--f-titre); font-weight: 600; min-width: 7rem; }
+  .vide__services a { display: inline-flex; align-items: center; min-height: 32px; color: inherit; }
+  .vide { padding: calc(var(--u) * 6) calc(var(--u) * 3); }
+</style>

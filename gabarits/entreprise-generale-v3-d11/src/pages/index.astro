@@ -1,0 +1,165 @@
+---
+// Accueil d11 : le panneau d'entreprise (h1, Travaux, photo, pied), six panneaux de réalisations, l'entreprise, devis.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Personne from '../components/Personne.astro';
+import Services from '../components/Services.astro';
+import Formulaire from '../components/Formulaire.astro';
+import GrillePanneaux from '../components/GrillePanneaux.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { OUVERTURE, OUVERTURE_2, ACCUEIL } from '../data/photos';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const commune = e.adresse?.commune;
+---
+<Base type="accueil" image={OUVERTURE} faq={site.faq}
+  description={fr(`${e.nom} construit, rénove et aménage, de ${commune} au Brabant wallon. Les travaux, les chantiers en photos et la demande de devis.`)}>
+  <section class="plan-sable ouverture">
+    <div class="enveloppe panneau">
+      <div class="panneau__cases ouverture__cases">
+        <div class="case ouverture__tete">
+          <h1>{fr(`Entreprise générale à ${commune}`)}</h1>
+          <p>{fr(`Construction, rénovation et aménagements, de ${commune} au Brabant wallon.`)}</p>
+        </div>
+        <div class="case ouverture__travaux">
+          <Services categories={categories} titre={null} niveau="h2" />
+        </div>
+        <div class="ouverture__photo">
+          <div class="ouverture__vue"><Photo src={OUVERTURE} sizes="(min-width: 900px) 760px, 100vw" prioritaire position="50% 60%" /></div>
+          {OUVERTURE_2 && <div class="ouverture__vue"><Photo src={OUVERTURE_2} sizes="(min-width: 900px) 760px, 90vw" position="50% 55%" /></div>}
+        </div>
+        <div class="case case--nuit ouverture__pied">
+          <p class="ouverture__contact">
+            {tel && <a class="tel ouverture__tel" href={tel.href}>{tel.texte}</a>}
+            {e.email && <a class="courriel" href={`mailto:${e.email}`}>{e.email}</a>}
+          </p>
+          <p class="ouverture__actions">
+            {p && <a class="bouton bouton--principal" href={u('/contact/')}>{p.libelle_court}</a>}
+            <a class="bouton" href="#realisations">{fr('Voir les réalisations')}</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section plan-creme" id="realisations">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Réalisations')}</h2>
+      <GrillePanneaux slugs={ACCUEIL} />
+      <p class="tout"><a class="lien" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a></p>
+    </div>
+  </section>
+
+  <section class="section plan-nuit" id="entreprise">
+    <div class="enveloppe panneau-nuit">
+      <div class="panneau__cases entreprise">
+      {site.certifications && (
+        <div class="case pile">
+          <h2 class="section__titre">{fr('Une entreprise suivie de près')}</h2>
+          <dl class="preuves">
+            <div><dt>{fr('Depuis 2010')}</dt><dd>{fr('Inscrite et assujettie à la TVA depuis le 1er août 2010, employeur depuis 2011.')}</dd></div>
+            <div><dt>{fr('Tous les corps de métier')}</dt><dd>{fr('Capacités enregistrées du gros œuvre aux finitions : toiture, menuiserie, carrelage, chauffage, sanitaire et électricité.')}</dd></div>
+            <div><dt>{fr('Un devis détaillé')}</dt><dd>{fr('Sans frais, clair et chiffré poste par poste.')}</dd></div>
+          </dl>
+        </div>
+      )}
+      {site.equipe && (
+        <div class="case pile">
+          <h2 class="section__titre">{fr('Qui vient travailler chez vous')}</h2>
+          <ul class="pile entreprise__equipe">{site.equipe.map((x) => <Personne personne={x} as="li" sizes="30vw" />)}</ul>
+        </div>
+      )}
+      </div>
+    </div>
+  </section>
+
+  {p?.formulaire && (
+    <section class="section plan-sable" id="devis">
+      <div class="enveloppe panneau devis">
+        <div class="panneau__cases devis__cases">
+          <div class="case pile devis__intro">
+            <h2 class="section__titre">{fr('Demandez votre devis')}</h2>
+            <p>{fr('Dites ce qui doit changer chez vous : nous vous conseillons, puis vous recevez un devis clair et détaillé, sans frais.')}</p>
+            <div class="devis__aide"><p class="libelle">{fr('Utile pour chiffrer, si vous les avez')}</p>
+              <ul class="devis__liste">{['Plans ou croquis du projet', 'Photos des pièces ou de la façade', 'Période souhaitée pour les travaux'].map((x) => <li>{fr(x)}</li>)}</ul></div>
+            {tel && (
+              <p class="devis__joindre">
+                <span class="libelle">{fr('Plutôt de vive voix')}</span>
+                <a class="tel devis__tel" href={tel.href}>{tel.texte}</a>
+                {e.email && <a class="courriel" href={`mailto:${e.email}`}>{e.email}</a>}
+                {e.adresse && <span>{fr(`${e.adresse.rue}, ${e.adresse.cp} ${e.adresse.commune}`)}</span>}
+              </p>
+            )}
+          </div>
+          <div class="case"><Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse /></div>
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverture { padding-block: clamp(0.75rem, 2.4vh, 1.75rem) clamp(1.25rem, 4vh, 2.5rem); }
+  .ouverture__tete { display: grid; gap: 0.25rem; padding-block: clamp(0.75rem, 2vh, 1.5rem); }
+  .ouverture__tete p { max-width: none; }
+  .ouverture__travaux { padding-block: 0.6rem; }
+  .ouverture__photo { display: grid; grid-template-rows: 3fr 2fr; gap: 3px; min-height: 16rem; background: var(--c-texte); }
+  .ouverture__vue { position: relative; overflow: hidden; background: var(--c-fond); }
+  .ouverture__vue :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* En-tête de l'accueil : téléphone et devis seulement quand le pied du panneau n'est plus à l'écran (R2, jury p2) */
+  :global(html[data-pied-visible] .entete__appel), :global(html[data-pied-visible] .entete__action) { visibility: hidden; }
+  @media (min-width: 1024px) { :global(html[data-pied-visible] .entete__nav) { translate: var(--decal-nav, 0px) 0; } }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { :global(.entete__nav) { transition: translate 0.2s ease-out; } }
+  .ouverture__pied { display: flex; flex-wrap: wrap; gap: var(--u) calc(var(--u) * 3); align-items: center; justify-content: space-between; }
+  .ouverture__contact { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; max-width: none; }
+  .ouverture__contact a { display: inline-flex; min-height: 28px; align-items: center; }
+  .ouverture__tel { font-size: 1.375rem; font-weight: 600; }
+  .ouverture__actions { display: flex; flex-wrap: wrap; gap: var(--u); max-width: none; }
+  @media (min-width: 900px) {
+    .ouverture__cases { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .ouverture__tete, .ouverture__pied { grid-column: 1 / -1; }
+    .ouverture :global(.services__nom) { font-size: clamp(1.0625rem, 0.6rem + 0.95vw, 1.5rem); }
+  }
+  .tout { margin-top: calc(var(--u) * 2); text-align: center; max-width: none; }
+  .entreprise { gap: 1px; }
+  @media (min-width: 900px) { .entreprise { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .entreprise .section__titre { margin-bottom: calc(var(--u) * 1.5); }
+  .preuves { display: grid; gap: calc(var(--u) * 1.5); margin: 0; }
+  .preuves > div { display: grid; gap: 0.25rem; border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .preuves dt { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.25; }
+  .preuves dd { margin: 0; max-width: 52ch; }
+  .entreprise__fait { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.3; }
+  .entreprise__capacites-titre { margin-top: var(--u); }
+  .entreprise__capacites { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0; }
+  .entreprise__capacites li:not(:last-child)::after { content: '·'; padding-inline: 0.5rem; opacity: 0.7; }
+  .entreprise__equipe :global(li) { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .devis__intro { align-content: start; }
+  .devis__aide { padding-top: var(--u); border-top: 1px solid var(--c-ligne); }
+  .devis__liste { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; }
+  .devis__liste li { padding-block: 0.6rem; border-bottom: 1px dashed var(--c-ligne); }
+  .devis__liste li::before { content: '→ '; color: var(--c-accent); }
+  .devis__joindre { display: grid; gap: 0.25rem; padding-top: var(--u); border-top: 1px solid var(--c-ligne); }
+  .devis__tel { font-size: var(--t-l); font-weight: 600; display: inline-flex; min-height: 44px; align-items: center; justify-self: start; }
+  @media (min-width: 900px) { .devis__intro { display: flex; flex-direction: column; } .devis__joindre { margin-top: auto; } }
+  @media (min-width: 900px) { .devis__cases { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  /* 390 (cahier, correction F3 jury p1) : en-tête (Appeler, Devis), h1, Travaux, photo, pied */
+  @media (max-width: 899px) {
+    .ouverture__pied { padding-block: calc(var(--u) * 2); }
+    .ouverture__actions { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+    .ouverture__photo { min-height: 0; grid-template-rows: none; grid-template-columns: 3fr 2fr; aspect-ratio: 16 / 9; }
+  }
+</style>
+<script>
+  // Navigation calée à droite tant que Appeler / Devis sont masqués (F2 jury final) : translation, sans décalage de mise en page.
+  const nav = document.querySelector<HTMLElement>('.entete__nav'), act = document.querySelector<HTMLElement>('.entete__actions');
+  const caler = () => { if (nav && act) document.documentElement.style.setProperty('--decal-nav', `${Math.max(0, act.offsetLeft + act.offsetWidth - nav.offsetLeft - nav.offsetWidth)}px`); };
+  caler(); addEventListener('resize', caler);
+  const pied = document.querySelector<HTMLElement>('.ouverture__pied');
+  if (pied && 'IntersectionObserver' in window) {
+    const r = pied.getBoundingClientRect();
+    document.documentElement.toggleAttribute('data-pied-visible', r.top < innerHeight && r.bottom > 80);
+    new IntersectionObserver(([x]) => document.documentElement.toggleAttribute('data-pied-visible', x.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(pied);
+  }
+</script>

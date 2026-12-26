@@ -1,0 +1,121 @@
+---
+// Page service (R6) : ce que c'est, pour quels projets, déroulé, réalisations liées, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, tel, parcoursPrincipal } from '../../data/site';
+import type { Service } from '../../data/types';
+import { teinteDe, categories } from '../../data/categories';
+import { COUVERTURES, PHOTO_SERVICE } from '../../data/chantiers';
+import { TEXTES, QUESTIONS } from '../../data/services-textes';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const devis = `/contact/?service=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const texte = TEXTES[s.id];
+const etapes = (site.methode ?? []).map((m, i) => ({ titre: m.titre, texte: texte?.etapes[i] ?? m.texte, duree: null }));
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug).slice(0, 3);
+const teinte = teinteDe(s.id);
+const image = PHOTO_SERVICE[s.id];
+const famille = categories.find((c) => c.services.includes(s.id));
+const voisins = (site.services ?? []).filter((x) => x.id !== s.id && famille?.services.includes(x.id));
+const questions = QUESTIONS[s.id] ?? [];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={image} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les projets concernés, le déroulé du chantier et des réalisations en photos.`)}>
+  <div class={`teinte-${teinte}`}>
+    <section class="section">
+      <div class="enveloppe tete">
+        <div class="pile">
+          <FilAriane etapes={ariane} />
+          <h1>{s.nom}</h1>
+          {texte && <p class="chapeau">{texte.pour}</p>}
+          <p class="tete__appel"><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+        </div>
+        <div class="tete__photo cadre-aplat"><Photo src={image} sizes="(min-width: 900px) 45vw, 100vw" prioritaire /></div>
+      </div>
+    </section>
+
+    <section class="section fond-blanc">
+      <div class="enveloppe projets">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+          <p>{fr('Les postes que couvre ce service, à combiner selon votre projet.')}</p>
+          {famille && voisins.length > 0 && (
+            <p>{fr('Un même projet passe souvent aussi par ')}{voisins.map((x, i) => <>{i > 0 && ', '}<a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a></>)}{'.'}</p>
+          )}
+        </div>
+        {s.inclus && <ul class="projets__liste">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+      </div>
+    </section>
+
+    {etapes.length > 0 && (
+      <section class="section fond-sable">
+        <div class="enveloppe pile"><Deroule etapes={etapes} titre={fr('Comment nous procédons')} />
+          <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p></div>
+      </section>
+    )}
+
+    {texte && (
+      <section class="section">
+        <div class="enveloppe pile">
+          <h2 class="section__titre">{fr('Préparer votre demande')}</h2>
+          <p>{texte.preparer}</p>
+        </div>
+      </section>
+    )}
+
+    {questions.length > 0 && (
+    <section class="section fond-blanc">
+      <div class="enveloppe questions">
+        <h2 class="section__titre">{fr('Questions sur ce service')}</h2>
+        <dl>{questions.map((x) => <div class="questions__item"><dt>{x.q}</dt><dd>{x.r}</dd></div>)}</dl>
+      </div>
+    </section>
+    )}
+
+    {liees.length > 0 && (
+      <section class="section liees">
+        <div class="enveloppe"><RangeeRealisations slugs={liees} vues={COUVERTURES} titre={fr('Réalisations liées')} /></div>
+      </section>
+    )}
+
+    <section class="section fond-sable">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Parlons de vos travaux')}</h2>
+        {site.zone?.communes && <p>{fr(`Nous intervenons à ${liste(site.zone.communes)}.`)}</p>}
+        <p>{fr('Quelques photos et une courte description suffisent pour commencer à en parler.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u(devis)}>{appel}</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tete > *, .projets > *, .projet > * { min-width: 0; }
+  .tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: center; }
+  @media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6); } }
+  .tete__appel { margin-top: calc(var(--u) * 3); }
+  .tete__photo { aspect-ratio: 4 / 3; overflow: hidden; }
+  .projets { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .projets { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6); } }
+  .projets__liste { display: grid; align-content: start; }
+  .projets__liste li { padding-block: 0.85rem; padding-left: 1rem; border-left: 6px solid var(--teinte); margin-bottom: 0.5rem; background: var(--c-fond); }
+  .questions dl { display: grid; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
+  @media (min-width: 900px) { .questions dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 6); } }
+  .questions__item { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 6px solid var(--teinte); }
+  .questions dt { font-family: var(--f-titre); font-weight: 700; font-size: var(--t-m); line-height: 1.2; }
+  .questions dd { margin: 0; max-width: 52ch; }
+  .liees :global(.rangee__lien img) { border: var(--cadre-bord) solid var(--teinte); box-shadow: var(--ombre); }
+</style>

@@ -1,0 +1,104 @@
+---
+// Registre : bande de mise en avant puis grille de trois, en alternance ; filtre par service.
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Photo from '../../components/Photo.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { teteDe } from '../../data/photos';
+import { serviceDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const services = site.services ?? [];
+const citent = (r: any) => services.filter((s) => r.photos?.some((p: string) => site.actifs[p]?.services?.includes(s.id))).map((s) => s.id);
+const nettes = (site.realisations ?? []).filter((r) => teteDe(r));
+const autres = (site.realisations ?? []).filter((r) => !teteDe(r));
+// Ordre : une grande, trois petites ; les fiches sans photo large restent dans les grilles.
+const grandes = nettes.slice(0, 3);
+const petites = [...nettes.slice(3), ...autres];
+const filtres = services.filter((sv) => (site.realisations ?? []).some((r) => citent(r).includes(sv.id)));
+// Filtre en HTML d'abord : une radio par service, une règle CSS par service (sans JS, le tri marche).
+const regles = filtres.map((sv) => `.index-rea:has(#f-${sv.id}:checked) .fiche:not([data-services~="${sv.id}"]) { display: none; }`).join('\n');
+const liste = grandes.flatMap((g, i) => [{ r: g, grande: true }, ...petites.slice(i * 3, i * 3 + 3).map((r) => ({ r, grande: false }))]);
+---
+<Base title="Réalisations" ariane={ariane} description={fr('Maisons, annexes, rénovations, terrasses et salles de bain : les chantiers en photos, à trier par service.')}>
+  <Tete titre={fr('Réalisations')} ariane={ariane} variante="index"><p>{fr('Des maisons neuves aux salles de bain : ce qui a été fait, poste par poste, et les photos prises en cours de route.')}</p></Tete>
+  <style is:inline set:html={regles}></style>
+  <section class="section index-rea">
+    <div class="enveloppe pile">
+      <fieldset class="filtres">
+        <legend>{fr('Filtrer par service')}</legend>
+        <div class="boutons">
+          <label class="filtre"><input type="radio" name="service" id="f-tous" value="" checked /><span>{fr('Tous les services')}</span></label>
+          {filtres.map((sv) => <label class="filtre"><input type="radio" name="service" id={`f-${sv.id}`} value={sv.id} /><span>{sv.nom}</span></label>)}
+        </div>
+      </fieldset>
+      <ul class="registre">
+        {liste.map(({ r, grande }) => (
+          <li class:list={['fiche', { 'fiche--grande': grande }]} data-services={citent(r).join(' ')}>
+            <a href={u(`/realisations/${r.slug}/`)}>
+              <Photo src={grande ? teteDe(r) : r.photos?.[0]} sizes={grande ? '100vw' : '(min-width: 1024px) 30vw, 100vw'} />
+              <div class="fiche__cartouche">
+                <h2>{r.titre}</h2>
+                {serviceDe(r) && <p>{serviceDe(r)!.nom}</p>}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section nuit">
+    <div class="enveloppe fin">
+      <h2 class="section__titre">{fr('Un chantier comme ceux-ci ?')}</h2>
+      <p class="index-rea__appel">{fr('Décrivez le vôtre en quelques lignes : le type de travaux, la commune, ce que vous voulez garder et ce qui doit changer. Des photos de l’existant aident à chiffrer poste par poste.')}</p>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{parcoursPrincipal()?.libelle_court}</a></p>
+    </div>
+  </section>
+</Base>
+
+
+<style>
+  .filtres { border: 0; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .filtres legend { font-weight: 700; margin-bottom: 0.75rem; padding: 0; }
+  .filtre { position: relative; display: inline-flex; }
+  /* Révision 2 (jury p2) : sous 640 px, les filtres tiennent sur une rangée défilante au lieu d'un écran entier. */
+  @media (max-width: 639.98px) {
+    .filtres { min-width: 0; }
+    /* Révision finale 3 (F2 usabilité) : les filtres passent à la ligne, tous les choix restent visibles (plus de rangée coupée). */
+    .filtres .boutons { flex-wrap: wrap; gap: 0.5rem; }
+    .filtre span { padding: 0.25rem 0.75rem; font-size: 0.9375rem; }
+  }
+  .filtre input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .filtre span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 2px solid var(--bleu); color: var(--bleu); font-weight: 700; }
+  .filtre input:checked + span { background: var(--bleu); color: #fff; }
+  .filtre input:focus-visible + span { outline: 3px solid var(--bleu); outline-offset: 3px; }
+  .filtre:hover span { border-color: var(--nuit); box-shadow: inset 0 -4px 0 var(--clair); }
+  .index-rea__note { color: var(--c-discret); max-width: 60ch; }
+  .index-rea__appel { max-width: 56ch; margin-bottom: 1.5rem; }
+  .registre { display: grid; gap: 2rem 1.5rem; grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
+  .fiche a { display: grid; gap: 0.4rem; text-decoration: none; }
+  .fiche__cartouche { display: grid; gap: 0.4rem; }
+  .fiche :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .fiche h2 { font-size: var(--t-m); }
+  .fiche p { font-size: var(--t-petit); color: var(--c-discret); }
+  @media (min-width: 900px) {
+    .registre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fiche--grande { grid-column: 1 / -1; }
+    .fiche--grande :global(img) { aspect-ratio: 21 / 9; }
+    .fiche--grande h2 { font-size: var(--t-xl); }
+    /* Mise en avant = une bande : photo pleine largeur, voile latéral, filet bleu clair et titre posés dessus. */
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande a { position: relative; color: #fff; }
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande a > *, .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande a :global(img) { grid-area: 1 / 1; }
+    /* Révision finale (F1) : plus de voile latéral sur la photo ; titre et service dans un cartouche bleu nuit au bas de la photo, à sa taille. */
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande .fiche__cartouche { position: relative; z-index: 1; align-self: end; justify-self: start; max-width: min(40rem, 62%); padding: 1.1rem clamp(1.5rem, 3vw, 2.5rem) 1.2rem; background: var(--nuit); }
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande :is(h2, p) { color: #fff; }
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande h2 { margin: 0; max-width: 14em; font-size: var(--t-l); }
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande h2::before { content: ''; display: block; width: 6rem; height: 3px; margin-bottom: 0.7rem; background: var(--clair); }
+    .index-rea:not(:has(.filtre input:not([value='']):checked)) .fiche--grande p { margin: 0.35rem 0 0; font-size: 1.0625rem; }
+    .index-rea:has(.filtre input:not([value='']):checked) .fiche--grande { grid-column: auto; }
+    .index-rea:has(.filtre input:not([value='']):checked) .fiche--grande :global(img) { aspect-ratio: 4 / 3; }
+    .index-rea:has(.filtre input:not([value='']):checked) .fiche--grande h2 { font-size: var(--t-m); }
+  }
+</style>

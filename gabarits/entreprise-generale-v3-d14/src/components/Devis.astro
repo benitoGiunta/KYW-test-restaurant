@@ -1,0 +1,47 @@
+---
+// Formulaire du socle précédé de la ligne « J'ai … », complétée seulement par un choix du visiteur (clic ou ?type=).
+import Formulaire from './Formulaire.astro';
+import CopierDemande from './CopierDemande.astro';
+import { e } from '../data/site';
+import { parcoursPrincipal } from '../data/site';
+import { SITUATIONS, serviceParId } from '../data/choix';
+import { fr } from '../lib/fr';
+
+interface Props { niveau?: 'h1' | 'h2' | 'p'; neutre?: string; photos?: boolean }
+const { niveau = 'p', neutre = fr('un projet à chiffrer'), photos = true } = Astro.props;
+const p = parcoursPrincipal();
+const Tag = niveau;
+const table = Object.fromEntries(SITUATIONS.map((s) => [s.id, { fin: s.fin, service: serviceParId(s.id)?.nom }]));
+---
+<div class="devis" data-devis data-table={JSON.stringify(table)}>
+  <Tag class="jai jai--grand">{fr('J’ai')}{' '}<span class="jai__trou" data-jai>{neutre}</span></Tag>
+  {p?.formulaire && e.email && <p class="devis__envoi">{fr('Votre demande part par e-mail. À la fin, votre messagerie s’ouvre. Le message est prêt : vous l’envoyez.')}</p>}
+  {p?.formulaire && <Formulaire champs={p.formulaire} envoyer={fr('Préparer ma demande de devis')} titreSucces={e.email ? fr('Votre demande est prête') : undefined} photosEnReponse={photos} />}
+  {p?.formulaire && <CopierDemande />}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-devis]').forEach((racine) => {
+    const table: Record<string, { fin: string; service: string }> = JSON.parse(racine.dataset.table ?? '{}');
+    const trou = racine.querySelector<HTMLElement>('[data-jai]')!;
+    const select = () => racine.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    function poser(id: string | null | undefined) {
+      const s = id ? table[id] : null;
+      if (!s) return;
+      trou.textContent = s.fin;
+      const sel = select();
+      if (sel && [...sel.options].some((o) => o.value === s.service)) sel.value = s.service;
+    }
+    poser(new URLSearchParams(location.search).get('type'));
+    document.addEventListener('d14:situation', (ev) => poser((ev as CustomEvent<{ id: string }>).detail.id));
+  });
+  // Les liens de devis de la page portent la situation choisie (jamais celle de l'avance automatique).
+  document.addEventListener('d14:situation', (ev) => {
+    const { id } = (ev as CustomEvent<{ id: string }>).detail;
+    document.querySelectorAll<HTMLAnchorElement>('a[data-devis-lien], a.entete__action').forEach((a) => {
+      const url = new URL(a.href);
+      url.searchParams.set('type', id);
+      a.href = url.pathname + url.search;
+    });
+  });
+</script>

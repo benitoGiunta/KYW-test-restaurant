@@ -1,0 +1,73 @@
+---
+// Accueil d14 : phrase à trou (signature), services par catégories, réalisations, zone, devis.
+import Base from '../layouts/Base.astro';
+import PhraseATrou from '../components/PhraseATrou.astro';
+import Services from '../components/Services.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Devis from '../components/Devis.astro';
+import Horaires from '../components/Horaires.astro';
+import Photo from '../components/Photo.astro';
+import { fondateur, experienceFondateur } from '../data/metier';
+import { site, e, tel } from '../data/site';
+import { categories } from '../data/categories';
+import { RANGEE, SITUATIONS } from '../data/choix';
+import { COUVERTURES } from '../data/couvertures';
+import { fr, liste } from '../lib/fr';
+// L'équipe au travail sur un chantier du dossier (visages non reconnaissables, largeur_max 600).
+const EQUIPE_PHOTO = 'photos/garage-piscine-04.webp';
+// Révision finale 3 (F2) : une photo par SERVICE (deux par catégorie, dans l'ordre des noms de la carte), nette, assez
+// large, finie de préférence, jamais déjà vue sur l'accueil (héros, rangée, équipe ; comparaison par nom de fichier).
+const nom = (p: string) => p.split('/').pop()!;
+const vues = new Set([...SITUATIONS.map((x) => x.photo), ...RANGEE.map((slug) => COUVERTURES[slug] ?? site.realisations?.find((r) => r.slug === slug)?.photos?.[0] ?? ''), EQUIPE_PHOTO].map(nom));
+const PHOTO_SERVICE: Record<string, string> = {};
+for (const c of categories) for (const id of c.services) {
+  const candidats = Object.values(site.actifs).filter((a) => a.services?.includes(id) && a.nettete !== 'floue' && a.cadre !== 'exclure_grand_format' && (a.largeur_max ?? 0) >= 480 && !vues.has(nom(a.fichier)));
+  const choisi = candidats.find((a) => a.phase === 'fini') ?? candidats[0];
+  if (choisi) { PHOTO_SERVICE[id] = choisi.fichier; vues.add(nom(choisi.fichier)); }
+}
+// Qui vient travailler : faits de l'équipe (donnees.json), jamais la phrase de la FAQ.
+const autres = (site.equipe ?? []).slice(1).map((m) => m.nom.charAt(0).toLowerCase() + m.nom.slice(1));
+---
+<Base title={fr(`Entreprise générale à ${e.adresse?.commune}`)} type="accueil" image={SITUATIONS[0]!.photo}
+  description={fr(`${e.nom}, entreprise générale à ${e.adresse?.commune} : annexe, maison neuve, ouverture de mur, toiture, terrasse et salle de bain. Demandez un devis.`)}>
+  <section class="section ouverture-section">
+    <div class="enveloppe"><PhraseATrou /></div>
+  </section>
+
+  <section class="section section--rose section--services" id="services">
+    <div class="enveloppe">
+      <h2 class="section__titre">Services</h2>
+      <ul class="familles">{categories.map((c) => <li class="familles__duo">{c.services.map((id) => PHOTO_SERVICE[id] && <Photo src={PHOTO_SERVICE[id]} sizes="(min-width: 900px) 12rem, calc(50vw - 1.25rem)" />)}</li>)}</ul>
+      <Services categories={categories} titre={null} />
+    </div>
+  </section>
+
+  <section class="section section--profond">
+    <div class="enveloppe"><RangeeRealisations slugs={RANGEE} titre={fr('Nos derniers chantiers')} /></div>
+  </section>
+
+  <section class="section section--rose">
+    <div class="enveloppe deux equipe">
+      <div class="equipe__tete">
+        <h2 class="section__titre">{fr('Qui vient chez vous')}</h2>
+        <div class="equipe__photo"><Photo src={EQUIPE_PHOTO} sizes="(min-width: 900px) min(37.5rem, 40vw), calc(100vw - 2rem)" /></div>
+      </div>
+      <div class="pile equipe__carte">
+        {fondateur && <p class="equipe__ligne">{fr(`${fondateur.nom}, fondateur et bachelier en construction, vient chaque jour sur le chantier.`)}{autres.length > 0 && fr(` Avec lui : ${liste(autres)}.`)}</p>}
+        {site.zone?.communes && <p class="zone-ligne">{fr('Nous travaillons à :')} <span class="zone-ligne__lieux">{fr(liste(site.zone.communes))}</span>.</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--profond" id="devis">
+    <div class="enveloppe devis-grille">
+      <Devis niveau="h2" photos={false} />
+      <div class="devis-tel">
+        {tel && <p class="devis-tel__intro">{fr('Ou dites-le au téléphone :')}</p>}
+        {tel && <p><a class="devis-tel__num" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        <Horaires />
+      </div>
+    </div>
+  </section>
+</Base>

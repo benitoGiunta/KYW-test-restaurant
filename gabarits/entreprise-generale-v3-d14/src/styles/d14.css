@@ -1,0 +1,296 @@
+/* d14 « Vous avez » : lie-de-vin, rose pâle du trou, photos 4:5 à côté du texte. */
+@font-face { font-family: 'Bricolage'; src: url('../fonts-d14/bricolage-var.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+:root {
+  --c-fond: #4a1631; --c-texte: #fbf0f5; --c-discret: #e3c3d2; --c-ligne: rgb(251 240 245 / 0.24);
+  --c-accent: #f4b3cf; --c-sur-accent: #4a1631; --c-profond: #3a1026; --c-rose: #fbf0f5;
+  --c-fond-sombre: #3a1026; --c-texte-sombre: #fbf0f5; --c-erreur: #ffc2b4; --c-succes: #a9e2b7;
+  --focus-clair: #f4b3cf; --focus: #f4b3cf;
+  --f-titre: 'Bricolage', system-ui, sans-serif; --f-texte: 'Bricolage', system-ui, sans-serif;
+  --t-texte: clamp(1.0625rem, 1.02rem + 0.15vw, 1.125rem);
+  --largeur: 80rem; --rayon: 4px;
+}
+body { font-optical-sizing: auto; }
+h1, h2, h3, h4 { letter-spacing: -0.02em; }
+.section + .section { border-top: 0; }
+.section--profond { background: var(--c-profond); }
+.section--rose {
+  --c-fond: #fbf0f5; --c-texte: #3a1026; --c-discret: #6b3a55; --c-ligne: rgb(58 16 38 / 0.24);
+  --focus: #4a1631; --c-accent: #4a1631; --c-sur-accent: #fbf0f5;
+  background: var(--c-fond); color: var(--c-texte);
+}
+.bouton:focus-visible, .bouton--principal:focus-visible { outline-color: var(--focus); }
+.bouton--principal { font-weight: 600; }
+/* Écho : le soulignement du trou sur les liens. */
+.lien, .fil a, .ouverture__service a, .lien-trou { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.entete { border-bottom-color: var(--c-ligne); }
+.entete__nav a[aria-current='page'] { text-decoration-color: var(--c-accent); text-underline-offset: 0.35em; }
+.entete__appel { border-color: var(--c-ligne); }
+.entete__logo { font-weight: 700; }
+@media (max-width: 479px) { .entete__nom { white-space: normal; line-height: 1.15; font-size: 1rem; } }
+input, select, textarea { color: #3a1026; }
+.champ input:not([type='radio'], [type='checkbox']), .champ select, .champ textarea { background: #fbf0f5; color: #3a1026; border-color: #fbf0f5; }
+.champ__option input { accent-color: #f4b3cf; }
+.horaires__statut[data-ouvert='true'] { color: var(--c-succes); }
+.section--rose .horaires__statut[data-ouvert='true'] { color: #1d5c34; }
+.pied { border-top-color: var(--c-ligne); background: var(--c-profond); }
+
+/* Signature : la phrase à trou. Verbe de mouvement : compléter (les mots montent dans leur fenêtre). */
+:root { --e-sort: cubic-bezier(0.16, 1, 0.3, 1); }
+.ouverture { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); }
+.ouverture__texte { display: contents; }
+.ouverture__zone { display: contents; }
+.trouee { order: 0; font-size: max(2rem, 11vw); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; text-wrap: wrap; }
+.trouee__metier { display: block; font-size: clamp(1.375rem, 1rem + 1.4vw, 2.25rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: var(--c-texte); margin-bottom: 0.6rem; }
+.trouee__pile { display: grid; }
+.trouee__vive, .trouee__reserve { grid-area: 1 / 1; text-wrap: balance; }
+.trouee__reserve { visibility: hidden; }
+.trouee__reserve::before { content: attr(data-reserve); }
+/* Le trou : chaque bloc de mots dans une fenêtre (clip-path, pas overflow, qui déplacerait la ligne de base) ; le
+   soulignement voyage avec ses mots, les espaces entre blocs portent celui du trou. */
+.trouee__trou { color: var(--c-accent); }
+.mot { display: inline-block; white-space: nowrap; clip-path: inset(-0.3em -0.15em -0.24em -0.15em); }
+.mot__i { display: inline-block; background: linear-gradient(transparent 70%, rgb(244 179 207 / 0.2) 70% 96%, transparent 96%); }
+@keyframes d14-monte { from { translate: 0 112%; } }
+html.motion .trouee__trou .mot__i { animation: d14-monte 0.7s var(--e-sort) backwards; animation-delay: calc(220ms + var(--k) * 70ms); }
+html.motion .trouee__trou.entre .mot__i { animation-duration: 0.56s; animation-delay: calc(var(--k) * 45ms); }
+
+.ouverture__vue { order: 1; }
+/* Choix : rangée ; le choix pressé porte la jauge de l'avance (5 s), qui pilote le changement suivant. */
+.choix { order: 2; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.choix__liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; flex: 1 1 100%; min-width: 0; }
+.choix__liste li { display: grid; }
+.choix__court { display: none; }
+@media (max-width: 899px) { .choix__court { display: inline; } }
+.choix [hidden] { display: none; }
+.choix__bouton, .choix__pause { position: relative; overflow: clip; min-height: 44px; padding: 0.4rem 0.9rem; border-radius: var(--rayon); background: transparent; border: 1px solid var(--c-ligne); color: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.choix__bouton { background-color: rgb(244 179 207 / 0.08); border-color: rgb(244 179 207 / 0.5); background-image: linear-gradient(rgb(244 179 207 / 0.16), rgb(244 179 207 / 0.16)); background-repeat: no-repeat; background-position: bottom; background-size: 100% 0%; transition: background-size 0.3s var(--e-sort), border-color 0.2s ease, color 0.2s ease, scale 0.15s ease; }
+.choix__bouton:hover { border-color: var(--c-accent); background-size: 100% 100%; }
+.choix__bouton:active { scale: 0.97; }
+.choix__bouton[aria-pressed='true'] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent); }
+/* L'état pressé n'a pas l'aplat de l'appel primaire : contour rose et trait de progression. */
+.choix__bouton:focus-visible, .choix__pause:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+@keyframes d14-jauge { from { scale: 0 1; } to { scale: 1 1; } }
+.choix__bouton::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--c-accent); transform-origin: left; scale: 0 1; }
+.choix__pause { border-color: transparent; text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-underline-offset 0.25s var(--e-sort); }
+.choix__pause:hover { text-underline-offset: 0.15em; }
+.ouverture__actions { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+
+/* Photo : la nouvelle se découvre de bas en haut sur la précédente, qui reste entière dessous. */
+.ouverture__photos { display: grid; max-width: 32.5rem; }
+.ouverture__photo { grid-area: 1 / 1; aspect-ratio: 4 / 3; overflow: clip; visibility: hidden; z-index: 0; }
+.ouverture__photo img { width: 100%; height: 100%; object-fit: cover; }
+.ouverture__photo.est-precedente { visibility: visible; z-index: 1; }
+.ouverture__photo.est-active { visibility: visible; z-index: 2; }
+@keyframes d14-decouvre { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes d14-pose { from { scale: 1.08; } }
+html.motion .ouverture__photo.entre { animation: d14-decouvre 0.8s var(--e-sort) 0.12s backwards; }
+html.motion .ouverture__photo.entre img { animation: d14-pose 1.1s var(--e-sort) 0.12s backwards; }
+.ouverture__services { display: grid; margin-top: 0.75rem; }
+.ouverture__service { grid-area: 1 / 1; visibility: hidden; opacity: 0; font-size: var(--t-m); font-weight: 600; }
+.ouverture__service.est-active { visibility: visible; opacity: 1; }
+.ouverture__service a { display: inline-block; min-height: 32px; }
+html.motion .ouverture__service { translate: 0 0.5em; transition: opacity 0.3s ease, translate 0.5s var(--e-sort), visibility 0.3s; }
+html.motion .ouverture__service.est-active { translate: none; transition-delay: 0.35s; }
+
+.ouverture-section { padding-block: calc(var(--u) * 3) calc(var(--u) * 5); }
+@media (max-width: 899px) {
+  /* Sous 900 : six services en grille de 3 × 2 (noms courts), Pause en lien sous la grille. */
+  .choix__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  .choix__bouton { padding: 0.35rem 0.4rem; font-size: 0.9375rem; text-align: center; }
+  .choix__pause { min-height: 32px; padding: 0 0.2rem; font-size: 0.9375rem; }
+  .choix__long { display: none; }
+  .ouverture { gap: calc(var(--u) * 2.5); }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  /* 768 : la photo prend la largeur de la colonne (plafond 700 px, largeur_max des photos du héros). */
+  .ouverture__photos { max-width: min(100%, 43.75rem); }
+  .ouverture__photo { aspect-ratio: 4 / 3; }
+  .tete__photo { max-width: 100%; aspect-ratio: 3 / 2; justify-self: stretch; }
+}
+@media (min-width: 900px) {
+  .ouverture-section { min-height: calc(100svh - var(--entete-h)); display: grid; align-content: center; padding-block: calc(var(--u) * 3); }
+  .ouverture { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .ouverture__texte { display: block; }
+  .ouverture__zone { display: block; }
+  .trouee { font-size: min(4.6vw, 10.5vh, 4.6rem); }
+  .choix { margin-top: clamp(1.25rem, 3.5vh, 2.5rem); flex-wrap: nowrap; align-items: flex-start; }
+  .choix__bouton { text-align: left; line-height: 1.2; font-size: 1rem; padding: 0.5rem 0.75rem; }
+  .ouverture__actions { margin-top: clamp(1.25rem, 3.5vh, 2.5rem); }
+  .ouverture__vue { width: 100%; max-width: min(43.75rem, calc((100svh - var(--entete-h) - 6rem) * 4 / 3)); justify-self: end; }
+  .ouverture__photos { max-width: none; }
+  .ouverture__photo { aspect-ratio: 4 / 3; }
+}
+
+/* Échos en tête des pages intérieures. */
+.jai { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; font-weight: 600; max-width: none; }
+.jai--grand { font-size: var(--t-xl); margin-bottom: calc(var(--u) * 2); }
+.jai__trou { color: var(--c-accent); font-style: normal; }
+
+/* Services (R1) : trois catégories côte à côte, nom en grand. */
+.services.services { gap: calc(var(--u) * 4); }
+.services .services__categorie-nom { font-size: 1.125rem; color: var(--c-accent); font-weight: 600; }
+.services .services__liste.services__liste { grid-template-columns: minmax(0, 1fr); }
+.services .services__nom { font-size: var(--t-xl); line-height: 1.08; font-weight: 700; }
+.services .services__nom { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.15em; transition: text-decoration-color 0.25s ease, text-underline-offset 0.35s var(--e-sort); }
+.services .services__lien:hover .services__nom, .services .services__lien:focus-visible .services__nom { text-decoration-color: var(--c-accent); text-underline-offset: 0.1em; }
+@media (min-width: 900px) {
+  .services.services { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 3); align-items: start; }
+  .services > .section__titre { grid-column: 1 / -1; }
+  .services .services__nom { font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
+}
+
+/* Réalisations (R7) : cadrage 4:5, nom seul, service en petit. */
+.rangee .rangee__lien.rangee__lien img { aspect-ratio: 4 / 5; }
+.rangee .rangee__bouton.rangee__bouton { border-color: var(--c-ligne); color: var(--c-texte); }
+.rangee .rangee__meta { font-size: 1rem; }
+.zone-ligne { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.75rem); line-height: 1.15; font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.02em; max-width: 30ch; text-wrap: balance; }
+.zone-ligne__lieux { color: var(--c-accent); }
+/* Devis : à côté du formulaire, la phrase se dit aussi au téléphone (la métaphore du concept). */
+.devis-tel { container-type: inline-size; display: grid; gap: calc(var(--u) * 1.5); align-content: start; padding-top: calc(var(--u) * 4); border-top: 1px solid var(--c-ligne); }
+.devis-tel__intro { font-size: var(--t-m); font-weight: 600; color: var(--c-discret); }
+.devis-tel__num { display: inline-block; white-space: nowrap; font-family: var(--f-titre); font-weight: 800; letter-spacing: -0.02em; font-size: min(3.25rem, 13cqi, 9.5vw); line-height: 1.1; color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.16em; transition: text-underline-offset 0.3s var(--e-sort); }
+.devis-tel__num:hover { text-underline-offset: 0.08em; }
+.devis-grille { display: grid; gap: calc(var(--u) * 5); }
+@media (min-width: 1024px) { .devis-grille { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+
+/* Tête 4:5 à côté du texte. */
+.tete { display: grid; gap: calc(var(--u) * 3); align-items: center; }
+/* H1 des pages intérieures fluide sur sa colonne : le mot le plus long (« transformations », 15 lettres) tient entier. */
+.tete > .pile { container-type: inline-size; }
+.tete > .pile > h1 { font-size: max(1.75rem, min(var(--t-xxl), 10.5cqi)); }
+/* 900-1199 : colonnes égales, pour que ce h1 fluide reste plus grand que les intertitres (--t-xl). */
+@media (min-width: 900px) and (max-width: 1199px) { .tete.tete { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tete__photo { aspect-ratio: 4 / 5; overflow: clip; max-width: 30rem; width: 100%; }
+.tete__photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem); } .tete__photo { justify-self: end; max-width: 42rem; aspect-ratio: 3 / 2; } }
+.lignes { display: grid; border-top: 1px solid var(--c-ligne); max-width: 52rem; }
+.lignes li { padding-block: 0.85rem; border-bottom: 1px solid var(--c-ligne); font-size: var(--t-m); }
+.grille-photos { display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, calc((100% - var(--u) * 4) / 3))), 1fr)); }
+.grille-photos li { aspect-ratio: 4 / 5; overflow: clip; }
+.grille-photos img { width: 100%; height: 100%; object-fit: cover; }
+.deux { display: grid; gap: calc(var(--u) * 4); }
+.conseil { font-size: var(--t-m); max-width: 52ch; }
+@media (min-width: 900px) { .deux { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* Retours, un traitement par rôle : remplissage de bas en haut (boutons et choix), soulignement qui remonte (liens). */
+.bouton { --remplissage: rgb(244 179 207 / 0.16); background-image: linear-gradient(var(--remplissage), var(--remplissage)); background-repeat: no-repeat; background-position: bottom; background-size: 100% 0%; transition: background-size 0.35s var(--e-sort), scale 0.15s ease; }
+.bouton--principal { --remplissage: #fbf0f5; }
+.section--rose .bouton { --remplissage: rgb(74 22 49 / 0.1); }
+.section--rose .bouton--principal { --remplissage: #6b3a55; }
+.bouton:hover { opacity: 1; background-size: 100% 100%; }
+.bouton:active { scale: 0.97; }
+.lien, .fil a, .ouverture__service a, .lien-trou, .entete__nav a, .pied a { transition: text-underline-offset 0.25s var(--e-sort), text-decoration-thickness 0.25s var(--e-sort); }
+.lien:hover, .fil a:hover, .ouverture__service a:hover, .lien-trou:hover { text-underline-offset: 0.12em; text-decoration-thickness: 3px; }
+@media (prefers-reduced-motion: reduce) { .bouton, .choix__bouton { transition: none; } }
+
+/* 404 : la phrase en grand sur prune, les services sur le plan profond. */
+.perdu { min-height: calc(70svh - var(--entete-h)); display: grid; align-content: center; }
+.perdu__titre.jai--grand { font-size: clamp(2.5rem, 1.5rem + 5vw, 5.4rem); line-height: 1.04; font-weight: 800; }
+.perdu__texte { font-size: var(--t-m); max-width: 44ch; }
+.perdu__services { display: grid; border-top: 1px solid var(--c-ligne); }
+.perdu__services a { display: block; padding-block: 0.9rem; border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.375rem, 1rem + 1.4vw, 2.25rem); line-height: 1.15; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.15em; transition: text-decoration-color 0.25s ease, text-underline-offset 0.35s var(--e-sort); }
+.perdu__services a:hover, .perdu__services a:focus-visible { text-decoration-color: var(--c-accent); text-underline-offset: 0.1em; }
+@media (min-width: 900px) { .perdu__services { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 4); } }
+
+/* Accueil, services sur fond clair (plan distinct du héros prune) : une photo par famille au-dessus de sa colonne. */
+.section--services .services .services__categorie-nom { color: var(--c-discret); }
+.familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-block: calc(var(--u) * 2) calc(var(--u) * 3); }
+.familles li { aspect-ratio: 1; overflow: clip; }
+.familles img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) { .familles { gap: calc(var(--u) * 3); } .familles li { aspect-ratio: 3 / 2; } }
+.equipe__ligne { font-size: var(--t-m); max-width: 46ch; }
+.equipe .zone-ligne { font-size: var(--t-m); font-weight: 400; font-family: var(--f-texte); letter-spacing: 0; line-height: 1.5; max-width: 46ch; color: var(--c-discret); }
+.equipe .zone-ligne__lieux { color: var(--c-texte); font-weight: 600; }
+
+/* Photo de tête jamais affichée au-delà de sa largeur_max (data-lmax, arrondi à la centaine, posé par Photo.astro). */
+.tete__photo:has(img[data-lmax='500']), .grille-photos__cadre:has(> img[data-lmax='500']) { max-width: 31.25rem; }
+.tete__photo:has(img[data-lmax='600']), .grille-photos__cadre:has(> img[data-lmax='600']) { max-width: 37.5rem; }
+.tete__photo:has(img[data-lmax='700']), .grille-photos__cadre:has(> img[data-lmax='700']) { max-width: 43.75rem; }
+
+/* Sous 900 px : chaque photo de famille se place sous son intertitre (Construire, Rénover, Aménager), pas en bande. */
+@media (max-width: 899px) {
+  .section--services .enveloppe { display: grid; }
+  .section--services .enveloppe .familles, .section--services .enveloppe .services.services, .section--services .enveloppe .services__categorie.services__categorie { display: contents; }
+  .section--services .familles li { aspect-ratio: 2 / 1; margin-block: 0.75rem 0.25rem; }
+  .section--services .services__categorie-nom { margin-top: calc(var(--u) * 3); }
+  .section--services .familles li:nth-child(1) { order: 2; }
+  .section--services .familles li:nth-child(2) { order: 5; }
+  .section--services .familles li:nth-child(3) { order: 8; }
+  .section--services .services__categorie:nth-of-type(1) > .services__categorie-nom { order: 1; }
+  .section--services .services__categorie:nth-of-type(1) > .services__liste { order: 3; }
+  .section--services .services__categorie:nth-of-type(2) > .services__categorie-nom { order: 4; }
+  .section--services .services__categorie:nth-of-type(2) > .services__liste { order: 6; }
+  .section--services .services__categorie:nth-of-type(3) > .services__categorie-nom { order: 7; }
+  .section--services .services__categorie:nth-of-type(3) > .services__liste { order: 9; }
+}
+/* Qui vient chez vous : l'équipe au travail sous le titre. */
+.equipe__tete { display: grid; gap: calc(var(--u) * 2); align-content: start; }
+.equipe__photo { aspect-ratio: 3 / 2; overflow: clip; max-width: 37.5rem; }
+.equipe__photo img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (min-width: 900px) { .devis-tel__num { font-size: min(3.25rem, 13cqi, 4.2vw); } }
+.ouverture__service, .ouverture__services { display: none; }
+.services .services__nom::after { content: ' →'; color: var(--c-accent); text-decoration: none; display: inline-block; margin-left: 0.25em; transition: translate 0.3s var(--e-sort); }
+.services .services__lien:hover .services__nom::after { translate: 0.2em 0; }
+.section--services .services .services__nom::after { color: var(--c-discret); }
+
+/* R8 (révision finale 2) : relief par plans superposés, pas par effets. Chaque section a un repère d'intertitre,
+   les listes et l'équipe se posent sur une surface claire au-dessus du fond rose, la photo du héros sur un plan profond. */
+.section__titre { position: relative; padding-top: 1.1rem; }
+.section__titre::before { content: ''; position: absolute; top: 0; left: 0; width: 3rem; height: 4px; background: var(--c-accent); }
+.section--rose .section__titre::before { background: #c76a95; }
+.section--services .services__categorie, .section--rose .equipe__carte { background: #fff; border: 1px solid rgb(58 16 38 / 0.12); padding: clamp(1rem, 2vw, 1.75rem); }
+.section--services .services__categorie-nom { padding-bottom: 0.6rem; border-bottom: 1px solid rgb(58 16 38 / 0.16); }
+.ouverture__photos { position: relative; isolation: isolate; }
+.ouverture__photos::before { content: ''; position: absolute; inset: 1.25rem -1.25rem -1.25rem 1.25rem; background: var(--c-profond); z-index: -1; }
+@media (max-width: 899px) { .ouverture__photos::before { inset: 0.75rem -0.75rem -0.75rem 0.75rem; } .ouverture__vue { padding-right: 0.75rem; } }
+.rangee .rangee__lien img { outline: 1px solid rgb(251 240 245 / 0.14); outline-offset: -1px; }
+.entete__panneau-sous { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 2px solid var(--c-accent); }
+.entete__panneau-sous li + li { border-top: 1px solid var(--c-ligne); }
+.entete__panneau .entete__panneau-sous a { font-size: var(--t-texte); color: var(--c-discret); min-height: 44px; }
+
+/* Révision finale 3 : l'accès au service choisi devient un bouton secondaire net (contour, flèche), libellé en ligne
+   dans un span (un inline-flex mangeait l'espace après « Voir : »). */
+.bouton--voir { border-color: var(--c-texte); font-weight: 600; }
+.bouton--voir__texte { display: inline; }
+.bouton--voir__fleche { display: inline-block; transition: translate 0.25s var(--e-sort); }
+.bouton--voir:hover .bouton--voir__fleche { translate: 0.25em 0; }
+@media (prefers-reduced-motion: reduce) { .bouton--voir__fleche { transition: none; } }
+
+/* Révision finale 3 : tête sans photo (fiche sans vue nette, ou trois états en section propre) sur une colonne. */
+.tete.tete--seule { grid-template-columns: minmax(0, 1fr); }
+.tete--seule > .pile > h1 { max-width: 18ch; }
+/* Consigne « actifs flous jamais en grand format » : une vue floue reste une vignette bornée, où qu'elle soit. */
+.tete__photo:has(img[data-floue]), .grille-photos__cadre:has(> img[data-floue]) { max-width: 20rem; }
+/* 768 : la photo de tête (et des chantiers d'un service) prend la colonne en 3:2, bornée par sa largeur_max ; avant, la
+   règle 4:5 / 30rem venait après le bloc 600-899 et laissait une photo portrait étroite calée à gauche. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .tete .tete__photo { max-width: 100%; aspect-ratio: 3 / 2; justify-self: stretch; }
+  .tete .tete__photo:has(img[data-lmax='500']) { max-width: 31.25rem; }
+  .tete .tete__photo:has(img[data-lmax='600']) { max-width: 37.5rem; }
+  .tete .tete__photo:has(img[data-lmax='700']) { max-width: 43.75rem; }
+  .tete .tete__photo:has(img[data-floue]) { max-width: 20rem; }
+}
+
+/* Accueil, révision finale 3 (F2) : chaque catégorie porte les photos de ses deux services, collées au-dessus de sa
+   carte (même largeur, même ordre que les noms) ; cartes de même hauteur ; carte « Qui vient chez vous » ajustée. */
+.familles .familles__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; aspect-ratio: auto; background: transparent; }
+.familles__duo img { aspect-ratio: 1; }
+@media (min-width: 900px) {
+  .section--services .familles { margin-bottom: 0; }
+  .familles .familles__duo { aspect-ratio: auto; }
+  .familles__duo img { aspect-ratio: 4 / 3; }
+  .section--services .services.services { align-items: stretch; }
+  .section--services .services__categorie { height: 100%; border-top: 0; }
+}
+@media (max-width: 899px) { .section--services .familles .familles__duo { aspect-ratio: auto; } }
+.equipe.equipe { align-items: start; }
+.equipe__carte { align-self: start; }
+/* Révision finale 3 (F1 usabilité) : l'envoi par e-mail est annoncé avant la saisie, pas découvert à la fin. */
+.devis__envoi { max-width: 52ch; padding: 0.75rem 1rem; border-left: 4px solid var(--c-accent); background: rgb(255 255 255 / 0.06); }
+.section--rose .devis__envoi, .section:not(.section--profond) .devis__envoi { background: rgb(58 16 38 / 0.05); }
+/* Photos de services alignées sur leurs cartes (même gouttière), un seul filet sous le nom de catégorie. */
+@media (min-width: 900px) {
+  .section--services .familles, .section--services .services.services { column-gap: calc(var(--u) * 3); }
+}
+.section--services .services__categorie .services__liste { border-top: 0; }

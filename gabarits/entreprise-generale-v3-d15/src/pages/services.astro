@@ -1,0 +1,64 @@
+---
+// Liste des six services par catégories (R1), la même que celle du panneau : nom, travaux compris, photo, lien.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Deroule from '../components/Deroule.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { PHOTOS_SERVICE, ETAPES_PAGES } from '../data/chantiers';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const premier = site.services?.[0] ?? null;
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={PHOTOS_SERVICE['construction-neuve']?.[0]}
+  service={premier ? { nom: premier.nom, description: premier.resume } : null}
+  description={fr(`Construire, rénover, aménager : les six services ${de(e.nom)} et les travaux que chacun comprend.`)}>
+  <section class="section fouille">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1 class="titre-trace">{fr('De la dalle aux abords')}</h1>
+      <p class="chapeau">{fr('Choisissez ce qui ressemble à votre projet : chaque service a sa page, avec ses travaux et ses chantiers.')}</p>
+    </div>
+  </section>
+
+  {groupes.map((g, i) => (
+    <section class:list={['section', i % 2 ? 'fouille' : 'creme']}>
+      <div class="enveloppe">
+        <h2 class="section__titre rubrique-titre">{g.nom}</h2>
+        <ul class="liste">
+          {g.services.map((s) => (
+            <li class="liste__service">
+              <div class="liste__cadre">{PHOTOS_SERVICE[s.id]?.[0] && <Photo src={PHOTOS_SERVICE[s.id][0]} sizes="(min-width: 900px) 40vw, 100vw" />}</div>
+              <h3 class="liste__nom"><a href={u(`/services/${s.id}/`)}>{s.nom}<span class="liste__fleche" aria-hidden="true"> →</span></a></h3>
+              {s.inclus && <ul class="liste__inclus">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section terre">
+    <div class="enveloppe">
+      <Deroule titre={fr('Du premier appel au chantier')} etapes={ETAPES_PAGES} appel={{ libelle: appel, href: '/contact/', etape: 0 }} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rubrique-titre { border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
+  .liste { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 3); }
+  .liste__service { display: grid; gap: var(--u); align-content: start; }
+  .liste__cadre { overflow: clip; aspect-ratio: 16 / 10; }
+  .liste__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .liste__nom { font-size: var(--t-l); }
+  .liste__nom a { text-decoration: none; }
+  .liste__inclus { color: var(--c-discret); }
+  .liste__inclus li { padding-block: 0.4rem; border-top: 1px solid var(--c-ligne); }
+  @media (min-width: 900px) { .liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,52 @@
+---
+// Les six services par catégories : nom, ce qu'il comprend, photo nette, lien.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Enseigne from '../components/Enseigne.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={site.services?.[0]?.photo}
+  service={site.services?.[0] ? { nom: site.services[0].nom, description: site.services[0].resume } : null}
+  description={fr(`Construction neuve, rénovation, extensions, toiture et abords : ce que comprend chaque service ${de(e.nom)}.`)}>
+  <Enseigne titre="Services" chapeau={fr('Construire, rénover, aménager : du terrassement et de la dalle jusqu’au carrelage et aux abords.')}>
+    <FilAriane slot="avant" etapes={ariane} />
+  </Enseigne>
+  {groupes.map((g, i) => (
+    <section class:list={['section', i % 2 ? 'plan-gris' : 'plan-ivoire']}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{g.nom}</h2>
+        <div class="paire">
+          {g.services.map((s) => (
+            <article id={s.id}>
+              {s.photo && <div class="paire__photo"><Photo src={s.photo} sizes="(min-width: 900px) 560px, 100vw" /></div>}
+              <h3 class="lettres"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.inclus && <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="section plan-bois">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Vos travaux en touchent plusieurs ?')}</h2>
+      <p>{fr('Une même demande peut réunir plusieurs métiers : choisissez « Plusieurs travaux » dans le formulaire.')}</p>
+      <p><a class="bouton bouton--creme" href={u('/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .paire { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .paire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .paire__photo :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  h3 { font-size: var(--t-l); line-height: 1.15; margin-block: var(--u); }
+  h3 a { display: inline-block; min-height: 24px; }
+  li { padding-block: 0.4rem; border-top: 1px solid var(--c-ligne); }
+</style>

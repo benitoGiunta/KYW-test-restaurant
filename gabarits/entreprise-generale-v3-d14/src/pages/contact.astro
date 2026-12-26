@@ -1,0 +1,34 @@
+---
+// Contact : « J'ai … » pré-rempli par la page d'origine (?type=), formulaire, coordonnées en clair, horaires, zone.
+import Base from '../layouts/Base.astro';
+import Devis from '../components/Devis.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { e, tel, adresseLigne } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un devis" type="contact" ariane={ariane}
+  description={fr(`Décrivez vos travaux à ${e.nom} ou appelez le ${tel?.texte}. Bureau joignable en semaine.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Demander un devis')}</h1>
+      <p class="chapeau">{fr('Dites-nous ce que vous avez à faire : nous vous conseillons, puis nous chiffrons.')}</p>
+    </div>
+  </section>
+  <section class="section section--profond">
+    <div class="enveloppe devis-grille">
+      <Devis niveau="h2" />
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        <p>{fr(`Nous sommes installés à ${e.adresse?.commune} et travaillons en province de Namur, en Hainaut et dans le Brabant wallon.`)}</p>
+      </aside>
+    </div>
+  </section>
+</Base>

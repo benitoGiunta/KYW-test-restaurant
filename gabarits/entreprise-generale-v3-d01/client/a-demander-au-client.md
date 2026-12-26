@@ -1,0 +1,3 @@
+- Formulaire de devis : adresse de réception ou service d'envoi (pour un envoi direct avec confirmation au lieu de l'e-mail préparé) — jury p2, 26/12/2026.
+- Photos des combles aménagés (renovation-01 à 05) et de la salle de bain sous toiture (sanitaire-06, sanitaire-07) en meilleure définition : les fichiers fournis sont flous ou petits (309 × 550 px), donc montrés à 200-300 px seulement (révision de collection, 26/12).
+- Fiches chantier : commune, durée, demande de départ et résultat de chaque chantier, et une vue finie de la maison en brique et du bâtiment en pierre (jury final 3, 26/12/2026 : non inventés, aucune donnée au dossier).

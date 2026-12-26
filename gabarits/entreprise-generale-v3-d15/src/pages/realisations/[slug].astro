@@ -1,0 +1,149 @@
+---
+// Fiche réalisation (R6) : titre et service ; contexte ; travaux ; galerie (Sequence.astro quand la progression est
+// vérifiée) ; trois réalisations du même service ; devis.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Sequence from '../../components/Sequence.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Carnet from '../../components/Carnet.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { SEQUENCES, CONTEXTES, COMPARABLE, DETAILS, TETES, EXTRAS, photo, travauxDe } from '../../data/chantiers';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+const devis = u(service ? `/contact/?travaux=${service.id}` : '/contact/');
+const toutes = [...(r.photos ?? [])];
+for (const n of EXTRAS[r.slug] ?? []) { const x = photo(n); if (x && !toutes.includes(x)) toutes.push(x); }
+const premiere = toutes[0];
+// Photo de tête : la vue désignée (TETES) ou, à défaut, la première vue hors séquence. Si elle vient de la séquence,
+// elle en sort (révision finale : l'annexe finie n'est plus rangée « avant les finitions ») et garde son texte en légende.
+const choisie = TETES[r.slug] ? photo(TETES[r.slug]) : null;
+const brutes = SEQUENCES[r.slug] ?? null;
+const sortie = choisie ? brutes?.find((x) => x.photo === choisie) ?? null : null;
+const restantes = brutes?.filter((x) => x.photo !== choisie) ?? null;
+const etapes = restantes && restantes.length >= 2 ? restantes : brutes;
+const dansSequence = new Set((etapes ?? []).map((x) => x.photo));
+const entete = (choisie && toutes.includes(choisie) && !dansSequence.has(choisie) ? choisie : null) ?? toutes.find((p) => !dansSequence.has(p)) ?? null;
+const legende = entete && sortie?.photo === entete ? sortie : null;
+const galerie = toutes.filter((p) => p !== entete && !dansSequence.has(p));
+const travaux = travauxDe(r);
+// Même service = même service principal (serviceDe), pas une photo qui cite le service en second.
+const liees = service ? (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id === service.id).map((x) => x.slug).slice(0, 3) : [];
+// Sans réalisation du même service, la galerie porte les sujets d'actifs.json (mots visibles, aucune donnée neuve).
+const legendesGalerie = liees.length === 0;
+const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={entete ?? premiere}
+  description={fr(`${r.titre}${service ? ` (${service.nom.toLowerCase()})` : ''} : le chantier en photos et les travaux réalisés.`)}>
+  <section class="section fouille">
+    <div class:list={['enveloppe fiche__haut', { 'fiche__haut--photo': entete }]}>
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <div class="titre-trace fiche__tete">
+          <h1>{r.titre}</h1>
+          {service && <p class="fiche__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        </div>
+      </div>
+      {entete && <figure class="fiche__couverture" style={`--max:${largeur(entete)}px`}><Photo src={entete} sizes={`(min-width: 900px) min(${largeur(entete)}px, 64vw), 100vw`} prioritaire />{legende && <figcaption class="fiche__legende"><strong>{legende.titre}.</strong> {legende.texte}</figcaption>}</figure>}
+    </div>
+  </section>
+
+  <section class="section creme">
+    <div class="enveloppe fiche__projet carnet" data-carnet>
+      {r.texte && (
+        <div class="fiche__bloc carnet__bloc">
+          <h2 class="section__titre">{fr('Le projet')}</h2>
+          <div class="pile"><p class="fiche__texte">{r.texte}</p>{CONTEXTES[r.slug] && <p class="fiche__texte">{CONTEXTES[r.slug]}</p>}</div>
+        </div>
+      )}
+      {travaux.length > 0 && (
+        <div class="fiche__bloc carnet__bloc">
+          <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+          <ul class="fiche__travaux">{travaux.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      )}
+      {DETAILS[r.slug] && (
+        <div class="fiche__bloc carnet__bloc">
+          <h2 class="section__titre">{fr('Les détails qui comptent')}</h2>
+          <p class="fiche__texte">{DETAILS[r.slug]}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {etapes && (
+    <section class="section terre">
+      <div class="enveloppe"><Sequence etapes={etapes} titre={fr('Avant les finitions')} /></div>
+    </section>
+  )}
+
+  {galerie.length > 0 && (
+    <section class="section fouille">
+      <div class:list={['enveloppe', { 'fiche__une': galerie.length === 1 }]}>
+        <h2 class="section__titre">{fr(etapes ? 'Aussi sur ce chantier' : 'En photos')}</h2>
+        <ul class="fiche__galerie">{galerie.map((p) => <li style={`max-width:${largeur(p)}px`}><Photo src={p} sizes="(min-width: 640px) 45vw, 100vw" />{legendesGalerie && site.actifs[p]?.sujet && <p class="fiche__legende">{site.actifs[p].sujet}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section creme">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Dans le même service')} max={3} class="grille-six" tout={null} textes={liees.length === 1} /></div>
+    </section>
+  )}
+
+  <section class="section terre fin-devis">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un chantier de ce genre chez vous ?')}</h2>
+      {COMPARABLE[r.slug] && <p class="fiche__texte">{COMPARABLE[r.slug]}</p>}
+      {service && <p><a class="lien" href={u(`/services/${service.id}/`)}>{fr(`${service.nom} : les travaux compris et d’autres chantiers du service`)}</a></p>}
+      <p><a class="bouton bouton--principal" href={devis}>{appel}</a></p>
+    </div>
+  </section>
+  <Carnet />
+</Base>
+
+<style>
+  .fiche__service { font-family: var(--f-titre); font-size: var(--t-l); }
+  .fiche__haut { display: grid; gap: calc(var(--u) * 3); align-items: end; }
+  .fiche__couverture { margin: 0; display: grid; gap: 0.75rem; }
+  .fiche__legende { font-size: var(--t-petit); color: var(--c-discret); max-width: 60ch; }
+  .fiche__legende strong { color: var(--c-texte); font-weight: 600; }
+  .fiche__galerie .fiche__legende { margin-top: 0.5rem; }
+  .fiche__couverture :global(img) { width: 100%; max-width: var(--max); max-height: 78svh; object-fit: cover; }
+  .fiche__tete { display: grid; gap: 0.5rem; }
+  .fiche__tete .fiche__service { margin: 0; }
+  /* Le projet, les travaux, les détails : une ligne du carnet chacun (intertitre à gauche, texte à droite ≥ 900 px). */
+  .fiche__projet { display: grid; gap: calc(var(--u) * 5); }
+  .fiche__bloc { display: grid; gap: calc(var(--u) * 1.5); align-items: start; }
+  .fiche__bloc .section__titre { margin: 0; font-size: var(--t-l); }
+  .fiche__texte { font-size: var(--t-m); max-width: 50ch; }
+  .fiche__travaux li { padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
+  .fiche__galerie { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  .fiche__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 640px) { .fiche__galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Une seule photo complémentaire : intertitre à gauche, photo à droite, sans case vide. */
+  .fiche__une .fiche__galerie { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .fiche__haut--photo { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .fiche__couverture :global(img) { max-height: 70svh; }
+    /* Jury final 3 : une photo seule (souvent bornée à 480 px) ne flotte plus dans une colonne de 8/12 : l'intertitre et
+       la photo forment un bloc centré, la photo à sa largeur. */
+    .fiche__une { display: grid; grid-template-columns: minmax(12rem, 22rem) minmax(0, max-content); justify-content: center; gap: calc(var(--u) * 4); align-items: end; }
+    .fiche__une .fiche__galerie li { width: min(100%, 36rem); }
+  }
+  /* Jury final 3 (x1,57) : en mouvement réduit, la photo de chaque étape reste sous la largeur servie (50vw). */
+  .section :global(.sequence__photo-flux) { max-width: min(100%, 45rem); }
+  @media (min-width: 900px) { .fiche__bloc { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: calc(var(--u) * 4); } }
+</style>

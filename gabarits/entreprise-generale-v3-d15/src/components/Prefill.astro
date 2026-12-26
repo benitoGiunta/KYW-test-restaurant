@@ -1,0 +1,35 @@
+---
+// Pré-remplit « type de travaux » quand on arrive d'un service (?travaux=<id>).
+import { site } from '../data/site';
+const libelles = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom.replace(/\u00A0|\u202F/g, ' ')]));
+---
+<template data-prefill={JSON.stringify(libelles)}></template>
+<script>
+  const t = document.querySelector<HTMLTemplateElement>('template[data-prefill]');
+  const id = new URLSearchParams(location.search).get('travaux');
+  const voulu = t && id ? (JSON.parse(t.dataset.prefill!) as Record<string, string>)[id] : null;
+  if (voulu) {
+    const net = (s: string) => s.replace(/\s+/g, ' ').trim();
+    const champ = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    const option = champ && [...champ.options].find((o) => net(o.textContent ?? '') === voulu);
+    if (champ && option) champ.value = option.value;
+  }
+  // Jury p2 : sans messagerie configurée, le brouillon mailto se perd. Après « Envoyer », un bouton copie le message
+  // (destinataire, objet et résumé) pour le coller dans n'importe quelle messagerie.
+  document.addEventListener('formulaire:succes', (ev) => {
+    const racine = ev.target as HTMLElement;
+    const ouvrir = racine.querySelector<HTMLElement>('.formulaire__ouvrir');
+    const lien = racine.querySelector<HTMLAnchorElement>('.formulaire__mailto');
+    if (!ouvrir || !lien || racine.querySelector('.formulaire__copier')) return;
+    const resume = [...racine.querySelectorAll('.formulaire__resume dt')].map((dt) => `${dt.textContent} : ${dt.nextElementSibling?.textContent ?? ''}`).join('\n');
+    const texte = `À : ${lien.dataset.email}\nObjet : Demande depuis le site\n\n${resume}`;
+    const bouton = document.createElement('button');
+    bouton.type = 'button'; bouton.className = 'bouton formulaire__copier'; bouton.textContent = 'Copier le message';
+    const etat = document.createElement('span'); etat.setAttribute('role', 'status'); etat.className = 'formulaire__copie';
+    bouton.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(texte); etat.textContent = ' Message copié\u00a0: collez-le dans votre messagerie.'; }
+      catch { etat.textContent = ` Copie impossible\u00a0: écrivez à ${lien.dataset.email}.`; }
+    });
+    ouvrir.append(' ', bouton, etat);
+  });
+</script>

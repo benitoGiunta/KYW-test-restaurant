@@ -1,0 +1,80 @@
+---
+// Index des réalisations (R7) : grille régulière, titre et service, filtre par service en HTML et CSS (:has).
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { servicesDe } from '../../data/pages';
+import { categories } from '../../data/categories';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const appel = parcoursPrincipal()?.libelle_court ?? 'Demander un devis';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+// Final 2 (F1) : chaque chantier est rattaché à TOUS les services que ses photos montrent ; filtres dans l'ordre des six
+// services de l'accueil (Construire, Rénover, Aménager), un filtre par service qui a au moins un chantier.
+const lignes = (site.realisations ?? []).map((r) => { const s = serviceDe(r); return { r, s, tous: servicesDe(r, s?.id ?? null) }; });
+const ordre = categories.flatMap((c) => c.services);
+const filtres = ordre.filter((id) => lignes.some((l) => l.tous.includes(id))).map((id) => site.services!.find((x) => x.id === id)!).filter(Boolean);
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__carte:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
+  description={fr('Annexes, maisons, salles de bain, terrasses : les chantiers en photos, à trier selon le service qui vous intéresse.')}>
+  <section class="section">
+    <div class="enveloppe pile registre">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Choisissez un service pour ne garder que les chantiers qui vous concernent.')}</p>
+      {filtres.length > 1 && (
+        <fieldset class="registre__filtres">
+          <legend class="sr-only">{fr('Filtrer par service')}</legend>
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
+          {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+        </fieldset>
+      )}
+      <ul class="registre__grille">
+        {lignes.map(({ r, s, tous }) => (
+          <li class="registre__carte" data-service={s?.id} data-services={tous.join(' ')}>
+            <a href={u(`/realisations/${r.slug}/`)}>
+              {r.photos?.[0] && <span class="registre__image cadre-trait"><Photo src={r.photos[0]} alt="" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" largeurs={[480, 800]} /></span>}
+              <h2 class="registre__nom">{r.titre}</h2>
+              <span class="registre__service">{s?.nom}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="registre__fin">
+        <p>{fr('Un chantier proche du vôtre ? Joignez à la demande les plans s’il y en a, quelques photos de l’existant et vos priorités : le devis n’en sera que plus précis.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+      </div>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  .registre__fin { display: grid; gap: var(--u); max-width: 60ch; padding-top: calc(var(--u) * 2); border-top: var(--trait) solid var(--c-texte); }
+  .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; }
+  .registre__filtres label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); cursor: pointer; }
+  /* Final 3 (F2) : sous 768 px, une rangée défilante au lieu de sept boutons empilés (fieldset min-width 0, label relatif). */
+  @media (max-width: 767px) {
+    .registre__filtres { position: relative; flex-wrap: nowrap; overflow-x: auto; min-width: 0; max-width: 100%; scroll-snap-type: x proximity; padding-bottom: 0.25rem; }
+    .registre__filtres label { flex: none; white-space: nowrap; position: relative; scroll-snap-align: start; }
+  }
+  .registre__filtres label:has(:checked) { border: var(--trait) solid var(--c-texte); background: var(--c-texte); color: var(--c-fond); }
+  .registre__grille { display: grid; gap: calc(var(--u) * 3) calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .registre__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .registre__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .registre__carte a { display: grid; gap: 0.4rem; color: inherit; text-decoration: none; }
+  .registre__image { display: block; }
+  .registre__image :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .registre__nom { font-size: var(--t-m); line-height: 1.25; margin: 0; }
+  .registre__service { font-size: var(--t-petit); color: var(--c-discret); }
+  .registre__carte a:hover .registre__nom, .registre__carte a:focus-visible .registre__nom { text-decoration: underline; text-underline-offset: 0.2em; }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

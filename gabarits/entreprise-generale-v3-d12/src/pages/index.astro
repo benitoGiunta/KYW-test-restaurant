@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import BandesServices from '../components/BandesServices.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Sequence from '../components/Sequence.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { ouverture, photo } from '../data/photos';
+import { categories } from '../data/categories';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const p = parcoursPrincipal();
+const h1 = fr(`Entreprise générale à ${e.adresse?.commune}${e.fondee ? `, depuis ${e.fondee}` : ''}`);
+// Révision finale 3 (F2 contenu, cahier « structure ») : les engagements du dossier (engagements[]), qualité du travail
+// et présence sur le terrain d'abord, comme le prévoit le cahier ; les cinq sont réels.
+const engagements = ((site as any).engagements ?? []).filter((x: any) => x?.titre && x?.texte);
+// R10 : un intérieur parmi les réalisations mises en avant ; révision finale 2 : la grange (déjà racontée en séquence) laisse sa carte aux combles (l'annexe bois a déjà la bande Extensions).
+// Révision finale 3 (R10, F1) : plus que deux réalisations sur six avec dallage ou piscine ; la maison (héros neuf-01) garde sa carte sur la vue du coffrage de l'arche (neuf-04), autre fichier.
+const choisies = ['maison-brique-baie-cintree', 'annexe-bois-terrasse', 'combles-amenages', 'garage-et-piscine', 'salle-de-bain-sous-toiture', 'abords-pierre-bleue'];
+// R1/R12 : les six services, par catégorie, dès le premier écran.
+const index = categories.map((c) => ({ ...c, liste: c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s) }));
+// Récit de chantier (F2 créativité) : la grange en trois vues, série vérifiée de sa fiche ; le texte complet reste sur la fiche.
+const grange = site.realisations?.find((r) => r.slug === 'batiment-en-pierre');
+// Révision 2 : une phrase par étape (ce qui a été fait), tirée des sujets d'actifs.json, formulée autrement que la fiche.
+const recit = grange ? [
+  ['transformation-01', 'Au départ', 'Une ancienne grange en pierre et en brique, au milieu d’un jardin en friche.'],
+  ['transformation-02', 'Isolation', 'L’équipe isole la façade avant de la refermer.'],
+  ['transformation-03', 'Façade refermée', 'Parement en pierre, pignon vitré et oculus : la grange a retrouvé une façade.']]
+  .map(([n, t, x]) => ({ titre: fr(t), texte: fr(x), photo: photo(n) })) : [];
+---
+<Base title={h1} type="accueil" image={ouverture}
+  description={fr(`${e.nom} construit, rénove et aménage à Malonne et dans la province de Namur. Demandez un devis pour votre projet.`)}>
+  <!-- Ouverture (révision finale) : l'aplat bleu franc porte le h1, les deux actions et l'index des services ; la grange
+       refermée (portrait, largeur_max 500) y est posée en cadre à droite, comme un tirage, jamais agrandie. -->
+  <section class="ouverture">
+    <div class="ouverture__bande franc">
+      <div class="enveloppe ouverture__grille">
+        <h1>{h1}</h1>
+        <span class="ouverture__filet" aria-hidden="true"></span>
+        <nav class="ouverture__services" aria-label={fr('Nos services')}>
+          {index.map((c) => (
+            <div>
+              <p class="ouverture__cat">{c.titre}</p>
+              <ul>{c.liste.map((s) => <li><a href={u(`/services/${s!.id}/`)}>{s!.nom}<span class="ouverture__fleche" aria-hidden="true">{'\u00a0'}→</span></a></li>)}</ul>
+            </div>
+          ))}
+        </nav>
+        <div class="ouverture__suite">
+          <p>{fr('Construction, rénovation et aménagements, du gros œuvre à la terrasse.')}</p>
+          <p class="boutons">
+            <a class="bouton bouton--principal" href={u('/contact/')}>{p?.libelle_court}</a>
+            {tel && <a class="bouton insecable" href={tel.href}>{tel.texte}</a>}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="ouverture__vue">
+      <Photo src={ouverture} sizes="(min-width: 700px) min(760px, 44vw), 100vw" prioritaire class="ouverture__photo" position="56% 50%" />
+    </div>
+  </section>
+
+  <div id="services"><BandesServices /></div>
+
+  {grange && recit.length === 3 && (
+    <section class="section blanc">
+      <div class="enveloppe">
+        <Sequence titre={fr(`Une grange en pierre, étape par étape`)} etapes={recit} class="sequence--portrait" sizes="(min-width: 900px) 1200px, 100vw"
+          appel={{ libelle: fr('Voir le chantier'), href: `/realisations/${grange.slug}/`, etape: 2 }} />
+      </div>
+    </section>
+  )}
+
+  {engagements.length > 0 && (
+    <section class="section clair engagements" aria-labelledby="engagements-titre">
+      <div class="enveloppe">
+        <h2 class="section__titre" id="engagements-titre">{fr('Nos engagements')}</h2>
+        <ul class="engagements__liste">{engagements.slice(0, 3).map((x: any) => <li><h3>{fr(x.titre)}</h3><p>{fr(x.texte)}</p></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section blanc" data-motion="cascade">
+    <div class="enveloppe"><RangeeRealisations slugs={choisies} class="rea-grille" titre={fr('Réalisations')} /></div>
+  </section>
+
+  {p?.formulaire && (
+    <section class="section nuit" id="devis">
+      <div class="enveloppe duo">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Parlez-nous de votre projet')}</h2>
+          <p>{fr('Nous vous conseillons et établissons un devis clair et détaillé.')}</p>
+          {tel && <p class="accueil__tel"><a class="insecable" href={tel.href}>{tel.texte}</a></p>}
+        </div>
+        <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  // Réalisations : les cartes encore sous l'écran montent en cascade (rang × 70 ms) quand elles entrent ; une carte
+  // sautée (ancre, touche Fin) est posée sans animation. L'état d'attente n'existe que si ce script le pose.
+  const cartes = [...document.querySelectorAll<HTMLElement>('.rea-grille .rangee__carte')];
+  if (cartes.length && document.documentElement.classList.contains('motion') && 'IntersectionObserver' in window) {
+    const attente = cartes.filter((c) => c.getBoundingClientRect().top > innerHeight);
+    attente.forEach((c) => c.classList.add('en-attente'));
+    const io = new IntersectionObserver((entrees) => {
+      entrees.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+        .forEach((c, i) => { c.style.transitionDelay = `${i * 70}ms`; c.classList.remove('en-attente'); io.unobserve(c); });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    attente.forEach((c) => io.observe(c));
+    addEventListener('scroll', () => attente.forEach((c) => {
+      if (c.classList.contains('en-attente') && c.getBoundingClientRect().bottom < 0) { c.style.transition = 'none'; c.classList.remove('en-attente'); io.unobserve(c); }
+    }), { passive: true });
+  }
+</script>
+
+<style>
+  :global(html.motion) [data-motion='cascade']:not(.est-visible) { opacity: 1; translate: none; }
+  :global(.rea-grille .rangee__carte) { transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  :global(.rea-grille .rangee__carte.en-attente) { opacity: 0.3; translate: 0 2.5rem; }
+  /* Ouverture : deux bandes pleine largeur. L'aplat bleu prend un peu moins de la moitié haute de l'écran ; à l'arrivée la bande
+     photo s'agrandit vers le bas (clip-path depuis 38 %, verbe agrandir) et le filet bleu clair court jusqu'au bord. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.motion) .ouverture__vue { animation: d12-ouvrir 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    :global(html.motion) .ouverture__filet { animation: d12-filet 900ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  }
+  @keyframes d12-ouvrir { from { clip-path: inset(0 0 38% 0); } to { clip-path: inset(0); } }
+  @keyframes d12-filet { from { scale: 0.15 1; } to { scale: 1 1; } }
+  /* Révision 1 : l'aplat porte aussi l'index des six services (R1, R12) ; la photo prend plus de hauteur et continue
+     sous la ligne de flottaison (pergola et table entières). */
+  .ouverture { display: flex; flex-direction: column; }
+  .ouverture__bande { flex: 0 0 auto; overflow-x: clip; display: grid; align-items: end; padding-block: clamp(1.75rem, 5vh, 3.75rem) clamp(1.5rem, 4vh, 2.75rem); }
+  .ouverture__services { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem clamp(1.5rem, 3vw, 3rem); }
+  .ouverture__cat { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
+  .ouverture__services ul { display: grid; gap: 0.25rem; }
+  /* Révision finale 3 (F2) : la flèche suit le dernier mot (lien en ligne, insécable avant la flèche), espacement régulier. */
+  .ouverture__services li { display: flex; align-items: center; min-height: 44px; }
+  /* Révision 2 : les noms se lisent comme des liens (filet bleu clair au repos, flèche qui avance au survol). */
+  .ouverture__services a { display: inline; padding-block: 0.35rem; font-size: clamp(1.25rem, 0.75rem + 1.1vw, 1.875rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: #fff; text-decoration: underline; text-decoration-color: rgb(159 179 240 / 0.55); text-decoration-thickness: 2px; text-underline-offset: 0.22em; transition: text-decoration-color 200ms ease; }
+  .ouverture__fleche { color: var(--clair); transition: translate 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ouverture__services a:hover, .ouverture__services a:focus-visible { text-decoration-color: var(--clair); text-decoration-thickness: 3px; }
+  .ouverture__services a:hover .ouverture__fleche, .ouverture__services a:focus-visible .ouverture__fleche { translate: 0.4rem 0; }
+  @media (prefers-reduced-motion: reduce) { .ouverture__fleche { transition: none; } }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 4rem); row-gap: clamp(1.25rem, 3vh, 2rem); align-items: end; }
+  .ouverture__grille h1 { grid-column: 1; font-size: clamp(2.25rem, 1rem + 3.2vw, 4.25rem); line-height: 1.04; max-width: 13em; }
+  .ouverture__filet { grid-column: 1 / -1; grid-row: 2; height: 3px; background: var(--clair); margin-right: calc(-1 * max(var(--marge), (100vw - var(--largeur)) / 2)); transform-origin: left; }
+  .ouverture__suite { grid-column: 2; grid-row: 1; display: grid; gap: 1.25rem; align-content: end; }
+  .ouverture__suite p:first-child { font-size: var(--t-m); max-width: 32ch; }
+  /* La bande photo ne dépasse jamais la largeur_max de la photo (1400 px) : centrée, comme un tirage. */
+  .ouverture { background: var(--bleu); }
+  .ouverture__vue { height: clamp(20rem, 62svh, 46rem); width: min(100%, 500px); margin-inline: auto; position: relative; overflow: clip; }
+  /* Révision finale : grange refermée en cadre portrait à droite de l'aplat, bornée à 500 px (largeur_max) et à la
+     hauteur du premier écran, sans recadrage (rapport du fichier 677 × 1022) ; le texte garde la colonne de gauche. */
+  /* Révision finale 2 (F1, 768) : deux colonnes dès 700 px, plus de photo centrée entre deux aplats. */
+  @media (min-width: 700px) {
+    .ouverture { position: relative; --vue-l: min(760px, 44vw, calc(100svh - var(--entete-h) - 6rem)); --vue-g: clamp(2rem, 4vw, 4rem); --pad-h: clamp(1.75rem, 5vh, 3.75rem); --pad-b: clamp(1.5rem, 4vh, 2.75rem); }
+    .ouverture__vue { position: absolute; top: var(--pad-h); right: max(var(--marge), (100vw - var(--largeur)) / 2); width: var(--vue-l); height: auto; aspect-ratio: 1; margin: 0; box-shadow: 0 1.5rem 3rem -1.5rem rgb(19 37 110 / 0.6); }
+    .ouverture__bande { align-items: stretch; min-height: calc(var(--vue-l) + var(--pad-h) + var(--pad-b)); padding-block: var(--pad-h) var(--pad-b); }
+    .ouverture__grille { padding-right: calc(var(--vue-l) + var(--vue-g)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; }
+    .ouverture__grille h1 { grid-row: 1; }
+    .ouverture__suite { grid-column: 1; grid-row: 2; }
+    .ouverture__filet { grid-row: 3; margin-right: 0; } /* Révision finale 3 (F3) : le filet s'arrête avant la gouttière, il ne bute plus contre la photo. */
+    .ouverture__services { grid-row: 4; align-self: end; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); }
+    .ouverture__services a { font-size: clamp(1.125rem, 0.6rem + 0.9vw, 1.5rem); }
+  }
+  .ouverture__vue :global(.ouverture__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Révision finale 3 (R8, F2 engagements) : plan blanc cassé distinct, trois tirages blancs en relief (filet bleu, ombre). */
+  .engagements { background: var(--casse); }
+  .engagements__liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .engagements__liste li { background: #fff; border-top: 4px solid var(--bleu); padding: clamp(1.25rem, 2.5vw, 2rem); box-shadow: 0 1.25rem 2.5rem -1.5rem rgb(19 37 110 / 0.35); }
+  .engagements__liste h3 { font-size: var(--t-l); line-height: 1.1; color: var(--bleu); }
+  .engagements__liste p { margin-top: 0.5rem; }
+  .accueil__tel a { display: inline-flex; min-height: 44px; align-items: center; font-size: var(--t-l); font-weight: 800; }
+  @media (min-width: 700px) and (max-width: 1023.98px) {
+    .ouverture__services { grid-template-columns: minmax(0, 1fr); }
+    .ouverture__services a { font-size: 1.0625rem; }
+  }
+  @media (max-width: 699.98px) {
+    /* Révision finale 2 (F2) : l'index passe avant le sous-titre et les boutons (Devis reste dans la barre d'en-tête). */
+    /* Révision finale 3 (F2) : phrase et « Demander un devis » sous le titre, puis le filet et les six liens en une colonne. */
+    .ouverture__services { grid-row: 4; grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+    .ouverture__services a { font-size: 1.0625rem; }
+    .ouverture__grille { grid-template-columns: minmax(0, 1fr); }
+    .ouverture__filet { grid-row: 3; }
+    .ouverture__suite { grid-column: 1; grid-row: 2; }
+    /* Cahier mobile_390 : la photo d'abord (carrée à 390 : une 4:5 ne montrait plus qu'une tranche du bâtiment ; bornée pour garder le h1 au premier écran), le bloc bleu dessous. */
+    /* Révision finale 2 (F2) : la photo ne prend plus qu'un tiers de l'écran, les services remontent au premier écran. */
+    .ouverture__vue { order: -1; flex: none; width: 100%; height: min(62vw, 27svh); min-height: 0; }
+  }
+</style>

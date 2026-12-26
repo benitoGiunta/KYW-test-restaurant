@@ -1,0 +1,129 @@
+---
+// Page réalisation type (v3, règle R6) : sections distinctes, de haut en bas :
+// 1. en-tête : le NOM de la réalisation, « Dehors » ou « Dedans » en petit, le SERVICE en grand (lien), première photo
+// verticale entre deux filets ; 2. le contexte (texte des données) ; 3. les travaux réalisés (relevés du texte et des
+// sujets de photos, data/pages.ts) ; 4. la galerie (photos nettes, vue la plus aboutie d'abord, rangées de 3 au plus) ;
+// 5. trois réalisations du même service ; 6. l'appel avec le conseil de préparation.
+// Aucune ligne sans donnée (commune, année, état) ; aucun compte ni état de photos dans le texte ; pas de page
+// « photos partout, presque pas de texte » : sans texte, la page reste courte et c'est assumé.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Sequence from '../../components/Sequence.astro';
+import { photosFiche, travaux, conseilDemande, etapesFiche } from '../../data/pages';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe, servicesDe } from '../../data/metier';
+import { coteRealisation } from '../../data/categories';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+// Service de la réalisation : celui que ses photos citent le plus (data/metier.ts).
+const service = serviceDe(r);
+const idService = service?.id ?? null;
+// Révision final3 (F1) : l'en-tête nomme tous les services du chantier, comme les cartes et le registre.
+const tousServices = servicesDe(r);
+const [premiere, ...galerieBrute] = photosFiche(r);
+const liste = travaux[r.slug] ?? [];
+// Chantier suivi en phases : Sequence (R5), chemins repris de la réalisation (alias de recadrage compris).
+const nomFichier = (x: string) => x.split('/').pop();
+const etapes = etapesFiche(r.slug).map((e) => ({ ...e, photo: (r.photos ?? []).find((x) => nomFichier(x) === nomFichier(e.photo)) ?? e.photo }));
+const enSequence = new Set(etapes.map((e) => nomFichier(e.photo)));
+// Revue de collection (F1) : cadre de la séquence au format de ses photos (format médian des étapes), plus en 3:2
+// (bandes vides de ~75 px autour des vues 2,1:1 du garage).
+const metas = import.meta.glob<{ default: ImageMetadata }>('../../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const formats = etapes.map((e) => metas[`../../${e.photo.replace(/^\.?\//, '')}`]?.default).filter((m) => !!m).map((m) => m!.width / m!.height).sort((a, b) => a - b);
+const formatSeq = formats.length ? formats[Math.floor(formats.length / 2)].toFixed(3) : '1.5';
+// Révision 2 (F2/F3) : la galerie écarte les vues trop petites (largeur_max < 400 px) s'il en reste une plus grande.
+const assezGrandes = galerieBrute.filter((p) => (site.actifs[p]?.largeur_max ?? Infinity) >= 400);
+const galerie = etapes.length ? [] : assezGrandes.length ? assezGrandes : galerieBrute;
+// Du même service : seulement les réalisations dont c'est le service principal (même libellé que la page).
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id === idService).map((x) => x.slug);
+const cote = coteRealisation(idService);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
+  description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
+  <section class="section tete">
+    <div class="enveloppe entree">
+      <div>
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {cote && <p class="cote">{cote}</p>}
+        {tousServices.length > 0 && <p class="tete__service">{tousServices.map((x, i) => <>{i > 0 && ' · '}<a href={u(`/services/${x.id}/`)}>{x.nom}</a></>)}</p>}
+      </div>
+      {premiere && <div class="entree__photo"><div class="cadre"><Photo src={premiere} sizes="(min-width: 900px) 46vw, 100vw" prioritaire /></div></div>}
+    </div>
+  </section>
+
+  {(r.texte || liste.length > 0) && (
+    <section class="section clair">
+      <div class="enveloppe realisation__grille">
+        {r.texte && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Le projet')}</h2>
+            <p class="realisation__texte">{r.texte}</p>
+          </div>
+        )}
+        {liste.length > 0 && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+            <ul class="travaux">{liste.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {etapes.length > 1 && (
+    <section class="section">
+      <div class="enveloppe" style={`--seq-format: ${formatSeq}`}><Sequence etapes={etapes} titre={fr('Le chantier, étape par étape')} /></div>
+    </section>
+  )}
+
+  {galerie.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le chantier en photos')}</h2>
+        <ul class="galerie" data-n={galerie.length}>{galerie.map((p) => <li><Photo src={p} sizes={galerie.length === 1 ? '(min-width: 640px) 600px, 100vw' : '(min-width: 1024px) 46vw, (min-width: 640px) 50vw, 100vw'} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {service && (
+    <section class="section pierre">
+      <div class="enveloppe pile">
+        <div class="service-lie">
+          <h2 class="section__titre"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></h2>
+          {service.resume && <p>{service.resume}</p>}
+          <p><a class="lien" href={u(`/services/${service.id}/`)}>{fr('Voir le service')}</a></p>
+        </div>
+        {liees.length > 0 && <RangeeRealisations slugs={liees.slice(0, 3)} titre={fr('Du même service')} class="en-grille" resume tout={null} />}
+      </div>
+    </section>
+  )}
+
+  <section class="section clair fin">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un projet comparable ?')}</h2>
+      <p>{conseilDemande}</p>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/contact/') + (service ? `?type=${encodeURIComponent(service.nom)}` : '')}>{appel}</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .realisation__grille { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 1024px) { .realisation__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .realisation__texte { max-width: 52ch; font-size: var(--t-m); }
+  .service-lie { max-width: 46rem; margin-bottom: calc(var(--u) * 3); }
+  .service-lie h2 a { color: inherit; text-decoration-color: var(--c-accent); text-underline-offset: 0.18em; }
+  .service-lie__inclus { color: var(--c-discret); margin-top: 0.5rem; }
+</style>

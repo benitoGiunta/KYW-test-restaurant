@@ -1,0 +1,75 @@
+---
+// Registre : une question filtre la grille (radios et :has, sans script).
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { site } from '../../data/site';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const toutes = (site.realisations ?? []).filter((r) => r.photos?.length);
+const types = [...new Set(toutes.map((r) => r.type).filter((t): t is string => !!t))];
+const regles = types.map((_, i) => `[data-filtrable]:has(#type-${i}:checked) .carte:not([data-type="${i}"]){display:none}`).join('');
+---
+<Base title={fr('Réalisations')} type="liste" description={fr('Maisons, annexes, rénovations et abords : les chantiers en photos, à filtrer par type de travaux.')}>
+  <style is:inline set:html={regles}></style>
+  <div data-filtrable>
+    <section class="section tete">
+      <div class="enveloppe pile">
+        <h1>{fr('Réalisations')}</h1>
+        <fieldset class="filtre">
+          <legend class="question">{fr('Quel type de travaux ?')}</legend>
+          <label><input type="radio" name="type" id="type-tous" checked /><span>Tous</span></label>
+          {types.map((t, i) => <label><input type="radio" name="type" id={`type-${i}`} /><span>{t}</span></label>)}
+        </fieldset>
+      </div>
+    </section>
+    <section class="section plan-creme">
+      <div class="enveloppe pile">
+        <ul class="cartes">
+          {toutes.map((r) => (
+            <li class="carte" data-type={types.indexOf(r.type ?? '')}>
+              <a href={u(`/realisations/${r.slug}/`)}>
+                <Photo src={r.photos![0]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                <h2>{r.titre}</h2>
+                {r.type && <p>{r.type}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="question">{fr('Un chantier vous fait penser au vôtre ?')}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a></p>
+      </div>
+    </section>
+  </div>
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Ce que l’on peut vous confier')}</h2>
+      <div class="familles">
+        {(site.services ?? []).filter((s) => s.inclus).map((s) => (
+          <div>
+            <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+            <ul>{s.inclus!.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .familles { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .familles > div { display: grid; gap: var(--u); align-content: start; }
+  .familles h3 { font-size: var(--t-m); }
+  .familles li { color: var(--c-discret); padding-block: 0.25rem; }
+  .filtre { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .filtre legend { margin-bottom: var(--u); padding: 0; }
+  .filtre label { position: relative; cursor: pointer; }
+  @media (max-width: 639.98px) {
+    .filtre { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scroll-snap-type: x proximity; padding-bottom: 4px; }
+    .filtre label { flex: none; scroll-snap-align: start; }
+    .filtre span { white-space: nowrap; }
+  }
+  .filtre input { position: absolute; opacity: 0; }
+  .filtre span { display: flex; align-items: center; min-height: 56px; padding-inline: 1.25rem; background: var(--c-bloc); font-weight: 600; }
+  .filtre input:checked + span { background: var(--c-accent); color: var(--c-sur-accent); }
+  .filtre input:focus-visible + span { outline: var(--focus-epaisseur) solid var(--focus); outline-offset: 2px; }
+</style>

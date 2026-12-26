@@ -1,0 +1,25 @@
+---
+// Panneau d'un service : nom, résumé, deux lignes d'inclus, photo, lien vers la page et devis pré-rempli.
+import Photo from './Photo.astro';
+import { site, parcoursPrincipal } from '../data/site';
+import { photoDe, partieDe, devisPour } from '../data/parties';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props { id: string; actif?: boolean }
+const { id, actif = false } = Astro.props;
+const s = site.services!.find((x) => x.id === id)!;
+const photo = photoDe(id);
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+---
+<article class:list={['panneau', `teinte--${partieDe(id)?.teinte}`, { 'est-actif': actif }]} data-panneau={id} id={`partie-${id}`}>
+  {photo && <div class="panneau__photo"><Photo src={photo} sizes="(min-width: 900px) 34vw, 100vw" prioritaire={actif} /></div>}
+  <div class="panneau__corps">
+    <p class="panneau__nom">{s.nom}</p>
+    {s.resume && <p>{s.resume}</p>}
+    {s.inclus && <ul class="panneau__inclus">{s.inclus.slice(0, 2).map((i) => <li>{i}</li>)}</ul>}
+    <p class="panneau__liens">
+      <a class="lien" href={u(`/services/${id}/`)}>{fr('Voir ce service')}<span class="sr-only">{`\u00A0: ${s.nom}`}</span></a>
+    </p>
+  </div>
+</article>

@@ -1,0 +1,66 @@
+---
+// Contact : formulaire en lignes de table, type de travaux pré-rempli par la page d'origine (?travaux=<id>).
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { PREPARER_DEMANDE } from '../data/fiches';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : remplissez la table ou appelez le ${tel?.texte}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{p?.libelle_court ?? 'Contact'}</h1>
+      <p class="chapeau">{fr('Dites-nous ce que vous voulez construire, transformer ou aménager.')}</p>
+    </div>
+    <div class="enveloppe contact" data-noms={JSON.stringify(noms)}>
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />}
+      <aside class="contact__cote" aria-label="Autres moyens de contact">
+        <ul class="lignes">
+          {tel && <li><a href={tel.href}>{tel.texte}</a></li>}
+          {e.email && <li><a href={`mailto:${e.email}`}>{e.email}</a></li>}
+          {adresse && <li><address>{adresse}</address></li>}
+          {site.zone?.communes && <li>{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</li>}
+        </ul>
+        {(PREPARER_DEMANDE || e.email) && (
+          <div class="contact__pieces">
+            <h2>{fr('Plans et photos')}</h2>
+            {PREPARER_DEMANDE && <p>{PREPARER_DEMANDE}</p>}
+            {e.email && <p>{fr('Les pièces jointes passent par e-mail, à ')}<a href={`mailto:${e.email}`}>{e.email}</a>.</p>}
+          </div>
+        )}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const boite = document.querySelector<HTMLElement>('[data-noms]');
+  const id = new URLSearchParams(location.search).get('travaux');
+  const select = boite?.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+  if (boite && id && select) {
+    const nom = (JSON.parse(boite.dataset.noms!) as Record<string, string>)[id];
+    const option = [...select.options].find((o) => o.value === nom);
+    if (option) select.value = option.value;
+  }
+</script>
+
+<style>
+  .contact { display: grid; gap: 3rem; margin-top: 2.5rem; align-items: start; }
+  @media (min-width: 1024px) { .contact { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+  .contact__cote { display: grid; gap: 1.5rem; }
+  .contact__cote li { padding-block: 0.6rem; }
+  .contact__pieces { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 2px solid var(--c-accent); }
+  .contact__pieces h2 { font-size: var(--t-m); }
+  .contact__pieces p { color: var(--c-discret); }
+  .contact__cote a { display: inline-flex; align-items: center; min-height: 32px; }
+</style>

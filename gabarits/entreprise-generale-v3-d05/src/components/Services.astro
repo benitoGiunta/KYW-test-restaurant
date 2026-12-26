@@ -1,0 +1,86 @@
+---
+// Bloc « services par catégories » (v3, règle R1). GARANTIES :
+// - chaque service de `site.services` apparaît une fois, dans sa catégorie (catégories passées par le socle du métier,
+//   tirées des segments de fiche-metier.json ; sans catégories : une seule liste sans intertitre) ;
+// - le NOM du service est le plus grand texte de son bloc ; une ligne secondaire au plus (première phrase du résumé) ;
+// - chaque service mène à sa page (`base` + id) ; aucun numéro de carte, aucun compteur, aucun libellé descriptif.
+// APPARENCE : libre (classes .services…, variables --services-colonnes). Le gabarit peut passer `titre={null}`.
+import { site } from '../data/site';
+import Photo from './Photo.astro';
+import type { Service } from '../data/types';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  /** Catégories cohérentes avec le métier : [{ nom: 'Construire', services: ['neuf', 'extension'] }]. */
+  categories?: { nom: string; services: string[] }[] | null;
+  /** Route des pages service (une page par id). */
+  base?: string;
+  titre?: string | null;
+  /** Niveau du nom de service (h3 par défaut, sous un h2 de section). */
+  niveau?: 'h2' | 'h3';
+  /** d05, page /services/ : la ligne secondaire liste ce que le service comprend (inclus), au lieu du résumé de l'accueil. */
+  inclus?: boolean;
+  /** d05, révision 2 : une photo de chantier par service (id → chemin), en vignette 4:5 à gauche du nom. */
+  photos?: Record<string, string> | null;
+  class?: string;
+}
+const { categories = null, base = '/services/', titre = 'Services', niveau = 'h3', inclus = false, photos = null, class: classe } = Astro.props;
+const tous = site.services ?? [];
+const parId = new Map(tous.map((s) => [s.id, s]));
+const groupes: { nom: string | null; services: Service[] }[] = categories?.length
+  ? categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => parId.get(id)).filter((s): s is Service => !!s) })).filter((g) => g.services.length)
+  : [{ nom: null, services: tous }];
+// Services oubliés par les catégories : rangés dans une dernière liste plutôt que perdus.
+const ranges = new Set(groupes.flatMap((g) => g.services.map((s) => s.id)));
+const restants = tous.filter((s) => !ranges.has(s.id));
+if (restants.length) groupes.push({ nom: categories?.length ? fr('Autres travaux') : null, services: restants });
+const puces = (s: Service) => (inclus && s.inclus?.length ? s.inclus.slice(0, 3).map((x) => fr(x)) : null);
+const ligne = (s: Service) => { if (inclus && s.inclus?.length) return null; const r = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null; return r && r.length <= 110 ? r : null; };
+const Nom = niveau;
+---
+{tous.length > 0 && (
+  <div class:list={['services', classe]}>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    {groupes.map((g) => (
+      <div class="services__categorie">
+        {g.nom && <p class="services__categorie-nom">{g.nom}</p>}
+        <ul class="services__liste">
+          {g.services.map((s) => (
+            <li class="services__item">
+              <a class:list={['services__lien', { 'services__lien--photo': photos?.[s.id] }]} href={u(`${base}${s.id}/`)}>
+                {photos?.[s.id] && <span class="services__vignette"><Photo src={photos[s.id]} alt="" sizes={inclus ? '(min-width: 900px) 30vw, 100vw' : '(max-width: 639px) 120px, (min-width: 900px) and (max-width: 1199px) 360px, 240px'} largeurs={inclus ? [480, 800] : [120, 240, 480]} cadre={inclus ? 1.5 : 0.8} /></span>}
+                <span class="services__texte">
+                  <Nom class="services__nom">{s.nom}</Nom>
+                  {ligne(s) && <span class="services__ligne">{ligne(s)}</span>}
+                  {puces(s) && <span class="services__puces">{puces(s)!.map((x) => <span>{x}</span>)}</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .services { display: grid; gap: calc(var(--u) * 4); }
+  .services__categorie { display: grid; gap: calc(var(--u) * 1.5); }
+  /* Jury final 2 (F3) : intitulé de famille renforcé (filet encre, capitales espacées), toujours sous les noms. */
+  .services__categorie-nom { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-encre); padding-top: 0.6rem; border-top: 2px solid currentColor; justify-self: start; }
+  .services__puces { display: grid; gap: 0.2rem; font-size: var(--t-texte); color: var(--c-discret); }
+  .services__puces span::before { content: '— '; }
+  .services__liste { display: grid; grid-template-columns: repeat(var(--services-colonnes, auto-fill), minmax(min(100%, 18rem), 1fr)); border-top: 1px solid var(--c-ligne); }
+  .services__item { border-bottom: 1px solid var(--c-ligne); }
+  .services__lien { display: grid; gap: 0.35rem; padding-block: calc(var(--u) * 1.5); padding-inline-end: calc(var(--u) * 2); min-height: 44px; text-decoration: none; color: inherit; }
+  .services__nom { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.1; margin: 0; }
+  .services__lien--photo { grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: calc(var(--u) * 1.5); align-items: start; }
+  .services__texte { display: grid; gap: 0.35rem; }
+  @media (max-width: 639px) { .services__lien--photo { grid-template-columns: 4.5rem minmax(0, 1fr); } }
+  .services__vignette { display: block; overflow: clip; aspect-ratio: 4 / 5; }
+  .services__vignette :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (hover: hover) { .services__lien:hover .services__vignette :global(img) { scale: 1.04; } }
+  .services__ligne { font-size: var(--t-texte); color: var(--c-discret); max-width: 48ch; }
+  .services__lien:hover .services__nom, .services__lien:focus-visible .services__nom { text-decoration: underline; text-underline-offset: 0.15em; }
+</style>

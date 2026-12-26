@@ -1,0 +1,178 @@
+---
+// Page service (R6) : ce que c'est, pour quels travaux (table dont une ligne s'écarte sur sa photo), déroulé avec
+// l'avant et l'après du chantier, réalisations du même type, deux questions, appel pré-rempli.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { TETE, PHOTO_INCLUS, couverture } from '../../data/photos';
+import { SERVICE_TEXTE, INCLUS, questionsDu } from '../../data/fiches';
+import { categories } from '../../data/categories';
+import type { Service } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const lien = u(`/contact/?travaux=${s.id}`);
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const photos = PHOTO_INCLUS[s.id] ?? {};
+const prises = [TETE[s.id], ...Object.values(photos)];
+// Même type d'abord, puis les chantiers dont une photo cite ce service (actifs.json).
+const liees = (site.realisations ?? [])
+  .filter((r) => serviceDe(r)?.id === s.id || r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)))
+  .sort((a, b) => Number(serviceDe(b)?.id === s.id) - Number(serviceDe(a)?.id === s.id));
+const inclus = INCLUS[s.id] ?? [];
+// « Qui suit le chantier ? » n'est plus répété ici (jury 2) : l'équipe est présentée une fois, sur l'accueil.
+const questions = questionsDu(s.id);
+const famille = categories.find((c) => c.services.includes(s.id))?.nom ?? '';
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((x) => x.id === id)!) }));
+const galerie = inclus.map((x, n) => ({ titre: x.titre, photo: photos[n] })).filter((x) => x.photo);
+const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, prises)]));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={TETE[s.id]} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les travaux compris, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class="section">
+    <div class="enveloppe tete" style={`--lmax: ${Math.min(720, site.actifs[TETE[s.id]]?.largeur_max ?? 720)}px`}>
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        {famille && <p class="tete__famille">{famille}</p>}
+        <h1 class="tete__titre">{s.nom}</h1>
+        {(SERVICE_TEXTE[s.id] ?? []).map((t) => <p class="tete__texte">{t}</p>)}
+        <p><a class="bouton bouton--principal" href={lien}>{appel}</a></p>
+      </div>
+      <div class="tete__photo"><Photo src={TETE[s.id]} sizes="(min-width: 1024px) 720px, calc(100vw - 2rem)" prioritaire /></div>
+    </div>
+  </section>
+
+  {inclus.length > 0 && (
+    <section class="section section--teinte">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+        <div class:list={['travaux__bloc', { 'travaux__bloc--cote': galerie.length === 1 }]}>
+          <div class="lignes travaux">
+            {inclus.map((x) => <div class="travaux__ligne"><strong>{x.titre}</strong><span>{x.texte}</span></div>)}
+          </div>
+          {galerie.length > 0 && (
+            <ul class="travaux__galerie" style={`--n: ${galerie.length === 1 ? 1 : galerie.length === 3 ? 3 : 2}`}>
+              {galerie.map((x) => (
+                <li style={`--lmax: ${site.actifs[x.photo]?.largeur_max ?? 1200}px`}>
+                  <Photo src={x.photo} sizes={galerie.length === 1 ? '(min-width: 1024px) 500px, calc(100vw - 2rem)' : galerie.length === 3 ? '(min-width: 1024px) 400px, calc(100vw - 2rem)' : '(min-width: 1024px) 600px, calc(100vw - 2rem)'} largeurs={[480, 800, 1200]} />
+                  <p>{x.titre}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <Deroule titre={fr('Comment se passe le chantier')} appel={{ libelle: appel, href: `/contact/?travaux=${s.id}`, etape: 0 }} />
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section section--teinte">
+      <div class="enveloppe"><RangeeRealisations slugs={liees.map((r) => r.slug)} couvertures={couvertures} titre={fr(liees.every((r) => serviceDe(r)?.id === s.id) ? 'Des chantiers de ce type' : 'Des chantiers avec ces travaux')} /></div>
+    </section>
+  )}
+
+  {questions.length > 0 && (
+    <section class:list={['section', { 'section--teinte': liees.length === 0 }]}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Questions sur ce service')}</h2>
+        <dl class="lignes questions">
+          {questions.map((x) => <div><dt>{x.q}</dt><dd>{x.r}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe sommaire">
+      <h2 class="sommaire__titre">{fr('Les six services')}</h2>
+      <ul class="sommaire__table">
+        {groupes.map((g) => (
+          <li class="sommaire__groupe">
+            <span class="sommaire__famille">{g.nom}</span>
+            <ul>{g.services.map((x) => <li><a href={u(`/services/${x.id}/`)} aria-current={x.id === s.id ? 'page' : undefined}>{x.nom}</a></li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" data-fond="sombre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Votre projet, à votre adresse')}</h2>
+      {site.zone?.communes && <p>{fr(`Nous travaillons à ${liste(site.zone.communes)}.`)}</p>}
+      <p><a class="bouton bouton--principal" href={lien}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { display: grid; gap: 2rem; align-items: start; }
+  /* Jury final : la colonne photo a la largeur de la photo (sous sa largeur_max) et touche le bord droit de la grille. */
+  @media (min-width: 1024px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--lmax), 58%)); gap: 3rem; align-items: center; } }
+  .tete h1 { font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); }
+  .tete__texte { max-width: 60ch; }
+  /* En-tête situé dans la table : famille en petites capitales, filet olive de la ligne ouverte sous le nom. */
+  .tete__famille { font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tete__titre { padding-bottom: 0.75rem; border-bottom: 2px solid var(--c-accent); }
+  .tete__photo :global(img) { width: 100%; max-width: var(--lmax, 720px); aspect-ratio: 4 / 3; object-fit: cover; }
+  /* Jury final3 (768) : une photo plus étroite que la colonne (largeur_max du cahier) est posée à droite sur un plan
+     teinté qui va jusqu'au bord : la colonne est remplie sans agrandir la photo. */
+  .tete__photo { background: var(--c-fond-section); }
+  .tete__photo :global(img) { display: block; margin-left: auto; }
+  /* Travaux : lignes compactes nom | phrase, puis une galerie régulière (même ratio, même hauteur). */
+  .travaux__ligne { display: grid; gap: 0.35rem; padding-block: 0.9rem; }
+  .travaux__ligne strong { font-size: var(--t-m); }
+  .travaux__ligne span { color: var(--c-discret); max-width: 60ch; }
+  @media (min-width: 900px) {
+    .travaux__ligne { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 1.5rem; align-items: baseline; }
+  }
+  /* Jury final : de grandes images, sans vignette isolée. Une seule photo : à côté des lignes, sur 5/12 ;
+     plusieurs : rangée pleine largeur (2 ou 3 colonnes). Chaque vue reste sous sa largeur_max. */
+  .travaux__galerie { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 1.25rem; margin-top: 2rem; }
+  @media (min-width: 700px) { .travaux__galerie { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+  .travaux__galerie li { display: grid; gap: 0.5rem; align-content: start; max-width: var(--lmax); width: 100%; }
+  @media (min-width: 1024px) {
+    .travaux__bloc--cote { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; align-items: start; }
+    .travaux__bloc--cote .travaux__galerie { margin-top: 0; }
+  }
+  .travaux__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .travaux__galerie p { font-size: var(--t-petit); color: var(--c-discret); padding-top: 0.5rem; border-top: 1px solid var(--c-ligne); }
+  /* Sommaire : les six services en table, la page courante marquée du filet olive. */
+  .sommaire { display: grid; gap: 1rem; }
+  .sommaire__titre { font-size: var(--t-l); }
+  .sommaire__table { border-top: 1px solid var(--c-texte); }
+  .sommaire__groupe { display: grid; gap: 0.25rem; padding-block: 0.75rem; border-bottom: 1px solid var(--c-ligne); }
+  .sommaire__famille { font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sommaire__groupe ul { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
+  .sommaire__groupe a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-size: var(--t-m); text-decoration: none; background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat left bottom / 0% 2px; transition: background-size 0.4s cubic-bezier(0.65, 0, 0.35, 1); }
+  .sommaire__groupe a:is(:hover, :focus-visible), .sommaire__groupe a[aria-current] { background-size: 100% 2px; }
+  .sommaire__groupe a[aria-current] { color: var(--c-accent); font-weight: 600; }
+  @media (min-width: 900px) {
+    .sommaire { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 1.25rem; }
+    .sommaire__groupe { grid-template-columns: minmax(0, 2fr) minmax(0, 7fr); column-gap: 1.25rem; align-items: center; }
+  }
+  .questions > div { display: grid; gap: 0.35rem; padding-block: 1rem; }
+  .questions dd { max-width: 62ch; margin: 0; }
+  .questions dt { font-weight: 600; font-size: var(--t-m); }
+  @media (min-width: 900px) {
+    .questions > div { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 1.25rem; }
+  }
+</style>

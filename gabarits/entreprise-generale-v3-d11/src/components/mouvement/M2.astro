@@ -1,0 +1,17 @@
+---
+// Codes M2 et M3 : GSAP + ScrollTrigger chargés À LA DEMANDE (import dynamique), seulement si la page a des
+// éléments [data-motion] et si le visiteur n'a pas demandé de mouvement réduit. M3 ajoute Lenis, sauf si
+// `lenis={false}` (obligatoire quand V3, l'appel urgent, est essentiel : on ne détourne pas la molette).
+interface Props { lenis?: boolean }
+const { lenis = false } = Astro.props;
+---
+<div hidden data-motion-config data-lenis={lenis ? '' : undefined}></div>
+<script>
+  const html = document.documentElement;
+  const els = document.querySelectorAll<HTMLElement>('[data-motion]');
+  const lenis = document.querySelector('[data-motion-config]')?.hasAttribute('data-lenis') ?? false;
+  if (els.length && html.classList.contains('motion')) {
+    const filet = setTimeout(() => els.forEach((el) => el.classList.add('est-visible')), 3000);
+    import('../../motion/gsap').then(({ demarrer }) => demarrer(els, { lenis })).finally(() => clearTimeout(filet));
+  }
+</script>

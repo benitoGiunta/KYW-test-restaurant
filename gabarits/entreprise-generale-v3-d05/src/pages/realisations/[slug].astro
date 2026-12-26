@@ -1,0 +1,165 @@
+---
+// Fiche (R6) : en-tête dans la teinte de la matière, contexte, travaux, photos (séquence si le chantier a des phases),
+// réalisations voisines, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Sequence from '../../components/Sequence.astro';
+import GrandesCartes from '../../components/GrandesCartes.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { fiche, plafond, format, CONTEXTE } from '../../data/d05';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const f = fiche(r.slug)!;
+const service = serviceDe(r);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const enTete = f.enTete !== false;
+const vues = new Set([...(f.sequence ?? []).map((x) => x.photo), ...(enTete ? [f.couverture] : [])]);
+// Les fichiers de 200 px de large ne sont pas montrés.
+// Vue la plus aboutie d'abord : photos finies avant les photos de chantier, ordre des données gardé dans chaque groupe.
+// Révision de collection (R8, « vides entre les étapes ») : un cadre commun par séquence, au format médian de ses vues
+// borné entre 4:5 (ratio du système) et 3:2, photo en cover ; largeur du cadre plafonnée pour qu'aucune vue ne soit peinte
+// au-delà de sa largeur_max (largeur peinte = cadre × max(1, format / ratio du cadre)).
+const seqStyle = (() => {
+  const ps = (f.sequence ?? []).map((x) => x.photo).filter(Boolean);
+  if (ps.length < 2) return undefined;
+  const fm = ps.map((x) => format(x)).sort((a, b) => a - b);
+  const rc = Math.min(1.5, Math.max(0.8, fm[Math.floor(fm.length / 2)]));
+  const wmax = Math.min(...ps.map((x) => (site.actifs[x]?.largeur_max ?? 1600) / Math.max(1, format(x) / rc)));
+  return `--seq-r:${rc.toFixed(3)};--seq-wmax:${Math.floor(wmax)}px`;
+})();
+const galerie = (r.photos ?? []).filter((p) => !vues.has(p) && (site.actifs[p]?.largeur_max ?? 0) > 200)
+  .map((p, i) => ({ p, i, fini: site.actifs[p]?.phase === 'fini' }))
+  .sort((a, b) => Number(b.fini) - Number(a.fini) || a.i - b.i).map((x) => x.p);
+// Voisines : même service d'abord, puis même teinte, puis les autres (trois au plus).
+const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
+// Révision 2 : voisines du même service seulement (consigne de fiche) ; à défaut, la même teinte.
+const memes = autres.filter((x) => serviceDe(x)?.id === service?.id);
+const memeService = memes.length > 0;
+const liees = (memeService ? memes : autres.filter((x) => fiche(x.slug)?.teinte === f.teinte)).slice(0, 2).map((x) => x.slug);
+// Galerie courte (1 ou 2 vues) : posée sous le texte du projet, à la largeur de la colonne, au lieu d'une section à moitié vide.
+const galerieCourte = galerie.length > 0 && galerie.length <= 2;
+// Photo d'en-tête en paysage : format naturel (un 4:5 en cover l'agrandirait au-delà de largeur_max).
+const paysage = format(f.couverture) > 1.05;
+// Postes : chaque poste mène au service qui le comprend.
+const postes = f.postes.map((t) => ({ t, s: (site.services ?? []).find((x) => x.inclus?.includes(t)) })).filter((x) => !!x.s);
+// Jury final 2 (F2) : la photo de tête prend la moitié de la page à fond perdu, bornée par largeur_max (largeur) et
+// largeur_max ÷ format (hauteur, cover sans agrandir) ; prises sombres éclaircies.
+const lmaxTete = site.actifs[f.couverture]?.largeur_max ?? 1200;
+const styleTete = `--f-lmax:${lmaxTete}px;--f-hmax:${Math.floor(lmaxTete / format(f.couverture))}px`;
+// Jury final 3 (F2) : sizes = largeur peinte en cover, max(largeur de boîte, hauteur × format), aux trois plages.
+const fT = format(f.couverture);
+const hT = `min(72vh, ${Math.floor(lmaxTete / fT)}px) * ${fT.toFixed(3)}`;
+const sizesTete = `(min-width: 1200px) max(min(50vw, ${lmaxTete}px), calc(${hT})), (min-width: 900px) max(min(44vw, ${lmaxTete}px), calc(${hT})), ${paysage ? '100vw' : `max(100vw, calc(min(125vw, 70vh) * ${fT.toFixed(3)}))`}`;
+const SOMBRES = new Set(['photos/renovation-03.webp', 'photos/recadrages/renovation-03.webp', 'photos/renovation-01.webp', 'photos/recadrages/renovation-01.webp']);
+const lien = service ? `/contact/?type=${service.id}` : '/contact/';
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={f.couverture}
+  description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : les travaux réalisés en photos.`)}>
+  <section class="section section--serre fond-teinte fiche-tete" data-teinte={f.teinte} style={styleTete}>
+    <div class:list={['enveloppe', 'fiche-tete__grille', { 'fiche-tete__grille--seul': !enTete }]}>
+      <div class="pile panneau">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {service && <p class="fiche-tete__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+      </div>
+      {enTete && <div class:list={['fiche-tete__photo', { 'fiche-tete__photo--paysage': paysage, 'fiche-tete__photo--sombre': SOMBRES.has(f.couverture) }]} style={plafond(f.couverture)}><Photo src={f.couverture} sizes={sizesTete} prioritaire largeurs={[480, 800, 1200]} /></div>}
+    </div>
+  </section>
+
+  <section class="section section--serre fond-enduit" data-teinte={f.teinte}>
+    <div class="enveloppe fiche__grille">
+      <div class="pile"><h2 class="section__titre">{fr('Le projet')}</h2>{r.texte && <p class="fiche__texte">{r.texte}</p>}<p>{fr(CONTEXTE[r.slug] ?? '')}</p>
+        {galerieCourte && <ul class="fiche__galerie fiche__galerie--courte" aria-label={fr('En photos')}>{galerie.map((p) => <li style={plafond(p)}><Photo src={p} sizes="(min-width: 900px) 40vw, 100vw" largeurs={[480, 800, 1200]} /></li>)}</ul>}
+      </div>
+      <div class="pile">
+        <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+        <dl class="fiche__travaux">{f.travaux.map(([t, d]) => <div><dt>{fr(t)}</dt><dd>{fr(d)}</dd></div>)}</dl>
+        {postes.length > 0 && (
+          <div class="fiche__postes"><p class="fiche__postes-titre">{fr('Dans nos services')}</p>
+            <ul>{postes.map((x) => <li><a href={u(`/services/${x.s!.id}/`)}><span>{x.t}</span><span class="fiche__postes-service">{x.s!.nom} →</span></a></li>)}</ul></div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {f.sequence && (
+    <section class="section section--serre">
+      <div class="enveloppe fiche__sequence" style={seqStyle}><Sequence titre={fr('Étape par étape')} etapes={f.sequence.map((x) => ({ titre: fr(x.titre), texte: fr(x.texte), photo: x.photo }))} /></div>
+    </section>
+  )}
+
+  {galerie.length > 2 && (
+    <section class:list={['section', 'section--serre', { 'fond-enduit': !!f.sequence }]}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('En photos')}</h2>
+        <ul class="fiche__galerie">{galerie.map((p) => <li style={plafond(p)}><Photo src={p} sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, 100vw" largeurs={[480, 800, 1200]} cadre={0.8} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section section--serre">
+      <div class="enveloppe"><GrandesCartes slugs={liees} titre={memeService ? fr('Dans le même service') : fr('Réalisations voisines')}
+        lien={service ? { libelle: fr(`Tout le service ${service.nom.charAt(0).toLowerCase()}${service.nom.slice(1)}`), href: `/services/${service.id}/` } : null} /></div>
+    </section>
+  )}
+
+  <section class="section section--serre fond-pierre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr(f.question)}</h2>
+      <p class="fiche__suite">{fr(f.suite)}</p>
+      <p class="fiche__fin"><a class="bouton" href={u(lien)}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fiche-tete__grille { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .fiche-tete__grille { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .fiche-tete__grille--seul { grid-template-columns: minmax(0, 1fr); } }
+  .fiche-tete__service { font-family: var(--f-titre); font-size: var(--t-l); }
+  .fiche-tete__service a { display: inline-flex; align-items: center; min-height: 44px; }
+  .fiche-tete__photo { justify-self: end; width: 100%; }
+  .fiche-tete__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; max-height: 70svh; object-fit: cover; }
+  .fiche-tete__photo--sombre :global(img) { filter: brightness(1.22) contrast(1.04); }
+  @media (min-width: 900px) {
+    .fiche-tete:has(.fiche-tete__photo) { padding-block: 0; }
+    .fiche-tete .fiche-tete__grille:not(.fiche-tete__grille--seul) { width: 100%; max-width: none; grid-template-columns: minmax(0, 1fr) min(50vw, var(--f-lmax)); align-items: center; gap: 0; }
+    .fiche-tete__grille:not(.fiche-tete__grille--seul) > .panneau { margin-block: clamp(1.25rem, 3vh, 3.5rem); margin-inline: max(var(--marge), calc((100vw - var(--largeur)) / 2)) clamp(1.5rem, 4vw, 4rem); }
+    .fiche-tete .fiche-tete__photo { max-width: none !important; margin: 0 !important; justify-self: stretch; height: min(72svh, var(--f-hmax)); align-self: stretch; }
+    .fiche-tete .fiche-tete__photo :global(img) { height: 100%; max-height: none; aspect-ratio: auto; object-fit: cover; }
+    /* Jury final 3 (F0) : titre long (« Transformation d'un bâtiment en pierre ») sans coupure de 900 à 1199 px. */
+    .fiche-tete h1 { font-size: min(var(--t-xxl), 4.2vw); }
+  }
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .fiche-tete .fiche-tete__grille:not(.fiche-tete__grille--seul) { grid-template-columns: minmax(0, 1fr) min(44vw, var(--f-lmax)); }
+  }
+  .fiche__grille { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) { .fiche__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .fiche__texte { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.35; }
+  .fiche__travaux > div { display: grid; gap: 0.3rem; padding-block: 0.9rem; border-bottom: 1px solid var(--c-ligne); }
+  .fiche__travaux > div:first-child { border-top: 4px solid var(--teinte); }
+  .fiche__travaux dt { font-family: var(--f-titre); font-size: var(--t-m); }
+  .fiche__travaux dd { margin: 0; max-width: 52ch; }
+  .fiche-tete__photo--paysage :global(img) { aspect-ratio: auto; height: auto; max-height: none; }
+  .fiche__galerie.fiche__galerie--courte { margin-top: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .fiche__galerie.fiche__galerie--courte :global(img) { aspect-ratio: auto; height: auto; }
+  .fiche__galerie { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - 3rem) / 3))), 1fr)); align-items: start; }
+  .fiche__galerie :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .fiche__fin .bouton { border-color: currentColor; }
+  .fiche__suite { max-width: 52ch; }
+  .fiche__postes { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+  .fiche__postes-titre { font-size: var(--t-petit); color: var(--c-discret); }
+  .fiche__postes ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-ligne); }
+  .fiche__postes a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; min-height: 44px; padding: 0.6rem 0; border-bottom: 1px solid var(--c-ligne); color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .fiche__postes-service { font-size: var(--t-petit); color: var(--c-discret); text-decoration: none; }
+  @media (hover: hover) { .fiche__postes a:hover { text-decoration-thickness: 2px; } }
+</style>

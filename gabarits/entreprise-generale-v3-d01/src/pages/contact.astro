@@ -1,0 +1,41 @@
+---
+// Devis : le numéro est le plus grand texte, puis le formulaire et les coordonnées.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { heuresCourtes, photoEquipe } from '../data/direction';
+import Photo from '../components/Photo.astro';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const communes = (site.zone?.communes ?? []).map((c) => c.charAt(0).toUpperCase() + c.slice(1)).join(' · ');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+---
+<Base colonne title="Demander un devis" type="contact" ariane={ariane}
+  description={fr(`Demandez un devis gratuit à ${e.nom} : décrivez vos travaux en quelques lignes ou appelez le ${tel?.texte}.`)}>
+  <section class="plan plan--noir">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1 class="h1-numero"><span>{fr('Votre devis commence ici')}</span> {tel && <a href={tel.href} data-colonne-numero>{tel.texte}</a>}</h1>
+      <p class="chapeau">{fr('Appelez aux heures de bureau, ou décrivez vos travaux ci-dessous : le formulaire prépare un e-mail avec votre demande, à envoyer depuis votre messagerie.')}</p>
+    </div>
+  </section>
+  <section class="plan plan--gris">
+    <div class="enveloppe devis">
+      <address class="devis__tete devis__carte pile">
+        <div class="devis__photo"><Photo src={photoEquipe} sizes="(min-width: 1240px) 440px, (min-width: 900px) 36vw, 100vw" /></div>
+        {e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {e.adresse && <p><span class="bloc">{e.adresse.rue}</span><span class="bloc">{e.adresse.cp}&nbsp;{e.adresse.commune}</span></p>}
+        {heuresCourtes && <p>{fr(`Bureau : ${heuresCourtes}`)}</p>}
+        {site.zone?.communes && <p>{fr(`Zone de chantiers : ${communes}`)}</p>}
+      </address>
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+    </div>
+  </section>
+  <script>
+    const type = new URLSearchParams(location.search).get('type_travaux');
+    const champ = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    if (type && champ && [...champ.options].some((o) => o.value === type)) champ.value = type;
+  </script>
+</Base>

@@ -1,0 +1,25 @@
+---
+// La signature : le numéro en deux groupes (lien tel:), le devis dessous, les heures d'appel.
+import { site, tel } from '../data/site';
+import { heuresCourtes } from '../data/direction';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { class?: string; devis?: string | null; titre?: string | null; zone?: boolean }
+const { class: classe, devis = '/contact/', titre = null, zone = false } = Astro.props;
+const maj = (c: string) => c.charAt(0).toUpperCase() + c.slice(1);
+const communes = zone ? site.zone?.communes?.map(maj) ?? null : null;
+---
+{tel && (
+  <div class:list={['colonne', classe]} data-colonne-numero>
+    {titre && <p class="colonne__titre">{titre}</p>}
+    <a class="colonne__numero" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>{tel.texte}</a>
+    {heuresCourtes && <p class="colonne__heures">{fr(`On décroche : ${heuresCourtes}`)}</p>}
+    {devis && <a class="bouton bouton--principal colonne__devis" href={u(devis)}>Demander un devis</a>}
+    {communes && communes.length > 0 && (
+      <div class="colonne__zone">
+        <p class="colonne__zone-titre">{fr('Zone de chantiers')}</p>
+        <ul>{communes.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    )}
+  </div>
+)}

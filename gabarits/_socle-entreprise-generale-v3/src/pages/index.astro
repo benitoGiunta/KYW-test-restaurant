@@ -1,0 +1,95 @@
+---
+// Accueil du socle « entreprise générale » : ouverture, services par catégories (R1), réalisations (R7), déroulé (R5),
+// l'entreprise (fondateur, équipe, engagements, capacités), zone et horaires, questions fréquentes.
+// Une section sans donnée disparaît. La fiche n'a pas d'arborescence : ces matières n'ont pas de page propre.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Personne from '../components/Personne.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import Services from '../components/Services.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Deroule from '../components/Deroule.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const photoHeros = site.realisations?.[0]?.photos?.[0] ?? null;
+const commune = e.adresse?.commune ?? null;
+---
+<Base type="accueil" image={photoHeros} faq={site.faq}
+  description={fr(`${e.nom} construit, rénove et agrandit à ${commune} et environs : devis gratuit et chantier suivi sur place.`)}>
+  <section class="section heros">
+    <div class="enveloppe pile">
+      <h1>{fr(`Construction et rénovation à ${commune}`)}</h1>
+      {e.slogan && <p class="chapeau">{e.slogan}</p>}
+      <div class="actions">
+        {principal && <a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a>}
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+    {photoHeros && (
+      <div class="enveloppe cadre" style="--ratio: 16 / 9; margin-top: 2rem">
+        <Photo src={photoHeros} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire />
+      </div>
+    )}
+  </section>
+
+  <section class="section" id="services">
+    <div class="enveloppe">
+      <Services categories={categories} titre="Services" />
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre="Réalisations" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <Deroule titre={fr('Comment se passe le chantier')} appel={principal?.libelle_court ? { libelle: principal.libelle_court, href: '/contact/', etape: 0 } : null} />
+    </div>
+  </section>
+
+  {(fondateur || site.engagements) && (
+    <section class="section" id="entreprise">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('L’entreprise')}</h2>
+        {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`)}</p>}
+        {site.equipe && <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="(min-width: 1024px) 22vw, 100vw" />)}</ul>}
+        {site.engagements && (
+          <>
+            <h3>Nos engagements</h3>
+            <ul class="grille">{site.engagements.map((g) => <li><p><strong>{g.titre}</strong></p>{g.texte && <p>{g.texte}</p>}</li>)}</ul>
+          </>
+        )}
+        {site.certifications && (
+          <>
+            <h3>{fr('Inscription et capacités')}</h3>
+            <ul class="pile">{site.certifications.map((c) => <li><strong>{c.nom}</strong>{c.detail && <span>{fr(` : ${c.detail}.`)}</span>}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section" data-fond="sombre" id="zone">
+    <div class="enveloppe grille">
+      <div class="pile">
+        <h2 class="section__titre">Nous joindre</h2>
+        {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+      <Horaires />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe"><Faq items={site.faq} /></div>
+  </section>
+</Base>

@@ -1,0 +1,72 @@
+---
+// Bloc « services par catégories » (v3, règle R1). GARANTIES :
+// - chaque service de `site.services` apparaît une fois, dans sa catégorie (catégories passées par le socle du métier,
+//   tirées des segments de fiche-metier.json ; sans catégories : une seule liste sans intertitre) ;
+// - le NOM du service est le plus grand texte de son bloc ; une ligne secondaire au plus (première phrase du résumé) ;
+// - chaque service mène à sa page (`base` + id) ; aucun numéro de carte, aucun compteur, aucun libellé descriptif.
+// APPARENCE : libre (classes .services…, variables --services-colonnes). Le gabarit peut passer `titre={null}`.
+import { site } from '../data/site';
+import type { Service } from '../data/types';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  /** Catégories cohérentes avec le métier : [{ nom: 'Construire', services: ['neuf', 'extension'] }]. */
+  categories?: { nom: string; services: string[] }[] | null;
+  /** Route des pages service (une page par id). */
+  base?: string;
+  titre?: string | null;
+  /** Niveau du nom de service (h3 par défaut, sous un h2 de section). */
+  niveau?: 'h2' | 'h3';
+  class?: string;
+  /** d10 : ce que comprend le service, sous son nom (affiché quand son côté est choisi). */
+  detail?: ((s: Service) => string | [string, string] | null) | null;
+}
+const { categories = null, base = '/services/', titre = 'Services', niveau = 'h3', class: classe, detail = null } = Astro.props;
+const tous = site.services ?? [];
+const parId = new Map(tous.map((s) => [s.id, s]));
+const groupes: { nom: string | null; services: Service[] }[] = categories?.length
+  ? categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => parId.get(id)).filter((s): s is Service => !!s) })).filter((g) => g.services.length)
+  : [{ nom: null, services: tous }];
+// Services oubliés par les catégories : rangés dans une dernière liste plutôt que perdus.
+const ranges = new Set(groupes.flatMap((g) => g.services.map((s) => s.id)));
+const restants = tous.filter((s) => !ranges.has(s.id));
+if (restants.length) groupes.push({ nom: categories?.length ? fr('Autres travaux') : null, services: restants });
+const ligne = (s: Service) => { const r = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null; return r && r.length <= 110 ? r : null; };
+const Nom = niveau;
+---
+{tous.length > 0 && (
+  <div class:list={['services', classe]}>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    {groupes.map((g) => (
+      <div class="services__categorie" data-categorie={g.nom?.toLowerCase()}>
+        {g.nom && <p class="services__categorie-nom">{g.nom}</p>}
+        <ul class="services__liste">
+          {g.services.map((s) => (
+            <li class="services__item">
+              <a class="services__lien" href={u(`${base}${s.id}/`)}>
+                <Nom class="services__nom">{s.nom}</Nom>
+                {ligne(s) && <span class="services__ligne">{ligne(s)}</span>}
+              </a>
+              {detail && detail(s) && (Array.isArray(detail(s))
+                ? <p class="services__inclus"><span class="services__inclus-tete">{detail(s)![0]}</span><span class="services__inclus-suite">{detail(s)![1]}</span></p>
+                : <p class="services__inclus">{detail(s)}</p>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .services { display: grid; gap: calc(var(--u) * 4); }
+  .services__categorie { display: grid; gap: calc(var(--u) * 1.5); }
+  .services__categorie-nom { font-size: var(--t-texte); color: var(--c-discret); }
+  .services__liste { display: grid; grid-template-columns: repeat(var(--services-colonnes, auto-fill), minmax(min(100%, 18rem), 1fr)); border-top: 1px solid var(--c-ligne); }
+  .services__item { border-bottom: 1px solid var(--c-ligne); }
+  .services__lien { display: grid; gap: 0.35rem; padding-block: calc(var(--u) * 1.5); padding-inline-end: calc(var(--u) * 2); min-height: 44px; text-decoration: none; color: inherit; }
+  .services__nom { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.1; margin: 0; }
+  .services__ligne { font-size: var(--t-texte); color: var(--c-discret); max-width: 48ch; }
+  .services__lien:hover .services__nom, .services__lien:focus-visible .services__nom { text-decoration: underline; text-underline-offset: 0.15em; }
+</style>

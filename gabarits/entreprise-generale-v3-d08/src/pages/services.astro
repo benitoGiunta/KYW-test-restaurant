@@ -1,0 +1,71 @@
+---
+// Liste des services par catégories (R1) : sections par service (ancres), puis le déroulé. La FAQ générale reste
+// sur l'accueil ; JSON-LD BreadcrumbList et Service produits par SEO.astro.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Deroule from '../components/Deroule.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { etapesService } from '../data/pages';
+import { serviceDe } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const premier = site.services?.[0] ?? null;
+const inclusPropres = (s: { resume: string | null; inclus: string[] | null }) => (s.inclus ?? []).filter((i) => !(s.resume ?? '').toLowerCase().includes(i.toLowerCase()));
+const chantiersDu = (id: string) => (site.realisations ?? []).filter((r) => serviceDe(r)?.id === id);
+const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ?? []).filter((s) => c.services.includes(s.id)) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={premier?.photo}
+  service={premier ? { nom: premier.nom, description: premier.resume } : null}
+  description={fr(`Construction neuve, rénovation, extensions, toiture et abords : ce que comprend chaque service ${de(e.nom)}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      {e.presentation && <p class="chapeau">{fr(e.presentation)}</p>}
+    </div>
+  </section>
+
+  {groupes.map((g, n) => (
+    <section class:list={['section', n % 2 === 0 && 'section--grise']} id={`cat-${g.nom.toLowerCase()}`}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{g.nom}</h2>
+        <div class="services-cartes">
+          {g.services.map((s) => (
+            <article class="service-carte" id={s.id}>
+              {s.photo && <div class="cadre service-carte__photo"><Photo src={s.photo} sizes="(min-width: 1024px) 520px, 100vw" /></div>}
+              <div class="service-carte__corps">
+                <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                {s.resume && <p>{s.resume}</p>}
+                {/* Final 3 (F2) : sans sommaire en tête ; une puce déjà dite par le résumé n'est pas répétée. */}
+                {inclusPropres(s).length > 0 && <ul class="liste-travaux">{inclusPropres(s).map((i) => <li>{i}</li>)}</ul>}
+                {chantiersDu(s.id).length > 0 && <p class="service-carte__chantiers">{fr('Chantiers : ')}{chantiersDu(s.id).map((r, i) => <>{i > 0 && ', '}<a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></>)}</p>}
+                {s.prix && <p><strong>{s.prix}</strong></p>}
+                <p><a class="lien" href={u(`/services/${s.id}/`)}>{fr(`Voir le service ${s.nom.toLowerCase()}`)}</a></p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe"><Deroule etapes={etapesService()} titre={fr('Comment se passe le chantier')} /></div>
+    </section>
+  )}
+
+  {principal && (
+    <section class="section section--sombre" data-fond="sombre">
+      <div class="enveloppe appel-bande">
+        <h2 class="section__titre">{fr('Un projet parmi ces travaux ?')}</h2>
+        <p>{fr('Décrivez-le en quelques lignes, avec plans ou photos si vous en avez : le devis est gratuit, clair et détaillé.')}</p>
+        <p><a class="bouton bouton--inverse" href={u('/contact/')}>{principal.libelle_court}</a></p>
+      </div>
+    </section>
+  )}
+</Base>

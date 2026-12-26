@@ -1,0 +1,87 @@
+---
+// R6 : bande du service, pour quels projets, postes compris, déroulé, réalisations, questions, appel pré-rempli.
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Deroule from '../../components/Deroule.astro';
+import Faq from '../../components/Faq.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { bande, cadrage } from '../../data/photos';
+import { serviceDe } from '../../data/metier';
+import { projets, conseils, titresConseils, exemple } from '../../data/textes';
+import type { Service } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const versDevis = u(`/contact/?service=${s.id}`);
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Révision 2 (jury p2) : une réalisation dont le service principal est un autre service n'apparaît plus (combles sur
+// Rénovation), sauf s'il faut compléter jusqu'à deux.
+const parPhoto = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)));
+const propres = parPhoto.filter((r) => { const m = serviceDe(r)?.id; return !m || m === s.id; });
+const liees = (propres.length >= 2 ? propres : parPhoto).map((r) => r.slug);
+const question = ['construction-neuve', 'extensions', 'renovation'].includes(s.id) ? 'Qui suit le chantier' : 'Le devis est-il gratuit';
+// Révision 2 (jury p2) : deux questions par page (la question propre au service, puis la zone d'intervention).
+const faq = (site.faq ?? []).filter((x: any) => x.q.startsWith(question) || x.q.startsWith('Où intervenez-vous'));
+const bons = (conseils[s.id] ?? []).map((id) => ({ titre: titresConseils[id], texte: exemple(id) })).filter((x) => x.texte);
+const texte = projets[s.id]?.texte ?? [];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={bande[s.id]} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les postes compris, le déroulé du chantier et des réalisations en photos.`)}>
+  <Tete titre={s.nom} photo={bande[s.id]} position={cadrage[s.id]} ariane={ariane} variante="page">
+    {texte[0] && <p>{texte[0]}</p>}
+    <p><a class="bouton bouton--principal" href={versDevis}>{appel}</a></p>
+  </Tete>
+
+  {s.inclus && (
+    <section class="section">
+      <div class="enveloppe duo">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+          {projets[s.id]?.titre && <p class="sous-titre">{projets[s.id].titre}</p>}
+        </div>
+        <ul class="lignes">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section blanc">
+      <div class="enveloppe"><Deroule titre={fr('De l’échange au chantier')} appel={{ libelle: appel, href: versDevis, etape: 0 }} /></div>
+    </section>
+  )}
+
+  {(bons.length > 0 || texte[1]) && (
+    <section class="section">
+      <div class:list={['enveloppe', { duo: (bons.length + (texte[1] ? 1 : 0)) === 1 }]}>
+        <h2 class="section__titre">{fr('Bon à savoir')}</h2>
+        <ul class="conseils">
+          {texte[1] && <li><h3>{fr('Préparer votre demande')}</h3><p>{texte[1]}</p></li>}
+          {bons.map((x) => <li><h3>{x.titre}</h3><p>{x.texte}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section blanc">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} class="rea-grille rea-grille--remplie" titre={fr('Des chantiers de ce type')} max={6} tailles="(min-width: 1024px) min(54vw, 800px), (min-width: 640px) 60vw, 100vw" /></div>
+    </section>
+  )}
+
+  {faq.length > 0 && (
+    <section class="section"><div class="enveloppe"><Faq items={faq} titre={fr(faq.length > 1 ? 'Questions fréquentes' : 'Une question fréquente')} /></div></section>
+  )}
+
+  <section class="section nuit">
+    <div class="enveloppe fin">
+      <h2 class="section__titre">{fr('Décrivez-nous vos travaux')}</h2>
+      <p><a class="bouton bouton--principal" href={versDevis}>{appel}</a></p>
+    </div>
+  </section>
+</Base>

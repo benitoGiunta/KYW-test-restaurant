@@ -1,0 +1,265 @@
+---
+// Page réalisation type (v3, règle R6) : sections distinctes, de haut en bas :
+// 1. en-tête : le NOM de la réalisation et le SERVICE en grand, lien vers la page service ; 2. le contexte (texte des
+// données, 2 à 3 phrases) ; 3. les travaux réalisés (caractéristiques des données) ; 4. la galerie ordonnée (vue la
+// plus aboutie d'abord, rangées régulières, chaque photo une fois) ; 5. les réalisations liées ; 6. l'appel.
+// Aucune ligne sans donnée (commune, année, état) ; aucun compte ni état de photos dans le texte ; pas de page
+// « photos partout, presque pas de texte » : sans texte, la page reste courte et c'est assumé.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Sequence from '../../components/Sequence.astro';
+import ClicheTrait from '../../components/ClicheTrait.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { PHOTO } from '../../data/trait-annexe';
+import { SOMBRES } from '../../data/choix';
+import { floue, etapeDe, servicesDe, inclusCites, legendeOuvrage, formatDe, projetDe, servicesPhoto, travauxDe } from '../../data/pages';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+// Service de la réalisation : celui que ses photos citent le plus (data/metier.ts).
+const service = serviceDe(r);
+const idService = service?.id ?? null;
+const devis = idService ? `/contact/?service=${idService}` : '/contact/';
+const [premiere, ...galerie] = r.photos ?? [];
+// Variante de signature : la photo du trait porte ses trois parties, chacune nommée par son service.
+const avecTrait = premiere === PHOTO;
+// Travaux réalisés : chaque service que les photos montrent, avec les lignes que le texte et les sujets citent.
+// Final 2 (F1) : sans ligne citée, les ouvrages que les photos de CE chantier montrent pour ce service (jamais l'accroche
+// du service, recopiée de page en page).
+const ouvrages = (id: string) => [...new Set((r.photos ?? []).filter((p) => servicesPhoto(p).includes(id) && !/^avant travaux/i.test(legendeOuvrage(p) ?? '')).map((p) => legendeOuvrage(p)).filter(Boolean) as string[])].slice(0, 3);
+const travauxAuto = servicesDe(r, idService).map((id) => ({ s: site.services!.find((x) => x.id === id)!, lignes: inclusCites(r, id).length ? inclusCites(r, id) : ouvrages(id) }));
+// Final 3 (F0, F1) : la table TRAVAUX (pages.ts) donne une phrase propre par service ; sinon l'ancien calcul.
+const travaux = travauxDe(r.slug)?.map((t) => ({ s: site.services!.find((x) => x.id === t.id)!, lignes: [t.texte] })).filter((t) => t.s) ?? travauxAuto;
+const projet = projetDe(r.slug);
+const temps = projet ? [[fr('Au départ'), projet[0]], [fr('Les travaux'), projet[1]], [fr('Le résultat'), projet[2]]] : [];
+// Galerie : séquence si au moins trois vues nettes de chantier en cours (dans l'ordre du dossier), sinon grille.
+// Révision 1 : seules les photos de la table ETAPES (vérifiées une à une) forment la suite, dans l'ordre des phases.
+const phases = galerie.filter((p) => etapeDe(p) && !floue(p)).sort((a, b) => etapeDe(a)!.rang - etapeDe(b)!.rang);
+const enSequence = phases.length >= 3;
+const reste = enSequence ? galerie.filter((p) => !phases.includes(p)) : galerie;
+// Révision 2 (F1, F2) : la tête est toujours une PHOTO du chantier fini, jamais plus large que sa largeur utile.
+// Couverture sous 1000 px de largeur utile (ou floue) : elle est montrée en duo avec la vue suivante, chacune bornée.
+const lmax = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
+const duo = premiere && (lmax(premiere) < 1000 || floue(premiere)) ? (reste.find((p) => !floue(p)) ?? reste[0] ?? null) : null;
+const tete = [premiere, duo].filter(Boolean) as string[];
+const grille = reste.filter((p) => p !== duo);
+const sombre = (p: string) => SOMBRES.includes(p);
+const etapes = phases.map((p) => ({ titre: fr(etapeDe(p)!.titre), texte: fr(etapeDe(p)!.texte), photo: p }));
+// Trois réalisations liées : même service d'abord, puis celles dont les photos montrent ce service.
+const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
+const proches = [...autres.filter((x) => serviceDe(x)?.id === idService), ...autres.filter((x) => serviceDe(x)?.id !== idService && x.photos?.some((p) => servicesDe(r, idService).some((id) => site.actifs[p]?.services?.includes(id))))];
+// Final 2 (F2) : toujours trois chantiers (complétés par les autres, dans l'ordre du dossier) ; titre général si mêlés.
+const liees = [...new Set([...proches, ...autres].map((x) => x.slug))].slice(0, 3);
+const memeService = liees.every((sl) => serviceDe(autres.find((x) => x.slug === sl)!)?.id === idService);
+// Révision finale (revue de collection, F1 R8) : une tête dont les photos, bornées à leur largeur utile et à ~640 px de
+// haut, couvrent moins des trois quarts de la rangée (duo de portraits du bâtiment en pierre) prend le projet et les
+// travaux à côté, dans un plan gris ; la rangée est pleine et la section grise du dessous n'est plus rendue.
+const largeurTete = tete.reduce((t, p) => t + Math.min(lmax(p), 640 * formatDe(p)), 0) + (tete.length - 1) * 24;
+// Vues bornées à 300 px ou moins (combles) : chaque vue posée à côté de sa légende, pour remplir la rangée.
+const petites = grille.length > 1 && grille.every((p) => lmax(p) <= 300);
+const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
+  description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
+  <section class="section">
+    <div class="enveloppe realisation__tete">
+      <FilAriane etapes={ariane} />
+      <h1>{r.titre}</h1>
+      {service && <p class="realisation__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+      {[r.commune, r.annee].some(Boolean) && <p class="chapeau">{[r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+    </div>
+    {premiere && (
+      <div class="enveloppe realisation__principale">
+        <div class:list={['realisation__tete-rangee', cote && 'realisation__tete-rangee--cote']}>
+        <div class:list={['realisation__tete-photos', tete.length > 1 && 'realisation__tete-photos--duo']} style={cote ? `--n:${tete.length}` : undefined}>
+          {tete.map((p, i) => (
+            <div class:list={['cadre-trait', sombre(p) && 'photo-eclaircie']} style={`max-width:${lmax(p)}px`}>
+              <Photo src={p} sizes={tete.length > 1 ? `(min-width: 1200px) ${Math.min(568, lmax(p))}px, (min-width: 640px) 50vw, calc(100vw - 2rem)` : `(min-width: 1200px) ${Math.min(1152, lmax(p))}px, calc(100vw - 2rem)`} prioritaire={i === 0} />
+            </div>
+          ))}
+        </div>
+        {cote && (
+          <aside class="realisation__cote pile" aria-label={fr('Le projet')}>
+            {r.texte && <h2 class="realisation__cote-titre">{fr('Le projet')}</h2>}
+            {r.texte && <p class="realisation__texte">{r.texte}</p>}
+            {temps.length > 0 && <dl class="realisation__temps">{temps.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>}
+            {travaux.length > 0 && <h2 class="realisation__cote-titre">{fr('Les travaux réalisés')}</h2>}
+            {travaux.length > 0 && (
+              <ul class="realisation__travaux">
+                {travaux.map((t) => (
+                  <li>
+                    <a class="realisation__poste" href={u(`/services/${t.s.id}/`)}>{t.s.nom}</a>
+                    {t.lignes.length > 0 ? <span>{t.lignes.join(' · ')}</span> : t.s.resume && <span>{t.s.resume}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
+        )}
+        </div>
+      </div>
+    )}
+  </section>
+
+  {!cote && (r.texte || travaux.length > 0) && (
+    <section class="section section--grise">
+      <div class="enveloppe realisation__grille">
+        {r.texte && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Le projet')}</h2>
+            <p class="realisation__texte">{r.texte}</p>
+            {temps.length > 0 && <dl class="realisation__temps">{temps.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>}
+          </div>
+        )}
+        {travaux.length > 0 && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+            <ul class="realisation__travaux">
+              {travaux.map((t) => (
+                <li>
+                  <a class="realisation__poste" href={u(`/services/${t.s.id}/`)}>{t.s.nom}</a>
+                  {t.lignes.length > 0 ? <span>{t.lignes.join(' · ')}</span> : t.s.resume && <span>{t.s.resume}</span>}
+                </li>
+              ))}
+            </ul>
+            {/* Final 3 (F1, F2) : vues bornées à 200-300 px (combles) posées sous les travaux, à leur taille, sans grande boîte. */}
+            {petites && !cote && (
+              <ul class="realisation__mini" aria-label={fr('En photos')}>{grille.map((p) => (
+                <li><figure>
+                  <div class:list={[sombre(p) && 'photo-eclaircie']} style={`max-width:${lmax(p)}px`}><Photo src={p} sizes={`${Math.round(lmax(p))}px`} /></div>
+                  {legendeOuvrage(p) && <figcaption>{legendeOuvrage(p)}</figcaption>}
+                </figure></li>
+              ))}</ul>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {avecTrait && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Qui a fait quoi sur cette annexe')}</h2>
+        <ClicheTrait fiche sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" />
+      </div>
+    </section>
+  )}
+
+  {enSequence && (
+    <section class="section">
+      <div class="enveloppe"><Sequence etapes={etapes} titre={fr('Le chantier, dans l’ordre')} /></div>
+    </section>
+  )}
+
+  {grille.length > 0 && !(petites && !cote) && (
+    <section class:list={['section', (enSequence || avecTrait || cote) && 'section--grise']}>
+      <div class:list={['enveloppe', grille.length === 1 && 'realisation__vues--une']}>
+        <h2 class="section__titre">{enSequence ? fr('Autres vues') : fr('En photos')}</h2>
+        <ul class:list={['realisation__galerie', grille.length === 1 && 'realisation__galerie--une', petites && 'realisation__galerie--petites']} style={`--n:${Math.min(grille.length, 3)}`}>{grille.map((p) => (
+          <li><figure>
+            <div class:list={[sombre(p) && 'photo-eclaircie']}><Photo src={p} sizes={`(min-width: 1024px) ${Math.min(368, lmax(p))}px, (min-width: 640px) ${Math.min(Math.round(lmax(p)), 600)}px, calc(100vw - 2rem)`} /></div>
+            {legendeOuvrage(p) && <figcaption>{legendeOuvrage(p)}</figcaption>}
+          </figure></li>
+        ))}</ul>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class:list={['section', !(grille.length > 0 && (enSequence || avecTrait || cote)) && !(petites && !cote) && 'section--grise']}>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={service && memeService ? fr(`Autres chantiers : ${service.nom.toLowerCase()}`) : fr('Autres chantiers')} /></div>
+    </section>
+  )}
+
+  <section class="section realisation__fin" data-fond="sombre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un projet comparable ?')}</h2>
+      {service && <p>{fr(`Décrivez-le : la demande part avec « ${service.nom} » déjà choisi.`)}</p>}
+      <p><a class="bouton bouton--principal realisation__appel" href={u(devis)}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .realisation__tete { display: grid; gap: var(--u); }
+  .realisation__tete h1 { margin: 0; }
+  .realisation__service { font: 600 var(--t-l)/1.15 var(--f-titre); }
+  .realisation__service a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: var(--trait); }
+  .realisation__principale { margin-top: calc(var(--u) * 3); }
+  .realisation__tete-photos { display: grid; gap: calc(var(--u) * 1.5); }
+  .realisation__tete-photos > .cadre-trait { width: 100%; }
+  .realisation__tete-photos :global(img) { display: block; width: 100%; height: auto; max-height: 75svh; object-fit: cover; }
+  @media (min-width: 640px) {
+    .realisation__tete-photos--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .realisation__tete-photos--duo :global(img) { max-height: none; }
+  }
+  .realisation__galerie figure { display: grid; gap: 0.5rem; margin: 0; }
+  .realisation__galerie figcaption { color: var(--c-discret); max-width: 40ch; }
+  .realisation__galerie--une { max-width: 46rem; }
+  .realisation__temps { display: grid; gap: calc(var(--u) * 1.25); margin: 0; }
+  .realisation__temps > div { display: grid; gap: 0.35rem; padding-top: var(--u); border-top: var(--trait) solid var(--c-texte); }
+  .realisation__temps dt { font: 600 var(--t-m)/1.2 var(--f-titre); }
+  .realisation__temps dd { margin: 0; max-width: 60ch; }
+  .section--grise .realisation__temps > div { padding: var(--u) calc(var(--u) * 1.25); background: var(--c-fond); border-top: 3px solid var(--c-texte); }
+  .realisation__grille { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 1024px) { .realisation__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .realisation__texte { max-width: 52ch; font-size: var(--t-m); }
+  .realisation__mini { list-style: none; margin: calc(var(--u) * 1.5) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--u) calc(var(--u) * 1.5); }
+  .realisation__mini figure { margin: 0; display: grid; gap: 0.5rem; }
+  .realisation__mini figure > div { width: 100%; }
+  .realisation__mini :global(img) { display: block; width: 100%; height: auto; }
+  .realisation__mini figcaption { max-width: 200px; font-size: var(--t-s, 0.875rem); color: var(--c-discret); line-height: 1.35; }
+  .realisation__travaux li { display: grid; gap: 0.25rem; padding-block: 0.75rem; border-top: var(--trait) solid var(--c-texte); }
+  .realisation__conseil { display: grid; gap: 0.5rem; max-width: 60ch; padding-top: var(--u); border-top: var(--trait) solid var(--c-texte); }
+  .realisation__poste { display: inline-flex; align-items: center; min-height: 32px; font: 600 var(--t-m)/1.25 var(--f-titre); color: inherit; text-underline-offset: 0.2em; }
+  .realisation__travaux span { color: var(--c-discret); }
+  .section--grise .realisation__travaux { display: grid; gap: 0.5rem; }
+  .section--grise .realisation__travaux li { padding: 0.75rem 1rem; background: var(--c-fond); border-top: 0; }
+  .realisation__galerie { display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: minmax(0, 1fr); }
+  /* Révision finale (R8) : autant de colonnes que de photos (3 au plus) ; jamais une rangée à moitié vide. */
+  @media (min-width: 640px) { .realisation__galerie { grid-template-columns: repeat(min(var(--n, 2), 2), minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .realisation__galerie { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } }
+  .realisation__galerie :global(img) { box-shadow: 0.75rem 0.75rem 0 0 var(--c-fond-section); }
+  .section--grise .realisation__galerie :global(img) { box-shadow: 0.75rem 0.75rem 0 0 var(--c-fond); }
+  @media (min-width: 640px) {
+    .realisation__galerie--petites figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: calc(var(--u) * 1.5); padding: var(--u); background: var(--c-fond-section); }
+    .section--grise .realisation__galerie--petites figure { background: var(--c-fond); }
+    .realisation__galerie--petites :global(img) { width: var(--lmax, 200px); box-shadow: none; }
+    .realisation__galerie--petites figcaption { color: var(--c-texte); font-size: var(--t-m); line-height: 1.35; }
+  }
+  /* Une seule vue : intertitre à gauche, photo et légende à droite (la rangée est occupée des deux côtés). */
+  @media (min-width: 900px) {
+    .realisation__vues--une { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: calc(var(--u) * 3); align-items: start; }
+    .realisation__vues--une .realisation__galerie--une { max-width: none; }
+  }
+  /* Tête à côté : photos bornées à gauche, projet et travaux dans un plan gris à droite. */
+  .realisation__tete-rangee { display: grid; gap: calc(var(--u) * 2); }
+  /* Final 2 (F0) : colonne latérale à partir de 1200 px seulement, jamais sous 280 px ; dessous, projet sous les photos. */
+  @media (min-width: 1200px) {
+    .realisation__tete-rangee--cote { grid-template-columns: minmax(0, auto) minmax(300px, 1fr); align-items: stretch; gap: calc(var(--u) * 3); }
+    .realisation__tete-rangee--cote .realisation__tete-photos--duo { grid-template-columns: repeat(var(--n, 2), auto); }
+    .realisation__tete-rangee--cote .realisation__tete-photos > .cadre-trait { width: auto; }
+    .realisation__tete-rangee--cote .realisation__tete-photos :global(img) { max-height: min(40rem, 75svh); width: auto; max-width: 100%; }
+  }
+  .realisation__cote { align-content: start; padding: calc(var(--u) * 2.5) calc(var(--u) * 2.5) calc(var(--u) * 3); background: var(--c-fond-section); border-top: 3px solid var(--c-texte); }
+  .realisation__cote-titre { font-size: var(--t-l); margin: 0; }
+  .realisation__cote-titre:not(:first-child) { margin-top: calc(var(--u) * 1.5); }
+  .realisation__cote .realisation__travaux li { border-top-color: var(--c-ligne); }
+  .realisation__galerie :global(img) { display: block; width: 100%; max-width: var(--lmax, 100%); aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 640px) { .realisation__galerie--une { grid-template-columns: minmax(0, 1fr); } }
+  .realisation__galerie--une :global(img) { aspect-ratio: auto; height: auto; }
+  .realisation__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
+  .realisation__appel { background: var(--c-texte-sombre); color: var(--c-fond-sombre); border-color: var(--c-texte-sombre); }
+</style>

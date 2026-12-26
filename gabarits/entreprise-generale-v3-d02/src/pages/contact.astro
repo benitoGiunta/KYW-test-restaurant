@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const noms = JSON.stringify(Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom])));
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane} action={null}
+  description={fr(`Demander un devis à ${e.nom}, à Malonne : formulaire, téléphone, e-mail et horaires.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{p?.libelle_court ?? 'Contact'}</h1>
+      <p class="chapeau">{fr('Quelques lignes sur les travaux, et nous vous conseillons.')}</p>
+    </div>
+  </section>
+  <section class="section fond-blanc">
+    <div class="enveloppe contact">
+      <div class="contact__form teinte-canard" data-services={noms}>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Préparer ma demande de devis" titreSucces={fr("Votre demande est prête : envoyez-la, copiez-la ou appelez")} photosEnReponse />}
+      </div>
+      <aside class="contact__coord teinte-sable pile" aria-label="Autres moyens de contact">
+        <p>{fr('Le téléphone pour un premier échange, l’e-mail pour envoyer plans et photos des lieux.')}</p>
+        {tel && <p class="contact__tel"><a href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        {site.zone?.communes && <p>{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</p>}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Jury final p2 (F1 usabilité) : aucune demande ne part de la page (pas de serveur) ; l'envoi par messagerie, la copie
+  // de la demande et l'appel sont posés au même niveau, pour qu'une demande ne se perde pas sans messagerie configurée.
+  const succes = document.querySelector<HTMLElement>('.formulaire__succes');
+  const rangee = succes?.querySelector<HTMLElement>('.formulaire__ouvrir');
+  if (succes && rangee) {
+    rangee.classList.add('contact__envoi');
+    const appel = succes.querySelector<HTMLAnchorElement>('.formulaire__appel a');
+    if (appel) { rangee.append(appel); succes.querySelector('.formulaire__appel')?.remove(); }
+  }
+  // Arrivée depuis une page service : le type de travaux est déjà choisi.
+  const bloc = document.querySelector<HTMLElement>('[data-services]');
+  const id = new URLSearchParams(location.search).get('service');
+  const nom = id && bloc ? JSON.parse(bloc.dataset.services!)[id] : null;
+  const champ = bloc?.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+  if (champ && nom) {
+    const option = [...champ.options].find((o) => o.text.trim() === nom.trim());
+    if (option) champ.value = option.value;
+  }
+</script>
+
+<style>
+  .contact { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: calc(var(--u) * 6); } }
+  .contact__form, .contact__coord { border: 1px solid var(--c-ligne); border-top: 6px solid var(--teinte); padding: clamp(1rem, 3vw, 2.5rem); box-shadow: var(--ombre); background: var(--c-fond); }
+  /* Révision 1 : le récapitulatif (cadre sable) est droit et détaché du formulaire, aligné sur son haut. */
+  :global(.contact__envoi) { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .contact__tel { font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); }
+  .contact__tel a { display: inline-block; min-height: 24px; }
+  @media (max-width: 479px) { .contact__form, .contact__coord { padding: 0.75rem; } }
+</style>

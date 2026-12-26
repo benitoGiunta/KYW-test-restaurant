@@ -1,0 +1,138 @@
+---
+// Page service (R6) : colonne collante (nom et appel seulement, ≥ 900 px) ; à droite, sections courtes : ce que c'est,
+// pour quels projets, travaux compris, deux photos. Puis déroulé, réalisations liées et devis pré-rempli.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { categories } from '../../data/categories';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { PHOTOS_SERVICE, REPERES, CONSEILS, ETAPES_SERVICE, legendeService } from '../../data/chantiers';
+import Deroule from '../../components/Deroule.astro';
+import type { Service } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+import { ratioPhoto } from '../../lib/ratio';
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const devis = u(`/contact/?travaux=${s.id}`);
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const [une, deux] = PHOTOS_SERVICE[s.id] ?? [];
+// Jury final 3 (F3) : d'abord les chantiers dont c'est le service principal, puis ceux dont une photo montre le service,
+// mais seulement si leur service principal est de la même catégorie (les combles, aménagement intérieur, ne sont plus
+// rangés sous la rénovation).
+const catDe = (id?: string) => categories.find((c) => id && c.services.includes(id))?.nom ?? null;
+const principaux = (site.realisations ?? []).filter((r) => serviceDe(r)?.id === s.id);
+const voisins = (site.realisations ?? []).filter((r) => !principaux.includes(r) && r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)) && catDe(serviceDe(r)?.id) === catDe(s.id));
+const liees = [...principaux, ...voisins].map((r) => r.slug).slice(0, 3);
+// Jury final 3 (F2) : « Annexes », « Garages » redisaient le résumé ; chaque ligne est détaillée par les travaux des
+// chantiers du service (TRAVAUX de chantiers.ts : annexe en brique, annexe bois, garage et piscine).
+const DETAIL_INCLUS: Record<string, string> = {
+  Annexes: 'Annexes contre la maison : élévation en blocs, structure métallique pour les grandes portées, parement en brique ou bardage bois',
+  Garages: 'Garages : fouilles, dalle en béton avec ses évacuations, murs en blocs',
+};
+const inclus = (s.inclus ?? []).map((x) => fr(DETAIL_INCLUS[x] ?? x));
+const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
+// Jury final 2 (R11) : légende = type de chantier et étape (LEGENDES_SERVICE) ; la description reste en alt.
+const sujet = (p: string) => legendeService(p);
+// Cadre 4:5 en cover : une photo plus large que 4:5 s'affiche à hauteur × ratio ; `sizes` le dit (jury final 2, x2,22).
+const taille = (p: string) => { const r = ratioPhoto(p, 1.33); const k = Math.max(1, r / 0.8); return `(min-width: 900px) ${Math.min(100, Math.round(31 * k))}vw, ${Math.min(100, Math.round(50 * k))}vw`; };
+const cat = categories.find((c) => c.services.includes(s.id));
+const categorie = cat?.nom ?? null;
+// L'autre service de la même catégorie (résumé du dossier) : un lien utile quand les travaux se recoupent.
+const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.includes(x.id)) ?? null;
+// Pas de FAQ propre à chaque service au dossier : la question générale répétée sur les six pages est retirée
+// (client/a-demander-au-client.md).
+---
+<Base title={s.nom} type="service" ariane={ariane} image={une} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les travaux compris, pour quels projets, et des chantiers en photos.`)}>
+  <!-- Jury p2 : plus de tiers vide ni de long aplat. Quatre plans alternés (fouille, crème, fouille, terre), chacun
+       en deux colonnes remplies ; photos côte à côte calées sur la colonne (chacune sous sa largeur_max) ; un seul
+       appel final (le déroulé répété sur les six pages est retiré, il reste sur l'accueil). -->
+  <section class="section fouille">
+    <div class="enveloppe service">
+      <div class="service__colle">
+        <FilAriane etapes={ariane} />
+        {categorie && <p class="rubrique">{categorie}</p>}
+        <h1 class="titre-trace">{s.nom}</h1>
+        {s.resume && <p class="service__resume">{s.resume}</p>}
+      </div>
+      <div class="service__photos">
+        {une && <figure style={`--max:${largeur(une)}px`}><Photo src={une} sizes={taille(une)} prioritaire />{sujet(une) && <figcaption>{sujet(une)}</figcaption>}</figure>}
+        {deux && <figure style={`--max:${largeur(deux)}px`}><Photo src={deux} sizes={taille(deux)} />{sujet(deux) && <figcaption>{sujet(deux)}</figcaption>}</figure>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section creme">
+    <div class="enveloppe service">
+      {s.inclus && (
+        <div class="pile service__compris">
+          <h2>{fr('Les travaux compris')}</h2>
+          <ul class="service__inclus">{inclus.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      )}
+      <div class="service__textes">
+        <div class="pile service__bloc">
+          <h2>{fr('Pour quels projets')}</h2>
+          <p>{REPERES[s.id]}</p>
+        </div>
+        {(CONSEILS[s.id] ?? []).slice(0, 2).map((c) => <div class="pile service__bloc"><h2>{c.titre}</h2><p>{c.texte}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  {liees.length > 0 && (
+    <section class="section fouille">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Des chantiers de ce service')} max={3} class="grille-six" tout={null} textes /></div>
+    </section>
+  )}
+
+  <section class="section terre fin-devis">
+    <div class="enveloppe service service--suite">
+      {/* Jury final 2 (F1, R6, R5) : déroulé propre au service, appel sur l'étape d'échange (seul appel de la section). */}
+      <Deroule class="service__deroule" titre={fr('Le chantier, étape par étape')} etapes={ETAPES_SERVICE[s.id] ?? null} appel={{ libelle: appel, href: `/contact/?travaux=${s.id}`, etape: 0 }} />
+      {/* Jury final 3 (F2) : zone, conseils et service voisin fondus en une seule rangée sous le déroulé. */}
+      <div class="service__textes service__suite">
+        {site.zone?.communes && <div class="pile service__bloc"><h2>{fr('Où nous travaillons')}</h2><p>{fr(`À ${liste(site.zone.communes)}.`)}</p></div>}
+        {(CONSEILS[s.id] ?? []).slice(2).map((c) => <div class="pile service__bloc"><h2>{c.titre}</h2><p>{c.texte}</p></div>)}
+        {voisin && (
+          <div class="pile service__bloc">
+            <h2>{fr('À voir aussi')}</h2>
+            <p><a class="lien" href={u(`/services/${voisin.id}/`)}>{voisin.nom}</a>{voisin.resume && <>{'\u00a0: '}{voisin.resume}</>}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .service { display: grid; gap: calc(var(--u) * 4); }
+  .service > :global(.service__deroule) { grid-column: 1 / -1; order: 3; }
+  .service__colle { display: grid; gap: calc(var(--u) * 2); align-content: start; }
+  .service h1 { font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem); }
+  .service__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u); align-items: start; min-width: 0; }
+  .service__photos figure { margin: 0; max-width: var(--max); }
+  .service__photos :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .service__photos figcaption { margin-top: 0.5rem; font-size: var(--t-petit); color: var(--c-discret); }
+  .service__textes { display: grid; gap: calc(var(--u) * 3); min-width: 0; }
+  .service h2 { font-size: var(--t-l); color: var(--c-texte); }
+  .service__resume { font-size: var(--t-l); font-family: var(--f-titre); line-height: 1.3; }
+  /* Les travaux compris : une fiche posée sur le crème (relief : fond plus clair, ombre courte). */
+  .service__compris { padding: calc(var(--u) * 2.5); background-color: #F8F4EE; box-shadow: 0 1px 2px rgb(35 28 23 / 0.12), 0 8px 24px -12px rgb(35 28 23 / 0.25); align-self: start; }
+  .service__inclus li { padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
+  @media (min-width: 900px) {
+    .service { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: calc(var(--u) * 4); }
+    .service__textes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
+    .service__textes > :only-child { grid-column: 1 / -1; }
+    .service--suite { grid-template-columns: minmax(0, 1fr); }
+    .service--suite > :global(.service__deroule) { order: 0; }
+    .service__suite { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  }
+</style>

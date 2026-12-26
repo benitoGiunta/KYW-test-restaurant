@@ -1,0 +1,26 @@
+---
+// 404 : une bande bleue vide (forme de la bande de service, sans photo), une phrase, les services par catégorie en petit.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const blocs = categories.map((c) => ({ ...c, liste: c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s) }));
+---
+<Base title="Page introuvable" description={fr('Ce chantier-là n’existe pas : repartez des services de l’entreprise ou demandez directement un devis.')}>
+  <Tete titre={fr('Rien n’a été construit ici')} variante="vide">
+    <p>{fr('Le lien est peut-être ancien. Repartez d’un service ou décrivez-nous vos travaux.')}</p>
+    <p class="boutons"><a class="bouton" href={u('/services/')}>{fr('Tous les services')}</a><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a></p>
+    <nav class="perdu" aria-label="Services par catégorie">
+      {blocs.map((c) => (
+        <div><p class="perdu__cat">{c.titre}</p><ul>{c.liste.map((s) => <li><a href={u(`/services/${s!.id}/`)}>{s!.nom}</a></li>)}</ul></div>
+      ))}
+    </nav>
+  </Tete>
+</Base>
+<style>
+  .perdu { display: grid; gap: 1.25rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); width: 100%; margin-top: 1.5rem; font-size: 0.9375rem; }
+  .perdu__cat { font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+  .perdu a { display: inline-flex; min-height: 44px; align-items: center; color: #fff; }
+</style>

@@ -1,0 +1,80 @@
+---
+// Tous les chantiers : numéro en colonne étroite, filtre par service (CSS :has), grille 3:4.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import ColonneNumero from '../../components/ColonneNumero.astro';
+import { site } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { couverture, floue, ratioDe } from '../../data/direction';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+// Services d'un chantier : son type, plus tout service qui couvre au moins un tiers de ses photos (la grange : façade isolée).
+const part = (ps: string[] | null, id: string) => (ps?.length ? ps.filter((p) => site.actifs[p]?.services?.includes(id)).length / ps.length : 0);
+const lignes = (site.realisations ?? []).map((r) => {
+  const s = serviceDe(r);
+  const ids = [s?.id, ...(site.services ?? []).filter((x) => part(r.photos, x.id) >= 0.3).map((x) => x.id)].filter(Boolean) as string[];
+  return { r, s, ids: [...new Set(ids)] };
+})
+  // Jury final : une couverture à petite source (passe-partout) ferme la grille au lieu de la couper.
+  .sort((a, b) => Number(floue(couverture(a.r.slug, a.r.photos) ?? '')) - Number(floue(couverture(b.r.slug, b.r.photos) ?? '')));
+// Filtres dans l'ordre des services (celui de l'accueil et de /services/).
+// Jury final 3 : une couverture floue à petite source ne flotte plus dans un passe-partout : la carte devient une planche
+// de quatre vues du chantier qui remplit le même cadre 3:4 (chaque case sous la largeur_max de sa photo).
+const planche = (ps: string[] | null) => {
+  if (!ps || ps.length < 4) return null;
+  const pa = ps.filter((p) => ratioDe(p) >= 1), po = ps.filter((p) => ratioDe(p) < 1);
+  return pa.length >= 2 && po.length >= 2 ? [pa[pa.length - 1], po[0], po[1], pa[0]] : ps.slice(0, 4);
+};
+const filtres = (site.services ?? []).filter((s) => lignes.some((l) => l.ids.includes(s.id)));
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .chantiers li:not([data-types~="${f.id}"]) { display: none; }`).join('\n');
+---
+<Base colonne title="Réalisations" type="liste" ariane={ariane}
+  description={fr('Les chantiers de l’entreprise, rangés par service : chacun a sa page, avec ses photos et les travaux réalisés.')}>
+  <section class="plan plan--noir">
+    <div class="enveloppe fin">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{fr('Les chantiers, en images')}</h1>
+        <p class="chapeau">{fr('Triez par type de travaux, puis ouvrez celui qui ressemble au vôtre.')}</p>
+      </div>
+      <ColonneNumero devis={null} />
+    </div>
+  </section>
+  <section class="plan plan--gris">
+    <div class="enveloppe pile registre">
+      <fieldset class="filtres">
+        <legend class="sr-only">{fr('Filtrer par service')}</legend>
+        <label><input type="radio" name="filtre" id="filtre-tous" checked /><span>{fr('Tous les travaux')}</span></label>
+        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /><span>{f.nom}</span></label>)}
+      </fieldset>
+      <ul class="chantiers">
+        {lignes.map(({ r, s, ids }, i) => (
+          <li data-type={s?.id} data-types={ids.join(' ')} data-floue={floue(couverture(r.slug, r.photos) ?? '') ? '' : undefined} style={floue(couverture(r.slug, r.photos) ?? '') ? `--ratio:${ratioDe(couverture(r.slug, r.photos)!).toFixed(3)}` : undefined}>
+            <a href={u(`/realisations/${r.slug}/`)}>
+              {floue(couverture(r.slug, r.photos) ?? '') && planche(r.photos)
+                ? <span class="planche">{planche(r.photos)!.map((p) => <Photo src={p} alt="" sizes="(min-width: 900px) 200px, 45vw" />)}</span>
+                : <Photo src={couverture(r.slug, r.photos)} alt="" sizes="(min-width: 900px) 420px, (min-width: 640px) 50vw, 92vw" prioritaire={i === 0} />}
+              <h2>{r.titre}</h2>
+              {r.type && <p>{r.type}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="pile grille-fin">
+        <p>{fr('Un projet du même genre ? Décrivez-le, photos à l’appui : l’état actuel, ce que vous voulez changer, et les plans s’il y en a.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un devis</a></p>
+      </div>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

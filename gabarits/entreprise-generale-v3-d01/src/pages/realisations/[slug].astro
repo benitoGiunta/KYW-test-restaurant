@@ -1,0 +1,128 @@
+---
+// Fiche chantier (R6) : nom et service, récit court, travaux, photos (séquence ou grille), liées, numéro.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Sequence from '../../components/Sequence.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import ColonneNumero from '../../components/ColonneNumero.astro';
+import { site } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { couverture, couvertures, travaux, sequences, recits, questionFiche, legende, reperes, floue, ratioDe, largeurPermise } from '../../data/direction';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+const sequence = sequences[r.slug]?.map((s) => ({ ...s, titre: fr(s.titre), texte: fr(s.texte) })) ?? null;
+// Tête : la vue de couverture (finie si possible), même sur une fiche à séquence (R6 : une photo au premier écran).
+const tete = couverture(r.slug, r.photos) ?? sequence?.[sequence.length - 1].photo ?? null;
+// Jury final : une étape de séquence qui reprend la photo de tête n'est pas répétée (il en reste au moins deux).
+const etapesSeq = sequence && tete && sequence.filter((x) => x.photo !== tete).length >= 2 ? sequence.filter((x) => x.photo !== tete) : sequence;
+// Jury final 3 : une grande tête (sous largeur_max), puis toutes les autres vues dans une galerie claire pleine largeur,
+// à hauteur égale (chaque case garde le format de sa photo, jamais au-delà de sa largeur_max), avec agrandissement.
+const fini = (p: string) => site.actifs[p]?.phase === 'fini';
+const reste = (r.photos ?? []).filter((p) => p !== tete && !sequence?.some((s) => s.photo === p))
+  .sort((a, b) => Number(floue(a)) - Number(floue(b)) || Number(fini(b)) - Number(fini(a)));
+const etat = (p: string) => legende(p, 0, 1).rang;
+const boite = (p: string) => `--lmax:${largeurPermise(p)}px;--ratio:${ratioDe(p).toFixed(3)}`;
+const alt = (p: string) => site.actifs[p]?.alt ?? site.actifs[p]?.sujet ?? r.titre;
+const sequenceEtroite = sequence?.some((x) => largeurPermise(x.photo) < 560) ?? false;
+const faits = travaux[r.slug] ?? null;
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.type === r.type).map((x) => x.slug);
+// Toujours trois chantiers : ceux du même type d'abord, complétés par les autres (jamais une carte seule).
+const autres = [...liees, ...(site.realisations ?? []).filter((x) => x.slug !== r.slug && !liees.includes(x.slug)).map((x) => x.slug)]
+  .filter((x) => !floue(couverture(x, site.realisations?.find((y) => y.slug === x)?.photos ?? null) ?? '')).slice(0, 3);
+const question = service ? questionFiche[service.id] : null;
+const devis = service ? `/contact/?type_travaux=${encodeURIComponent(service.nom)}` : '/contact/';
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={tete}
+  description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos et les travaux réalisés.`)}>
+  <section class="plan plan--noir">
+    <div class="enveloppe tete-fiche">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {service && <p class="fiche__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        {recits[r.slug] ? <p>{fr(recits[r.slug])}</p> : r.texte && <p>{r.texte}</p>}
+      </div>
+      {tete && (
+        <figure class="vue-tete" style={boite(tete)}><div class="vue-tete__cadre"><Photo src={tete} sizes={largeurPermise(tete) < 760 ? `${largeurPermise(tete)}px` : "(min-width: 1240px) 760px, (min-width: 900px) 60vw, 100vw"} prioritaire /></div>
+          {etat(tete) && <figcaption class="vue__legende"><span class="vue__rang">{etat(tete)}</span></figcaption>}</figure>
+      )}
+    </div>
+  </section>
+  {faits && !sequence && (
+    <section class="plan plan--creme">
+      <div class="enveloppe groupe">
+        <h2 class="groupe__nom">{fr('Ce qui a été travaillé')}</h2>
+        <ul class="filets filets--courts">{faits.map((f) => <li>{fr(f)}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  {sequence && (
+    <section class="plan plan--gris">
+      <div class="enveloppe"><Sequence titre={fr('Le chantier, étape par étape')} etapes={etapesSeq!} class={sequenceEtroite ? 'sequence--etroite' : undefined} /></div>
+    </section>
+  )}
+  {reste.length > 0 && (
+    <section class="plan plan--creme plan--galerie">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('D’autres vues')}</h2>
+        <ul class="galerie" role="list">{reste.map((p) => (
+          <li style={boite(p)}>
+            <button type="button" class="galerie__ouvrir" data-agrandir={largeurPermise(p)} aria-label={fr(`Agrandir la photo : ${alt(p)}`)}>
+              <Photo src={p} sizes={`(min-width: 900px) ${Math.min(largeurPermise(p), Math.round(ratioDe(p) * 340))}px, ${Math.min(100, Math.round(ratioDe(p) * 60))}vw`} />
+            </button>
+            {fini(p) && <span class="vue__legende"><span class="vue__rang">{etat(p)}</span></span>}
+          </li>))}</ul>
+      </div>
+      <dialog class="agrandi" aria-label={fr('Photo agrandie')}>
+        <form method="dialog"><button class="agrandi__fermer" aria-label="Fermer">Fermer</button></form>
+        <div class="agrandi__vue"></div>
+      </dialog>
+      <script>
+        const d = document.querySelector<HTMLDialogElement>('dialog.agrandi');
+        const vue = d?.querySelector('.agrandi__vue');
+        document.querySelectorAll<HTMLButtonElement>('[data-agrandir]').forEach((b) => b.addEventListener('click', () => {
+          const img = b.querySelector('img');
+          if (!d || !vue || !img) return;
+          const copie = img.cloneNode() as HTMLImageElement;
+          const l = Number(b.dataset.agrandir) || 1200;
+          copie.sizes = `min(${l}px, 92vw)`;
+          copie.removeAttribute('loading');
+          copie.style.maxWidth = `min(${l}px, 92vw)`;
+          vue.replaceChildren(copie);
+          d.showModal();
+        }));
+        d?.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+      </script>
+    </section>
+  )}
+  {question && (
+    <section class="plan plan--creme">
+      <div class="enveloppe groupe">
+        <h2 class="groupe__nom">{fr('Une question qui revient')}</h2>
+        <dl class="questions"><div><dt>{question.q}</dt><dd>{question.r}</dd></div></dl>
+      </div>
+    </section>
+  )}
+  <section class="plan plan--gris">
+    <div class="enveloppe"><RangeeRealisations slugs={autres.slice(0, 3)} couvertures={couvertures} titre={fr(liees.length >= 3 ? 'Dans la même famille' : liees.length ? 'Chantiers proches' : 'D’autres chantiers')} /></div>
+  </section>
+  <section class="plan plan--creme">
+    <div class="enveloppe fin">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Un chantier comme celui-ci ?')}</h2>
+        <p>{fr('Dites-nous ce que vous avez chez vous et ce que vous voulez obtenir. Quelques photos de l’existant nous font gagner du temps à tous les deux.')}</p>
+        {service && reperes[service.id] && <p>{reperes[service.id].texte[0]}</p>}
+      </div>
+      <ColonneNumero devis={devis} />
+    </div>
+  </section>
+</Base>

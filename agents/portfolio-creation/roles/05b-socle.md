@@ -44,6 +44,11 @@ Entrées : `gabarits/_socle-portfolio/`, `data/portfolio-<slug>/fiche-metier.jso
    - pages `services/[id]` et `realisations/[slug]` (structure R6) et registre `realisations/` (R7) : renomme les
      routes selon l'`arborescence` (`/travaux/`, `/expertises/`…) en gardant l'ordre des sections ; une fiche sans
      matière se fond dans son `regroupe_dans` au lieu d'être remplie ;
+   - **finition des images (26/12/2026, `finition_pro` en défaut chez les 15 EG v3)** : toute image de fiche ou de
+     carte vit dans un cadre à ratio fixe, à 100 % de son cadre en `object-fit: cover` ; aucune case de galerie plafonnée
+     à la largeur de sa photo (galerie homogène) ; une vue ou une carte seule se présente en large (`rangee--seule`) ;
+     la tête de fiche est la vue finie et nette (`aboutiesDAbord` de `charger.ts`). Le bloc « Finition commune » de
+     `base.css` (cible `body[data-page="realisation"]`) le garantit : ne le retire pas ;
    - `RangeeRealisations.astro` (R7) sur l'accueil, `Deroule.astro` (R5) si `methode` existe, `Sequence.astro` (R5)
      disponible pour les gabarits (une réalisation à plusieurs photos d'un même chantier) ;
    - textes affichés déjà propres : sujets d'`actifs.json` sans notes de tri, forme juridique lisible, rôle non redit

@@ -1,0 +1,232 @@
+---
+// Signature d15 (R1, R4) : liste des services par catégories, collante à gauche (≥ 900 px), photos de chantier par
+// service à droite. La ligne du service visible déplie son résumé et son lien ; une seule à la fois. Sans JS ou en
+// mouvement réduit : panneau statique, tous les résumés visibles. Sous 900 px : liste en tête, puis chaque groupe
+// porte son nom, son résumé et son lien. Phase 2 : la ligne active déplie son détail vers le bas (grille 0fr → 1fr) et
+// son filet bleu se trace de haut en bas, la précédente se replie (verbe « descendre ») ; sous 900 px, le filet du nom
+// de chaque groupe se trace quand le groupe arrive au milieu de l'écran. Les photos se découvrent de haut en bas
+// (data-motion="decouvre", motion/gsap.ts). Les états cachés dépendent de classes posées par ce script.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+import { PANNEAU, servicesEnOrdre } from '../data/chantiers';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+import { ratioPhoto } from '../lib/ratio';
+
+const services = servicesEnOrdre();
+const groupes = categories.map((c) => ({ nom: c.nom, services: services.filter((s) => c.services.includes(s.id)) }));
+const max = (src: string) => site.actifs[src]?.largeur_max ?? 1600;
+// Jury final 2 : les photos sont en cover ; une photo plus large que son cadre s'affiche à hauteur × ratio, et `sizes`
+// doit le dire (x1,76 mesuré). Bureau : cadre ≤ 34vw de haut ; mobile : vignette carrée de 7 rem.
+const ratio = (src: string) => ratioPhoto(src, 1.33);
+// Jury final 3 (F2) : les photos prennent toute la hauteur du cadre collant. Paire de photos en hauteur : côte à côte
+// (hauteur du cadre) ; sinon l'une sous l'autre (demi-hauteur, largeur de la colonne), pour ne pas rogner un paysage.
+const enHauteur = (id: string) => (PANNEAU[id] ?? []).every((v) => ratio(v.src) < 1.2);
+const taille = (src: string, cote: boolean) => cote
+  ? `(min-width: 900px) max(31vw, calc((100vh - 13rem) * ${ratio(src).toFixed(2)})), ${Math.ceil(112 * Math.max(1, ratio(src)))}px`
+  : `(min-width: 900px) max(60vw, calc((50vh - 7rem) * ${ratio(src).toFixed(2)})), ${Math.ceil(112 * Math.max(1, ratio(src)))}px`;
+---
+<div class="panneau" data-panneau>
+  <div class="panneau__cote">
+    <div class="panneau__colle">
+      <h2 class="panneau__titre section__titre">{fr('Nos services')}</h2>
+      {groupes.map((g) => (
+        <div class="panneau__categorie">
+          <p class="panneau__categorie-nom">{g.nom}</p>
+          <ul>
+            {g.services.map((s, i) => (
+              <li class:list={['panneau__ligne', { 'est-active': s.id === services[0].id }]} data-ligne={s.id}>
+                <h3 class="panneau__nom"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                <div class="panneau__detail">
+                  <div class="panneau__detail-i">
+                    {s.resume && <p>{s.resume}</p>}
+                    <p class="panneau__liens">
+                      <a class="lien panneau__voir" href={u(`/services/${s.id}/`)}>{fr('Voir le service')}<span class="sr-only">{fr(` : ${s.nom}`)}</span></a>
+                      <a class="lien panneau__devis" href={u(`/contact/?travaux=${s.id}`)}>{fr('Demander un devis')}<span class="sr-only">{fr(` : ${s.nom}`)}</span></a>
+                    </p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panneau__photos" style={`--n:${services.length}`}>
+    <div class="panneau__scene">
+    {services.map((s, gi) => (
+      <div class:list={['panneau__groupe', { 'est-montre': gi === 0 }]} data-groupe={s.id} id={`photos-${s.id}`}>
+        <div class:list={['panneau__vues', enHauteur(s.id) ? 'panneau__vues--cote' : 'panneau__vues--pile']}>
+          {(PANNEAU[s.id] ?? []).map((v, i) => (
+            <figure class:list={['panneau__vue', `panneau__vue--${v.forme}`]} style={`--max:${max(v.src)}px`} data-motion="decouvre" data-motion-delai={v.forme === 'demi' && i % 2 === 0 ? '0.12' : undefined}>
+              <Photo src={v.src} sizes={taille(v.src, enHauteur(s.id))} />
+            </figure>
+          ))}
+        </div>
+        {/* Jury final 2 : le nom du service sous sa paire (bureau) ; au téléphone, une ligne compacte (vignette, nom lié,
+            résumé) et un seul lien par service. */}
+        <div class="panneau__tete">
+          <h3 class="panneau__legende"><a class="panneau__legende-nom" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+          {s.resume && <p class="panneau__resume-mobile">{s.resume}</p>}
+        </div>
+      </div>
+    ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const bureau = matchMedia('(min-width: 900px)');
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-panneau]').forEach((p) => {
+    const lignes = [...p.querySelectorAll<HTMLElement>('[data-ligne]')];
+    const groupes = [...p.querySelectorAll<HTMLElement>('[data-groupe]')];
+    let ecoute = false;
+    let attente = 0;
+    const activer = (id?: string) => {
+      lignes.forEach((l) => l.classList.toggle('est-active', l.dataset.ligne === id));
+      groupes.forEach((g) => g.classList.toggle('est-montre', g.dataset.groupe === id));
+    };
+    // Bureau : la ligne active suit le groupe dont les photos occupent la plus grande part de la fenêtre (sous
+    // l'en-tête) ; à part égale, le premier. Mobile : le groupe est « vu » dès que sa tête passe les deux tiers.
+    const suivre = () => {
+      attente = 0;
+      // Au clavier, la ligne qui a le focus garde la main : le défilement provoqué par le focus ne la replie pas.
+      if (bureau.matches && p.querySelector('.panneau__cote')?.contains(document.activeElement)) return;
+      if (bureau.matches) {
+        // Jury final 2 : une paire à la fois dans un cadre collant ; la course de la colonne (40 svh par service, course ≤ 250 vh)
+        // choisit le service, et la ligne active de la liste est toujours celle de la paire montrée.
+        const piste = p.querySelector<HTMLElement>('.panneau__photos');
+        const scene = p.querySelector<HTMLElement>('.panneau__scene');
+        if (!piste || !scene) return;
+        const r = piste.getBoundingClientRect();
+        const course = Math.max(1, r.height - scene.offsetHeight);
+        const avance = Math.min(1, Math.max(0, (scene.getBoundingClientRect().top - r.top) / course));
+        const k = Math.min(groupes.length - 1, Math.floor(avance * groupes.length));
+        activer(groupes[k].dataset.groupe);
+      } else if (!reduit.matches) {
+        groupes.forEach((g) => { if (g.getBoundingClientRect().top < innerHeight * 0.67) g.classList.add('est-vue'); });
+      }
+    };
+    const installer = () => {
+      p.classList.toggle('panneau--suivi', bureau.matches);
+      p.classList.toggle('panneau--mobile-suivi', !bureau.matches && !reduit.matches);
+      if (!ecoute) {
+        ecoute = true;
+        addEventListener('scroll', () => { if (!attente) attente = requestAnimationFrame(suivre); }, { passive: true });
+        addEventListener('resize', () => { if (!attente) attente = requestAnimationFrame(suivre); }, { passive: true });
+      }
+      suivre();
+    };
+    // Au clavier, la ligne qui reçoit le focus se déplie.
+    lignes.forEach((l) => l.addEventListener('focusin', () => activer(l.dataset.ligne)));
+    bureau.addEventListener('change', installer);
+    reduit.addEventListener('change', installer);
+    installer();
+  });
+</script>
+
+<style>
+  .panneau { display: grid; gap: calc(var(--u) * 5); }
+  .panneau__titre { margin-bottom: calc(var(--u) * 2); }
+  .panneau__categorie + .panneau__categorie { margin-top: calc(var(--u) * 2); }
+  /* Rubriques du carnet : un trait fin sur toute la largeur du panneau, le nom de catégorie posé dessous. */
+  .panneau__categorie { border-top: 1px solid rgb(237 230 220 / 0.16); padding-top: 0.6rem; }
+  .panneau__categorie-nom { font-size: 1rem; color: var(--c-texte); opacity: 0.85; margin-bottom: 0.25rem; letter-spacing: 0.04em; }
+  .panneau__ligne { position: relative; border-left: 3px solid transparent; padding: 0.2rem 0 0.2rem 1rem; margin-left: -1.19rem; }
+  /* Filet bleu acier : il se trace de haut en bas quand la ligne s'active et se retire vers le bas quand elle cède. */
+  .panneau__ligne::before { content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--c-accent); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--descente); }
+  .panneau__nom { font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); line-height: 1.15; }
+  .panneau__nom a, .panneau__nom-mobile a { text-decoration: none; }
+  .panneau__nom a:hover, .panneau__nom-mobile a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .panneau__detail { display: none; }
+  .panneau__detail-i { display: grid; gap: 0.25rem; min-height: 0; overflow: hidden; }
+  .panneau__detail-i > :first-child { margin-top: 0.5rem; }
+  .panneau__detail-i > :last-child { margin-bottom: 0.75rem; }
+  .panneau__liens { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .panneau__voir { color: var(--c-texte); font-weight: 600; }
+  /* Signe de lien : une flèche suit le nom du service au survol, au focus et sur la ligne active. */
+  .panneau__nom a::after { content: ' →'; font-family: var(--f-texte); font-size: 0.7em; opacity: 0; transition: opacity 0.25s ease; }
+  .panneau__nom a:is(:hover, :focus-visible)::after, .panneau--suivi .panneau__ligne.est-active .panneau__nom a::after { opacity: 1; }
+  .panneau__photos { display: grid; gap: calc(var(--u) * 6); min-width: 0; }
+  .panneau__tete { display: grid; gap: 0.5rem; margin-bottom: var(--u); }
+  /* Légende de chaque groupe de photos : le service montré et son lien (un trait fin au-dessus, filet bleu au mobile). */
+  .panneau__legende { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; padding: 0.5rem 0 0 1rem; border-top: 1px solid var(--c-ligne); }
+  .panneau__legende-nom { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.2; }
+  .panneau__legende::before { content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0; width: 3px; background: var(--c-accent); transform-origin: 50% 0; transition: transform 0.6s var(--descente) 0.1s; }
+  .panneau--mobile-suivi .panneau__groupe:not(.est-vue) .panneau__legende::before { transform: scaleY(0); }
+  .panneau__resume-mobile { color: var(--c-discret); }
+  .panneau__vues { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); }
+  .panneau__vue { margin: 0; max-width: var(--max); }
+  .panneau__vue :global(img) { width: 100%; object-fit: cover; }
+  .panneau__vue--plein :global(img) { aspect-ratio: 16 / 10; }
+  .panneau__vue--demi :global(img) { aspect-ratio: 4 / 3; }
+  .panneau__vue :global(img[alt^='Dalle']) { object-position: 70% 60%; }
+
+  @media (min-width: 900px) {
+    .panneau { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .panneau__detail { display: grid; grid-template-rows: 1fr; color: var(--c-discret); transition: grid-template-rows 0.5s var(--descente), opacity 0.35s ease 0.1s, visibility 0s linear 0s; }
+    .panneau__resume-mobile { display: none; }
+    .panneau__legende::before { display: none; }
+    .panneau__legende { padding-left: 0; }
+    .panneau__vues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panneau__vue--plein { grid-column: 1 / -1; }
+    .panneau__vue--demi :global(img) { aspect-ratio: 1 / 1; }
+    .panneau__ligne.est-active::before { transform: scaleY(1); transform-origin: 50% 0; }
+    .panneau__nom a { transition: color 0.3s ease; }
+    .panneau--suivi .panneau__ligne:not(.est-active) .panneau__nom a { color: var(--c-discret); }
+    .panneau--suivi .panneau__ligne:not(.est-active) .panneau__nom a:is(:hover, :focus-visible) { color: var(--c-texte); }
+    .panneau--suivi .panneau__colle { position: sticky; top: calc(var(--entete-h) + 2rem); }
+    .panneau--suivi .panneau__ligne:not(.est-active) .panneau__detail { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s var(--descente), opacity 0.2s ease, visibility 0s linear 0.45s; }
+    .panneau--suivi .panneau__groupe { scroll-margin-top: calc(var(--entete-h) + 2rem); }
+  }
+  /* Sous 900 px (jury p2) : plus de liste en double ; un bloc par service (nom lié, résumé, une photo, lien). Les six
+     noms restent lus au premier écran dans le sous-titre du héros (R1, R12). */
+  .panneau__voir-mobile { display: none; }
+  @media (max-width: 899px) {
+    .panneau__categorie { display: none; }
+    .panneau__titre { margin-bottom: 0; }
+    .panneau__photos { gap: 0.5rem; }
+    .panneau__groupe { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.25rem 1rem; align-items: center; padding: 0.75rem; background-color: #2E2620; box-shadow: 0 1px 0 rgb(237 230 220 / 0.08) inset; }
+    .panneau__legende { border-top: 0; padding: 0 0 0 0.75rem; }
+    .panneau__resume-mobile { font-size: var(--t-petit); line-height: 1.4; }
+    .panneau__tete { margin: 0; gap: 0.35rem; }
+    .panneau__legende { font-size: var(--t-m); }
+    .panneau__legende-nom { font-size: inherit; text-decoration: none; }
+    .panneau__legende-nom::after { content: ' →'; font-family: var(--f-texte); font-size: 0.7em; }
+    .panneau__resume-mobile { color: var(--c-texte); }
+    .panneau__vue + .panneau__vue { display: none; }
+    .panneau__vue :global(img), .panneau__vue--demi :global(img) { aspect-ratio: 1 / 1; }
+  }
+  /* Bureau : les noms et le lien sont dans la liste collante ; à droite, les photos seules (pas d'intertitre répété). */
+  @media (min-width: 900px) { .panneau:not(.panneau--suivi) .panneau__tete { display: none; } }
+  /* Jury final 2 : cadre collant, une paire par service en fondu, nom du service sous la paire. */
+  @media (min-width: 900px) {
+    /* Jury final 3 (F1) : liste et photos ont le même haut, la même hauteur et la même fin de course : elles se libèrent
+       ensemble, le dernier service entier ; course ramenée de 40 à 30 svh par service (180 vh). */
+    .panneau--suivi { --scene-h: calc(100svh - var(--entete-h) - 3rem); }
+    .panneau--suivi .panneau__colle { top: calc(var(--entete-h) + 1.5rem); height: var(--scene-h); }
+    .panneau--suivi .panneau__photos { display: block; height: calc(var(--n) * 30svh + var(--scene-h)); }
+    .panneau--suivi .panneau__scene { position: sticky; top: calc(var(--entete-h) + 1.5rem); height: var(--scene-h); display: grid; align-content: start; }
+    .panneau--suivi .panneau__groupe { grid-area: 1 / 1; display: grid; gap: 0.75rem; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.45s var(--descente), visibility 0s linear 0.45s; }
+    .panneau--suivi .panneau__groupe.est-montre { opacity: 1; visibility: visible; transition: opacity 0.45s var(--descente); }
+    .panneau--suivi .panneau__vue { max-width: none; }
+    .panneau--suivi .panneau__vue :global(img), .panneau--suivi .panneau__vue--demi :global(img) { aspect-ratio: auto; height: calc(var(--scene-h) - 6rem); }
+    .panneau--suivi .panneau__vues--pile { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .panneau--suivi .panneau__vues--pile .panneau__vue :global(img) { height: calc((var(--scene-h) - 6rem - 0.5rem) / 2); }
+    .panneau--suivi .panneau__tete { display: grid; margin: 0; }
+    .panneau--suivi .panneau__legende { border-top: 0; padding: 0 0 0 1rem; border-left: 3px solid var(--c-accent); }
+    .panneau--suivi .panneau__legende-nom { text-decoration: none; }
+  }
+  @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+    .panneau--suivi .panneau__groupe, .panneau--suivi .panneau__groupe.est-montre { transition: none; }
+  }
+  @media (min-width: 900px) and (max-height: 800px) {
+    .panneau__nom { font-size: 1.375rem; }
+    .panneau__categorie + .panneau__categorie { margin-top: var(--u); }
+    .panneau__categorie { padding-top: 0.4rem; }
+  }
+</style>

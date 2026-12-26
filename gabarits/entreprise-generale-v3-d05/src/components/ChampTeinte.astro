@@ -1,0 +1,280 @@
+---
+// Signature d05 : le champ de la section prend la teinte de la matière de la réalisation affichée. Habille
+// RangeeRealisations (une à la fois) ; tout texte reste sur une étiquette ou une pastille crème.
+// Bureau (≥ 900 px, JS) : les cartes s'empilent dans une seule case ; Précédent / Suivant change la carte active,
+// le champ passe à la teinte suivante en 500 ms, la photo arrive en fondu croisé par-dessus l'ancienne et l'étiquette
+// crème reste en place (seul son texte change, lisible à tout instant). Mobile : la piste défile au doigt
+// (scroll-snap du socle) et le champ se mélange d'une teinte à l'autre sous le doigt. Mouvement réduit : bascule sèche.
+import RangeeRealisations from './RangeeRealisations.astro';
+import Photo from './Photo.astro';
+import { teinte, couverture } from '../data/d05';
+import { u } from '../lib/url';
+import { site } from '../data/site';
+import { fr } from '../lib/fr';
+
+interface Props { slugs: string[]; titre: string; compact?: boolean; id?: string }
+const { slugs, titre, compact = false, id } = Astro.props;
+// Variante « page » (compact) : un nuancier des réalisations, toujours visible, sert aussi de navigation.
+const nuancier = compact && slugs.length > 1
+  ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r) => !!r && r.photos?.length)
+  : [];
+// Accueil : une vignette par réalisation sous la vue (bureau), les six chantiers visibles et choisis d'un clic.
+const vignettes = !compact && slugs.length > 1
+  ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r) => !!r && r.photos?.length)
+  : [];
+---
+{slugs.length > 0 && (
+  <section class:list={['section', 'teinte-champ', 'fond-teinte', { 'teinte-champ--compact': compact }]} data-teinte={teinte(slugs[0])} data-champ-teinte id={id}>
+    <div class="enveloppe">
+      <RangeeRealisations slugs={slugs} titre={titre} unParUn tout={vignettes.length > 1 ? null : undefined} />
+      {vignettes.length > 1 && (
+        <div class="champ__pied">
+          <ul class="vignettes" aria-label={fr('Choisir une réalisation')}>
+            {vignettes.map((r, i) => (
+              <li data-teinte={teinte(r!.slug)}>
+                <button type="button" class="vignette" data-index={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={r!.titre}>
+                  <Photo src={couverture(r!.slug) ?? r!.photos![0]} alt="" sizes="72px" largeurs={[160, 240]} cadre={0.8} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p><a class="lien" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a></p>
+        </div>
+      )}
+      {nuancier.length > 1 && (
+        <ul class="nuancier" aria-label={fr('Choisir une réalisation')}>
+          {nuancier.map((r, i) => (
+            <li data-teinte={teinte(r!.slug)}>
+              <button type="button" class="nuancier__choix" data-index={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="nuancier__nom">{r!.titre}</span>
+                {r!.texte && <span class="nuancier__travaux">{fr(r!.texte)}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="sr-only" aria-live="polite" data-annonce></p>
+    </div>
+  </section>
+)}
+
+<style is:global>
+  .teinte-champ { padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem); transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  @media (max-width: 899px) { .teinte-champ { transition-duration: 0.3s; } }
+  /* Mobile : mélange continu des deux teintes voisines pendant le glisser (variables posées par le script). */
+  @supports (background: color-mix(in oklab, red 50%, blue)) {
+    .teinte-champ.est-melange { background: color-mix(in oklab, var(--t-a) calc(100% - var(--f) * 100%), var(--t-b)); transition: none; }
+  }
+  .teinte-champ .rangee.rangee { --rangee-n: 1; --rangee-gap: 2rem; --h-vue: clamp(20rem, 100svh - var(--entete-h) - 11rem, 44rem); position: relative; max-width: 66rem; margin-inline: auto; gap: 1rem; }
+  .teinte-champ--compact .rangee.rangee { --h-vue: clamp(18rem, 55svh, 32rem); max-width: 52rem; }
+  .teinte-champ .section__titre { display: inline-block; margin: 0; padding: 0.15em 0.6em; background: var(--c-creme); color: var(--c-encre); font-size: var(--t-l); }
+  .teinte-champ .rangee .rangee__bouton { position: relative; overflow: clip; isolation: isolate; background: var(--c-creme); color: var(--c-encre); border-color: var(--c-encre); }
+  .teinte-champ .rangee__piste { scrollbar-width: none; padding: 0; }
+  .teinte-champ .rangee > p .lien { background: var(--c-creme); color: var(--c-encre); padding-inline: 0.75rem; min-height: 44px; }
+  .une { display: grid; align-content: start; }
+  .une__photo { display: block; aspect-ratio: 4 / 5; overflow: clip; max-height: 70svh; }
+  .une__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .une__etiquette { display: grid; gap: 0.75rem; align-content: start; background: var(--c-creme); color: var(--c-encre); padding: 1.25rem; --focus: var(--c-encre); }
+  .une__nom { font-size: var(--t-xl); text-wrap: balance; }
+  .une__nom a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .une__nom a:focus-visible { background-size: 100% 1px; }
+  .une__service a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.2em; }
+  /* Jury final 2 (F2) : après un appui (390), « Suivant » garde fond et bordure crème : jamais l'aplat de la section. */
+  .teinte-champ .rangee .rangee__bouton.rangee__bouton:not(:disabled):is(:focus, :active) { background: var(--c-creme); color: var(--c-encre); border-color: var(--c-encre); }
+  .teinte-champ .rangee .rangee__bouton.rangee__bouton:not(:disabled):focus-visible { outline: 2px solid var(--c-creme); outline-offset: 3px; }
+  @media (hover: hover) {
+    .une__nom a:hover { background-size: 100% 1px; }
+    .une__service a:hover { text-decoration-thickness: 2px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    /* Jury final 3 (F1, F3) : Précédent / Suivant prennent la teinte du champ avec le texte clair (--sur) d'un seul coup,
+       même après un clic (le focus gardait le texte encre sur l'aplat) ; aucune transition, donc aucun état sous 4,5:1. */
+    .teinte-champ .rangee .rangee__bouton.rangee__bouton.rangee__bouton.rangee__bouton:not(:disabled):hover { background: var(--teinte); color: var(--sur); border-color: var(--teinte); transition: none; }
+  }
+  @media (min-width: 900px) {
+    /* La rangée devient une grille : titre, vue (étiquette | photo), lien vers le registre. */
+    .teinte-champ .rangee.rangee { grid-template-columns: minmax(0, 1fr) calc(var(--h-vue) * 0.8); column-gap: 0; }
+    .teinte-champ .rangee .rangee__tete { display: contents; }
+    .teinte-champ .rangee .section__titre { grid-column: 1; grid-row: 1; justify-self: start; }
+    .teinte-champ .rangee .rangee__piste { grid-column: 1 / -1; grid-row: 2; }
+    .teinte-champ .rangee > p { grid-column: 1 / -1; grid-row: 3; }
+    .teinte-champ .rangee .rangee__commandes { grid-column: 1; grid-row: 2; align-self: end; justify-self: start; z-index: 3; margin: 0 0 clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 3rem); }
+    .une { grid-template-columns: minmax(0, 1fr) calc(var(--h-vue) * 0.8); align-items: end; }
+    .une__photo { grid-column: 2; grid-row: 1; height: var(--h-vue); max-height: none; }
+    /* Étiquette : même boîte pour toutes les cartes (bas de la photo), pour que le crème ne bouge jamais. */
+    .une__etiquette { grid-column: 1; grid-row: 1; height: max(19rem, 56%); padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 3rem) calc(44px + clamp(2.5rem, 4vw, 3.5rem)); align-content: start; }
+    .une__nom { font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem); }
+
+    /* Pile (posée par le script) : toutes les cartes dans la même case, la carte active au-dessus. */
+    .teinte-champ.est-pile .rangee__piste { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; scroll-snap-type: none; }
+    .teinte-champ.est-pile .rangee__carte { grid-area: 1 / 1; }
+    .teinte-champ.est-pile .rangee__carte.est-active { z-index: 2; }
+    .teinte-champ.est-pile .rangee__carte.est-sortante { z-index: 1; }
+    .teinte-champ.est-pile .une__photo { opacity: 0; transition: opacity 0s linear 0.5s; }
+    .teinte-champ.est-pile :is(.est-active, .est-sortante) .une__photo { opacity: 1; }
+    .teinte-champ.est-pile .est-active .une__photo { transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1); } /* jury final 3 (F3) : fondu raccourci, double exposition plus brève */
+    .teinte-champ.est-pile .rangee__carte.est-active.est-entre .une__photo { opacity: 0; transition: none; }
+    .teinte-champ.est-pile .une__etiquette > * { opacity: 0; }
+    .teinte-champ.est-pile .est-active .une__etiquette > * { opacity: 1; animation: etiquette-entre 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .teinte-champ.est-pile .est-active .une__service { animation-delay: 0.05s; }
+    .teinte-champ.est-pile.est-repos .est-active .une__etiquette > * { animation: none; }
+  }
+  /* Nuancier de la variante page : une pastille crème par réalisation, filet de sa teinte, l'active pleine. */
+  .nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.5rem; max-width: 52rem; margin: 1.25rem auto 0; padding: 0; list-style: none; }
+  .nuancier__choix { display: grid; gap: 0.3rem; width: 100%; height: 100%; min-height: 44px; padding: 0.85rem 1rem 0.9rem; text-align: left; font: inherit; background: var(--c-creme); color: var(--c-encre); border: 0; border-top: 6px solid var(--teinte); cursor: pointer; --focus: var(--c-encre); }
+  .nuancier__nom { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.15; }
+  .nuancier__travaux { font-size: 0.9375rem; line-height: 1.4; color: var(--c-encre); }
+  .nuancier__choix[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--c-encre); }
+  .nuancier__choix[aria-pressed='true'] .nuancier__nom { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  @media (hover: hover) { .nuancier__choix:hover .nuancier__nom { text-decoration: underline; text-underline-offset: 0.2em; } }
+  /* Accueil (révision 1) : étiquette pleine hauteur, titre de section posé dessus sans boîte, travaux et lien. */
+  .teinte-champ:not(.teinte-champ--compact) .rangee.rangee { --h-vue: clamp(20rem, 100svh - var(--entete-h) - 10.5rem, 39rem); }
+  .une__travaux { margin: 0; font-size: var(--t-texte); line-height: 1.45; max-width: 38ch; }
+  .une__voir { margin: 0; }
+  .une__voir .lien { min-height: 44px; }
+  .champ__pied { display: none; }
+  @media (max-width: 899px) {
+    .une__photo { aspect-ratio: auto; max-height: none; height: min(calc((100vw - 2 * var(--marge)) * 1.25), 70svh); }
+    .une[data-lmax='500'] .une__photo { max-width: 500px; width: 100%; margin-inline: auto; }
+  }
+  @media (min-width: 900px) {
+    .teinte-champ:not(.teinte-champ--compact) .rangee .section__titre { grid-column: 1; grid-row: 2; align-self: start; z-index: 3; background: none; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 3rem) 0; font-size: clamp(2rem, 1.3rem + 1.5vw, 2.75rem); line-height: 1.1; }
+    .teinte-champ:not(.teinte-champ--compact) .une { align-items: stretch; }
+    .teinte-champ:not(.teinte-champ--compact) .une__etiquette { height: auto; gap: 0.6rem; padding-top: calc(clamp(1.5rem, 3vw, 2.5rem) + clamp(2rem, 1.3rem + 1.5vw, 2.75rem) * 1.1 + clamp(1.25rem, 2.6vw, 2.25rem)); }
+    .teinte-champ:not(.teinte-champ--compact) .une__nom { font-size: clamp(1.5rem, 1.1rem + 0.9vw, 2rem); }
+    .champ__pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; max-width: 66rem; margin: 1rem auto 0; }
+    .champ__pied > p { margin: 0; }
+    .champ__pied .lien { background: var(--c-creme); color: var(--c-encre); padding-inline: 0.75rem; min-height: 44px; }
+    .vignettes { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+    /* Révision de collection (R8, vignettes délavées) : pleine opacité pour toutes ; l'active se distingue par un cadre
+       crème de 3 px et un léger relèvement, pas par l'effacement des autres. Vignettes portées de 56 à 72 px. */
+    .vignette { display: block; width: 4.5rem; aspect-ratio: 4 / 5; padding: 0; border: 0; background: var(--c-creme); cursor: pointer; overflow: clip; box-shadow: inset 0 -5px 0 var(--teinte); outline-offset: 3px; --focus: var(--c-creme); transition: translate 0.25s; }
+    .vignette img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.4s; }
+    .vignette[aria-pressed='true'] { outline: 3px solid var(--c-creme); translate: 0 -4px; }
+    @media (hover: hover) { .vignette:hover img { scale: 1.06; } }
+    @media (prefers-reduced-motion: reduce) { .vignette, .vignette img { transition: none; } }
+  }
+  @keyframes etiquette-entre { from { opacity: 0.25; translate: 0 0.5rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    .teinte-champ, .teinte-champ.est-pile .une__photo { transition: none !important; }
+    .teinte-champ.est-pile .est-active .une__etiquette > * { animation: none; }
+  }
+</style>
+
+<script>
+  const teintes: Record<string, string> = { pierre: 'var(--c-pierre)', brique: 'var(--c-brique)', bois: 'var(--c-bois)' };
+  const bureau = matchMedia('(min-width: 900px)');
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-champ-teinte]').forEach((champ) => {
+    const piste = champ.querySelector<HTMLElement>('.rangee__piste');
+    const cartes = [...champ.querySelectorAll<HTMLElement>('.rangee__carte')];
+    const boutons = [...champ.querySelectorAll<HTMLButtonElement>('.rangee__bouton')];
+    const annonce = champ.querySelector<HTMLElement>('[data-annonce]');
+    const choix = [...champ.querySelectorAll<HTMLButtonElement>('.nuancier__choix, .vignette')];
+    if (!piste || cartes.length < 2) return;
+    let actif = 0;
+
+    const teinter = (i: number) => {
+      const t = cartes[i].dataset.teinte;
+      if (t && champ.dataset.teinte !== t) champ.dataset.teinte = t;
+    };
+
+    // Bureau : pile et carte active.
+    const montrer = (i: number, annoncer = true) => {
+      i = Math.max(0, Math.min(cartes.length - 1, i));
+      const avant = actif;
+      cartes.forEach((c, k) => {
+        c.classList.toggle('est-active', k === i);
+        c.classList.toggle('est-sortante', k === avant && k !== i);
+        const cache = k !== i;
+        c.toggleAttribute('inert', cache);
+        if (cache) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+      });
+      if (i !== avant) {
+        // La nouvelle photo part de 0 au-dessus de l'ancienne, puis monte à 1 (fondu croisé sans creux).
+        const c = cartes[i];
+        c.classList.add('est-entre');
+        void c.offsetWidth;
+        c.classList.remove('est-entre');
+        champ.classList.remove('est-repos');
+      }
+      actif = i;
+      teinter(i);
+      choix.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)));
+      boutons.forEach((b) => { b.disabled = b.dataset.sens === '-1' ? i === 0 : i === cartes.length - 1; });
+      if (annoncer && annonce) {
+        const nom = cartes[i].querySelector('.une__nom')?.textContent?.trim() ?? '';
+        const service = cartes[i].querySelector('.une__service')?.textContent?.trim() ?? '';
+        annonce.textContent = [nom, service].filter(Boolean).join(', ');
+      }
+    };
+
+    const entrerPile = () => {
+      champ.classList.remove('est-melange');
+      champ.classList.add('est-pile', 'est-repos');
+      boutons.forEach((b) => { b.hidden = false; });
+      piste.scrollLeft = 0;
+      montrer(actif, false);
+    };
+    const sortirPile = () => {
+      champ.classList.remove('est-pile', 'est-repos');
+      cartes.forEach((c) => { c.classList.remove('est-active', 'est-sortante'); c.removeAttribute('inert'); c.removeAttribute('aria-hidden'); });
+      const pas = cartes[1].offsetLeft - cartes[0].offsetLeft;
+      piste.scrollLeft = actif * pas;
+      melanger();
+    };
+
+    // Boutons : en pile, ils changent la carte active (capture, avant le défilement du socle qui ne ferait rien).
+    boutons.forEach((b) => b.addEventListener('click', (ev) => {
+      if (!champ.classList.contains('est-pile')) return;
+      ev.stopImmediatePropagation();
+      montrer(actif + Number(b.dataset.sens));
+    }, { capture: true }));
+
+    // Nuancier : en pile, change la carte active ; sinon fait défiler la piste jusqu'à la carte.
+    choix.forEach((c, k) => c.addEventListener('click', () => {
+      if (champ.classList.contains('est-pile')) { montrer(k); return; }
+      const pas = cartes[1].offsetLeft - cartes[0].offsetLeft || piste.clientWidth;
+      piste.scrollTo({ left: k * pas, behavior: reduit.matches ? 'auto' : 'smooth' });
+    }));
+
+    // Bureau tactile : glisser sur la vue.
+    let x0: number | null = null;
+    piste.addEventListener('pointerdown', (ev) => { if (champ.classList.contains('est-pile') && ev.pointerType !== 'mouse') x0 = ev.clientX; });
+    piste.addEventListener('pointerup', (ev) => {
+      if (x0 === null) return;
+      const dx = ev.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 48) montrer(actif + (dx < 0 ? 1 : -1));
+    });
+
+    // Mobile : la teinte se mélange sous le doigt, et se fixe sur la carte la plus proche.
+    const melanger = () => {
+      if (champ.classList.contains('est-pile')) return;
+      const pas = cartes[1].offsetLeft - cartes[0].offsetLeft || piste.clientWidth;
+      const pos = Math.max(0, Math.min(cartes.length - 1, piste.scrollLeft / pas));
+      const i = Math.min(cartes.length - 2, Math.floor(pos));
+      const f = Math.min(1, pos - i);
+      champ.style.setProperty('--t-a', teintes[cartes[i].dataset.teinte ?? 'pierre']);
+      champ.style.setProperty('--t-b', teintes[cartes[i + 1].dataset.teinte ?? 'pierre']);
+      champ.style.setProperty('--f', String(Math.round(f * 1000) / 1000));
+      actif = Math.round(pos);
+      teinter(actif);
+      choix.forEach((c, k) => c.setAttribute('aria-pressed', String(k === actif)));
+    };
+    piste.addEventListener('scroll', () => {
+      if (champ.classList.contains('est-pile')) {
+        // Le script du socle recalcule les boutons sur une piste qui ne défile plus : on remet l'état de la pile.
+        boutons.forEach((b) => { b.disabled = b.dataset.sens === '-1' ? actif === 0 : actif === cartes.length - 1; });
+        return;
+      }
+      if (!reduit.matches) champ.classList.add('est-melange');
+      melanger();
+    }, { passive: true });
+
+    const appliquer = () => (bureau.matches ? entrerPile() : sortirPile());
+    bureau.addEventListener('change', appliquer);
+    // Après le script du socle (qui a calculé l'état des boutons sur la piste).
+    requestAnimationFrame(appliquer);
+  });
+</script>

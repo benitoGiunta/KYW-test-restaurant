@@ -1,0 +1,28 @@
+---
+// Bande de tête des pages intérieures : une variante de la bande de service (signature). Même voile latéral, même
+// filet bleu clair qui s'allonge (verbe : agrandir), à une autre échelle selon la page :
+//   page  (service)      bande photo de 56 vh, texte à gauche, comme la bande agrandie de l'accueil ;
+//   fiche (réalisation)  bande photo de 64 vh, texte à droite (l'alternance des bandes), titre et service en très grand ;
+//   index / contact      aplat bleu franc court, le filet court jusqu'au bord comme sous un intertitre ;
+//   vide (404)           aplat bleu franc sans photo.
+import Photo from './Photo.astro';
+import FilAriane from './FilAriane.astro';
+type Variante = 'page' | 'fiche' | 'index' | 'contact' | 'vide';
+interface Props { titre: string; photo?: string | null; position?: string; ariane?: { libelle: string; href: string }[]; variante?: Variante }
+const { titre, photo = null, position, ariane = [], variante = 'page' } = Astro.props;
+const avecPhoto = !!photo && (variante === 'page' || variante === 'fiche');
+// Révision 2 (jury p2) : la fiche montre sa photo entière dans un cadre à droite, sans voile ; le texte reste sur l'aplat.
+// Révision finale 3 (F2) : les pages service aussi : texte sur l'aplat plein, photo à côté (plus de sous-titre sur la photo).
+const cadre = avecPhoto && (variante === 'fiche' || variante === 'page');
+---
+<section class:list={['tete', `tete--${variante}`, { 'tete--sans': !avecPhoto }]}>
+  {avecPhoto && !cadre && <Photo src={photo!} sizes="100vw" alt="" position={position} prioritaire />}
+  {avecPhoto && !cadre && <div class="tete__voile"></div>}
+  {cadre && <div class="tete__cadre"><Photo src={photo!} sizes="(min-width: 900px) 48vw, 100vw" alt="" position={position} prioritaire /></div>}
+  <div class="enveloppe tete__texte">
+    {ariane.length > 0 && <FilAriane etapes={ariane} />}
+    <span class="tete__filet" aria-hidden="true"></span>
+    <h1>{titre}</h1>
+    <slot />
+  </div>
+</section>

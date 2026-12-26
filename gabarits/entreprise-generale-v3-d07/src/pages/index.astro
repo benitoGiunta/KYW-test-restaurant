@@ -1,0 +1,380 @@
+---
+// Accueil « Maison en coupe » : la coupe distribue les services (panneau + liste R1), réalisations, questions, devis.
+import Base from '../layouts/Base.astro';
+import Maison from '../components/Maison.astro';
+import Panneau from '../components/Panneau.astro';
+import Services from '../components/Services.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Faq from '../components/Faq.astro';
+import Personne from '../components/Personne.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { PARTIES, categories, devisPour } from '../data/parties';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const depart = PARTIES[0];
+const commune = e.adresse?.commune;
+const couvertures: Record<string, string> = {
+  'batiment-en-pierre': 'photos/recadrages/transformation-03.webp',
+  'maison-brique-baie-cintree': 'photos/neuf-01.webp',
+  'annexe-brique-foncee': 'photos/annexe-03.webp',
+  'salle-de-bain-sous-toiture': 'photos/recadrages/sanitaire-08.webp',
+  'terrasses-et-allees': 'photos/terrasse-03.webp',
+  'garage-et-piscine': 'photos/recadrages/garage-piscine-08.webp',
+};
+const equipe = site.equipe ?? [];
+// « Qui suit le chantier » en un paragraphe (jury final 2, F2) : la première personne et son rôle, puis les autres ;
+// aucune photo d'équipe au dossier (demandée au client).
+const equipeTexte = equipe.length ? fr(`${equipe[0].nom}${equipe[0].role ? ` (${equipe[0].role.charAt(0).toLowerCase()}${equipe[0].role.slice(1)})` : ''}${equipe.length > 1 ? `, avec ${equipe.slice(1).map((p: any) => p.nom.charAt(0).toLowerCase() + p.nom.slice(1)).join(' et ')}` : ''}.`) : '';
+const presence = site.engagements?.find((x) => /terrain/i.test(x.titre));
+const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNullable<typeof site.faq>;
+---
+<Base type="accueil" image={depart.photo} faq={questions}
+  description={fr(`${e.nom}, entreprise générale à ${commune} : la maison partie par partie, du gros œuvre aux abords.`)}>
+  <section class="ouverture" data-coupe data-teinte={depart.teinte}>
+    <div class="enveloppe">
+      <div class="ouverture__piste">
+      <div class="ouverture__scene">
+      <h1>{fr(`Entreprise générale à ${commune}, partie par partie`)}</h1>
+      <div class="ouverture__intro">
+        <p>{fr('Construction, rénovation et aménagements, avec un devis gratuit, clair et détaillé.')}</p>
+      </div>
+      <div class="ouverture__grille">
+        <div class="ouverture__dessin">
+          <div class="ouverture__colle"><Maison interactif actives={[depart.id]} deplier /></div>
+        </div>
+        <div class="ouverture__droite">
+          <div id="services" class="ouverture__services">
+            <Services categories={categories} titre={null} niveau="h2" />
+          </div>
+          <div class="ouverture__panneaux" aria-live="polite">
+            {PARTIES.map((p, i) => <Panneau id={p.service} actif={i === 0} />)}
+          </div>
+        </div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section accueil-real" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre={fr('Réalisations')} slugs={Object.keys(couvertures)} couvertures={couvertures} class="rangee--grille" />
+    </div>
+  </section>
+
+  {equipe.length > 0 && (
+    <section class="section accueil-equipe">
+      <div class="enveloppe accueil-equipe__grille">
+        <h2 class="section__titre">{fr('Qui suit le chantier')}</h2>
+        <div class="pile">
+          <p class="accueil-equipe__texte">{equipeTexte}</p>
+          {presence?.texte && <p>{fr(`${presence.titre} : ${presence.texte.toLowerCase().replace(/\.$/, '')}.`)}</p>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {questions.length > 0 && (
+    <section class="section accueil-faq">
+      <div class="enveloppe accueil-faq__grille"><Faq items={questions} titre={fr('Questions fréquentes')} /></div>
+    </section>
+  )}
+
+  <section class="section accueil-devis">
+    <div class="enveloppe">
+      <div class="pile">
+        <h2 class="section__titre accueil-devis__choix" data-choix>{fr('Une partie de la maison, ou plusieurs ?')}</h2>
+        <p>{fr('Plusieurs chantiers en tête ? Une seule demande les réunit.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" data-devis href={u(devisPour())}>{appel}</a>
+          {tel && <a class="bouton accueil-devis__tel" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Signature : la coupe distribue les services. Une seule fonction `activer` tient ensemble la zone de la coupe,
+  // le panneau, la ligne de la liste, l'écho « Vos travaux » et le devis pré-rempli.
+  // ≥ 900 × 700 px avec mouvement : la scène (coupe | panneau + liste) s'épingle sous l'en-tête, piste de 149 vh,
+  // un service par palier (ordre de la liste). Ailleurs : coupe collante simple (≥ 900 px) et la ligne lue au
+  // milieu de l'écran allume sa partie. Un choix du visiteur (survol, focus, toucher) tient jusqu'au palier suivant.
+  const racine = document.querySelector<HTMLElement>('[data-coupe]');
+  const scene = racine?.querySelector<HTMLElement>('.ouverture__scene');
+  const grille = racine?.querySelector<HTMLElement>('.ouverture__grille');
+  if (racine && scene && grille) {
+    const html = document.documentElement;
+    const zones = [...racine.querySelectorAll<SVGGElement>('.zone')];
+    const panneaux = [...racine.querySelectorAll<HTMLElement>('[data-panneau]')];
+    const ordre = panneaux.map((p) => p.dataset.panneau!);
+    const devis = document.querySelector<HTMLAnchorElement>('[data-devis]');
+    const choix = document.querySelector<HTMLElement>('[data-choix]');
+    const liens = [...racine.querySelectorAll<HTMLAnchorElement>('.services__lien')];
+    const idDe = (a: HTMLAnchorElement) => a.pathname.replace(/\/+$/, '').split('/').pop()!;
+    // Chaque ligne de la liste prend la teinte de sa partie (aplat de la ligne lue).
+    liens.forEach((a) => {
+      const t = [...(racine.querySelector(`[data-panneau="${idDe(a)}"]`)?.classList ?? [])].find((c) => c.startsWith('teinte--'));
+      if (t) a.closest('.services__item')?.classList.add(t);
+    });
+    let courant = ordre[0] ?? '';
+    let pret = false, epingle = false, palier = -1, prevu = 0, verrou = 0;
+    // Sous 900 px (toucher, tablette) : le détail s'ouvre dans la ligne active de la liste (la carte suit sa ligne) ;
+    // au-delà, les panneaux restent dans leur case à côté de la coupe.
+    const large = matchMedia('(min-width: 900px)');
+    const caseP = racine.querySelector<HTMLElement>('.ouverture__panneaux');
+    const placer = () => panneaux.forEach((p) => {
+      const item = liens.find((a) => idDe(a) === p.dataset.panneau)?.closest('.services__item');
+      const cible = !large.matches && p.dataset.panneau === courant && item ? item : caseP;
+      if (cible && p.parentElement !== cible) cible.append(p);
+    });
+    const activer = (id: string, parLeVisiteur = false) => {
+      if (id === courant && !parLeVisiteur) return;
+      // Un choix du visiteur l'emporte sur le pilotage au défilement (le défilement qui le suit ne le défait pas).
+      if (!parLeVisiteur && !epingle && performance.now() < verrou) return;
+      if (parLeVisiteur && pret) verrou = performance.now() + 1500;
+      courant = id;
+      zones.forEach((z) => { const oui = z.dataset.service === id; z.classList.toggle('est-actif', oui); z.setAttribute('aria-pressed', String(oui)); });
+      panneaux.forEach((p) => { p.classList.toggle('est-actif', p.dataset.panneau === id); p.classList.toggle('vient', pret && p.dataset.panneau === id); });
+      liens.forEach((a) => a.closest('.services__item')?.classList.toggle('est-lu', idDe(a) === id));
+      placer();
+      racine.dataset.teinte = [...(racine.querySelector(`[data-panneau="${id}"]`)?.classList ?? [])].find((c) => c.startsWith('teinte--'))?.slice(8) ?? '';
+      // « Vos travaux » ne nomme un service qu'après un choix explicite (survol, focus, toucher), jamais par le défilement.
+      if (parLeVisiteur && pret) {
+        const nom = racine.querySelector(`[data-panneau="${id}"] .panneau__nom`)?.textContent;
+        if (choix && nom) choix.textContent = `Votre choix : ${nom}`;
+        if (devis) devis.href = devis.href.replace(/\?.*$/, '') + `?type=${id}`;
+      }
+      // Sans épinglage (toucher, tablette) : le panneau qui s'ouvre sous la coupe remonte dans l'écran s'il est sous le pli.
+      if (parLeVisiteur && pret && !epingle) {
+        const r = racine.querySelector(`[data-panneau="${id}"]`)?.getBoundingClientRect();
+        const entete = document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 64;
+        const corps = racine.querySelector<HTMLElement>(`[data-panneau="${id}"] .panneau__corps`)?.offsetHeight ?? 220;
+        if (r && r.top + corps > innerHeight - 8) scrollBy({ top: r.top - Math.max(entete + 12, innerHeight - corps - 16), behavior: html.classList.contains('motion') ? 'smooth' : 'auto' });
+      }
+    };
+    activer(courant, true);
+    pret = true;
+
+    // Toucher : la partie est choisie au lever du doigt sur la zone touchée. La partie choisie se détache (translate),
+    // si bien que le focus et le clic émulés qui suivent tombent souvent sur une voisine : ils sont ignorés.
+    let pointeur = 'mouse', touchee = '', toucheT = -1e9;
+    zones.forEach((z) => {
+      const id = z.dataset.service!;
+      z.setAttribute('tabindex', '0');
+      const aller = () => { location.href = racine.querySelector<HTMLAnchorElement>(`[data-panneau="${id}"] .lien`)!.href; };
+      z.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') activer(id, true); });
+      z.addEventListener('focus', () => { if (performance.now() - toucheT > 900) activer(id, true); });
+      z.addEventListener('pointerdown', (ev) => { pointeur = ev.pointerType; if (pointeur !== 'mouse') { touchee = id; toucheT = performance.now(); } });
+      z.addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse' && touchee === id) { toucheT = performance.now(); activer(id, true); } });
+      z.addEventListener('click', () => { if (pointeur === 'mouse') aller(); });
+      z.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activer(id, true); } });
+    });
+    liens.forEach((a) => {
+      a.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') activer(idDe(a), true); });
+      a.addEventListener('focus', () => activer(idDe(a), true));
+    });
+
+    // Sans épinglage, à partir de 900 px : la ligne lue (bande du milieu de l'écran) allume sa partie. Sous 900 px le
+    // détail est dans la ligne : le défilement ne le déplace pas (seuls le toucher et le clavier choisissent).
+    // Le rapport initial de l'observateur (aucun défilement encore) ne remplace pas la partie de départ.
+    let aDefile = false;
+    addEventListener('scroll', () => { aDefile = true; }, { passive: true, once: true });
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      // Jury final 3 (F2) : plus de pilotage au défilement sans épinglage (mouvement réduit, écrans bas) ; seul le
+      // visiteur choisit, la partie de départ (Rénovation) tient à toutes les largeurs.
+      if (aDefile && !epingle && !html.classList.contains('motion') && false && large.matches && en.isIntersecting) activer(idDe(en.target as HTMLAnchorElement));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    liens.forEach((a) => io.observe(a));
+
+    // Épinglage : palier n = nombre de seuils franchis ; Rénovation tient dès le défilement 0 et jusqu'à 16 %,
+    // Aménagements extérieurs à partir de 80 % (fin de course lisible).
+    const seuils = ordre.slice(1).map((_, i) => (i + 1) * 0.16);
+    const mq = matchMedia('(min-width: 900px) and (min-height: 700px)');
+    const suivre = () => {
+      prevu = 0;
+      if (!epingle) return;
+      // Position statique de la scène = bas de l'enveloppe − piste (::after) − scène ; course = piste.
+      const env = scene.parentElement!;
+      const piste = parseFloat(getComputedStyle(env, '::after').height) || 1;
+      const debut = env.getBoundingClientRect().top + env.offsetHeight - piste - scene.offsetHeight;
+      const haut = parseFloat(getComputedStyle(scene).top) || 0;
+      const p = Math.min(1, Math.max(0, (haut - debut) / piste));
+      racine.style.setProperty('--p', p.toFixed(3));
+      const n = seuils.filter((s) => p >= s).length;
+      if (n !== palier) { palier = n; activer(ordre[n]); }
+    };
+    const mesurer = () => {
+      racine.classList.remove('sans-epingle');
+      epingle = html.classList.contains('motion') && mq.matches;
+      racine.classList.toggle('est-epingle', epingle);
+      // Filet : si la scène déborde de l'écran, pas d'épinglage (tout reste lisible, coupe collante simple).
+      // Jury final 3 (F1) : la scène collante porte titre, intro et grille (même image au défilement 0 et pendant la
+      // course) ; la grille prend le reste de l'écran (--reste) et la coupe s'y borne. Filet : si la colonne de droite
+      // déborde de ce reste, pas d'épinglage (tout reste lisible, coupe collante simple).
+      racine.style.removeProperty('--reste');
+      if (epingle) {
+        racine.style.setProperty('--reste', `${Math.floor(grille.clientHeight)}px`);
+        const droite = grille.querySelector<HTMLElement>('.ouverture__droite');
+        if (droite && droite.scrollHeight > grille.clientHeight + 2) { racine.classList.remove('est-epingle'); racine.classList.add('sans-epingle'); racine.style.removeProperty('--reste'); epingle = false; }
+      }
+      palier = -1;
+      placer();
+      suivre();
+    };
+    addEventListener('scroll', () => { if (!prevu) prevu = requestAnimationFrame(suivre); }, { passive: true });
+    addEventListener('resize', mesurer);
+    if (document.fonts?.ready) document.fonts.ready.then(mesurer); else mesurer();
+  }
+</script>
+
+<style>
+  .ouverture { padding-block: calc(var(--u) * 1.5) calc(var(--u) * 7); }
+  h1 { font-size: clamp(2rem, 0.9rem + 2.9vw, 3.5rem); font-weight: 400; letter-spacing: -0.01em; }
+  .ouverture__intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); margin-top: var(--u); }
+  .ouverture__intro p { font-size: var(--t-m); }
+  .ouverture__grille { margin-top: calc(var(--u) * 1.25); }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); }
+  @media (min-width: 900px) {
+    .ouverture__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 4); }
+    .ouverture__colle { position: sticky; top: calc(var(--entete-h) + 1rem); display: grid; align-items: center; }
+    /* La coupe tient sous le titre dès le chargement (1366×768 : bas de la coupe dans l'écran). */
+    .ouverture__colle :global(.maison) { max-height: calc(100svh - 17.5rem); }
+    .ouverture__dessin { align-self: start; }
+  }
+  .ouverture__services { --services-colonnes: 1; }
+  .ouverture__droite { display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+  /* Sous 900 px : le résultat d'un toucher (nom, ligne, lien) juste sous la coupe, la photo après le texte. */
+  @media (max-width: 899px) {
+    .ouverture :global(.panneau) { display: flex; flex-direction: column; }
+    .ouverture :global(.panneau__corps) { order: -1; }
+  }
+  @media (max-width: 899px) {
+    .ouverture__services :global(.services__item > .panneau) { margin: 0 0 calc(var(--u) * 0.75); border-radius: 0 0 var(--rayon) var(--rayon); }
+    .ouverture__services :global(.services__item > .panneau .panneau__nom) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ouverture__services :global(.services__item > .panneau .panneau__corps) { padding-top: calc(var(--u) * 0.5); }
+    /* La ligne ouverte ne redit pas la phrase du panneau (même première phrase du résumé). */
+    .ouverture__services :global(.services__item:has(> .panneau) .services__ligne) { display: none; }
+  }
+  /* ≥ 900 px : le nom est déjà dans la liste lue juste au-dessus (pas de redite), le panneau garde photo, ligne, inclus. */
+  @media (min-width: 900px) {
+    .ouverture :global(.panneau__nom) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ouverture :global(.services) { gap: calc(var(--u) * 0.5); }
+    .ouverture :global(.services__categorie) { grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--u); align-items: start; }
+    .ouverture :global(.services__categorie-nom) { padding-top: calc(var(--u) * 0.6); }
+    .ouverture :global(.services__ligne) { display: none; }
+    .ouverture :global(.services__lien) { padding-block: calc(var(--u) * 0.35); align-content: center; }
+    .ouverture__droite { gap: calc(var(--u) * 1.25); }
+    .ouverture :global(.services__nom) { font-size: var(--t-m); }
+  }
+  .ouverture__services :global(.services) { gap: calc(var(--u) * 3); }
+  /* Ligne lue : l'aplat de sa partie se déplie de gauche à droite (même couleur que la zone allumée). */
+  .ouverture__services :global(.services__lien) { padding-inline: calc(var(--u) * 0.75) calc(var(--u) * 2); }
+  .ouverture__services :global(.services__item) { background: linear-gradient(var(--teinte, transparent), var(--teinte, transparent)) no-repeat 0 0 / 0% 100%; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s ease; }
+  .ouverture__services :global(.services__item.est-lu) { background-size: 100% 100%; color: var(--teinte-texte); }
+  .ouverture__services :global(.services__item.est-lu .services__ligne) { color: inherit; }
+  .ouverture__services :global(.services__item.teinte--ardoise) { --focus: var(--focus-sombre); }
+  /* Panneau qui s'ouvre après un choix : il se déplie du haut (verbe du concept), le texte suit. */
+  :global(html.motion) .ouverture :global(.panneau.vient) { animation: panneau-deplier 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  :global(html.motion) .ouverture :global(.panneau.vient .panneau__corps > *) { animation: panneau-ligne 0.25s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  @keyframes panneau-deplier { from { clip-path: inset(0 0 100% 0 round var(--rayon)); } to { clip-path: inset(0 0 0 0 round var(--rayon)); } }
+  @keyframes panneau-ligne { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .ouverture__services :global(.services__item) { transition: none; } }
+  /* Disque d'aplat derrière la coupe (étalon : l'aplat change avec l'étape) : teinte claire de la partie active. */
+  .ouverture { --disque: var(--c-brique); }
+  .ouverture[data-teinte='sauge'] { --disque: var(--c-sauge); }
+  .ouverture[data-teinte='sable'] { --disque: var(--c-sable); }
+  .ouverture[data-teinte='ardoise'] { --disque: var(--c-ardoise); }
+  .ouverture__colle { isolation: isolate; }
+  @media (max-width: 899px) { .ouverture__colle { position: relative; } }
+  .ouverture__colle::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 52%; width: 74%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--disque) 30%, var(--c-fond)); transition: background-color 0.5s ease; }
+  @media (prefers-reduced-motion: reduce) { .ouverture__colle::before { transition: none; } }
+  .ouverture__services :global(.services__categorie + .services__categorie .services__liste) { border-top: 0; }
+  /* Signe de lien : chaque ligne mène à la page du service (flèche au bout de la ligne, soulignée au survol). */
+  .ouverture__services :global(.services__lien) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--u); align-items: center; }
+  .ouverture__services :global(.services__lien)::after { content: '→'; grid-column: 2; grid-row: 1; font-size: var(--t-m); line-height: 1; transition: translate 0.2s ease; }
+  .ouverture__services :global(.services__lien:hover)::after, .ouverture__services :global(.services__lien:focus-visible)::after { translate: 0.25rem 0; }
+  .ouverture__services :global(.services__lien > *) { grid-column: 1; }
+  /* ≥ 1366 px : les trois catégories en colonnes (Rénover | Construire | Aménager), deux services chacune : la liste
+     tient en trois rangées de moins et le panneau du service, lien compris, entre dans 1366×768 (jury 2).
+     900-1365 px : une colonne par catégorie serait trop étroite (mots coupés à 1024, revue de collection) ; les
+     catégories s'empilent, leurs deux services côte à côte. */
+  @media (min-width: 900px) {
+    .ouverture__services :global(.services) { gap: calc(var(--u) * 0.75); }
+    .ouverture__services :global(.services__categorie) { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 0.3); }
+    .ouverture__services :global(.services__categorie-nom) { padding-top: 0; }
+    .ouverture__services :global(.services__liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ouverture__services :global(.services__categorie + .services__categorie .services__liste) { border-top: 1px solid var(--c-ligne); }
+    .ouverture__services :global(.services__lien) { padding-inline: calc(var(--u) * 0.5); }
+  }
+  /* 1200-1365 px : la catégorie passe en marge à gauche de ses deux services (trois lignes de moins : le lien du
+     panneau reste dans 1280×720). */
+  @media (min-width: 1200px) {
+    .ouverture__services :global(.services__categorie) { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--u); align-items: center; }
+    .ouverture__services :global(.services__categorie + .services__categorie .services__liste) { border-top: 0; }
+    .ouverture__services :global(.services__categorie:first-child .services__liste) { border-top: 1px solid var(--c-ligne); }
+    .ouverture__services :global(.services) { gap: 0; }
+  }
+  /* Jury final 2 (F2) : plus de trois colonnes étroites ≥ 1366 px ; catégorie en marge, deux services par ligne. */
+  @media (min-width: 1366px) {
+    .ouverture__services :global(.services__lien) { font-size: var(--t-l); line-height: 1.15; }
+  }
+  .accueil-equipe__grille { display: grid; gap: calc(var(--u) * 2); }
+  @media (min-width: 900px) { .accueil-equipe__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+  .accueil-equipe { background: var(--c-papier); }
+  .accueil-equipe__texte { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; max-width: 30ch; }
+  .accueil-equipe__liste { display: grid; }
+  .accueil-equipe__liste > :global(li) { padding-block: calc(var(--u) * 1.1); border-top: 1.5px solid var(--c-encre, currentColor); font-size: var(--t-m); }
+  .accueil-equipe__liste :global(.personne__nom) { font-family: var(--f-titre); font-size: var(--t-l); }
+  /* ≥ 900 px : panneau en deux colonnes (photo | texte), panneaux superposés dans une case (hauteur constante, la
+     liste ne saute pas quand le panneau change). */
+  @media (min-width: 900px) {
+    :global(html.js) .ouverture__panneaux { display: grid; }
+    :global(html.js) .ouverture__panneaux > :global(.panneau) { grid-area: 1 / 1; margin: 0; }
+    :global(html.js) .ouverture__panneaux > :global(.panneau:not(.est-actif)) { display: grid; visibility: hidden; }
+    .ouverture__panneaux > :global(.panneau) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ouverture :global(.panneau__photo) { aspect-ratio: auto; max-height: none; height: 100%; min-height: 10rem; }
+    .ouverture :global(.panneau__corps) { padding: var(--u) calc(var(--u) * 1.5); align-content: center; gap: calc(var(--u) * 0.5); }
+    .ouverture :global(.panneau__liens) { gap: 0 calc(var(--u) * 2); }
+  }
+  .ouverture :global(.panneau__inclus li) { position: relative; padding-left: 1.1em; }
+  .ouverture :global(.panneau__inclus li)::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 0.6em; border-top: 1.5px solid currentColor; }
+  /* Épinglage (≥ 900 × 700, classe posée par le script) : scène collée sous l'en-tête, piste de 149 vh après elle.
+     Panneaux superposés dans une case (hauteur constante), panneau en deux colonnes, liste en index compact. */
+  @media (min-width: 900px) {
+    .ouverture.est-epingle { padding-bottom: 0; }
+    /* Jury final 2 (F2) : course raccourcie à 120 vh (six paliers de 20 vh), scène centrée sur la hauteur disponible. */
+    .ouverture.est-epingle .ouverture__piste::after { content: ''; display: block; height: 120vh; }
+    /* top: 0 et en-tête dans le padding (positions 0-100 % des captures exactes) ; la marge négative rend la place. */
+    /* Jury final 3 (F1) : la scène collante englobe h1, intro et grille ; au défilement 0 et pendant la course, la
+       même image (pas de bande vide sous le sous-titre, coupe et carte entières). top: 0, en-tête dans le padding. */
+    .ouverture.est-epingle .ouverture__piste { margin-top: 0; }
+    .ouverture.est-epingle .ouverture__scene { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; margin-top: calc(-1 * (var(--entete-h) + var(--u) * 1.5)); padding-block: calc(var(--entete-h) + var(--u) * 1.5) calc(var(--u) * 1.25); pointer-events: none; }
+    .ouverture.est-epingle .ouverture__scene > * { pointer-events: auto; }
+    .ouverture.est-epingle .ouverture__grille { flex: 1 1 0; min-height: 0; margin-top: calc(var(--u) * 1.25); align-items: center; grid-template-rows: minmax(0, 1fr); }
+    .ouverture.est-epingle .ouverture__colle { position: relative; top: auto; }
+    .ouverture.est-epingle .ouverture__colle :global(.maison) { max-height: var(--reste, calc(100vh - 16rem)); }
+    .ouverture.est-epingle .ouverture__droite { align-self: stretch; min-height: 0; justify-content: center; }
+    .ouverture.est-epingle :global(.panneau__photo) { min-height: 0; }
+    .ouverture.est-epingle .ouverture__panneaux { flex: 0 1 20rem; min-height: 13rem; grid-template-rows: minmax(0, 1fr); }
+  }
+  .accueil-real :global(.rangee__photo) { overflow: clip; }
+  .accueil-real :global(.rangee__photo img) { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (hover: hover) { .accueil-real :global(.rangee__lien:hover .rangee__photo img) { transform: scale(1.03); } }
+  .accueil-real :global(.rangee__lien:focus-visible .rangee__photo img) { transform: scale(1.03); }
+  @media (prefers-reduced-motion: reduce) { .accueil-real :global(.rangee__photo img) { transition: none; } }
+  .accueil-real { background: var(--c-sable); }
+  .accueil-real :global(.rangee__commandes) { display: none; }
+  .accueil-real :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); grid-auto-columns: auto; overflow: visible; row-gap: calc(var(--u) * 3); }
+  .accueil-real :global(.rangee__photo) { border-radius: var(--rayon); }
+  .accueil-real :global(.rangee__meta) { color: var(--c-texte); }
+  .accueil-faq { background: var(--c-fond-sombre); color: var(--c-texte-sombre); --focus: var(--focus-sombre); }
+  /* Jury final 2 (F3) : la FAQ garde l'enveloppe des autres sections (alignée à gauche), seule sa mesure est bornée. */
+  .accueil-faq__grille > :global(*) { max-width: 56rem; }
+  .accueil-devis { background: var(--c-papier); }
+  /* Six réalisations en 3 + 3 (pas de rangée orpheline). */
+  @media (min-width: 900px) { .accueil-real :global(.rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .accueil-devis__choix { font-family: var(--f-titre); font-size: var(--t-l); }
+  .accueil-devis__tel { white-space: nowrap; }
+</style>

@@ -1,0 +1,96 @@
+---
+// Accueil d15 : ouverture en photo pleine et bandeau brun opaque ; panneau des services et photos de chantier
+// (signature) ; six réalisations ; déroulé ; devis.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import PanneauServices from '../components/PanneauServices.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Deroule from '../components/Deroule.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Prefill from '../components/Prefill.astro';
+import { e, parcoursPrincipal } from '../data/site';
+import { photo, SIX, ETAPES_ACCUEIL } from '../data/chantiers';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+import { ratioPhoto } from '../lib/ratio';
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+// Ouverture (cahier : garage-piscine-07 ; R10). Jury final 3 (F2) : la piscine finie du même chantier suggérait un
+// pisciniste ; le mur en blocs d'un garage neuf (construction neuve) est associé à un ouvrage fini d'un autre type,
+// l'annexe bardée de bois sur sa terrasse (extension, annexe-05, phase fini). Absente du reste de l'accueil.
+const ouverture = photo('garage-piscine-07');
+// Correction collection (attribution unique) : annexe-05 ouvre d08 ; l'ouvrage fini associé devient les abords en pierre
+// bleue côté rue (exterieur-01, aménagements extérieurs, phase fini, nette).
+const apres = photo('exterieur-01');
+// Cadres en cover : bureau, une moitié de largeur sur la hauteur laissée par le bandeau ; mobile, deux bandes
+// superposées (23 svh chacune). La largeur affichée est le max des deux contraintes (jury final 3 : x2,07 à 768).
+const rat = (p: string | null) => ratioPhoto(p);
+const tailleOuv = (p: string | null) => `(min-width: 900px) max(50vw, calc((100vh - 17rem) * ${rat(p).toFixed(2)})), max(100vw, calc(32vh * ${rat(p).toFixed(2)}))`;
+---
+<Base type="accueil" image={ouverture}
+  description={fr(`${e.nom}, entreprise générale à Malonne : gros œuvre, rénovation, extensions, toiture, aménagements. Un chantier suivi chaque jour.`)}>
+  <section class="ouverture">
+    {ouverture && <div class="ouverture__photo"><Photo src={ouverture} sizes={tailleOuv(ouverture)} prioritaire />{apres && <Photo src={apres} sizes={tailleOuv(apres)} prioritaire />}</div>}
+    <div class="ouverture__bandeau terre">
+      <div class="enveloppe ouverture__texte">
+        <h1>{fr('Entreprise générale à Malonne, du terrassement à la toiture')}</h1>
+        <p class="ouverture__sous">{fr('Construction neuve, extensions, rénovation, toiture et façade, aménagements intérieurs et extérieurs : un suivi constant et rigoureux, jusqu’aux finitions.')}</p>
+        <div class="ouverture__actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+          <a class="bouton" href="#services">Nos services</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fouille" id="services">
+    <div class="enveloppe">
+      <PanneauServices />
+    </div>
+  </section>
+
+  <section class="section creme" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre={fr('Réalisations')} slugs={SIX} class="grille-six" />
+    </div>
+  </section>
+
+  <section class="section terre">
+    <div class="enveloppe" data-motion>
+      <Deroule titre={fr('Comment se passe le chantier')} etapes={ETAPES_ACCUEIL} appel={{ libelle: appel, href: '/contact/', etape: 0 }} />
+    </div>
+  </section>
+
+  {principal?.formulaire && (
+    <section class="section creme" id="devis">
+      <div class="enveloppe devis">
+        <div class="pile" data-motion>
+          <h2 class="section__titre">{fr('Parlez-nous de votre projet')}</h2>
+          <p class="chapeau">{fr('Le type de travaux, la commune et votre numéro suffisent pour commencer.')}</p>
+        </div>
+        <Formulaire champs={principal.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />
+      </div>
+    </section>
+  )}
+  <Prefill />
+</Base>
+
+<style>
+  .ouverture { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  /* Deux moitiés pleine largeur : à 2560 px chacune reste sous 1 400 px (cover sans agrandir au-delà de largeur_max). */
+  .ouverture__photo { overflow: clip; min-height: 0; height: 46svh; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; background: #15110E; }
+  .ouverture__photo :global(img) { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 60%; }
+  .ouverture__photo :global(img:last-child) { object-position: 50% 50%; }
+  .ouverture__texte { display: grid; gap: var(--u); padding-block: calc(var(--u) * 2.5); }
+  .ouverture h1 { font-size: clamp(1.875rem, 1rem + 2.7vw, 3.25rem); }
+  .ouverture__sous { color: var(--c-texte); font-size: var(--t-m); max-width: 62ch; }
+  .ouverture__actions { display: flex; flex-wrap: wrap; gap: var(--u); }
+  .devis { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) {
+    .ouverture { height: calc(100svh - var(--entete-h)); min-height: 30rem; }
+    .ouverture__photo { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+    .ouverture__texte { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 4); align-items: center; }
+    .ouverture h1 { grid-column: 1 / -1; }
+    .devis { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  }
+</style>

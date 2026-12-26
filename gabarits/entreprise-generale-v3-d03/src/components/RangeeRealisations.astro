@@ -1,0 +1,103 @@
+---
+// Ligne défilante de réalisations (v3, règle R7). GARANTIES :
+// - 3 à 6 réalisations (les premières de `site.realisations`, ou `slugs` dans l'ordre), chacune liée à sa page ;
+// - seul le NOM du chantier est en texte principal ; service (`type`) et commune en petit ; aucun libellé descriptif,
+//   aucun compte de photos ; la première photo est la vue la plus aboutie (choix fait par les données du gabarit) ;
+// - défilement natif à aimantation (scroll-snap) + boutons Précédent / Suivant (désactivés aux extrémités) ; en bureau,
+//   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import type { Realisation } from '../data/types';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  slugs?: string[] | null;
+  base?: string;
+  titre?: string | null;
+  /** Lien vers l'index complet. */
+  tout?: { libelle: string; href: string } | null;
+  max?: number;
+  /** Photo de couverture par slug (sinon la première). */
+  couvertures?: Record<string, string> | null;
+  class?: string;
+}
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, couvertures = null, class: classe } = Astro.props;
+const liste: Realisation[] = (slugs?.length
+  ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
+  : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
+const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
+---
+{liste.length > 0 && (
+  <div class:list={['rangee', classe, { 'rangee--seule': liste.length === 1 }]} data-rangee>
+    <div class="rangee__tete">
+      {titre && <h2 class="section__titre" id={`${id}-titre`}>{titre}</h2>}
+      {liste.length > 1 && (
+        <div class="rangee__commandes">
+          <button class="rangee__bouton" type="button" data-sens="-1" aria-controls={id}>{fr('Précédent')}</button>
+          <button class="rangee__bouton" type="button" data-sens="1" aria-controls={id}>{fr('Suivant')}</button>
+        </div>
+      )}
+    </div>
+    <ul class="rangee__piste" id={id} aria-labelledby={titre ? `${id}-titre` : undefined}>
+      {liste.map((r) => (
+        <li class="rangee__carte">
+          <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
+            <Photo src={couvertures?.[r.slug] ?? r.photos![0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <h3 class="rangee__nom">{r.titre}</h3>
+            {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {tout && <p><a class="lien" href={u(tout.href)}>{tout.libelle}</a></p>}
+  </div>
+)}
+
+<style>
+  .rangee { --rangee-n: 1.15; --rangee-gap: calc(var(--u) * 2); display: grid; gap: calc(var(--u) * 2); }
+  @media (min-width: 640px) { .rangee { --rangee-n: 2; } }
+  @media (min-width: 1024px) { .rangee { --rangee-n: 3; } }
+  .rangee__tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--u); }
+  .rangee__tete .section__titre { margin-bottom: 0; }
+  .rangee__commandes { display: flex; gap: 0.5rem; }
+  .rangee__bouton { min-height: 44px; padding: 0 1rem; border: 1px solid currentColor; border-radius: var(--rayon); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .rangee__bouton:disabled { opacity: 0.35; cursor: default; }
+  .rangee__piste { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--rangee-n) - 1) * var(--rangee-gap)) / var(--rangee-n)); gap: var(--rangee-gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 0.5rem; }
+  .rangee__carte { scroll-snap-align: start; min-width: 0; }
+  .rangee__lien { display: grid; gap: 0.5rem; color: inherit; text-decoration: none; }
+  .rangee__lien :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .rangee__nom { font-size: var(--t-m); line-height: 1.2; margin: 0; }
+  .rangee__meta { font-size: var(--t-petit); color: var(--c-discret); }
+  .rangee__lien:hover .rangee__nom, .rangee__lien:focus-visible .rangee__nom { text-decoration: underline; text-underline-offset: 0.15em; }
+  .rangee__bouton[hidden] { display: none !important; }
+  /* Carte seule (correction collection v3) : présentée en large, photo 3:2 à gauche, nom et service à droite. */
+  .rangee--seule .rangee__piste { grid-auto-columns: 100%; overflow-x: visible; }
+  @media (min-width: 640px) {
+    .rangee--seule .rangee__lien { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-content: end; column-gap: calc(var(--u, 0.5rem) * 3); }
+    .rangee--seule .rangee__lien :global(img) { grid-row: 1 / span 3; aspect-ratio: 3 / 2; }
+    .rangee--seule .rangee__lien > :not(img) { grid-column: 2; align-self: end; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rangee]').forEach((r) => {
+    const piste = r.querySelector<HTMLElement>('.rangee__piste');
+    const boutons = r.querySelectorAll<HTMLButtonElement>('.rangee__bouton');
+    if (!piste || !boutons.length) return;
+    const maj = () => {
+      const fin = piste.scrollWidth - piste.clientWidth - 2;
+      boutons.forEach((b) => { b.hidden = fin <= 2; });
+      boutons.forEach((b) => { b.disabled = b.dataset.sens === '-1' ? piste.scrollLeft <= 2 : piste.scrollLeft >= fin; });
+    };
+    boutons.forEach((b) => b.addEventListener('click', () => {
+      const carte = piste.querySelector<HTMLElement>('.rangee__carte');
+      const pas = carte ? carte.getBoundingClientRect().width + parseFloat(getComputedStyle(piste).columnGap || '0') : piste.clientWidth;
+      const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      piste.scrollBy({ left: Number(b.dataset.sens) * pas, behavior: reduit ? 'auto' : 'smooth' });
+    }));
+    piste.addEventListener('scroll', maj, { passive: true });
+    maj();
+    new ResizeObserver(maj).observe(piste);
+  });
+</script>

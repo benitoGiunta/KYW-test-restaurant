@@ -1,0 +1,70 @@
+---
+// d05, révision 2 : réalisations liées en grandes cartes pleine largeur (photo et texte sur le champ de leur teinte),
+// pour les pages service et les voisines d'une fiche, où une grille de quatre restait aux trois quarts vide.
+// Texte : contexte de la fiche (CONTEXTE de d05.ts, tiré des photos du chantier), jamais une légende de photo.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { serviceDe } from '../data/metier';
+import { couverture, teinte, plafond, fiche, format, CONTEXTE } from '../data/d05';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props { slugs: string[]; titre: string; lien?: { libelle: string; href: string } | null }
+const { slugs, titre, lien = null } = Astro.props;
+const cartes = slugs.map((s) => (site.realisations ?? []).find((r) => r.slug === s)).filter((r) => !!r);
+---
+{cartes.length > 0 && (
+  <div class="cartes">
+    <h2 class="section__titre">{titre}</h2>
+    <ul class="cartes__liste">
+      {cartes.map((r) => {
+        const photo = couverture(r!.slug) ?? r!.photos![0];
+        const s = serviceDe(r!);
+        return (
+          <li class="carte fond-teinte" data-teinte={teinte(r!.slug)}>
+            <a class="carte__photo" href={u(`/realisations/${r!.slug}/`)} tabindex="-1" aria-hidden="true" style={`${plafond(photo)};--c-hmax:${Math.floor((site.actifs[photo]?.largeur_max ?? 1600) / format(photo))}px`}>
+              <Photo src={photo} alt="" sizes="(min-width: 900px) 34vw, (min-width: 700px) 42vw, 100vw" largeurs={[480, 800, 1200]} cadre={0.8} />
+            </a>
+            <div class="carte__texte">
+              <h3 class="carte__nom"><a href={u(`/realisations/${r!.slug}/`)}>{r!.titre}</a></h3>
+              {s && <p class="carte__service">{s.nom}</p>}
+              {CONTEXTE[r!.slug] && <p class="carte__contexte">{fr(CONTEXTE[r!.slug])}</p>}
+              {fiche(r!.slug)?.travaux.length && <p class="carte__travaux">{fr('Travaux : ')}{fiche(r!.slug)!.travaux.map(([t]) => t.charAt(0).toLowerCase() + t.slice(1)).join(', ')}.</p>}
+              <p class="carte__voir" aria-hidden="true">{fr('Voir le chantier')} →</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    {lien && <p class="cartes__lien"><a href={u(lien.href)}>{lien.libelle} →</a></p>}
+  </div>
+)}
+
+<style>
+  .cartes { display: grid; gap: calc(var(--u) * 2.5); }
+  .cartes__liste { display: grid; gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
+  .carte { position: relative; display: grid; }
+  .carte__photo { display: block; overflow: clip; width: 100%; margin: 0 !important; }
+  .carte__photo :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 2; max-height: var(--c-hmax, none); object-fit: cover; transition: scale 0.6s; }
+  .carte__texte { display: grid; gap: 0.6rem; align-content: center; padding: calc(var(--u) * 2.5) clamp(1.25rem, 3vw, 3rem); }
+  .carte__nom { font-size: var(--t-l); line-height: 1.15; margin: 0; }
+  .carte__nom a { color: inherit; text-decoration: none; }
+  .carte__nom a::after { content: ''; position: absolute; inset: 0; }
+  .carte__service { font-size: var(--t-petit); letter-spacing: 0.04em; text-transform: uppercase; }
+  .carte__contexte { max-width: 56ch; }
+  .carte__travaux { font-size: var(--t-petit); max-width: 60ch; }
+  .carte__voir { text-decoration: underline; text-underline-offset: 0.2em; }
+  .carte:focus-within { outline: 3px solid var(--c-encre); outline-offset: 3px; }
+  @media (hover: hover) { .carte:hover .carte__photo :global(img) { scale: 1.025; } .carte:hover .carte__nom a { text-decoration: underline; } }
+  @media (prefers-reduced-motion: reduce) { .carte__photo :global(img) { transition: none; } }
+  /* Révision de collection (F1, 768) : la photo plafonnée à sa largeur_max (500-600 px) laissait une bande vide à droite
+     d'une carte empilée de 720 px. Photo et texte côte à côte dès 700 px : la colonne photo (≤ 420 px) reste sous le
+     plafond et l'image la remplit (100 %, cover), hauteur bornée à largeur_max ÷ format (--c-hmax) pour ne jamais peindre
+     la photo au-delà de sa largeur_max. Sous 700 px, la carte empilée dépasse au plus de 30 px de chaque côté. */
+  @media (min-width: 700px) {
+    .carte { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .carte__photo { align-self: stretch; }
+    .carte__photo :global(img) { height: 100%; max-height: var(--c-hmax, none); aspect-ratio: auto; }
+  }
+  .cartes__lien a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

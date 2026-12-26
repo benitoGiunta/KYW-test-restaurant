@@ -1,0 +1,221 @@
+---
+// Page réalisation (R6) : titre en lettres d'enseigne sur la vue la plus aboutie et service en grand, le projet, les
+// travaux réalisés (reliés à leur service), récit en images (séquence ou galerie à ratio unique),
+// chantiers du même service, appel (les conseils génériques d'exemples.json sont retirés à la révision 2). Photo floue en couverture : bande bois sans photo.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Sequence from '../../components/Sequence.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { RECITS } from '../../data/chantiers';
+import { FICHES, FLOUES, ECLAT, plafond, largeurCase } from '../../data/pages';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+const lien = service ? `${u('/contact/')}?type=${service.id}` : u('/contact/');
+const fiche = FICHES[r.slug];
+const candidate = fiche?.couverture ?? r.photos?.[0];
+// Couverture en grand seulement si la photo est nette et assez large (largeur_max ≥ 1000 px) ; sinon bande bois.
+const couverture = candidate && !FLOUES.has(candidate) && plafond(candidate) >= 1000 ? candidate : null;
+const recit = RECITS[r.slug];
+// Sans couverture en grand : vignette bornée à son plafond à côté de la plaque du titre (photo au premier écran).
+const vignette = !couverture && fiche?.vignette ? fiche.vignette : null;
+const lmax = vignette ? Math.min(520, plafond(vignette), fiche?.duo ? plafond(fiche.duo) : 1200) : 0;
+// Révision finale 2 : la plaque se réduit au titre (bande en tête) ; dessous, la vignette et son duo à leur plafond,
+// puis le service lié dans la case restante (plus d'aplat vide à côté d'une seule photo).
+const tetes = vignette ? [vignette, ...(fiche?.duo ? [fiche.duo] : [])] : [];
+const legendes = tetes.map((src) => recit?.vues?.find((v) => v.photo === src) ?? null);
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+// Chaque photo une fois : la couverture (ou la vignette) ne revient pas dans la galerie.
+const vues = recit?.vues?.filter((v) => v.photo !== couverture && !tetes.includes(v.photo)) ?? [];
+// Galerie à ratio unique (4:3), dans l'ordre du récit : vues nettes d'abord (les floues sortent s'il en reste deux),
+// puis sans les vues de 200 px s'il en reste deux ; toutes les cases à la même largeur, bornée par la plus petite photo.
+const nettes = vues.filter((v) => !FLOUES.has(v.photo));
+let choisies = nettes.length >= 2 ? nettes : vues;
+const larges = choisies.filter((v) => plafond(v.photo) >= 300);
+if (larges.length >= 2) choisies = larges;
+const colonnes = choisies.length === 4 ? 2 : Math.max(1, Math.min(3, choisies.length));
+const largeurColonne = colonnes === 1 ? 900 : colonnes === 2 ? 590 : 384;
+const caseMax = Math.min(largeurColonne, ...choisies.map((v) => largeurCase(v.photo)));
+// Révision final3 : deux petites vues au plus (case < 420 px, plafond des photos) vont à côté du projet, en format
+// d'origine, au lieu d'une galerie de vignettes calée à gauche.
+const aCote = choisies.length > 0 && choisies.length <= 2 && caseMax < 420 ? choisies : [];
+// Séquence : une photo sous 720 px de plafond ne dépasse jamais sa largeur (cadre collant ou flux en mouvement réduit).
+const petitesSeq = (recit?.etapes ?? []).map((x) => x.photo).filter((src) => src && plafond(src) < 720);
+const styleSeq = petitesSeq.map((src) => `.sequence img[src*="${src.split('/').pop()!.replace('.webp', '')}"] { max-width: ${plafond(src)}px; margin-inline: auto; }`).join('\n');
+const position = couverture?.endsWith('neuf-01.webp') ? '--pos: 50% 24%; --pos-mobile: 68% 30%;' : '';
+const eclat = (src: string) => (ECLAT[src] ? `--eclat: ${ECLAT[src]};` : '');
+// Réalisations liées : même service d'abord (au plus trois).
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x) => ({ x, n: serviceDe(x)?.id === service?.id ? 0 : 1 }))
+  .sort((a, b) => a.n - b.n).slice(0, 3).map((l) => l.x.slug);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={couverture ?? r.photos?.[0]}
+  action={{ href: lien, libelle: appel, court: 'Devis' }}
+  description={fr(`${r.titre} : le projet, les travaux réalisés et le chantier en photos.`)}>
+  {/* Cadre collant de la séquence : on change d'image, rien ne s'anime (classe posée hors mouvement réduit). */}
+  <Fragment slot="head">{styleSeq && <style set:html={styleSeq} />}{recit?.etapes && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js', 'motion');</script>}</Fragment>
+  {couverture ? (
+    <div class="tete enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete__bloc">
+        <div class="tete__photo" style={eclat(couverture) + position}><Photo src={couverture} sizes={`(min-width: 1200px) ${Math.min(1200, plafond(couverture))}px, 100vw`} prioritaire /></div>
+        <h1 class="tete__titre lettres">{r.titre}</h1>
+      </div>
+      {service && <p class="tete__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+    </div>
+  ) : vignette ? (
+    <div class="tete enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete__bloc tete__bloc--vitrine veinage" style={`--lmax: ${lmax}px; --n: ${tetes.length}`}>
+        <div class="tete__plaque"><h1 class="tete__h1 lettres">{r.titre}</h1>
+          {service && <p class="tete__service tete__service--vitrine"><span class="tete__service-libelle">{fr('Service')}</span><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        </div>
+        {tetes.map((src, i) => (
+          <figure class="tete__vignette" style={eclat(src)}>
+            <Photo src={src} sizes={`(min-width: 900px) ${lmax}px, min(${lmax}px, ${tetes.length > 1 ? 50 : 100}vw)`} prioritaire={i === 0} />
+            {legendes[i] && <figcaption>{legendes[i]!.legende}{legendes[i]!.texte && <span>{legendes[i]!.texte}</span>}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <Enseigne titre={r.titre}>
+      <FilAriane slot="avant" etapes={ariane} />
+      {service && <p class="tete__service tete__service--bois"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+    </Enseigne>
+  )}
+
+  <section class="section plan-ivoire">
+    <div class:list={['enveloppe contexte', aCote.length > 0 && 'contexte--vues']}>
+      <h2 class="section__titre">{fr('Le projet')}</h2>
+      <div class="pile">
+        {fiche?.contexte ? <p class="contexte__texte">{fiche.contexte}</p> : r.texte && <p class="contexte__texte">{r.texte}</p>}
+      </div>
+      {aCote.length > 0 && (
+        <ul class="a-cote">{aCote.map((v) => {
+          const l = Math.min(plafond(v.photo), 260);
+          return <li style={eclat(v.photo) + `--l: ${l}px`}><figure><Photo src={v.photo} sizes={`${l}px`} /><figcaption><strong>{v.legende}</strong>{v.texte && <span>{v.texte}</span>}</figcaption></figure></li>;
+        })}</ul>
+      )}
+    </div>
+    {fiche?.travaux && (
+      <div class="enveloppe contexte travaux">
+        <h2 class="section__titre">{fr('Travaux réalisés')}</h2>
+        <ul>{fiche.travaux.map((t) => (
+          <li><span class="travaux__nom">{t.texte}</span>{t.service && noms[t.service] && <a class="travaux__service" href={u(`/services/${t.service}/`)}>{noms[t.service]}</a>}</li>
+        ))}</ul>
+      </div>
+    )}
+  </section>
+
+  {recit?.etapes && (
+    <section class="section plan-gris">
+      <div class="enveloppe"><Sequence etapes={recit.etapes} titre={recit.titre} /></div>
+    </section>
+  )}
+
+  {recit && !recit.etapes && vues.length > 0 && aCote.length === 0 && (
+    <section class="section plan-gris">
+      <div class="enveloppe">
+        <h2 class="section__titre">{recit.titre}</h2>
+        <ul class="vues" style={`--colonnes: ${colonnes}; --case: ${caseMax}px`}>{choisies.map((v) => <li style={eclat(v.photo)}><figure><Photo src={v.photo} sizes={`(min-width: 900px) ${caseMax}px, (min-width: 600px) ${Math.min(caseMax, 380)}px, ${Math.min(caseMax, 400)}px`} /><figcaption><strong>{v.legende}</strong>{v.texte && <span>{v.texte}</span>}</figcaption></figure></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section plan-ivoire">
+    <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('D’autres chantiers')} /></div>
+  </section>
+
+  <section class="section plan-bois">
+    <div class="enveloppe appel">
+      <div class="pile">
+        <p class="appel__question lettres">{fr('Des travaux du même genre chez vous ?')}</p>
+        <p><a class="bouton bouton--creme" href={lien}>{appel}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .tete { padding-bottom: calc(var(--u) * 3); }
+  .tete__bloc { display: grid; box-shadow: 0 18px 40px -18px rgb(40 24 12 / 0.55); }
+  .tete__photo { grid-area: 1 / 1; height: min(44vh, 26rem); overflow: hidden; }
+  .tete__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+  @media (max-width: 599px) { .tete__photo :global(img) { object-position: var(--pos-mobile, var(--pos, 50% 50%)); } }
+  .tete__titre { grid-area: 1 / 1; align-self: end; position: relative; margin: 0; padding: 2.5rem clamp(0.75rem, 2vw, 1.5rem) 0.75rem; font-size: clamp(1.5rem, 1rem + 2.4vw, 3.25rem); line-height: 1.05; color: var(--c-creme); background: linear-gradient(rgb(22 14 8 / 0), rgb(22 14 8 / 0.62) 55%); }
+  .tete__service { margin-top: calc(var(--u) * 1.5); padding-top: var(--u); border-top: 2px solid var(--c-texte); font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem); line-height: 1.15; }
+  .tete__service a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .tete__service a::after { content: ' →'; }
+  .tete__service--bois { border-top: 0; padding-top: 0; margin-top: 0; }
+  .contexte { display: grid; gap: var(--u); }
+  .contexte + .contexte { margin-top: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .contexte { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+  .contexte__texte { font-size: var(--t-m); max-width: 56ch; }
+  .travaux ul { border-top: 2px solid var(--c-ligne); }
+  .travaux li { display: grid; gap: 0.15rem; padding-block: var(--u); border-bottom: 2px solid var(--c-ligne); }
+  @media (min-width: 640px) { .travaux li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--u) * 2); align-items: baseline; } }
+  .travaux__nom { font-weight: 600; }
+  /* Interligne 1,15 : à 1440, « Rénovation et transformations » passe sur deux lignes (24 px d'interligne les superposait). */
+  .tete__service a { display: inline-block; min-height: 24px; line-height: 1.15; padding-block: 0.1em; }
+  /* Vitrine : plaque bois du titre et vignette bornée à son plafond (--lmax), côte à côte dès 900 px. */
+  .tete__bloc--vitrine { display: grid; gap: clamp(0.75rem, 1.6vw, 1.25rem); grid-template-columns: repeat(var(--n), minmax(0, var(--lmax))); background: var(--c-bois); color: var(--c-creme); padding: 0 clamp(0.75rem, 1.6vw, 1.25rem) clamp(0.75rem, 1.6vw, 1.25rem); }
+  .tete__plaque { grid-column: 1 / -1; container-type: inline-size; padding-top: clamp(1rem, 2.4vw, 1.75rem); }
+  .tete__h1 { margin: 0; color: var(--c-creme); font-size: min(clamp(1.5rem, 1rem + 2.4vw, 3.25rem), 7.6cqi); line-height: 1.05; padding-block: 0.3em; border-block: 2px solid currentColor; overflow-wrap: normal; hyphens: manual; }
+  .tete__vignette { margin: 0; min-width: 0; }
+  .tete__vignette :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; filter: brightness(var(--eclat, 1)) contrast(1.12) saturate(1.06); }
+  .tete__vignette figcaption { display: grid; gap: 0.15rem; padding-top: 0.6rem; color: var(--c-creme); font-size: var(--t-texte); }
+  .tete__vignette figcaption span { color: inherit; opacity: 0.88; }
+  .tete__service--vitrine { grid-column: 1 / -1; margin: 0; padding-top: var(--u); border-top: 2px solid currentColor; display: grid; gap: 0.3rem; }
+  .tete__service-libelle { font-family: var(--f-texte, inherit); font-weight: 500; font-size: var(--t-petit); letter-spacing: 0.04em; text-transform: uppercase; }
+  .tete__bloc--vitrine :global(:focus-visible) { outline-color: var(--c-creme); }
+  @media (max-width: 599px) {
+    .tete__h1 { font-stretch: 100%; font-size: min(9.5cqi, 2rem); }
+    .tete__service--vitrine { font-size: 1.125rem; }
+  }
+  @media (min-width: 900px) {
+    .tete__bloc--vitrine { grid-template-columns: minmax(0, 1fr) repeat(var(--n), min(var(--lmax), 42%)); align-items: start; padding-top: clamp(0.75rem, 1.6vw, 1.25rem); }
+    .tete__plaque { grid-column: 1; grid-row: 1 / span 2; padding-top: 0; display: grid; align-content: space-between; gap: calc(var(--u) * 2); align-self: stretch; }
+    .tete__h1 { font-size: min(clamp(1.5rem, 1rem + 2.4vw, 3.25rem), 12cqi); }
+    .tete__service--vitrine { margin-bottom: 0.6rem; }
+  }
+  .a-cote { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); align-items: start; }
+  .a-cote li { flex: 0 1 var(--l); min-width: 0; }
+  .a-cote :global(img) { width: 100%; height: auto; display: block; filter: brightness(var(--eclat, 1)) contrast(1.05); box-shadow: 0 14px 30px -18px rgb(40 24 12 / 0.55); }
+  @media (min-width: 900px) {
+    .contexte--vues { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; align-items: start; }
+    .a-cote { flex-wrap: nowrap; }
+  }
+  .travaux__service { display: inline-flex; align-items: center; min-height: 24px; color: var(--c-discret); }
+  .vues { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, var(--case)); justify-content: center; align-items: start; }
+  @media (min-width: 600px) { .vues { grid-template-columns: repeat(min(2, var(--colonnes)), minmax(0, var(--case))); } }
+  @media (min-width: 900px) { .vues { grid-template-columns: repeat(var(--colonnes, 3), minmax(0, var(--case))); } }
+  .vues :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(var(--eclat, 1)) contrast(1.05); box-shadow: 0 14px 30px -18px rgb(40 24 12 / 0.55); }
+  .tete :global(.fil) { margin-block: calc(var(--u) * 1.5) calc(var(--u) * 2); }
+  .tete__photo :global(img) { filter: brightness(var(--eclat, 1)) contrast(1.05); }
+  figcaption { display: grid; gap: 0.2rem; padding-top: 0.6rem; }
+  figcaption strong { font-weight: 600; }
+  figcaption span { color: var(--c-discret); }
+  .appel { display: grid; gap: calc(var(--u) * 3); align-items: end; }
+  .appel__question { font-size: clamp(1.25rem, 0.9rem + 1.3vw, 2rem); line-height: 1.1; }
+  /* Mouvement réduit : la photo d'étape en flux ne dépasse pas la largeur servie (sizes 50vw au bureau). */
+  @media (min-width: 900px) { :global(.sequence__photo-flux) { max-width: 720px; } }
+  /* Séquence : l'étape active se lit seule (encre, filet bois de 4 px), les autres s'effacent ; étapes resserrées. */
+  /* Révision finale 2 : grisage seulement quand le cadre colle (≥ 900 px) ; dessous, toutes les photos sont en flux. */
+  @media (min-width: 900px) {
+    :global(html.motion .sequence.sequence--photos .sequence__etape) { min-height: 42svh; color: var(--c-discret); border-left-width: 4px; }
+    :global(html.motion .sequence.sequence--photos .sequence__etape .sequence__titre) { color: var(--c-discret); }
+    :global(html.motion .sequence.sequence--photos .sequence__etape.est-active) { color: var(--c-texte); border-left-color: var(--c-bois); }
+    :global(html.motion .sequence.sequence--photos .sequence__etape.est-active .sequence__titre) { color: var(--c-texte); }
+  }
+</style>

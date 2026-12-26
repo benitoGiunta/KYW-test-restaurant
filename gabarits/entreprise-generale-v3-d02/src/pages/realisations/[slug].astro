@@ -1,0 +1,169 @@
+---
+// Fiche réalisation (R6) : nom et service en grand, le projet, les travaux, la galerie ordonnée, les liées, l'appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Sequence from '../../components/Sequence.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { teinteDe } from '../../data/categories';
+import { FICHES, COUVERTURES } from '../../data/chantiers';
+import type { Realisation } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const service = serviceDe(r);
+const devis = service ? `/contact/?service=${service.id}` : '/contact/';
+const fiche = FICHES[r.slug]!;
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+// Jury final p2 (F2, R8) : jamais une carte seule ; on complète par les chantiers de la même famille, puis les autres.
+const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
+const parService = autres.filter((x) => x.photos?.some((p) => site.actifs[p]?.services?.includes(service?.id ?? '')));
+const parFamille = autres.filter((x) => teinteDe(serviceDe(x)?.id) === teinteDe(service?.id));
+const liees = [...new Set([...parService, ...parFamille, ...autres].map((x) => x.slug))].slice(0, 3);
+const teinte = teinteDe(service?.id);
+const largeur = site.actifs[fiche.principale]?.largeur_max ?? 1200;
+const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo: v.src }));
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={fiche.principale}
+  description={fr(`${r.titre} : le projet, les travaux réalisés et le chantier en images.`)}>
+  <div class={`teinte-${teinte}`}>
+    <section class="section">
+      <div class="enveloppe tete">
+        <div class="pile">
+          <FilAriane etapes={ariane} />
+          <h1>{r.titre}</h1>
+          {service && <p class="tete__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+          <p class="tete__devis"><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+        </div>
+        <div class="tete__photo cadre-aplat" style={`max-width: ${largeur}px`}><Photo src={fiche.principale} sizes="(min-width: 900px) 50vw, 100vw" prioritaire /></div>
+      </div>
+    </section>
+
+    <section class="section fond-blanc">
+      <div class="enveloppe projet">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Le projet')}</h2>
+          <p>{fiche.contexte}</p>
+        </div>
+        <div class="pile">
+          <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+          <ul class="travaux">{fiche.travaux.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    {fiche.suite.length > 0 && (
+      <section class="section galerie" data-motion="ecartement">
+        <div class="enveloppe">
+          {fiche.sequence ? (
+            <Sequence titre={fr('Le chantier en images')} etapes={etapes} />
+          ) : (
+            <>
+              <h2 class="section__titre">{fr('Les détails en images')}</h2>
+              <ul class="galerie__liste" style={`--n: ${Math.min(fiche.suite.length, 3)}`}>
+                {fiche.suite.map((v, i) => (
+                  <li>
+                    <figure style={`max-width: ${Math.min(site.actifs[v.src]?.largeur_max ?? 600, 620)}px`}>
+                      <div class="galerie__emboite" data-ecart={i === 0 ? 'grand' : i === 1 ? 'petit' : undefined}>
+                        <div class="galerie__photo cadre-aplat"><Photo src={v.src} sizes={(site.actifs[v.src]?.largeur_max ?? 600) < 400 ? `${(site.actifs[v.src]?.largeur_max ?? 600) - 28}px` : '(min-width: 900px) 33vw, 100vw'} /></div>
+                      </div>
+                      <figcaption><strong>{v.legende}</strong><span>{v.texte}</span></figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </section>
+    )}
+
+    <section class="section">
+      <div class="enveloppe projet">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Pour un projet semblable')}</h2>
+          <p>{fiche.conseil}</p>
+        </div>
+        {service && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Le service concerné')}</h2>
+            {service.resume && <p>{fr(service.resume)}</p>}
+            <p>{fr('Les mêmes équipes prennent aussi en charge :')}</p>
+            {service.inclus && <ul class="travaux">{service.inclus.map((i) => <li>{i}</li>)}</ul>}
+            <p><a class="lien" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>
+          </div>
+        )}
+      </div>
+    </section>
+
+    {liees.length > 0 && (
+      <section class="section fond-blanc liees">
+        <div class="enveloppe"><RangeeRealisations slugs={liees} vues={COUVERTURES} titre={fr('Réalisations proches')} /></div>
+      </section>
+    )}
+
+    <section class="section fond-sable">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Un projet de ce genre ?')}</h2>
+        {site.zone?.communes && <p>{fr(`Décrivez-le-nous : nous travaillons à ${liste(site.zone.communes)}.`)}</p>}
+        <p>{fr('Dites-nous ce qui vous a arrêté sur ce chantier, nous partirons de là.')}</p>
+        <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tete > *, .projets > *, .projet > * { min-width: 0; }
+  .tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: center; }
+  @media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: calc(var(--u) * 6); } }
+  /* Révision 1 : le service devient une étiquette liée (aplat de la catégorie, filet d'encre), nettement sous le h1. */
+  .tete__service { font-family: var(--f-texte); font-weight: 500; font-size: 1.125rem; line-height: 1.25; }
+  .tete__service a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.4rem 0; color: #1C1B19; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .tete__service a::before { content: ''; width: 2.25rem; height: 6px; background: var(--teinte); flex: none; }
+  .tete__service a::after { content: '→' / ''; margin-left: 0.4em; }
+  .tete__devis { margin-top: calc(var(--u) * 1.5); }
+  /* Jury final p2 (F2) : photo de tête sur toute sa colonne, alignée au texte (plus de décalage à droite). */
+  .tete__photo { aspect-ratio: 4 / 3; overflow: hidden; width: 100%; justify-self: start; align-self: start; }
+  .projet { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .projet { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(var(--u) * 6); } }
+  .travaux li { padding-block: 0.6rem; border-top: 3px solid var(--teinte); }
+  /* Rangées régulières de trois au plus ; les deux premiers cadres arrivent emboîtés (le détail posé au centre de la
+     vue d'ensemble, réduit et légèrement tourné) et s'écartent une fois : --e passe de 0 à 1 (motion/ecartement.ts). */
+  .galerie__liste { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 700px) { .galerie__liste { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } }
+  .galerie__photo { aspect-ratio: 4 / 3; overflow: hidden; }
+  .galerie figure { display: grid; gap: 0.6rem; }
+  .galerie figcaption { display: grid; gap: 0.2rem; }
+  .galerie__emboite { position: relative; isolation: isolate; }
+  .galerie [data-ecart='petit'] {
+    z-index: 1;
+    transform: translate(calc((1 - var(--e, 1)) * var(--dx, 0px)), calc((1 - var(--e, 1)) * var(--dy, 0px)))
+      scale(calc(1 - (1 - var(--e, 1)) * var(--r, 0))) rotate(calc((1 - var(--e, 1)) * 2deg));
+  }
+  .galerie__vide {
+    position: absolute; inset: 0; z-index: -1; border: var(--cadre-bord) solid var(--teinte); background: var(--c-fond); box-shadow: var(--ombre);
+    transform: translate(calc(var(--e, 1) * 1.5rem), calc(var(--e, 1) * 1.5rem)) rotate(calc(var(--e, 1) * -1.5deg));
+  }
+  .galerie__emboite:has(.galerie__vide) { margin: 0 2rem 2.25rem 0; }
+  .galerie :global(.sequence__photo-flux img) { max-width: 500px; border: var(--cadre-bord) solid var(--teinte); }
+  @media (min-width: 900px) {
+    .galerie :global(.sequence.sequence--photos .sequence__corps) { grid-template-columns: minmax(0, 31.25rem) minmax(0, 1fr); gap: calc(var(--u) * 6); }
+    :global(html.motion) .galerie :global(.sequence.sequence--photos .sequence__cadre) { height: auto; aspect-ratio: 16 / 10; border: var(--cadre-bord) solid var(--teinte); box-shadow: var(--ombre); }
+    :global(html.motion) .galerie :global(.sequence__vue img) { max-width: none; border: 0; }
+    /* Séquence : un tirage vide emboîté derrière le cadre collant, qui s'en écarte à l'arrivée sur la galerie. */
+    :global(html.motion) .galerie :global(.sequence.sequence--photos .sequence__cadre) { isolation: isolate; }
+    :global(html.motion) .galerie :global(.sequence.sequence--photos .sequence__cadre::before) {
+      content: ''; position: absolute; inset: calc(var(--cadre-bord) * -1); z-index: -1; border: var(--cadre-bord) solid var(--teinte); background: var(--c-fond); box-shadow: var(--ombre);
+      transform: translate(calc(var(--e, 1) * 1.75rem), calc(var(--e, 1) * 1.75rem)) rotate(calc(var(--e, 1) * 1.2deg));
+    }
+  }
+  .liees :global(.rangee__lien img) { border: 0; box-shadow: var(--ombre); }
+</style>

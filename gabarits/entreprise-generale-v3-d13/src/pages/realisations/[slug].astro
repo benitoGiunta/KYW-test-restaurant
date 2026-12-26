@@ -1,0 +1,113 @@
+---
+// Fiche (R6) : nom et service, le projet, les travaux, les photos (progression quand le chantier a plusieurs stades),
+// réalisations liées, puis la question qui ouvre la demande.
+import actifsBruts from '../../data/client/actifs.json';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Reponses from '../../components/Reponses.astro';
+import { site, tel } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { PROGRESSIONS, TRAVAUX, RECITS, VUS, HEROS_FICHE, photo } from '../../data/d13';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+// Vue nette et assez grande pour la place donnée (jury 1, F2 : jamais au-delà de largeur_max, aucune vue floue en grand).
+const floue = (p: string | null) => !!p && (actifsBruts as any[]).some((x) => x.nettete === 'floue' && String(x.fichier).split('/').pop() === p.split('/').pop());
+const nette = (p: string | null, min = 0) => { const a: any = p ? site.actifs[p] : null; return !!a && !floue(p) && !String(a.cadre ?? '').includes('exclure') && (a.largeur_max ?? 0) >= min; };
+// En tête : la vue la plus aboutie (HEROS_FICHE), à droite du titre dès 900 px, dessous en dessous (jury 1, F1).
+const couverture = (HEROS_FICHE[r.slug] && photo(HEROS_FICHE[r.slug])) || r.photos?.[0] || null;
+const tete = couverture;
+// Vue floue en tête (combles : toutes les photos le sont) : montrée petite, jamais en grand (jury 2, F2).
+const lmax = couverture ? Math.min((site.actifs[couverture] as any)?.largeur_max ?? 1600, floue(couverture) ? 400 : 1600) : null;
+const ratio = couverture ? (site.actifs[couverture] as any) : null;
+const titreEtape: Record<string, string> = {};
+const etapes = (PROGRESSIONS[r.slug] ?? []).map(([id, titre, texte]) => ({ titre: fr(titre), texte: texte ? fr(texte) : null, photo: photo(id) }))
+  .filter((x) => x.photo && x.photo !== couverture && !floue(x.photo));
+etapes.forEach((x) => (titreEtape[x.photo!] = x.titre));
+// Progression collante seulement avec trois vues nettes d'au moins 1200 px (le cadre collant les montre en grand).
+const sequence = etapes.length >= 3 && etapes.every((x) => nette(x.photo, 1200));
+const galerie = sequence ? [] : [...new Set([...etapes.map((x) => x.photo!), ...(r.photos ?? [])])].filter((p) => p !== couverture && nette(p, 400));
+const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
+const liees = [...autres.filter((x) => x.type === r.type), ...autres.filter((x) => x.type !== r.type)].slice(0, 3).map((x) => x.slug);
+const demande = service ? `/contact/?travaux=${service.id}` : '/contact/';
+const recit = RECITS[r.slug] ?? r.texte;
+// Autres services que montrent les photos du chantier (actifs.json), reliés à leur page.
+const mobilises = [...new Set((r.photos ?? []).flatMap((p) => site.actifs[p]?.services ?? []))].filter((id) => id !== service?.id)
+  .map((id) => site.services?.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
+// Dans la même famille : les postes du service et les autres chantiers qui les montrent.
+const titreDe = (slug: string) => site.realisations?.find((x) => x.slug === slug)?.titre ?? null;
+const postes = (service?.inclus ?? []).map((i) => ({ poste: i, ailleurs: (VUS[service!.id]?.[i] ?? []).filter((x) => x !== r.slug).map((x) => ({ slug: x, titre: titreDe(x) })).filter((x) => x.titre) }));
+// État de chaque vue, lu dans actifs.json : un chantier en cours n'est jamais dit terminé.
+// Seul l'état « Terminé » est écrit (final 2, F1 : « Pendant le chantier » sous une pièce qui paraît finie trompe).
+const etat = (p: string) => (site.actifs[p]?.phase === 'fini' ? 'Terminé' : null);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={couverture}
+  description={fr(`${r.titre} : le projet, les travaux visibles sur ce chantier et ses photos.`)}>
+  <section class="section tete">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {service && <p class="question"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        {recit && <p class="chapeau recit">{fr(recit)}</p>}
+        {mobilises.length > 0 && (
+          <p class="capacites">{fr('Le chantier touche aussi ')}{mobilises.map((m, k) => <>{k > 0 && (k === mobilises.length - 1 ? ' et ' : ', ')}<a class="lien" href={u(`/services/${m.id}/`)}>{fr(m.nom.charAt(0).toLowerCase() + m.nom.slice(1))}</a></>)}.</p>
+        )}
+      </div>
+      {tete && <div class="tete__photo" style={`--lmax: ${lmax ?? 1600}px;${ratio?.largeur_source ? ` aspect-ratio: ${ratio.largeur_source} / ${ratio.hauteur_source};` : ''}`}><Photo src={tete} sizes={`(min-width: 900px) min(${lmax ?? 1600}px, 46vw), (min-width: 640px) min(${lmax ?? 1600}px, 44vw), min(${lmax ?? 1600}px, 92vw)`} prioritaire /></div>}
+    </div>
+  </section>
+
+  {TRAVAUX[r.slug] && (
+    <section class="section plan-creme">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Les travaux')}</h2>
+        <ul class="blocs blocs--travaux">{TRAVAUX[r.slug].map(([poste, detail]) => <li><strong>{fr(poste)}</strong><span>{fr(detail)}</span></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {sequence && (
+    <section class="section plan-bloc">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Le chantier, étape par étape')}</h2>
+        <ol class="etapes-fiche" role="list">{etapes.map((x) => { const a: any = site.actifs[x.photo!]; const lm = Math.min(a?.largeur_max ?? 1200, 1200); return (
+          <li class="etapes-fiche__etape">
+            <div class="etapes-fiche__photo" style={`--lmax: ${lm}px`}><Photo src={x.photo!} sizes={`(min-width: 900px) min(${lm}px, 56vw), min(${lm}px, 92vw)`} /></div>
+            <div class="etapes-fiche__texte"><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</div>
+          </li>); })}</ol>
+      </div>
+    </section>
+  )}
+
+  {galerie.length > 0 && (
+    <section class="section plan-bloc">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{sequence ? fr('Sous d’autres angles') : fr('Le chantier en images')}</h2>
+        <ul class:list={['cartes carte galerie', `galerie--${galerie.length === 4 ? 2 : Math.min(galerie.length, 3)}`]}>{galerie.map((p) => <li><figure style={`--lmax: ${(site.actifs[p] as any)?.largeur_max ?? 1200}px`}><Photo src={p} sizes={galerie.length >= 3 && galerie.length !== 4 ? '(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw' : galerie.length === 2 || galerie.length === 4 ? '(min-width: 640px) 46vw, 92vw' : '(min-width: 1024px) 80vw, 92vw'} />{(titreEtape[p] || etat(p)) && <figcaption>{titreEtape[p] ? <>{titreEtape[p]}{etat(p) && !titreEtape[p].toLowerCase().startsWith('avant') && <span>{' · '}{fr(etat(p)!)}</span>}</> : fr(etat(p)!)}</figcaption>}</figure></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('À voir aussi')} max={3} /></div>
+  </section>
+
+  <section class="section plan-creme">
+    <div class="enveloppe">
+      <Reponses question={fr('Un projet comme celui-ci ?')}
+        reponses={[{ libelle: fr('Oui, quelque chose de proche'), href: demande }, { libelle: fr('Autre chose'), href: '/contact/', autre: true }]}>
+        <p class="reponses__note">{fr('Dites-nous où, et ce que vous imaginez.')}{tel && <>{' '}{fr('Ou de vive voix :')}{' '}<a href={tel.href}>{tel.texte}</a></>}</p>
+      </Reponses>
+    </div>
+  </section>
+</Base>

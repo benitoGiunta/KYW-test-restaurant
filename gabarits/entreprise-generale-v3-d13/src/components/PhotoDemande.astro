@@ -1,0 +1,42 @@
+---
+// Photo du héros de la demande (accueil et contact, final 3) : elle suit la réponse survolée, touchée ou choisie et
+// légende le chantier montré, avec un lien vers sa fiche. Vues de rechange en <template data-pour> (hors premier écran).
+import actifsBruts from '../data/client/actifs.json';
+import Photo from './Photo.astro';
+import { u } from '../lib/url';
+import { HEROS_ACCUEIL, LEGENDE_HEROS } from '../data/d13';
+const tailleHeros = (p: string) => { const a: any = (actifsBruts as any[]).find((x) => String(x.fichier).split('/').pop() === p.split('/').pop()) ?? {}; const r = (a.largeur_source ?? 16) / (a.hauteur_source ?? 10); const lm = a.largeur_max ?? 1200;
+  return `(min-width: 1024px) min(${lm}px, ${Math.round(38 * Math.max(1, r))}vw), min(${lm}px, ${Math.round(100 * Math.max(1, r / (16 / 9)))}vw)`; };
+const vues = Object.entries(HEROS_ACCUEIL.parService).filter(([, p]) => p).map(([nom, p]) => ({ nom, p: p!, l: LEGENDE_HEROS(p) }));
+const l0 = LEGENDE_HEROS(HEROS_ACCUEIL.defaut);
+---
+{HEROS_ACCUEIL.defaut && <figure class="demande__photo" data-photo-heros><Photo src={HEROS_ACCUEIL.defaut} sizes={tailleHeros(HEROS_ACCUEIL.defaut)} prioritaire />{l0 && <figcaption class="demande__legende">{l0.href ? <a href={u(l0.href)}>{l0.texte}</a> : l0.texte}</figcaption>}</figure>}
+{vues.map(({ nom, p, l }) => <template data-pour={nom}><Photo src={p} sizes={tailleHeros(p)} />{l && <figcaption class="demande__legende">{l.href ? <a href={u(l.href)}>{l.texte}</a> : l.texte}</figcaption>}</template>)}
+
+<script>
+  // La photo du héros suit la réponse survolée, touchée ou choisie (sans réponse : la vue par défaut).
+  const fig = document.querySelector<HTMLElement>('[data-photo-heros]');
+  const racine = fig?.closest<HTMLElement>('[data-demande]');
+  if (fig && racine) {
+    const defaut = fig.innerHTML;
+    const vues: Record<string, string> = Object.fromEntries([...racine.querySelectorAll<HTMLTemplateElement>('template[data-pour]')].map((t) => [t.dataset.pour!, t.innerHTML]));
+    const champ = racine.querySelector<HTMLElement>('[data-champ="type_travaux"]');
+    let courant = defaut;
+    const montrer = (nom: string) => {
+      const h = vues[nom] ?? defaut;
+      if (h === courant) return;
+      courant = h;
+      fig.innerHTML = h;
+      if (document.documentElement.classList.contains('motion')) fig.querySelector('img')?.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    };
+    const choisi = () => champ?.querySelector<HTMLInputElement>('input:checked')?.value ?? '';
+    champ?.querySelectorAll('label').forEach((l) => {
+      const v = l.querySelector('input')?.value ?? '';
+      l.addEventListener('pointerenter', () => montrer(v));
+      l.addEventListener('focusin', () => montrer(v));
+    });
+    champ?.addEventListener('pointerleave', () => montrer(choisi()));
+    champ?.addEventListener('change', () => montrer(choisi()));
+    montrer(choisi());
+  }
+</script>

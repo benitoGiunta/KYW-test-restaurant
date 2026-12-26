@@ -1,0 +1,33 @@
+---
+// d13, code M1 : entrées des sections sous la demande, sans moteur. Pour chaque [data-motion="cascade"], les enfants
+// du premier niveau qui en a plusieurs (et les éléments de ses listes) montent un à un quand le conteneur entre à l'écran. Pas de filet de
+// 2,5 s comme M1 : on remplit d'abord la demande, le filet aurait tout révélé hors de la vue. Sans JS ou en mouvement
+// réduit (pas de html.motion), rien n'est masqué ; l'état caché dépend de .cascade__el, posé par ce script.
+---
+<script is:inline>
+  (function () {
+    var boites = document.querySelectorAll('[data-motion="cascade"]');
+    if (!boites.length || !document.documentElement.classList.contains('motion')) return;
+    var voir = function (b) { b.classList.add('est-vu'); };
+    var enfants = function (n) { return [].filter.call(n.children, function (x) { return !/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName); }); };
+    boites.forEach(function (b) {
+      var c = b, k = 0;
+      while (enfants(c).length === 1) c = enfants(c)[0];
+      enfants(c).forEach(function (x) {
+        [].forEach.call(/^(UL|OL)$/.test(x.tagName) ? x.children : [x], function (el) {
+          el.classList.add('cascade__el');
+          el.style.setProperty('--d', Math.min(k, 7) * 0.06 + 's');
+          k += 1;
+        });
+      });
+    });
+    if (!('IntersectionObserver' in window)) { boites.forEach(voir); return; }
+    var io = new IntersectionObserver(function (xs) {
+      xs.forEach(function (x) {
+        // Déjà dépassé (ancre, touche Fin, retour arrière) : posé tout de suite.
+        if (x.isIntersecting || x.boundingClientRect.bottom < 0) { voir(x.target); io.unobserve(x.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    boites.forEach(function (b) { io.observe(b); });
+  })();
+</script>

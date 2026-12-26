@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Services from '../components/Services.astro';
+import { categories } from '../data/categories';
+import { site } from '../data/site';
+import { PHOTOS_SERVICE } from '../data/d13';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+// Capacités enregistrées (garanties) : « Enregistrées depuis le 4 août 2010 : gros œuvre ; plafonnage… ».
+const g = (site.certifications ?? []).find((x) => /capacit/i.test(x.nom))?.detail ?? null;
+const m = g?.match(/^(.*?)\s*:\s*(.+)$/);
+const capacites = m ? { depuis: fr(m[1].replace(/^Enregistrées/, 'enregistrées')), liste: m[2].split(/\s*;\s*/).map((c) => fr(c.charAt(0).toUpperCase() + c.slice(1))) } : null;
+---
+<Base title="Services" type="liste" description={fr('Construire, rénover, aménager : ce que l’entreprise prend en charge, service par service.')}>
+  <section class="section tete">
+    <div class="enveloppe pile">
+      <h1>{fr('Services')}</h1>
+      <p class="question">{fr('Que voulez-vous faire : construire, rénover ou aménager ?')}</p>
+    </div>
+  </section>
+  <section class="section plan-bloc">
+    <div class="enveloppe"><Services categories={categories} photos={PHOTOS_SERVICE} titre={null} niveau="h2" /></div>
+  </section>
+  <section class="section plan-creme">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Vos travaux ne rentrent dans aucune case ?')}</h2>
+      <p>{fr('Racontez-les avec vos mots : la demande accepte aussi les projets hors de cette liste. Après un premier échange vient le devis, gratuit et détaillé ; le fondateur suit ensuite le chantier sur place, chaque jour.')}</p>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Décrire mon projet')}</a></p>
+      {capacites && <p class="capacites">{fr(`Entreprise inscrite à la Banque-Carrefour des Entreprises, avec des capacités ${capacites.depuis}, du gros œuvre aux finitions.`)}</p>}
+    </div>
+  </section>
+</Base>

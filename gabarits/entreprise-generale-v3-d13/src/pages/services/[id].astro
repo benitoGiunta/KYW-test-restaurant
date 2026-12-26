@@ -1,0 +1,99 @@
+---
+// Page service (R6) : nom et question (réponses en blocs), un poste par ligne relié aux chantiers qui le montrent,
+// déroulé, réalisations liées, deux questions propres au service, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, tel } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { categories } from '../../data/categories';
+import { PHOTOS_SERVICE, VUS, PRESENTATIONS } from '../../data/d13';
+import type { Service } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const demande = `/contact/?travaux=${s.id}`;
+const titreDe = (slug: string) => site.realisations?.find((r) => r.slug === slug)?.titre ?? null;
+const vus = VUS[s.id] ?? {};
+const liees = (site.realisations ?? []).filter((r) => serviceDe(r)?.id === s.id || Object.values(vus).flat().includes(r.slug)).map((r) => r.slug);
+const presentation = PRESENTATIONS[s.id] ?? [];
+const fondateur = site.equipe?.[0]?.nom ?? null;
+// Deux questions de la FAQ générale qui valent pour ce service, redites avec son nom (mêmes faits, autres mots).
+const questions = [
+  { q: fr('Le devis est-il gratuit ?'), r: fr(`Oui, sans frais. Après un premier échange, vous recevez un devis clair et détaillé.`) },
+  fondateur && { q: fr('Qui sera sur place ?'), r: fr(`${fondateur}, bachelier en construction, chaque jour du chantier, avec deux ouvriers qualifiés et un apprenti.`) },
+].filter(Boolean) as { q: string; r: string }[];
+const categorie = categories.find((c) => c.services.includes(s.id));
+const voisins = (categorie?.services ?? []).filter((id) => id !== s.id).map((id) => site.services?.find((x) => x.id === id)).filter((x): x is Service => !!x);
+const photo = PHOTOS_SERVICE[s.id] ?? null;
+---
+<Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les postes compris, les chantiers qui les montrent, le déroulé et deux réponses utiles.`)}>
+  <section class="section tete">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        <p class="actions"><a class="bouton bouton--principal" href={u(demande)}>{fr('Demander un devis')}</a>{liees.length > 0 && <a class="lien" href="#deja-realise">{fr('Voir les réalisations')}</a>}</p>
+      </div>
+      {photo && <div class="cadre cadre-3-2"><Photo src={photo} sizes="(min-width: 900px) 50vw, 100vw" prioritaire /></div>}
+    </div>
+  </section>
+
+  {s.inclus && (
+    <section class="section plan-creme">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Ce que comprend le service')}</h2>
+        <div class="comprend">
+        <div class="comprend__texte">{presentation.map((t) => <p class="presentation">{fr(t)}</p>)}</div>
+        <ul class="postes" role="list">
+          {s.inclus.map((i) => {
+            const chantiers = (vus[i] ?? []).map((slug) => ({ slug, titre: titreDe(slug) })).filter((x) => x.titre);
+            return (
+              <li>
+                <strong>{fr(i)}</strong>
+                {chantiers.length > 0 && (
+                  <span>{fr('Vu sur ')}{chantiers.map((c, k) => <>{k > 0 && (k === chantiers.length - 1 ? ' et ' : ', ')}<a class="lien" href={u(`/realisations/${c.slug}/`)}>{c.titre}</a></>)}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section plan-bloc" id="deja-realise">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Déjà réalisé')} /></div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Deux réponses avant de commencer')}</h2>
+      <dl class="questions-service">
+        {questions.map((x) => <div><dt>{x.q}</dt><dd>{x.r}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section plan-creme">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Et chez vous, par quoi commence-t-on ?')}</h2>
+      <p class="deroule-ligne">{fr(`Par un échange : vous racontez le projet, nous vous conseillons. Vient ensuite le devis, gratuit et détaillé, puis le chantier, suivi sur place chaque jour par le fondateur.`)}</p>
+      <p><a class="bouton bouton--principal" href={u(demande)}>{fr('Demander un devis')}</a></p>
+      {tel && <p class="reponses__note">{fr('Ou de vive voix :')} <a href={tel.href}>{tel.texte}</a></p>}
+      {voisins.length > 0 && categorie && (
+        <p class="voisins">{fr('Voir aussi : ')}{voisins.map((v, k) => <>{k > 0 && ', '}<a class="lien" href={u(`/services/${v.id}/`)}>{fr(v.nom)}</a></>)}.</p>
+      )}
+    </div>
+  </section>
+</Base>

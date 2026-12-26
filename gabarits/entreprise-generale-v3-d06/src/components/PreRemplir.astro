@@ -1,0 +1,15 @@
+---
+// « ?travaux=<id de service> » choisit la ligne correspondante du champ « Type de travaux ».
+import { site } from '../data/site';
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<script is:inline define:vars={{ noms }}>
+  (() => {
+    const nom = noms[new URLSearchParams(location.search).get('travaux')];
+    const champ = document.querySelector('select[name="type_travaux"]');
+    if (!nom || !champ) return;
+    const plat = (t) => t.replace(/\s+/g, ' ').trim();
+    const option = [...champ.options].find((o) => plat(o.value) === plat(nom));
+    if (option) champ.value = option.value;
+  })();
+</script>

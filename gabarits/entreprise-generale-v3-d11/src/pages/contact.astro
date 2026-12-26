@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+const a = e.adresse;
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : décrivez vos travaux ou appelez le ${tel?.texte}.`)}>
+  <section class="section plan-sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <div class="panneau">
+        <div class="panneau__cases">
+          <div class="case tete-page"><h1>{p?.libelle_court ?? 'Contact'}</h1><p>{fr('Quelques lignes sur vos travaux suffisent pour démarrer. Les plans et des photos de l’existant aident à chiffrer juste.')}</p></div>
+          <div class="colonnes">
+            <div class="case">{p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}</div>
+            <aside class="case case--nuit pile" aria-label="Autres moyens de contact">
+              <h2 class="libelle">{fr('Nous joindre')}</h2>
+              {tel && <p><a class="tel" href={tel.href}>{tel.texte}</a></p>}
+              {e.email && <p><a class="courriel" href={`mailto:${e.email}`}>{e.email}</a></p>}
+              {a && <address><span class="tel">{a.rue}</span><br /><span class="tel">{a.cp} {a.commune}</span></address>}
+              <Horaires />
+              {site.zone?.communes && <p>{fr(`Nous travaillons à ${liste(site.zone.communes)}.`)}</p>}
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script is:inline define:vars={{ noms }}>
+  const choix = noms[new URLSearchParams(location.search).get('travaux')];
+  const champ = document.querySelector('select[name="type_travaux"]');
+  if (choix && champ) for (const o of champ.options) if (o.value.replace(/\u00A0/g, ' ') === choix.replace(/\u00A0/g, ' ')) champ.value = o.value;
+</script>
+<style>
+  .colonnes { display: grid; gap: 1px; }
+  @media (min-width: 900px) { .colonnes { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+  aside .libelle { color: inherit; }
+  aside a { display: inline-flex; align-items: center; min-height: 28px; }
+</style>

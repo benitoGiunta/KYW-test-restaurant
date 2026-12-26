@@ -1,0 +1,75 @@
+---
+// Index des réalisations : filtre par service en petit triptyque (HTML et CSS), grille régulière de tous les chantiers.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { VOLETS } from '../../data/gabarit';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const tous = site.realisations ?? [];
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const regles = (site.services ?? []).map((s) => {
+  const hors = tous.filter((r) => !r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)));
+  return hors.map((r) => `.reals:has(#f-${s.id}:checked) .rangee__carte:has(a[href$="/${r.slug}/"])`).join(',') + '{display:none}';
+}).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={tous[0]?.photos?.[0]}
+  description={fr('Les chantiers de l’entreprise, filtrés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
+  <div class="reals">
+    <div class="tete-page plan-safran">
+      <div class="enveloppe pile">
+        <FilAriane etapes={ariane} />
+        <h1>Réalisations</h1>
+        <p class="chapeau">{fr('Des murs en blocs à la salle de bain finie : choisissez un service, puis ouvrez le chantier qui vous ressemble.')}</p>
+        <fieldset class="filtre">
+          <legend class="sr-only">{fr('Filtrer par service')}</legend>
+          <label class="filtre__tous"><input type="radio" name="filtre" id="f-tous" checked /> <span>{fr('Tous')}</span></label>
+          {VOLETS.flatMap((v) => v.services).map((id) => site.services?.find((s) => s.id === id)).map((s) => s && (
+            <label><input type="radio" name="filtre" id={`f-${s.id}`} /> <span>{s.nom}</span></label>
+          ))}
+        </fieldset>
+      </div>
+    </div>
+    <section class="section">
+      <div class="enveloppe pile">
+        <RangeeRealisations slugs={tous.map((r) => r.slug)} max={99} titre={null} tout={null} class="grille-realisations" />
+        <div class="fin-grille pile">
+          <h2 class="section__titre">{fr('Votre chantier n’y est pas ?')}</h2>
+          <p>{fr('Chaque maison pose ses propres questions. Décrivez la vôtre en quelques lignes : nous vous conseillons avant d’établir un devis clair et détaillé.')}</p>
+          {site.zone?.communes && <p>{fr(`Nos chantiers se font à Malonne et environs, dans ${liste(['les provinces de Namur et de Hainaut', 'le Brabant wallon'])}.`)}</p>}
+          <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  .fin-grille { margin-top: calc(var(--u) * 4); padding-top: calc(var(--u) * 3); border-top: 2px solid var(--c-texte); }
+  .fin-grille p { max-width: 52ch; }
+  /* Révision p1 : filtre en une rangée de puces, la première rangée de chantiers reste dans le premier écran. */
+  .filtre { border: 0; padding: 0; margin: 0.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+  .filtre label { padding: 0.35rem 0.85rem; border: 2px solid var(--c-filet); background: rgb(241 236 227 / 0.55); font-size: 0.9375rem; font-weight: 600; white-space: normal; min-width: 0; }
+  .filtre label:hover { background: #F1ECE3; }
+  /* Révision p2 : sous 640 px, une seule rangée défilante (les sept puces empilées repoussaient le premier chantier). */
+  /* Révision final3 (F2 usabilité) : sous 640 px, puces sur deux colonnes, toutes lisibles (plus de rangée coupée). */
+  @media (max-width: 639.98px) {
+    .filtre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+    .filtre label { min-height: 44px; padding: 0.3rem 0.6rem; line-height: 1.2; }
+    .filtre .filtre__tous { grid-column: 1 / -1; }
+  }
+  .filtre label:has(:checked) { background: #3D1E3A; color: #F1ECE3; border-color: #3D1E3A; box-shadow: none !important; }
+  .filtre label:has(:focus-visible) { outline: 3px solid #3D1E3A; outline-offset: 2px; }
+  .reals .tete-page { padding-block: calc(var(--u) * 2) calc(var(--u) * 2.5); }
+  .reals > .section { padding-top: calc(var(--u) * 2.5); }
+  @media (min-width: 1024px) { .reals :global(.grille-realisations.rangee .rangee__lien img) { aspect-ratio: 3 / 2; } }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

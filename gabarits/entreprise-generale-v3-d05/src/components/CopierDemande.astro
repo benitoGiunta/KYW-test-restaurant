@@ -1,0 +1,31 @@
+---
+// d05, révision 2 : « Copier ma demande » à côté de « Ouvrir l'e-mail » (sans messagerie configurée, la demande n'est pas
+// perdue : elle part dans le presse-papiers, à coller dans un message ou un SMS). Ajouté par le gabarit au bloc de
+// succès du Formulaire du socle, à l'événement `formulaire:succes`, sans toucher au composant.
+import { e } from '../data/site';
+const email = e.email ?? '';
+---
+<script is:inline define:vars={{ email }}>
+  document.addEventListener('formulaire:succes', (ev) => {
+    const succes = ev.target.querySelector('.formulaire__succes');
+    if (!succes || succes.querySelector('.formulaire__copier')) return;
+    const p = document.createElement('p');
+    p.className = 'formulaire__copier';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bouton'; b.textContent = 'Copier ma demande';
+    const etat = document.createElement('span');
+    etat.className = 'formulaire__copier-etat'; etat.setAttribute('role', 'status');
+    b.addEventListener('click', async () => {
+      const lignes = [...succes.querySelectorAll('.formulaire__resume dt')].map((dt) => dt.textContent + '\u00a0: ' + (dt.nextElementSibling?.textContent ?? ''));
+      const texte = 'Demande depuis le site\n' + lignes.join('\n');
+      try { await navigator.clipboard.writeText(texte); etat.textContent = 'Demande copiée' + (email ? '\u00a0: collez-la dans un message à ' + email + '.' : '.'); }
+      catch { etat.textContent = 'Copie impossible ici : sélectionnez le résumé ci-dessous.'; }
+    });
+    p.append(b, etat);
+    (succes.querySelector('.formulaire__ouvrir') ?? succes.querySelector('.formulaire__titre')).after(p);
+  });
+</script>
+<style is:global>
+  .formulaire__copier { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .formulaire__copier-etat { color: var(--c-discret); }
+</style>

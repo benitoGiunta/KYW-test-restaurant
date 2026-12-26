@@ -1,0 +1,84 @@
+---
+// Registre (R7) : panneau de filtres collant à gauche (≥ 900 px), grille régulière à droite. Filtre en HTML et CSS.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { servicesEnOrdre } from '../../data/chantiers';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const toutes = site.realisations ?? [];
+const montre = (r: (typeof toutes)[number], id: string) => r.photos?.some((p) => site.actifs[p]?.services?.includes(id));
+const filtres = servicesEnOrdre().filter((s) => toutes.some((r) => montre(r, s.id)));
+const regles = filtres.map((f) => {
+  const gardees = toutes.filter((r) => montre(r, f.id)).map((r) => `a[href$="/${r.slug}/"]`).join(',');
+  return `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not(:has(${gardees})) { display: none; }`;
+}).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={toutes[0]?.photos?.[0]}
+  description={fr('Les chantiers en photos, filtrés par service : maisons, annexes, rénovations, salle de bain et abords.')}>
+  <section class="section creme">
+    <div class="enveloppe registre">
+      <div class="registre__cote">
+        <div class="registre__colle">
+          <FilAriane etapes={ariane} />
+          <h1 class="titre-trace">{fr('Les chantiers')}</h1>
+          <p class="chapeau">{fr('Choisissez un service pour ne voir que ses chantiers ; chaque fiche dit ce qui a été fait et montre le chantier en photos.')}</p>
+          {/* Jury final 3 (page-pauvre) : la zone du dossier, en une phrase. */}
+          {site.zone?.communes && <p>{fr(`Des chantiers menés à ${liste(site.zone.communes)}, de la dalle de fondation aux abords et aux salles de bain.`)}</p>}
+          {site.zone?.communes && <p class="registre__zone">{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</p>}
+          <fieldset class="registre__filtres">
+            <legend class="sr-only">{fr('Filtrer par service')}</legend>
+            <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les chantiers')}</span></label>
+            {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+          </fieldset>
+        </div>
+      </div>
+      <div class="registre__grille">
+        <RangeeRealisations titre={null} max={toutes.length} tout={null} class="grille-registre" />
+        <p class="registre__fin"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+      </div>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  .registre { display: grid; gap: calc(var(--u) * 4); }
+  .registre__colle { display: grid; gap: calc(var(--u) * 2); }
+  .registre__filtres { display: grid; gap: 0.25rem; border: 0; padding: 0; margin: 0; }
+  .registre__filtres label { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding-left: 0.75rem; border-left: 3px solid var(--c-ligne); cursor: pointer; }
+  /* Filtre choisi = ligne active du panneau : le filet bleu se trace de haut en bas, il se retire vers le bas ailleurs. */
+  .registre__filtres label::before { content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--c-accent); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--descente); }
+  .registre__filtres label:has(:checked)::before { transform: scaleY(1); transform-origin: 50% 0; }
+  .registre__filtres label:has(:checked) { font-weight: 600; }
+  .registre__filtres label:not(:has(:checked)) span { color: var(--c-discret); }
+  .registre__filtres input { accent-color: #2A6F97; margin: 0; }
+  .registre__grille { min-width: 0; display: grid; gap: calc(var(--u) * 4); align-content: start; }
+  .registre__grille :global(.grille-registre.rangee .rangee__piste) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; gap: calc(var(--u) * 3) calc(var(--u) * 2); }
+  .registre__grille :global(.grille-registre.rangee .rangee__commandes) { display: none; }
+  .registre__grille :global(.grille-registre.rangee .rangee__tete) { display: none; }
+  @media (min-width: 640px) { .registre__grille :global(.grille-registre.rangee .rangee__piste) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) {
+    .registre { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .registre__colle { position: sticky; top: calc(var(--entete-h) + 1.5rem); }
+    .registre h1 { font-size: var(--t-xl); }
+  }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+  /* Sous 900 px : filtres en pastilles sur plusieurs lignes (jury p2 : coupés au bord en rangée défilante), la grille arrive sous le premier écran. */
+  @media (max-width: 899px) {
+    /* Jury final 3 (F3) : une rangée défilante au lieu de sept pastilles empilées (la première photo remonte). */
+    .registre__filtres { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; gap: 0.5rem; min-width: 0; max-width: 100%; position: relative; padding-bottom: 0.25rem; }
+    .registre__filtres label { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; min-width: 0; min-height: 44px; padding: 0 0.85rem; border: 1px solid var(--c-ligne); }
+    .registre__filtres label::before { display: none; }
+    .registre__filtres label:has(:checked) { border-color: var(--c-accent); box-shadow: inset 0 -3px 0 var(--c-accent); }
+  }
+</style>

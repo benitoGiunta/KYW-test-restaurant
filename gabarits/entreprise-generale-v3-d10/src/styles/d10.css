@@ -1,0 +1,125 @@
+/* d10 « Dedans, dehors » : pierre chaude, chaux, ardoise, mousse. Trois plans : pierre chaude (fond), .clair (chaux), .pierre (ardoise). */
+@font-face { font-family: 'Instrument Serif'; src: url('/fonts/instrument-serif-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Libre Franklin'; src: url('/fonts/libre-franklin.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+h1, h2, h3, h4 { font-weight: 400; letter-spacing: -0.01em; }
+.section + .section { border-top: 0; }
+.clair { --c-fond: #F8F5EF; --c-texte: #2B3136; --c-discret: #4F4840; --c-ligne: rgb(43 49 54 / 0.22); --c-erreur: #8f1d17; --focus: #2B3136; background: var(--c-fond); color: var(--c-texte); }
+.pierre { --c-fond: #2B3136; --c-texte: #ECEAE3; --c-discret: #C3C8CA; --c-ligne: rgb(236 234 227 / 0.18); --c-accent: #8DBA6E; --c-sur-accent: #2B3136; --c-erreur: #ffb4a8; --c-succes: #b5dd9b; --focus: #8DBA6E; background: var(--c-fond); color: var(--c-texte); }
+.pierre .bouton--principal:focus-visible { outline-color: #8DBA6E; }
+.entete { border-bottom-color: var(--c-ligne); }
+.entete__nom { font-family: var(--f-titre); font-weight: 400; font-size: 1.5rem; }
+@media (max-width: 479px) { .entete__nom { white-space: normal; font-size: 1.15rem; line-height: 1.05; } }
+.clair .bouton--principal { border-color: #2B3136; }
+.filets { border-inline: 2px solid var(--c-accent); padding-inline: 0.75rem; }
+.cote { font-size: 1rem; color: var(--c-accent); font-weight: 600; }
+.clair .cote { color: #3F5A2D; }
+.photo-haute { margin: 0 auto; width: min(100%, 24rem); }
+.photo-haute .cadre { --ratio: 3 / 4; }
+.entree { display: grid; gap: calc(var(--u) * 4); align-items: center; }
+@media (min-width: 900px) { .entree { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* Révision 1 (F1 héros) : la photo des pages intérieures prend sa moitié de la largeur, sans filets ; plan de relief
+   (ombre portée courte) au lieu d'un aplat vide. Hauteur bornée par l'écran pour garder le titre au premier écran. */
+.entree__photo { width: 100%; }
+.entree__photo .cadre { --ratio: 4 / 5; aspect-ratio: 4 / 5; max-height: min(74svh, 44rem); overflow: clip; box-shadow: 0.9rem 0.9rem 0 rgb(63 90 45 / 0.22); }
+.entree__photo .cadre img { width: 100%; height: 100%; object-fit: cover; }
+.entree__photo--duo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.5); align-items: end; }
+.entree__photo--duo .cadre:last-child { margin-bottom: calc(var(--u) * -3); }
+@media (max-width: 899px) { .entree__photo .cadre { aspect-ratio: 4 / 3; max-height: 60svh; } }
+.tete { padding-block: calc(var(--u) * 4) calc(var(--u) * 5); }
+.inclus { display: grid; margin-top: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); max-width: 40rem; }
+.inclus li { padding-block: 0.6rem; border-bottom: 1px solid var(--c-ligne); }
+.tete h1 { margin-block: 0.25rem 0.75rem; }
+.fin { border-top: 2px solid var(--c-accent); }
+.fin .actions { align-items: center; }
+/* Phase 2b : rangée de réalisations en grille régulière sur les pages intérieures (aucun bouton inactif à 1 ou 2 cartes),
+   avec l'écho du seuil (photo resserrée entre deux filets au survol ou au focus). Spécificité > style scopé du composant. */
+.rangee.en-grille .rangee__piste { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); overflow: visible; }
+.rangee.en-grille .rangee__commandes { display: none; }
+.rangee.en-grille .rangee__nom { font-size: 1.5rem; }
+:is(.rangee.en-grille .rangee__lien, .registre__carte a) { position: relative; }
+:is(.rangee.en-grille .rangee__lien, .registre__carte a)::before { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 4 / 3; border: 2px solid #3F5A2D; opacity: 0; pointer-events: none; z-index: 1; }
+:is(.rangee.en-grille .rangee__photo, .registre__carte img) { clip-path: inset(0); }
+:is(.rangee.en-grille .rangee__lien, .registre__carte a):is(:hover, :focus-visible)::before { opacity: 1; }
+.rangee.en-grille .rangee__lien:is(:hover, :focus-visible) .rangee__photo, .registre__carte a:is(:hover, :focus-visible) img { clip-path: inset(0.75rem); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.rangee.en-grille .rangee__photo, .registre__carte img) { transition: clip-path 250ms cubic-bezier(0.6, 0, 0.2, 1); }
+  :is(.rangee.en-grille .rangee__lien, .registre__carte a)::before { transition: opacity 250ms; }
+}
+/* Tête des pages intérieures : libellé de côté au-dessus du nom du service, nom en grand (variante « page » du seuil). */
+.tete__service { font-family: var(--f-titre); font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.1; }
+.tete__service a { color: inherit; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.sous-titre { font-family: var(--f-texte); font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.02em; color: var(--c-discret); margin-top: calc(var(--u) * 2); }
+.questions { display: grid; gap: calc(var(--u) * 3); max-width: 46rem; }
+.questions h3 { font-size: var(--t-m); line-height: 1.25; margin-bottom: 0.4rem; }
+.galerie { display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .galerie { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.galerie img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* Grille adaptée au nombre de photos (jamais 3 + 1 ni une case seule dans une rangée de trois). */
+@media (min-width: 1024px) {
+  .galerie[data-n='2'], .galerie[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .galerie[data-n='1'] { grid-template-columns: minmax(0, 48rem); }
+}
+/* Une seule réalisation liée : carte couchée (photo | texte) au lieu d'une case et deux tiers vides. */
+@media (min-width: 900px) {
+  .rangee.en-grille .rangee__piste:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+  .rangee.en-grille .rangee__piste > li:only-child .rangee__lien { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 4); align-content: center; }
+  .rangee.en-grille .rangee__piste > li:only-child .rangee__photo { grid-row: 1 / span 4; }
+  .rangee.en-grille .rangee__piste > li:only-child .rangee__lien::before { inset: 0 auto auto 0; width: 50%; }
+  .rangee.en-grille .rangee__piste:has(> li:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 26rem)); }
+}
+/* Questions sur deux colonnes. */
+@media (min-width: 900px) { .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; column-gap: calc(var(--u) * 5); } }
+/* Séquence d'un chantier sur une fiche : cadre borné (photos à largeur_max 600 à 1600). */
+.sequence__cadre { max-width: 40rem; box-shadow: 0 1.25rem 2.5rem -1.5rem rgb(43 49 54 / 0.45); }
+.sequence__titre { font-family: var(--f-titre); }
+/* Déroulé de l'accueil : une séquence reliée (rail mousse continu, un repère par étape). */
+#methode .deroule__flux { position: relative; }
+@media (min-width: 900px) {
+  #methode .deroule__flux::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--c-accent); }
+  #methode .deroule__etape { position: relative; border-top: 0 !important; }
+  #methode .deroule__etape::before { content: ''; position: absolute; top: -7px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--c-fond); border: 2px solid var(--c-accent); }
+}
+.registre__legende { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+.travaux { display: grid; max-width: 40rem; border-top: 1px solid var(--c-ligne); }
+.travaux li { padding-block: 0.6rem; border-bottom: 1px solid var(--c-ligne); }
+/* Révision 2 (F1 séquences) : cadre plus large au format d'origine des photos (contain, jamais un carré recadré), étapes
+   resserrées à ~45 % de l'écran, texte au corps « m » : plus de phrase isolée face à un grand vide. */
+@media (min-width: 900px) {
+  html.motion .sequence--photos.sequence--photos .sequence__corps.sequence__corps { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important; column-gap: calc(var(--u) * 4); }
+  html.motion .sequence--photos.sequence--photos .sequence__cadre.sequence__cadre { width: 100%; max-width: 100%; height: auto !important; aspect-ratio: var(--seq-format, 1.5); max-height: calc(100svh - var(--entete-h) - var(--u) * 6); background: rgb(43 49 54 / 0.07); }
+  html.motion .sequence--photos .sequence__vue.sequence__vue { display: grid; place-items: center; }
+  html.motion .sequence--photos .sequence__vue.sequence__vue img { width: 100%; height: 100%; max-width: min(100%, var(--lmax, 100%)); object-fit: contain; }
+  html.motion .sequence--photos.sequence--photos .sequence__etape.sequence__etape { min-height: 42svh !important; }
+  /* Révision final2 (F1/F2 séquences) : le cadre collant occupe la hauteur utile de l'écran et centre la photo (plus de
+     moitié basse vide, plus de bandes beiges : fond transparent, ombre portée par la photo elle-même). */
+  html.motion .sequence--photos.sequence--photos .sequence__cadre.sequence__cadre { aspect-ratio: auto; height: calc(100svh - var(--entete-h) - var(--u) * 4) !important; max-height: 46rem; top: calc(var(--entete-h) + var(--u) * 2); background: none; box-shadow: none; }
+  html.motion .sequence--photos .sequence__vue.sequence__vue img { filter: drop-shadow(0.75rem 0.75rem 0 rgb(63 90 45 / 0.22)); }
+}
+/* Révision final2 (F2) : photo unique de galerie en pleine ligne, bornée à sa largeur_max (cahier). */
+.galerie[data-n='1'] { grid-template-columns: minmax(0, 1fr) !important; }
+.galerie[data-n='1'] img { display: block; margin-inline: auto; max-width: min(100%, var(--lmax, 100%)); }
+/* Révision final2 (F3) : ancres du registre sous l'en-tête collant et sa barre. */
+.registre__grille { scroll-margin-top: calc(var(--entete-h) + 4.5rem); }
+#filtres { scroll-margin-top: calc(var(--entete-h) + 1.5rem); }
+.sequence .sequence__texte.sequence__texte { font-size: var(--t-m); line-height: 1.45; }
+.sequence .sequence__photo-flux.sequence__photo-flux img { max-width: min(100%, var(--lmax, 100%)); }
+/* Révision 2 (F2) : aucune photo affichée au-delà de sa largeur_max (galeries, cartes, registre). */
+.galerie img { max-width: min(100%, var(--lmax, 100%)); }
+/* Révision final3 (F2) : toutes les cartes d'une grille au même cadre (plus de photo bornée plus étroite que sa voisine) ;
+   la piste borne la carte (26rem) pour ne pas agrandir les vues à petite largeur_max. */
+.rangee.en-grille .rangee__piste { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 26rem)); justify-content: start; }
+.rangee.en-grille .rangee__photo, .registre__carte img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.galerie[data-n='1'] li { display: grid; }
+/* Révision 2 (F3) : une carte seule passe en pleine largeur dès 640 px (plus de moitié vide à 768). */
+@media (min-width: 640px) { .rangee.en-grille .rangee__piste:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); } }
+/* Révision 2 (F3) : menu mobile, téléphone et e-mail en boutons. */
+#entete-panneau .bouton { justify-content: center; overflow-wrap: normal; }
+/* Révision 2 (F2) : cadre de tête plafonné à la largeur_max de sa photo (le cadre, pas l'image : pas de bande vide). */
+.entree__photo .cadre:has(img[data-lmax='500']) { max-width: 500px; margin-inline: auto; }
+.entree__photo .cadre:has(img[data-lmax='600']) { max-width: 600px; margin-inline: auto; }
+.entree__photo .cadre:has(img[data-lmax='700']) { max-width: 700px; margin-inline: auto; }
+/* Révision final3 (F2 agrandissement) : une photo paysage n'est plus recadrée en vertical (le cover l'agrandissait
+   jusqu'à ×2,2) ; son cadre passe en 4:3. */
+.entree__photo .cadre:has(img[data-format='paysage']) { --ratio: 4 / 3; aspect-ratio: 4 / 3; }
+.galerie[data-n='1'] img { aspect-ratio: auto; height: auto; object-fit: contain; }

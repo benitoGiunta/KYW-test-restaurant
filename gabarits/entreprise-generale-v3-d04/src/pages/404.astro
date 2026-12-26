@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import { categories } from '../data/categories';
+import { site } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+---
+<Base title={fr('Page introuvable')} type="404" description={fr('Cette adresse ne mène à aucune page : retrouvez les services ou demandez un devis.')}>
+  <Enseigne titre={fr('Page introuvable')} chapeau={fr('Cette adresse ne mène nulle part. Nos métiers, eux, sont à leur place.')}>
+    <p class="actions">
+      <a class="bouton bouton--creme" href={u('/services/')}>{fr('Voir les services')}</a>
+      <a class="bouton" href={u('/contact/')}>{fr('Demander un devis')}</a>
+    </p>
+    <ul class="metiers">{categories.map((c) => <li><span class="metiers__cat">{c.nom}</span> {c.services.map((id) => site.services?.find((x) => x.id === id)).filter(Boolean).map((x, i) => <>{i > 0 && ' · '}<a href={u(`/services/${x!.id}/`)}>{x!.nom}</a></>)}</li>)}</ul>
+  </Enseigne>
+</Base>
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-block: calc(var(--u) * 2); }
+  .metiers { display: grid; gap: 0.4rem; font-size: var(--t-petit); }
+  .metiers__cat { font-weight: 700; }
+  .metiers a { color: inherit; }
+  /* La bande bois va jusqu'au pied de page. */
+  :global(body) { min-height: 100svh; display: flex; flex-direction: column; }
+  :global(main) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  :global(main > .bandeau) { flex: 1 0 auto; }
+</style>

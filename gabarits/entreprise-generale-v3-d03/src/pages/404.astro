@@ -1,0 +1,49 @@
+---
+// Page introuvable : une table vide d'une seule ligne (catégorie, nom, phrase, flèche), puis les services en petit.
+import Base from '../layouts/Base.astro';
+import { site, e, tel } from '../data/site';
+import { categories } from '../data/categories';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
+---
+<Base title="Page introuvable" type="404" motion="M0"
+  description={fr(`Cette adresse ne mène à aucune page du site ${de(e.nom)}. Consultez les services ou demandez un devis.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <div class="vide">
+        <h1 class="vide__nom">{fr('Rien à cette adresse')}</h1>
+        <p class="vide__texte">{fr('La page a peut-être changé de place. Repartez des services, ou écrivez-nous.')}</p>
+      </div>
+      <p class="vide__liens">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a>
+      </p>
+      <ul class="plan">
+        {groupes.map((g) => (
+          <li><span class="plan__cat">{g.nom}</span>{g.services.map((s) => <a href={u(`/services/${s.id}/`)}>{s.nom}</a>)}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .vide { position: relative; display: grid; gap: 0.5rem 1rem; padding-block: 1rem 1.25rem; border-top: 1px solid var(--c-texte); border-bottom: 1px solid var(--c-ligne); box-shadow: inset 0 -2px 0 var(--c-accent); }
+  .vide__cat { font-size: var(--t-petit); color: var(--c-discret); }
+  .vide__nom { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.1; }
+  .vide__texte { color: var(--c-discret); max-width: 40ch; }
+  .vide__fleche { display: flex; align-items: center; gap: 0.75rem; text-decoration: underline; text-underline-offset: 0.2em; min-width: 48px; min-height: 48px; color: inherit; }
+  .vide__fleche .fleche { transition: width 0.3s cubic-bezier(0.65, 0, 0.35, 1); }
+  .vide__fleche:hover, .vide__fleche:focus-visible { color: var(--c-accent); }
+  .vide__fleche:hover .fleche, .vide__fleche:focus-visible .fleche { width: 3rem; }
+  .vide__liens { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+  .plan { display: grid; gap: 0.75rem; margin-top: 2.5rem; }
+  .plan li { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: baseline; }
+  .plan__cat { color: var(--c-discret); min-width: 6rem; }
+  @media (max-width: 599px) { .plan__cat { flex-basis: 100%; } }
+  .plan a { display: inline-flex; align-items: center; min-height: 32px; color: inherit; }
+  @media (min-width: 900px) {
+    /* Jury final : titre sur une ligne, phrase, bouton et services alignés dessous (plus de colonne étroite). */
+    .vide__nom { white-space: nowrap; }
+  }
+</style>

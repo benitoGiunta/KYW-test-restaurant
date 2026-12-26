@@ -1,0 +1,157 @@
+---
+// R6 : bande de la meilleure photo, contexte, travaux, chantier (séquence) ou grille, réalisations liées, appel.
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Photo from '../../components/Photo.astro';
+import Sequence from '../../components/Sequence.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Deroule from '../../components/Deroule.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { teteDe, photo, enCours, floue, largeurMax } from '../../data/photos';
+import { fiches, exemple, projets, titresConseils } from '../../data/textes';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+// Révision 2 (jury p2) : tête choisie à l'œil quand la règle automatique prend un détail (vue d'ensemble sous toiture).
+const TETES: Record<string, [string, string]> = { 'salle-de-bain-sous-toiture': ['sanitaire-06', '50% 45%'] };
+const tete = TETES[r.slug] ? photo(TETES[r.slug][0]) : teteDe(r);
+const positionTete = TETES[r.slug]?.[1];
+// Séries vérifiées à l'œil (un même chantier, dans l'ordre), déclarées par nom de fichier.
+const SERIES: Record<string, [string, string, string][]> = {
+  'garage-et-piscine': [
+    ['garage-piscine-05', 'Terrassement', 'Les fouilles sont ouvertes et l’implantation piquetée.'],
+    // Révision finale 3 (F2) : la vue des fondations, orpheline sous « Les travaux réalisés », rejoint la séquence.
+    ['garage-piscine-04', 'Fondations', 'Les fondations sont coulées, bétonnière et sable sur place.'],
+    ['garage-piscine-06', 'Dalle', 'La dalle est coulée, les évacuations attendent.'],
+    ['garage-piscine-07', 'Élévation', 'Les murs en blocs montent.'],
+    ['garage-piscine-08', 'Plage de piscine', 'La piscine est entourée de grandes dalles claires.']],
+  'batiment-en-pierre': [
+    ['transformation-01', 'Au départ', 'La grange en pierre et en brique avant les travaux.'],
+    ['transformation-02', 'Isolation', 'La façade reçoit son isolant.'],
+    ['transformation-03', 'Façade refermée', 'Parement en pierre et pignon vitré.']],
+};
+const etapes = (SERIES[r.slug] ?? []).map(([n, titre, texte]) => ({ titre: fr(titre), texte: fr(texte), photo: photo(n) }));
+const dansSerie = new Set(etapes.map((x) => x.photo));
+// Galerie : vue la plus aboutie d'abord (nette, puis finie) ; les petits formats en rangée à part, jamais agrandis.
+const rangPhoto = (p: string) => Number(floue(p)) * 2 + Number(enCours(p));
+const galerie = (r.photos ?? []).filter((p) => p !== tete && !dansSerie.has(p)).sort((a, b) => rangPhoto(a) - rangPhoto(b));
+const grandes = galerie.filter((p) => largeurMax(p) >= 400);
+const petites = galerie.filter((p) => largeurMax(p) < 400);
+// Révision finale 3 (F2) : moins de trois grandes vues = une seule rangée à hauteur commune (grandes et petites
+// ensemble, chacune sous sa largeur_max), plus de tiers vide ni de vignettes minuscules à part.
+const rang = grandes.length < 3;
+const f = fiches[r.slug];
+// Révision 1 : légende visible = sujet d'actifs.json (donnée du dossier propre à chaque photo ; compense le retrait des blocs répétés).
+// Révision finale 2 (R11, F2) : plus de légende qui décrit l'image dans les galeries ; le sujet reste dans l'alt.
+const legende = (_p: string): string | null => null;
+// « Pour un projet semblable » : le service en deux phrases, puis la matière d'exemples.json (jamais la visite).
+const ids = [service?.id === 'extensions' ? 'vivre-pendant-les-travaux' : 'preparer-sa-demande', 'fin-de-chantier', ...(etapes.length ? ['preparation-chantier'] : [])];
+// Révision 1 : les conseils généraux restent sur leur page service (blocs identiques d'une fiche à l'autre, jury p1).
+const conseils: { titre: string; texte: string }[] = [];
+const pendant = galerie.length > 0 && galerie.every((p) => enCours(p));
+// Révision finale 2 (F2) : une vue seule ne fait plus une section à part (vignette isolée, grand vide) ; elle se pose à côté des travaux.
+const seule = galerie.length === 1 && !!f?.travaux ? galerie[0] : null;
+// Réalisations liées : même service d'abord, puis photos du même service, puis les autres (toujours trois).
+const lien = (x: Realisation) => (service && serviceDe(x)?.id === service.id ? 2 : 0) + (service && x.photos?.some((p) => site.actifs[p]?.services?.includes(service.id)) ? 1 : 0);
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x, i) => ({ x, n: lien(x), i })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 3).map(({ x }) => x.slug);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={tete ?? r.photos?.[0]}
+  description={fr(`${r.titre} : le chantier en photos, les travaux réalisés et d’autres chantiers à voir.`)}>
+  <Tete titre={r.titre} photo={tete} position={positionTete} ariane={ariane} variante="fiche">
+    {service && <p class="tete__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+  </Tete>
+
+  {(f || r.texte) && (
+    <section class="section">
+      <div class="enveloppe duo">
+        <h2 class="section__titre">{fr('Le projet')}</h2>
+        <div class="pile">{(f?.contexte ?? [r.texte]).map((t, i) => <p class={i === 0 ? 'chapeau' : undefined}>{t}</p>)}</div>
+      </div>
+    </section>
+  )}
+
+  {f?.travaux && (
+    <section class="section blanc">
+      <div class="enveloppe duo">
+        <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+        <div class:list={['pile', { 'fiche__travaux': !!seule }]}>
+          <ul class="lignes">{f.travaux.map((t) => <li>{t}</li>)}</ul>
+          {seule && <div class="fiche__seule" style={`--max:${Math.min(largeurMax(seule) || 400, 480)}px`}><Photo src={seule} sizes={`min(100vw, ${Math.min(largeurMax(seule) || 400, 480)}px)`} /></div>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {etapes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe"><Sequence titre={fr('Étape par étape')} etapes={etapes} class={r.slug === 'garage-et-piscine' ? 'sequence--paysage' : 'sequence--portrait'} sizes={r.slug === 'garage-et-piscine' ? '(min-width: 900px) 92vw, 100vw' : '(min-width: 900px) 1200px, 100vw'} appel={{ libelle: appel, href: service ? `/contact/?service=${service.id}` : '/contact/', etape: etapes.length - 1 }} /></div>
+    </section>
+  )}
+
+  {galerie.length > 0 && !seule && (
+    <section class:list={['section', { blanc: etapes.length > 0 }]}>
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{pendant ? fr('Pendant les travaux') : fr('En images')}</h2>
+        {rang ? <ul class="galerie-rang">{galerie.map((p) => <li style={`--max:${largeurMax(p) || 400}px`}><Photo src={p} sizes={`${Math.min(largeurMax(p) || 400, 600)}px`} /></li>)}</ul> : <>
+        {grandes.length > 0 && <ul class="galerie">{grandes.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}
+        {petites.length > 0 && <ul class="galerie galerie--petites">{petites.map((p) => <li style={`--max:${largeurMax(p) || 200}px`}><figure><Photo src={p} sizes="200px" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}</>}
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', { blanc: etapes.length === 0 || galerie.length === 0 }]}>
+    {/* Révision finale 3 (F2) : avec une séquence, le bloc passe en duo (titre | service), plus de bloc étroit isolé. */}
+    <div class:list={['enveloppe', etapes.length === 0 && site.methode ? 'pile' : 'duo']}>
+      {etapes.length === 0 && site.methode ? (
+        <Deroule titre={fr('Pour un projet semblable')} appel={{ libelle: appel, href: service ? `/contact/?service=${service.id}` : '/contact/', etape: 0 }} />
+      ) : <h2 class="section__titre">{fr('Pour un projet semblable')}</h2>}
+      <ul class:list={['conseils', { fiche__conseils: etapes.length === 0 }]}>
+        {service && projets[service.id] && (
+          <li><h3><a href={u(`/services/${service.id}/`)}>{service.nom}</a></h3><p>{projets[service.id].texte[0]}</p></li>
+        )}
+        {conseils.map((x) => <li><h3>{x.titre}</h3><p>{x.texte}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {liees.length > 0 && (
+    <section class:list={['section', { blanc: etapes.length > 0 && galerie.length > 0 }]}>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} class="rea-grille" titre={fr('À voir aussi')} tout={null} /></div>
+    </section>
+  )}
+
+  <section class="section nuit">
+    <div class="enveloppe fin">
+      <h2 class="section__titre">{fr('Vous avez des travaux de ce genre ?')}</h2>
+      <p><a class="bouton bouton--principal" href={u(service ? `/contact/?service=${service.id}` : '/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .galerie { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .galerie--petites { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 12.5rem)); }
+  .galerie--petites li { max-width: var(--max); }
+  .galerie figure { margin: 0; display: grid; gap: 0.5rem; }
+  .galerie figcaption { font-size: 0.9375rem; line-height: 1.4; color: var(--c-discret, currentColor); max-width: 40ch; }
+  .galerie--petites figcaption { font-size: 0.8125rem; }
+  .fiche__conseils { margin-top: 2.5rem; }
+  .fiche__seule { max-width: var(--max); }
+  .galerie-rang { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .galerie-rang li { flex: 0 1 auto; max-width: min(100%, var(--max)); }
+  .galerie-rang :global(img) { height: clamp(10rem, 18vw, 15rem); width: auto; max-width: 100%; object-fit: cover; filter: brightness(1.12) contrast(1.03); }
+  .fiche__seule :global(img) { width: 100%; height: auto; }
+  @media (min-width: 900px) { .fiche__conseils { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
+  @media (min-width: 640px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

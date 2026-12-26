@@ -1,0 +1,54 @@
+---
+// Parcours principal : formulaire piloté par le contrat de champs du parcours essentiel, téléphone, horaires.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis gratuit à ${e.nom} : décrivez vos travaux en quelques lignes ou appelez le ${tel?.texte}.`)}>
+  <section class="section tete">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{p?.libelle_court ?? 'Contact'}</h1>
+      <p class="chapeau">{fr('Quelques lignes sur les travaux, la commune du chantier et vos priorités : c’est la base du chiffrage, poste par poste.')}</p>
+    </div>
+  </section>
+  <section class="section clair contact__plan">
+    <div class="enveloppe contact">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />}
+      <aside class="pile contact__coords" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {e.email && <p>{fr('Plans, photos de l’existant : joignez-les à un e-mail adressé à ')}<a class="lien" href={`mailto:${e.email}`}>{e.email}</a>.</p>}
+        {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const type = new URLSearchParams(location.search).get('type');
+  const choix = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+  if (type && choix) Array.from(choix.options).forEach((o) => { if (o.text.replace(/\s+/g, ' ') === type.replace(/\s+/g, ' ')) choix.value = o.value; });
+</script>
+
+<style>
+  /* Révision 1 : le formulaire commence au premier écran (marges resserrées) sur un second plan (chaux). */
+  :global(.tete:has(+ .contact__plan)) { padding-bottom: calc(var(--u) * 2); }
+  .contact__plan { padding-top: calc(var(--u) * 4); }
+  .contact { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  @media (min-width: 900px) {
+    .contact { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .contact__coords { border-left: 2px solid var(--c-accent); padding-left: calc(var(--u) * 4); }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+// Les six services par catégories, avec ce que chacun comprend ; le numéro ferme la page.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import ColonneNumero from '../components/ColonneNumero.astro';
+import { site, e } from '../data/site';
+import Photo from '../components/Photo.astro';
+import { categories, photosServices } from '../data/direction';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ?? []).filter((s) => c.services.includes(s.id)) }));
+const premier = site.services?.[0] ?? null;
+---
+<Base title="Services" type="service" ariane={ariane} service={premier ? { nom: premier.nom, description: premier.resume } : null}
+  description={fr(`Construction neuve, rénovation, extensions, toiture et abords : ce que comprend chaque service ${de(e.nom)}.`)}>
+  <section class="plan plan--noir">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Tous les travaux que nous prenons')}</h1>
+      <p class="chapeau">{fr('Six métiers en trois familles. Choisissez celui qui ressemble à votre projet.')}</p>
+    </div>
+  </section>
+  {groupes.map((g, i) => (
+    <section class:list={['plan', i % 2 ? 'plan--noir' : 'plan--gris']}>
+      <div class="enveloppe groupe groupe--haut">
+        <h2 class="groupe__nom">{g.nom}</h2>
+        <ul class="metiers">
+          {g.services.map((s) => (
+            <li id={s.id}>
+              <a class="metier" href={u(`/services/${s.id}/`)}>
+                <span class="metier__photo"><Photo src={photosServices[s.id]} alt="" sizes="(min-width: 1240px) 560px, (min-width: 640px) 60vw, 100vw" /></span>
+                <h3 class="metier__nom">{s.nom}</h3>
+                {s.resume && <p class="metier__ligne">{s.resume}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="plan plan--creme">
+    <div class="enveloppe fin">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Vos travaux touchent à plusieurs lignes ?')}</h2>
+        <p>{fr('Racontez-nous l’ensemble en une fois : nous regardons ce qui se fait d’abord et ce qui peut attendre.')}</p>
+      </div>
+      <ColonneNumero />
+    </div>
+  </section>
+</Base>

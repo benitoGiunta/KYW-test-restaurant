@@ -1,0 +1,111 @@
+---
+// Réalisations (R7, correction jury p1) : grandes cartes photo rangées par les trois verbes du registre d'accueil
+// (Construire, Rénover, Aménager) puis par service ; filtre en cases (CSS, sans script) par verbe ou par service.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Photo from '../../components/Photo.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { couverture } from '../../data/photos';
+import { categories } from '../../data/categories';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import donnees from '../../data/client/donnees.json';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const ordre = categories.flatMap((c) => c.services);
+const verbeDe = (id?: string) => categories.find((c) => c.services.includes(id ?? '')) ?? null;
+// Révision finale 3 (F2 « Rénover 1 ») : une carte peut relever de deux verbes, celui de son service principal (photos)
+// et celui du type déclaré dans donnees.json (abords et terrasses sont déclarés « renovation ») ; rien d'inventé.
+const CODE_SERVICE: Record<string, string> = { neuf: 'construction-neuve', extension: 'extensions', renovation: 'renovation', interieur: 'interieur' };
+const codeDe = (slug: string) => ((donnees as { realisations?: { slug?: string; type?: string }[] }).realisations ?? []).find((x) => x.slug === slug)?.type ?? '';
+const cartes = (site.realisations ?? []).map((r) => { const s = serviceDe(r); const v = verbeDe(s?.id); const v2 = verbeDe(CODE_SERVICE[codeDe(r.slug)]);
+    const vs = [...new Set([v, v2].filter((x): x is NonNullable<typeof x> => !!x).map((x) => categories.indexOf(x)))];
+    return { r, s, v, vi: v ? categories.indexOf(v) : 9, vs }; })
+  .sort((a, b) => ordre.indexOf(a.s?.id ?? '') - ordre.indexOf(b.s?.id ?? ''));
+const verbes = categories.map((c, i) => ({ c, i })).filter(({ i }) => cartes.some((x) => x.vs.includes(i)));
+const filtres = (site.services ?? []).filter((s) => cartes.some((l) => l.s?.id === s.id)).sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
+const nV = (i: number) => cartes.filter((l) => l.vs.includes(i)).length;
+const nS = (id: string) => cartes.filter((l) => l.s?.id === id).length;
+const css = filtres.map((s) => `.registre:has(#f-${s.id}:checked) .cartes>li:not([data-s="${s.id}"]){display:none}`).join('')
+  + verbes.map(({ i }) => `.registre:has(#v-${i}:checked) .cartes>li:not([data-v~="${i}"]){display:none}`).join('');
+---
+<Base title={fr('Réalisations')} type="realisations" ariane={ariane}
+  description={fr('Le registre des chantiers en photos, rangés par travaux : construire, rénover, aménager.')}>
+  <style is:inline set:html={css}></style>
+  <section class="section plan-sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <div class="registre pile">
+        <div class="panneau"><div class="panneau__cases registre__tete">
+          <div class="case tete-page"><h1>{fr('Réalisations')}</h1><p>{fr('Nos chantiers, rangés comme nos travaux : construire, rénover, aménager. Choisissez Construire, Rénover ou Aménager pour ne voir que ces chantiers.')}</p></div>
+          <fieldset class="case filtres">
+            <legend class="sr-only">{fr('Filtrer les réalisations')}</legend>
+            <p class="filtres__rang"><span class="libelle">Travaux</span>
+              <label><input type="radio" name="f" id="f-tout" checked /> Tous <span class="filtres__n">{cartes.length}</span></label>
+              {verbes.map(({ c, i }) => <label><input type="radio" name="f" id={`v-${i}`} /> {c.nom} <span class="filtres__n">{nV(i)}</span></label>)}</p>
+          </fieldset>
+        </div></div>
+        <ul class="cartes">
+          {cartes.map(({ r, s, v, vs }) => (
+            <li class="panneau" data-s={s?.id} data-v={vs.join(' ')}>
+              <div class="panneau__cases cartes__cases">
+                <a class="cartes__photo" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true">
+                  <Photo src={couverture(r.slug, r.photos)} alt="" sizes="(min-width: 1000px) 480px, (min-width: 600px) 60vw, 120vw" />
+                </a>
+                <div class="case cartes__nom">
+                  {vs.length > 0 && <p class="libelle">{vs.map((i) => categories[i].nom).join(' et ')}</p>}
+                  <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
+                  {s && <p class="cartes__service"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></p>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {p && <div class="panneau"><div class="panneau__cases"><div class="case case--nuit appel-registre"><p>{fr('Un de ces chantiers ressemble au vôtre ? Citez-le dans votre demande, avec vos plans ou quelques photos : il donne un point de départ concret pour parler de vos travaux.')}</p><a class="bouton bouton--principal" href={u('/contact/')}>{p.libelle_court}</a></div></div></div>}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .registre { --pile: calc(var(--u) * 3); }
+  .filtres__n { font-size: 0.875rem; padding: 0 0.35rem; border: 1px solid currentColor; }
+  .filtres { border: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+  .filtres__rang { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; max-width: none; }
+  .filtres__rang .libelle { min-width: 5.5rem; }
+  .filtres label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--c-texte); cursor: pointer; }
+  .filtres label:has(:checked) { background: var(--c-texte); color: var(--c-fond); }
+  .filtres label:focus-within { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+  /* Sous 600 px (revue de collection, F0) : les deux rangs restent affichés, chacun sur une ligne qui défile
+     latéralement ; le bouton coupé au bord droit et le fondu disent qu'il y a une suite. Les photos gardent le 1er écran. */
+  @media (max-width: 599px) {
+    /* Une seule rangée de quatre cases (F2 jury final) : elles passent à la ligne, plus rien hors écran. */
+    .filtres__rang { flex-wrap: wrap; }
+    .filtres__rang .libelle { min-width: auto; flex: none; }
+    .filtres label { flex: none; white-space: nowrap; }
+  }
+  @media (min-width: 900px) { .registre__tete { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  .cartes { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); }
+  @media (min-width: 600px) { .cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .cartes > li { display: grid; }
+  .cartes__cases { grid-template-rows: auto 1fr; }
+  .cartes__photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sable); }
+  .cartes__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cartes__nom { display: grid; gap: 0.35rem; align-content: start; }
+  .cartes__nom h2 { font-size: var(--t-l); line-height: 1.2; margin: 0; }
+  .cartes__nom h2 a { color: var(--c-texte); text-decoration: none; display: inline-flex; min-height: 32px; }
+  .cartes__service a { display: inline-flex; min-height: 28px; align-items: center; color: var(--c-accent); }
+  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__nom { background: var(--c-fond-sombre); --c-discret: #d3cba8; }
+  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__nom :is(h2 a, .libelle) { color: var(--c-texte-sombre); }
+  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__service a { color: var(--c-texte-sombre); }
+  .cartes h2 a:focus-visible { outline-color: var(--focus-sombre); }
+  .appel-registre { display: grid; gap: var(--u); justify-items: start; }
+  .appel-registre p { max-width: 60ch; }
+  @media (min-width: 900px) { .appel-registre { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 4); } }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

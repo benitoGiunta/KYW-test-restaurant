@@ -1,0 +1,122 @@
+---
+// Signature d09 : trois volets photo (une catégorie chacun), bande aubergine au pied avec les services.
+// Au repos trois volets égaux ; survol ou focus élargit le volet et montre le résumé de ses deux services.
+// mode « services » : mêmes volets, avec ce que chaque service comprend, toujours visible.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { VOLETS, chemin, nomCategorie } from '../data/gabarit';
+import { u } from '../lib/url';
+
+interface Props { mode?: 'ouverture' | 'services'; niveau?: 'h2' | 'h3' }
+const { mode = 'ouverture', niveau = 'h2' } = Astro.props;
+const Nom = niveau;
+const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), liste: v.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s) }));
+---
+<div class:list={['triptyque', 'charnieres', `triptyque--${mode}`]}>
+  {volets.map((v, i) => (
+    <section class="volet" aria-label={nomCategorie(v)}>
+      <div class="volet__photo">
+        <Photo src={v.src} sizes={mode === 'ouverture' ? '(min-width: 900px) 45vw, (min-width: 600px) 40vw, 60vw' : '(min-width: 900px) 45vw, 100vw'} prioritaire={i === 0 && mode === 'ouverture'} position={v.position} />
+      </div>
+      <div class="volet__bande">
+        <p class="sur-titre-categorie volet__categorie">{nomCategorie(v)}</p>
+        {v.liste.map((s) => (
+          <div class="volet__service">
+            <Nom class="volet__nom"><a href={u(`/services/${s!.id}/`)}>{s!.nom}</a></Nom>
+            {mode === 'ouverture'
+              ? s!.resume && <div class="volet__resume"><p>{s!.resume}</p></div>
+              : s!.inclus && <ul class="volet__inclus">{s!.inclus.map((x) => <li>{x}</li>)}</ul>}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  /* Repos : trois volets égaux, horizon commun (bas des photos alignés) par sous-grille ; la bande aubergine court
+     sous les trois photos (écho « bande au pied des photos »). Ouverture : la colonne du volet survolé ou focalisé
+     passe de 1fr à 1,7fr en 350 ms, les deux résumés montent l'un après l'autre (verbe : ouvrir). */
+  .triptyque { grid-template-columns: minmax(0, 1fr); }
+  .volet { display: grid; grid-template-rows: auto 1fr; min-width: 0; background: #3D1E3A; color: #F1ECE3; --focus: #E2B04A; }
+  /* Révision p2 : bandes photo plus hautes à 390 et 768 (le sujet se lit), troisième volet toujours dans le 2e écran. */
+  .volet__photo { position: relative; height: max(26svh, 200px, 36vw); max-height: 46svh; overflow: hidden; }
+  .volet__apercu { display: none; }
+  .volet__photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Révision p1 : terrasse-02 (Aménager) paraissait voilée ; niveaux relevés. */
+  .volet:first-child .volet__photo :global(img) { filter: contrast(1.22) saturate(1.2) brightness(0.9); }
+  .volet__bande { display: grid; gap: 0.6rem; align-content: start; padding: 1rem var(--marge) 1.25rem; border-top: 2px solid #22101F; transition: border-color 0.35s ease; }
+  .volet__categorie { color: #E2B04A; }
+  .volet__nom { font-size: clamp(1.375rem, 1.7vw, 1.625rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+  .volet__nom a { display: inline-block; min-height: 32px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: rgb(241 236 227 / 0.45); transition: text-decoration-color 0.2s ease; }
+  .volet__nom a:hover { text-decoration-color: #E2B04A; }
+  .volet__resume p { padding-top: 0.15rem; color: #E9DDE5; }
+  /* Révision final3 (F2 usabilité, 390/360) : sous 900 px, chaque volet devient une rangée (photo en bande à gauche,
+     services à droite) : les six services tiennent dans le premier écran ; sous 600 px, noms seuls (résumés sur la page). */
+  @media (max-width: 899.98px) {
+    .triptyque--ouverture .volet { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); grid-template-rows: auto; }
+    .triptyque--ouverture .volet__photo { height: auto; min-height: 9rem; max-height: none; }
+    .triptyque--ouverture .volet__bande { border-top: 0; border-left: 2px solid #22101F; padding: 0.75rem var(--marge) 0.8rem 1rem; gap: 0.4rem; }
+  }
+  @media (max-width: 599.98px) {
+    .triptyque--ouverture .volet__resume { display: none; }
+    .triptyque--ouverture .volet__nom { font-size: 1.25rem; }
+    .triptyque--ouverture .volet__bande { padding-block: 0.6rem 0.65rem; gap: 0.3rem; }
+    .triptyque--ouverture .volet__nom a { min-height: 24px; }
+  }
+  .volet__inclus { display: grid; gap: 0.15rem; padding-top: 0.35rem; color: #E4D5DF; }
+
+  @media (min-width: 900px) {
+    .triptyque--ouverture { display: grid; flex: 1 0 0; min-height: 420px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; transition: grid-template-columns 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+    .triptyque--ouverture .volet { grid-row: span 2; grid-template-rows: subgrid; }
+    /* Révision final2 : la photo remplit toute la rangée (max-height 46svh laissait ~44 px d'aplat vide au-dessus de la bande). */
+    .triptyque--ouverture .volet__photo { height: auto; min-height: 0; max-height: none; }
+    .triptyque--ouverture .volet__bande { padding: 0.8rem var(--marge) 1rem; }
+    .triptyque--services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .triptyque--services .volet__photo { height: 46svh; }
+    .triptyque--services .volet__bande { padding: 1.25rem 1.25rem 2rem; gap: 1rem; }
+  }
+  @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .triptyque--ouverture:has(> .volet:nth-child(1):is(:hover, :focus-within)) { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .triptyque--ouverture:has(> .volet:nth-child(2):is(:hover, :focus-within)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
+    .triptyque--ouverture:has(> .volet:nth-child(3):is(:hover, :focus-within)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); }
+    .triptyque--ouverture .volet { cursor: default; }
+    .triptyque--ouverture .volet:is(:hover, :focus-within) .volet__bande { border-top-color: #E2B04A; }
+    /* Révision p2 : la bande ne change plus de hauteur au survol (photos fixes) ; les noms gardent la largeur d'un volet
+       étroit (1/3,7 du triptyque), donc ne se recoupent pas ; les résumés montent en panneau sur le pied de la photo. */
+    .triptyque--ouverture { container-type: inline-size; }
+    .triptyque--ouverture .volet__nom { max-width: calc(100cqi / 3.7 - 2 * var(--marge)); }
+    /* Révision final3 (F2 usabilité) : chaque description reste écrite sous son nom, à la largeur d'un volet étroit
+       (pas de reflux au survol) ; l'ouverture élargit la photo du volet (plus de chantier visible). */
+    .triptyque--ouverture .volet__resume { max-width: calc(100cqi / 3.7 - 2 * var(--marge)); }
+  }
+
+  /* 390 (tactile) : les volets empilés s'ouvrent en largeur quand ils entrent dans l'écran (une fois), les deux noms
+     montent après la photo. L'état fermé n'existe que si le script l'a posé (.volets-attente) ; le volet déjà à
+     l'écran au chargement est ouvert d'emblée. */
+  @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
+    :global(html.motion) .triptyque.volets-attente .volet:not(.est-ouvert) .volet__photo { clip-path: inset(0 14% 0 14%); }
+    :global(html.motion) .triptyque.volets-attente .volet:not(.est-ouvert) .volet__service { opacity: 0; translate: 0 0.75rem; }
+    :global(html.motion) .triptyque.volets-attente .volet__photo { transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(html.motion) .triptyque.volets-attente .volet__service { transition: opacity 0.45s ease 0.3s, translate 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) 0.3s; }
+    :global(html.motion) .triptyque.volets-attente .volet__service + .volet__service { transition-delay: 0.4s; }
+  }
+</style>
+
+<script>
+  // Ouverture tactile (sous 900 px, mouvement normal) : pose .volets-attente, puis ouvre chaque volet à son entrée.
+  const html = document.documentElement;
+  if (html.classList.contains('motion') && matchMedia('(max-width: 899.98px)').matches) {
+    document.querySelectorAll<HTMLElement>('.triptyque--ouverture').forEach((t) => {
+      const volets = [...t.querySelectorAll<HTMLElement>('.volet')];
+      volets.forEach((v) => { const r = v.getBoundingClientRect(); if (r.top < innerHeight * 0.85) v.classList.add('est-ouvert'); });
+      if (volets.every((v) => v.classList.contains('est-ouvert'))) return;
+      t.classList.add('volets-attente');
+      const ouvrir = (v: Element) => { v.classList.add('est-ouvert'); io.unobserve(v); };
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && ouvrir(e.target)), { rootMargin: '0px 0px -20% 0px' });
+      volets.filter((v) => !v.classList.contains('est-ouvert')).forEach((v) => io.observe(v));
+      // Saut par ancre ou touche Fin : un volet passé au-dessus de l'écran sans intersection s'ouvre sans attendre.
+      addEventListener('scroll', () => volets.forEach((v) => { if (!v.classList.contains('est-ouvert') && v.getBoundingClientRect().bottom < 0) ouvrir(v); }), { passive: true });
+    });
+  }
+</script>

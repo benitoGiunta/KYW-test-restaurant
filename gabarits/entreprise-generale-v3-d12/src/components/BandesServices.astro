@@ -1,0 +1,156 @@
+---
+// R1 et signature : six bandes photo pleine largeur, groupées sous trois petits libellés de catégorie. Nom, résumé et
+// lien sont visibles en permanence (révision 1) et toute la bande mène à la page du service.
+// Révision 2 (jury p2, signature rétablie) : c'est la PHOTO seule qui s'agrandit. Au repos, le texte est posé sur un
+// aplat bleu nuit plein et la photo, sans aucune teinte, n'occupe que l'autre côté (58 %) ; la bande au centre de
+// l'écran (ou survolée, ou focalisée) découvre sa photo sur toute la largeur (clip-path, la boîte ne bouge pas : pas
+// de CLS) et un dégradé limité à la colonne de texte prend le relais (≥ 60 % de la photo sans teinte). Sous 900 px :
+// photo au-dessus, sans voile, qui passe d'un cadre en retrait au plein cadre ; texte dessous sur l'aplat.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+import { bande, cadrage } from '../data/photos';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const blocs = categories.map((c) => ({ ...c, liste: c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s) }));
+let rang = 0;
+// Révision finale 2 : sous 900 px, deux cartes par catégorie (une demi-largeur chacune).
+const sizesBande = '(min-width: 900px) 100vw, 50vw';
+---
+<div class="bandes" data-bandes>
+  <!-- Révision finale 2 (F1 usabilité, R2) : un titre de section coiffe les bandes, qui ne sont plus une suite de titres géants sans repère. -->
+  <div class="bandes__tete"><div class="enveloppe">
+    {/* Révision finale 3 (F2 contenu) : titre sur le besoin du visiteur, plus de compteur ni de phrase qui décrit l'interface. */}
+    <h2 class="section__titre">{fr('Quel est votre projet ?')}</h2>
+  </div></div>
+  {blocs.map((c) => (
+    <section class="bandes__groupe" aria-labelledby={`cat-${c.id}`}>
+      <div class="intertitre"><div class="enveloppe"><h2 id={`cat-${c.id}`}>{c.titre}</h2></div></div>
+      <ul>
+        {c.liste.map((s) => (
+          <li class:list={['bande', { 'bande--droite': rang++ % 2 === 1 }]} data-bande={s!.id}>
+            <div class="bande__scene">
+              <Photo src={bande[s!.id]} sizes={sizesBande} alt="" position={cadrage[s!.id]} class="bande__photo" />
+              <div class="bande__voile"></div>
+            </div>
+            <div class="enveloppe bande__texte">
+              <span class="bande__filet" aria-hidden="true"></span>
+              <h3 class="bande__nom">{s!.nom}</h3>
+              {s!.resume && <p>{s!.resume}</p>}
+              <a class="bande__lien" href={u(`/services/${s!.id}/`)} aria-label={`${fr('Voir ce service')} : ${s!.nom}`}><span class="bande__lien-txt">{fr('Voir ce service')}</span><span aria-hidden="true"> →</span></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<script>
+  // Signature : une seule bande active, celle dont le centre est le plus proche du centre de l'écran (si elle le
+  // couvre), sinon celle survolée ou focalisée. Sans JS : état de repos lisible (texte sur aplat, photo à côté).
+  const bandes = [...document.querySelectorAll<HTMLElement>('[data-bandes] .bande')];
+  if (bandes.length) {
+    let survol: HTMLElement | null = null;
+    let prevu = false;
+    const poser = () => {
+      prevu = false;
+      const m = innerHeight / 2;
+      let choix: HTMLElement | null = survol;
+      if (!choix) {
+        let d = Infinity;
+        for (const b of bandes) {
+          const r = b.getBoundingClientRect();
+          if (r.top <= m && r.bottom >= m) { const e = Math.abs((r.top + r.bottom) / 2 - m); if (e < d) { d = e; choix = b; } }
+        }
+      }
+      bandes.forEach((b) => b.classList.toggle('est-active', b === choix));
+    };
+    const demander = () => { if (!prevu) { prevu = true; requestAnimationFrame(poser); } };
+    bandes.forEach((b) => {
+      b.addEventListener('pointerenter', () => { survol = b; demander(); });
+      b.addEventListener('pointerleave', () => { if (survol === b) survol = null; demander(); });
+      b.addEventListener('focusin', () => { survol = b; demander(); });
+      b.addEventListener('focusout', () => { if (survol === b) survol = null; demander(); });
+    });
+    addEventListener('scroll', demander, { passive: true });
+    addEventListener('resize', demander);
+    poser();
+  }
+</script>
+
+<style>
+  .bande { --n: 19 37 110; --part: 42%; --p: 0.42; --deb: 0px; container-type: inline-size; position: relative; display: grid; align-items: center; min-height: max(42vh, 21rem); padding-block: 2.5rem; overflow-x: clip; overflow-y: visible; isolation: isolate; background: var(--nuit); color: #fff; --focus: #fff; cursor: pointer; }
+  .bande + .bande { border-top: 3px solid var(--casse); }
+  .bande__scene { position: absolute; inset: calc(-1 * var(--deb)) 0; z-index: -1; clip-path: inset(var(--deb) 0 var(--deb) var(--part)); transition: clip-path 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bande--droite .bande__scene { clip-path: inset(var(--deb) var(--part) var(--deb) 0); }
+  .bande :global(.bande__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.04; transition: scale 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* Dégradé seulement sous la colonne de texte, visible quand la photo s'est agrandie. */
+  /* Révision finale (F0) : le voile reste dense jusqu'au bord de l'aplat (là où s'arrête la colonne de texte), puis s'efface sur 8 rem. */
+  /* Révision finale 2 (F3) : le voile s'arrête 3 rem après la colonne de texte, le bâtiment reste net. */
+  .bande__voile { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease; background: linear-gradient(to right, rgb(var(--n) / 0.84), rgb(var(--n) / 0.78) calc(var(--part) - 0.5rem), rgb(var(--n) / 0) calc(var(--part) + 3rem)); }
+  .bande--droite .bande__voile { transform: scaleX(-1); }
+  /* Révision finale 3 (F2 signature) : la bande active GRANDIT (42 → 56 vh) : sa photo sort de la boîte en haut et en bas
+     par-dessus les voisines (la boîte ne bouge pas : pas de CLS), avec une ombre ; elle s'arrête net au bord de
+     l'aplat (2 rem plus près du texte), aucun voile sur la photo : texte et image restent séparés. */
+  @media (min-width: 900px) {
+    .bande { --deb: 7vh; }
+    .bande.est-active { z-index: 2; }
+    .bande__scene { transition: clip-path 900ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 600ms ease; }
+    .bande.est-active .bande__scene { clip-path: inset(0 0 0 calc(var(--part) - 2rem)); filter: drop-shadow(0 1.5rem 2rem rgb(8 16 50 / 0.55)); }
+    .bande--droite.est-active .bande__scene { clip-path: inset(0 calc(var(--part) - 2rem) 0 0); }
+  }
+  .bande.est-active :global(.bande__photo) { scale: 1; }
+  .bande__voile { display: none; }
+  .bande__texte { display: grid; gap: 0.75rem; justify-items: start; }
+  .bande__texte > * { max-width: min(100%, 34rem); }
+  .bande--droite .bande__texte { justify-items: end; text-align: right; }
+  .bande__filet { display: block; width: min(8rem, 30vw); height: 3px; margin-bottom: -0.2rem; background: var(--clair); transform-origin: left; transition: scale 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bande--droite .bande__filet { transform-origin: right; }
+  .bande__nom { font-size: clamp(1.75rem, 0.9rem + 2.3vw, 3.25rem); line-height: 1; letter-spacing: -0.02em; overflow-wrap: normal; hyphens: manual; }
+  /* Révision finale (F0) : la colonne de texte est bornée à l'aplat (part de la bande moins la marge de page et une
+     gouttière de 2 rem), à toutes les largeurs ≥ 900 px et dans les deux états ; le corps du nom suit la colonne. */
+  @media (min-width: 900px) {
+    .bande__texte { --decal: max(var(--marge), (100cqi - var(--largeur)) / 2); --col: calc(var(--p) * 100cqi - var(--decal) - 2rem); }
+    .bande__texte > * { max-width: min(var(--col), 34rem); }
+    .bande__nom { max-width: min(var(--col), 11em); font-size: clamp(1.75rem, min(0.9rem + 2.3vw, var(--col) / 7.6), 3.25rem); }
+  }
+  .bande__texte p { font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem); font-weight: 500; line-height: 1.4; }
+  .bande__lien { display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1rem; border: 2px solid #fff; font-size: 1.0625rem; font-weight: 700; color: #fff; text-decoration: none; transition: background-color 200ms ease, color 200ms ease; }
+  .bande__lien::after { content: ''; position: absolute; inset: 0; }
+  .bande.est-active .bande__filet { scale: 2 1; }
+  .bande:hover .bande__lien, .bande:focus-within .bande__lien { background: #fff; color: var(--nuit); }
+  /* Révision finale 2 (F2 signature) : la bande agrandie révèle son résumé (contenu neuf), le lien reste visible ;
+     la hauteur ne change pas (consigne « pas de CLS » du cahier). Sans JS et en mouvement réduit, tout reste visible. */
+  /* Révision finale 3 (F2) : le résumé reste visible au repos comme en actif ; l'état actif remplit le lien. */
+  .bande.est-active .bande__lien { background: #fff; color: var(--nuit); }
+  .bandes__tete { background: var(--nuit); color: #fff; padding-block: clamp(2.5rem, 6vh, 4rem) 0.5rem; }
+  .bandes__tete p { max-width: 46ch; margin-top: 0.75rem; font-size: var(--t-m); }
+  /* Révision finale 2 (F1 usabilité) : sous 900 px, grille compacte de deux cartes par catégorie au lieu de six grands bandeaux. */
+  @media (max-width: 899.98px) {
+    .bandes__groupe ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0 var(--marge) 1.5rem; background: var(--nuit); }
+    .bande { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 0; }
+    .bande + .bande { border-top: 0; }
+    .bande__scene, .bande--droite .bande__scene { position: relative; inset: auto; z-index: 0; height: auto; aspect-ratio: 4 / 3; clip-path: none; }
+    .bande.est-active .bande__scene { clip-path: none; }
+    .bande__texte.enveloppe { width: auto; max-width: none; margin: 0; padding: 0.75rem 0 0; gap: 0.5rem; }
+    .bande__nom { font-size: clamp(1.125rem, 0.8rem + 1.6vw, 1.5rem); line-height: 1.1; }
+    .bande__filet { display: none; }
+    .bande__lien { padding: 0.3rem 0.75rem; }
+    .bande__voile { display: none; }
+    .bande--droite .bande__texte { justify-items: start; text-align: left; }
+    .bande--droite .bande__filet { transform-origin: left; }
+  }
+  @media (max-width: 699.98px) {
+    /* Révision finale 3 (F2 contenu, cahier mobile_390) : une carte par ligne, photo à gauche, nom, résumé et lien. */
+    .bandes__groupe ul { grid-template-columns: minmax(0, 1fr); }
+    .bande { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+    .bande__scene, .bande--droite .bande__scene { aspect-ratio: 1; }
+    .bande__texte.enveloppe { padding-top: 0; }
+    .bande__texte p { font-size: 1rem; line-height: 1.35; }
+    .bande__lien-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bande__lien { min-width: 44px; justify-content: center; padding: 0.3rem 0.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bande__scene, .bande :global(.bande__photo), .bande__filet, .bande__voile { transition: none; } }
+</style>

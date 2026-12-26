@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Tete from '../components/Tete.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : décrivez vos travaux ou appelez le ${tel?.texte}.`)}>
+  <Tete titre={p?.libelle_court ?? 'Contact'} ariane={ariane} variante="contact"><p>{fr('Décrivez votre projet en quelques lignes : type de travaux, commune et ce que vous avez en tête.')}</p></Tete>
+  <section class="section">
+    <div class="enveloppe duo">
+      <aside class="coordonnees" aria-label="Autres moyens de contact">
+        <h2 class="section__titre">{fr('Nous joindre')}</h2>
+        {tel && <p><a class="insecable" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {e.adresse && <address><span class="insecable">{e.adresse.rue}</span><br /><span class="insecable">{e.adresse.cp} {e.adresse.commune}</span></address>}
+        <Horaires />
+        {site.zone?.communes && <p class="zone">{fr('Chantiers :')} {site.zone.communes.join(' · ')}</p>}
+      </aside>
+      {p?.formulaire && <div><Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse /></div>}
+    </div>
+  </section>
+  <script is:inline define:vars={{ noms }}>
+    // Type de travaux pré-rempli par la page d'origine.
+    const voulu = noms[new URLSearchParams(location.search).get('service')];
+    const champ = document.querySelector('select[name="type_travaux"]');
+    if (voulu && champ) {
+      const net = (t) => t.replace(/\s+/g, ' ').trim();
+      const option = [...champ.options].find((o) => net(o.textContent) === net(voulu));
+      if (option) champ.value = option.value;
+    }
+  </script>
+</Base>

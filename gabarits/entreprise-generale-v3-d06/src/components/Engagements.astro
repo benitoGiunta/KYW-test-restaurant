@@ -1,0 +1,58 @@
+---
+// Les engagements du dossier, une ligne chacun, sans numéro, sur sapin.
+import { site } from '../data/site';
+import Photo from './Photo.astro';
+import { fr } from '../lib/fr';
+// L'équipe d'abord (dossier : FAQ « Qui suit le chantier ? » et `equipe`), puis les engagements.
+const suivi = site.faq?.find((x) => x.q.startsWith('Qui suit'))?.r ?? null;
+// Jury final 3 (F1) : les cinq engagements du dossier reviennent tels quels (cahier : composant Engagements) ; plus
+// aucune donnée de registre (BCE, TVA, capacités) ici, la TVA reste au pied de page. L'équipe n'est dite qu'une fois,
+// dans le chapeau (réponse « Qui suit le chantier ? »).
+const ans = (site as unknown as { experience_annees?: number | null }).experience_annees ?? null;
+const liste = site.engagements ?? [];
+---
+{site.engagements && (
+  <section class="section aplat-couleur plan--renover engagements" id="engagements">
+    <div class="enveloppe engagements__grille">
+      <div class="engagements__equipe">
+        <h2 class="section__titre">{fr('Une petite équipe, chaque jour sur le chantier')}</h2>
+        {suivi && <p class="engagements__chapeau">{fr(suivi)}</p>}
+        <figure class="engagements__photo">
+          <Photo src="photos/garage-piscine-04.webp" sizes="(min-width: 900px) min(38vw, 600px), min(100vw - 2rem, 600px)" />
+        </figure>
+      </div>
+      <div class="engagements__valeurs">
+      <p class="engagements__surtitre">{fr(ans ? `Nos engagements, après ${ans} ans de métier` : 'Nos engagements')}</p>
+      <ul class="engagements__liste">
+        {liste.map((g) => (
+          <li><h3>{fr(g.titre)}</h3>{g.texte && <p>{fr(g.texte)}</p>}</li>
+        ))}
+      </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .engagements__grille { display: grid; gap: calc(var(--u) * 4); }
+  .engagements__equipe { display: grid; gap: calc(var(--u) * 2); align-content: start; min-width: 0; }
+  .engagements__equipe .section__titre { margin-bottom: 0; }
+  .engagements__chapeau { font-size: var(--t-m); max-width: 46ch; }
+  .engagements__photo { margin: 0; max-width: 600px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6); }
+  .engagements__photo :global(img) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .engagements__photo figcaption { margin-top: 0.5rem; font-size: 0.9375rem; }
+  .engagements__valeurs { align-self: center; min-width: 0; }
+  .engagements__surtitre { margin: 0 0 var(--u); font-size: 0.9375rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .engagements__liste { list-style: none; padding: 0; margin: 0; }
+  .engagements__liste li { display: grid; gap: 0.25rem var(--u); padding-block: calc(var(--u) * 2); background: linear-gradient(var(--c-or), var(--c-or)) 0 0 / 100% 1px no-repeat; }
+  /* Écho de l'onglet des aplats : le filet or de chaque engagement se tire quand la ligne entre (CSS, sans moteur ;
+     départ visible au quart pour les captures pleine page). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(html.motion) .engagements__liste li { animation: engagement-filet ease-out both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+    }
+  }
+  @keyframes engagement-filet { from { background-size: 25% 1px; } to { background-size: 100% 1px; } }
+  .engagements__liste h3 { font-size: var(--t-l); }
+  @media (min-width: 900px) { .engagements__grille { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 7%; } }
+</style>

@@ -1,0 +1,99 @@
+---
+// Accueil « Numéro direct » : liste des services, cadre photo, colonne du numéro ; réalisations, équipe, devis.
+import Base from '../layouts/Base.astro';
+import Services from '../components/Services.astro';
+import Photo from '../components/Photo.astro';
+import ColonneNumero from '../components/ColonneNumero.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Personne from '../components/Personne.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { categories, photosServices, legendesCadre, photoEquipe, serviceAuRepos, vedettes, couvertures, heuresCourtes } from '../data/direction';
+import { fr, liste } from '../lib/fr';
+
+const commune = e.adresse?.commune;
+const principal = parcoursPrincipal();
+const chantier = site.methode?.find((m) => m.titre === 'Chantier');
+---
+<Base colonne image={photosServices[serviceAuRepos]} type="accueil"
+  title={fr(`Entreprise générale à ${commune} : vos travaux, un seul numéro`)}
+  description={fr(`Construction, rénovation, extensions, toiture et aménagements à ${commune} et environs. Appelez le ${tel?.texte}.`)}>
+  <section class="ouverture">
+    <div class="ouverture__grille enveloppe">
+      <div class="ouverture__tete">
+        <h1>{fr(`Entreprise générale à ${commune} : vos travaux, un seul numéro`)}</h1>
+        <p class="ouverture__sous">{fr('Du gros œuvre à la salle de bain, un devis gratuit, clair et détaillé.')}</p>
+      </div>
+      <ColonneNumero class="ouverture__colonne" zone />
+      <div class="ouverture__liste">
+        <Services categories={categories} titre={null} niveau="h2" vignettes={photosServices} />
+      </div>
+      <div class="ouverture__cadre" data-cadre>
+        {(site.services ?? []).map((s) => (
+          <figure class:list={['vue', { 'est-active': s.id === serviceAuRepos }]} data-vue={s.id}>
+            <div class="vue__photo"><Photo src={photosServices[s.id]} sizes="(min-width: 900px) 800px, 1px" prioritaire={s.id === serviceAuRepos} /></div>
+            {legendesCadre[s.id] && <figcaption>{legendesCadre[s.id]}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="plan plan--gris">
+    <div class="enveloppe" data-motion="suite">
+      <RangeeRealisations slugs={vedettes} couvertures={couvertures} titre={fr('Sur nos chantiers')} />
+    </div>
+  </section>
+
+  <section class="plan plan--creme">
+    <div class="enveloppe equipe" data-motion="suite">
+      <div class="equipe__texte">
+        <h2 class="section__titre">{fr(`Une petite équipe, depuis ${e.fondee}`)}</h2>
+        <ul class="equipe__lignes">{site.equipe?.map((p) => <Personne as="li" personne={p} />)}</ul>
+        {chantier && <p class="equipe__methode">{fr('Le fondateur passe chaque jour sur le chantier : le travail est contrôlé et validé étape après étape.')}</p>}
+      </div>
+      <figure class="equipe__photo"><Photo src={photoEquipe} sizes="(min-width: 900px) 600px, 100vw" /></figure>
+    </div>
+  </section>
+
+  <section class="plan plan--noir" id="devis">
+    <div class="enveloppe devis">
+      <div class="devis__tete">
+        <h2 class="section__titre">{fr('Décrivez vos travaux')}</h2>
+        {tel && <p class="devis__numero"><a href={tel.href}>{tel.texte}</a></p>}
+        {heuresCourtes && <p>{fr(`Bureau : ${heuresCourtes}`)}</p>}
+        {site.zone?.communes && <p class="devis__zone">{fr(`Chantiers : ${liste(site.zone.communes)}.`)}</p>}
+      </div>
+      {principal?.formulaire && <Formulaire champs={principal.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const cadre = document.querySelector<HTMLElement>('[data-cadre]');
+  const liens = document.querySelectorAll<HTMLAnchorElement>('.ouverture__liste .services__lien');
+  const montrer = (id: string) => {
+    cadre?.querySelectorAll<HTMLElement>('.vue').forEach((v) => v.classList.toggle('est-active', v.dataset.vue === id));
+    liens.forEach((l) => l.classList.toggle('est-active', l.dataset.service === id));
+  };
+  liens.forEach((l) => {
+    const voir = () => montrer(l.dataset.service!);
+    l.addEventListener('pointerenter', voir);
+    l.addEventListener('focus', voir);
+  });
+  montrer(cadre?.querySelector<HTMLElement>('.vue.est-active')?.dataset.vue ?? '');
+
+  // Entrées « suite » (sans le filet de 2,5 s de M1) : chaque bloc pose ses éléments en cascade quand il entre ;
+  // un bloc sauté (ancre, touche Fin) est posé sans animation. Rien n'est masqué sans .motion (CSS).
+  const blocs = [...document.querySelectorAll<HTMLElement>('[data-motion="suite"]')];
+  const poser = (b: HTMLElement, anime = true) => { if (!anime) b.classList.add('sans-anim'); b.classList.add('est-vu'); };
+  blocs.forEach((b) => b.querySelectorAll<HTMLElement>('.section__titre, .rangee__commandes, .rangee__carte, .equipe__lignes > li, .equipe__methode, .rangee + p, .rangee > p').forEach((el, i) => { el.classList.add('entree'); el.style.setProperty('--i', String(Math.min(i, 6))); }));
+  if (document.documentElement.classList.contains('motion') && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('entrees');
+    const io = new IntersectionObserver((xs) => xs.forEach((x) => { if (x.isIntersecting) { poser(x.target as HTMLElement); io.unobserve(x.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    blocs.forEach((b) => io.observe(b));
+    const rattraper = () => blocs.forEach((b) => { if (!b.classList.contains('est-vu') && b.getBoundingClientRect().bottom < 0) { poser(b, false); io.unobserve(b); } });
+    addEventListener('scroll', rattraper, { passive: true });
+    rattraper();
+  }
+</script>

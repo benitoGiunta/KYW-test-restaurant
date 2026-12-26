@@ -1,0 +1,64 @@
+---
+// Accueil d13 : la demande, puis les services (écran 2), les réalisations, le déroulé, les questions.
+// Sous la demande, chaque section entre en cascade (data-motion="cascade", mouvement/Cascade.astro).
+import Base from '../layouts/Base.astro';
+import Demande from '../components/Demande.astro';
+import Services from '../components/Services.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Deroule from '../components/Deroule.astro';
+import Faq from '../components/Faq.astro';
+import { site, e, tel } from '../data/site';
+import { categories } from '../data/categories';
+import { ACCUEIL, PHOTOS_SERVICE, photo } from '../data/d13';
+import { fondateur } from '../data/metier';
+import Photo from '../components/Photo.astro';
+import PhotoDemande from '../components/PhotoDemande.astro';
+import { fr } from '../lib/fr';
+const commune = e.adresse?.commune ?? null;
+// Faits de confiance dits en clair sous le h1 (final 3, F2 contenu) : données « equipe » et « entreprise.fondee ».
+const confiance = [fondateur?.nom && fr(`${fondateur.nom}, bachelier en construction, est chaque jour sur le chantier.`), e.fondee && fr(`Entreprise fondée en ${e.fondee}.`)].filter(Boolean).join(' ');
+// Le cadre du héros recadre en cover (carré dès 1024 px, 16:9 au-dessous) : la largeur à charger est celle de l'image
+// recadrée (largeur du cadre × ratio), bornée par largeur_max (final 2, F1 : héros mou).
+---
+<Base type="accueil" image={PHOTOS_SERVICE.extensions} faq={site.faq} action={null}
+  description={fr(`Décrivez vos travaux en quelques réponses : ${e.nom} construit, rénove et aménage à ${commune} et environs.`)}>
+  <section class="ouverture" id="question">
+    <Demande>
+      <h1>{fr(`Entreprise\u00a0générale à\u00a0${commune}`)}</h1>
+      {confiance && <p class="demande__confiance">{confiance}</p>}
+      <PhotoDemande slot="photo" />
+    </Demande>
+  </section>
+
+  <section class="section plan-bloc" id="services">
+    <div class="enveloppe" data-motion="cascade">
+      <Services categories={categories} photos={PHOTOS_SERVICE} titre="Services" />
+    </div>
+  </section>
+
+  <section class="section plan-creme" id="realisations">
+    <div class="enveloppe" data-motion="cascade">
+      <RangeeRealisations slugs={ACCUEIL} titre={fr('Des chantiers menés')} />
+    </div>
+  </section>
+
+  <section class="section plan-nuit">
+    <div class="enveloppe deroule-photo" data-motion="cascade">
+      <Deroule class="deroule--relie" titre={fr('Comment se passe le chantier')} appel={{ libelle: fr('Demander un devis'), href: '/contact/', etape: 0 }} />
+      {photo('exterieur-07') && <figure class="deroule-photo__vue"><Photo src={photo('exterieur-07')!} sizes="(min-width: 900px) min(1600px, 60vw), 92vw" /></figure>}
+    </div>
+  </section>
+
+  {site.faq && (
+    <section class="section plan-bloc">
+      <div class="enveloppe duo-faq" data-motion="cascade">
+        <Faq items={site.faq} titre={fr('Avant de nous écrire')} />
+        <aside class="duo-faq__relance">
+          <p class="question">{fr('Votre question n’est pas ici ?')}</p>
+          {tel && <p>{fr('Posez-la de vive voix :')} <a href={tel.href}>{tel.texte}</a></p>}
+          <p><a class="bouton bouton--principal" href="#question">{fr('Décrire mon projet')}</a></p>
+        </aside>
+      </div>
+    </section>
+  )}
+</Base>

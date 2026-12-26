@@ -1,0 +1,62 @@
+---
+// Les six services, rangés comme au seuil : Dehors, puis Dedans. Le nom se place du côté de sa catégorie.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { photoService } from '../data/photos';
+import { INCLUS } from '../data/pages';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ?? []).filter((s) => c.services.includes(s.id)) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={photoService['construction-neuve']}
+  description={fr(`Gros œuvre, extensions, toiture, abords, transformations et intérieurs : ce que comprend chaque service ${de(e.nom)}.`)}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Six métiers sous le même toit, dehors comme dedans.')}</p>
+    </div>
+  </section>
+
+  {groupes.map((g) => (
+    <section class:list={['section', g.nom === 'Dehors' ? 'clair' : 'pierre']}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{g.nom}</h2>
+        {g.services.map((s) => (
+          <article class:list={['rang', { 'rang--droite': g.nom === 'Dedans' }]} id={s.id}>
+            <div class="rang__texte">
+              <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.resume && <p>{s.resume}</p>}
+              {(INCLUS[s.id] ?? s.inclus)?.length && <ul class="inclus">{(INCLUS[s.id] ?? s.inclus ?? []).map((i) => <li>{fr(i)}</li>)}</ul>}
+            </div>
+            {photoService[s.id] && <div class="rang__photo"><div class="cadre"><Photo src={photoService[s.id]} sizes="(min-width: 1200px) 48rem, (min-width: 900px) 56vw, 100vw" /></div></div>}
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="section fin">
+    <div class="enveloppe"><h2 class="section__titre">{fr('Par où commencer chez vous ?')}</h2><p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p></div>
+  </section>
+</Base>
+
+<style>
+  .rang { display: grid; gap: calc(var(--u) * 3); align-items: center; padding-block: calc(var(--u) * 3); border-top: 1px solid var(--c-ligne); }
+  .rang h3 { font-size: var(--t-xl); margin-bottom: 0.5rem; }
+  /* Révision final3 (F2) : grande photo horizontale (4:3) au lieu de la vignette verticale à filets. */
+  .rang__photo :global(.cadre) { aspect-ratio: 4 / 3; overflow: clip; }
+  .rang__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 900px) {
+    .rang { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .rang--droite .rang__texte { grid-column: 2; grid-row: 1; }
+    .rang--droite .rang__photo { grid-column: 1; grid-row: 1; }
+    .rang--droite { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  }
+</style>

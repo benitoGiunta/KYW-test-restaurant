@@ -1,0 +1,93 @@
+---
+// Réalisations en panneaux (cahier d11, R7) : grille régulière 3 × 2 ; chaque panneau a une case Photo 4:3, une case
+// nom (lien vers la fiche) et une case service (lien vers la page service). Ni texte de travaux, ni Précédent / Suivant.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { serviceDe } from '../data/metier';
+import { couverture } from '../data/photos';
+import type { Realisation } from '../data/types';
+import { u } from '../lib/url';
+import bruts from '../data/client/actifs.json';
+interface Props { slugs: string[]; niveau?: 'h2' | 'h3' }
+const { slugs, niveau = 'h3' } = Astro.props;
+const liste = slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r);
+const Nom = niveau;
+const peu = liste.length <= 2;
+// Largeur de case 4:3 qui ne peint pas la photo au-delà de largeur_max en cover (paysage : la hauteur commande).
+const lmax = (p: string | null) => {
+  const a = p ? site.actifs[p] : null; const l = a?.largeur_max || 1600;
+  const b = p ? (bruts as { id: string; largeur_source?: number; hauteur_source?: number }[]).find((x) => p.endsWith(`/${x.id}.webp`)) : null;
+  const ratio = b?.largeur_source && b?.hauteur_source ? b.largeur_source / b.hauteur_source : 4 / 3;
+  return Math.round(ratio > 4 / 3 ? (l * 4) / (3 * ratio) : l);
+};
+---
+<ul class:list={['panneaux', { 'panneaux--peu': peu }]}>
+  {liste.map((r) => {
+    const service = serviceDe(r);
+    const photo = couverture(r.slug, r.photos);
+    // sizes pour un cadrage cover dans une case 4:3 (F2 jury final) : largeur peinte = largeur de case × max(1, ¾ × ratio).
+    const b = photo ? (bruts as { id: string; largeur_source?: number; hauteur_source?: number }[]).find((x) => photo.endsWith(`/${x.id}.webp`)) : null;
+    const k = Math.max(1, 0.75 * (b?.largeur_source && b?.hauteur_source ? b.largeur_source / b.hauteur_source : 4 / 3));
+    const t = (n: number) => Math.round(n * k);
+    return (
+      <li class="panneau" style={peu ? `--lmax:${lmax(photo)}px` : undefined}>
+        <div class="panneau__cases panneaux__cases">
+          <a class="panneaux__photo" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true">
+            <Photo src={photo} sizes={peu ? (liste.length === 1 ? `(min-width: 1100px) ${Math.min(t(700), Math.round(lmax(photo) * k))}px, (min-width: 600px) ${t(58)}vw, ${Math.min(t(92), 120)}vw` : `(min-width: 1100px) ${Math.min(t(330), 480)}px, (min-width: 600px) ${Math.min(t(46), 60)}vw, ${Math.min(t(92), 120)}vw`) : `(min-width: 900px) ${Math.min(t(380), 480)}px, (min-width: 600px) ${Math.min(t(46), 60)}vw, ${Math.min(t(92), 120)}vw`} alt="" />
+          </a>
+          <div class="case panneaux__nom"><Nom><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></Nom>{peu && r.texte && <p class="panneaux__texte">{r.texte}</p>}</div>
+          {service && <p class="case panneaux__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        </div>
+      </li>
+    );
+  })}
+</ul>
+<style>
+  .panneaux { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2);  }
+  @media (min-width: 600px) { .panneaux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .panneaux { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .panneaux > li { display: grid; }
+  /* Une ou deux réalisations (revue de collection, F1 768 et R8) : cartes en largeur, photo à gauche bornée à sa
+     largeur_max, texte de la réalisation dans la case du nom. Une carte seule prend toute la rangée dès 600 px ;
+     deux cartes ne passent en largeur qu'à 1100 px (en dessous, image et titre empilés : le titre ne sort plus). */
+  .panneaux__texte { margin: 0.5rem 0 0; max-width: 40ch; }
+  @media (min-width: 600px) { .panneaux--peu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 600px) {
+    .panneaux--peu:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+    .panneaux--peu > li:only-child .panneaux__cases { grid-template-columns: minmax(0, min(var(--lmax), 58%)) minmax(0, 1fr); grid-template-rows: 1fr auto; }
+    .panneaux--peu > li:only-child .panneaux__photo { grid-row: 1 / span 2; }
+    .panneaux--peu > li:only-child .panneaux__nom { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; padding: calc(var(--u) * 2) calc(var(--u) * 2.5); }
+  }
+  @media (min-width: 1100px) {
+    .panneaux--peu:not(:has(> li:only-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panneaux--peu > li .panneaux__cases { grid-template-columns: minmax(0, min(var(--lmax), 55%)) minmax(0, 1fr); grid-template-rows: 1fr auto; }
+    .panneaux--peu .panneaux__photo { grid-row: 1 / span 2; }
+    .panneaux--peu .panneaux__nom { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; padding: calc(var(--u) * 2) calc(var(--u) * 2.5); }
+  }
+  /* Révision finale 3 (F1 design) : en carte horizontale, la photo remplit toute la hauteur de la carte (cover), plus de
+     bande marine sous l'image quand la case du nom est plus haute que la photo 4:3. */
+  @media (min-width: 600px) {
+    .panneaux--peu > li:only-child .panneaux__photo { aspect-ratio: auto; position: relative; min-height: 14rem; }
+    .panneaux--peu > li:only-child .panneaux__photo :global(img) { position: absolute; inset: 0; }
+  }
+  @media (min-width: 1100px) {
+    .panneaux--peu .panneaux__photo { aspect-ratio: auto; position: relative; min-height: 14rem; }
+    .panneaux--peu .panneaux__photo :global(img) { position: absolute; inset: 0; }
+  }
+  @media (min-width: 600px) { .panneaux--peu :is(h2, h3) { font-size: var(--t-l); line-height: 1.2; } .panneaux--peu .panneaux__texte { font-size: 1.0625rem; } }
+  @media (min-width: 768px) { .panneaux:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .panneaux__cases { grid-template-rows: auto 1fr auto; }
+  .panneaux__photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sable); }
+  .panneaux__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .panneaux :is(h2, h3) { font-size: 1rem; line-height: 1.3; }
+  .panneaux__nom { padding-block: 0.4rem; }
+  .panneaux__service { padding-block: 0.15rem; }
+  .panneaux a:not(.panneaux__photo) { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; color: var(--c-texte); }
+  .panneaux__service a { font-size: var(--t-petit); }
+  .panneaux .panneaux__service a { color: var(--c-accent); text-decoration: underline; }
+  .panneaux__service a:hover, .panneaux__service a:focus-visible { box-shadow: inset 0 -2px 0 var(--c-accent); }
+  /* Survol ou focus du panneau (photo ou nom) : la case du nom passe à l'encre, comme la case nuit du pied d'accueil */
+  .panneaux > li:has(.panneaux__photo:hover, .panneaux__nom a:hover, .panneaux__nom a:focus-visible) .panneaux__nom { background: var(--c-fond-sombre); }
+  .panneaux > li:has(.panneaux__photo:hover, .panneaux__nom a:hover, .panneaux__nom a:focus-visible) .panneaux__nom a { color: var(--c-texte-sombre); }
+  .panneaux__nom a:focus-visible { outline-color: var(--focus-sombre); }
+</style>

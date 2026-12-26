@@ -1,0 +1,82 @@
+---
+// Page service type (v3, règle R6) : on la lit de haut en bas, en sections distinctes à intertitre explicite :
+// 1. en-tête : le NOM du service en grand, une phrase (ce que c'est), l'appel ; 2. ce que le service comprend ;
+// 3. le déroulé ; 4. les réalisations liées (photos dont actifs.json cite ce service) ; 5. l'appel final.
+// Une section sans donnée disparaît (règle du null). Questions fréquentes : seulement si les données en ont pour ce
+// service (le socle du métier les ajoute ; jamais la FAQ générale recopiée sur chaque page service).
+// Jamais deux colonnes de texte qui défilent l'une contre l'autre ; une colonne collante ne porte que service et appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import type { Service } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const premiere = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null;
+const suite = s.resume && premiere && s.resume.length > premiere.length ? s.resume.slice(premiere.length).trim() : null;
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class="section service__tete">
+    <div class="enveloppe service__grille">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {premiere && <p class="chapeau">{premiere}</p>}
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+      </div>
+      {s.photo && <div class="cadre"><Photo src={s.photo} sizes="(min-width: 1024px) 50vw, 100vw" prioritaire /></div>}
+    </div>
+  </section>
+
+  {(suite || s.inclus) && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Ce que comprend le service')}</h2>
+        {suite && <p class="service__texte">{suite}</p>}
+        {s.inclus && <ul class="service__inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+        {s.prix && <p><strong>{s.prix}</strong></p>}
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe"><Deroule titre={fr('Comment se passe le chantier')} /></div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations de ce service')} /></div>
+    </section>
+  )}
+
+  <section class="section service__fin">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
+      {site.zone?.communes && <p>{fr(`Devis gratuit. Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .service__grille { display: grid; gap: calc(var(--u) * 3); align-items: center; }
+  @media (min-width: 1024px) { .service__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .service__texte { max-width: 60ch; }
+  .service__inclus { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .service__inclus li { padding-block: 0.75rem; border-top: 1px solid var(--c-ligne); }
+  .service__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
+</style>

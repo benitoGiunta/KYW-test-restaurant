@@ -1,0 +1,209 @@
+---
+// Signature d06 : les trois aplats de catégorie. Le premier est le premier écran (h1 compris).
+// Phase 2 : une seule scène collante (≥ 900 × 620, mouvement permis, `animation-timeline` connu) ; Construire puis
+// Aménager montent et recouvrent l'aplat précédent, piloté par une `view-timeline` CSS sur le conteneur (aucun moteur,
+// code M1). Course : 2 × (pas + palier) + repos = 142 vh (≤ 150). L'aplat recouvert recule d'un cran (échelle) : la
+// pile se lit. Ailleurs (390, mouvement réduit, navigateur sans timeline) : sections successives.
+import Photo from './Photo.astro';
+import { CATEGORIES, serviceParId } from '../data/categories';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+import { tel } from '../data/site';
+// Le dernier mot reste avec sa flèche (jamais une flèche seule à la ligne).
+const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['', n] : [n.slice(0, i + 1), n.slice(i + 1)]; };
+---
+<div class="aplats" data-aplats style={`--suivants:${CATEGORIES.length - 1}`}>
+  <span class="aplats__pas" aria-hidden="true"></span>
+  <div class="aplats__scene">
+    {CATEGORIES.map((c, i) => (
+      <section class={`aplat aplat-couleur plan--${c.id}`} id={i === 0 ? 'services' : `famille-${c.id}`} aria-label={fr(c.nom)} style={`--rang:${i}`}>
+        {i > 0 && (
+          <div class="aplat__tranche" data-rang={i}>
+            <div class="enveloppe aplat__tranche-ligne">
+              <a class="aplat__tranche-nom" href={`#famille-${c.id}`} data-vers={i}>{fr(c.nom)}</a>
+              {c.services.map((id) => serviceParId(id)).map((s) => s && (
+                <a class="aplat__tranche-lien" href={u(`/services/${s.id}/`)}>{s.nom}<span aria-hidden="true">&nbsp;→</span></a>
+              ))}
+            </div>
+          </div>
+        )}
+        <div class="enveloppe aplat__grille">
+          <div class="aplat__texte">
+            {i === 0 && (
+              <div class="aplat__ouverture">
+                <h1>{fr('Entreprise générale à Malonne, le fondateur sur chaque chantier')}</h1>
+                <p class="aplat__sous">{fr('Construction, rénovation et aménagements, du gros œuvre aux finitions.')}</p>
+                <p class="aplat__appels">
+                  <a class="bouton bouton--clair aplat__devis" href={u('/contact/')}>{fr('Demander un devis')}</a>
+                  {tel && <a class="aplat__tel" href={tel.href}><span class="tel">{tel.texte}</span></a>}
+                </p>
+              </div>
+            )}
+            <p class="aplat__onglet">{fr(c.nom)}</p>
+            <ul class="aplat__services">
+              {c.services.map((id) => serviceParId(id)).map((s, j) => s && (
+                <li data-motion="aplat" style={`--i:${j + 1}`}>
+                  <h2 class="aplat__nom"><a href={u(`/services/${s.id}/`)}>{coupe(s.nom)[0]}<span class="insecable">{coupe(s.nom)[1]}<span class="aplat__fleche" aria-hidden="true">→</span></span></a></h2>
+                  {s.resume && <p class="aplat__resume">{s.resume}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figure class:list={['aplat__photo', 'cadre-45', { 'cadre-45--haut': c.haut }]} data-motion={i > 0 ? 'aplat' : undefined} style="--i:2">
+            <Photo src={c.photo} position={c.position} prioritaire={i === 0} sizes="(min-width: 900px) 30vw, calc(100vw - 2rem)" />
+          </figure>
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .aplats { --pas: 58svh; --palier: 10svh; --repos: 6svh; --depart: calc(100svh - var(--entete-h)); --tranche: 3.25rem; }
+  .aplats__pas { display: none; }
+  .aplat { display: grid; align-content: center; padding-block: clamp(1.5rem, 4vh, 4rem); box-shadow: 0 -16px 36px -10px rgb(30 28 24 / 0.45); }
+  .aplat:first-child { box-shadow: none; }
+  .aplat__grille { display: grid; gap: calc(var(--u) * 3); align-items: center; }
+  .aplat__texte { display: grid; gap: clamp(0.75rem, 2.2vh, 1.5rem); justify-items: start; min-width: 0; }
+  .aplat__ouverture { display: grid; gap: 0.75rem; margin-bottom: clamp(0.25rem, 2vh, 1.5rem); }
+  .aplat__sous { max-width: 48ch; }
+  .aplat__appels { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.25rem; }
+  .aplat__tel { font-weight: 500; text-decoration: underline; text-decoration-color: var(--c-or); text-underline-offset: 0.2em; }
+  .insecable { white-space: nowrap; }
+  /* Onglet de l'intercalaire : filet or tracé en fond (il se pose quand l'aplat arrive). */
+  /* Intertitre de famille : capitales espacées sur toute la colonne, filet or sous la ligne (pas un onglet actif). */
+  .aplat__onglet { justify-self: stretch; font-family: var(--f-texte); font-weight: 500; font-size: 0.9375rem; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: 0.5rem; background: linear-gradient(var(--c-or), var(--c-or)) 0 100% / 100% 1px no-repeat; }
+  .aplat__tranche { display: none; }
+  /* Index des deux autres familles (390, tablette, mouvement réduit) : les six services dans les deux premiers écrans. */
+  .aplat__services { display: grid; gap: clamp(0.75rem, 2.5vh, 1.75rem); list-style: none; padding: 0; }
+  .aplat__nom { font-size: clamp(1.75rem, 4.25vw, 3.875rem); line-height: 1.08; }
+  .aplat:first-child .aplat__nom { font-size: clamp(1.5rem, 2.8vw, 2.625rem); }
+  .aplat__nom a { text-decoration: underline; text-decoration-color: rgb(244 241 228 / 0.4); text-decoration-thickness: 2px; text-underline-offset: 0.16em; transition: text-decoration-color 0.25s ease, text-underline-offset 0.25s ease; }
+  .aplat__nom a:hover, .aplat__nom a:focus-visible { text-decoration-color: var(--c-or); text-underline-offset: 0.22em; }
+  .aplat__fleche { display: inline-block; margin-left: 0.3em; font-family: var(--f-texte); font-size: 0.6em; vertical-align: 0.18em; transition: translate 0.25s ease; }
+  .aplat__nom a:hover .aplat__fleche, .aplat__nom a:focus-visible .aplat__fleche { translate: 0.2em 0; }
+  .aplat__resume { margin-top: 0.25rem; font-size: 1.125rem; }
+  /* Bouton clair : au survol il s'inverse (l'or reste aux filets). */
+  .aplat .aplat__devis { transition: background-color 0.2s ease, color 0.2s ease; }
+  .aplat .aplat__devis:hover { opacity: 1; background: transparent; color: var(--c-fond); }
+  .aplat__photo { justify-self: start; }
+  /* Entrées M1 (390, tablette, et premier aplat au chargement) : en décalé. */
+  .aplat [data-motion] { transition-delay: calc(var(--i, 0) * 90ms); }
+  @media (min-width: 600px) and (max-width: 899.98px) {
+    .aplat__grille { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 5%; align-items: start; }
+    .aplat__photo { justify-self: end; }
+  }
+  @media (min-width: 900px) {
+    .aplat__grille { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 6%; }
+    .aplat__photo { justify-self: end; width: min(100%, calc((100svh - var(--entete-h) - 5rem) * 0.8)); }
+  }
+  @media (min-width: 900px) and (min-height: 620px) {
+    .aplat { min-height: calc(100svh - var(--entete-h)); }
+  }
+
+  /* Scène : les aplats se recouvrent. */
+  @media (min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .aplats { view-timeline: --pile block; height: calc(var(--depart) + var(--suivants) * (var(--pas) + var(--palier)) + var(--repos)); }
+      .aplats__pas { display: block; position: absolute; visibility: hidden; height: calc(var(--pas) + var(--palier)); }
+      .aplats__scene { position: sticky; top: var(--entete-h); height: var(--depart); overflow: clip; background: var(--c-creme-ombre); }
+      .aplat { position: absolute; inset: 0; min-height: 0; transform-origin: 50% 0;
+        /* Réserve basse : les onglets des aplats suivants dépassent sous celui-ci (intercalaires d'un dossier). */
+        --bas: calc((var(--suivants) - var(--rang)) * var(--tranche));
+        --repos-y: calc(100% - (var(--suivants) + 1 - var(--rang)) * var(--tranche));
+        padding-bottom: calc(clamp(1.5rem, 4vh, 4rem) + var(--bas)); }
+          .aplat:first-child .aplat__photo { width: min(100%, calc((100svh - var(--entete-h) - 5rem - var(--bas)) * 0.8)); }
+          /* Jury final 3 : la photo des aplats recouverts tient au-dessus des tranches suivantes (1280×720). */
+          .aplat + .aplat .aplat__photo { width: min(100%, calc((100svh - var(--entete-h) - 6.5rem - var(--tranche) - var(--bas)) * 0.8)); }
+      .aplat + .aplat { padding-top: calc(var(--tranche) + clamp(0.5rem, 2vh, 1.5rem)); }
+      .aplat__tranche { display: block; position: absolute; top: 0; left: 0; right: 0; height: var(--tranche); z-index: 1; }
+      .aplat__tranche-ligne { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.75rem); height: 100%; white-space: nowrap; }
+      .aplat__tranche-nom { font-size: 1rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; min-width: 9rem; }
+      .aplat__tranche-lien { font-family: var(--f-titre); font-size: 1.375rem; text-decoration: underline; text-decoration-color: rgb(244 241 228 / 0.45); text-underline-offset: 0.2em; }
+      .aplat__tranche a:hover { text-decoration-color: var(--c-or); }
+      .aplat + .aplat .aplat__tranche {
+        /* Jury final 2 : la tranche reste opaque (aucun fondu illisible) et s'efface d'un coup une fois l'aplat posé. */
+        animation: aplat-tranche steps(1, end) both;
+        animation-timeline: --pile;
+        animation-range: cover var(--debut) cover var(--fin);
+      }
+      /* Jury final 3 : dès que l'aplat se lève, sa tranche ne garde que le nom de la famille (les liens sont alors
+         écrits en grand dessous). */
+      .aplat + .aplat .aplat__tranche-lien {
+        animation: aplat-tranche steps(1, end) both;
+        animation-timeline: --pile;
+        animation-range: cover var(--debut) cover calc(var(--debut) + var(--pas) * 0.12);
+      }
+      /* Les aplats déjà en scène ne rejouent pas l'entrée M1 : leur entrée est la pose. */
+      :global(html.motion) .aplat + .aplat [data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+      .aplat + .aplat {
+        --debut: calc(var(--depart) + (var(--rang) - 1) * (var(--pas) + var(--palier)) + var(--palier));
+        --fin: calc(var(--depart) + var(--rang) * (var(--pas) + var(--palier)));
+        animation: aplat-pose linear both;
+        animation-timeline: --pile;
+        animation-range: cover var(--debut) cover var(--fin);
+      }
+      /* L'aplat recouvert recule d'un cran pendant que le suivant se pose (il n'a pas d'autre état au repos). */
+      .aplat:has(+ .aplat) {
+        --suiv-debut: calc(var(--depart) + var(--rang) * (var(--pas) + var(--palier)) + var(--palier));
+        --suiv-fin: calc(var(--depart) + (var(--rang) + 1) * (var(--pas) + var(--palier)));
+      }
+      .aplat:first-child {
+        animation: aplat-recule linear both;
+        animation-timeline: --pile;
+        animation-range: cover var(--suiv-debut) cover var(--suiv-fin);
+      }
+      .aplat + .aplat:has(+ .aplat) {
+        animation: aplat-pose linear both, aplat-recule linear both;
+        animation-timeline: --pile, --pile;
+        animation-range: cover var(--debut) cover var(--fin), cover var(--suiv-debut) cover var(--suiv-fin);
+      }
+      /* Le contenu arrive un peu après le papier, le filet de l'onglet se tire en dernier. */
+      .aplat + .aplat .aplat__grille {
+        animation: aplat-contenu cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-timeline: --pile;
+        animation-range: cover var(--debut) cover var(--fin);
+      }
+      .aplat + .aplat .aplat__onglet {
+        animation: aplat-filet ease-out both;
+        animation-timeline: --pile;
+        animation-range: cover calc(var(--fin) - var(--pas) * 0.45) cover var(--fin);
+      }
+    }
+  }
+  @keyframes aplat-pose {
+    from { translate: 0 var(--repos-y); box-shadow: 0 -10px 22px -10px rgb(30 28 24 / 0.4); }
+    12% { box-shadow: 0 -16px 36px -10px rgb(30 28 24 / 0.45); }
+    to { translate: 0 0; }
+  }
+  /* Téléphone, tablette, mouvement réduit : photos des aplats 2 et 3 en bande basse, les six services arrivent plus tôt. */
+  @media (max-width: 899.98px) {
+    .aplat + .aplat .aplat__photo.cadre-45 { aspect-ratio: 16 / 7; width: 100%; max-height: 30svh; }
+    /* Jury final 3 : en bande, une photo recadrée par le haut garde son toit. */
+    .aplat + .aplat .aplat__photo.cadre-45--haut :global(img) { object-position: 40% 0% !important; }
+    .aplat:first-child .aplat__photo.cadre-45 { aspect-ratio: 4 / 3; }
+  }
+  @keyframes aplat-tranche { to { opacity: 0; visibility: hidden; } }
+  @keyframes aplat-recule { to { scale: 0.955; } }
+  @keyframes aplat-contenu { from { translate: 0 5svh; } to { translate: 0 0; } }
+  @keyframes aplat-filet { from { background-size: 18% 1px; } to { background-size: 100% 1px; } }
+</style>
+
+<script>
+  // Clavier : le focus sur un lien d'un aplat recouvert (ou pas encore posé) amène la course sur cet aplat.
+  const pile = document.querySelector<HTMLElement>('[data-aplats]');
+  const pas = pile?.querySelector<HTMLElement>('.aplats__pas');
+  const scene = pile?.querySelector<HTMLElement>('.aplats__scene');
+  pile?.querySelectorAll<HTMLElement>('.aplat').forEach((aplat, rang) => aplat.addEventListener('focusin', (ev) => {
+    if (!pas || !scene || getComputedStyle(scene).position !== 'sticky') return;
+    if (!(ev.target as HTMLElement).matches(':focus-visible') || (ev.target as HTMLElement).closest('.aplat__tranche')) return;
+    const haut = pile!.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(scene).top) + rang * pas.offsetHeight;
+    if (Math.abs(scrollY - haut) > 4) scrollTo({ top: Math.max(0, haut) });
+  }));
+  pile?.querySelectorAll<HTMLAnchorElement>('[data-vers]').forEach((a) => a.addEventListener('click', (ev) => {
+    if (!pas || !scene || getComputedStyle(scene).position !== 'sticky') return;
+    ev.preventDefault();
+    const rang = Number(a.dataset.vers);
+    scrollTo({ top: pile!.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(scene).top) + rang * pas.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+</script>

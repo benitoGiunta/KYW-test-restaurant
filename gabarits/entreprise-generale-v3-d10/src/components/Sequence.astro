@@ -1,0 +1,90 @@
+---
+// Séquence au défilement (v3, règle R5) : la progression d'un chantier ou un déroulé, en images superposées dans un
+// cadre collant qui change à chaque étape, avec une annotation par étape sur le côté. GARANTIES :
+// - le déclencheur (étape) et le visuel qu'il change sont visibles ensemble à 1440×900 et 1366×768 : cadre collant à
+//   côté des étapes, seulement à partir de 900 px de large et en mouvement normal (html.motion) ;
+// - sous 900 px, en mouvement réduit et sans JS : chaque étape montre sa propre photo dans le flux (rien de masqué) ;
+// - une seule réalisation par séquence (photos d'UN chantier, dans l'ordre du dossier) ; l'étiquette d'étape dit ce
+//   que le visiteur gagne à savoir (jamais « pignon bâché ») ; `appel` pose un bouton sur l'étape de premier échange.
+// Pas de GSAP : IntersectionObserver (compatible M1). Aucune grille 2×2 de phases.
+import Photo from './Photo.astro';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Etape { titre: string; texte?: string | null; photo?: string | null }
+interface Props {
+  etapes: Etape[];
+  titre?: string | null;
+  /** Bouton posé sur l'étape `etape` (index) : { libelle, href, etape }. */
+  appel?: { libelle: string; href: string; etape: number } | null;
+  class?: string;
+}
+const { etapes, titre = null, appel = null, class: classe } = Astro.props;
+const avecPhotos = etapes.filter((e) => e.photo).length >= 2;
+const sizesCadre = '(min-width: 1440px) 82rem, (min-width: 900px) 92vw, 100vw';
+---
+{etapes.length > 0 && (
+  <div class:list={['sequence', { 'sequence--photos': avecPhotos }, classe]} data-sequence>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    <div class="sequence__corps">
+      {avecPhotos && (
+        <div class="sequence__cadre" aria-hidden="true">
+          {etapes.map((e, i) => e.photo && (
+            <div class:list={['sequence__vue', { 'est-active': i === 0 }]} data-vue={i}>
+              <Photo src={e.photo} alt="" sizes={sizesCadre} />
+            </div>
+          ))}
+        </div>
+      )}
+      <ol class="sequence__etapes">
+        {etapes.map((e, i) => (
+          <li class="sequence__etape" data-etape={i}>
+            {avecPhotos && e.photo && <div class="sequence__photo-flux"><Photo src={e.photo} sizes={sizesCadre} /></div>}
+            <h3 class="sequence__titre">{e.titre}</h3>
+            {e.texte && <p class="sequence__texte">{e.texte}</p>}
+            {appel && appel.etape === i && <p><a class="bouton bouton--principal" href={u(appel.href)}>{appel.libelle}</a></p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+)}
+
+<style>
+  .sequence { display: grid; gap: calc(var(--u) * 3); }
+  .sequence__corps { display: grid; gap: calc(var(--u) * 3); }
+  .sequence__etapes { display: grid; gap: calc(var(--u) * 3); counter-reset: none; }
+  .sequence__etape { display: grid; gap: 0.5rem; padding-left: calc(var(--u) * 1.5); border-left: 2px solid var(--c-ligne); }
+  .sequence__rang { font-size: var(--t-petit); color: var(--c-discret); }
+  .sequence__titre { font-size: var(--t-l); line-height: 1.15; margin: 0; }
+  .sequence__texte { max-width: 52ch; }
+  .sequence__photo-flux :global(img) { width: 100%; height: auto; }
+  .sequence__cadre { display: none; }
+  @media (min-width: 900px) {
+    :global(html.motion) .sequence--photos .sequence__corps { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+    :global(html.motion) .sequence--photos .sequence__cadre { display: grid; position: sticky; top: calc(var(--entete-h) + var(--u) * 2); height: min(70svh, calc(100svh - var(--entete-h) - var(--u) * 6)); }
+    :global(html.motion) .sequence__vue { grid-area: 1 / 1; opacity: 0; transition: opacity 0.45s ease; overflow: hidden; }
+    :global(html.motion) .sequence__vue.est-active { opacity: 1; }
+    :global(html.motion) .sequence__vue :global(img) { width: 100%; height: 100%; object-fit: cover; }
+    :global(html.motion) .sequence--photos .sequence__photo-flux { display: none; }
+    :global(html.motion) .sequence--photos .sequence__etape { min-height: 55svh; align-content: center; transition: border-color 0.3s; }
+    :global(html.motion) .sequence--photos .sequence__etape.est-active { border-left-color: var(--c-accent); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sequence].sequence--photos').forEach((s) => {
+    const vues = s.querySelectorAll<HTMLElement>('[data-vue]');
+    const etapes = s.querySelectorAll<HTMLElement>('[data-etape]');
+    const activer = (i: number) => {
+      // Étape sans photo : la dernière vue précédente reste affichée (jamais de cadre vide).
+      const cible = [...vues].filter((v) => Number(v.dataset.vue) <= i).pop() ?? vues[0];
+      vues.forEach((v) => v.classList.toggle('est-active', v === cible));
+      etapes.forEach((e) => e.classList.toggle('est-active', Number(e.dataset.etape) === i));
+    };
+    const io = new IntersectionObserver((entrees) => {
+      for (const en of entrees) if (en.isIntersecting) activer(Number((en.target as HTMLElement).dataset.etape));
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    etapes.forEach((e) => io.observe(e));
+  });
+</script>

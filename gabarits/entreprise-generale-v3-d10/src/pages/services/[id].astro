@@ -1,0 +1,108 @@
+---
+// Page service type (v3, règle R6) : on la lit de haut en bas, en sections distinctes à intertitre explicite :
+// 1. en-tête (variante « page » du seuil) : côté, NOM, résumé, projets (inclus), photo verticale à filets de l'autre côté ;
+// 2. déroulé (phrases propres, data/pages.ts) ; 3. réalisations liées en grille avec leur phrase ; 4. deux questions ; 5. appel.
+// Une section sans donnée disparaît (règle du null). Questions fréquentes : seulement si les données en ont pour ce
+// service (le socle du métier les ajoute ; jamais la FAQ générale recopiée sur chaque page service).
+// Jamais deux colonnes de texte qui défilent l'une contre l'autre ; une colonne collante ne porte que service et appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { INCLUS } from '../../data/pages';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { coteDe } from '../../data/categories';
+import { photoService, photoInterieure } from '../../data/photos';
+import { serviceDe, servicesDe } from '../../data/metier';
+import { etapesService, questionsService, conseilDemande } from '../../data/pages';
+import type { Service } from '../../data/types';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const premiere = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null;
+const suite = s.resume && premiere && s.resume.length > premiere.length ? s.resume.slice(premiere.length).trim() : null;
+// Réalisations de ce service : celles dont c'est le service principal (même libellé que la page, data/metier.ts).
+const propres = (site.realisations ?? []).filter((r) => servicesDe(r).some((x) => x.id === s.id)).map((r) => r.slug);
+// Révision 2 (F2) : un service sans réalisation principale montre celles dont les photos le citent (jamais vide si elles existent).
+const liees = propres.length ? propres : (site.realisations ?? []).filter((r) => (r.photos ?? []).some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+// Révision 2 (F2) : « Annexes », « Garages » ne disent pas l'ouvrage ; lignes relevées dans les réalisations du service.
+
+const inclus = (INCLUS[s.id] ?? s.inclus ?? []).map((t) => fr(t));
+const etapes = etapesService(s.id);
+const cote = coteDe(s.id);
+const photo = photoService[s.id] ?? null;
+const photo2 = photoInterieure[s.id] ?? null;
+const questions = questionsService(s.id);
+const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
+---
+<Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class="section tete">
+    <div class:list={['enveloppe entree', { 'entree--droite': cote === 'Dedans' }]}>
+      <div class="entree__texte">
+        <FilAriane etapes={ariane} />
+        {cote && <p class="cote">{cote}</p>}
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        {inclus.length > 0 && (
+          <>
+            <h2 class="sous-titre">{fr('Les travaux du service')}</h2>
+            <ul class="inclus">{inclus.map((i) => <li>{i}</li>)}</ul>
+          </>
+        )}
+      </div>
+      {photo && (
+        <div class:list={['entree__photo', { 'entree__photo--duo': photo2 }]}>
+          <div class="cadre"><Photo src={photo} sizes={photo2 ? '(min-width: 900px) 20rem, 50vw' : '(min-width: 900px) 46vw, 100vw'} prioritaire /></div>
+          {photo2 && <div class="cadre"><Photo src={photo2} sizes="(min-width: 900px) 20rem, 50vw" /></div>}
+        </div>
+      )}
+    </div>
+  </section>
+
+  {etapes && (
+    <section class="section pierre">
+      <div class="enveloppe"><Deroule etapes={etapes} titre={fr('Comment se déroule le chantier')} appel={{ libelle: appel, href: `/contact/?type=${encodeURIComponent(s.nom)}`, etape: 0 }} /></div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations de ce service')} class="en-grille" resume /></div>
+    </section>
+  )}
+
+  {questions.length > 0 && (
+    <section class="section clair">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Questions sur ce service')}</h2>
+        <div class="questions">{questions.map((x) => <div><h3>{x.q}</h3><p>{x.r}</p></div>)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section pierre fin">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
+      <p>{conseilDemande}</p>
+      {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+      <div class="actions"><a class="bouton bouton--principal" href={devis}>{appel}</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  @media (min-width: 900px) {
+    .entree--droite { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .entree--droite .entree__texte { grid-column: 2; grid-row: 1; }
+    .entree--droite .entree__photo { grid-column: 1; grid-row: 1; }
+  }
+</style>

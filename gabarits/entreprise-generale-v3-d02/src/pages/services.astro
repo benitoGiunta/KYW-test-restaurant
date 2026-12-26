@@ -1,0 +1,69 @@
+---
+// Liste des six services par catégories (R1).
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { PHOTO_SERVICE } from '../data/chantiers';
+import { TEXTES } from '../data/services-textes';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const groupes = categories.map((c) => ({ ...c, liste: (site.services ?? []).filter((s) => c.services.includes(s.id)) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={PHOTO_SERVICE['construction-neuve']}
+  description={fr(`Construire, rénover, aménager : les six métiers ${de(e.nom)} et ce que chacun comprend.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Choisissez par où votre projet commence : bâtir, transformer ou finir les abords.')}</p>
+    </div>
+  </section>
+
+  {groupes.map((g, i) => (
+    <section class:list={['section', 'groupe', `teinte-${g.teinte}`, { 'fond-blanc': i % 2 === 1 }]}>
+      <div class="enveloppe">
+        <p class="groupe__nom">{g.nom}</p>
+        <ul class="groupe__liste">
+          {g.liste.map((s) => (
+            <li class="groupe__item">
+              <a href={u(`/services/${s.id}/`)}>
+                <div class="groupe__photo cadre-aplat"><Photo src={PHOTO_SERVICE[s.id]} alt="" sizes="(min-width: 900px) 40vw, 100vw" /></div>
+                <h2 class="groupe__titre">{s.nom}</h2>
+              </a>
+              {/* Révision 2 (jury p2, F2) : une phrase par service, les postes restent sur la page service. */}
+              {TEXTES[s.id]?.pour && <p class="groupe__inclus">{TEXTES[s.id].pour}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" data-fond="sombre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un projet qui touche plusieurs métiers ?')}</h2>
+      <p>{fr('Décrivez-le en entier, nous regardons avec vous par quoi commencer.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .groupe__nom { display: inline-block; font-family: var(--f-titre); font-weight: 800; line-height: 1.1; background: var(--teinte); padding: 0.4rem 1rem; font-size: var(--t-l); margin-bottom: calc(var(--u) * 3); box-shadow: var(--ombre); }
+  .groupe__liste { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) { .groupe__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 5); } }
+  .groupe__item { display: grid; gap: 0.75rem; align-content: start; }
+  .groupe__item a { display: grid; gap: 0.75rem; color: inherit; text-decoration: none; }
+  .groupe__item a:hover .groupe__titre, .groupe__item a:focus-visible .groupe__titre { text-decoration: underline; text-underline-offset: 0.15em; }
+  .groupe__photo { aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; }
+  .groupe__titre { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); }
+  .groupe__inclus { color: var(--c-discret); }
+</style>

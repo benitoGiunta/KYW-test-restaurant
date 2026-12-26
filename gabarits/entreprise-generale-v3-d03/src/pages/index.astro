@@ -1,0 +1,112 @@
+---
+// Accueil d03 : table des services, six réalisations, une phrase d'engagement, devis court.
+import Base from '../layouts/Base.astro';
+import TableServices from '../components/TableServices.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { ACCUEIL, BANDE } from '../data/photos';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const courts = ['type_travaux', 'commune', 'nom', 'telephone', 'message'];
+const champs = principal?.formulaire?.filter((c) => courts.includes(c.nom)) ?? null;
+const commune = e.adresse?.commune ?? '';
+// Équipe (jury final) : un membre sans rôle ne fait pas une colonne vide ; les renforts sont dits en une phrase.
+const redit = (p: { nom: string; role?: string | null }) => !p.role || p.nom.toLowerCase().includes(p.role.toLowerCase().replace(/s$/, ''));
+const chefs = (site.equipe ?? []).filter((p) => !redit(p));
+const renforts = (site.equipe ?? []).filter(redit);
+---
+<Base type="accueil" image={BANDE['construction-neuve'][0]} faq={null}
+  description={fr(`${e.nom} : construction, rénovation et aménagements à ${commune}. Les six services en une table, avec des photos de chantier.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <div class="ouverture__tete">
+        <h1>{fr(`Entreprise générale à ${commune}, du gros œuvre aux finitions`)}</h1>
+        <div class="ouverture__cote">
+          <p class="ouverture__sous">{fr('Devis gratuit, clair et détaillé.')}</p>
+          <div class="ouverture__actions">
+            <a class="bouton bouton--principal" href={u('/contact/')}>{principal?.libelle_court ?? fr('Demander un devis')}</a>
+            <a class="bouton" href="#realisations">{fr('Voir les réalisations')}</a>
+          </div>
+        </div>
+      </div>
+      <TableServices />
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre={fr('Quelques chantiers de près')} slugs={Object.keys(ACCUEIL)} couvertures={ACCUEIL} class="grille-rea" />
+    </div>
+  </section>
+
+  <section class="section" data-fond="sombre">
+    <div class="enveloppe engagement">
+      <div class="engagement__tete">
+        <h2>{fr('Qui conduit vos travaux')}</h2>
+        <p class="engagement__phrase">{fr('Des finitions soignées et durables, contrôlées étape après étape par celui qui conduit le chantier.')}</p>
+      </div>
+      <div class="engagement__plan">
+        {chefs.length > 0 && <ul class="engagement__equipe">{chefs.map((p) => <li><strong>{p.nom}</strong><span>{p.role}</span></li>)}</ul>}
+        {renforts.length > 0 && <p class="engagement__renfort">{fr(`Sur chantier, l’équipe compte aussi ${liste(renforts.map((p) => p.nom.charAt(0).toLowerCase() + p.nom.slice(1)))}.`)}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devis">
+    <div class="enveloppe devis">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Racontez-nous vos travaux')}</h2>
+        <p class="chapeau">{fr('Quelques lignes suffisent pour commencer : nous vous répondons avec un conseil et un devis détaillé.')}</p>
+      </div>
+      {champs && <Formulaire champs={champs} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* R8 (revue de collection) : l'ouverture sur la teinte, la table des services posée sur un plan clair en relief
+     (filet olive en tête, ombre portée courte) ; puis l'alternance clair (réalisations), sombre (équipe), clair (devis
+     sur un plan teinté), teinte (pied). */
+  .ouverture { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 6vw, 6rem); background: var(--c-fond-section); }
+  :global(.ouverture .table) { background: #fff; border-top: 3px solid var(--c-accent); padding: 0.25rem var(--marge) 0.75rem; margin-inline: calc(-1 * var(--marge)); box-shadow: 0 1px 0 var(--c-ligne), 0 22px 40px -30px rgb(28 30 29 / 0.45); }
+  :global(.ouverture .table__categorie) { color: var(--c-accent); }
+  @media (min-width: 900px) { :global(.ouverture .table) { margin-inline: 0; padding: 0.5rem clamp(1.25rem, 2.2vw, 2rem) 1rem; border-radius: var(--rayon); } }
+  .ouverture__tete { display: grid; gap: 1rem; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+  .ouverture h1 { font-size: clamp(2rem, 1.1rem + 2.9vw, 3.25rem); line-height: 1.04; }
+  .ouverture__sous { font-size: var(--t-m); }
+  .ouverture__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+  /* Jury final3 (390) : un seul bouton sous le titre, les services remontent. */
+  @media (max-width: 599px) { .ouverture__actions .bouton:not(.bouton--principal) { display: none; } }
+  @media (min-width: 900px) {
+    .ouverture__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 2.5rem; align-items: end; }
+  }
+  :global(.grille-rea .rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); overflow: visible; row-gap: 2rem; }
+  :global(.grille-rea .rangee__commandes) { display: none; }
+  @media (min-width: 1024px) { :global(.grille-rea .rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Engagement (jury final3) : une seule composition, sans trou. À gauche le titre et la phrase ; à droite un plan
+     plus clair (relief sur le fond sombre) qui porte le conducteur de chantier et l'équipe. */
+  .engagement { display: grid; gap: 1.5rem; }
+  .engagement__tete { display: grid; gap: 1rem; align-content: start; }
+  .engagement h2 { font-size: var(--t-xl); line-height: 1.05; }
+  .engagement__phrase { font-size: var(--t-m); line-height: 1.45; max-width: 40ch; color: rgb(242 243 239 / 0.86); }
+  .engagement__plan { display: grid; gap: 1rem; align-content: start; padding: clamp(1.25rem, 2.5vw, 2rem); background: rgb(242 243 239 / 0.06); border-top: 2px solid var(--c-texte-sombre); border-radius: var(--rayon); }
+  .engagement__equipe { display: grid; gap: 1rem; }
+  .engagement__equipe li { display: grid; gap: 0.35rem; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .engagement__equipe strong { font-size: var(--t-l); line-height: 1.15; }
+  .engagement__equipe span { color: rgb(242 243 239 / 0.86); }
+  .engagement__renfort { color: rgb(242 243 239 / 0.86); max-width: 52ch; padding-top: 1rem; border-top: 1px solid rgb(242 243 239 / 0.2); }
+  @media (min-width: 900px) {
+    .engagement { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  }
+  /* Devis : section claire, le formulaire posé sur un plan teinté, filet olive en tête (écho du plan de la table). */
+  :global(.devis .formulaire) { background: var(--c-fond-section); padding: clamp(1.25rem, 3vw, 2.25rem); border-top: 2px solid var(--c-accent); }
+  /* Réalisations : sous chaque photo, un filet de table ; au survol, le filet olive s'y trace. */
+  :global(.grille-rea .rangee__lien) { gap: 0; }
+  :global(.grille-rea .rangee__nom) { margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px solid var(--c-ligne); background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat left -1px / 0% 2px; transition: background-size 0.4s cubic-bezier(0.65, 0, 0.35, 1); }
+  :global(.grille-rea .rangee__lien:is(:hover, :focus-visible) .rangee__nom) { background-size: 100% 2px; }
+  :global(.grille-rea .rangee__meta) { margin-top: 0.25rem; }
+  .devis { display: grid; gap: 2rem; }
+  @media (min-width: 1024px) { .devis { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; } }
+</style>

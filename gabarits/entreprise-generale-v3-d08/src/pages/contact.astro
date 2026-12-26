@@ -1,0 +1,67 @@
+---
+// Demande de devis : formulaire (type de travaux pré-rempli par la page d'origine) et coordonnées.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+import { exemple } from '../data/pages';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const preparer = exemple('preparer-sa-demande');
+const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demande de devis à ${e.nom} : type de travaux, commune et coordonnées suffisent pour commencer.`)}>
+  <section class="section">
+    <div class="enveloppe devis">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{p?.libelle_court ?? 'Contact'}</h1>
+        <p class="chapeau">{fr('Dites-nous quels travaux vous préparez et où : nous vous conseillons.')}</p>
+        {tel && <p><a class="devis__tel" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p class="devis__mail"><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {site.zone?.communes && (
+          <div class="devis__zone">
+            <h2>{fr('Zone d’intervention')}</h2>
+            <p>{site.zone.communes.join(' · ')}</p>
+          </div>
+        )}
+        <Horaires />
+        {preparer && (
+          <div class="devis__conseil">
+            <h2>{fr('Préparer la demande')}</h2>
+            <p>{preparer}</p>
+          </div>
+        )}
+      </div>
+      <div class="devis__formulaire cadre-trait" data-noms={JSON.stringify(noms)}>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse />}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const boite = document.querySelector<HTMLElement>('.devis__formulaire');
+  const id = new URLSearchParams(location.search).get('service');
+  const nom = id && boite ? JSON.parse(boite.dataset.noms!)[id] : null;
+  if (nom) boite!.querySelectorAll('select').forEach((s) => {
+    const o = [...s.options].find((x) => x.value === nom || x.text === nom);
+    if (o) s.value = o.value;
+  });
+</script>
+
+<style>
+  .devis { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .devis__tel { display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; font: 600 var(--t-l) var(--f-titre); color: inherit; }
+  .devis__mail { overflow-wrap: anywhere; }
+  .devis__zone h2, .devis__conseil h2 { font-size: var(--t-m); margin: 0 0 0.35rem; }
+  .devis__conseil { padding-top: var(--u); border-top: var(--trait) solid var(--c-texte); max-width: 46ch; }
+  .devis__formulaire { padding: calc(var(--u) * 2); min-width: 0; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+</style>

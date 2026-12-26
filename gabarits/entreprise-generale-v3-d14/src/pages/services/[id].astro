@@ -1,0 +1,125 @@
+---
+// Page service (R6) : situation et nom, résumé et appel ; pour quels projets ; déroulé ; réalisations du service ;
+// questions de la FAQ qui le concernent (2 au plus) ; appel pré-rempli.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Jai from '../../components/Jai.astro';
+import Deroule from '../../components/Deroule.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import type { Service } from '../../data/types';
+import { situationDe } from '../../data/choix';
+import { CONSEILS, ETAPES, questionsReformulees } from '../../data/recit';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const si = situationDe(s.id)!;
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const lienDevis = u(`/contact/`) + `?type=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Photo de tête : celle du héros, sauf extensions (cadrage vertical de la même vue, pour laisser la vue large à la carte).
+const PHOTO_TETE: Record<string, string> = { extensions: 'photos/direct-2593.webp' };
+const tete = PHOTO_TETE[s.id] ?? si.photo;
+const liees = (site.realisations ?? []).filter((r) => !horsService(r.slug, s.id) && r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+// Chantiers du service en rangées larges (photo | travaux publiés) : faits propres au métier, jamais une carte seule
+// dans une rangée vide ; le déroulé commun reste sur /services/.
+const chantiers = liees.map((slug) => {
+  const r = site.realisations!.find((x) => x.slug === slug)!;
+  const choix = [COUVERTURES[slug], ...(r.photos ?? [])].filter((p): p is string => !!p && p !== tete && (site.actifs[p]?.largeur_max ?? 9999) >= 300)
+    .sort((a, b) => Number(site.actifs[a]?.nettete === 'floue') - Number(site.actifs[b]?.nettete === 'floue'));
+  return { slug, titre: fr(TITRES[slug] ?? r.titre), travaux: (TRAVAUX[slug] ?? []).map((t) => fr(t)), photo: choix[0] ?? null };
+});
+// Questions générales qui concernent le service (deux au plus).
+const CHOIX_FAQ: Record<string, number[]> = { 'construction-neuve': [3, 2], extensions: [3, 0], renovation: [3, 0], 'toiture-facade': [0, 2], interieur: [3, 4], exterieur: [2, 4] };
+const questions = (CHOIX_FAQ[s.id] ?? []).map((i) => site.faq?.[i]).filter((q): q is NonNullable<typeof q> => !!q);
+import { horsService, COUVERTURES, TITRES } from '../../data/couvertures';
+import { TRAVAUX } from '../../data/choix';
+---
+<Base title={s.nom} type="service" ariane={ariane} image={si.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les projets concernés, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class="section">
+    <div class="enveloppe tete">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        <p><a class="bouton bouton--principal" href={lienDevis}>{appel}</a></p>
+      </div>
+      <div class="tete__photo"><Photo src={tete} alt={tete === si.photo ? si.alt : undefined} position={tete === si.photo ? si.position : undefined} sizes="(min-width: 900px) min(42rem, 52vw), calc(100vw - 2rem)" prioritaire /></div>
+    </div>
+  </section>
+
+  {s.inclus && (
+    <section class="section section--rose">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+        <div class="pile">
+          <ul class="lignes">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          {site.zone?.communes && <p class="zone-note">{fr(`Nos chantiers : ${liste(site.zone.communes)}.`)}</p>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe deux">
+      <h2 class="section__titre">{fr('Avant de nous écrire')}</h2>
+      <p class="conseil">{CONSEILS[s.id]}</p>
+    </div>
+  </section>
+
+
+  {chantiers.length > 0 && (
+    <section class="section section--rose">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Ce que nous avons fait sur ces chantiers')}</h2>
+        {chantiers.map((c) => (
+          <article class="tete chantier">
+            <div class="pile">
+              <h3 class="chantier__titre"><a class="lien-trou" href={u(`/realisations/${c.slug}/`)}>{c.titre}</a></h3>
+              {c.travaux.length > 0 && <ul class="lignes">{c.travaux.map((t) => <li>{t}</li>)}</ul>}
+            </div>
+            {c.photo && <div class="tete__photo"><Photo src={c.photo} sizes="(min-width: 900px) min(42rem, 52vw), calc(100vw - 2rem)" /></div>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section section--profond">
+    <div class="enveloppe"><Deroule etapes={ETAPES} titre={fr('Comment se passe le chantier')} appel={parcoursPrincipal() ? { libelle: appel, href: `/contact/?type=${s.id}` } : null} /></div>
+  </section>
+
+  {questions.length > 0 && (
+    <section class="section">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">{fr('Vos questions')}</h2>
+        <dl class="questions">
+          {questionsReformulees(questions).map((x) => (<div class="questions__item"><dt>{x.q}</dt><dd>{x.r}</dd></div>))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--profond">
+    <div class="enveloppe pile">
+      <Jai fin={si.fin} class="jai--grand" />
+      <p><a class="bouton bouton--principal" href={lienDevis}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .zone-note { margin-top: calc(var(--u) * 1.5); font-size: var(--t-petit); color: var(--c-discret); max-width: 52ch; }
+  .chantier { padding-block: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); }
+  .chantier__titre { font-size: var(--t-l); line-height: 1.15; }
+  /* Questions visibles (rien de replié : la règle 4 du rôle 06b interdit de masquer du contenu en page intérieure). */
+  .questions { display: grid; border-top: 1px solid var(--c-ligne); max-width: 52rem; margin: 0; }
+  .questions__item { display: grid; gap: 0.4rem; padding-block: calc(var(--u) * 1.5); border-bottom: 1px solid var(--c-ligne); }
+  .questions dt { font-family: var(--f-titre); font-size: var(--t-m); font-weight: 600; }
+  .questions dd { margin: 0; max-width: 60ch; }
+</style>

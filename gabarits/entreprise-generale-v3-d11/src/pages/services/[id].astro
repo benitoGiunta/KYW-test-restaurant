@@ -1,0 +1,103 @@
+---
+// Fiche service (R6) : panneau d'en-tête (nom, résumé, case « Comprend »), repères, déroulé, réalisations, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import GrillePanneaux from '../../components/GrillePanneaux.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { f, SERVICE } from '../../data/photos';
+import { REPERES, TITRES_REPERES, etapesService, questions, PIECES, legende } from '../../data/fiches';
+import type { Service } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+export function getStaticPaths() { return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } })); }
+const { s } = Astro.props as { s: Service };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const devis = `/contact/?travaux=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const photo = f(SERVICE[s.id] ?? '');
+const qr = questions(s.id);
+const lmaxPhoto = (photo && site.actifs[photo]?.largeur_max) || 1600;
+// Révision finale 3 (F2 toiture) : les chantiers qui montrent le plus ce service d'abord (service principal, puis nombre de vues).
+const score = (r: { photos: string[] | null }) => (r.photos ?? []).filter((p) => site.actifs[p]?.services?.includes(s.id)).length;
+const liees = (site.realisations ?? []).filter((r) => serviceDe(r)?.id === s.id || score(r) > 0)
+  .map((r, i) => ({ r, i, k: (serviceDe(r)?.id === s.id ? 100 : 0) + score(r) })).sort((a, b) => b.k - a.k || a.i - b.i).map((x) => x.r.slug).slice(0, 3);
+const legendePhoto = photo ? legende(photo) : null;
+---
+<Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé et des chantiers en photos.`)}>
+  <section class="section plan-sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <div class="panneau">
+        <div class="panneau__cases tete">
+          <div class="case pile">
+            <h1>{s.nom}</h1>
+            {s.resume && <p class="chapeau">{s.resume}</p>}
+            <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+          </div>
+          {photo && <figure class="tete__photo" style={`--lmax:${lmaxPhoto}px`}><Photo src={photo} sizes="(min-width: 900px) 800px, 100vw" prioritaire />{legendePhoto && <figcaption class="tete__legende">{legendePhoto}</figcaption>}</figure>}
+          {s.inclus && <div class="case tete__inclus"><h2 class="libelle">Comprend</h2><ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul></div>}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section plan-creme">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Avant de commencer')}</h2>
+      <div class="panneau"><ul class="panneau__cases reperes">{(REPERES[s.id] ?? []).map((t, i) => <li class="case pile">{TITRES_REPERES[s.id]?.[i] && <h3 class="repere__titre">{fr(TITRES_REPERES[s.id][i])}</h3>}<p>{t}</p></li>)}</ul></div>
+    </div>
+  </section>
+  <section class="section plan-nuit">
+    <div class="enveloppe"><Deroule etapes={etapesService(s.id)} titre={fr('Les étapes')} /></div>
+  </section>
+  {liees.length > 0 && (
+    <section class="section plan-creme">
+      <div class="enveloppe"><div class="pile"><h2 class="section__titre">{fr('Sur nos chantiers')}</h2><GrillePanneaux slugs={liees} /></div></div>
+    </section>
+  )}
+  {/* Questions et appel final regroupés dans une même bande (revue de collection, R8) : une ou deux questions
+       ne laissent plus deux tiers de bande vides ; l'appel en panneau se range à côté dès 900 px. */}
+  <section class="section plan-sable">
+    <div class:list={['enveloppe', 'fin', { 'fin--questions': qr.length > 0 }]}>
+      {qr.length > 0 && (
+        <div class="pile">
+          <h2 class="section__titre">{fr('Questions fréquentes')}</h2>
+          <dl class="questions">{qr.map((x) => <div class="pile"><dt>{x.q}</dt><dd>{x.r}</dd></div>)}</dl>
+        </div>
+      )}
+      <div class="panneau"><div class="panneau__cases appel-fin">
+        <div class="case pile">
+          <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
+          <p>{fr(PIECES[s.id] ?? 'Quelques lignes sur ce qui doit changer chez vous suffisent pour commencer.')}</p>
+        </div>
+        <div class="case case--nuit"><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></div>
+      </div></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .tete { display: grid; }
+  .tete__photo { background: var(--c-fond); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; position: relative; }
+  .tete__legende { align-self: stretch; padding: 0.45rem 0.75rem; font-size: 0.9375rem; border-top: 1px solid var(--c-ligne); }
+  @media (min-width: 900px) { .tete__photo :global(img) { flex: 1 1 auto; min-height: 0; } }
+  .tete__photo :global(img) { width: min(100%, var(--lmax)); height: 100%; max-height: 26rem; object-fit: cover; }
+  @media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .tete__photo { grid-column: 2; grid-row: 1 / span 2; } .tete__inclus { grid-column: 1; grid-row: 2; } .tete__photo :global(img) { max-height: none; } }
+  .reperes { grid-template-columns: minmax(0, 1fr); }
+  .reperes > li { max-width: none; }
+  @media (min-width: 900px) { .reperes { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .repere__titre { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.2; margin: 0; }
+  .inclus li { border-top: 1px solid var(--c-ligne); padding-block: 0.6rem; }
+  .inclus li:first-child { border-top: 0; }
+  .questions { display: grid; gap: calc(var(--u) * 3); }
+  .questions dt { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.25; }
+  .questions dd { margin: 0; max-width: 60ch; }
+  .fin { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 900px) {
+    .fin--questions { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .fin:not(.fin--questions) .appel-fin { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+  }
+  .appel-fin .case--nuit { display: flex; align-items: center; }
+</style>

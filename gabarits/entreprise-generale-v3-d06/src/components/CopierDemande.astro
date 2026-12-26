@@ -1,0 +1,34 @@
+---
+// Après l'envoi du Formulaire du socle (brouillon d'e-mail) : « Copier ma demande », pour le visiteur sans messagerie
+// configurée. Rien ne part du site ; le composant du socle reste intact (écoute de `formulaire:succes`).
+---
+<script>
+  document.addEventListener('formulaire:succes', (ev) => {
+    const racine = ev.target as HTMLElement;
+    const ouvrir = racine.querySelector<HTMLElement>('.formulaire__ouvrir');
+    const resume = racine.querySelector<HTMLElement>('.formulaire__resume');
+    if (!ouvrir || !resume || !navigator.clipboard || racine.querySelector('.copier-demande')) return;
+    const courriel = racine.querySelector<HTMLAnchorElement>('.formulaire__mailto')?.dataset.email ?? '';
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'bouton copier-demande';
+    bouton.textContent = 'Copier ma demande';
+    const etat = document.createElement('span');
+    etat.className = 'copier-demande__etat';
+    etat.setAttribute('role', 'status');
+    bouton.addEventListener('click', async () => {
+      const lignes = [...resume.querySelectorAll('dt')].map((dt) => `${dt.textContent}\u00a0: ${dt.nextElementSibling?.textContent ?? ''}`);
+      try {
+        await navigator.clipboard.writeText(lignes.join('\n'));
+        etat.textContent = courriel ? `Copiée. Collez-la dans un e-mail à ${courriel}.` : 'Copiée.';
+      } catch { etat.textContent = 'La copie n’a pas fonctionné : appelez-nous ou réessayez.'; }
+    });
+    ouvrir.append(' ', bouton, etat);
+  });
+</script>
+
+<style is:global>
+  .formulaire__ouvrir { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .copier-demande__etat { flex-basis: 100%; }
+  .copier-demande__etat:empty { display: none; }
+</style>

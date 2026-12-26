@@ -70,6 +70,7 @@ Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affich�
 | `elements-fixes` | G14 | 390 | part de la hauteur couverte par les éléments fixes/collants à 40 % de la page : FAIL > 20 %, WARN > 15 % |
 | `mouvement-reduit-invisible` | G17 | 1440 réduit (accueil) | WARN : images ou textes du main d'opacité < 0,1 en mouvement réduit |
 | `tel-coupe` | v3 R9 | 1440, 390 | FAIL : texte chiffré d'un lien `tel:` visible dont la hauteur rendue dépasse 1,6 × la hauteur de ligne (numéro sur plusieurs lignes) |
+| `mot-coupe` | correction EG v3 (26/12/2026) | toutes | WARN : mot de 4 lettres ou plus dont les fragments sont sur deux lignes sans trait d’union (`Range.getClientRects`, hors `hyphens: auto`) ; corriger par `overflow-wrap: normal` et la taille du titre |
 | `premier-ecran-images`, `premier-ecran-titres`, `premier-ecran-petit-texte` | v3 R2 | 1440×900 (accueil, défilement 0) | WARN : plus de 3 images ≥ 64 × 64 visibles ; plus de 2 niveaux h1-h6 hors en-tête et pied ; texte < 14 px hors pied, `small`, `.sr-only`, `[data-mention]` ; mesures dans `mesures.premier_ecran` |
 | `h1-multiple` | v3 R2 | 1440 | WARN : plus d'un h1 non `aria-hidden` |
 | `numeros-decoratifs`, `compteur-decoratif` | v3 R2 | 1440 | WARN : au moins 3 éléments frères (même grand-parent) au texte « 01 », « 02 »… ou « n / N » hors formulaire, tableau et liste ordonnée ; libellé court « N types de… », « N métiers »… |

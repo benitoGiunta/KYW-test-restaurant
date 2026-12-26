@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Photo from '../components/Photo.astro';
+import { bande, cadrage } from '../data/photos';
+import { site, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { projets } from '../data/textes';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+---
+<Base title="Services" ariane={ariane} description={fr('Construire, rénover, aménager : les travaux que vous pouvez confier à l’entreprise, poste par poste.')}>
+  <Tete titre="Services" ariane={ariane} variante="index"><p>{fr('Choisissez les travaux qui ressemblent à votre projet, chaque page détaille les postes compris.')}</p></Tete>
+  {categories.map((c, i) => (
+    <section class:list={['section', { blanc: i % 2 === 1 }]}>
+      <div class="enveloppe">
+        <h2 class="services__cat">{c.titre}</h2>
+        <ul class="services__liste">
+          {c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s).map((s) => (
+            <li class="service-carte">
+              {bande[s!.id] && <Photo src={bande[s!.id]} alt="" position={cadrage[s!.id]} sizes="(min-width: 900px) 38rem, 100vw" class="service-carte__photo" />}
+              <h3><a href={u(`/services/${s!.id}/`)}>{s!.nom}</a></h3>
+              {projets[s!.id] && <p class="sous-titre">{projets[s!.id].titre}</p>}
+              {s!.inclus && <ul class="service-carte__inclus">{s!.inclus.map((x) => <li>{x}</li>)}</ul>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="section nuit">
+    <div class="enveloppe fin">
+      <h2 class="section__titre">{fr('Plusieurs travaux à la fois ?')}</h2>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{p?.libelle_court}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .services__cat { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 2rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bleu); }
+  .services__cat::after { content: ''; flex: 1; height: 2px; background: var(--clair); }
+  .services__liste { display: grid; gap: 3rem 2.5rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .services__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .service-carte { position: relative; display: grid; gap: 0.6rem; align-content: start; }
+  .service-carte :global(.service-carte__photo) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 0.6rem; }
+  .service-carte h3 { font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); line-height: 1.05; }
+  .service-carte h3 a { color: inherit; text-decoration: none; }
+  .service-carte h3 a::after { content: ''; position: absolute; inset: 0; }
+  .service-carte:hover h3 a, .service-carte h3 a:focus-visible { text-decoration: underline; text-decoration-color: var(--bleu); text-decoration-thickness: 3px; text-underline-offset: 0.18em; }
+  .service-carte .sous-titre { font-weight: 600; color: var(--c-discret); }
+  .service-carte__inclus { display: grid; gap: 0.3rem; padding-left: 1.1rem; list-style: square; }
+  .service-carte__inclus li::marker { color: var(--bleu); }
+</style>

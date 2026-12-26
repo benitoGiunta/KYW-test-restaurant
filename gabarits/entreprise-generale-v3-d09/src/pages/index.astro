@@ -1,0 +1,88 @@
+---
+// Accueil d09 : ouverture (bande safran et triptyque des six services), annexe en séquence, six réalisations, zone et devis.
+import Base from '../layouts/Base.astro';
+import Triptyque from '../components/Triptyque.astro';
+import Sequence from '../components/Sequence.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, adresseLigne, accroche, parcoursPrincipal } from '../data/site';
+import { chemin, cadreSequence } from '../data/gabarit';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+
+const principal = parcoursPrincipal();
+const adresse = adresseLigne();
+const photo = (n: string) => chemin(site.actifs, n);
+const etapes = [
+  { titre: fr('Les murs montent contre la maison'), texte: fr('Les blocs et la structure métallique s’élèvent ensemble, raccordés à l’habitation existante.'), photo: photo('annexe-07') },
+  { titre: fr('Un portique pour une grande baie'), texte: fr('L’acier reprend les charges et laisse la façade s’ouvrir largement sur le jardin.'), photo: photo('annexe-06') },
+  { titre: fr('La brique foncée habille le volume'), texte: fr('Le parement donne à l’annexe sa teinte, autour d’un plan en U.'), photo: photo('annexe-02') },
+  { titre: fr('L’angle prend forme'), texte: fr('Les baies sont réparties sur deux façades pour faire entrer la lumière de plusieurs côtés.'), photo: photo('annexe-03') },
+  { titre: fr('Côté jardin'), texte: fr('Le toit plat garde la maison d’origine dégagée.'), photo: photo('annexe-04') },
+];
+const slugs = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'salle-de-bain-sous-toiture', 'abords-pierre-bleue', 'terrasses-et-allees'];
+---
+<Base title={accroche} description={fr(`${e.nom}, à Malonne : construire, rénover et aménager, du gros œuvre aux abords. Devis gratuit, clair et détaillé.`)} image={photo('terrasse-02')}>
+  <div class="ouverture">
+    <div class="ouverture__bande plan-safran">
+      <h1>{fr('Entreprise générale à Malonne, Namur et environs')}</h1>
+      <div class="ouverture__suite">
+        <p class="ouverture__soustitre">{fr('Devis gratuit, clair et détaillé, du gros œuvre aux abords.')}</p>
+        <p class="ouverture__actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>{principal?.libelle_court ?? 'Demander un devis'}</a>
+          <a class="lien ouverture__secondaire" href={u('/realisations/')}>{fr('Voir les réalisations')}</a>
+        </p>
+      </div>
+    </div>
+    <Triptyque />
+  </div>
+
+  <section class="section plan-aubergine" data-motion="fondu">
+    <div class="enveloppe pile">
+      <div class="seq-cadre" style={cadreSequence(site.actifs, etapes.map((e) => e.photo).filter(Boolean) as string[])}><Sequence etapes={etapes} titre={fr('Une annexe, du bloc à la brique')} appel={{ libelle: fr('Demander un devis'), href: '/contact/', etape: 4 }} /></div>
+      <p><a class="lien" href={u('/realisations/annexe-brique-foncee/')}>{fr('Voir ce chantier en entier')}</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe" data-motion="cascade">
+      <RangeeRealisations slugs={slugs} titre={fr('Sorti de nos chantiers')} class="grille-realisations" />
+    </div>
+  </section>
+
+  <section class="section plan-nuit" id="devis">
+    <div class="enveloppe devis">
+      <div class="pile devis__intro" data-motion>
+        <h2 class="section__titre">{fr('Parlez-nous de vos travaux')}</h2>
+        {site.zone?.communes && <p>{fr(`Nous intervenons à Malonne et environs, et dans ${liste(['les provinces de Namur et de Hainaut', 'le Brabant wallon'])}.`)}</p>}
+        {tel && <p class="devis__tel"><a href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+      </div>
+      {principal?.formulaire && <Formulaire champs={principal.formulaire} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: flex; flex-direction: column; }
+  .ouverture__bande { display: grid; gap: 1rem; padding: 1.25rem var(--marge) 1.25rem; border-bottom: 2px solid var(--c-filet); }
+  .ouverture h1 { font-size: clamp(2.125rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.02; max-width: 22ch; }
+  .ouverture__suite { display: grid; gap: 0.8rem; }
+  .ouverture__soustitre { font-size: var(--t-m); max-width: 34ch; }
+  .ouverture__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  @media (min-width: 900px) { .ouverture__actions .bouton { padding-inline: 1em; } }
+  .ouverture__secondaire { min-height: 44px; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .ouverture__secondaire:hover { text-decoration-thickness: 2px; }
+  /* Révision final3 : à 360, les deux actions tiennent sur une ligne (les six services restent au premier écran). */
+  @media (max-width: 399.98px) { .ouverture__actions { column-gap: 0.75rem; } .ouverture__actions .bouton { padding-inline: 0.85rem; } }
+  @media (min-width: 900px) {
+    .ouverture { min-height: calc(100svh - var(--entete-h) - 2px); }
+    .ouverture__bande { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; column-gap: 2px; padding-inline: 0; min-height: 22svh; }
+    .ouverture__bande > * { padding-inline: var(--marge); }
+  }
+  .devis { display: grid; gap: calc(var(--u) * 5); align-items: start; }
+  .devis__tel { font-family: var(--f-titre); font-size: var(--t-xl); font-weight: 600; }
+  .devis__tel a { display: inline-block; min-height: 44px; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+</style>

@@ -1,0 +1,18 @@
+---
+// Écho de la signature dans les pages intérieures : une question, deux ou trois réponses en blocs pleins qui mènent à la
+// demande (pré-remplie quand la page connaît le service). Jamais le questionnaire lui-même (majeur à l'accueil et au contact).
+import { u } from '../lib/url';
+interface Reponse { libelle: string; href: string; autre?: boolean }
+interface Props { question: string; reponses: Reponse[]; balise?: 'h2' | 'p'; class?: string }
+const { question, reponses, balise = 'h2', class: classe } = Astro.props;
+const Q = balise;
+---
+<div class:list={['reponses', classe]}>
+  <Q class="question reponses__question">{question}</Q>
+  <ul class="reponses__liste" role="list">
+    {reponses.map((r) => (
+      <li><a class:list={['reponses__bloc', { 'reponses__bloc--autre': r.autre }]} href={r.href.startsWith('tel:') ? r.href : u(r.href)}>{r.libelle}</a></li>
+    ))}
+  </ul>
+  <slot />
+</div>

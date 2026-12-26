@@ -1,0 +1,229 @@
+---
+// Signature d08 : photo et trait superposés au même cadrage. La partie choisie reste en photo (trou dans le voile).
+// Repos (premier écran, correction de diversité du 26/12) : le cadre est coupé net à --coupe (51 %, le pilier
+// d'angle) ; à gauche la photo, à droite son schéma à traits réguliers (voile 0,9 et trait), un filet vertical à la
+// coupe. Trois régimes (script ci-dessous et motion/gsap.ts, genre « trait ») :
+//   - scrub : ≥ 1200 × 640 px, mouvement permis : la section d'ouverture s'épingle 120 vh, la coupe glisse vers la
+//     gauche et le trait gagne tout le cadre, puis la zone Volume revient en photo, panneau ouvert ;
+//   - bascule : en dessous, bouton « Voir le trait » qui joue le même passage en 0,9 s (chorégraphie tactile) ;
+//   - mouvement réduit : la photo (témoin) et le trait côte à côte, zone Volume active, sans animation.
+// `seule` : en-tête de page service, trait fixe avec une seule partie (ni boutons ni panneau, ni script).
+// `fiche` : première photo de la fiche de réalisation, trait fixe et les trois parties en photo à la fois, chacune
+//   nommée par son service dans la liste sous le dessin (survol ou focus d'un service : sa partie cerclée, en CSS).
+import Photo from './Photo.astro';
+import { site, parcoursPrincipal } from '../data/site';
+import { PHOTO, BOITE, TRAITS, ZONES, enChemin } from '../data/trait-annexe';
+import { fr } from '../lib/fr';
+import { serviceDe } from '../data/metier';
+import { u } from '../lib/url';
+
+interface Props { seule?: string | null; fiche?: boolean; prioritaire?: boolean; sizes: string }
+const { seule = null, fiche = false, prioritaire = false, sizes } = Astro.props;
+const fige = !!seule || fiche;
+const zones = ZONES.map((z) => ({ ...z, s: site.services?.find((s) => s.id === z.service), chantier: (site.realisations ?? []).find((r) => r.photos?.[0] !== PHOTO && serviceDe(r)?.id === z.service) ?? null })).filter((z) => z.s && (!seule || z.id === seule));
+const appel = parcoursPrincipal()?.libelle_court ?? 'Demander un devis';
+const cadre = `M0 0H${BOITE.l}V${BOITE.h}H0Z`;
+const fixe = seule ? zones[0] : null;
+const trous = fiche ? zones.map((z) => enChemin(z.points)).join('') : fixe ? enChemin(fixe.points) : '';
+---
+<div class:list={['cliche', fiche && 'cliche--fiche']} data-cliche={fige ? undefined : ''} data-vue={fige ? 'trait' : 'photo'} data-largeur={BOITE.l}>
+  <div class="cliche__dessin">
+    <Photo src={PHOTO} sizes={sizes} prioritaire={prioritaire} class="cliche__photo" alt={fr('Annexe bardée de bois avec ses baies coulissantes et sa terrasse, terminée')} />
+    <svg class="cliche__calque" viewBox={`0 0 ${BOITE.l} ${BOITE.h}`} aria-hidden="true" focusable="false">
+      <path class="cliche__voile" fill-rule="evenodd" d={`${cadre}${trous}`} data-cadre={cadre} />
+      <g class="cliche__traits">{TRAITS.map((d, i) => <path d={d} pathLength="1" style={`--i:${i}`} />)}</g>
+    </svg>
+    <svg class="cliche__calque cliche__cibles" viewBox={`0 0 ${BOITE.l} ${BOITE.h}`} aria-hidden="true" focusable="false">
+      {zones.map((z) => <path class:list={['cliche__zone', fige && 'est-active']} d={enChemin(z.points)} data-zone={z.id} data-service={z.service} />)}
+    </svg>
+    {!fige && zones.map((z) => (
+      <button type="button" class="cliche__repere" style={`left:${(z.repere.x / BOITE.l) * 100}%;top:${(z.repere.y / BOITE.h) * 100}%`}
+        data-repere={z.id} aria-label={z.s!.nom} aria-expanded="false" aria-controls={`partie-${z.id}`}><span aria-hidden="true">+</span></button>
+    ))}
+    {/* Révision finale (revue de collection, F1) : le déclencheur du trait est une légende posée sur la photo. */}
+    {!fige && <button type="button" class="cliche__bascule" aria-pressed="false" data-voir={fr('Voir les trois services de cette annexe')} data-revoir={fr('Revoir la photo entière')}>{fr('Voir les trois services de cette annexe')}</button>}
+    {/* Final 2 (F1) : sur la fiche, chaque partie porte son service sur le dessin (nom complet ≥ 900 px, court dessous) ;
+        survol ou focus d'un nom : sa partie cerclée, les autres effacées (même mécanique que la liste). */}
+    {fiche && zones.map((z) => (
+      <a class="cliche__etiquette" data-partie={z.id} aria-label={z.s!.nom} href={u(`/services/${z.service}/`)} style={`left:${(z.repere.x / BOITE.l) * 100}%;top:${(z.repere.y / BOITE.h) * 100}%`}>
+        <span class="cliche__etiquette-long">{z.s!.nom}</span><span class="cliche__etiquette-court" aria-hidden="true">{z.court}</span>
+      </a>
+    ))}
+  </div>
+  {fiche && (
+    <ul class="cliche__parties">
+      {zones.map((z) => <li data-partie={z.id}><a href={u(`/services/${z.service}/`)}>{z.s!.nom}</a></li>)}
+    </ul>
+  )}
+  {!fige && (
+    <>
+      {zones.map((z) => (
+        <div class="cliche__panneau" id={`partie-${z.id}`} data-panneau={z.id} data-service={z.service} hidden>
+          <div>
+            <p class="cliche__nom">{z.s!.nom}</p>
+            <p class="cliche__liens">
+              <a href={u(`/services/${z.service}/`)}>{fr('Voir le service')}</a>
+              {z.chantier && <a href={u(`/realisations/${z.chantier.slug}/`)}>{fr(`Un autre chantier : ${z.chantier.titre.toLowerCase()}`)}</a>}
+              <a href={u(`/contact/?service=${z.service}`)}>{appel}</a>
+            </p>
+          </div>
+          {/* Final 2 (F2) : ce qui a été fait sur CETTE partie de l'annexe, pas le catalogue du service. */}
+          <ul class="cliche__inclus" aria-label={fr('Sur cette annexe')}>{z.travaux.map((i) => <li>{fr(i)}</li>)}</ul>
+        </div>
+      ))}
+    </>
+  )}
+</div>
+
+<style>
+  .cliche { position: relative; display: grid; gap: var(--u); min-width: 0; --k: 1; --coupe: 0%; }
+  .cliche__dessin { position: relative; border: 0; }
+  .cliche :global(img) { display: block; width: 100%; height: auto; }
+  .cliche :global(.cliche__temoin) { display: none; }
+  .cliche__calque { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cliche__voile { fill: var(--c-fond); opacity: 0; }
+  /* Coupe nette : le schéma (voile + trait) n'occupe que la droite du cadre ; les zones cliquables (second calque)
+     restent entières. Filet vertical de 1,25 px à la coupe, absent quand le trait occupe tout le cadre. */
+  .cliche[data-cliche] { --coupe: 100%; }
+  .cliche[data-cliche][data-vue='trait'] { --coupe: 0%; }
+  .cliche[data-cliche] .cliche__calque:not(.cliche__cibles) { clip-path: inset(0 0 0 var(--coupe)); box-shadow: inset 0 0 0 var(--trait) var(--c-texte); }
+  .cliche[data-cliche] .cliche__voile { opacity: 0.9; }
+  .cliche[data-cliche] .cliche__traits path { opacity: 1; }
+  .cliche[data-cliche] .cliche__dessin::after { content: ''; position: absolute; inset-block: 0; left: var(--coupe); border-left: var(--trait) solid var(--c-texte); pointer-events: none; }
+  .cliche[data-cliche][data-vue='trait'] .cliche__dessin::after, .cliche[data-cliche][data-vue='photo']:not(.est-anime) .cliche__dessin::after { opacity: 0; }
+  .cliche__traits path { fill: none; stroke: var(--c-texte); stroke-width: var(--trait); stroke-linecap: square; vector-effect: non-scaling-stroke; opacity: 0; }
+  .cliche__zone { fill: transparent; stroke: transparent; stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: pointer; }
+  /* Épaisseur mesurée (script) : en unités du dessin, pour que le tracé en pointillés suive la vraie longueur. */
+  .cliche.est-mesure .cliche__traits path { vector-effect: none; stroke-width: calc(1.25px * var(--k)); stroke-dasharray: 1 2; }
+  .cliche.est-mesure .cliche__zone { vector-effect: none; stroke-width: calc(2px * var(--k)); }
+  .cliche[data-vue='trait'] .cliche__voile { opacity: 0.9; }
+  .cliche[data-vue='trait'] .cliche__traits path { opacity: 1; }
+  .cliche.est-scrub .cliche__traits path { opacity: 1; }
+  .cliche__zone.est-active { stroke: var(--c-texte); }
+  /* Fiche : les trois parties en photo, liste des services sous le dessin ; survol ou focus d'un service, sa partie
+     est cerclée plus fort et les deux autres s'effacent. */
+  .cliche--fiche .cliche__zone.est-active { stroke-width: 1.25px; transition: stroke-width 0.2s, stroke-opacity 0.2s; }
+  .cliche__parties { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; border-top: var(--trait) solid var(--c-texte); padding-top: 0.5rem; }
+  .cliche__parties a { display: inline-flex; align-items: center; min-height: 44px; font: 500 var(--t-m)/1.2 var(--f-titre); color: inherit; text-underline-offset: 0.25em; }
+  .cliche__parties a:hover, .cliche__parties a:focus-visible { text-decoration-thickness: 2px; }
+  .cliche--fiche:has([data-partie]:is(:hover, :focus-within)) .cliche__zone { stroke-opacity: 0.25; }
+  .cliche--fiche:has([data-partie='volume']:is(:hover, :focus-within)) .cliche__zone[data-zone='volume'],
+  .cliche--fiche:has([data-partie='bardage']:is(:hover, :focus-within)) .cliche__zone[data-zone='bardage'],
+  .cliche--fiche:has([data-partie='terrasse']:is(:hover, :focus-within)) .cliche__zone[data-zone='terrasse'] { stroke-opacity: 1; stroke-width: 3px; }
+
+  .cliche__etiquette { position: absolute; z-index: 2; translate: -50% -50%; display: inline-flex; align-items: center; min-height: 32px; padding: 0.25rem 0.6rem; background: var(--c-fond); color: var(--c-texte); border: var(--trait) solid var(--c-texte); font: 600 0.875rem/1.2 var(--f-titre); white-space: nowrap; text-decoration: none; }
+  .cliche__etiquette:hover, .cliche__etiquette:focus-visible { background: var(--c-texte); color: var(--c-fond); }
+  .cliche__etiquette-long { display: none; }
+  @media (min-width: 900px) { .cliche__etiquette { font-size: 1rem; min-height: 40px; } .cliche__etiquette-long { display: inline; } .cliche__etiquette-court { display: none; } }
+  .cliche--fiche:has(.cliche__etiquette[data-partie='volume']:is(:hover, :focus-visible)) .cliche__zone[data-zone='volume'],
+  .cliche--fiche:has(.cliche__etiquette[data-partie='bardage']:is(:hover, :focus-visible)) .cliche__zone[data-zone='bardage'],
+  .cliche--fiche:has(.cliche__etiquette[data-partie='terrasse']:is(:hover, :focus-visible)) .cliche__zone[data-zone='terrasse'] { stroke-opacity: 1; stroke-width: 3px; }
+  .cliche--fiche:has(.cliche__etiquette:is(:hover, :focus-visible)) .cliche__zone { stroke-opacity: 0.25; }
+
+  /* Repère : cible de 44 px, carré visible de 26 à 36 px (il ne couvre pas la bande du bardage à 390). */
+  .cliche__repere { position: absolute; translate: -50% -50%; width: 44px; height: 44px; display: none; place-items: center; padding: 0; background: none; border: 0; color: var(--c-texte); cursor: pointer; }
+  .cliche__repere span { display: grid; place-items: center; width: 26px; height: 26px; background: var(--c-fond); border: var(--trait) solid var(--c-texte); font: 500 1.125rem/1 var(--f-titre); transition: background-color 0.2s, color 0.2s, scale 0.2s; }
+  .cliche__repere:hover span { scale: 1.12; }
+  .cliche[data-vue='trait'] .cliche__repere, .cliche[data-cliche] .cliche__repere { display: grid; }
+  .cliche__repere[aria-expanded='true'] span { background: var(--c-texte); color: var(--c-fond); }
+  @media (min-width: 900px) { .cliche__repere span { width: 36px; height: 36px; font-size: 1.375rem; } }
+
+  .cliche__panneau { display: grid; gap: var(--u); padding: var(--u) calc(var(--u) * 1.5); background: var(--c-fond); border: var(--trait) solid var(--c-texte); }
+  .cliche__panneau[hidden] { display: none; }
+  .cliche__nom { font: 600 var(--t-m)/1.25 var(--f-titre); }
+  .cliche__liens { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .cliche__liens a { display: inline-flex; align-items: center; min-height: 32px; color: inherit; text-underline-offset: 0.2em; font-size: var(--t-petit); }
+  .cliche__liens a:hover { text-decoration-thickness: 2px; }
+  .cliche__inclus { display: grid; align-content: start; font-size: var(--t-petit); line-height: 1.35; gap: 0.25rem; }
+  .cliche__inclus li { padding-left: 0.9rem; position: relative; }
+  .cliche__inclus li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 0.45rem; border-top: var(--trait) solid currentColor; }
+  /* Légende-déclencheur : bandeau de légende en haut à gauche de la photo (ciel libre, loin des trois repères). */
+  .cliche__bascule { position: absolute; z-index: 3; top: 0; left: 0; max-width: calc(100% - 3rem); min-height: 44px; padding: 0.55rem 0.9rem 0.55rem 0.75rem; display: none; align-items: center; gap: 0.6rem; background: var(--c-fond); color: var(--c-texte); border: 0; border-right: var(--trait) solid var(--c-texte); border-bottom: var(--trait) solid var(--c-texte); font: 500 var(--t-petit)/1.3 var(--f-texte); text-align: left; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .cliche__bascule::before { content: ''; flex: none; width: 0.6rem; height: 0.6rem; background: currentColor; }
+  .cliche__bascule:hover, .cliche__bascule[aria-pressed='true'] { background: var(--c-texte); color: var(--c-fond); }
+  :global(html.js) .cliche__bascule { display: inline-flex; }
+  .cliche.est-scrub .cliche__bascule { display: none; }
+  /* Final 3 (F1 R4) : dès 1024 px, le cartouche se pose sur la photo, en bas à gauche (repère, dessin et texte tiennent
+     ensemble à 1366×768) ; sous 640 px, la légende-bouton passe sous la photo au lieu d'en couvrir le haut. */
+  @media (min-width: 1024px) {
+    .cliche[data-cliche] .cliche__panneau { position: absolute; z-index: 4; left: 0; bottom: 0; width: min(56%, 34rem); grid-template-columns: minmax(0, 1fr) !important; gap: 0.4rem; padding: 0.7rem 1rem 0.8rem; border-width: var(--trait) var(--trait) 0 0; box-shadow: 0 -14px 32px -22px rgb(21 21 21 / 0.55); }
+    .cliche[data-cliche] .cliche__inclus { grid-template-columns: minmax(0, 1fr) !important; font-size: var(--t-petit); }
+    .cliche[data-cliche] .cliche__liens { font-size: var(--t-petit); }
+  }
+  @media (max-width: 639px) {
+    .cliche[data-cliche] .cliche__dessin { margin-bottom: 3.25rem; }
+    .cliche__bascule { top: calc(100% + 0.5rem); border: var(--trait) solid var(--c-texte); max-width: 100%; }
+  }
+  @media (min-width: 640px) { .cliche__panneau { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .cliche__inclus { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; } }
+  /* Révision 1 : le cartouche se pose toujours sous le dessin (il ne couvre plus l'étage ni la toiture). */
+
+  /* Bascule animée (sous 1200 px ou écran bas) : la coupe glisse de 51 % à 0 (0,9 s), le trait gagne tout le cadre,
+     puis les repères apparaissent ; au retour, la coupe revient au pilier d'angle. */
+  .cliche.est-anime .cliche__calque:not(.cliche__cibles) { transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.25, 1); }
+  .cliche.est-anime .cliche__dessin::after { transition: left 0.9s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.2s 0.9s; }
+  .cliche.est-anime[data-vue='photo'] .cliche__dessin::after { transition: left 0.9s cubic-bezier(0.65, 0, 0.25, 1), opacity 0s; }
+  .cliche.est-anime[data-vue='trait'] .cliche__repere span { animation: pose 0.3s ease-out 0.95s backwards; }
+  @keyframes pose { from { opacity: 0; scale: 0.6; } }
+
+  /* Révision 2 (F1) : mouvement réduit = même composition qu'en mouvement normal (photo seule avec ses repères,
+     cartouche fermé, bouton de bascule) ; seuls les fondus et glissements sont retirés. */
+  @media (prefers-reduced-motion: reduce) {
+    .cliche, .cliche * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script>
+  type Cliche = { vue: (trait: boolean) => void; activer: (id: string | null) => void; fin: (trait: boolean) => void };
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement & { cliche?: Cliche }>('[data-cliche]').forEach((c) => {
+    const dessin = c.querySelector<HTMLElement>('.cliche__dessin')!;
+    const voile = c.querySelector<SVGPathElement>('.cliche__voile')!;
+    const bascule = c.querySelector<HTMLButtonElement>('.cliche__bascule')!;
+    const zones = [...c.querySelectorAll<SVGPathElement>('.cliche__zone')];
+    const reperes = [...c.querySelectorAll<HTMLButtonElement>('[data-repere]')];
+    const panneaux = [...c.querySelectorAll<HTMLElement>('[data-panneau]')];
+    const liens = [...document.querySelectorAll<HTMLAnchorElement>('[data-liste-services] .services__lien')];
+    const largeur = Number(c.dataset.largeur);
+    // Épaisseur constante de 1,25 px en unités du dessin (le calque garde le ratio de la photo).
+    new ResizeObserver(([e]) => {
+      const l = e.contentRect.width;
+      if (l > 0) { c.style.setProperty('--k', String(largeur / l)); c.classList.add('est-mesure'); }
+    }).observe(dessin);
+    const activer = (id: string | null) => {
+      const zone = zones.find((z) => z.dataset.zone === id);
+      voile.setAttribute('d', voile.dataset.cadre! + (zone?.getAttribute('d') ?? ''));
+      zones.forEach((z) => z.classList.toggle('est-active', z === zone));
+      reperes.forEach((r) => r.setAttribute('aria-expanded', String(r.dataset.repere === id)));
+      panneaux.forEach((p) => (p.hidden = p.dataset.panneau !== id));
+      const service = zone?.dataset.service;
+      liens.forEach((a) => a.classList.toggle('est-actif', !!service && a.getAttribute('href')!.endsWith(`/services/${service}/`)));
+    };
+    const vue = (trait: boolean) => {
+      c.dataset.vue = trait ? 'trait' : 'photo';
+      bascule.setAttribute('aria-pressed', String(trait));
+      bascule.textContent = (trait ? bascule.dataset.revoir : bascule.dataset.voir)!;
+      activer(trait ? zones[0]?.dataset.zone ?? null : null);
+    };
+    c.cliche = { vue, activer, fin: (trait) => { if (trait !== (c.dataset.vue === 'trait')) vue(trait); } };
+    bascule.addEventListener('click', () => { c.classList.add('est-anime'); vue(c.dataset.vue !== 'trait'); });
+    zones.forEach((z) => z.addEventListener('click', () => { if (c.dataset.vue !== 'trait') vue(true); activer(z.dataset.zone!); }));
+    // Révision 1 : la photo entière porte ses repères dès le chargement ; un repère passe au trait, rallume sa partie
+    // en photo et ouvre son cartouche sous le dessin (ramené dans l'écran s'il en sort).
+    reperes.forEach((r) => r.addEventListener('click', () => {
+      if (c.dataset.vue !== 'trait') { c.classList.add('est-anime'); vue(true); }
+      // Final 2 (F2) : plus de défilement automatique (le titre restait sous l'en-tête à 1366×768).
+      activer(r.dataset.repere!);
+    }));
+    // La liste des services pilote aussi le dessin : survol ou focus d'un service qui a sa partie sur l'annexe.
+    liens.forEach((a) => {
+      const zone = zones.find((z) => a.getAttribute('href')!.endsWith(`/services/${z.dataset.service}/`));
+      if (!zone) return;
+      const ouvrir = () => { if (c.dataset.vue === 'trait') activer(zone.dataset.zone!); };
+      a.addEventListener('mouseenter', ouvrir);
+      a.addEventListener('focus', ouvrir);
+    });
+    c.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && c.dataset.vue === 'trait' && !c.classList.contains('est-scrub') && !reduit) { vue(false); bascule.focus(); }
+    });
+  });
+</script>

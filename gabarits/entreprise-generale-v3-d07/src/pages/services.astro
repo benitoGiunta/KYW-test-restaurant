@@ -1,0 +1,69 @@
+---
+// Les six services par catégories, chacun avec sa partie de la maison en aplat.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import Photo from '../components/Photo.astro';
+import { categories, servicesOrdonnes, photoDe, partieDe } from '../data/parties';
+import { projetsDe } from '../data/reperes';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+---
+<Base title="Services" type="service" ariane={ariane}
+  service={{ nom: servicesOrdonnes[0].nom, description: servicesOrdonnes[0].resume }}
+  description={fr(`Rénover, construire, aménager : ce que comprend chaque service ${de(e.nom)}, partie de la maison par partie.`)}>
+  <section class="section cat-tete">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Repérez la partie de votre maison, puis ouvrez la page du travail qui vous occupe.')}</p>
+    </div>
+  </section>
+  {categories.map((c, i) => (
+    <section class:list={['section', 'cat', `cat--${i}`]}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{c.nom}</h2>
+        <ul class="cat__liste">
+          {c.services.map((id) => {
+            const s = site.services!.find((x) => x.id === id)!;
+            return (
+              <li class="cat__item" id={id} style={`--t: var(--c-${partieDe(id)?.teinte ?? 'sable'})`}>
+                <h3><a href={u(`/services/${id}/`)}>{s.nom}<span aria-hidden="true"> →</span></a></h3>
+                {photoDe(id) && <div class="cat__photo"><Photo src={photoDe(id)!} sizes="(min-width: 900px) 40vw, 100vw" /></div>}
+                {(projetsDe(id) ?? s.resume) && <p>{projetsDe(id) ?? s.resume}</p>}
+                {s.inclus && <ul class="cat__inclus">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  ))}
+  {principal && (
+    <section class="section cat-fin">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Plusieurs parties de la maison ?')}</h2>
+        <p>{fr('Le formulaire commence par le type de travaux ; le reste tient en quelques lignes, photos bienvenues.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a></p>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .cat--1 { background: var(--c-papier); }
+  .cat--2 { background: var(--c-sable); }
+  .cat__liste { display: grid; gap: calc(var(--u) * 5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .cat__item { display: grid; gap: var(--u); align-content: start; }
+  .cat__item h3 { font-size: var(--t-l); }
+  .cat__item h3 a { display: inline-flex; min-height: 44px; align-items: center; }
+  .cat__item h3 { border-top: 4px solid var(--t); padding-top: calc(var(--u) * 0.5); }
+  .cat__photo { border-radius: var(--rayon); overflow: clip; aspect-ratio: 16 / 9; box-shadow: var(--ombre-photo); }
+  .cat__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Jury final 3 (F2) : en-tête de page resserré, premier métier nommé en entier au premier écran. */
+  .cat-tete { padding-bottom: calc(var(--u) * 1.5); }
+  .cat--0 { padding-top: calc(var(--u) * 1.5); }
+  .cat-fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
+  .cat__inclus li { padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
+</style>

@@ -1,0 +1,81 @@
+---
+// Registre : « J'ai … » dont les fins filtrent la grille par service (HTML et CSS seuls, :has).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { SITUATIONS, serviceParId } from '../../data/choix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import { horsService } from '../../data/couvertures';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const liens = (id: string) => liste.filter((r) => !horsService(r.slug, id) && r.photos?.some((p) => site.actifs[p]?.services?.includes(id)));
+const filtres = SITUATIONS.filter((s) => liens(s.id).length);
+const regles = filtres.map((f) => {
+  const garder = liens(f.id).map((r) => `:not(:has(a[href$="/${r.slug}/"]))`).join('');
+  return `.registre:has(#f-${f.id}:checked) .rangee__carte${garder} { display: none; }`;
+}).join('\n');
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0]?.photos?.[0]}
+  description={fr('Les chantiers de l’entreprise, à filtrer selon votre situation : salle de bain, annexe, terrasse, mur à ouvrir, toiture ou maison.')}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Nos réalisations')}</h1>
+      <p class="chapeau">{fr('Nos chantiers, du gros œuvre aux finitions. Choisissez ce qui ressemble au vôtre.')}</p>
+    </div>
+  </section>
+
+  <section class="section section--rose">
+    <div class="enveloppe registre">
+      <style is:inline set:html={regles}></style>
+      <fieldset class="registre__filtres">
+        <legend class="jai jai--grand">{fr('J’ai')} …</legend>
+        <label><input type="radio" name="situation" id="f-tout" checked /> <span>{fr('envie de tout voir')}</span></label>
+        {filtres.map((f) => (
+          <label><input type="radio" name="situation" id={`f-${f.id}`} /> <span title={serviceParId(f.id)?.nom}>{f.fin}</span></label>
+        ))}
+      </fieldset>
+      <RangeeRealisations slugs={liste.map((r) => r.slug)} max={99} titre={null} tout={null} class="rangee--grille" />
+    </div>
+  </section>
+  <script>
+    // Après un choix, les résultats montent sous les boutons du filtre (sinon, à 768 px de haut, seule la pointe d'une
+    // photo reste visible) ; aucun défilement si le haut du filtre est déjà sous l'en-tête.
+    const filtres = document.querySelector<HTMLFieldSetElement>('.registre__filtres');
+    filtres?.addEventListener('change', () => {
+      const top = filtres.getBoundingClientRect().top;
+      const entete = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 72;
+      if (top > entete + 24) filtres.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  </script>
+
+  <section class="section">
+    <div class="enveloppe">
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .registre { display: grid; gap: calc(var(--u) * 4); }
+  .par-service { display: grid; border-top: 1px solid var(--c-ligne); margin: 0; }
+  .par-service__ligne { display: grid; gap: 0.3rem; padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--c-ligne); }
+  .par-service dt { font-family: var(--f-titre); font-size: var(--t-m); font-weight: 600; }
+  .par-service dd { margin: 0; max-width: 60ch; }
+  .par-service dt a { display: inline-block; min-height: 24px; padding-block: 0.1rem; }
+  @media (min-width: 900px) { .par-service__ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--u) * 3); } }
+  .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; scroll-margin-top: calc(var(--entete-h, 4.5rem) + 1rem); }
+  .registre__filtres legend { padding: 0; margin-bottom: calc(var(--u) * 1.5); }
+  .registre__filtres label { position: relative; display: inline-flex; }
+  .registre__filtres input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .registre__filtres span { display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--c-ligne); border-radius: var(--rayon); font-weight: 600; }
+  .registre__filtres input:checked + span { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-sur-accent); }
+  .registre__filtres input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .registre :global(.rangee--grille .rangee__commandes) { display: none; }
+  .registre :global(.rangee--grille .rangee__tete) { display: none; }
+  .registre :global(.rangee--grille .rangee__piste) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); overflow: visible; row-gap: calc(var(--u) * 4); }
+</style>

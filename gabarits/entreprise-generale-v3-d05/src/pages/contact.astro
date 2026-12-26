@@ -1,0 +1,63 @@
+---
+// Devis : formulaire sur panneau crème, fond bois, coordonnées une par ligne. `?type=<service>` pré-choisit le type.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import CopierDemande from '../components/CopierDemande.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const types = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : décrivez vos travaux en quelques lignes ou appelez le ${tel?.texte}.`)}>
+  <section class="section section--serre fond-bois">
+    <div class="enveloppe pile">
+      <div class="pile contact__tete">
+        <FilAriane etapes={ariane} />
+        <h1>{p?.libelle_court ?? 'Contact'}</h1>
+        <p class="chapeau">{fr('Plans, photos de l’existant et priorités : plus la demande est précise, plus le devis peut être clair et détaillé.')}</p>
+      </div>
+      <div class="contact panneau">
+        <div class="contact__form">{p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />}</div>
+        <aside class="pile contact__infos" aria-label="Autres moyens de contact">
+          {tel && <p><a class="contact__tel" href={tel.href}>{tel.texte}</a></p>}
+          {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+          {e.email && <p class="contact__pj">{fr('Des plans ou des photos de l’existant ? Envoyez-les à cette adresse.')}</p>}
+          {adresse && <address>{adresse}</address>}
+          <Horaires />
+          {site.zone?.communes && (
+            <div class="contact__zone"><p class="contact__titre">{fr('Où nous intervenons')}</p><ul>{site.zone.communes.map((c) => <li>{c}</li>)}</ul></div>
+          )}
+        </aside>
+      </div>
+    </div>
+  </section>
+  <CopierDemande />
+  <script is:inline define:vars={{ types }}>
+    const voulu = types[new URLSearchParams(location.search).get('type')];
+    const liste = document.querySelector('.formulaire select');
+    if (voulu && liste) {
+      const option = [...liste.options].find((o) => o.textContent.trim() === voulu);
+      if (option) liste.value = option.value;
+    }
+  </script>
+</Base>
+
+<style>
+  /* Jury final 2 (F2) : une seule surface crème en deux colonnes séparées par un filet (plus de trois boîtes). */
+  .contact__tete { --c-discret: var(--c-encre); color: var(--c-encre); }
+  .contact__tete :global(a) { color: var(--c-encre); }
+  .contact { display: grid; gap: 2rem; align-items: start; }
+  .contact__infos { border-top: 1px solid var(--c-ligne); padding-top: 1.5rem; }
+  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; } .contact__form { padding-right: clamp(1.5rem, 3vw, 3rem); } .contact__infos { border-top: 0; padding-top: 0; padding-left: clamp(1.5rem, 3vw, 3rem); border-left: 1px solid var(--c-ligne); align-self: stretch; } }
+  .contact__tel { font-family: var(--f-titre); font-size: var(--t-xl); }
+  .contact__titre { font-family: var(--f-titre); font-size: var(--t-m); }
+  .contact__zone ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+  .contact__zone li { padding-block: 0.2rem; }
+</style>

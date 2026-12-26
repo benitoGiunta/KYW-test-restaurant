@@ -1,0 +1,113 @@
+/* d15 « Ce qui ne se voit plus » : bruns de terre, crème, bleu acier. Grain léger sur les fonds, jamais sur les photos. */
+@font-face { font-family: 'Source Serif 4'; src: url('../fonts-d15/source-serif.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Karla'; src: url('../fonts-d15/karla.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+
+h1, h2, h3, h4 { font-variation-settings: 'opsz' 60; letter-spacing: -0.01em; }
+body { letter-spacing: 0.01em; }
+
+.entete[data-fond='sombre'], .entete__panneau { background: var(--c-fond-sombre); }
+.entete__logo { font-family: var(--f-titre); font-size: var(--t-m); }
+.marque { display: inline-flex; align-items: center; gap: 0.6rem; overflow: visible; }
+.marque__signe { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; background: #2E2620; color: #EDE6DC; box-shadow: inset 0 -3px 0 var(--c-accent); font-family: var(--f-titre); font-weight: 600; font-size: 1.15rem; line-height: 1; }
+.marque__mot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 479px) { .marque__prefixe { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .entete__nom { font-size: 1.125rem; } }
+/* Jury final 3 (R8, F1) : relief. Chaque section sombre reçoit un plan de fond (dégradé vertical très doux et un filet
+   clair en tête) ; les photos posées sur brun ont un cadre crème fin et une ombre portée ; le formulaire et les fiches
+   du crème sont posés sur un plan plus clair. */
+.fouille { background-color: #231C17; box-shadow: inset 0 1px 0 rgb(237 230 220 / 0.07); }
+.terre { box-shadow: inset 0 1px 0 rgb(237 230 220 / 0.09), inset 0 24px 48px -32px rgb(0 0 0 / 0.5); }
+.creme { box-shadow: inset 0 18px 36px -30px rgb(35 28 23 / 0.35); }
+.fouille .panneau__vue img, .terre .sequence img, .fouille .fiche__galerie img, .fouille .fiche__couverture img { box-shadow: 0 0 0 1px rgb(237 230 220 / 0.12), 0 18px 40px -18px rgb(0 0 0 / 0.75); }
+.creme .devis .formulaire { padding: calc(var(--u) * 2.5); background-color: #F8F4EE; box-shadow: 0 1px 2px rgb(35 28 23 / 0.12), 0 12px 32px -16px rgb(35 28 23 / 0.3); }
+.creme .devis .champ input:not([type='radio'], [type='checkbox']), .creme .devis .champ select, .creme .devis .champ textarea { background: #FFFDF9; }
+
+.terre, .creme, .fouille { border-top: 0; }
+.section + .section { border-top: 0; }
+.terre { background-color: #2E2620; --c-fond: #2E2620; }
+.fouille { background-color: #231C17; }
+.creme { --c-fond: #EDE6DC; --c-texte: #231C17; --c-discret: #54493F; --c-ligne: rgb(35 28 23 / 0.2); --focus: var(--focus-clair); background-color: var(--c-fond); color: var(--c-texte); }
+.creme .bouton--principal { color: #15110E; }
+.creme .champ input:not([type='radio'], [type='checkbox']), .creme .champ select, .creme .champ textarea { background: #F8F4EE; }
+.terre, .fouille, .creme { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.04'/%3E%3C/svg%3E"); }
+
+/* Grille régulière de réalisations (R7) à la place de la rangée défilante. */
+.grille-six.rangee .rangee__piste { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; gap: calc(var(--u) * 3) calc(var(--u) * 2); }
+.grille-six.rangee .rangee__commandes { display: none; }
+@media (min-width: 640px) { .grille-six.rangee .rangee__piste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .grille-six.rangee .rangee__piste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Déroulé : trait et étape d'appel en bleu acier. */
+.deroule__rang { color: var(--c-discret); }
+
+/* Séquence des fiches : photos cadrées dans le cadre collant. */
+.sequence__cadre img, .sequence__photo-flux img { width: 100%; height: 100%; object-fit: cover; }
+
+.fin-devis { text-align: left; }
+.fin-devis .section__titre { margin-bottom: calc(var(--u) * 2); }
+
+/* ── Phase 2 : mouvement (verbe « descendre »). Une seule courbe pour tout le gabarit. ── */
+:root { --descente: cubic-bezier(0.22, 0.8, 0.24, 1); }
+
+/* Entrées : l'état caché ne dépend que de la classe .mv-pret, posée par motion/gsap.ts quand il prend la main
+   (sans JS, sans GSAP ou en mouvement réduit, tout reste visible). */
+html.motion:not(.mv-pret) [data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+html.motion [data-motion='decouvre']:not(.est-visible) { translate: none; }
+
+/* Boutons : un aplat descend du haut de la boîte (le bouton principal se remplit de crème sur brun, de terre sur crème). */
+.bouton, .entete__action { background-image: linear-gradient(var(--remplissage, rgb(237 230 220 / 0.14)), var(--remplissage, rgb(237 230 220 / 0.14))); background-repeat: no-repeat; background-position: 50% 0; background-size: 100% 0%; transition: background-size 0.35s var(--descente), color 0.25s ease, scale 0.15s ease; }
+.bouton--principal, .entete__action { --remplissage: #EDE6DC; }
+.creme .bouton { --remplissage: rgb(35 28 23 / 0.1); }
+.creme .bouton--principal { --remplissage: #15110E; }
+.bouton:hover, .entete__action:hover { opacity: 1; background-size: 100% 100%; }
+.creme .bouton--principal:hover { color: #EDE6DC; }
+.bouton:active, .entete__action:active { scale: 0.97; }
+
+/* Liens de texte : le soulignement descend d'un cran au survol. */
+.lien { text-underline-offset: 0.18em; text-decoration-thickness: 1px; transition: text-underline-offset 0.25s var(--descente), color 0.25s ease; }
+.lien:hover { text-underline-offset: 0.36em; }
+
+/* Navigation : un filet bleu se pose sous le lien survolé ; la page courante garde le sien. */
+.entete__nav a { background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 0 calc(100% - 0.55rem) / 0% 2px; transition: background-size 0.3s var(--descente); }
+.entete__nav a:hover { background-size: 100% 2px; }
+
+/* Réalisations : le cadre se resserre autour du chantier au survol, le nom se souligne. */
+.rangee__lien :is(img) { clip-path: inset(0); transition: clip-path 0.5s var(--descente); }
+.rangee__lien:is(:hover, :focus-visible) img { clip-path: inset(0.5rem); }
+
+/* Changement de page : fondu court (navigateurs qui gèrent les transitions de vue entre documents). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+}
+
+/* ── Phase 2b : la signature continue dans les pages intérieures ── */
+/* Rubrique du carnet (comme les catégories du panneau) : trait fin sur la largeur, nom de catégorie en petit. */
+.rubrique { border-top: 1px solid var(--c-ligne); padding-top: 0.6rem; font-size: var(--t-petit); color: var(--c-discret); letter-spacing: 0.04em; }
+/* Titre de page = la ligne active du panneau : filet bleu acier tracé de haut en bas à l'arrivée. */
+.titre-trace { position: relative; padding-left: 1rem; border-left: 3px solid var(--c-ligne); }
+.titre-trace::before { content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--c-accent); transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) { .titre-trace::before { animation: trace-filet 0.6s var(--descente) 0.15s both; } }
+@keyframes trace-filet { from { transform: scaleY(0); } }
+/* Blocs d'une page en lignes du panneau (Carnet.astro) : trait fin, filet bleu sur le bloc en cours de lecture. */
+.carnet > .carnet__bloc { position: relative; padding-left: 1rem; border-left: 3px solid var(--c-ligne); }
+.carnet > .carnet__bloc::before { content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--c-accent); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--descente); }
+.carnet--suivi > .carnet__bloc.est-active::before, .carnet--mobile > .carnet__bloc.est-vue::before { transform: scaleY(1); transform-origin: 50% 0; }
+
+/* Révision finale (revue de collection) : une réalisation seule garde la carte verticale (photo, nom, service
+   dessous, sans titre flottant) ; la rangée passe en deux colonnes ≥ 900 px, intertitre à gauche et carte à droite,
+   comme la galerie d'une seule photo de la fiche (aucune rangée aux deux tiers vide). */
+.grille-six.rangee:has(.rangee__carte:only-child) .rangee__piste { grid-template-columns: minmax(0, 1fr); }
+/* Jury final 3 : la carte seule devient une carte en largeur (photo 7/12, nom et texte à côté) ; deux cartes prennent
+   deux colonnes égales, sans troisième case vide. */
+@media (min-width: 900px) {
+  .rangee__carte:only-child .rangee__lien { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 3); align-content: end; }
+  .rangee__carte:only-child .rangee__lien > * { grid-column: 2; }
+  .rangee__carte:only-child .rangee__lien > :first-child { grid-column: 1; grid-row: 1 / span 6; align-self: start; }
+  .rangee__carte:only-child .rangee__nom { font-size: var(--t-l); align-self: end; }
+}
+@media (min-width: 640px) { .grille-six.rangee:has(.rangee__carte:nth-child(2):last-child) .rangee__piste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Jury final 3 (F3, F2) : les photos des combles, très sous-exposées, sont éclaircies à l'affichage. */
+img[src*='renovation-01'], img[src*='renovation-02'], img[src*='renovation-03'], img[src*='renovation-05'] { filter: brightness(1.55) contrast(1.06); }
+/* R8 relief : les cartes de réalisation posées sur le crème ont une ombre courte ; sur brun, un liseré clair. */
+.creme .rangee__carte .rangee__photo { box-shadow: 0 10px 28px -14px rgb(35 28 23 / 0.45); }
+.fouille .rangee__carte .rangee__photo, .terre .rangee__carte .rangee__photo { outline: 1px solid rgb(237 230 220 / 0.1); outline-offset: -1px; }

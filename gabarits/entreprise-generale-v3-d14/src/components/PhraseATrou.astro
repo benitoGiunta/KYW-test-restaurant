@@ -1,0 +1,155 @@
+---
+// Signature d14 (majeure, premier écran seulement) : un h1 « Entreprise générale à Malonne : j'ai … » dont la fin
+// change au choix du visiteur (révision finale 2 : plus d'avance automatique ni de Pause) ; photo et lien « Voir : … »
+// suivent. Pas d'aria-live sur le h1 : la situation choisie est portée par le bouton pressé.
+import Photo from './Photo.astro';
+import { e, parcoursPrincipal } from '../data/site';
+import { SITUATIONS, serviceParId, NOM_COURT } from '../data/choix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune;
+const metierLigne = fr(commune ? `Entreprise générale à ${commune}` : 'Entreprise générale');
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const jai = fr('J’ai');
+// La voix du visiteur est marquée par des guillemets (insécables) : l'entreprise ne parle pas d'elle.
+const OUVRE = '«\u00a0';
+const FERME = '\u00a0»';
+const premiere = SITUATIONS[0]!;
+/** Découpe une fin en blocs aux espaces simples (les insécables de choix.ts tiennent « salle de bain », « à refaire ») ;
+ *  un mot de deux lettres au plus se colle au suivant (« un mur »). */
+function blocs(fin: string): string[] {
+  const r: string[] = []; let attente = '';
+  for (const m of fin.split(' ').filter(Boolean)) {
+    if (m.length <= 2 || /^(une|des|les|mon|ma|mes)$/i.test(m)) { attente += (attente ? ' ' : '') + m; continue; }
+    r.push(attente ? `${attente} ${m}` : m); attente = '';
+  }
+  if (attente) r.push(attente);
+  return r;
+}
+---
+<div class="ouverture" data-ouverture>
+  <div class="ouverture__texte">
+    <div class="ouverture__zone" data-zone>
+      <h1 class="trouee">
+        <span class="trouee__metier">{metierLigne}</span>
+        <span class="trouee__pile">
+          <span class="trouee__vive">{OUVRE}{jai} <span class="trouee__trou" data-fin>{blocs(premiere.fin).map((b, k) => <Fragment>{k > 0 && ' '}<span class="mot" style={`--k:${k}`}><span class="mot__i">{b}</span></span></Fragment>)}</span>{FERME}</span>
+          {SITUATIONS.map((s) => <span class="trouee__reserve" data-reserve={`${OUVRE}${jai} ${blocs(s.fin).join(' ')}${FERME}`} aria-hidden="true"></span>)}
+        </span>
+      </h1>
+      <div class="choix" data-choix-groupe role="group" aria-label={fr('Choisir un service')}>
+        <ul class="choix__liste">
+          {SITUATIONS.map((s, i) => (
+            <li>
+              <button type="button" class="choix__bouton" data-choix={s.id} data-fin-texte={s.fin} data-blocs={JSON.stringify(blocs(s.fin))} data-service-nom={serviceParId(s.id)?.nom} aria-pressed={i === 0 ? 'true' : 'false'}><span class="choix__long">{serviceParId(s.id)?.nom ?? s.court}</span><span class="choix__court">{fr(NOM_COURT[s.id] ?? s.court)}</span></button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <p class="ouverture__actions">
+      <a class="bouton bouton--principal" href={u('/contact/')} data-devis-lien>{appel}</a>
+      <a class="bouton bouton--voir" href={u(`/services/${premiere.id}/`)} data-voir><span class="bouton--voir__texte">{fr('Voir :')}{'\u00a0'}<span data-voir-nom>{serviceParId(premiere.id)?.nom}</span></span><span class="bouton--voir__fleche" aria-hidden="true">→</span></a>
+    </p>
+  </div>
+  <div class="ouverture__vue" data-zone>
+    <div class="ouverture__photos">
+      {SITUATIONS.map((s, i) => (
+        <div class:list={['ouverture__photo', { 'est-active': i === 0 }]} data-photo={s.id}>
+          <Photo src={s.photo} alt={s.alt} position={s.position} sizes="(min-width: 900px) min(34vw, 520px), calc(100vw - 2rem)" prioritaire={i === 0} />
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mise en scène : les mots de l'ancienne fin montent hors de leur fenêtre, ceux de la nouvelle montent à leur place
+  // (verbe : compléter) ; la photo se découvre de bas en haut sur la précédente. Seul le visiteur change la situation
+  // (clic sur un choix ou balayage) : aucune avance automatique, donc ni jauge ni Pause.
+  const racine = document.querySelector<HTMLElement>('[data-ouverture]');
+  if (racine) {
+    const groupe = racine.querySelector<HTMLElement>('[data-choix-groupe]')!;
+    const liste = groupe.querySelector<HTMLElement>('.choix__liste')!;
+    const boutons = [...racine.querySelectorAll<HTMLButtonElement>('[data-choix]')];
+    const fin = racine.querySelector<HTMLElement>('[data-fin]')!;
+    const photos = [...racine.querySelectorAll<HTMLElement>('[data-photo]')];
+    const voir = racine.querySelector<HTMLAnchorElement>('[data-voir]');
+    const voirNom = racine.querySelector<HTMLElement>('[data-voir-nom]');
+    const zones = [...racine.querySelectorAll<HTMLElement>('[data-zone]')];
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+    let courant = 0;
+    let jeton = 0;
+    let finPrecedente = 0;
+
+    const mot = (b: string, _k: number) => `<span class="mot" style="--k:0"><span class="mot__i">${b}</span></span>`;
+    const ecrire = (b: HTMLButtonElement, entre: boolean) => {
+      fin.innerHTML = (JSON.parse(b.dataset.blocs!) as string[]).map(mot).join(' ');
+      fin.classList.toggle('entre', entre);
+      fin.classList.remove('vide');
+      // Le bouton pressé change avec la phrase, pas avant elle.
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    };
+
+    async function changerFin(b: HTMLButtonElement) {
+      const j = ++jeton;
+      if (reduit.matches) { ecrire(b, false); return; }
+      fin.getAnimations({ subtree: true }).forEach((a) => a.finish());
+      fin.classList.remove('entre');
+      fin.classList.add('vide');
+      const sorties = [...fin.querySelectorAll<HTMLElement>('.mot__i')].map((m, k) =>
+        m.animate([{ translate: '0 0' }, { translate: '0 -112%' }], { duration: 260, delay: 0 * k, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' }).finished.catch(() => {}));
+      await Promise.all(sorties);
+      if (j === jeton) ecrire(b, true);
+    }
+
+    function changerPhoto(id: string) {
+      const avant = photos.find((p) => p.classList.contains('est-active'));
+      const apres = photos.find((p) => p.dataset.photo === id);
+      if (!apres || avant === apres) return;
+      photos.forEach((p) => p.classList.remove('est-precedente', 'entre'));
+      avant?.classList.replace('est-active', 'est-precedente');
+      apres.classList.add('est-active');
+      if (!reduit.matches) apres.classList.add('entre');
+      clearTimeout(finPrecedente);
+      finPrecedente = window.setTimeout(() => avant?.classList.remove('est-precedente'), reduit.matches ? 0 : 900);
+    }
+
+    function montrer(i: number) {
+      courant = (i + boutons.length) % boutons.length;
+      const b = boutons[courant]!;
+      const id = b.dataset.choix!;
+      if (voir && voirNom) { voir.href = voir.href.replace(/services\/[^/]+\/$/, `services/${id}/`); voirNom.textContent = b.dataset.serviceNom ?? ''; }
+      changerPhoto(id);
+      changerFin(b);
+      // Rangée défilante (mobile) : le choix pressé reste dans la vue, sans faire défiler la page.
+      if (liste.scrollWidth > liste.clientWidth + 1) {
+        const cible = b.parentElement!.offsetLeft - (liste.clientWidth - b.offsetWidth) / 2;
+        liste.scrollTo({ left: Math.max(0, cible), behavior: reduit.matches ? 'auto' : 'smooth' });
+      }
+    }
+    /** Choix du visiteur : arrête l'avance et pré-remplit le devis (jamais l'avance automatique). */
+    function choisir(i: number) {
+      montrer(i);
+      const b = boutons[courant]!;
+      document.dispatchEvent(new CustomEvent('d14:situation', { detail: { id: b.dataset.choix, fin: b.dataset.finTexte, service: b.dataset.serviceNom } }));
+    }
+
+    boutons.forEach((b, i) => b.addEventListener('click', () => choisir(i)));
+    // Balayage tactile sur la phrase ou la photo (pas sur la rangée des choix, qui défile) : situation voisine.
+    let x0: number | null = null;
+    let y0 = 0;
+    zones.forEach((z) => {
+      z.addEventListener('touchstart', (ev) => {
+        x0 = liste.contains(ev.target as Node) ? null : ev.touches[0]!.clientX; y0 = ev.touches[0]!.clientY;
+      }, { passive: true });
+      z.addEventListener('touchend', (ev) => {
+        if (x0 === null) return;
+        const t = ev.changedTouches[0]!; const d = t.clientX - x0;
+        x0 = null;
+        if (Math.abs(d) > 48 && Math.abs(d) > Math.abs(t.clientY - y0) * 1.5) choisir(courant + (d < 0 ? 1 : -1));
+      }, { passive: true });
+    });
+  }
+</script>

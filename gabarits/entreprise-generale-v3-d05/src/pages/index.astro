@@ -1,0 +1,123 @@
+---
+// Accueil d05 : photo bord à bord et colonne crème, services en trois catégories, réalisations une à une dans leur
+// teinte, engagement sur bois, devis sur pierre.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Services from '../components/Services.astro';
+import ChampTeinte from '../components/ChampTeinte.astro';
+import Formulaire from '../components/Formulaire.astro';
+import CopierDemande from '../components/CopierDemande.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { ACCUEIL, SERVICES_D05, format } from '../data/d05';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+// Jury final 2 (F1) : direct-2593 restait la même prise qu'annexe-05 (héros de d08). Ouverture sur un chantier qu'aucun
+// autre gabarit que d13 n'ouvre : exterieur-01 (abords côté rue, muret, jardinières, allée pavée le long d'une façade
+// en pierre et brique ; finie, nette, largeur_max 1300 ; terrasse-01, inédite, est floue).
+// Jury final 3 (F1) : exterieur-01 (trottoir) ne montrait aucune construction ; exterieur-08 = volume neuf en brique
+// claire autour d'une cour pavée (maison-brique-claire, prise que n'ouvre aucun autre gabarit ; d03 ouvre ce chantier sur exterieur-07).
+const ouverture = 'photos/recadrages/exterieur-08.webp';
+// Colonne photo bornée pour ne jamais peindre au-delà de largeur_max (cover : largeur peinte = max(l, h × format)).
+const lmax = site.actifs[ouverture]?.largeur_max ?? 1600;
+const styleOuverture = `--o-lmax:${lmax}px;--o-hmax:${Math.floor(lmax / format(ouverture))}px`;
+const commune = e.adresse?.commune ?? null;
+// Révision 1 : le fait concret de la méthode (présence quotidienne) plutôt qu'un engagement sans preuve.
+const engagement = site.methode?.find((m) => /chantier/i.test(m.titre) && m.texte) ?? null;
+---
+<Base type="accueil" image={ouverture}
+  description={fr(`${e.nom} construit, rénove et agrandit à ${commune} et environs : gros œuvre, extensions, transformations et aménagements.`)}>
+  <section class="ouverture" style={styleOuverture}>
+    <div class="ouverture__photo"><Photo src={ouverture} sizes={`(min-width: 900px) min(60vw, ${lmax}px), 100vw`} prioritaire cadre={0.75} /></div>
+    <div class="ouverture__colonne">
+      <h1>{fr(`Construire et rénover à ${commune} avec une entreprise générale`)}</h1>
+      <p class="ouverture__sous">{fr('Gros œuvre, extensions, transformations, toiture et façade, aménagements intérieurs et extérieurs.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+        <a class="bouton" href="#realisations">{fr('Voir les réalisations')}</a>
+      </div>
+    </div>
+    <span class="ouverture__nuancier" aria-hidden="true"><span></span><span></span><span></span></span>
+  </section>
+
+  <section class="section liste-services fond-enduit" id="services">
+    <div class="enveloppe d05-services" data-motion="cascade">
+      <Services categories={categories} titre="Services" photos={Object.fromEntries(Object.entries(SERVICES_D05).map(([k, v]) => [k, v.photo]))} />
+    </div>
+  </section>
+
+  <ChampTeinte slugs={ACCUEIL} titre={fr('Réalisations')} id="realisations" />
+
+  {engagement && (
+    <section class="section fond-bois">
+      <div class="enveloppe engagement" data-motion>
+        <h2>{fr('Sur le chantier')}</h2>
+        <p>{fr('Chaque jour, Eric Depasse est sur le chantier et valide chaque étape.')}</p>
+      </div>
+    </section>
+  )}
+
+  {principal?.formulaire && (
+    <section class="section fond-pierre" id="devis">
+      <div class="enveloppe devis">
+        <div class="devis__tete" data-motion>
+          <h2 class="section__titre">{fr('Parlez-nous de vos travaux')}</h2>
+          {tel && <p><a class="devis__tel" href={tel.href}>{tel.texte}</a></p>}
+        </div>
+        <div class="panneau"><Formulaire champs={principal.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse /></div>
+        <CopierDemande />
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverture { display: grid; position: relative; }
+  /* Jury final 2 (F2, R8) : la couleur par matière dès le premier écran, en nuancier sans légende (brique, pierre,
+     bois) au bas de l'ouverture ; il remplace le filet pierre et sépare l'ouverture des services. */
+  .ouverture__nuancier { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 3fr 1.4fr; height: 0.75rem; }
+  .ouverture__nuancier span:nth-child(1) { background: var(--c-brique, #8E4B3A); }
+  .ouverture__nuancier span:nth-child(2) { background: var(--c-pierre); }
+  .ouverture__nuancier span:nth-child(3) { background: var(--c-bois); }
+  .ouverture__photo { height: 38svh; overflow: clip; }
+  .ouverture__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ouverture__colonne { display: grid; align-content: center; gap: 1.25rem; padding: 2rem var(--marge) 2.5rem; }
+  .ouverture h1 { font-size: clamp(2rem, 1rem + 3.2vw, 2.5rem); }
+  .ouverture__sous { font-size: var(--t-m); }
+  .ouverture .actions { margin-top: 0.5rem; }
+  @media (min-width: 900px) {
+    .ouverture { grid-template-columns: min(60%, var(--o-lmax)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: min(calc(100svh - var(--entete-h)), var(--o-hmax)); min-height: 32rem; }
+    .ouverture__photo { height: 100%; min-height: 0; }
+    .ouverture__colonne { padding: 2rem clamp(1.5rem, 3.3vw, 3rem); min-width: 0; container-type: inline-size; }
+    .ouverture h1 { font-size: clamp(2.25rem, 0.5rem + 3.6vw, 3.5rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+  }
+
+  /* Révision 1 : titre de section nettement au-dessus des noms (sous le h1).
+     Révision de collection (R8, flèche orpheline) : la flèche est collée au dernier mot par une insécable et posée en
+     inline (un inline-block partait seul à la ligne sous « transformations ») ; corps réduit (titres sur deux lignes
+     au plus à 1440), soulignement au survol et au focus seulement, déplacement de la flèche par padding. */
+  .d05-services :global(.section__titre) { font-size: clamp(1.75rem, 0.9rem + 1.9vw, 2.5rem); line-height: 1.1; }
+  .d05-services :global(.services__nom) { font-size: clamp(1.375rem, 1rem + 0.75vw, 1.75rem); text-decoration: none; }
+  .d05-services :global(.services__nom)::after { content: '\00a0\2192' / ''; display: inline; padding-left: 0.2em; transition: padding-left 0.25s; }
+  .d05-services :global(.services__lien:hover .services__nom), .d05-services :global(.services__lien:focus-visible .services__nom) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .d05-services :global(.services__lien:hover .services__nom)::after, .d05-services :global(.services__lien:focus-visible .services__nom)::after { padding-left: 0.4em; }
+  @media (prefers-reduced-motion: reduce) { .d05-services :global(.services__nom)::after { transition: none; } }
+  /* 900-1199 px : trois colonnes trop étroites pour la vignette à gauche (« transformations → » débordait de la page à
+     900-915 px) : vignette au-dessus du nom, en 3:2 sur la largeur de la colonne. */
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .d05-services :global(.services__lien--photo) { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+    .d05-services :global(.services__vignette) { aspect-ratio: 3 / 2; width: 100%; justify-self: stretch; }
+  }
+  .engagement { display: grid; gap: 1.25rem; }
+  .engagement h2 { font-size: 1.25rem; margin: 0; padding-top: 0.6rem; border-top: 2px solid var(--c-encre); justify-self: start; }
+  .engagement p { margin: 0; font-family: var(--f-titre); font-style: italic; font-weight: 400; font-size: clamp(1.75rem, 0.9rem + 1.9vw, 2.625rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; max-width: 24ch; }
+  @media (min-width: 900px) { .engagement { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: calc(var(--u) * 3); align-items: start; } }
+  .devis { display: grid; gap: 2rem; }
+  .devis__tete { display: grid; gap: 1rem; align-content: start; }
+  .devis__tete .section__titre { margin: 0; font-size: clamp(1.75rem, 0.9rem + 1.9vw, 2.5rem); }
+  .devis__tel { font-family: var(--f-titre); font-size: clamp(1.75rem, 0.9rem + 1.9vw, 2.5rem); }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+</style>

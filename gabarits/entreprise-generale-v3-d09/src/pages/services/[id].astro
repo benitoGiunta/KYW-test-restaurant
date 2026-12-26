@@ -1,0 +1,150 @@
+---
+// Page service (R6) : volet de la catégorie et nom en grand, ce que comprend le service, déroulé, réalisations, devis.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { categorieDe, nomCategorie, estFloue, CAPACITES, REPERES, TRAVAUX, ratioPhoto } from '../../data/gabarit';
+import { serviceDe } from '../../data/metier';
+import exemples from '../../data/client/exemples.json';
+import type { Service } from '../../data/types';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const devis = `/contact/?service=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const cat = categorieDe(s.id);
+const voisin = site.services?.find((x) => x.id !== s.id && cat?.services.includes(x.id)) ?? null;
+const capacites = CAPACITES[s.id] ?? [];
+const depuis = site.certifications?.find((c) => /capacit/i.test(c.nom))?.detail?.match(/depuis le ([^:]+)/)?.[1]?.trim() ?? null;
+const reperes = (REPERES[s.id] ?? []).map((x) => ({ q: fr(x.q), r: (exemples as any[]).find((m) => m.id === x.id)?.matiere as string | undefined })).filter((x) => x.r);
+const objet = s.nom.charAt(0).toLocaleLowerCase('fr') + s.nom.slice(1);
+// Révision p1 : d'abord les chantiers dont c'est le service principal, puis ceux qui en montrent une part.
+const reals = site.realisations ?? [];
+const principales = reals.filter((r) => serviceDe(r)?.id === s.id);
+const parts = reals.filter((r) => !principales.includes(r) && r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)));
+const liees = [...principales, ...parts].map((r) => r.slug).slice(0, 3);
+// Une seconde photo nette du service, à côté de la liste « Pour quels projets ».
+const base = (x?: string | null) => (x ?? '').replace(/^.*\//, '');
+// Jamais la couverture d'une réalisation montrée plus bas.
+const couvertures = new Set(reals.filter((r) => liees.includes(r.slug)).map((r) => base(r.photos?.[0])));
+const vue = Object.entries(site.actifs).find(([src, a]: [string, any]) => base(src) !== base(s.photo) && !couvertures.has(base(src)) && a?.services?.[0] === s.id && !estFloue(site.actifs, src) && (a?.largeur_max ?? 0) >= 700 && a?.phase === 'fini')?.[0]
+  ?? Object.entries(site.actifs).find(([src, a]: [string, any]) => base(src) !== base(s.photo) && !couvertures.has(base(src)) && a?.services?.includes(s.id) && !estFloue(site.actifs, src) && (a?.largeur_max ?? 0) >= 700)?.[0] ?? null;
+// Révision final2 : photo de tête bornée par largeur_max comme sur les fiches ; rénovation ouvre sur la longère
+// rénovée (transformation-08, vue aboutie), toiture et façade sur la façade en cours d’isolation (son propre travail).
+const lTete = Math.min((s.photo ? site.actifs[s.photo]?.largeur_max : null) ?? 1600, 1600);
+const rTete = s.photo ? ratioPhoto(s.photo) : 1.5;
+const etroite = lTete < 900;
+const styleTete = `--lmax: ${lTete}px; --hmax: ${Math.round(lTete / rTete)}px; --r: ${rTete.toFixed(3)}`;
+// Révision final2 (F2 contenu) : sous les cartes, ce qui a été fait dans ce domaine sur chaque chantier (table TRAVAUX,
+// vérifiée photo par photo), filtré par les mots du service ; un chantier sans ligne qui s'y rapporte n'a pas de ligne.
+const MOTS: Record<string, RegExp> = {
+  'toiture-facade': /toit|façade|parement|isolation|bardage|pignon|sous-face/i,
+  renovation: /ancienne|isolation|parement|pignon|poutre|plâtre|enduit/i,
+  extensions: /volume|élévation|annexe|baie|portique|parement/i,
+  'construction-neuve': /fondation|dalle|murs en blocs|pignons|terrassement|arche/i,
+  interieur: /douche|baignoire|vasque|plâtre|parquet|chape|salle de bain/i,
+  exterieur: /terrasse|allée|pavage|muret|perron|escalier|gabions|plage/i,
+};
+const faitIci = liees.map((slug) => ({ slug, titre: reals.find((r) => r.slug === slug)?.titre ?? slug, lignes: (TRAVAUX[slug] ?? []).filter((t) => MOTS[s.id]?.test(t)).slice(0, 3) })).filter((x) => x.lignes.length > 0);
+// Révision final3 (F2 contenu, R2) : la phrase de travaux va dans la carte du chantier ; plus de liste qui redit les titres.
+const notes = Object.fromEntries(faitIci.map((x) => [x.slug, fr(x.lignes.map((t, i) => (i ? t.charAt(0).toLocaleLowerCase('fr') + t.slice(1) : t)).join(' ; ') + '.')]));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
+  <div class:list={['diptyque charnieres', { 'diptyque--etroite': etroite }]} style={s.photo ? styleTete : undefined}>
+    {s.photo && <div class="diptyque__photo"><Photo src={s.photo} sizes={etroite ? `(min-width: 600px) min(${lTete}px, 46vw), min(100vw, ${lTete}px)` : '(min-width: 900px) max(58vw, 120vh), 100vw'} prioritaire /></div>}
+    <div class="diptyque__volet plan-aubergine">
+      <FilAriane etapes={ariane} />
+      {cat && <p class="sur-titre-categorie">{nomCategorie(cat)}</p>}
+      <h1>{s.nom}</h1>
+      {s.resume && <p class="chapeau">{s.resume}</p>}
+      <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+    </div>
+  </div>
+
+  {s.inclus && (
+    <section class="section">
+      <div class:list={['enveloppe projets', { 'projets--vue': !!vue }]}>
+       <div class="pile">
+        <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+        <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+        {capacites.length > 0 && (
+          <p class="capacites"><strong>{fr('Reconnue pour ces travaux')}</strong> {fr(`${capacites.join(' ; ')}. Accès à la profession enregistré à la Banque-Carrefour des Entreprises${depuis ? ` depuis le ${depuis}` : ''}.`)}</p>
+        )}
+        {voisin && (
+          <p>{fr('Dans le même domaine :')} <a href={u(`/services/${voisin.id}/`)}>{voisin.nom}</a></p>
+        )}
+       </div>
+       {vue && <figure class="projets__vue"><Photo src={vue} sizes="(min-width: 900px) 40vw, 100vw" /></figure>}
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section plan-safran">
+      <div class="enveloppe"><Deroule titre={fr('De la première discussion au chantier')} appel={{ libelle: appel, href: devis }} /></div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe liees-service liees-plafond"><RangeeRealisations slugs={liees} titre={fr('Déjà réalisé dans ce domaine')} class="grille-realisations" notes={notes} />
+      </div>
+    </section>
+  )}
+
+  {reperes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Bon à savoir')}</h2>
+        <div class="reperes charnieres">
+          {reperes.map((x) => (
+            <div class="repere">
+              <h3 class="repere__q">{x.q}</h3>
+              <p>{fr(x.r!)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section plan-nuit">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr(`Un projet ${de(objet)} ?`)}</h2>
+      <p>{fr('Décrivez-le en quelques lignes : ce type de travaux sera déjà choisi dans la demande.')}</p>
+      <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Révision final2 : cartes liées plafonnées (deux cartes de 637 px dépassaient largeur_max 500/600). */
+  .fait-ici { display: grid; gap: 0.75rem; max-width: 62rem; margin-top: calc(var(--u) * 3); padding-top: calc(var(--u) * 2); border-top: 2px solid var(--c-texte); }
+  .fait-ici div { display: grid; gap: 0.15rem; }
+  .fait-ici dt { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); }
+  .fait-ici dt a { display: inline-block; min-height: 24px; line-height: 1.3; padding-block: 2px; }
+  @media (min-width: 900px) { .fait-ici { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: calc(var(--u) * 3); } }
+  .inclus { display: grid; max-width: 52rem; border-top: 2px solid var(--c-texte); }
+  .inclus li { padding-block: 0.7rem; border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: var(--t-l); font-weight: 500; line-height: 1.2; }
+  .capacites { max-width: 60ch; padding: 0.9rem 1.1rem; border-left: 4px solid var(--c-safran); background: rgb(226 176 74 / 0.14); font-size: var(--t-m); line-height: 1.4; }
+  .capacites strong { display: block; font-family: var(--f-titre); font-weight: 600; }
+  .projets { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+  .projets__vue { margin: 0; outline: 2px solid var(--c-filet); }
+  .projets__vue :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 900px) { .projets--vue { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  .reperes { grid-template-columns: minmax(0, 1fr); }
+  .repere { display: grid; gap: 0.6rem; align-content: start; padding: 1.25rem var(--marge) 1.5rem; background: #3D1E3A; color: #F1ECE3; border-top: 2px solid #E2B04A; }
+  .repere p { max-width: 52ch; }
+  .repere__q { font-size: var(--t-m); line-height: 1.2; color: #F1ECE3; }
+  @media (min-width: 900px) { .reperes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

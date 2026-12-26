@@ -1,0 +1,123 @@
+---
+// Page service (R6) : aplat de catégorie (nom, ce que c'est, appel), pour quels projets, déroulé, réalisations, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site } from '../../data/site';
+import { PHOTO_SERVICE, categorieDuService, liseres, RECADRE_HAUT } from '../../data/categories';
+import type { Service } from '../../data/types';
+import { questions, etapesPage, finDeChantier, RELANCE_SERVICE, TITRE_DEROULE } from '../../data/pages';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const c = categorieDuService(s.id);
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+const devis = u(`/contact/?travaux=${s.id}`);
+// Jury final 3 : « Pour quels projets » illustré par une vue finie d'un chantier du service (autre que la photo de
+// tête), sans donnée de registre (l'accès à la profession n'est plus cité : jargon de registre, F1).
+const vueProjets = (() => {
+  const vues = (site.realisations ?? []).filter((r) => liees.includes(r.slug)).flatMap((r) => r.photos ?? []);
+  const k = vues.find((p) => { const a = site.actifs[p]; return a && p !== PHOTO_SERVICE[s.id] && a.services?.includes(s.id) && a.phase === 'fini' && !a.floue && a.cadre !== 'exclure_grand_format' && (a.largeur_max ?? 0) >= 600; });
+  return k ?? null;
+})();
+const lmaxProjets = vueProjets ? Math.min(site.actifs[vueProjets]?.largeur_max ?? 700, 700) : 0;
+const qr = questions(s.id);
+const fin = finDeChantier();
+const voisins = c.services.filter((id) => id !== s.id).map((id) => site.services?.find((x) => x.id === id)).filter((x) => x != null);
+---
+<Base title={s.nom} type="service" ariane={ariane} image={PHOTO_SERVICE[s.id]} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} à Malonne et environs : les travaux compris, le déroulé du chantier et des réalisations en photos.`)}>
+  <section class={`tete aplat-couleur plan--${c.id}`}>
+    <div class="enveloppe tete__grille">
+      <div class="tete__texte">
+        <FilAriane etapes={ariane} />
+        <h1 class="service__nom">{s.nom}</h1>
+        {s.resume && <p class="service__resume">{s.resume}</p>}
+        <p><a class="bouton bouton--clair" href={devis}>{fr('Demander un devis')}</a></p>
+      </div>
+      <figure class:list={['cadre-45', { 'cadre-45--haut': RECADRE_HAUT.has(PHOTO_SERVICE[s.id]) }]}><Photo src={PHOTO_SERVICE[s.id]} prioritaire sizes="(min-width: 900px) 30vw, calc(100vw - 2rem)" /></figure>
+    </div>
+  </section>
+
+  {s.inclus && (
+    <section class="section plan plan--creme plan--relief">
+      <div class="enveloppe">
+        <div class:list={['projets', { 'projets--photo': vueProjets }]}>
+          <div class="projets__texte">
+            <h2 class="section__titre">{fr('Pour quels projets')}</h2>
+            <ul class="service__inclus" style={`--cat: var(--cat-${c.id})`}>{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          </div>
+          {vueProjets && (
+            <figure class="projets__photo" style={`max-width: min(100%, ${lmaxProjets}px)`}><Photo src={vueProjets} sizes={`(min-width: 900px) min(38vw, ${lmaxProjets}px), min(100vw - 2rem, ${lmaxProjets}px)`} /></figure>
+          )}
+        </div>
+        {voisins.length > 0 && (
+          <p class="service__voisins">{fr(`Dans la famille « ${c.nom} », voir aussi : `)}{voisins.map((v, k) => <>{k > 0 && ', '}<a href={u(`/services/${v!.id}/`)}>{v!.nom}</a></>)}.</p>
+        )}
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section plan plan--ombre">
+      <div class="enveloppe">
+        <Deroule etapes={etapesPage(s.id)} titre={fr(TITRE_DEROULE[s.id] ?? 'Comment se passe le chantier')} />
+        {fin && <p class="service__fin"><strong>{fr('À la fin.')}</strong> {fin}</p>}
+        <p class="service__devis"><a class="bouton bouton--principal" href={u(`/contact/?travaux=${s.id}`)}>{fr('Demander un devis')}</a></p>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section plan plan--creme">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Chantiers de ce métier')} class={liees.length < 3 ? 'rangee--deux' : undefined} /></div>
+    </section>
+  )}
+
+  {qr.length > 0 && (
+    <section class="section plan plan--ombre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Vos questions sur ce métier')}</h2>
+        <dl class="service__questions">
+          {qr.map((x) => (<div class="intercalaire" style={`--cat: var(--cat-${c.id})`}><dt>{x.q}</dt><dd>{x.r}</dd></div>))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class={`section aplat-couleur plan--${c.id}`}>
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
+      <p class="service__relance">{fr(RELANCE_SERVICE[s.id] ?? 'Décrivez le bâtiment et ce que vous voulez changer.')}</p>
+      <p><a class="bouton bouton--clair" href={devis}>{fr('Demander un devis')}</a></p>
+    </div>
+  </section>
+  <style is:inline set:html={liseres()}></style>
+</Base>
+
+<style>
+  .service__nom { font-size: clamp(2.25rem, 1rem + 4.6vw, 5rem); line-height: 1.05; }
+  .service__resume { font-size: var(--t-m); max-width: 40ch; }
+  .service__inclus { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .projets { display: grid; gap: calc(var(--u) * 4); align-items: center; }
+  @media (min-width: 900px) { .projets--photo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 6%; } }
+  .projets__photo { margin: 0; justify-self: end; width: 100%; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45); border-bottom: 10px solid var(--cat, var(--c-or)); }
+  .projets__photo :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 1024px) { :global(.rangee.rangee--deux) { --rangee-n: 2; } }
+  .service__devis { margin-top: calc(var(--u) * 3); }
+  .service__voisins { margin-top: calc(var(--u) * 1); }
+  .service__fin { margin-top: calc(var(--u) * 3); max-width: 62ch; }
+  .service__relance { font-size: var(--t-m); max-width: 44ch; }
+  .service__questions { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); margin: 0; }
+  @media (min-width: 900px) { .service__questions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .service__questions dt { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
+  .service__questions dd { margin: calc(var(--u) * 1) 0 0; max-width: 52ch; }
+  .service__inclus li { padding: calc(var(--u) * 1.5) calc(var(--u) * 2); background: var(--c-fond, #fff); border-top: 6px solid var(--cat); box-shadow: 0 10px 24px -16px rgb(30 28 24 / 0.5); font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.25; }
+</style>

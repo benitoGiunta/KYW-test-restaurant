@@ -1,0 +1,436 @@
+/* d13 « Une question à la fois » : nuit, nuit claire, ambre, crème. Blocs pleins, sans filet ni arrondi. */
+h1, h2, h3, h4 { font-weight: 400; letter-spacing: -0.01em; }
+.section { padding-block: calc(var(--u) * 7); }
+.section + .section { border-top: 0; }
+.plan-bloc { background: var(--c-bloc); }
+.plan-creme { --c-texte: #12141a; --c-discret: #474a55; --c-ligne: rgb(18 20 26 / 0.2); --focus: #12141a; background: var(--c-creme); color: var(--c-texte); }
+.plan-nuit { background: var(--c-fond); }
+.bouton { font-weight: 600; }
+.entete__action { font-weight: 600; }
+.pied { background: var(--c-bloc); border-top: 0; }
+
+/* Demande */
+.demande { display: grid; gap: calc(var(--u) * 2); width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; padding-block: calc(var(--u) * 2) calc(var(--u) * 3); }
+.demande__segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.demande__segments li { position: relative; height: 6px; background: var(--c-bloc); overflow: clip; }
+.demande__segments li::after { content: ''; position: absolute; inset: 0; background: var(--c-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.demande__segments li.est-plein::after { transform: none; }
+/* Revue de collection (F1, R2) : pas de barre avant la première réponse (place gardée : rien ne saute à l'apparition). */
+.demande:not([data-commence]) .demande__segments { visibility: hidden; }
+.demande__tete { display: grid; gap: var(--u); justify-items: center; text-align: center; }
+.demande__tete h1 { font-size: clamp(2.125rem, 1.2rem + 3vw, 3.75rem); max-width: 22ch; }
+.demande__scene { display: grid; gap: calc(var(--u) * 2); justify-items: center; }
+.demande .formulaire { width: 100%; }
+.demande .formulaire form { max-width: none; justify-items: center; gap: calc(var(--u) * 2); }
+.demande .champ { width: min(100%, 36rem); justify-items: stretch; text-align: center; }
+.demande .champ--groupe { width: 100%; }
+.demande .champ label:not(.champ__option), .demande .champ legend, .demande__question { font-family: var(--f-titre); font-weight: 400; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.15; }
+.demande .champ legend { width: 100%; text-align: center; margin-bottom: var(--u); }
+.demande .champ__facultatif { font-family: var(--f-texte); font-size: var(--t-texte); }
+.demande .champ__options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.demande .champ__option { position: relative; justify-content: center; min-height: 56px; padding: var(--u) calc(var(--u) * 1.5); background: var(--c-bloc); font-weight: 600; text-align: center; cursor: pointer; line-height: 1.3; }
+.demande .champ__option input { position: absolute; opacity: 0; pointer-events: none; }
+.demande .champ__option { transition: background-color 0.2s ease, box-shadow 0.25s ease, color 0.2s ease, scale 0.12s ease; }
+.demande .champ__option:hover { background: #2b3145; box-shadow: inset 0 -4px 0 var(--c-accent); }
+.demande .champ__option:active { scale: 0.98; }
+.demande .champ__option:has(input:checked) { background: var(--c-accent); color: var(--c-sur-accent); box-shadow: none; }
+.demande .champ__option:has(input:focus-visible) { outline: var(--focus-epaisseur) solid var(--focus); outline-offset: 2px; }
+.demande .champ__option--autre { background: transparent; box-shadow: inset 0 0 0 2px var(--c-bloc); font-weight: 400; color: var(--c-discret); }
+.demande .champ__option--autre:hover { background: transparent; box-shadow: inset 0 0 0 2px var(--c-accent); color: var(--c-texte); }
+@media (min-width: 640px) { .demande .champ__options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .demande .champ__options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .demande [data-champ='type_travaux'] .champ__option { min-height: 96px; font-size: var(--t-m); }
+}
+.demande .champ input:not([type='radio']), .demande .champ textarea { background: var(--c-creme); color: #12141a; border: 0; min-height: 56px; text-align: left; --focus: var(--focus-sombre); }
+.demande .champ__erreur { font-size: var(--t-texte); }
+.demande .formulaire__note { text-align: center; }
+.demande__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 2); }
+.demande__appel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--u) calc(var(--u) * 3); max-width: none; }
+.demande__appel a { display: inline-flex; min-height: 44px; align-items: center; }
+.demande__recap { width: min(100%, 36rem); display: grid; gap: var(--u); text-align: center; }
+.demande__recap dl { display: grid; gap: 8px; text-align: left; }
+.demande__recap dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; background: var(--c-bloc); padding: 0.25rem 1rem; }
+.demande__recap dt { color: var(--c-discret); }
+.demande__ligne { min-height: 44px; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; cursor: pointer; overflow-wrap: normal; }
+.demande__ligne[data-vide] { font-weight: 400; text-decoration: underline; }
+.demande__joindre { font-family: var(--f-titre); font-size: var(--t-l); margin: var(--u) auto 0; }
+.demande .formulaire__succes { margin-inline: auto; text-align: center; justify-items: center; }
+
+/* Services : photo 3:2, nom en grand, une ligne */
+.services .services__categorie-nom { font-family: var(--f-titre); font-size: var(--t-m); color: var(--c-accent); }
+.services.services .services__liste { grid-template-columns: minmax(0, 1fr); border-top: 0; gap: calc(var(--u) * 3); }
+.services.services .services__item { border-bottom: 0; }
+.services.services .services__lien { padding: 0; align-content: start; }
+.services__photo { display: block; aspect-ratio: 3 / 2; overflow: clip; background: var(--c-fond); margin-bottom: var(--u); }
+.services__photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) { .services.services .services__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .services.services { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
+  .services.services .section__titre { grid-column: 1 / -1; margin: 0; }
+  .services.services .services__categorie { align-content: start; }
+  .services.services .services__liste { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Réalisations */
+.rangee.rangee .rangee__bouton { color: inherit; border-color: currentColor; background: transparent; border-radius: 0; }
+.rangee .rangee__nom { font-size: var(--t-m); }
+.rangee img.rangee__photo { aspect-ratio: 3 / 2; width: 100%; object-fit: cover; }
+.cartes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.carte a { display: grid; gap: 0.4rem; text-decoration: none; }
+.carte img { aspect-ratio: 3 / 2; width: 100%; object-fit: cover; }
+.carte h2, .carte h3 { font-size: var(--t-m); }
+.carte p { color: var(--c-discret); }
+
+/* Méthode : blocs, l'étape Échange porte l'appel */
+.deroule.deroule .deroule__flux { gap: 8px; }
+.deroule.deroule .deroule__etape { border-top: 0; background: var(--c-bloc); padding: calc(var(--u) * 2.5); }
+.deroule .deroule__titre { font-size: var(--t-l); }
+.plan-bloc .deroule.deroule .deroule__etape { background: var(--c-fond); }
+
+/* FAQ */
+.faq { max-width: 48rem; }
+.faq__titre { font-size: var(--t-xl); }
+
+/* Pages intérieures */
+.tete { padding-block: calc(var(--u) * 4) calc(var(--u) * 5); }
+.question { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
+.duo { display: grid; gap: calc(var(--u) * 4); align-items: start; }
+@media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.blocs { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.blocs li { background: var(--c-bloc); padding: var(--u) calc(var(--u) * 1.5); min-height: 56px; display: flex; align-items: center; }
+.plan-bloc .blocs li { background: var(--c-fond); }
+.plan-creme .blocs li { background: #fbf8f1; }
+.cadre-3-2 { --ratio: 3 / 2; }
+.coord { display: grid; gap: var(--u); }
+.coord a { display: inline-flex; min-height: 44px; align-items: center; }
+
+/* En-tête : le nom de l'entreprise n'est jamais tronqué (deux lignes en mobile, liens resserrés sous 1280). */
+@media (max-width: 479.98px) { .entete__nom { white-space: normal; line-height: 1.15; } .entete__rang { gap: 0.5rem; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .entete__nom { white-space: normal; line-height: 1.15; } .entete__nav ul { gap: 1rem; } .entete__nav a { white-space: nowrap; } }
+
+/* ---- Phase 2 : signature, états, mouvement ---- */
+/* Rappel des travaux choisis (questions 2 à 5) : un bouton qui ramène à « Quels travaux ? ». */
+.demande__rappel { margin: 0; max-width: none; color: var(--c-discret); }
+.demande__rappel .lien { min-height: 44px; color: inherit; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: color 0.2s, text-decoration-color 0.2s; }
+.demande__rappel .lien:hover { color: var(--c-texte); text-decoration-color: var(--c-accent); }
+
+/* Liens et boutons : soulignement qui s'écarte et passe à l'ambre ; bouton principal plus clair, sans transparence. */
+.demande__appel a, .demande__nav .lien, .faq a, .tete a.lien { text-underline-offset: 0.18em; transition: text-underline-offset 0.2s ease, text-decoration-color 0.2s ease; }
+.demande__appel a:hover, .demande__nav .lien:hover, .faq a:hover, .tete a.lien:hover { text-underline-offset: 0.34em; text-decoration-color: var(--c-accent); }
+.bouton { transition: background-color 0.2s ease, color 0.2s ease, translate 0.2s ease; }
+.bouton--principal:hover { opacity: 1; background: #f0cd6c; border-color: #f0cd6c; }
+.bouton:active { translate: 0 1px; }
+
+/* Récapitulatif : la ligne survolée prend la marge ambre (on la touche pour modifier la réponse). */
+.demande__recap dl div { transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.demande__recap dl div:has(.demande__ligne:hover) { background: #2b3145; box-shadow: inset 4px 0 0 var(--c-accent); }
+.demande__ligne:focus-visible { outline-offset: 4px; }
+
+/* Récapitulatif en bureau : lignes sur deux colonnes, coordonnées sur une rangée, envoi dans l'écran. */
+@media (min-width: 900px) {
+  .demande.est-au-recap .demande__recap { width: min(100%, 52rem); }
+  .demande.est-au-recap .demande__recap dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demande.est-au-recap .formulaire form { grid-template-columns: repeat(3, minmax(0, 16rem)); justify-content: center; column-gap: 8px; row-gap: var(--u); align-items: end; }
+  .demande.est-au-recap .formulaire form > :not([data-champ]) { grid-column: 1 / -1; }
+  .demande.est-au-recap .champ label:not(.champ__option) { font-size: var(--t-m); }
+  .demande.est-au-recap .demande__scene { gap: var(--u); }
+  .demande.est-au-recap .demande__joindre { font-size: var(--t-m); margin-top: 0; }
+}
+
+/* Services et réalisations : la photo s'approche, le nom se souligne d'ambre. */
+.services__photo img { transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.services__lien:hover .services__photo img { scale: 1.04; }
+.services__lien:hover .services__nom, .rangee__lien:hover .rangee__nom, .carte a:hover h2, .carte a:hover h3 { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+.rangee__lien :is(img, picture) { transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rangee__lien:hover :is(img, picture) { translate: 0 -4px; }
+
+/* Passage d'une question à l'autre (View Transition de 300 ms, posée par aller() sous html.motion) :
+   seule la scène de la question et la ligne d'appel sont capturées, le reste de la page ne fond pas. */
+html.d13-vt { view-transition-name: none; }
+html.d13-vt .demande__scene { view-transition-name: d13-question; }
+html.d13-vt .demande__appel { view-transition-name: d13-appel; }
+::view-transition-group(d13-question), ::view-transition-group(d13-appel) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* L'ancienne question part (120 ms) avant que la suivante arrive (200 ms) : jamais deux questions lisibles ensemble ;
+   le groupe coupe l'ancienne à sa hauteur, qui se replie vers celle de la question suivante. */
+::view-transition-group(d13-question) { overflow: clip; }
+::view-transition-old(d13-question) { animation: d13-sort 0.12s ease-in both; }
+::view-transition-new(d13-question) { animation: d13-entre 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both; }
+html[data-d13-sens='arriere']::view-transition-old(d13-question) { animation-name: d13-sort-retour; }
+html[data-d13-sens='arriere']::view-transition-new(d13-question) { animation-name: d13-entre-retour; }
+@keyframes d13-sort { to { opacity: 0; transform: translateY(-1rem); } }
+@keyframes d13-entre { from { opacity: 0; transform: translateY(1.75rem); } }
+@keyframes d13-sort-retour { to { opacity: 0; transform: translateY(1rem); } }
+@keyframes d13-entre-retour { from { opacity: 0; transform: translateY(-1.75rem); } }
+@media (max-width: 639.98px) {
+  @keyframes d13-sort { to { opacity: 0; transform: translateX(-2rem); } }
+  @keyframes d13-entre { from { opacity: 0; transform: translateX(2.5rem); } }
+  @keyframes d13-sort-retour { to { opacity: 0; transform: translateX(2rem); } }
+  @keyframes d13-entre-retour { from { opacity: 0; transform: translateX(-2.5rem); } }
+}
+
+/* Entrées en cascade sous la demande (mouvement/Cascade.astro) : le conteneur reste visible (masquage M1 du socle
+   neutralisé), ses éléments montent un à un ; caché seulement si le script a posé .cascade__el. */
+html.motion [data-motion='cascade']:not(.est-visible) { opacity: 1; translate: none; }
+html.motion [data-motion='cascade'] .cascade__el { transition: opacity 0.55s ease var(--d, 0s), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+html.motion [data-motion='cascade']:not(.est-vu) .cascade__el { opacity: 0; translate: 0 1.25rem; }
+
+/* 390 : le premier écran garde « Voir les services » dans la vue (le téléphone est déjà dans l'en-tête, « Appeler »). */
+@media (max-width: 479.98px) {
+  .demande { gap: calc(var(--u) * 1.5); padding-top: calc(var(--u) * 1.5); }
+  .demande__tete h1 { font-size: clamp(1.875rem, 1.2rem + 3vw, 2.125rem); }
+  .demande__appel > span { display: none; }
+}
+
+/* Questions : à droite, la relance vers la demande (écho de la signature : une question en intertitre). */
+.duo-faq { display: grid; gap: calc(var(--u) * 4); }
+.duo-faq__relance { display: grid; gap: var(--u); align-content: start; justify-items: start; background: var(--c-fond); padding: calc(var(--u) * 3); }
+.duo-faq__relance a:not(.bouton) { display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; }
+@media (min-width: 900px) { .duo-faq { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; } .duo-faq__relance { position: relative; margin-top: calc(var(--u) * 6); } }
+
+/* Réponses : une flèche qui avance au survol (pointeurs fins seulement), en ambre ; sur fond ambre, couleur nuit. */
+@media (hover: hover) and (min-width: 900px) {
+  .demande :is([data-champ='type_travaux'], [data-champ='echeance']) .champ__option:not(.champ__option--autre)::after {
+    content: '→'; position: absolute; right: 0.9rem; bottom: 0.55rem; font-weight: 400; color: var(--c-accent);
+    opacity: var(--fleche-o, 0); translate: var(--fleche-x, -0.5rem) 0; transition: opacity 0.2s ease, translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .demande .champ__option:is(:hover, :has(input:checked)) { --fleche-o: 1; --fleche-x: 0px; }
+  .demande .champ__option:has(input:checked)::after { color: var(--c-sur-accent); }
+}
+
+/* ---- Phase 2b : pages intérieures ---- */
+/* Réponses en blocs (écho de la question de l'accueil) : même bloc, même flèche, même marge ambre au survol. */
+.reponses { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.5); }
+.reponses__liste { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+@media (min-width: 640px) { .reponses__liste { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+.reponses__bloc { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--u); min-height: 56px; padding: var(--u) calc(var(--u) * 1.5); background: var(--c-bloc); color: var(--c-texte); font-weight: 600; text-decoration: none; line-height: 1.3; transition: background-color 0.2s ease, box-shadow 0.25s ease; }
+.reponses__bloc::after { content: '→'; font-weight: 400; color: var(--c-accent); transition: translate 0.2s ease; }
+.reponses__bloc:hover { background: #2b3145; box-shadow: inset 0 -4px 0 var(--c-accent); }
+.reponses__bloc:hover::after { translate: 4px 0; }
+.reponses__bloc:active { scale: 0.98; }
+.reponses__bloc--autre { background: transparent; box-shadow: inset 0 0 0 2px var(--c-bloc); font-weight: 400; color: var(--c-discret); }
+.plan-bloc .reponses__bloc { background: var(--c-fond); }
+.plan-creme .reponses__bloc { background: #12141a; color: #ece7dd; }
+.plan-creme .reponses__bloc:hover { background: #2b3145; }
+.plan-creme .reponses__bloc--autre { background: transparent; color: #12141a; box-shadow: inset 0 0 0 2px #12141a; }
+.reponses__note { color: var(--c-discret); }
+.reponses__note a[href^='tel:'] { white-space: nowrap; display: inline-flex; min-height: 44px; align-items: center; }
+.tete .reponses { margin-top: var(--u); }
+
+/* Fiche : travaux (poste + ce que le chantier en montre), légende d'état sous les photos. */
+.blocs--travaux li { display: grid; align-content: center; gap: 0.15rem; }
+.blocs--travaux strong { font-weight: 600; }
+.blocs--travaux span { color: var(--c-discret); }
+.galerie figcaption { margin-top: 0.4rem; color: var(--c-discret); font-size: var(--t-petit); }
+.recit { max-width: 40rem; }
+
+/* Service : un poste par ligne, relié aux chantiers qui le montrent. */
+.postes { display: grid; gap: 8px; max-width: 56rem; }
+.postes li { display: grid; gap: 0.25rem; padding: var(--u) calc(var(--u) * 1.5); background: #fbf8f1; }
+@media (min-width: 900px) { .postes li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+@media (min-width: 900px) { .plan-creme .postes { margin-top: 2.5rem; } }
+.postes strong { font-weight: 600; }
+.postes span, .capacites { color: var(--c-discret); }
+.postes a, .voisins a { display: inline-flex; min-height: 24px; align-items: center; }
+.questions-service { display: grid; gap: calc(var(--u) * 2); max-width: 48rem; }
+.questions-service dt { font-family: var(--f-titre); font-size: var(--t-m); }
+.questions-service dd { margin: 0.3rem 0 0; color: var(--c-discret); }
+.plan-nuit .postes li { background: var(--c-bloc); }
+.plan-creme .capacites, .plan-creme .postes span { color: #474a55; }
+
+/* ── Révision 1 (jury 1) ─────────────────────────────────────────────────────────────────────────────── */
+/* Héros d'accueil : la question à gauche, une photo de chantier à droite qui suit la réponse (F1). */
+.demande__photo { margin: 0; position: relative; overflow: clip; aspect-ratio: 3 / 2; background: var(--c-bloc); }
+.demande__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demande__mode { margin: 0; text-align: center; color: var(--c-discret); font-size: 0.9375rem; max-width: none; }
+.demande__mode a, .demande__copie a { color: var(--c-texte); }
+.demande__copie { display: grid; gap: var(--u); justify-items: center; text-align: center; padding: calc(var(--u) * 2); background: var(--c-bloc); }
+.demande__copie p { margin: 0; max-width: 52ch; }
+@media (min-width: 1024px) {
+  .demande:has(.demande__photo) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); align-items: start; }
+  .demande:has(.demande__photo) > :not(.demande__photo, .demande__segments, template) { grid-column: 1; }
+  .demande:has(.demande__photo) > .demande__segments { grid-column: 1 / -1; }
+  .demande:has(.demande__photo) > .demande__photo { grid-column: 2; grid-row: 2 / span 5; align-self: stretch; aspect-ratio: auto; min-height: 26rem; max-height: calc(100svh - var(--entete-h) - var(--u) * 6); }
+  .demande:has(.demande__photo) .demande__tete { justify-items: start; text-align: left; }
+  .demande:has(.demande__photo) .demande__tete h1 { font-size: clamp(2.125rem, 1rem + 1.9vw, 2.75rem); max-width: 20ch; }
+  .demande:has(.demande__photo) .formulaire form { justify-items: stretch; }
+  .demande:has(.demande__photo) .champ { width: 100%; text-align: left; }
+  .demande:has(.demande__photo) .champ legend { text-align: left; }
+  .demande:has(.demande__photo) .demande__appel, .demande:has(.demande__photo) .demande__mode { justify-content: flex-start; text-align: left; }
+  .demande:has(.demande__photo) .demande__nav { justify-content: flex-start; }
+}
+/* Réponses : six services en grille régulière, « Autre chose » sur toute la rangée, contraste d'un choix actif (F2). */
+@media (min-width: 640px) { .demande [data-champ='type_travaux'] .champ__option--autre { grid-column: 1 / -1; } }
+@media (min-width: 900px) {
+  .demande [data-champ='type_travaux'] .champ__options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .demande [data-champ='type_travaux'] .champ__option { min-height: 84px; }
+  .demande [data-champ='type_travaux'] .champ__option--autre { min-height: 56px; }
+}
+.demande .champ__option--autre { background: var(--c-bloc); color: var(--c-texte); font-weight: 600; box-shadow: inset 0 0 0 2px var(--c-accent); }
+.demande .champ__option--autre:hover { background: #2b3145; color: var(--c-texte); }
+/* Dès la deuxième question, le titre se réduit à une ligne discrète (F2). */
+.demande.est-pilote:not([data-etape='0']) .demande__tete h1 { font-family: var(--f-texte); font-size: 0.9375rem; line-height: 1.4; color: var(--c-discret); max-width: none; font-weight: 400; letter-spacing: 0; }
+/* Fiche : la vue aboutie en tête, jamais au-delà de sa largeur_max (F1, F2). */
+.tete__photo { width: min(100%, var(--lmax)); justify-self: end; }
+.tete__photo.tete__photo { aspect-ratio: auto !important; }
+.tete__photo img { display: block; width: 100%; height: auto; }
+@media (max-width: 899.98px) { .tete__photo { justify-self: start; } }
+.galerie figure { max-width: 31.25rem; }
+/* Progression des fiches : étapes resserrées en blocs pleins (F1, ~40 vh par étape). */
+.sequence .sequence__etape.sequence__etape { background: var(--c-fond); padding: calc(var(--u) * 2) calc(var(--u) * 2.5); border-left-width: 4px; }
+@media (min-width: 900px) {
+  html.motion .sequence--photos .sequence__etape.sequence__etape { min-height: 40svh; }
+  html.motion .sequence--photos .sequence__cadre.sequence__cadre { height: min(60svh, calc(100svh - var(--entete-h) - var(--u) * 6)); }
+}
+
+/* ── Révision 2 (jury 2) ─────────────────────────────────────────────────────────────────────────────── */
+/* Héros : h1 court (« Entreprise générale à … »), la question en sous-titre net, « Autre chose » neutre, un seul
+   téléphone (celui de l'en-tête), photo dans un cadre fixe qui ne change plus de hauteur d'une question à l'autre. */
+.demande__appel > span { display: none; }
+.demande [data-champ='type_travaux'] legend { font-family: var(--f-texte); font-weight: 600; font-size: var(--t-m); line-height: 1.3; letter-spacing: 0; }
+.demande .champ__option--autre { background: transparent; color: var(--c-texte); font-weight: 400; box-shadow: inset 0 0 0 1px #3a4052; }
+.demande .champ__option--autre:hover { background: var(--c-bloc); }
+.demande [data-champ='type_travaux'] .champ__options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.demande [data-champ='type_travaux'] .champ__option--autre { grid-column: 1 / -1; }
+.demande .champ__option { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 24px -18px rgb(0 0 0 / 0.8); }
+.demande__photo { box-shadow: 0 30px 60px -34px rgb(0 0 0 / 0.85); }
+@media (max-width: 1023.98px) {
+  .demande > .demande__segments, .demande > .demande__tete, .demande > .demande__photo { order: -1; }
+  .demande > .demande__photo { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 639.98px) {
+  .demande [data-champ='type_travaux'] .champ__option { min-height: 64px; padding: 0.625rem 0.75rem; font-size: 0.9375rem; line-height: 1.25; }
+  .demande > .demande__photo { aspect-ratio: 2 / 1; }
+}
+@media (min-width: 900px) { .demande [data-champ='type_travaux'] .champ__options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .demande:has(.demande__photo) > .demande__photo { grid-row: 2 / span 4; align-self: start; aspect-ratio: 1 / 1; min-height: 0; max-height: none; }
+  .demande:has(.demande__photo) .demande__tete h1 { font-size: clamp(2.5rem, 1rem + 2.6vw, 3.5rem); max-width: 18ch; }
+  .demande:has(.demande__photo) .demande__scene, .demande:has(.demande__photo) .demande__copie, .demande:has(.demande__photo) .demande__rappel { justify-items: stretch; text-align: left; }
+  .demande:has(.demande__photo) .demande__recap, .demande:has(.demande__photo) .demande__question { text-align: left; }
+}
+/* Services : rangées alignées d'une catégorie à l'autre (sous-grille), nom de catégorie lisible sous un filet ambre. */
+.services .services__categorie-nom { font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); padding-top: calc(var(--u) * 0.75); border-top: 3px solid var(--c-accent); justify-self: start; }
+@media (min-width: 900px) {
+  .services.services { grid-template-rows: auto auto auto; row-gap: calc(var(--u) * 3); }
+  .services.services .services__categorie { grid-row: span 3; grid-template-rows: subgrid; gap: 0; row-gap: calc(var(--u) * 3); }
+  .services.services .services__liste { display: contents; }
+}
+/* Pages service : appel net et lien vers les réalisations, texte de présentation, note lisible sur crème. */
+.tete .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2.5); margin-top: var(--u); }
+.tete .actions .lien { display: inline-flex; min-height: 44px; align-items: center; }
+.presentation { max-width: 68ch; }
+.plan-creme .reponses__note { color: #474a55; }
+/* Fin de fiche : « Autre chose » lisible (ne paraît plus désactivé). */
+.reponses__bloc--autre { color: var(--c-texte); box-shadow: inset 0 0 0 1px #3a4052; }
+/* Galerie des fiches : une ou deux vues remplissent la bande au lieu d'une vignette à gauche du vide. */
+.galerie figure { max-width: min(100%, var(--lmax, 31.25rem)); }
+@media (min-width: 640px) { .galerie.galerie--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.galerie.galerie--1 { grid-template-columns: minmax(0, 1fr); }
+.galerie.galerie--1 figure { margin-inline: auto; }
+.galerie img { display: block; width: 100%; height: auto; }
+/* Séquence : étapes en blocs serrés (plus de grands cadres vides), texte plus grand, photo plus grande. */
+.sequence .sequence__texte.sequence__texte { font-size: var(--t-m); line-height: 1.45; }
+@media (min-width: 900px) {
+  html.motion .sequence.sequence--photos .sequence__corps.sequence__corps.sequence__corps { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  html.motion .sequence.sequence--photos .sequence__etape.sequence__etape.sequence__etape { min-height: 0; align-content: start; }
+  html.motion .sequence.sequence--photos .sequence__etapes.sequence__etapes.sequence__etapes { gap: 30svh; padding-block: 8svh 26svh; }
+  html.motion .sequence.sequence--photos .sequence__cadre.sequence__cadre.sequence__cadre { height: min(72svh, calc(100svh - var(--entete-h) - var(--u) * 5)); }
+}
+
+/* ── Révision finale 2 (26/12/2026) ─────────────────────────────────────────────────────────────── */
+/* Fiche : étapes empilées, chaque photo à côté de son texte, à son ratio et sous largeur_max (F1 n° 10, F2 n° 1, R4).
+   Les étapes sont reliées par un filet continu qui part du texte (R5 : flux lisible, jamais une grille 2×2). */
+.etapes-fiche { display: grid; gap: calc(var(--u) * 4); list-style: none; padding: 0; margin: 0; }
+.etapes-fiche__etape { display: grid; gap: calc(var(--u) * 1.5); align-items: center; }
+.etapes-fiche__photo { max-width: var(--lmax); width: 100%; }
+.etapes-fiche__photo img { display: block; width: 100%; height: auto; box-shadow: 0 24px 48px -30px rgb(0 0 0 / 0.8); }
+.etapes-fiche__texte { position: relative; padding-left: calc(var(--u) * 2); border-left: 2px solid var(--c-ligne); }
+.etapes-fiche__etape:last-child .etapes-fiche__texte { border-left-color: var(--c-accent); }
+.etapes-fiche__texte h3 { font-size: var(--t-l); line-height: 1.15; margin: 0 0 0.5rem; }
+.etapes-fiche__texte p { max-width: 44ch; margin: 0; }
+@media (min-width: 900px) {
+  .etapes-fiche__etape { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); }
+  .etapes-fiche__photo { justify-self: end; }
+}
+/* Page service : texte à gauche, postes à droite (F2 n° 14, plus de tiers droit vide). */
+.comprend { display: grid; gap: calc(var(--u) * 3); }
+@media (min-width: 1024px) {
+  .comprend { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 5); align-items: start; }
+  .plan-creme .comprend .postes { margin-top: 0; max-width: none; }
+  .comprend .postes li { grid-template-columns: minmax(0, 1fr); }
+}
+/* Deux réalisations seulement : deux grandes vignettes, pas deux tiers sur trois (F2 n° 14). */
+@media (min-width: 900px) { .rangee:has(.rangee__carte:nth-child(2):last-child) { --rangee-n: 2; } .rangee:has(.rangee__carte:nth-child(2):last-child) .rangee__piste { max-width: 72rem; } }
+/* Quatre travaux : 2×2 jusqu'à 1280, quatre colonnes au-delà (F3 n° 20). */
+.blocs--travaux:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1280px) { .blocs--travaux:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .blocs--travaux:has(> li:nth-child(4):last-child) { grid-template-columns: minmax(0, 1fr); } }
+/* Contact : trois conseils empilés, horaires avec les coordonnées (F2 n° 13). */
+.blocs.blocs--empiles { grid-template-columns: minmax(0, 1fr); }
+.coord .horaires, .coord > :last-child { margin-top: calc(var(--u) * 2); }
+/* Réalisations : filtres à la ligne en mobile (F3 n° 19). */
+.tete .filtre.filtre { flex-wrap: wrap; overflow-x: visible; min-width: 0; }
+/* Accueil : déroulé relié verticalement, à côté d'une photo de chantier (F2 n° 17). */
+.deroule-photo { display: grid; gap: calc(var(--u) * 4); align-items: center; }
+.deroule-photo__vue { margin: 0; max-width: 1200px; }
+.deroule-photo__vue img { display: block; width: 100%; height: auto; box-shadow: 0 30px 60px -34px rgb(0 0 0 / 0.85); }
+@media (min-width: 900px) { .deroule-photo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(var(--u) * 5); } }
+.deroule-photo .deroule--relie .deroule__flux { grid-auto-flow: row; grid-auto-columns: auto; gap: 0; }
+.deroule-photo .deroule--relie .deroule__etape { border-top: 0; border-left: 2px solid var(--c-ligne); padding: 0 0 calc(var(--u) * 3) calc(var(--u) * 3); }
+.deroule-photo .deroule--relie .deroule__etape:last-child { padding-bottom: 0; }
+.deroule-photo .deroule--relie .deroule__etape::before { content: ''; position: absolute; left: -7px; top: 0.35em; width: 12px; height: 12px; background: var(--c-ligne); }
+.deroule-photo .deroule--relie .deroule__etape--appel { border-left-color: var(--c-accent); }
+.deroule-photo .deroule--relie .deroule__etape--appel::before { background: var(--c-accent); }
+
+/* ── Révision finale 3 (26/12/2026) ───────────────────────────────────────────── */
+/* Demande : une colonne alignée à gauche, libellés en sans serif (F2 n° 12) ; faits de confiance sous le h1 (n° 15). */
+.demande__tete { justify-items: start; text-align: left; }
+.demande .formulaire form { justify-items: start; }
+.demande .champ { width: min(100%, 40rem); text-align: left; }
+.demande .champ--groupe { width: 100%; }
+.demande .champ label:not(.champ__option), .demande .champ legend, .demande.demande [data-champ='type_travaux'] legend { font-family: var(--f-texte); font-weight: 600; font-size: var(--t-m); line-height: 1.3; text-align: left; }
+.demande .champ__option { justify-content: flex-start; text-align: left; }
+.demande .formulaire__note, .demande__recap, .demande .formulaire__succes { text-align: left; justify-items: start; margin-inline: 0; }
+.demande__nav, .demande__appel { justify-content: flex-start; }
+.demande__mode { text-align: left; }
+.demande__confiance { margin: 0; max-width: 46ch; font-size: var(--t-texte); color: var(--c-texte); }
+/* Photo du héros : le chantier montré, légendé et relié à sa fiche (F2 n° 13). */
+.demande__photo { position: relative; }
+.demande__legende { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: 0 0.875rem; background: rgb(18 20 26 / 0.86); color: #f3efe6; font-size: 0.9375rem; line-height: 1.3; }
+.demande__legende, .demande__legende a { display: inline-flex; align-items: center; min-height: 44px; }
+.demande__legende a { color: inherit; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
+/* Mobile et tablette : la photo ne reste qu'à la première question (F2 n° 11, F3 n° 3). */
+@media (max-width: 1023.98px) { .demande[data-etape]:not([data-etape='0']) > .demande__photo { display: none; } }
+/* Accueil, déroulé : titre au fer à gauche, photo à la hauteur de la séquence (F2 n° 14, F3 n° 6). */
+@media (min-width: 900px) {
+  .deroule-photo { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: stretch; }
+  .deroule-photo__vue { height: 100%; }
+  .deroule-photo__vue img { height: 100%; min-height: 28rem; object-fit: cover; }
+}
+/* En-tête mobile : nom sur une ligne, Appeler et Menu en icônes de 44 px (texte gardé pour les lecteurs d'écran) (F2 n° 17). */
+@media (max-width: 479.98px) {
+  .entete__nom { white-space: nowrap; font-size: 1rem; }
+  .entete__appel, .entete__menu { position: relative; width: 44px; padding: 0; font-size: 0; }
+  .entete__appel::before, .entete__menu::before { content: ''; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: currentColor; }
+  .entete__appel::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .entete__menu::before { height: 14px; background: linear-gradient(currentColor 0 0) top / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat; }
+  .entete__menu[aria-expanded='true']::before { background: linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, currentColor 45% 55%, transparent 55%); }
+}
+/* Fiches combles et pierre : exposition relevée (photos ternes sur fond sombre, F2 n° 10). */
+:is(.tete__photo, .etapes-fiche__photo, .galerie) img:is([src*='/renovation-0'], [src*='/transformation-0']) { filter: brightness(1.16) contrast(1.08) saturate(1.08); }
+/* Tête de fiche de 640 à 899 px : photo à côté du titre, plus de bande vide à droite d'un portrait (F2 n° 10, F3 n° 5). */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  :is(.tete, .tete *):has(> .tete__photo) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); gap: calc(var(--u) * 3); align-items: start; }
+  .tete__photo { justify-self: end; }
+}
+/* R8 relief : plans de fond distincts (dégradé de lumière sur la nuit, arête sur les blocs), photos posées avec ombre. */
+.plan-nuit { background: radial-gradient(120% 90% at 88% 0%, #1f2433 0%, var(--c-fond) 62%); }
+.plan-bloc { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35); }
+.services__photo, .rangee img.rangee__photo, .carte img { box-shadow: 0 24px 48px -30px rgb(0 0 0 / 0.8); }
+.plan-creme :is(.services__photo, .rangee img.rangee__photo, .carte img) { box-shadow: 0 22px 40px -28px rgb(18 20 26 / 0.55); }
+/* Listes de postes et de travaux : liste à filets, plus de cases qui ressemblent à des champs (F3 n° 19). */
+.blocs.blocs li, .plan-bloc .blocs.blocs li, .plan-creme .blocs.blocs li { background: transparent; border-top: 1px solid var(--c-ligne); padding-inline: 0; min-height: 52px; }
+/* Réalisations : filtres aérés, défilement horizontal en mobile (F3 n° 21). */
+.tete .filtre { margin-top: calc(var(--u) * 2); }
+@media (max-width: 639.98px) { .tete .filtre.filtre { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }

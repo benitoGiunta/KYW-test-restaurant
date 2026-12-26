@@ -1,0 +1,63 @@
+---
+// Les six services rangés par intercalaire : bande de catégorie, photo, nom, contenu, lien vers la page.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { CATEGORIES, PHOTO_SERVICE, serviceParId } from '../data/categories';
+import { site } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+// Vignettes de même largeur et même ratio (revue de collection, F1) : toutes bornées à la plus petite largeur_max
+// des six photos, pour qu'aucune ne dépasse sa consigne ni ne reste plus étroite que sa voisine.
+const lmaxCommune = Math.min(...Object.values(PHOTO_SERVICE).map((p) => site.actifs[p]?.largeur_max ?? 1600));
+---
+<Base title="Services" type="liste" ariane={ariane}
+  description={fr('Rénovation, toiture et façade, construction neuve, extensions, aménagements intérieurs et extérieurs : le contenu de chaque service.')}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Nos services')}</h1>
+      <p class="chapeau">{fr('Du terrassement au dernier joint de carrelage, choisissez par où commence votre projet.')}</p>
+    </div>
+  </section>
+
+  {CATEGORIES.map((c) => (
+    <section class={`famille plan--${c.id}`} aria-labelledby={`famille-${c.id}`}>
+      <div class="famille__onglet aplat-couleur"><p class="enveloppe famille__nom" id={`famille-${c.id}`}>{fr(c.nom)}</p></div>
+      <ul class="enveloppe famille__liste">
+        {c.services.map((id) => serviceParId(id)).map((s) => s && (
+          <li class="famille__service">
+            <h2 class="famille__titre"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h2>
+            <figure class="famille__photo" style={`max-width:min(100%, ${lmaxCommune}px)`}><Photo src={PHOTO_SERVICE[s.id]} sizes="(min-width: 900px) 40vw, 100vw" /></figure>
+            {s.inclus && <ul class="famille__inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="section plan plan--ombre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Plusieurs travaux à la fois ?')}</h2>
+      <p>{fr('Décrivez-les dans une seule demande, nous les regardons ensemble.')}</p>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .famille { padding-bottom: calc(var(--u) * 6); }
+  .famille__onglet { padding-block: calc(var(--u) * 1.5); margin-bottom: calc(var(--u) * 3); box-shadow: 0 -14px 30px -14px rgb(30 28 24 / 0.45); }
+  .famille__onglet .famille__nom { margin-block: 0; font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.1; }
+  .famille__liste { list-style: none; padding: 0; display: grid; gap: calc(var(--u) * 5); align-items: start; }
+  @media (min-width: 900px) { .famille__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6%; } }
+  .famille__service { display: grid; gap: calc(var(--u) * 1.5); align-content: start; min-width: 0; }
+  .famille__photo { margin: 0; aspect-ratio: 16 / 9; overflow: clip; border-bottom: 10px solid var(--cat); }
+  .famille__photo :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .famille__titre { font-size: clamp(1.625rem, 1.1rem + 1.8vw, 2.5rem); }
+  .famille__titre a { color: inherit; text-underline-offset: 0.16em; text-decoration-thickness: 2px; text-decoration-color: var(--cat); }
+  .famille__inclus { list-style: none; padding: 0; }
+  .famille__inclus li { padding-block: 0.5rem; border-top: 1px solid var(--c-ligne); }
+</style>

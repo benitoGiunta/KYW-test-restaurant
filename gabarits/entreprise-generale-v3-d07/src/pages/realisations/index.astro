@@ -1,0 +1,89 @@
+---
+// Index des réalisations (v3, règle R7) : une liste complète reste lisible. Colonnes nommées (réalisation, service,
+// commune si publiée), filtre par service en HTML et CSS (:has), chaque ligne vers sa page ; le détail est sur la page.
+import Base from '../../layouts/Base.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Maison from '../../components/Maison.astro';
+import { PARTIES, devisPour } from '../../data/parties';
+import { parcoursPrincipal } from '../../data/site';
+import FilAriane from '../../components/FilAriane.astro';
+import { site } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const lignes = (site.realisations ?? []).map((r) => ({ r, s: serviceDe(r) }));
+// Un filtre par service présent dans les photos d'au moins une réalisation (toiture comprise : chantiers où elle figure).
+const filtres = PARTIES.filter((p) => lignes.some((l) => l.r.photos?.some((ph) => site.actifs[ph]?.services?.includes(p.service))));
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.service}:checked) .rangee__carte:not([data-services~="${f.service}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
+  description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
+  <section class="section">
+    <div class="enveloppe pile registre">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Des chantiers de l’entreprise, à parcourir ou à trier selon la partie de la maison.')}</p>
+      <div class="registre__tri">
+        <div class="registre__dessin"><Maison interactif /></div>
+        <fieldset class="registre__filtres">
+          <legend class="sr-only">{fr('Filtrer par service')}</legend>
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
+          {filtres.map((f) => <label style={`--actif: var(--c-${f.teinte})${f.teinte === 'ardoise' ? '; --actif-texte: var(--c-texte-sombre)' : ''}`}><input type="radio" name="filtre" id={`filtre-${f.service}`} /> <span>{f.nom}</span></label>)}
+        </fieldset>
+      </div>
+      <RangeeRealisations titre={null} tout={null} max={24} class="registre__grille" />
+      <p class="chapeau">{fr('Un projet proche de l’un de ces chantiers ? Décrivez-le et joignez par e-mail quelques photos de l’existant : la maison telle qu’elle est aide à préparer le devis.')}</p>
+      <p><a class="bouton bouton--principal" href={u(devisPour())}>{appel}</a></p>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<script>
+  document.querySelectorAll<SVGGElement>('.registre__dessin .zone').forEach((z) => {
+    const radio = document.getElementById(`filtre-${z.dataset.service}`) as HTMLInputElement | null;
+    if (!radio) { z.removeAttribute('role'); z.removeAttribute('tabindex'); return; }
+    z.setAttribute('tabindex', '0');
+    const choisir = () => { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); };
+    z.addEventListener('click', choisir);
+    z.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); } });
+  });
+  document.querySelector('.registre')?.addEventListener('change', () => {
+    const id = (document.querySelector<HTMLInputElement>('input[name="filtre"]:checked')?.id ?? '').replace('filtre-', '');
+    document.querySelectorAll<SVGGElement>('.registre__dessin .zone').forEach((z) => {
+      z.classList.toggle('est-actif', z.dataset.service === id);
+      z.setAttribute('aria-pressed', String(z.dataset.service === id));
+    });
+  });
+</script>
+
+<style>
+  .registre__tri { display: grid; gap: calc(var(--u) * 2); align-items: center; }
+  @media (min-width: 900px) { .registre__tri { grid-template-columns: 20rem minmax(0, 1fr); } }
+  .registre__aide { max-width: 60ch; }
+  .registre__dessin { max-width: 20rem; }
+  .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; }
+  .registre__filtres label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); border-radius: var(--rayon); background: var(--c-papier); cursor: pointer; }
+  .registre__filtres label:has(:checked) { border-color: var(--c-texte); background: var(--actif, var(--c-sable)); color: var(--actif-texte, var(--c-texte)); }
+  /* Jury final 3 (F2) : la règle mobile venait AVANT la règle de base (même spécificité) et perdait : filtres en bande
+     défilante sous 900 px, posée après ; dessin (illisible à 11 rem) retiré sous 900 px, les filtres suffisent. */
+  .registre__tri > * { min-width: 0; }
+  @media (max-width: 899px) {
+    .registre__dessin { display: none; }
+    .registre__filtres { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scroll-snap-type: x proximity; padding-bottom: 0.25rem; }
+    .registre__filtres label { flex: none; scroll-snap-align: start; white-space: nowrap; }
+  }
+  .registre :global(.rangee__commandes) { display: none; }
+  .registre :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); grid-auto-columns: auto; overflow: visible; row-gap: calc(var(--u) * 3); }
+  .registre :global(.rangee__photo) { border-radius: var(--rayon); }
+  /* Neuf réalisations en 3 × 3. */
+  @media (min-width: 900px) { .registre :global(.rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

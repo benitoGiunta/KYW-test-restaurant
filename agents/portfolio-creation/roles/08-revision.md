@@ -40,6 +40,11 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
 4. **Correction de diversité** (planche des heros) : change ce que la planche désigne (fond perçu, accent, photo ou
    chantier d'ouverture, type de héros) en restant dans la matrice : si un champ de la matrice change, mets à jour
    le cahier dans `directions.json` et relance `agents/portfolio-creation/outils/matrice-diversite.py <slug>` (0 FAIL).
+   **Photo d'ouverture opposable (26/12/2026, EG v3 : 13 paires proches nées des révisions)** : `photo_ouverture` et
+   `chantier_ouverture` du cahier ne changent jamais sur un verdict de jury seul (« une photo de bâti fini » n'autorise
+   pas à prendre la meilleure photo de la collection). Un changement exige : aucune photo d'ouverture (ni cadre au repos
+   du premier écran) identique à celle d'un autre gabarit, au plus 2 accueils par chantier, le cahier mis à jour dans
+   `directions.json`, puis `planche-heros.mjs` relancée avec 0 paire proche nouvelle. Sinon garde la photo du cahier.
 5. **Preuve par correction** : capture ciblée (`capture-gabarit.mjs … --pages accueil` ou un script Playwright avec
    `launch` de `.claude/skills/awwwards/scripts/browser.mjs`), grep ou mesure, avant/après. Un défaut « parfois » se
    reproduit d'abord (10 chargements ou plus), puis se reprouve. Une correction de composition se vérifie en mouvement

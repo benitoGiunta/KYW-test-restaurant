@@ -1,0 +1,38 @@
+---
+// Révision p2 (F1 usabilité) : sans messagerie configurée, le brouillon mailto: se perd. Ce bloc, posé hors du
+// Formulaire du socle (intact), rejoint son écran de confirmation : « Copier ma demande » met le récapitulatif et
+// l'adresse dans le presse-papiers ; l'appel reste juste en dessous (bouton du socle).
+import { e } from '../data/site';
+import { fr } from '../lib/fr';
+---
+<p class="formulaire__copier" data-copier data-email={e.email ?? ''} hidden>
+  <button class="bouton" type="button">{fr('Copier ma demande')}</button>
+  <span class="formulaire__copier-etat" role="status"></span>
+</p>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-copier]').forEach((bloc) => {
+    const succes = bloc.parentElement?.querySelector<HTMLElement>('.formulaire__succes') ?? document.querySelector<HTMLElement>('.formulaire__succes');
+    if (!succes) return;
+    const ancre = succes.querySelector('.formulaire__ouvrir') ?? succes.querySelector('h2');
+    ancre?.after(bloc);
+    bloc.hidden = false;
+    const etat = bloc.querySelector<HTMLElement>('.formulaire__copier-etat')!;
+    bloc.querySelector('button')!.addEventListener('click', async () => {
+      const lignes = [...succes.querySelectorAll('.formulaire__resume dt')].map((dt) => `${dt.textContent} : ${dt.nextElementSibling?.textContent ?? ''}`);
+      const texte = ['Demande depuis le site', ...lignes].join('\n');
+      let ok = false;
+      try { await navigator.clipboard.writeText(texte); ok = true; } catch {
+        const zone = Object.assign(document.createElement('textarea'), { value: texte });
+        document.body.append(zone); zone.select(); ok = document.execCommand('copy'); zone.remove();
+      }
+      const email = bloc.dataset.email;
+      etat.textContent = ok ? `Copié\u00a0: collez-le dans un message à ${email}.` : `Copie impossible\u00a0: sélectionnez le récapitulatif ci-dessous.`;
+    });
+  });
+</script>
+
+<style>
+  .formulaire__copier { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+  .formulaire__copier-etat:empty { display: none; }
+</style>

@@ -1,0 +1,191 @@
+---
+// Table des services (R1) : six lignes en trois groupes, une seule ouverte à la fois. La ligne ouverte montre trois
+// photos au plus et ce que le service comprend. Sans JS : toutes les bandes sont visibles.
+// Signature « écarter » (phase 2) : la bande s'ouvre (grid-template-rows 0fr → 1fr, 400 ms) pendant que l'ancienne se
+// ferme ; le filet olive passe de l'ancienne ligne à la nouvelle ; la page suit la ligne cliquée dans le même temps
+// (aucun recalage après coup). Au survol ou au focus, le filet olive s'amorce sous la ligne.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { categories } from '../data/categories';
+import { BANDE, FAMILLE } from '../data/photos';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props { ouverte?: string }
+// Même état au chargement à toutes les tailles (jury 2) : lignes fermées, une vignette de chantier par famille.
+const { ouverte = '' } = Astro.props;
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
+const bas = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
+// Jury final3 : un seul geste apparent par ligne. Le nom mène à la page du service ; le signe « + » (à droite) écarte la ligne.
+let rang = 0;
+---
+<div class="table" data-table>
+  {groupes.map((g, gi) => (
+    <div class="table__groupe" style={`--rangs: ${g.services.length}`}>
+      <div class="table__famille">
+        <p class="table__categorie">{g.nom}</p>
+        {FAMILLE[g.nom] && <div class="table__vignette"><Photo src={FAMILLE[g.nom]} sizes="(min-width: 900px) 400px, 80px" largeurs={[480, 800]} prioritaire={gi === 0} /></div>}
+      </div>
+      <div class="table__lignes">
+        {g.services.map((s) => (
+          <div class:list={['table__ligne', { 'est-ouverte': s.id === ouverte }]} data-ligne style={`--i: ${rang++}`}>
+            <div class="table__tete">
+              <h2 class="table__nom"><a class="table__lien" href={u(`/services/${s.id}/`)}><span class="table__libelle">{s.nom}</span></a></h2>
+              <p class="table__resume">{s.resume}</p>
+              <button type="button" class="table__signe" aria-expanded={s.id === ouverte ? 'true' : 'false'} aria-controls={`bande-${s.id}`} aria-label={fr(`Travaux et photos : ${bas(s.nom)}`)} data-bouton><span class="table__plus" aria-hidden="true"></span></button>
+            </div>
+            <div class="table__repli" id={`bande-${s.id}`}>
+              <div class="table__bande">
+                <div class="table__contenu" data-contenu>
+                  <div class="table__photos" style={`--n: ${(BANDE[s.id] ?? []).length}`}>
+                    {(BANDE[s.id] ?? []).map((p) => <Photo src={p} sizes={`(min-width: 900px) ${(BANDE[s.id] ?? []).length < 3 ? 320 : 220}px, calc(100vw - 2rem)`} />)}
+                  </div>
+                  <div class="table__inclus">
+                    {s.inclus && <ul>{s.inclus.map((x, j) => <li style={`--j: ${j}`}>{x}</li>)}</ul>}
+                    <p class="table__liens">
+                      <a class="lien" href={u(`/contact/?travaux=${s.id}`)}>{fr('Devis pour ces travaux')}</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .table { --ease-ecart: cubic-bezier(0.65, 0, 0.35, 1); --rang-h: 4.5rem; border-top: 1px solid var(--c-texte); overflow-anchor: none; }
+  .table__ligne { position: relative; scroll-margin-top: calc(var(--entete-h) + 0.5rem); }
+  /* Filet gris (::before) et filet olive de la ligne active (::after), tous deux au pied de la ligne. */
+  .table__ligne::before, .table__ligne::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+  .table__ligne::before { height: 1px; background: var(--c-ligne); }
+  .table__ligne::after { height: 2px; background: var(--c-accent); transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease-ecart); }
+  .table__ligne.est-ouverte::after { transform: scaleX(1); transform-origin: left; }
+  .table__ligne:not(.est-ouverte):has([data-bouton]:focus-visible)::after { transform: scaleX(0.14); transform-origin: left; transition-duration: 0.3s; }
+  @media (hover: hover) { .table__ligne:not(.est-ouverte):has(.table__tete:hover)::after { transform: scaleX(0.14); transform-origin: left; transition-duration: 0.3s; } }
+
+  /* Famille (Construire, Rénover, Aménager) : libellé et une photo de chantier de la famille. */
+  .table__famille { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; }
+  .table__categorie { font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-texte); }
+  .table__vignette { position: relative; flex: none; width: 4.5rem; height: 2.75rem; overflow: hidden; }
+  /* Sous 900 px, les vignettes n'apprenaient rien ; retirées, les services montent. */
+  @media (max-width: 899px) { .table__vignette { display: none; } .table__famille { padding-block: 0.75rem 0.25rem; } }
+  .table__vignette :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .table__tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; padding-block: 0.6rem; }
+  .table__nom { font-size: clamp(1.3125rem, 1rem + 0.9vw, 1.75rem); line-height: 1.15; }
+  /* Jury final3 : le nom est le lien vers la page du service (un seul geste apparent) ; le « + » à droite écarte. */
+  .table__lien { display: flex; align-items: center; min-height: 48px; color: inherit; text-decoration: none; }
+  .table__libelle { display: inline-block; transition: translate 0.3s var(--ease-ecart), color 0.3s ease; }
+  .table__lien:hover .table__libelle, .table__lien:focus-visible .table__libelle { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  @media (hover: hover) { .table__lien:hover .table__libelle { translate: 0.375rem 0; } }
+  .table__signe { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--c-ligne); border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease; }
+  .table__signe:hover { border-color: var(--c-accent); color: var(--c-accent); }
+  .table__plus { position: relative; display: block; width: 0.875rem; height: 0.875rem; }
+  .table__plus::before, .table__plus::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: currentColor; transition: transform 0.4s var(--ease-ecart); }
+  .table__plus::after { transform: rotate(90deg); }
+  .est-ouverte .table__plus::after { transform: rotate(0deg); }
+  .est-ouverte .table__signe { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
+  .est-ouverte .table__lien { color: var(--c-accent); }
+  .table__resume { grid-column: 1; grid-row: 2; color: var(--c-discret); }
+  .table__signe { grid-column: 2; grid-row: 1 / 3; }
+  @media (max-width: 899px) { .table__lien { min-height: 0; padding-block: 0.375rem 0.25rem; } .table__resume { padding-bottom: 0.25rem; } }
+
+  .table__repli { display: grid; grid-template-rows: 1fr; }
+  .table__bande { overflow: clip; min-height: 0; }
+  .table__contenu { display: grid; gap: 1rem; }
+  .table__photos { display: grid; gap: 0.75rem; }
+  .table__photos :global(img) { width: 100%; height: 220px; object-fit: cover; }
+  .table__inclus { padding-bottom: 1.25rem; }
+  .table__inclus li { padding-block: 0.25rem; }
+  .table__liens { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.75rem; }
+  .table__liens a { min-height: 32px; }
+  @media (max-width: 899px) { .table__photos :global(img:nth-child(n + 2)) { display: none; } .table__photos :global(img) { max-width: 600px; } }
+  /* Jury final3 : lignes plus hautes quand l'écran le permet (six services toujours entiers), donc photos plus hautes. */
+  @media (min-width: 900px) and (min-height: 760px) { .table { --rang-h: 4.875rem; } }
+  @media (min-width: 900px) and (min-height: 860px) { .table { --rang-h: 5.5rem; } }
+  @media (min-width: 900px) {
+    /* Jury final3 : colonne de famille élargie (3/10), la photo porte l'écran ; sa hauteur suit les lignes fermées
+       du groupe et ne s'allonge pas quand une ligne s'ouvre. */
+    .table__groupe { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); column-gap: clamp(1.25rem, 2vw, 2rem); align-items: start; }
+    .table__ligne { min-height: var(--rang-h); }
+    .table__famille { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.5rem; padding-block: 1rem 0.75rem; border-bottom: 1px solid var(--c-ligne); }
+    .table__famille { height: calc(var(--rangs) * var(--rang-h)); padding-block: 0.7rem 0.75rem; }
+    .table__vignette { width: 100%; height: auto; flex: 1 1 auto; min-height: 0; }
+    .table__tete, .table__contenu { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) 3rem; column-gap: 1.25rem; }
+    .table__nom { grid-column: 1; grid-row: 1; }
+    .table__resume { grid-column: 2; grid-row: 1; transition: opacity 0.3s ease; }
+    /* Ligne ouverte : le résumé s'efface, la liste des travaux le remplace (plus de redite). */
+    .est-ouverte .table__resume { opacity: 0; visibility: hidden; }
+    .table__signe { grid-column: 3; grid-row: 1; justify-self: end; }
+    .table__photos { grid-column: 1; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-content: start; padding-bottom: 1.25rem; }
+    /* Jury final3 : volet un peu plus bas, la famille suivante reste plus près. */
+    .table__photos :global(img) { height: 180px; }
+    /* La première ligne de l'inclus s'aligne sur le haut des photos (lien texte / image de l'étalon). */
+    .table__inclus { grid-column: 2 / 4; font-size: 1rem; }
+    .table__inclus ul { margin-top: calc(-0.25rem - 0.3em); }
+  }
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .table__groupe { grid-template-columns: minmax(0, 2.5fr) minmax(0, 7.5fr); }
+    .table__tete, .table__contenu { grid-template-columns: minmax(0, 1fr) minmax(0, 12.5rem) 3rem; }
+  }
+  :global(.js) .table__repli { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s var(--ease-ecart), visibility 0s linear 0.4s; }
+  :global(.js) .est-ouverte .table__repli { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s var(--ease-ecart); }
+  /* L'inclus se pose ligne après ligne pendant que la bande s'écarte ; à la fermeture, il s'efface d'un coup. */
+  :global(.js) .table__inclus li, :global(.js) .table__liens { opacity: 0; translate: 0 0.4rem; transition: opacity 0.15s ease, translate 0s linear 0.15s; }
+  :global(.js) .est-ouverte .table__inclus li, :global(.js) .est-ouverte .table__liens { opacity: 1; translate: none; transition: opacity 0.3s ease calc(0.12s + var(--j, 6) * 0.04s), translate 0.4s var(--ease-ecart) calc(0.12s + var(--j, 6) * 0.04s); }
+  /* Arrivée (une fois, mouvement autorisé) : les filets se tracent ligne après ligne, puis le filet olive. */
+  @keyframes filet { from { transform: scaleX(0); } }
+  :global(html.motion) .table:not(.est-touchee) .table__ligne::before { transform-origin: left; animation: filet 0.7s var(--ease-ecart) calc(0.1s + var(--i) * 0.06s) backwards; }
+  :global(html.motion) .table:not(.est-touchee) .est-ouverte::after { animation: filet 0.7s var(--ease-ecart) 0.2s backwards; }
+</style>
+
+<script>
+  // Mouvement de page pendant l'ouverture : la ligne cliquée suit une courbe unique de sa position de départ à la
+  // position où nom et bande tiennent ensemble dans l'écran (sous l'en-tête collant), au rythme de la bande.
+  const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  document.querySelectorAll<HTMLElement>('[data-table]').forEach((table) => {
+    const lignes = [...table.querySelectorAll<HTMLElement>('[data-ligne]')];
+    let jeton = 0;
+    lignes.forEach((ligne) => {
+      const bouton = ligne.querySelector<HTMLButtonElement>('[data-bouton]')!;
+      bouton.addEventListener('click', () => {
+        table.classList.add('est-touchee');
+        const ouvrir = !ligne.classList.contains('est-ouverte');
+        const t0 = ligne.getBoundingClientRect().top;
+        lignes.forEach((l) => {
+          const oui = l === ligne && ouvrir;
+          l.classList.toggle('est-ouverte', oui);
+          l.querySelector('[data-bouton]')!.setAttribute('aria-expanded', String(oui));
+        });
+        if (!ouvrir) return;
+        const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const tete = ligne.querySelector<HTMLElement>('.table__tete')!;
+        const contenu = ligne.querySelector<HTMLElement>('[data-contenu]')!;
+        const hFin = tete.offsetHeight + contenu.offsetHeight;
+        const entete = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 64;
+        const haut = entete + 8;
+        const bas = innerHeight - 16;
+        let cible = t0;
+        if (cible + hFin > bas) cible = bas - hFin;
+        if (cible < haut) cible = haut;
+        const duree = reduit ? 0 : 400;
+        const debut = performance.now();
+        const moi = ++jeton;
+        const pas = (now: number) => {
+          if (moi !== jeton) return;
+          const p = duree ? Math.min(1, (now - debut) / duree) : 1;
+          const voulu = t0 + (cible - t0) * ease(p);
+          const ecart = ligne.getBoundingClientRect().top - voulu;
+          if (Math.abs(ecart) > 0.5) window.scrollTo({ top: scrollY + ecart, behavior: 'instant' as ScrollBehavior });
+          // Quelques images de plus à la cible : la hauteur finale n'est posée qu'après la fin des transitions
+          // (en mouvement réduit, la bande change de hauteur une image après le clic).
+          if (now - debut < duree + 120) requestAnimationFrame(pas);
+        };
+        requestAnimationFrame(pas);
+      });
+    });
+  });
+</script>

@@ -196,6 +196,27 @@ const SONDE = () => {
 const installer = (page) => page.evaluate(`window.__cg = (${SONDE.toString()})()`);
 
 // phrases qui finissent par « : » sans suite (G04), substituts (G23), h1 (G16), capitalize (G05), cibles (G17)
+// Mot coupé en plein mot (correction collection eg-v3, 26/12/2026) : un mot de 4 lettres ou plus dont les fragments
+// tombent sur deux lignes sans trait d'union (overflow-wrap/word-break), hors césure automatique (hyphens: auto).
+const SONDE_MOTS = () => {
+  const res = []; const vus = new Set();
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const rg = document.createRange();
+  for (let n = tw.nextNode(); n && res.length < 12; n = tw.nextNode()) {
+    const el = n.parentElement; if (!el || el.closest('script,style,noscript,.kyw-footer,[aria-hidden="true"]')) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.hyphens === 'auto' || !el.getClientRects().length) continue;
+    for (const m of n.textContent.matchAll(/[A-Za-zÀ-ÖØ-öø-ÿŒœ]{4,}/g)) {
+      rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      const q = [...rg.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
+      if (q.length < 2) continue;
+      const h = Math.min(...q.map((x) => x.height));
+      if (Math.max(...q.map((x) => x.top)) - Math.min(...q.map((x) => x.top)) < h * 0.5) continue;
+      const cle = m[0] + '|' + el.tagName; if (vus.has(cle)) continue; vus.add(cle);
+      res.push(`« ${m[0]} » ${Math.round(parseFloat(cs.fontSize))}px [${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}]`);
+    }
+  }
+  return res;
+};
 const SONDE_DIVERS = () => {
   const C = window.__cg, vh = innerHeight, res = { deuxPoints: [], substituts: [], grandesLettres: [], h1: [], cibles: [], plusGrand: 0, capitalize: [] };
   const visible = (el) => el.getClientRects().length && C.opEff(el) >= 0.1 && getComputedStyle(el).visibility !== 'hidden';
@@ -423,6 +444,8 @@ async function controlerContraste(page, r, W, H, tx) {
 
 async function controlerDivers(page, r, W) {
   const d = await page.evaluate(SONDE_DIVERS);
+  const coupes = await page.evaluate(SONDE_MOTS).catch(() => []);
+  if (coupes.length) ajoute('WARN', 'mot-coupe', r.route, W, `${coupes.length} mots coupés en plein mot sur deux lignes (overflow-wrap: normal sur les titres et le texte courant)`, ex(coupes, 3));
   const accueil = r.route === '/';
   if (W === 1440) {
     for (const x of d.deuxPoints) ajoute(x.suite === 'aucune' ? 'FAIL' : 'WARN', 'deux-points-sans-suite', r.route, W, x.suite === 'aucune' ? 'phrase visible terminée par « : » sans rien après' : 'phrase terminée par « : » suivie d\'un titre', `${x.t} [${x.sel}]`);

@@ -1,0 +1,75 @@
+---
+// Les six services par catégories : la même table, à plat (écho de la signature, sans ouverture).
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { TETE } from '../data/photos';
+import { SERVICE_TEXTE, INCLUS, PREPARATION, FIN_CHANTIER } from '../data/fiches';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
+---
+<Base title="Services" type="service" ariane={ariane} image={TETE['construction-neuve']}
+  description={fr('Construire, rénover, aménager : les travaux pris en charge, service par service, avec une photo de chantier pour chacun.')}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Six services, de la première pierre aux abords, menés par la même équipe.')}</p>
+      {groupes.map((g) => (
+        <div class="groupe">
+          <p class="groupe__nom">{g.nom}</p>
+          <ul class="lignes">
+            {g.services.map((s) => (
+              <li>
+                <a class="groupe__lien" href={u(`/services/${s.id}/`)}>
+                  <span class="groupe__texte">
+                    <h2>{s.nom}<span class="fleche" aria-hidden="true"></span></h2>
+                    {SERVICE_TEXTE[s.id]?.[0] && <span>{SERVICE_TEXTE[s.id][0]}</span>}
+                    {INCLUS[s.id] && <span class="groupe__inclus">{INCLUS[s.id].map((x) => x.titre).join(' · ')}</span>}
+                  </span>
+                  <span class="groupe__photo"><Photo src={TETE[s.id]} alt="" sizes="220px" largeurs={[480]} /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {principal && <p><a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a></p>}
+    </div>
+  </section>
+  {(PREPARATION || FIN_CHANTIER) && (
+    <section class="section section--teinte">
+      <div class="enveloppe autour">
+        <h2 class="section__titre">{fr('Avant et après le chantier')}</h2>
+        <dl>
+          {PREPARATION && <div><dt>{fr('Avant d’ouvrir le chantier')}</dt><dd>{PREPARATION}</dd></div>}
+          {FIN_CHANTIER && <div><dt>{fr('À la fin')}</dt><dd>{FIN_CHANTIER}</dd></div>}
+        </dl>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .autour dl { border-top: 1px solid var(--c-texte); }
+  .autour dl > div { display: grid; gap: 0.35rem; padding-block: 1rem; border-bottom: 1px solid var(--c-ligne); }
+  .autour dt { font-weight: 600; font-size: var(--t-m); }
+  .autour dd { margin: 0; max-width: 62ch; }
+  @media (min-width: 900px) { .autour dl > div { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 1.25rem; } }
+  .groupe { display: grid; gap: 0.5rem; margin-top: 2.5rem; }
+  .groupe__nom { color: var(--c-discret); }
+  .groupe__lien { display: grid; gap: 1rem; padding-block: 1.25rem; color: inherit; text-decoration: none; }
+  .groupe__texte { display: grid; gap: 0.4rem; align-content: start; }
+  .groupe__texte h2 { font-size: var(--t-l); display: flex; align-items: center; gap: 1rem; }
+  .groupe__texte h2 .fleche { flex: none; transition: width 0.3s cubic-bezier(0.65, 0, 0.35, 1); }
+  .groupe__lien:hover .fleche, .groupe__lien:focus-visible .fleche { width: 3rem; }
+  .groupe__inclus { color: var(--c-discret); max-width: 68ch; }
+  .groupe__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .groupe__lien:hover h2, .groupe__lien:focus-visible h2 { color: var(--c-accent); }
+  @media (min-width: 700px) { .groupe__lien { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; } }
+</style>

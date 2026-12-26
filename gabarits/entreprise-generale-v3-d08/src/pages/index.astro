@@ -1,0 +1,129 @@
+---
+// Accueil d08 : ouverture (liste des services et cliché-trait), réalisations (R7), inscription et capacités, devis.
+import Base from '../layouts/Base.astro';
+import ClicheTrait from '../components/ClicheTrait.astro';
+import Services from '../components/Services.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { categories } from '../data/categories';
+import { VITRINE } from '../data/choix';
+import { PHOTO } from '../data/trait-annexe';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? 'Demander un devis';
+const commune = e.adresse?.commune;
+const adresse = adresseLigne();
+// Révision 1 : section de confiance tirée des données (méthode, équipe, zone), sans numéros administratifs.
+const dirigeant = site.equipe?.[0] ?? null;
+const chantier = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? null;
+// Final 3 : l'équipe sans le dirigeant (déjà nommé dans le titre) ; garanties BCE et capacités (donnees.json).
+const equipeSeule = site.equipe && site.equipe.length > 1 ? `${site.equipe.slice(1).map((p, i) => (i ? p.nom.charAt(0).toLowerCase() + p.nom.slice(1) : p.nom)).join(', ').replace(/, ([^,]*)$/, ' et $1')}${dirigeant?.role ? ` ; le fondateur est ${dirigeant.role.split(',')[1]?.trim() ?? ''}` : ''}.`.replace(' ; le fondateur est .', '.') : null;
+const bce = site.certifications?.find((c) => /BCE/.test(c.nom) && c.detail) as { nom: string; detail: string } | undefined;
+const capa = site.certifications?.find((c) => /Capacit/.test(c.nom) && c.detail) as { nom: string; detail: string } | undefined;
+const communes = site.zone?.communes?.length ? `${site.zone.communes.join(', ').replace(/, ([^,]*)$/, ' et $1')}.` : null;
+---
+<Base type="accueil" image={PHOTO}
+  description={fr(`${e.nom} à ${commune} : construction, rénovation, extensions, toitures, intérieurs et terrasses, avec le devis en ligne.`)}>
+  <section class="ouverture" data-ouverture data-motion="trait">
+    <div class="ouverture__scene enveloppe">
+      <h1>{fr(`Entreprise générale à ${commune} : ce que nous construisons`)}</h1>
+      <div class="ouverture__intro">
+        <p class="ouverture__sous-titre">{fr('Annexes, toitures, terrasses : devis gratuit, clair et détaillé.')}</p>
+        <div class="actions">
+          {/* Révision finale (revue de collection, F1) : ordre titre, sous-titre, action principale, action secondaire. */}
+          <a class="bouton bouton--principal" href="#devis">{appel}</a>
+          <a class="bouton" href="#realisations">{fr('Voir les réalisations')}</a>
+        </div>
+      </div>
+      <div class="ouverture__grille">
+        <div class="ouverture__services" data-liste-services>
+          <Services categories={categories} titre={null} niveau="h2" />
+        </div>
+        <ClicheTrait prioritaire sizes="(min-width: 1024px) 62vw, calc(100vw - 2rem)" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grise" id="realisations">
+    <div class="enveloppe">
+      <div><RangeeRealisations slugs={VITRINE} titre={fr('Réalisations')} /></div>
+    </div>
+  </section>
+
+  {/* Révision 1 : la confiance par la présence du dirigeant, le devis et la zone ; numéros d'inscription au pied. */}
+  <section class="section section--sombre" data-fond="sombre">
+    <div class="enveloppe garanties">
+      <h2 class="section__titre">{fr(`${dirigeant?.nom ?? e.nom}, sur chaque chantier`)}</h2>
+      <ul data-motion>
+        {/* Final 3 (F2 R2, F2 garanties) : le nom du dirigeant une seule fois (titre) ; inscription et capacités tirées des garanties. */}
+        {chantier && <li><p class="garanties__nom">{fr('Sur place')}</p><p>{fr(chantier.replace(/^Eric Depasse est /, 'Il est '))}</p></li>}
+        {equipeSeule && <li><p class="garanties__nom">{fr('L’équipe')}</p><p>{fr(equipeSeule)}</p></li>}
+        {bce && <li><p class="garanties__nom">{fr(bce.nom)}</p><p>{fr(bce.detail.replace(/, employeur ONSS.*$/, '') + '.')}</p></li>}
+        {capa && <li><p class="garanties__nom">{fr(capa.nom)}</p><p>{fr(capa.detail.replace(/le 4 août 2010/, '2010') + '.')}</p></li>}
+        {communes && <li><p class="garanties__nom">{fr('Où nous intervenons')}</p><p>{fr(communes)}</p></li>}
+      </ul>
+    </div>
+  </section>
+
+  {principal?.formulaire && (
+    <section class="section" id="devis">
+      <div class="enveloppe devis">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Décrivez vos travaux')}</h2>
+          {tel && <p><a class="devis__tel" href={tel.href}>{tel.texte}</a></p>}
+          {adresse && <address>{adresse}</address>}
+          {site.zone?.communes && <p>{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</p>}
+          <Horaires />
+        </div>
+        <div class="devis__formulaire cadre-trait">
+          <Formulaire champs={principal.formulaire} envoyer="Envoyer ma demande" photosEnReponse />
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverture__scene { display: grid; gap: calc(var(--u) * 1.5); padding-block: calc(var(--u) * 2) calc(var(--u) * 3); max-width: 90rem; }
+  .ouverture h1 { margin: 0; }
+  .ouverture__intro { display: grid; justify-items: start; gap: calc(var(--u) * 1.25); }
+  .ouverture__intro .actions { margin-top: 0; }
+  .ouverture__intro { margin-bottom: calc(var(--u) * 0.75); }
+  .ouverture__sous-titre { font-size: var(--t-m); margin: 0; }
+  .ouverture__grille { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  /* Révision 1 : sous 1024 px la photo passe sous le titre, avant la liste des services (une image au premier écran). */
+  @media (max-width: 1023px) { .ouverture__grille > :global(.cliche) { order: -1; } }
+  .ouverture__services :global(.services) { gap: calc(var(--u) * 1.5); }
+  .ouverture__services :global(.services__categorie) { gap: 0.25rem; }
+  .ouverture__services :global(.services__categorie-nom) { font-size: var(--t-petit); margin: 0; }
+  .ouverture__services :global(.services__liste) { --services-colonnes: 1; grid-template-columns: minmax(0, 1fr); border-top: var(--trait) solid var(--c-texte); }
+  .ouverture__services :global(.services__ligne) { display: none; }
+  .ouverture__services :global(.services__lien) { position: relative; padding: 0.5rem 0 0.5rem 0.75rem; min-height: 44px; align-content: center; }
+  .ouverture__services :global(.services__nom) { font-size: var(--t-m); font-weight: 500; line-height: 1.25; }
+  .ouverture__services :global(.services__lien.est-actif::before) { content: ''; position: absolute; inset: 0.4rem auto 0.4rem 0; width: 2px; background: var(--c-texte); }
+  .ouverture__services :global(.services__lien.est-actif .services__nom) { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 1024px) {
+    .ouverture__grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .ouverture__grille :global(.cliche) { max-width: max(34rem, calc((100svh - var(--entete-h) - 13rem) * 1.834)); }
+  }
+  /* L'ouverture porte la signature (genre « trait ») : jamais masquée par le fondu d'entrée du socle (LCP). */
+  :global(html.motion) .ouverture[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+  /* Scrub épinglé (≥ 1200 × 640) : la scène entière tient sous l'en-tête, jusqu'à 1280 × 720. */
+  @media (min-width: 1200px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    .ouverture { background: var(--c-fond); }
+    .ouverture__scene { padding-block: calc(var(--u) * 1.5) calc(var(--u) * 4); gap: var(--u); min-height: calc(100svh - var(--entete-h)); align-content: center; }
+    .ouverture__grille :global(.cliche) { max-width: calc((100svh - var(--entete-h) - 12.5rem) * 1.834); }
+  }
+  .garanties ul { display: grid; gap: calc(var(--u) * 2); }
+  .garanties li { display: grid; gap: 0.25rem var(--u); border-top: var(--trait) solid currentColor; padding-top: var(--u); }
+  .garanties__nom { font-family: var(--f-titre); font-weight: 600; }
+  @media (min-width: 900px) { .garanties li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  .devis { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .devis__tel { display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; font: 600 var(--t-l) var(--f-titre); color: inherit; }
+  .devis__formulaire { padding: calc(var(--u) * 2); min-width: 0; }
+  .devis__formulaire :global(.formulaire form) { max-width: none; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+</style>

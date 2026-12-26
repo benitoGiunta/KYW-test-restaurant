@@ -1,0 +1,50 @@
+---
+// Écho de l'enseigne : titre de page en lettres étendues sur une bande bois.
+import Photo from './Photo.astro';
+import { plafond, ECLAT } from '../data/pages';
+interface Props { titre: string; nom?: string | null; chapeau?: string | null; photo?: string | null }
+const { titre, nom = null, chapeau = null, photo = null } = Astro.props;
+// Révision finale 2 : une page service s'ouvre sur une photo du métier, posée à côté du titre (bornée à son plafond).
+const lmax = photo ? Math.min(560, plafond(photo)) : 0;
+---
+<div class="bandeau plan-bois veinage">
+  <div class="enveloppe">
+    <slot name="avant" />
+    {photo ? (
+      <div class="bandeau__duo" style={`--lmax: ${lmax}px;${ECLAT[photo] ? ` --eclat: ${ECLAT[photo]};` : ''}`}>
+        <div class="bandeau__texte">
+          <h1 class="bandeau__h1 lettres">{nom && <span class="bandeau__nom">{nom}</span>}<span>{titre}</span></h1>
+          {(chapeau || Astro.slots.has('default')) && <div class="bandeau__cote">{chapeau && <p class="bandeau__chapeau">{chapeau}</p>}<slot /></div>}
+        </div>
+        <div class="bandeau__photo"><Photo src={photo} sizes={`(min-width: 900px) ${lmax}px, min(${lmax}px, calc(100vw - 2rem))`} prioritaire /></div>
+      </div>
+    ) : (
+      <div class="bandeau__grille">
+        <h1 class="bandeau__h1 lettres">{nom && <span class="bandeau__nom">{nom}</span>}<span>{titre}</span></h1>
+        {(chapeau || Astro.slots.has('default')) && <div class="bandeau__cote">{chapeau && <p class="bandeau__chapeau">{chapeau}</p>}<slot /></div>}
+      </div>
+    )}
+  </div>
+</div>
+<style>
+  .bandeau { padding-block: calc(var(--u) * 1.5) calc(var(--u) * 2.5); }
+  .bandeau__grille { display: flex; flex-wrap: wrap; align-items: end; column-gap: calc(var(--u) * 4); }
+  .bandeau__grille > .bandeau__h1 { flex: 1 1 26rem; }
+  .bandeau__cote { flex: 0 1 30rem; padding-bottom: calc(var(--u) * 1.5); }
+  .bandeau__cote > :global(:first-child) { margin-top: 0; }
+  .bandeau__h1 { font-size: min(clamp(1.9rem, 1rem + 3.4vw, 4rem), 6.8vw); line-height: 1.02; padding-block: 0.3em; border-block: 2px solid currentColor; margin-block: var(--u) calc(var(--u) * 1.5); overflow-wrap: normal; hyphens: manual; }
+  .bandeau__nom { display: block; font-size: 1.15em; margin-bottom: 0.15em; }
+  .bandeau__nom + span { display: block; font-size: max(1.25rem, 0.45em); letter-spacing: 0; }
+  .bandeau__chapeau { font-size: var(--t-m); max-width: 52ch; margin: 0; }
+  .bandeau__duo { display: grid; gap: calc(var(--u) * 2); align-items: stretch; }
+  .bandeau__texte { container-type: inline-size; display: grid; align-content: end; }
+  .bandeau__duo .bandeau__h1 { font-size: min(clamp(1.9rem, 1rem + 3.4vw, 4rem), 6.8vw, 8.2cqi); }
+  .bandeau__duo .bandeau__cote { padding-bottom: 0; }
+  .bandeau__photo { max-width: var(--lmax); box-shadow: 0 18px 40px -18px rgb(20 12 6 / 0.7); }
+  .bandeau__photo :global(img) { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: brightness(var(--eclat, 1)) contrast(1.05); }
+  @media (min-width: 900px) {
+    .bandeau__duo { grid-template-columns: minmax(0, 1fr) min(var(--lmax), 44%); column-gap: calc(var(--u) * 4); }
+    .bandeau__photo { align-self: end; }
+    .bandeau__photo :global(img) { height: min(46vh, 25rem); aspect-ratio: auto; }
+  }
+</style>

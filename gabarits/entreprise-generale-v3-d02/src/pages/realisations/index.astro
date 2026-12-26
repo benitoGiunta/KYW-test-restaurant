@@ -1,0 +1,77 @@
+---
+// Toutes les réalisations en grille régulière, filtre par service (le filtre actif encadre la grille de sa couleur).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, tel, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { teinteDe } from '../../data/categories';
+import { COUVERTURES } from '../../data/chantiers';
+import { fr, liste } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const toutes = site.realisations ?? [];
+// Jury final p2 (F2) : une réalisation compte pour chaque service que ses photos montrent (comme sur les pages service),
+// pas seulement pour son service principal ; « Toiture, isolation et façade » a donc son filtre.
+const idsDe = (r: (typeof toutes)[number]) => [...new Set([serviceDe(r)?.id, ...(r.photos ?? []).flatMap((p) => site.actifs[p]?.services ?? [])].filter((x): x is string => !!x))];
+const services = Object.fromEntries(toutes.map((r) => [r.slug, idsDe(r).join(' ')]));
+const presents = new Set(toutes.flatMap(idsDe));
+const filtres = (site.services ?? []).filter((x) => presents.has(x.id));
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not([data-service~="${f.id}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={COUVERTURES['annexe-bois-terrasse']}
+  description={fr('Annexes, maison, grange transformée, terrasses et salle de bain : les chantiers de l’entreprise, à filtrer par service.')}>
+  <section class="section">
+    <div class="enveloppe pile registre">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Du gros œuvre aux abords, en neuf comme en rénovation : choisissez le service qui ressemble à votre projet et voyez les chantiers déjà menés.')}</p>
+      <fieldset class="filtres">
+        <legend class="sr-only">{fr('Filtrer par service')}</legend>
+        <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
+        {filtres.map((f) => <label class={`teinte-${teinteDe(f.id)}`}><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+      </fieldset>
+      <RangeeRealisations slugs={toutes.map((r) => r.slug)} max={toutes.length} vues={COUVERTURES} services={services} titre={null} tout={null} />
+    </div>
+  </section>
+  <section class="section fond-sable">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Votre chantier pourrait ressembler à l’un d’eux')}</h2>
+      {site.zone?.communes && <p>{fr(`Pour des travaux à ${liste(site.zone.communes)} : décrivez-nous le projet, joignez quelques photos des lieux, et nous revenons vers vous avec un devis détaillé.`)}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  /* Révision 1 : filtres en grille régulière (une ligne à 1440, « Tous » sur toute la largeur en mobile), sans cadre autour du résultat. */
+  /* Révision 2 (jury p2, F1/F2) : filtres en rangée souple (aucune puce orpheline, la dernière ligne se remplit), cases à
+     hauteur automatique, 12 px de marge interne, texte centré ; état actif = aplat et filet d'encre, sans barre basse qui
+     coupe les libellés sur deux lignes. Sous 640 px : une rangée de puces défilante. */
+  .filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin-block: calc(var(--u) * 2); min-width: 0; }
+  .filtres label { flex: 0 0 auto; justify-content: center; text-align: center; line-height: 1.25; padding: 12px 0.9rem; white-space: normal; min-width: 0; min-height: 44px; height: auto; background: #fff; border: 2px solid var(--c-ligne); cursor: pointer; }
+  /* Jury final p3 (F3) : puces à largeur naturelle, état actif en couleur pleine (encre, texte clair). */
+  .filtres label:has(:checked) { border-color: #1C1B19; background: #1C1B19; color: #FAF8F3; box-shadow: none !important; }
+  @media (max-width: 639px) {
+    .filtres { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.4rem; margin-inline: calc(var(--marge, 1rem) * -1); padding-inline: var(--marge, 1rem); scroll-padding-inline: var(--marge, 1rem); }
+    .filtres label { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; position: relative; }
+  }
+  /* Jury final p2 (F3) : plus de cadre d'aplat autour de la grille filtrée (il entourait aussi le vide). */
+  .registre :global(.rangee__commandes) { display: none; }
+  .registre :global(.rangee__tete) { display: none; }
+  .registre :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(var(--rangee-n), minmax(0, 1fr)); overflow: visible; row-gap: calc(var(--u) * 4); padding: 0; }
+  @media (max-width: 639px) { .registre :global(.rangee__piste) { grid-template-columns: minmax(0, 1fr); } }
+  .registre :global(.rangee__lien img) { box-shadow: var(--ombre); }
+  .registre :global(.rangee__nom) { font-size: var(--t-m); }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

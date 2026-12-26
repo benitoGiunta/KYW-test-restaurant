@@ -1,0 +1,57 @@
+---
+// Registre : toutes les réalisations en grille régulière (RangeeRealisations), filtre par service en CSS (:has),
+// trois colonnes au bureau.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { categories } from '../../data/categories';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const toutes = site.realisations ?? [];
+// Jury final 2 (F2) : un filtre par service montré (y compris « Toiture, isolation et façade », chantiers à plusieurs
+// services, data-services de RangeeRealisations), dans l'ordre des familles.
+const ordre = categories.flatMap((c) => c.services);
+const montres = new Set(toutes.flatMap((r) => [serviceDe(r)?.id, ...(r.photos?.some((p) => site.actifs[p]?.services?.includes('toiture-facade')) ? ['toiture-facade'] : [])]).filter(Boolean));
+const filtres = (site.services ?? []).filter((s) => montres.has(s.id)).sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane}
+  description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
+  <section class="section section--serre">
+    <div class="enveloppe pile registre">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Maison en brique, annexes, bâtiment ancien, combles, salle de bain ou abords : ouvrez une réalisation pour voir ses photos et les travaux menés.')}</p>
+      <fieldset class="registre__filtres">
+        <legend class="sr-only">{fr('Filtrer par service')}</legend>
+        <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Toutes')}</span></label>
+        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+      </fieldset>
+      <RangeeRealisations titre={null} tout={null} max={20} grille />
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 2.25rem 0 0; }
+  .registre__filtres label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); cursor: pointer; }
+  .registre__filtres label:has(:checked) { background: var(--c-encre); color: var(--c-creme); border-color: var(--c-encre); }
+  .registre__filtres input { accent-color: currentColor; }
+  .registre :global(.rangee__commandes) { display: none; }
+  .registre :global(.rangee__tete) { display: none; }
+  .registre :global(.rangee__piste) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); overflow: visible; row-gap: 2.5rem; }
+  /* Révision 2 : trois colonnes au bureau (neuf cartes = trois rangées pleines), filets de teinte retirés (sans légende). */
+  @media (min-width: 900px) { .registre :global(.rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .registre :global(.rangee__lien img) { aspect-ratio: 4 / 3; } }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

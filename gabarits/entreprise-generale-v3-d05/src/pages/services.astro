@@ -1,0 +1,41 @@
+---
+// Liste des services par catégories (R1), même liste qu'à l'accueil, puis le déroulé et l'appel.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Services from '../components/Services.astro';
+import Deroule from '../components/Deroule.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { categories } from '../data/categories';
+import { SERVICES_D05 } from '../data/d05';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const premier = site.services?.[0] ?? null;
+---
+<Base title="Services" type="service" ariane={ariane} image={premier?.photo}
+  service={premier ? { nom: premier.nom, description: premier.resume } : null}
+  description={fr(`Construction, rénovation, extensions, toiture, intérieur et abords : les travaux pris en charge par ${e.nom}.`)}>
+  <section class="section section--serre">
+    <div class="enveloppe pile d05-services">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Trois familles de travaux : bâtir et agrandir, remettre en état, aménager.')}</p>
+      <Services categories={categories} titre={null} niveau="h2" inclus photos={Object.fromEntries(Object.entries(SERVICES_D05).map(([k, v]) => [k, v.photo]))} />
+    </div>
+  </section>
+  <section class="section fond-bois">
+    <div class="enveloppe"><div class="panneau"><Deroule titre={fr('Du premier échange au chantier')} appel={{ libelle: appel, href: '/contact/', etape: 0 }} /></div></div>
+  </section>
+</Base>
+
+<style>
+  /* Jury final 2 (F2) : vignette au-dessus du texte (plus de rubans de deux mots en trois colonnes) et chaque service
+     sur une surface enduit (relief, R8). */
+  .d05-services :global(.services__liste) { gap: 1.25rem; border-top: 0; }
+  .d05-services :global(.services__item) { border: 0; background: #E5DACB; }
+  .d05-services :global(.services__lien--photo) { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; padding: 0 0 1.25rem; }
+  .d05-services :global(.services__texte) { padding-inline: 1.25rem; }
+  .d05-services :global(.services__vignette) { aspect-ratio: 3 / 2; }
+</style>

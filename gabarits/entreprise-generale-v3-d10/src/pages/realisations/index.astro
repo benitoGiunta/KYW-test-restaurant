@@ -1,0 +1,146 @@
+---
+// Index des réalisations (v3, règle R7) : une liste complète reste lisible. Colonnes nommées (réalisation, service,
+// commune si publiée), filtre par service en HTML et CSS (:has), chaque ligne vers sa page ; le détail est sur la page.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site } from '../../data/site';
+import { serviceDe, servicesDe } from '../../data/metier';
+import { categories } from '../../data/categories';
+import { parcoursPrincipal } from '../../data/site';
+import { fr } from '../../lib/fr';
+import { photosFiche, conseilDemande } from '../../data/pages';
+import { u } from '../../lib/url';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const lignes = (site.realisations ?? []).map((r) => ({ r, s: serviceDe(r), tous: servicesDe(r) }));
+const presents = new Map(lignes.flatMap((l) => l.tous).map((x) => [x.id, x]));
+const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => presents.get(id)).filter((x) => !!x) })).filter((g) => g.services.length);
+const regles = [...presents.keys()].map((id) => `.registre:has(#filtre-${id}:checked) .registre__carte:not([data-services~="${id}"]) { display: none; }`).join('\n');
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
+  description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
+  <div class="registre">
+    <section class="section tete">
+      <div class="enveloppe">
+        <FilAriane etapes={ariane} />
+        <h1>Réalisations</h1>
+        <p class="chapeau">{fr('Des abords en pierre bleue aux combles aménagés : trouvez le chantier le plus proche du vôtre et voyez comment il a été mené.')}</p>
+        <fieldset class="registre__filtres" id="filtres">
+          <legend class="registre__legende">{fr('Filtrer par service')}</legend>
+          <label class="registre__tous"><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
+          {groupes.map((g) => (
+            <div class="registre__groupe">
+              <p class="cote">{g.nom}</p>
+              {g.services.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f!.id}`} /> <span>{f!.nom}</span></label>)}
+            </div>
+          ))}
+        </fieldset>
+        <p class="registre__compte" aria-live="polite" data-compte>{fr(`${lignes.length} chantiers`)}</p>
+      </div>
+    </section>
+    <div class="registre__barre" data-barre hidden>
+      <div class="registre__barre-in enveloppe">
+        <p><span class="registre__barre-actif" data-actif>{fr('Tous les services')}</span> · <span data-compte-barre>{fr(`${lignes.length} chantiers`)}</span></p>
+        <button type="button" class="registre__barre-tout" data-tout hidden>{fr('Tout afficher')}</button>
+        <a href="#filtres">{fr('Changer de service')}</a>
+      </div>
+    </div>
+    <section class="section clair">
+      <div class="enveloppe">
+        <h2 class="sr-only">{fr('Liste des chantiers')}</h2>
+        <ul class="registre__grille" data-grille>
+          {lignes.map(({ r, s, tous }) => (
+            <li class="registre__carte" data-service={s?.id} data-services={tous.map((x) => x.id).join(' ')}>
+              <a href={u(`/realisations/${r.slug}/`)}>
+                {photosFiche(r)[0] && <Photo src={photosFiche(r)[0]} sizes="(min-width: 1200px) 27rem, (min-width: 820px) 50vw, 100vw" />}
+                <h3>{r.titre}</h3>
+                {tous.length > 0 && <p>{tous.map((x) => x.nom).join(' · ')}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+    <section class="section pierre fin">
+      <div class="enveloppe pile"><h2 class="section__titre">{fr('Un projet comparable ?')}</h2><p>{conseilDemande}</p><p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p></div>
+    </section>
+  </div>
+  <style is:inline set:html={regles}></style>
+  <script>
+    // Révision 2 (F2) : après un filtre, le nombre de chantiers montrés (cartes rendues visibles) et la grille amenée en vue.
+    // Revue de collection (F1) : une barre collante sous l'en-tête garde le filtre actif, le compte et « Tout afficher »
+    // dès que les filtres sortent de l'écran (sans script : filtres CSS seuls, barre absente).
+    const grille = document.querySelector<HTMLElement>('[data-grille]');
+    const compte = document.querySelector<HTMLElement>('[data-compte]');
+    const barre = document.querySelector<HTMLElement>('[data-barre]');
+    const filtres = document.getElementById('filtres');
+    const actif = barre?.querySelector<HTMLElement>('[data-actif]');
+    const compteBarre = barre?.querySelector<HTMLElement>('[data-compte-barre]');
+    const tout = barre?.querySelector<HTMLButtonElement>('[data-tout]');
+    if (barre && filtres) {
+      barre.hidden = false;
+      // Visible dès que le haut des filtres passe sous l'en-tête (la barre couvre alors la partie cachée).
+      const entete = () => document.querySelector('.entete')?.getBoundingClientRect().bottom ?? 0;
+      let attente = false;
+      const suivre = () => { attente = false; barre.classList.toggle('est-visible', filtres.getBoundingClientRect().top < entete() - 8); };
+      addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(suivre); } }, { passive: true });
+      addEventListener('resize', suivre); suivre();
+    }
+    tout?.addEventListener('click', () => {
+      const t = document.getElementById('filtre-tous') as HTMLInputElement | null;
+      if (t) { t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    document.querySelectorAll<HTMLInputElement>('input[name="filtre"]').forEach((i) => i.addEventListener('change', () => {
+      if (!grille || !compte) return;
+      const n = [...grille.children].filter((c) => getComputedStyle(c).display !== 'none').length;
+      compte.textContent = `${n} chantier${n > 1 ? 's' : ''}`;
+      if (compteBarre) compteBarre.textContent = compte.textContent;
+      if (actif) actif.textContent = i.closest('label')?.querySelector('span')?.textContent ?? '';
+      if (tout) tout.hidden = i.id === 'filtre-tous';
+      if (grille.getBoundingClientRect().top > innerHeight * 0.5) {
+        grille.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }));
+  </script>
+</Base>
+
+<style>
+  .registre__filtres { display: grid; gap: calc(var(--u) * 2); border: 0; padding: 0; margin: calc(var(--u) * 3) 0 0; min-width: 0; }
+  .registre__tous { justify-self: start; }
+  .registre__compte { margin-top: calc(var(--u) * 1.5); font-weight: 600; }
+  .registre__grille { scroll-margin-top: calc(var(--entete-h, 4.5rem) + 5rem); }
+  .registre__filtres { scroll-margin-top: calc(var(--entete-h, 4.5rem) + 1rem); }
+  .registre__filtres label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin: 0; padding: 0 0.75rem; font-size: var(--t-petit); border: 1px solid var(--c-ligne); cursor: pointer; }
+  .registre__filtres label:has(:checked) { border-color: var(--c-accent); background: rgb(63 90 45 / 0.12); }
+  .registre__grille { display: grid; gap: calc(var(--u) * 3) calc(var(--u) * 2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .registre__carte a { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
+  .registre__carte :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .registre__carte h3 { font-size: 1.5rem; }
+  .registre__carte p { font-size: var(--t-petit); color: var(--c-discret); }
+  .registre__carte a:hover h3, .registre__carte a:focus-visible h3 { text-decoration: underline; }
+  .registre__groupe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .registre__groupe .cote { margin: 0 0.25rem 0 0; }
+  /* Révision 2 (F2) : filtres compacts, en une rangée continue (Tous | Dehors … | Dedans …). */
+  @media (min-width: 900px) {
+    .registre__filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem calc(var(--u) * 1.5); }
+    .registre__legende { flex-basis: 100%; }
+    .registre__groupe + .registre__groupe { border-left: 2px solid var(--c-accent); padding-left: calc(var(--u) * 1.5); }
+  }
+  /* Barre collante (hauteur nulle dans le flux : aucun décalage) ; elle descend sous l'en-tête quand les filtres sortent. */
+  .registre__barre { position: sticky; top: var(--entete-h); z-index: 5; height: 0; }
+  .registre__barre-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem calc(var(--u) * 2); padding-block: 0.5rem; background: var(--c-fond); border-bottom: 2px solid var(--c-accent); box-shadow: 0 0 0 100vmax var(--c-fond); clip-path: inset(0 -100vmax); visibility: hidden; opacity: 0; translate: 0 -0.5rem; }
+  .registre__barre.est-visible .registre__barre-in { visibility: visible; opacity: 1; translate: none; }
+  .registre__barre p { margin: 0 auto 0 0; font-size: var(--t-petit); }
+  .registre__barre-actif { font-weight: 700; }
+  .registre__barre-tout, .registre__barre a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.85rem; font: inherit; font-size: var(--t-petit); color: inherit; }
+  .registre__barre-tout { border: 1px solid var(--c-accent); background: var(--c-accent); color: var(--c-sur-accent); font-weight: 600; cursor: pointer; }
+  .registre__barre-tout[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .registre__barre-in { transition: opacity 200ms, translate 200ms, visibility 0s 200ms; } .registre__barre.est-visible .registre__barre-in { transition: opacity 200ms, translate 200ms, visibility 0s; } }
+  /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
+  label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+  label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  label:has(> input[type='radio']:checked) { box-shadow: inset 0 -3px 0 currentColor; font-weight: 700; }
+  label:has(> input[type='radio']:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

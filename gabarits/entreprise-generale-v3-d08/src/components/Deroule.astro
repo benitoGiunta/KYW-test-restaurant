@@ -1,0 +1,72 @@
+---
+// Déroulé de travail en flux lisible (v3, règle R5) : étapes de `site.methode` (ou `etapes`) reliées dans l'ordre, avec
+// l'appel à l'action posé sur l'étape de premier échange. GARANTIES : aucune étape inventée (sans méthode publiée, le
+// composant ne rend rien) ; un intitulé par étape, une phrase au plus ; numéros d'ordre seulement parce qu'ils ordonnent
+// (« Étape 1 sur 4 » en texte secondaire) ; en ligne à partir de 900 px, en colonne au-dessous.
+import { site } from '../data/site';
+import type { Etape } from '../data/types';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  etapes?: Etape[] | null;
+  titre?: string | null;
+  /** Bouton sur l'étape de premier échange (index, 0 par défaut). */
+  appel?: { libelle: string; href: string; etape?: number } | null;
+  class?: string;
+}
+const { etapes = site.methode, titre = 'Comment se passe un chantier', appel = null, class: classe } = Astro.props;
+const liste = etapes ?? [];
+// Correction collection v3 (garde-fou « une ligne commune au plus ») : sur une fiche service ou réalisation, le déroulé
+// tient en une ligne (titres des étapes, dans l'ordre) avec l'appel ; le déroulé complet reste sur les pages générales.
+const fiche = /\/(services|realisations)\/[^/]+\/?$/.test(Astro.url.pathname);
+const phrase = (t: string | null) => (t ? t.split(/(?<=[.!?])\s/)[0] : null);
+---
+{fiche && liste.length > 0 ? (
+  <p class:list={['deroule-ligne', classe]}>
+    <span class="deroule-ligne__texte">{liste.map((e) => e.titre).join(' · ')}</span>
+    {appel && <a class="bouton bouton--principal" href={u(appel.href)}>{appel.libelle}</a>}
+  </p>
+) : liste.length > 0 && (
+  <div class:list={['deroule', classe]}>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    <ol class="deroule__flux">
+      {liste.map((e, i) => (
+        <li class:list={['deroule__etape', { 'deroule__etape--appel': appel && (appel.etape ?? 0) === i }]}>
+          <h3 class="deroule__titre">{e.titre}</h3>
+          {phrase(e.texte) && <p class="deroule__texte">{phrase(e.texte)}</p>}
+          {appel && (appel.etape ?? 0) === i && <p><a class="bouton bouton--principal" href={u(appel.href)}>{appel.libelle}</a></p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+)}
+
+<style>
+  .deroule__flux { display: grid; gap: calc(var(--u) * 2); }
+  /* Révision finale (R8, « fil de fer ») : étapes en plans pleins (gris sur blanc, blanc sur gris), barre noire sur
+     l'étape d'échange, au lieu de filets fins. */
+  .deroule__etape { position: relative; display: grid; gap: 0.5rem; align-content: start; padding: calc(var(--u) * 1.5) calc(var(--u) * 1.5) calc(var(--u) * 2); background: var(--c-fond-section); border-top: 3px solid var(--c-fond-section); }
+  :global(.section--grise) .deroule__etape { background: var(--c-fond); border-top-color: var(--c-fond); }
+  .deroule__etape--appel { border-top-color: var(--c-accent); }
+  .deroule__rang { font-size: var(--t-petit); color: var(--c-discret); }
+  .deroule__titre { font-size: var(--t-m); line-height: 1.2; margin: 0; }
+  .deroule__texte { max-width: 40ch; }
+  /* Final 2 (F2, « quatre boîtes grises égales ») : une suite verticale reliée par un filet, un carré par étape ; au-delà
+     de 900 px, l'intertitre à gauche et la suite à droite. Le bouton reste sur l'étape d'échange (R5). */
+  .deroule__flux { gap: 0; counter-reset: none; }
+  .deroule__etape { background: none; border-top: 0; padding: 0 0 calc(var(--u) * 2) 2.75rem; }
+  :global(.section--grise) .deroule__etape { background: none; }
+  .deroule__etape::before { content: ''; position: absolute; left: 0.6rem; top: 0.35rem; bottom: -0.35rem; border-left: 2px solid var(--c-texte); }
+  .deroule__etape:last-child::before { display: none; }
+  .deroule__etape::after { content: ''; position: absolute; left: 0; top: 0.15rem; width: 1.3rem; height: 1.3rem; background: var(--c-fond); border: 2px solid var(--c-texte); box-sizing: border-box; }
+  :global(.section--grise) .deroule__etape::after { background: var(--c-fond-section); }
+  .deroule__etape--appel::after { background: var(--c-texte) !important; }
+  .deroule__etape .deroule__titre { font-size: var(--t-l); }
+  @media (min-width: 900px) {
+    .deroule { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: calc(var(--u) * 3); align-items: start; }
+    .deroule__etape { padding-bottom: calc(var(--u) * 2.5); }
+  }
+  .deroule-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin: 0; padding-top: calc(var(--u) * 1.5); border-top: 1px solid var(--c-ligne); }
+  .deroule-ligne__texte { font-size: var(--t-petit, 0.9rem); color: inherit; font-weight: 600; }
+</style>

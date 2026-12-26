@@ -1,0 +1,38 @@
+---
+// Écho de la signature dans les pages intérieures (phase 2b) : les blocs `.carnet__bloc` d'un conteneur
+// `[data-carnet]` se comportent comme les lignes du panneau de l'accueil, à l'échelle d'une page. ≥ 900 px et
+// mouvement normal : le bloc qui passe la bande à 45 % de l'écran trace son filet bleu de haut en bas, les autres
+// passent leur intertitre en secondaire. Sous 900 px : le filet se trace quand le bloc passe les deux tiers de
+// l'écran (comme les noms de groupe du panneau). Rien n'est masqué ; sans JS ou en mouvement réduit, filets fins.
+---
+<script>
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  const large = matchMedia('(min-width: 900px)');
+  document.querySelectorAll<HTMLElement>('[data-carnet]').forEach((c) => {
+    const blocs = Array.from(c.querySelectorAll<HTMLElement>(':scope > .carnet__bloc'));
+    let observateur: IntersectionObserver | null = null;
+    const vus = () => blocs.forEach((b) => { if (b.getBoundingClientRect().top < innerHeight * 0.67) b.classList.add('est-vue'); });
+    const regler = () => {
+      observateur?.disconnect();
+      observateur = null;
+      removeEventListener('scroll', vus);
+      c.classList.remove('carnet--suivi', 'carnet--mobile');
+      blocs.forEach((b) => b.classList.remove('est-active', 'est-vue'));
+      if (reduit.matches || !blocs.length) return;
+      if (large.matches) {
+        c.classList.add('carnet--suivi');
+        observateur = new IntersectionObserver((entrees) => {
+          entrees.forEach((en) => { if (en.isIntersecting) blocs.forEach((b) => b.classList.toggle('est-active', b === en.target)); });
+        }, { rootMargin: '-45% 0px -54% 0px' });
+        blocs.forEach((b) => observateur!.observe(b));
+      } else {
+        c.classList.add('carnet--mobile');
+        addEventListener('scroll', vus, { passive: true });
+        vus();
+      }
+    };
+    regler();
+    reduit.addEventListener('change', regler);
+    large.addEventListener('change', regler);
+  });
+</script>

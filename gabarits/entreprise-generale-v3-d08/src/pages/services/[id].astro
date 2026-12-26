@@ -1,0 +1,123 @@
+---
+// Page service (R6) : ce que c'est, pour quels projets, déroulé, réalisations liées, deux questions au plus, appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import ClicheTrait from '../../components/ClicheTrait.astro';
+import { ZONES } from '../../data/trait-annexe';
+import { site, parcoursPrincipal } from '../../data/site';
+import type { Service } from '../../data/types';
+import { conseilDu, etapesDu, presentationDu } from '../../data/pages';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import { PHOTO } from '../../data/trait-annexe';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const appel = parcoursPrincipal()?.libelle_court ?? 'Demander un devis';
+const devis = `/contact/?service=${s.id}`;
+const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Révision 2 (F1) : la tête montre toujours la photo propre au service (choix.ts), bornée à sa largeur utile.
+const lmax = s.photo ? site.actifs[s.photo]?.largeur_max ?? 1600 : 1600;
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+// Deux questions générales au plus, seulement celles qui concernent le service (mots de la question).
+const MOTS: Record<string, RegExp> = { 'construction-neuve': /neuf|construction/i, extensions: /annexe|extension|garage/i, renovation: /rénov|transform/i, 'toiture-facade': /toit|isol|façade/i, interieur: /salle de bain|grenier|intérieur/i, exterieur: /terrasse|abords|extérieur/i };
+// Révision 2 : filtre sur la question seule (les réponses générales revenaient sur toutes les pages).
+const questions = (site.faq ?? []).filter((f) => MOTS[s.id]?.test(f.q)).slice(0, 2);
+const conseil = conseilDu(s.id);
+const presentation = presentationDu(s);
+// Final 2 (F2 créativité, variante de signature du cahier) : la partie de l'annexe que CE service a faite, en photo dans
+// le trait, avec ce qui y a été fait ; seulement pour les trois services qui ont une partie sur l'annexe.
+// Final 3 (F2) : seulement sur la page dont la photo est l'annexe (extensions) ; toiture et extérieur montrent d'autres chantiers.
+const zone = s.photo === PHOTO ? ZONES.find((z) => z.service === s.id) ?? null : null;
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les travaux compris, les étapes avec vous et des chantiers en photos.`)}>
+  <section class="section">
+    <div class="enveloppe service__grille">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
+      </div>
+      {s.photo && <div class="cadre-trait service__visuel" style={`max-width:${lmax}px`}><Photo src={s.photo} sizes={`(min-width: 1024px) min(55vw, ${lmax}px), 100vw`} prioritaire /></div>}
+    </div>
+  </section>
+
+  {/* Révision finale (revue de collection, F1 contenu) : un paragraphe propre au service, tiré de ses lignes « inclus »,
+      puis un déroulé propre au service (les trois étapes générales ne restent que sur /services/). */}
+  {presentation && (
+    <section class="section section--grise">
+      <div class="enveloppe service__projets">
+        <h2 class="section__titre">{fr('Pour quels travaux')}</h2>
+        <p class="service__presentation">{presentation}</p>
+      </div>
+    </section>
+  )}
+
+  {zone && (
+    <section class="section service__partie">
+      <div class="enveloppe service__partie-grille">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Sur une de nos annexes')}</h2>
+          <p>{fr('Sur cette annexe bardée de bois, voici ce que nous avons fait :')}</p>
+          <ul class="service__partie-travaux">{zone.travaux.map((t) => <li>{fr(t)}</li>)}</ul>
+          <p><a class="bouton" href={u('/realisations/annexe-bois-terrasse/')}>{fr('Voir le chantier de l’annexe')}</a></p>
+        </div>
+        <ClicheTrait seule={zone.id} sizes="(min-width: 1024px) 60vw, calc(100vw - 2rem)" />
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', zone && 'section--grise']}>
+    <div class="enveloppe"><Deroule class="service__deroule" etapes={etapesDu(s.id)} titre={fr(`${s.nom} : le déroulé`)} appel={{ libelle: appel, href: devis }} /></div>
+  </section>
+
+  {liees.length > 0 && (
+    <section class:list={['section', !zone && 'section--grise']}>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Chantiers de ce service')} /></div>
+    </section>
+  )}
+
+  {(conseil || questions.length > 0) && (
+    <section class:list={['section', zone && 'section--grise']}>
+      <div class="enveloppe service__projets">
+        <h2 class="section__titre">{fr('Bon à savoir')}</h2>
+        <div class="pile">
+          {conseil && <p class="service__conseil">{conseil}</p>}
+          {questions.length > 0 && <dl class="service__qr">{questions.map((q) => <div><dt>{q.q}</dt><dd>{q.r}</dd></div>)}</dl>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--sombre" data-fond="sombre">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr(`${s.nom} : votre projet`)}</h2>
+      <p>{fr('Le formulaire s’ouvre avec ce service déjà choisi ; ajoutez plans et photos si vous en avez.')}</p>
+      <p><a class="bouton bouton--principal service__appel" href={u(devis)}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .service__partie-grille { display: grid; gap: calc(var(--u) * 3); align-items: center; }
+  @media (min-width: 1024px) { .service__partie-grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  .service__partie-travaux { display: grid; gap: 0.5rem; }
+  .service__partie-travaux li { padding: 0.6rem 0.9rem; background: var(--c-fond-section); border-left: 3px solid var(--c-texte); }
+  .service__grille, .service__projets { display: grid; gap: calc(var(--u) * 3); align-items: start; grid-template-columns: minmax(0, 1fr); }
+  .service__visuel { min-width: 0; width: 100%; align-self: center; justify-self: end; }
+  .service__visuel :global(img) { display: block; width: 100%; height: auto; }
+  .service__presentation { max-width: 62ch; font-size: var(--t-m); line-height: 1.55; }
+  .service__qr { display: grid; gap: 0.5rem; }
+  .service__qr div { display: grid; gap: 0.35rem; padding: 0.9rem 1.1rem; background: var(--c-fond-section); }
+  .service__qr dt { font-family: var(--f-titre); font-weight: 600; }
+  .service__conseil { max-width: 60ch; font-size: var(--t-m); }
+  .service__appel { background: var(--c-texte-sombre); color: var(--c-fond-sombre); border-color: var(--c-texte-sombre); }
+  @media (min-width: 900px) { .service__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .service__projets { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+</style>

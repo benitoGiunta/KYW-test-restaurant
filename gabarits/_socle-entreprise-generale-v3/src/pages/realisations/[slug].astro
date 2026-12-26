@@ -1,0 +1,115 @@
+---
+// Page réalisation type (v3, règle R6) : sections distinctes, de haut en bas :
+// 1. en-tête : le NOM de la réalisation et le SERVICE en grand, lien vers la page service ; 2. le contexte (texte des
+// données, 2 à 3 phrases) ; 3. les travaux réalisés (caractéristiques des données) ; 4. la galerie ordonnée (vue la
+// plus aboutie d'abord, rangées régulières, chaque photo une fois) ; 5. les réalisations liées ; 6. l'appel.
+// Aucune ligne sans donnée (commune, année, état) ; aucun compte ni état de photos dans le texte ; pas de page
+// « photos partout, presque pas de texte » : sans texte, la page reste courte et c'est assumé.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import Deroule from '../../components/Deroule.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import type { Realisation } from '../../data/types';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const principal = parcoursPrincipal();
+const appel = principal?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+// Service de la réalisation : celui que ses photos citent le plus (data/metier.ts).
+const service = serviceDe(r);
+const idService = service?.id ?? null;
+const [premiere, ...galerie] = r.photos ?? [];
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.photos?.some((p) => site.actifs[p]?.services?.includes(idService ?? ''))).map((x) => x.slug);
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
+  description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{r.titre}</h1>
+      {service && <p class="realisation__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+      {[r.commune, r.annee].some(Boolean) && <p class="chapeau">{[r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+    </div>
+    {premiere && <div class="enveloppe cadre realisation__principale"><Photo src={premiere} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire /></div>}
+  </section>
+
+  {(r.texte || r.caracteristiques) && (
+    <section class="section">
+      <div class="enveloppe realisation__grille">
+        {r.texte && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Le projet')}</h2>
+            <p class="realisation__texte">{r.texte}</p>
+          </div>
+        )}
+        {r.caracteristiques && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
+            <dl class="realisation__faits">{r.caracteristiques.map((c) => <div><dt>{c.libelle}</dt><dd>{c.valeur}</dd></div>)}</dl>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {galerie.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('En photos')}</h2>
+        <ul class="realisation__galerie">{galerie.map((p) => <li><Photo src={p} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {/* Peu de texte propre au chantier : ce que comprend le service concerné, puis le déroulé (données du client). */}
+  {service && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Ce que comprend le service')}</h2>
+        {service.resume && <p class="realisation__texte">{service.resume}</p>}
+        {service.inclus && <ul class="pile">{service.inclus.map((i) => <li>{i}</li>)}</ul>}
+        <p><a class="lien" href={u(`/services/${service.id}/`)}>{fr(`Voir le service ${service.nom.toLowerCase()}`)}</a></p>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe"><Deroule titre={fr('Comment se passe le chantier')} /></div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations voisines')} /></div>
+    </section>
+  )}
+
+  <section class="section realisation__fin">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Un projet comparable ?')}</h2>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .realisation__service { font-family: var(--f-titre); font-size: var(--t-l); }
+  .realisation__principale { margin-top: calc(var(--u) * 3); }
+  .realisation__grille { display: grid; gap: calc(var(--u) * 4); }
+  @media (min-width: 1024px) { .realisation__grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+  .realisation__texte { max-width: 60ch; font-size: var(--t-m); }
+  .realisation__faits div { display: grid; grid-template-columns: 10rem 1fr; gap: var(--u); padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
+  .realisation__faits dt { color: var(--c-discret); }
+  .realisation__galerie { display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .realisation__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .realisation__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
+</style>

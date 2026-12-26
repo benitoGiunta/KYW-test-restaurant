@@ -1,0 +1,217 @@
+---
+// Fiche (R6) : situation, titre et service ; contexte ; travaux ; progression (série vérifiée, Sequence) ou galerie ;
+// réalisations liées du même service ; appel.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Jai from '../../components/Jai.astro';
+import Sequence from '../../components/Sequence.astro';
+import RangeeRealisations from '../../components/RangeeRealisations.astro';
+import { site, parcoursPrincipal } from '../../data/site';
+import { serviceDe } from '../../data/metier';
+import { situationDe, SERIES, TRAVAUX, etatLegende } from '../../data/choix';
+import type { Realisation } from '../../data/types';
+import { RECITS, SITUATION_CHANTIER, CONSEILS, CONSEILS_CHANTIER } from '../../data/recit';
+import { horsService } from '../../data/couvertures';
+import { categories } from '../../data/categories';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+const service = serviceDe(r);
+const si = situationDe(service?.id);
+const fin = SITUATION_CHANTIER[r.slug] ?? si?.fin ?? null;
+const [premiere, ...reste] = r.photos ?? [];
+// Une photo une fois par page : la couverture (vue finie) ouvre toujours la fiche et sort de la série ; s'il ne reste
+// pas trois étapes, la série devient une galerie (avant, pendant).
+const complete = SERIES[r.slug]?.filter((x) => r.photos?.includes(x.photo)) ?? [];
+const serie = complete.filter((x) => x.photo !== premiere);
+// Révision finale 3 (F1, consigne « actifs flous jamais en grand format ») : la tête prend la première vue nette ; une
+// fiche sans vue nette (combles) s'ouvre sans photo et ses vues floues restent en vignettes bornées (data-floue).
+const nette = (p: string) => site.actifs[p]?.nettete !== 'floue';
+const tete = premiere && nette(premiere) ? premiere : (r.photos ?? []).find(nette) ?? null;
+const autres = (r.photos ?? []).filter((p) => p !== tete);
+// Sujet d'actifs.json sous chaque étape et chaque vue : ce que montre la photo (jamais une phrase de l'accueil).
+const sujet = (p: string) => { const t = site.actifs[p]?.sujet?.trim(); return t ? fr(t.replace(/\.?$/, '.')) : null; };
+const ETAT = { avant: 'avant les travaux', chantier: 'pendant le chantier', fini: 'terminé' } as const;
+const sequence = serie.length >= 3 ? serie.map((x) => ({ titre: fr(x.titre), texte: fr(x.texte), photo: x.photo })) : null;
+// Série vérifiée de trois états dont la couverture fait partie (grange) : les trois états côte à côte en tête de fiche
+// (révision finale 2, F2 créativité), dans l'ordre du chantier, au lieu d'une photo seule et d'une galerie dispersée.
+const etats = !sequence && complete.length >= 3 ? complete : null;
+// Photos de moins de 300 px de largeur_max (sources floues de 309 px) : jamais en galerie, elles y seraient agrandies.
+const vues = (sequence ? autres.filter((p) => !serie.some((x) => x.photo === p)) : etats ? (r.photos ?? []).filter((p) => !etats.some((x) => x.photo === p)) : autres).filter((p) => (site.actifs[p]?.largeur_max ?? 9999) >= 300);
+const travaux = TRAVAUX[r.slug]?.map((t) => fr(t)) ?? [];
+// Révision finale (revue de collection, F1 contenu) : la légende d'une vue reprend le sujet d'actifs.json, sans les notes
+// de prise de vue (R11 : rien qui ne décrive que le cadrage) ; la commune, la durée et la contrainte sont null, rien n'est écrit.
+const PRISE_DE_VUE = /premier plan|contre-jour|vue d.ensemble|vue du jardin|vue depuis|vue de face|de dos|big bag|bonbonnes?|en arrière-plan|au loin|ciel|visages?/i;
+const legende = (p: string) => {
+  const t = site.actifs[p]?.sujet?.trim().replace(/\.$/, '');
+  if (!t) return null;
+  const parts = t.split(/\s*[,;]\s*/).filter((x) => x && !PRISE_DE_VUE.test(x));
+  return parts.length ? fr(parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.') : null;
+};
+// Ce que couvre aussi le service lié (inclus de donnees.json), en une phrase dans l'appel final.
+const inclus = (service?.inclus ?? []).map((x) => x.charAt(0).toLowerCase() + x.slice(1));
+const duService = (sid: string) => (site.realisations ?? []).filter((x) => x.slug !== r.slug && !horsService(x.slug, sid) && x.photos?.some((p) => site.actifs[p]?.services?.includes(sid))).map((x) => x.slug);
+// Révision finale 3 (F2) : jamais une carte seule dans la rangée ; on complète par les chantiers de la même catégorie
+// (Construire, Rénover, Aménager), puis par les autres, jusqu'à trois.
+const voisins = categories.find((c) => c.services.includes(service?.id ?? ''))?.services ?? [];
+const liees = [...new Set([...duService(service?.id ?? ''), ...voisins.flatMap(duService), ...(site.realisations ?? []).map((x) => x.slug).filter((x) => x !== r.slug)])].slice(0, 3);
+const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
+  description={fr(`${r.titre} : ce qui a été réalisé${service ? ` en ${service.nom.toLowerCase()}` : ''}, en photos, avec des chantiers voisins.`)}>
+  <section class="section">
+    <div class:list={['enveloppe tete', { 'tete--seule': etats || !tete }]}>
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {service && <p class="fiche__service"><a class="lien-trou" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+        <p><a class="bouton bouton--principal" href={lienDevis}>{appel}</a></p>
+      </div>
+      {!etats && tete && <div class="tete__photo"><Photo src={tete} sizes="(min-width: 900px) min(42rem, 52vw), calc(100vw - 2rem)" prioritaire /></div>}
+    </div>
+  </section>
+
+  {etats && (
+    <section class="section section--profond">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Le bâtiment en trois temps')}</h2>
+        <ol class="etats">{etats.map((x, i) => (
+          <li class="etats__etat"><figure><div class="etats__cadre"><Photo src={x.photo} sizes="(min-width: 900px) min(24rem, 30vw), calc(100vw - 2rem)" prioritaire={i === 0} /></div><figcaption><span class="etats__titre">{fr(x.titre)}</span>{x.texte && <span class="etats__texte">{fr(x.texte)}</span>}</figcaption></figure></li>
+        ))}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--rose">
+    <div class="enveloppe pile fiche__corps">
+      <div class="deux">
+        <h2 class="section__titre">{fr('Le chantier')}</h2>
+        <div class="pile">
+          {r.texte && <p class="fiche__texte">{r.texte}</p>}
+          {RECITS[r.slug] && <p>{RECITS[r.slug]}</p>}
+        </div>
+      </div>
+      {travaux.length > 0 && (
+        <div class="deux">
+          <h2 class="section__titre">{fr('Ce qui a été fait')}</h2>
+          <ul class="lignes">{travaux.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {sequence && (
+    <section class="section section--profond">
+      <div class="enveloppe"><Sequence titre={fr('Comment le chantier a avancé')} etapes={sequence} /></div>
+    </section>
+  )}
+
+  {vues.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{sequence ? fr('Aussi sur ce chantier') : fr('En images')}</h2>
+        <div class:list={['vues', { 'vues--court': vues.length <= 2 }]}>
+        <ul class:list={['grille-photos grille-photos--legendes', { 'grille-photos--paire': vues.length === 4, 'grille-photos--n1': vues.length === 1, 'grille-photos--n2': vues.length === 2 }]}>{vues.map((p, i) => (
+          <li>
+            <figure>
+              <div class="grille-photos__cadre"><Photo src={p} sizes={vues.length <= 2 ? '(min-width: 640px) min(37.5rem, 46vw), 100vw' : '(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw'} /></div>
+              {etatLegende(p) && <figcaption><span class="vue__rang">{fr(ETAT[etatLegende(p)!].replace(/^./, (c) => c.toUpperCase()))}</span></figcaption>}
+            </figure>
+          </li>
+        ))}</ul>
+        {vues.length <= 2 && service && (
+          <aside class="vues__cote">
+            <p class="vues__etiquette">{fr('Le service de ce chantier')}</p>
+            <p class="vues__service"><a class="lien" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>
+            {service.resume && <p class="vues__resume">{fr(service.resume)}</p>}
+          </aside>
+        )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {liees.length > 0 && (
+    <section class="section section--rose">
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Dans le même esprit')} /></div>
+    </section>
+  )}
+
+  <section class="section section--profond">
+    <div class="enveloppe fin-fiche">
+      {fin && <Jai fin={fin} class="jai--grand" />}
+      {(CONSEILS_CHANTIER[r.slug] ?? (service && CONSEILS[service.id])) && <p class="fiche__conseil">{CONSEILS_CHANTIER[r.slug] ?? CONSEILS[service!.id]}</p>}
+      {service && inclus.length > 0 && (
+        <div class="fiche__inclus">
+          <p>{fr('Ce que nous faisons aussi dans ce service :')}</p>
+          <ul class="lignes">{inclus.map((x) => <li>{fr(x.charAt(0).toUpperCase() + x.slice(1))}</li>)}</ul>
+          <p><a class="lien" href={u(`/services/${service.id}/`)}>{fr(`Voir le service « ${service.nom} »`)}</a></p>
+        </div>
+      )}
+      <p class="fin-fiche__appel"><a class="bouton bouton--principal" href={lienDevis}>{appel}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fiche__service { font-family: var(--f-titre); font-size: var(--t-l); font-weight: 600; line-height: 1.15; }
+  .fiche__texte { font-size: var(--t-m); max-width: 46ch; }
+  .fiche__corps { gap: calc(var(--u) * 6); }
+  .fiche__conseil, .fiche__inclus { max-width: 60ch; }
+  .vue__sujet { display: block; }
+  .vue__rang + .vue__sujet { margin-top: 0.15rem; }
+  .grille-photos--legendes li { aspect-ratio: auto; overflow: visible; }
+  .grille-photos--legendes figure { display: grid; gap: 0.6rem; margin: 0; }
+  .grille-photos__cadre { aspect-ratio: 4 / 5; overflow: clip; }
+  .grille-photos--legendes figcaption { font-size: var(--t-petit); max-width: 40ch; }
+  /* Quatre vues : deux rangées de deux (jamais trois plus une orpheline), grille resserrée. */
+  @media (min-width: 640px) { .grille-photos--paire { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 46rem; } }
+  /* Une ou deux vues : en grand, jamais une petite photo seule dans une grille de trois. */
+  @media (min-width: 640px) {
+    .grille-photos--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; }
+    .grille-photos--n1 { grid-template-columns: minmax(0, 1fr); max-width: 37.5rem; }
+    .grille-photos--n1 .grille-photos__cadre, .grille-photos--n2 .grille-photos__cadre { aspect-ratio: 3 / 2; }
+  }
+  .vue__rang { display: block; font-weight: 600; color: var(--c-discret); }
+  .fiche__inclus { display: grid; gap: 0.75rem; }
+  .fiche__inclus .lignes li { font-size: var(--t-texte); padding-block: 0.6rem; }
+  /* Trois états de la grange (révision finale 3, F2 créativité) : section propre, en grand, légendes sous chaque vue. */
+  .etats { display: grid; gap: calc(var(--u) * 3); }
+  .etats figure { display: grid; gap: 0.75rem; margin: 0; }
+  .etats__cadre { aspect-ratio: 4 / 5; overflow: clip; background: var(--c-profond); }
+  .etats__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .etats__titre { display: block; font-family: var(--f-titre); font-size: var(--t-m); font-weight: 700; line-height: 1.2; }
+  .etats__texte { display: block; margin-top: 0.3rem; max-width: 36ch; }
+  @media (min-width: 640px) { .etats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 2); } }
+  /* Fin de fiche : « J'ai … » et l'appel à gauche, conseil et service à droite (plus de moitié droite vide à 1440). */
+  .fin-fiche { display: grid; gap: calc(var(--u) * 3); }
+  @media (min-width: 900px) {
+    .fin-fiche { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .fin-fiche > :global(.jai) { grid-column: 1; grid-row: 1; margin: 0; }
+    .fin-fiche > .fin-fiche__appel { grid-column: 1; grid-row: 2; }
+    .fin-fiche > .fiche__conseil, .fin-fiche > .fiche__inclus { grid-column: 2; }
+    .fin-fiche > .fiche__conseil { grid-row: 1 / span 2; }
+    .fin-fiche > .fiche__inclus { grid-row: 3; }
+    .fin-fiche { align-content: start; }
+  }
+  /* « Ce qui a été fait » : plus d'air au-dessus du bloc, intertitre près de sa liste. */
+  .fiche__corps { row-gap: calc(var(--u) * 8); }
+  @media (max-width: 899px) { .fiche__corps :global(.deux) { row-gap: calc(var(--u) * 1.5); } }
+  /* Une ou deux vues : la composition se complète par le service du chantier à côté (plus de deux tiers vides). */
+  .vues { display: grid; gap: calc(var(--u) * 3); }
+  .vues__cote { display: grid; gap: 0.75rem; align-content: start; padding-top: 1rem; border-top: 4px solid var(--c-accent); }
+  .vues__etiquette { font-size: var(--t-petit); font-weight: 600; color: var(--c-discret); }
+  .vues__service { font-family: var(--f-titre); font-size: var(--t-l); font-weight: 700; line-height: 1.15; }
+  .vues__resume { max-width: 44ch; }
+  @media (min-width: 900px) {
+    .vues--court { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); align-items: start; column-gap: calc(var(--u) * 5); }
+    .vues--court .grille-photos { max-width: none; }
+  }
+</style>

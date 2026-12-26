@@ -1,0 +1,66 @@
+---
+// Parcours principal : formulaire piloté par le contrat de champs du parcours essentiel, téléphone, horaires.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { PARTIES } from '../data/parties';
+import { site } from '../data/site';
+import { liste } from '../lib/fr';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title={p?.libelle_court ?? 'Contact'} type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à ${e.nom} : décrivez vos travaux en quelques lignes ou appelez le ${tel?.texte}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{p?.libelle_court ?? 'Contact'}</h1>
+      <p class="chapeau">{fr('Décrivez votre projet : nous vous conseillons et établissons un devis clair et détaillé.')}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top: 0">
+    <div class="enveloppe grille contact__grille">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <aside class="pile contact__carte" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ parties: PARTIES.map((p) => ({ service: p.service, nom: p.nom })) }}>
+  const champ = document.querySelector('select[name="type_travaux"]');
+  if (champ) {
+    const net = (t) => t.replace(/\s+/g, ' ').trim();
+    const dessin = () => {
+      const p = parties.find((x) => net(x.nom) === net(champ.options[champ.selectedIndex]?.text ?? ''));
+      document.querySelectorAll('.contact__dessin .zone').forEach((z) => z.classList.toggle('est-actif', z.dataset.service === p?.service));
+    };
+    const voulu = parties.find((x) => x.service === new URLSearchParams(location.search).get('type'));
+    if (voulu) [...champ.options].forEach((o, i) => { if (net(o.text) === net(voulu.nom)) champ.selectedIndex = i; });
+    // La coupe en miniature juste à côté du champ « type de travaux » (elle s'allume avec le choix).
+    const fig = document.querySelector('.contact__dessin');
+    const hote = champ.closest('label, .champ, p, div');
+    if (fig && hote) { fig.classList.add('contact__dessin--champ'); hote.after(fig); }
+    champ.addEventListener('change', dessin);
+    dessin();
+  }
+</script>
+<style>
+  .contact__grille { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+  @media (min-width: 900px) { .contact__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 4); } }
+  /* Jury final 3 (F2) : le formulaire occupe toute sa colonne (plus de grand blanc à droite). */
+  .contact__grille > :global(form), .contact__grille > :global(.formulaire) { max-width: none; width: 100%; }
+  .contact__carte { background: var(--c-sable); border-radius: var(--rayon); padding: calc(var(--u) * 2); }
+  :global(.contact__dessin) { max-width: 16rem; }
+  :global(.contact__dessin--champ) { max-width: 9rem; margin-block: calc(var(--u) * 0.5) var(--u); }
+</style>

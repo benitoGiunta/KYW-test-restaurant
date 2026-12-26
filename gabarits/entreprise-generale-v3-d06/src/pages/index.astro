@@ -1,0 +1,50 @@
+---
+// Accueil d06 : trois aplats de catégorie (le premier est le premier écran), réalisations, engagements, devis.
+import Base from '../layouts/Base.astro';
+import Aplats from '../components/Aplats.astro';
+import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Engagements from '../components/Engagements.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Coordonnees from '../components/Coordonnees.astro';
+import PreRemplir from '../components/PreRemplir.astro';
+import CopierDemande from '../components/CopierDemande.astro';
+import { e, parcoursPrincipal } from '../data/site';
+import { CATEGORIES, liseres } from '../data/categories';
+import { fr } from '../lib/fr';
+
+const p = parcoursPrincipal();
+const slugs = ['maison-brique-baie-cintree', 'annexe-bois-terrasse', 'batiment-en-pierre', 'terrasses-et-allees', 'garage-et-piscine', 'salle-de-bain-sous-toiture'];
+---
+<Base type="accueil" image={CATEGORIES[0].photo}
+  description={fr(`${e.nom}, à Malonne : construire, rénover et aménager, du gros œuvre aux finitions. Six métiers et des chantiers en photos.`)}>
+  <Aplats />
+
+  <section class="section plan plan--creme plan--relief" id="realisations">
+    <div class="enveloppe">
+      <RangeeRealisations titre={fr('Réalisations')} slugs={slugs} />
+    </div>
+  </section>
+
+  <Engagements />
+
+  <section class="section plan plan--creme" id="devis">
+    <div class="enveloppe devis">
+      <div class="devis__texte">
+        <h2 class="section__titre">{fr('Parlez-nous de vos travaux')}</h2>
+        <p class="chapeau">{fr('Nous vous conseillons, puis vous recevez un devis clair et détaillé.')}</p>
+        <Coordonnees />
+      </div>
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+    </div>
+  </section>
+  <PreRemplir />
+  <CopierDemande />
+  <style is:inline set:html={liseres()}></style>
+</Base>
+
+<style>
+  .devis { display: grid; gap: calc(var(--u) * 5); align-items: start; }
+  .devis__texte { display: grid; gap: calc(var(--u) * 2); min-width: 0; }
+  .devis__texte .section__titre { margin-bottom: 0; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 8%; } }
+</style>

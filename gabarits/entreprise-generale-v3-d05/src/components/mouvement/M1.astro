@@ -1,0 +1,18 @@
+---
+// Code M1 : CSS + IntersectionObserver, aucun moteur. Ajoute .est-visible aux éléments [data-motion] qui entrent
+// dans l'écran ; base.css porte les transitions. L'état caché dépend de html.mouvement-pret, posée par ce script. Filet : tout est visible après 2,5 s quoi qu'il arrive.
+---
+<script is:inline>
+  (function () {
+    var els = document.querySelectorAll('[data-motion]');
+    if (!els.length || !document.documentElement.classList.contains('motion')) return;
+    document.documentElement.classList.add('mouvement-pret');
+    var montrer = function (el) { el.classList.add('est-visible'); };
+    if (!('IntersectionObserver' in window)) { els.forEach(montrer); return; }
+    var io = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (x) { if (x.isIntersecting) { montrer(x.target); io.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { els.forEach(montrer); }, 2500);
+  })();
+</script>
