@@ -14,7 +14,7 @@ export const telAffiche = '081\u00a074\u00a015\u00a060';
 export const reserver = d.reservation.url as string;
 export const facebook = d.reseaux.facebook as string;
 export const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${d.geo.lat},${d.geo.lon}`;
-export const horairesLigne = '7 jours sur 7 · midi 12 h – 14 h 30 · soir 18 h – 22 h 30 (23 h 30 vendredi et samedi)';
+export const horairesLigne = '7 jours sur 7 · midi 12\u00a0h – 14\u00a0h\u00a030 · soir 18\u00a0h – 22\u00a0h\u00a030 (23\u00a0h\u00a030 vendredi et samedi)';
 export const slug = (s: string) => s.replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Normalisation légère de la casse et de la ponctuation des descriptions (R11).
 export const propre = (s: string | null) => s ? s.replace(/,(?=\S)/g, ', ').replace(/(c)arbonnara/gi, '$1arbonara').replace(/gorgonzala/gi, 'gorgonzola').replace(/Végétariene/g, 'Végétarienne').replace(/Parmiggiana/g, 'Parmigiana').replace(/\bpdt\b/g, 'pommes de terre').replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»') : null;

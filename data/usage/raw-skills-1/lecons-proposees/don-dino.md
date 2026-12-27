@@ -8,3 +8,4 @@
 - 2026-12-27 : l'agent publication a été bloqué par le hook sobriété sur cat agents/lecons/commun.md (94 lignes) ; lire par grep -n puis sed -n sur la plage utile.
 - 2026-12-27 : git pull --rebase --autostash en présence de fichiers générés modifiés par d'autres sessions crée des conflits UU (data/suivi.html, dist/suivi, dist/portfolio/cdm.json) ; pousser sans autostash après avoir commité ses seuls fichiers.
 - 2026-12-27 : REVUE-3 (A_CORRIGER, F1-1 vignette vedettes__petite) non corrigée dans le diff : publication conditionnée à la correction.
+- 2026-12-27 (révision, don-dino/raw-skills) : `shoot.mjs` n'écrit pas de `planche.png` ; pour la capture après correction, assembler les vues en une planche (PIL) avant de la lire.
