@@ -4,3 +4,4 @@
 - 27/12/2026 (révision 1, raw-skills) : un héros en grille dont la photo est en flux prend la hauteur du ratio de l'image et pousse le CTA sous le pli ; fixer la hauteur par la fenêtre, image en absolu, et mesurer le bas du CTA à 1280x720, 1366x768 et 390x844.
 - 2026-12-27 relecteur-site panorama-citadelle raw-skills (passe 2) : sur un héros plein cadre, le LCP Chromium ignore la photo (888 ms relevé alors que le fichier arrive à 2,8-4,8 s) : lire responseEnd de l'image du héros ; et vérifier les paliers du srcset (1365 puis 2048 sert 586 Ko à 1366 px).
 - 2026-12-27 (publication panorama-citadelle) : le hook de sobriété refuse curl hors q.sh, même à l'intérieur de q.sh ; passer la vérif par un script .mjs lancé via q.sh.
+- 27/12/2026 · Une réserve reformulée (« Confirmez l'horaire par téléphone ») passe le scan brouillon : la chercher à la lecture ; en `node -e`, Playwright demande `executablePath: '/opt/pw-browsers/chromium'`.

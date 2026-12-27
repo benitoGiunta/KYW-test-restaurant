@@ -23,8 +23,8 @@ export const emailGroupes = d.email.split(' ')[0];
 export const reseaux = { instagram: d.reseaux.instagram, facebook: d.reseaux.facebook };
 export const itineraire = `https://www.openstreetmap.org/?mlat=${d.geo.lat}&mlon=${d.geo.lon}#map=17/${d.geo.lat}/${d.geo.lon}`;
 
-// Horaires : sources contradictoires → phrase client, sans tableau ni statut (R14, R15).
-export const horairesPhrase = 'Ouvert tous les jours jusqu’à 23\u00a0h, petit-déjeuner de 8\u00a0h à 10\u00a0h\u00a030. Confirmez l’horaire par téléphone au moment de réserver';
+// Horaires : sources contradictoires, seules les heures publiées sont dites (R14, R15).
+export const horairesPhrase = 'Ouvert tous les jours jusqu’à 23\u00a0h, petit-déjeuner de 8\u00a0h à 10\u00a0h\u00a030';
 
 export const chef = d.equipe[0].nom; // Yves Mattagne
 export const formateurFlam = d.equipe[2].nom; // Patrice Bluntzer
