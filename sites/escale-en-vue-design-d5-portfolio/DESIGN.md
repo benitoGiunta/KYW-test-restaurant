@@ -3,7 +3,7 @@ version: alpha
 name: Escale en Vue ! · le trait de l'affiche
 description: Terrasse saisonnière de Dave, dessinée comme son affiche ; on regarde la vallée par les fenêtres de la maison du logo.
 colors:
-  bache: "#F7F6F1"
+  bache: "#F3F5F4"
   ciel: "#A8D7F9"
   ciel-clair: "#DDEFFC"
   olive-nuit: "#2C3A1C"
@@ -96,7 +96,7 @@ Implementation principles
 ## Colors
 
 Palette tirée du lieu (R9) :
-- `bache` #F7F6F1 : la bâche blanche de l'affiche (`05-terrasse-mur-pierre.jpg`). Fond principal.
+- `bache` #F3F5F4 : la bâche blanche de l'affiche (`05-terrasse-mur-pierre.jpg`). Fond principal.
 - `ciel` #A8D7F9 : ciel de `01-terrasse-parasol-vue.jpg` (moyenne relevée sur la zone 300×80 au-dessus de la vallée). Fond des bandeaux « vue ». `ciel-clair` pour les fonds de cadre.
 - `trait` #687C42 : couleur exacte du trait de `12-logo.png`. Réservé aux dessins (horizon, toit, double trait des fenêtres), jamais au texte courant (contraste 4,1:1 sur bâche, insuffisant).
 - `olive-nuit` #2C3A1C : texte et unique fond sombre (pied du restaurant, scène de la vue en mobile non).

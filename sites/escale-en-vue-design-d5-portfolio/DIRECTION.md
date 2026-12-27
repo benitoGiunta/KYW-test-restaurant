@@ -38,7 +38,7 @@ Refero (sans MCP, références embarquées) sert seulement à l'exécution : gui
 
 ## Implementation principles
 - Typographie : voix d'affiche = Amatic SC 700 (capitales manuscrites monolinéaires, au plus près du lettrage de la bâche), une seule apparition au-dessus de 100 px par page ; voix de lecture = Figtree 400/600, corps 17 px.
-- Couleur : blanc bâche #F7F6F1 (fond), bleu ciel #A8D7F9 (relevé sur `01`, grandes surfaces), olive foncé #2C3A1C (texte, fond sombre unique), trait olive #687C42 (relevé sur `12-logo.png`, traits seulement), accent parasol #B23F26 (relevé sur `01`, actions seulement).
+- Couleur : blanc bâche #F3F5F4 (fond), bleu ciel #A8D7F9 (relevé sur `01`, grandes surfaces), olive foncé #2C3A1C (texte, fond sombre unique), trait olive #687C42 (relevé sur `12-logo.png`, traits seulement), accent parasol #B23F26 (relevé sur `01`, actions seulement).
 - Espacement : sections de 96 à 160 px, une grille de 12 colonnes à 1440 cassée volontairement par les fenêtres qui chevauchent les titres.
 - Imagerie : aucune photo au-delà de largeur native / 1,5 ; fenêtres tremblées en masque (jamais de filet) ; un héros par page.
 - Hiérarchie : le nom ou une phrase « quoi + où » domine chaque premier écran ; le toit penché signale un titre ; l'horizon signale un changement de section.
