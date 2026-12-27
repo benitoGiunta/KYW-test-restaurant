@@ -1,4 +1,4 @@
-# ETAT — panorama-citadelle · raw-skills · phases 1 et 2 sur 3 (27/12/2026)
+# ETAT — panorama-citadelle · raw-skills · 3 phases faites (27/12/2026)
 
 ## Fait
 - Direction (`DIRECTION.md`) : audit observations / hypothèses, 3 directions (treille, comptoir de marbre, baie du pavillon), choix motivé : **la treille de platanes** (photo `03-terrasse-platanes.jpg`).
@@ -21,10 +21,12 @@
 - Cime de l'accueil : la bande festonnée montrait le fond marbre (pastilles noires) ; fond de scène gravier sur 23 px.
 - Mobile 390×844 : h1 509–643 px, CTA 745–793 px, aucun débordement horizontal sur les 5 pages. Build + `verifier-livraison.mjs` : R19 complet (polices 57,1 Ko).
 
-## Reste (phase 3)
-- Phase 3 : captures 1440/390 de chaque page, contrôle C (R3 vides du premier écran, R4 h1 ≥ 88 px, R17 héros mobile, R18 h1 ≤ 500 px, contrastes), `CONTROLE.md` (tableau R1–R20 + relecture R20).
-- Non fait faute de budget : reste du socle D (Refero, DESIGN.md lint/export `npx @google/design.md`, web-typography, Modern Web Guidance) ; les skills Emil Kowalski sont faites en phase 2. Le front matter YAML du DESIGN.md est prêt pour le lint.
-- `pnpm index`, push : non faits dans cette phase (laissés à la session suivante / mère).
+## Fait en phase 3 (contrôle et QA)
+- Contrôle R1–R20 et relecture R20 : `CONTROLE.md` ; rapport : `RAPPORT.md`.
+- Corrections : héros du Lieu (R3, R5, R18), plan d'accès, guirlandes repliées, scène d'accueil à 1440, grille de carte, horaires en double (R15), qualité d'image 62. Build + R19 OK.
+
+## Reste
+- `pnpm index` et publication (session mère) ; socle D incomplet (voir RAPPORT.md).
 
 ## Décisions et hypothèses
 - Horaires contradictoires dans les données → aucune grille ni statut ; phrase « Ouvert tous les jours, petit-déjeuner de 8 h à 10 h 30 » + « Horaires du service du jour par téléphone » (R14).
@@ -35,4 +37,3 @@
 - Points à vérifier en phase 3 : hauteur du héros mobile avec l'en-tête sur deux lignes (`--hauteur-entete: 6.4rem` sous 900 px), position du h1 de « Le lieu » (photo 40vh + texte remonté de 7rem), lisibilité du festonnage `.cime` (rayon 22 px).
 - Logo : aucun fichier de logo dans le dossier du restaurant ; l'en-tête collant garde le nom en HTML (Bricolage 800) comme marque.
 - Pas de CTA collant mobile : brasserie à réservation, pas un restaurant de commande ; « Réserver » reste visible dans l'en-tête collant.
-- Phase 3 à regarder : la photo de tête pendant la transition (vers 330 ms, la fin de l'ancienne photo dépasse quelques pixels sous la nouvelle avant de s'effacer) ; demi-ampoule coupée au bord gauche de la guirlande de la 404 en mobile ; les guirlandes sautées par un saut d'ancre restent éteintes (état par défaut, sans gravité).
