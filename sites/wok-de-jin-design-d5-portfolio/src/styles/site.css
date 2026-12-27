@@ -6,8 +6,8 @@
   --conteneur: 1360px;
   --affiche: "Anton", "Arial Narrow", Impact, sans-serif;
   --lecture: "Source Serif 4", Georgia, serif;
-  /* Matière : inox brossé (fines rayures horizontales) */
-  --brosse: repeating-linear-gradient(0deg, rgb(255 255 255 / .16) 0 1px, rgb(0 0 0 / .05) 1px 2px, transparent 2px 4px);
+  /* Matière : inox brossé (bruit étiré à l'horizontale, comme le métal des bacs) */
+  --brosse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23b)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -135,7 +135,7 @@ a { color: inherit; }
 /* ---------- Bac (R1) ---------- */
 .bac { position: relative; margin: 0; border-radius: var(--radius-bac); overflow: hidden; background: #2a2927; max-width: var(--max); }
 .bac picture, .bac img { width: 100%; height: 100%; }
-.bac img { object-fit: cover; object-position: var(--pos); }
+.bac img { object-fit: cover; object-position: var(--pos); filter: contrast(1.06) saturate(1.04); }
 .bac--1-1 { aspect-ratio: 53 / 32.5; }
 .bac--1-2 { aspect-ratio: 26.5 / 32.5; }
 .bac--1-3 { aspect-ratio: 17.6 / 32.5; }
@@ -171,6 +171,8 @@ a { color: inherit; }
   position: relative; z-index: 1;
 }
 .scene__comptoir .bac { max-width: none; height: 100%; }
+.scene__comptoir .bac-lien { height: 100%; }
+.scene__comptoir .bac-lien--un .bac { max-width: var(--max); }
 .scene .bac--1-1 { max-width: var(--max); }
 .bac-texte {
   background: var(--color-jaune-bac); color: var(--color-on-jaune); border-radius: var(--radius-bac);
@@ -184,9 +186,9 @@ a { color: inherit; }
   .scene { padding-top: 14px; }
   .scene__nom { font-size: 20.6vw; }
   .scene__comptoir { grid-template-columns: 1fr 1fr; margin-top: -4.6vw; }
-  .scene__comptoir .bac--1-1 { grid-column: 1 / -1; }
+  .scene__comptoir .bac-lien--un { grid-column: 1 / -1; }
   .scene__comptoir .bac-texte { grid-column: 1 / -1; aspect-ratio: auto; order: 2; }
-  .scene__comptoir .bac--1-2 { display: none; }
+  .scene__comptoir .bac-lien--deux { display: none; }
   .scene__pied { flex-direction: column; gap: 4px; }
 }
 
@@ -295,6 +297,7 @@ a { color: inherit; }
 .espaces h3 { font-family: var(--affiche); font-weight: 400; font-size: 30px; line-height: 1; }
 .espaces p { font-size: 16px; color: #d6d3cc; }
 .indice { margin-top: 14px; font-size: 15px; }
+@media (min-width: 1300px) { .indice { display: none; } }
 @media (max-width: 700px) { .espaces { grid-auto-columns: 82%; } }
 
 /* Réveillon : plateau de fête */
@@ -314,13 +317,14 @@ a { color: inherit; }
 .horaires { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--brosse), linear-gradient(180deg, #b9bfbe, #8f9796); }
 .horaires .jour { display: grid; grid-template-rows: auto 1fr 1fr; gap: 8px; }
 .horaires .jour > * { border-radius: var(--radius-bac); padding: 14px 12px; }
-.horaires .nom-jour { background: var(--color-plafond); color: var(--color-on-plafond); font: 400 22px/1 var(--affiche); text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.horaires .nom-jour { background: var(--color-plafond); color: var(--color-on-plafond); font: 400 22px/1 var(--affiche); text-transform: uppercase; letter-spacing: .04em; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .horaires .service { background: #fff; display: grid; gap: 6px; min-height: 96px; align-content: center; }
 .horaires .service b { font: 400 15px/1 var(--affiche); letter-spacing: .06em; text-transform: uppercase; color: var(--color-inox-sombre); }
 .horaires .service span { font-size: 17px; font-variant-numeric: tabular-nums; }
 .horaires .ferme { background: #3a3836; color: #f4f2ee; grid-row: span 2; display: grid; place-content: center; text-align: center; font: 400 24px/1 var(--affiche); text-transform: uppercase; letter-spacing: .04em; }
 .horaires .est-aujourdhui .nom-jour { background: var(--color-primary); }
 .horaires .est-aujourdhui .service { background: var(--color-jaune-bac); }
+.horaires .est-aujourdhui .service b { color: var(--color-on-jaune); }
 .horaires .auj { font: 400 15px/1 var(--lecture); text-transform: none; letter-spacing: 0; }
 @media (max-width: 900px) {
   .horaires { grid-template-columns: 1fr; }

@@ -17,15 +17,15 @@ export const resto = {
 
 // Horaires : jours dans l'ordre de getDay() à partir de lundi. null = fermé.
 export const horaires = [
-  { jour: 'Lundi', court: 'Lun', js: 1, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
+  { jour: 'Lundi', court: 'Lun', js: 1, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
   { jour: 'Mardi', court: 'Mar', js: 2, midi: null, soir: null },
-  { jour: 'Mercredi', court: 'Mer', js: 3, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
-  { jour: 'Jeudi', court: 'Jeu', js: 4, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
-  { jour: 'Vendredi', court: 'Ven', js: 5, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
-  { jour: 'Samedi', court: 'Sam', js: 6, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
-  { jour: 'Dimanche', court: 'Dim', js: 0, midi: '12 h – 14 h', soir: '18 h – 22 h 30' },
+  { jour: 'Mercredi', court: 'Mer', js: 3, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
+  { jour: 'Jeudi', court: 'Jeu', js: 4, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
+  { jour: 'Vendredi', court: 'Ven', js: 5, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
+  { jour: 'Samedi', court: 'Sam', js: 6, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
+  { jour: 'Dimanche', court: 'Dim', js: 0, midi: '12 h à 14 h', soir: '18 h à 22 h 30' },
 ];
-export const horairesLigne = 'Ouvert tous les jours sauf le mardi, de 12 h à 14 h et de 18 h à 22 h 30';
+export const horairesLigne = 'Ouvert tous les jours sauf le mardi, de 12\u00a0h à 14\u00a0h et de 18\u00a0h à 22\u00a0h\u00a030';
 
 export const tarifs = [
   { service: 'Midi', seul: '16,80 €', boissons: '28,00 €' },
