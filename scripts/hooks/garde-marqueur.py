@@ -8,7 +8,7 @@ try:
     chemin = json.load(sys.stdin).get("tool_input", {}).get("file_path", "") or ""
 except Exception:
     sys.exit(0)
-r = re.search(r"(.*/)?sites/([a-z0-9-]+)-(portfolio|awwwards|legacy)/", chemin)
+r = re.search(r"(.*/)?sites/([a-z0-9-]+)-(portfolio|awwwards|legacy|raw-skills)/", chemin)
 if not r:
     sys.exit(0)
 racine = os.environ.get("CLAUDE_PROJECT_DIR") or (r.group(1) or "./")

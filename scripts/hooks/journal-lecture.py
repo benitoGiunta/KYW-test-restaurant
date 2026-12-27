@@ -9,7 +9,7 @@ try:
 except Exception:
     sys.exit(0)
 chemin = (entree.get("tool_input") or {}).get("file_path", "") or ""
-m = re.search(r"(.*/)?\.shots-a4-([a-z0-9-]+?)-(portfolio|awwwards|legacy)/([^/]+)/planche\.png$", chemin)
+m = re.search(r"(.*/)?\.shots-a4-([a-z0-9-]+?)-(portfolio|awwwards|legacy|raw-skills)/([^/]+)/planche\.png$", chemin)
 if m:
     racine = os.environ.get("CLAUDE_PROJECT_DIR") or (m.group(1) or ".")
     logs = os.path.join(racine, ".logs"); os.makedirs(logs, exist_ok=True)
