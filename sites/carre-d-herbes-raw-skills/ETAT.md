@@ -1,4 +1,10 @@
-# ETAT — carre-d-herbes · raw-skills · phase 2 sur 3 faite (27/12/2026)
+# ETAT — carre-d-herbes · raw-skills · phase 3 sur 3 faite (27/12/2026)
+
+## Phase 3 (QA)
+- Fait : CONTROLE.md, RAPPORT.md, corrections (liste R20 dans CONTROLE.md), build et livraison R19 OK.
+- Reste : R8 (trop de tailles de texte) ; index et publication à faire par la session mère.
+- Piège : compressHTML d'Astro remplace les U+00A0 écrites dans le gabarit par une espace : utiliser `&#160;`.
+
 
 ## Fait en phase 2 (mouvement, interactions, mobile, finitions)
 - `src/styles/motion.css` (importé après site.css) + deux scripts inline de `Base.astro` (tête : `html.rv` si pas de reduced-motion, `html.vt` sur `pagereveal` avec transition ; fin de page : révélations au défilement par contrôle rAF des `getBoundingClientRect`, pas d'IntersectionObserver qui ratait les petites cibles en défilement rapide).

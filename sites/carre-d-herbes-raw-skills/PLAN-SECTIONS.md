@@ -39,7 +39,7 @@ Règle : forme de section choisie selon la forme du contenu ; aucun motif 3 fois
 | 2 | Semainier | 7 jours × 2 services | **forme exclusive : semainier en carrés** (O8, sans statut calculé) + dernières commandes | C |
 | 3 | Réserver | téléphone (seule fois en très grand, R16), conditions, lien page réservation | **numéro d'affiche** | V |
 | 4 | Venir | adresse + plan stylisé | **plan en carrés** + itinéraire | S |
-| 5 | Offrir et suivre | bon cadeau + Facebook | deux blocs texte | C |
+| 5 | Appel | bon cadeau (Facebook remonté dans « Venir ») | bloc d’appel avec tige | C |
 
 ## 404
 Parcelle 15 + « Ce rang est vide » + liens vers les 4 pages.
