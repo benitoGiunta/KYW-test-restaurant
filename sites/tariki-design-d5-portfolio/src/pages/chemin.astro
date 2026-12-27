@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import arabeSvg from '../assets/arabe.svg?raw';
+import feu from '../assets/feu.jpg';
+import { d, reservation } from '../lib/donnees';
+
+const presse = (d.presse as any[])[0];
+const datePresse = presse ? new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(presse.date)) : null;
+const etapes = [
+  { lieu: 'Syrie', texte: 'Le chemin commence en Syrie.' },
+  { lieu: 'Liban', texte: 'Il passe par le Liban.' },
+  { lieu: 'Turquie', texte: 'Il traverse la Turquie,' },
+  { lieu: 'Grèce', texte: 'puis la Grèce.' },
+  { lieu: 'Belgique', texte: 'Il trouve un foyer en Belgique\u00a0: Bayti, puis Bayti le Comptoir. Tariki ouvre un nouveau chapitre, autour du feu.' },
+];
+---
+<Base page="chemin" titre="Notre chemin · Tariki, Namur" description="Tariki veut dire « mon chemin » : une route commencée en Syrie, passée par le Liban, la Turquie et la Grèce, jusqu'à Namur, après Bayti et Bayti le Comptoir.">
+  <section class="ouverture charbon dechire vers-papier" aria-labelledby="titre-chemin">
+    <div class="ouverture__texte">
+      <h1 id="titre-chemin">Tariki veut dire «&nbsp;mon chemin&nbsp;»</h1>
+      <div class="ouverture__arabe" role="img" aria-label="طريقي, le mot Tariki écrit en arabe, tiré du logo" set:html={arabeSvg} />
+    </div>
+    <div class="ouverture__flamme flamme flamme--vt">
+      <Picture src={feu} formats={['avif', 'webp']} widths={[560, 1024]} sizes="(min-width: 900px) 560px, 360px" alt="Feu de bois qui flambe dans la nuit, vu à travers la flamme du logo" loading="eager" />
+    </div>
+  </section>
+
+  <section class="route papier" aria-labelledby="titre-etapes">
+    <div class="route__tete">
+      <h2 id="titre-etapes">Cinq pays jusqu'à la rue de l'Ouvrage</h2>
+      <span class="onglet">Chemin</span>
+    </div>
+    <ol class="route__liste">
+      <svg class="route__trait" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M5 0 V100" pathLength="1" /></svg>
+      {etapes.map((e, i) => (
+        <li class="etape" style={`--n:${i}`}>
+          <h3 class="etape__lieu"><svg class="picto etape__marque" aria-hidden="true"><use href="#picto-flamme" /></svg>{e.lieu}</h3>
+          <p class="etape__texte">{e.texte}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="feu charbon dechire vers-ocre" aria-labelledby="titre-feu">
+    <h2 id="titre-feu" class="feu__titre">Au charbon, à flamme ouverte</h2>
+    <div class="feu__prose">
+      <p>La cuisine de Tariki se fait au feu de bois&nbsp;: grillades au charbon, cuisson à flamme ouverte. Les mezzés arrivent au milieu de la table pour être partagés, et l'hospitalité reste la règle de la maison.</p>
+      {presse && (
+        <p class="feu__presse">Le magazine <em>{presse.media}</em> a cité Tariki parmi quatorze bonnes adresses de Namur recommandées par Éric Boschman, le {datePresse}. <a href={presse.url} rel="noopener" target="_blank">Lire l'article<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a></p>
+      )}
+    </div>
+  </section>
+
+  <section class="section ocre" aria-labelledby="titre-appel-chemin">
+    <div class="appel">
+      <h2 id="titre-appel-chemin">De notre route jusqu'à votre table&nbsp;: il reste à réserver</h2>
+      <div class="appel__actions">
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding: 40px var(--marge) 110px; }
+  .ouverture h1 { font-size: clamp(46px, 5.6vw, 84px); line-height: .98; max-width: 14ch; color: var(--color-papier); }
+  .ouverture__arabe { width: min(100%, 700px); margin-top: 40px; }
+  .ouverture__arabe :global(svg) { display: block; width: 100%; height: auto; }
+  .ouverture__flamme { height: min(560px, 64vh); justify-self: center; background: var(--color-charbon); }
+  .ouverture__flamme :global(img) { object-position: 52% 62%; }
+
+  .route { padding: clamp(80px, 9vw, 140px) var(--marge); }
+  .route__tete { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 64px; }
+  .route__tete h2 { font-size: clamp(42px, 5.4vw, 80px); line-height: .98; max-width: 14ch; }
+  .route__liste { position: relative; margin: 0; padding: 0 0 0 88px; list-style: none; max-width: 980px; }
+  .route__trait { position: absolute; left: 22px; top: 12px; bottom: 12px; width: 10px; height: calc(100% - 24px); overflow: visible; }
+  .route__trait path { fill: none; stroke: var(--color-encre); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .etape { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 48px; align-items: baseline; padding: 20px 0 44px; }
+  .etape__lieu { position: relative; }
+  .etape__marque.picto { position: absolute; left: -73px; top: .12em; width: 30px; height: 42px; padding: 6px 0; box-sizing: content-box; background: var(--color-papier); color: var(--color-ocre); }
+  .etape:last-child .etape__marque.picto { color: var(--color-braise); }
+  .etape__lieu { font: 400 clamp(52px, 6.4vw, 96px)/1 var(--font-affiche-lg), serif; }
+  .etape__texte { font-size: 20px; margin: 0; max-width: 34ch; }
+
+  .feu { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: clamp(90px, 10vw, 150px) var(--marge) clamp(110px, 12vw, 170px); }
+  .feu__titre { font-size: clamp(44px, 5.4vw, 80px); line-height: .98; color: var(--color-ocre); max-width: 10ch; }
+  .feu__prose { font-size: 21px; line-height: 1.5; max-width: 40ch; }
+  .feu__presse { margin-top: 32px; padding-top: 28px; border-top: 1px solid rgba(250, 248, 243, .35); font-size: 18px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @keyframes tracer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      .route__trait path { animation: tracer linear both; animation-timeline: view(); animation-range: entry 20% cover 70%; }
+      @keyframes allumer { from { color: var(--color-cendre); } to { color: var(--color-braise); } }
+      .etape__marque.picto { animation: allumer linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    }
+  }
+
+  @media (max-width: 860px) {
+    .ouverture { grid-template-columns: 1fr auto; gap: 16px; padding: 24px var(--marge) 80px; }
+    .ouverture__texte { grid-column: 1; }
+    .ouverture__flamme { grid-column: 2; grid-row: 1; height: 150px; align-self: start; }
+    .ouverture h1 { font-size: clamp(38px, 10.5vw, 52px); }
+    .ouverture__arabe { grid-column: 1 / -1; margin-top: 28px; width: 100%; }
+    .route__liste { padding-left: 56px; }
+    .route__trait { left: 12px; }
+    .etape { grid-template-columns: 1fr; padding-bottom: 32px; }
+    .etape__marque.picto { left: -50px; width: 22px; height: 30px; }
+    .etape__texte { font-size: 18px; }
+    .feu { grid-template-columns: 1fr; gap: 32px; }
+    .route__tete .onglet { display: none; }
+  }
+</style>
