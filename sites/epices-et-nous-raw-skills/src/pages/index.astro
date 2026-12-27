@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Oculus from '../components/Oculus.astro';
+import { Picture } from 'astro:assets';
+import biche from '../assets/photos/11-plat-biche-carottes.jpg';
+import salleAvant from '../assets/photos/05-salle-avant.jpg';
+import verriere from '../assets/photos/12-salle-verriere.jpg';
+import { lien, prix, plat, menu, reserver } from '../site.js';
+
+const assiettes = ['Filet de biche du Pays', 'Saint-Jacques de Dieppe', 'Ris de veau'].map(plat);
+// Angles sur l'anneau à 7 points : chaque plat occupe un point.
+const angles = [0, 2, 4];
+---
+<Base titre="Épices & Nous · restaurant à Erpent (Namur)" description="Cuisine française de saison aux touches d'épices, chaussée de Marche à Erpent depuis 1999. Menu 3 services à 52 €, carte et réservation." page="accueil">
+  <section class="scene" aria-labelledby="titre-page">
+    <Oculus src={biche} alt="Viande rouge tranchée, carottes glacées et mousselines sur une ardoise noire" sizes="(min-width: 1024px) 800px, 88vw" widths={[420, 640, 820, 1225, 1840]} prioritaire position="58% 50%" classe="scene__oculus vt-oculus" />
+    <div class="scene__texte">
+      <p class="scene__chapeau">Cuisine française de saison aux touches d'épices, chaussée de Marche à&nbsp;Erpent depuis&nbsp;1999.</p>
+      <div class="scene__bas">
+        <h1 id="titre-page" class="affiche vt-titre">Épices <span class="esper">&amp;</span>&nbsp;Nous</h1>
+        <p><a class="bouton" href={reserver} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="assiettes enduit" aria-labelledby="assiettes-titre">
+    <div class="assiettes__anneau" data-anneau>
+      <svg class="anneau anneau--grand" viewBox="0 0 100 100" aria-hidden="true" focusable="false" data-roue>
+        <circle class="anneau__trait" cx="50" cy="50" r="46" pathLength="100" />
+        {Array.from({ length: 7 }, (_, i) => {
+          const a = (-90 + i * (360 / 7)) * (Math.PI / 180);
+          const k = angles.indexOf(i);
+          return <circle class={`anneau__point${k >= 0 ? ' anneau__point--plat' : ''}`} data-point={k >= 0 ? k : undefined} cx={(50 + 46 * Math.cos(a)).toFixed(2)} cy={(50 + 46 * Math.sin(a)).toFixed(2)} r={k >= 0 ? 2.6 : 1.4} style={`--i:${i}`} />;
+        })}
+      </svg>
+      <p class="assiettes__centre"><a class="lien" href={lien('carte/')}>Toute la carte</a></p>
+    </div>
+    <div class="assiettes__liste">
+      <h2 id="assiettes-titre" class="titre">Trois assiettes de la carte de&nbsp;Denis</h2>
+      <ol class="plats-anneau">
+        {assiettes.map((p, k) => (
+          <li class="plat-anneau" data-plat={k}>
+            <a class="plat-anneau__nom" href={lien(k === 0 || k === 2 ? 'carte/#plats' : 'carte/#entrees')}>{p.nom}</a>
+            <span class="plat-anneau__prix">{prix(p.prix)}</span>
+            <span class="plat-anneau__desc">{p.description}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bandeau-menu" aria-labelledby="menu-titre">
+    <svg class="bandeau-menu__disque" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="49" /></svg>
+    <div class="bandeau-menu__contenu">
+      <h2 id="menu-titre" class="bandeau-menu__titre">{menu.nom}</h2>
+      <p class="bandeau-menu__prix">{prix(menu.prix)}</p>
+      <p class="bandeau-menu__texte">Une entrée, un plat, un dessert au choix. Sans les boissons, servi pour toute la table, sans changement possible.</p>
+      <p><a class="lien lien--fort" href={lien('carte/#menu')}>Lire le menu en entier</a></p>
+    </div>
+  </section>
+
+  <section class="salles enduit" aria-labelledby="salles-titre">
+    <h2 id="salles-titre" class="titre salles__titre">Nappes blanches, et une verrière au-dessus des tables</h2>
+    <figure class="salles__a">
+      <Picture src={salleAvant} alt="Salle avant : tables nappées de blanc, verres dressés, luminaire suspendu" widths={[400, 600, 888]} sizes="(min-width: 1024px) 420px, 80vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="lazy" />
+      <figcaption>La salle</figcaption>
+    </figure>
+    <figure class="salles__b">
+      <Picture src={verriere} alt="Table dressée sous la verrière, tableau au mur" widths={[400, 600, 888]} sizes="(min-width: 1024px) 480px, 80vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="lazy" />
+      <figcaption>Sous la verrière</figcaption>
+    </figure>
+    <div class="salles__appel">
+      <p class="salles__texte">Sophie vous accueille en salle, Denis cuisine. Choisissez votre soir, ou votre midi en semaine.</p>
+      <p><a class="bouton" href={reserver} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a></p>
+    </div>
+  </section>
+</Base>

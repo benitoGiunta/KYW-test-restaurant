@@ -10,6 +10,8 @@
 set -u
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 slug="$1"; shift; vars="${*:-portfolio awwwards legacy}"
+# Approche 9 : la variante raw-skills est ajoutée par défaut quand elle est publiée pour ce restaurant.
+[ $# -eq 0 ] && [ -f "dist/$slug/raw-skills/index.html" ] && vars="$vars raw-skills"
 export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
 srv=""; port=""
 code_http() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1" 2>/dev/null; }

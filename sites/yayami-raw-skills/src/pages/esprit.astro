@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Baran from '../components/Baran.astro';
+import Coupelle from '../components/Coupelle.astro';
+import Appel from '../components/Appel.astro';
+import matsu from '../assets/photos/03-menu-matsu.jpg';
+import rond from '../assets/photos/08-plateau-rond.jpg';
+import { trouver, menus, baseline } from '../data.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const m = trouver('Menu Matsu');
+// Zones de la photo 03 (en % de l'image), relevées sur la photo.
+const zones = [
+  { cle: 'thon', x: 1, y: 4, w: 48, h: 30 },
+  { cle: 'saumon', x: 1, y: 31, w: 48, h: 30 },
+  { cle: 'crevette', x: 45, y: 3, w: 48, h: 32 },
+  { cle: 'anguille', x: 46, y: 31, w: 52, h: 30 },
+  { cle: 'maki', x: 2, y: 59, w: 60, h: 32 },
+];
+const legende = m.elements.map((e, i) => {
+  const z = zones.find((z) => (z.cle === 'maki' ? /maki/.test(e) : !/maki/.test(e) && e.includes(z.cle)));
+  if (!z) throw new Error('Zone introuvable pour ' + e);
+  return { texte: e, ...z, n: i };
+});
+const sakana = trouver('Sakana Box');
+const plusGarnies = [...menus].sort((a, b) => b.nbPieces - a.nbPieces).slice(0, 2);
+---
+<Base titre="L’esprit · Yayami Sushi, sushi à emporter à Namur" description="Le Menu Matsu case par case, la Sakana Box en pièces détachées : comment Yayami range ses sushi à emporter." og="esprit" page="esprit">
+  <section class="esprit-ouverture" aria-labelledby="titre-page">
+    <div class="esprit-ouverture__grille">
+      <div class="esprit-ouverture__texte">
+        <h1 id="titre-page" class="titre-page">Sushi à emporter, rue de Bruxelles</h1>
+        <p class="chapeau">Le {m.nom}, {m.prix} : {m.nbPieces} pièces rangées case par case. Pointez une ligne pour la retrouver dans la barquette.</p>
+        <ul class="legende" role="list">
+          {legende.map((l) => (
+            <li><button type="button" class="legende__item" data-zone={l.cle} aria-pressed="false">{l.texte}</button></li>
+          ))}
+        </ul>
+      </div>
+      <figure class="plaque">
+        <div class="plaque__image case">
+          <Picture class="amateur" src={matsu} alt={`Menu Matsu vu de dessus dans sa barquette noire : ${m.elements.join(', ')}, avec wasabi et gingembre`} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1440]} sizes="(min-width: 900px) 56vw, 100vw" loading="eager" fetchpriority="high" />
+          {legende.map((l) => (
+            <span class="plaque__zone" data-zone={l.cle} style={`left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`} aria-hidden="true"><span>{l.texte}</span></span>
+          ))}
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="eclatee page-claire" aria-labelledby="eclatee-titre">
+    <Baran couleur="var(--color-riz)" graine={17} />
+    <div class="enveloppe">
+      <h2 id="eclatee-titre" class="titre">La {sakana.nom} en pièces détachées</h2>
+      <p class="eclatee__note">{sakana.nbPieces} pièces, {sakana.prix}. Chaque case est proportionnelle au nombre de pièces qu’elle contient.</p>
+      <ul class="barquette eclatee__boite" role="list">
+        {sakana.elements.map((e) => {
+          const n = e.split('/').reduce((t, x) => t + (parseInt(x) || 0), 0);
+          return (
+            <li class="case eclatee__case" style={`flex-grow:${n}`}>
+              <span class="eclatee__n">{n}</span>
+              <span class="eclatee__quoi">{e.includes('/') ? e.replace(/\s*\/\s*/g, ' + ') : e.replace(/^\d+\s+/, '')}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="devise" aria-labelledby="devise-titre">
+    <Baran couleur="var(--color-saumon)" graine={19} />
+    <figure class="enveloppe">
+      <blockquote><p id="devise-titre" class="devise__texte" lang="en">{baseline}</p></blockquote>
+      <figcaption>La devise de Yayami.</figcaption>
+    </figure>
+  </section>
+
+  <section class="partage page-claire" aria-labelledby="partage-titre">
+    <Baran couleur="var(--color-riz)" graine={23} />
+    <div class="enveloppe partage__grille">
+      <Coupelle src={rond} alt="Grand plateau rond de maki, california et nigiri" taille={360} amateur />
+      <div>
+        <h2 id="partage-titre" class="titre">À plusieurs, une boîte se partage</h2>
+        <p class="partage__texte">Les deux boîtes les plus garnies de la carte : la {plusGarnies[0].nom} ({plusGarnies[0].nbPieces} pièces, {plusGarnies[0].prix}) et la {plusGarnies[1].nom} ({plusGarnies[1].nbPieces} pièces, {plusGarnies[1].prix}).</p>
+        <a class="lien-texte" href={`${base}carte/#menus`}>Les neuf boîtes sur la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <Appel titre="Laquelle partira chez vous ?" texte="Choisissez votre boîte sur la boutique en ligne." graine={29} />
+  <script>
+    const items = [...document.querySelectorAll('.legende__item')];
+    const zones = [...document.querySelectorAll('.plaque__zone')];
+    const allumer = (cle) => {
+      items.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === cle)));
+      zones.forEach((z) => z.classList.toggle('est-allumee', z.dataset.zone === cle));
+      document.querySelector('.plaque')?.classList.toggle('a-une-zone', !!cle);
+    };
+    items.forEach((b) => {
+      b.addEventListener('pointerenter', () => allumer(b.dataset.zone));
+      b.addEventListener('focus', () => allumer(b.dataset.zone));
+      b.addEventListener('click', () => allumer(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.zone));
+    });
+    document.querySelector('.legende')?.addEventListener('pointerleave', () => allumer(null));
+  </script>
+</Base>

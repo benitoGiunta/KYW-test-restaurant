@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Cachet from '../components/Cachet.astro';
+import { nom, telLien, telAffiche, plats, presseNamurTop, dateFr, itineraire } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const couronne = plats.map((p) => p.nom).join(' · ') + ' · Café de spécialité';
+// Angle qui amène chaque plat en haut du marli. Le texte part de 9 h et tourne dans le sens horaire ;
+// l'espacement (textLength) est réparti au prorata des caractères.
+const couronneTour = plats.map((p) => p.nom).join(' · ');
+const texteTour = `${couronneTour} · `.repeat(Math.max(1, Math.min(Math.round(84 / (couronneTour.length + 3)), Math.floor(92 / (couronneTour.length + 3)))));
+const angles = plats.map((p) => {
+  const i = texteTour.indexOf(p.nom);
+  const centre = 270 + (360 * (i + p.nom.length / 2)) / texteTour.length;
+  return Math.round(360 - centre);
+});
+---
+<Base
+  page="accueil"
+  titre="Le Brunchist · brunch et café de spécialité, place d'Armes à Namur"
+  description="Le Brunchist sert des brunchs locaux et faits maison place d'Armes 8 à Namur, du mercredi au dimanche de 9 h 30 à 15 h 30 : eggs benedict, granola maison, pancakes, jus frais."
+>
+  <section class="scene" id="tete" aria-labelledby="titre">
+    <div class="scene__texte">
+      <h1 id="titre" class="scene__titre titre-partage">Le<br />Brunchist</h1>
+      <p class="scene__promesse">Brunch et café de spécialité, place d'Armes à Namur.</p>
+      <p class="scene__actions">
+        <a class="bouton" href={telLien}><span class="bouton__ico" aria-hidden="true">✆</span>Appeler le café</a>
+        <a class="lien lien--fort" href={base + 'carte/'}>Ce qu'on sert</a>
+      </p>
+    </div>
+    <Assiette couronne={couronne} uid="scene" tete classe="scene__assiette">
+      <p class="bassin__mot">Local,<br />fait maison.</p>
+    </Assiette>
+  </section>
+
+  <section class="tour feston-haut" data-tourne aria-labelledby="tour-titre">
+    <div class="tour__assiette">
+      <Assiette couronne={couronneTour} uid="tour" tourne={false} tour={angles[0]}>
+        <p class="bassin__plat" data-bassin-plat aria-hidden="true">{plats[0].nom}</p>
+      </Assiette>
+    </div>
+    <div class="tour__texte">
+      <h2 id="tour-titre" class="titre-2">Ce qu'on vient chercher place d'Armes</h2>
+      <ul class="tour__liste">
+        {plats.map((p, i) => (
+          <li><a class="tour__plat" href={`${base}carte/#${p.id}`} data-angle={angles[i]} data-nom={p.nom} data-actif={i === 0 ? '' : undefined}>{p.nom}</a></li>
+        ))}
+      </ul>
+      <p class="tour__suite"><a class="lien lien--clair" href={base + 'carte/'}>Toute la carte du brunch</a></p>
+    </div>
+  </section>
+
+  <section class="citation feston-haut" aria-label="Dans la presse">
+    <figure class="citation__figure">
+      <blockquote class="citation__texte"><p>« {presseNamurTop.titre} »</p></blockquote>
+      <figcaption class="citation__source">
+        <a class="lien lien--encre" href={presseNamurTop.url} rel="noopener" target="_blank">{presseNamurTop.media}, {dateFr(presseNamurTop.date)}<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+      </figcaption>
+    </figure>
+    <Cachet anneau="Namur.top · mars 2023" uid="presse" classe="citation__cachet"><span>Le meilleur<br />brunch</span></Cachet>
+  </section>
+
+  <section class="appel feston-haut" aria-labelledby="appel-titre">
+    <h2 id="appel-titre" class="titre-2 appel__titre">La table est mise place d'Armes, au numéro 8</h2>
+    <div class="appel__corps">
+      <p>{nom} vous reçoit du mercredi au dimanche, en journée. Une question avant de venir ? Un appel suffit.</p>
+      <p class="appel__actions">
+        <a class="bouton" href={telLien}><span class="bouton__ico" aria-hidden="true">✆</span>Appeler le {telAffiche}</a>
+        <a class="lien lien--fort" href={itineraire} rel="noopener" target="_blank">Itinéraire<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+      </p>
+    </div>
+  </section>
+</Base>

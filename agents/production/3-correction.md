@@ -2,7 +2,7 @@
 
 Version : **correction, approche 6** (`VERSIONS.md` : approche 5.1 + garde-fou anti-slop dans l'agent `identifier-rectifier-site`, 23/12/2026 : mesure Impeccable avant/après par site, aucun tic d'IA réintroduit, `ANTISLOP.md` respecté). Une session par restaurant, créée par la session mère quand le
 développement du restaurant est terminé : `create_session` avec le modèle `claude-haiku-5-5` explicite, dépôt et
-branche de `parametres.md`, tag `kyw-<campagne>`. Remplacer `<slug>`, `<vars>` (en général `portfolio awwwards legacy`),
+branche de `parametres.md`, tag `kyw-<campagne>`. Remplacer `<slug>`, `<vars>` (en général `portfolio awwwards legacy raw-skills` depuis l'approche 9 du développement ; `raw-skills` seul pour un restaurant auquel on vient d'ajouter la 4e variante),
 `<extra>` (vide, ou consigne particulière pour une reprise), `<phase>`, `<campagne>`, `<consigne-lecons>`,
 `<heure-limite>`, `<session-mere>`, `<session-reporting>`. Ne rien changer d'autre : c'est ce message qui fixe la version.
 

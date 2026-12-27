@@ -1,0 +1,142 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/16-logo.png';
+import Icone from '../components/Icone.astro';
+import LienExt from '../components/LienExt.astro';
+import { resto, horairesLigne, reveillon, reveillonActif } from '../data.js';
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props { titre: string; description: string; page: string; evenement?: boolean; }
+const { titre, description, page, evenement = false } = Astro.props;
+// R19 : le build échoue si une page oublie ses métadonnées.
+if (!titre || !description || !page) throw new Error(`Page sans titre, description ou clé : ${Astro.url.pathname}`);
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const site = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(`${base}og.jpg`, site).href;
+const nav = [
+  { cle: 'buffet', href: u('buffet/'), label: 'Buffet et prix' },
+  { cle: 'maison', href: u('maison/'), label: 'La maison' },
+  ...(reveillonActif ? [{ cle: 'reveillon', href: u('reveillon/'), label: 'Réveillon' }] : []),
+  { cle: 'infos', href: u('infos/'), label: 'Horaires et accès' },
+];
+const restaurantLd = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, site).href,
+  image: ogImage, telephone: resto.telIntl, servesCuisine: 'Buffet asiatique à volonté', acceptsReservations: true,
+  address: { '@type': 'PostalAddress', streetAddress: resto.adresse.rue, postalCode: resto.adresse.cp, addressLocality: 'Jambes', addressRegion: 'Namur', addressCountry: 'BE' },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '12:00', closes: '14:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '18:00', closes: '22:30' },
+  ],
+};
+const eventLd = evenement && reveillonActif ? {
+  '@context': 'https://schema.org', '@type': 'Event', name: `${reveillon.titre} au ${resto.nom}`, startDate: reveillon.debutISO,
+  eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: resto.nom, address: restaurantLd.address },
+  offers: { '@type': 'Offer', price: '80', priceCurrency: 'EUR', url: resto.reveillonUrl },
+} : null;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={resto.nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Wok de Jin, buffet asiatique à volonté à Jambes : bac de sashimi de saumon" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#141312" />
+  <link rel="icon" href={u('favicon.png')} type="image/png" sizes="48x48" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={u('fonts/anton.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/source-serif-400.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/source-serif-600.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Anton";src:url(${u('fonts/anton.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Source Serif 4";src:url(${u('fonts/source-serif-400.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Source Serif 4";src:url(${u('fonts/source-serif-600.woff2')}) format("woff2");font-weight:600;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(restaurantLd)} />
+  {eventLd && <script type="application/ld+json" set:html={JSON.stringify(eventLd)} />}
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in">
+      <a class="marque" href={u()} aria-label="Wok de Jin, accueil">
+        <Image class="marque__logo" src={logo} width={44} height={44} widths={[44, 88]} sizes="44px" alt="" loading="eager" />
+        <span class="marque__nom">Wok de Jin</span>
+      </a>
+      <nav class="nav" aria-label="Pages">
+        <ul>
+          {nav.map((n) => <li><a class="nav__lien" href={n.href} aria-current={page === n.cle ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="commande" href={resto.telLien}><Icone nom="tel" /><span class="commande__txt">Appeler</span></a>
+      <details class="menu">
+        <summary class="commande">Menu</summary>
+        <ul class="menu__liste">
+          <li><a class="nav__lien" href={u()}>Accueil</a></li>
+          {nav.map((n) => <li><a class="nav__lien" href={n.href} aria-current={page === n.cle ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </details>
+    </div>
+    <div class="rail" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__in">
+      <div class="pied__marque">
+        <Image src={logo} width={72} height={72} widths={[72, 144]} sizes="72px" alt="Logo de Wok de Jin" loading="lazy" />
+        <p class="pied__nom">Wok de Jin</p>
+        <p>{resto.accroche}.</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Adresse</p>
+        {page === 'infos' ? <p>Avenue Jean Materne, {resto.adresse.commune}.</p> : <p>{resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}</p>}
+        <p><LienExt href={resto.itineraire}>Itinéraire et avis Google</LienExt></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Horaires</p>
+        <p>{horairesLigne}.</p>
+        <p><a class="lien" href={u('infos/')}>Tous les horaires</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Réserver</p>
+        <p><a class="lien" href={resto.telLien}>{resto.telAffiche}</a></p>
+        <a class="bouton bouton--clair" href={resto.telLien}><Icone nom="tel" />Appeler le restaurant</a>
+      </div>
+      <nav class="pied__pages" aria-label="Pages du site">
+        <a class="lien" href={u()}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>
+    // Jour courant (S12/R15) : la grille reste lisible sans JS ; on marque seulement le jour.
+    const j = new Date().getDay();
+    document.querySelectorAll(`[data-jour="${j}"]`).forEach((el) => el.classList.add('est-aujourdhui'));
+    document.querySelectorAll(`[data-jour="${j}"] .auj`).forEach((el) => { el.hidden = false; });
+  </script>
+</body>
+</html>

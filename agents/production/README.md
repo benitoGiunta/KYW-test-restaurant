@@ -23,7 +23,7 @@ ces fichiers, dans l'ordre.
 ```
 1. ajouter       data/restaurants.json (slug, adresse, site actuel…)             → 1-ajouter-restaurant.md
 2. développer    session Opus : workflow agents/workflow-restaurant.js            → 2-developpement.md
-                 recherche client → 3 variantes → revue → révision → fin (branche de travail, vérification locale)
+                 recherche client → 4 variantes (dont raw-skills, approche 9) → revue → révision → fin (branche de travail, vérification locale)
 3. corriger      session Haiku : captures par page, 1 agent Sonnet par site       → 3-correction.md
                  identifier → marqueur → corriger → publier (une fois, scripts/publier.sh)
 4. vérifier      URL en ligne, relecture humaine des 3 sites                       → 5-verification.md

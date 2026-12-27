@@ -1,0 +1,203 @@
+/* Tariki D5 — système de la flamme ocre déchirée (voir DESIGN.md). */
+:root {
+  --marge: max(20px, 6vw);
+  --entete-h: 88px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .6 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (max-width: 760px) { :root { --entete-h: 64px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--entete-h) + 64px); }
+body {
+  margin: 0;
+  background: var(--color-papier);
+  color: var(--color-encre);
+  font-family: var(--font-lecture), system-ui, sans-serif;
+  font-size: var(--text-lecture);
+  line-height: var(--leading-lecture);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: var(--font-affiche-lg), Georgia, serif; font-weight: 400; margin: 0; text-wrap: balance; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+.defs { position: absolute; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ext { display: inline-block; margin-left: .25em; font-size: 1em; transition: transform 220ms var(--ease-out); }
+.evitement { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--color-ocre); color: var(--color-encre); padding: 10px 16px; }
+.evitement:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--color-braise); outline-offset: 3px; }
+.charbon :focus-visible, .entete :focus-visible { outline-color: var(--color-ocre); }
+.num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+/* ---------- Liens : deux propriétés au survol (couleur + soulignement) ---------- */
+a { color: inherit; text-decoration: none; }
+main a:not(.bouton):not(.commande), .pied a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+@media (hover: hover) {
+  main a:not(.bouton):not(.commande):hover, .pied a:hover { background-size: 100% 3px; color: var(--color-braise); }
+  .charbon a:not(.bouton):not(.commande):hover { color: var(--color-ocre); }
+  a:hover .ext { transform: translate(2px, -2px); }
+}
+
+/* ---------- Boutons ---------- */
+.bouton {
+  display: inline-flex; align-items: center; gap: .5em;
+  min-height: 56px; padding: 0 28px;
+  background: var(--color-braise); color: var(--color-on-braise);
+  font: var(--font-weight-etiquette) 17px/1 var(--font-etiquette), sans-serif;
+  border-radius: var(--radius-bouton);
+  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+@media (hover: hover) {
+  .bouton:hover { background: #a63208; transform: translateY(-2px); box-shadow: 0 6px 0 -2px var(--color-ocre); }
+}
+.bouton:active { transform: scale(0.97); }
+.commande {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 18px;
+  border: 1.5px solid var(--color-ocre); color: var(--color-papier);
+  font: 600 15px/1 var(--font-etiquette), sans-serif; letter-spacing: .02em;
+  border-radius: var(--radius-bouton); cursor: pointer;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+@media (hover: hover) { .commande:hover { background: var(--color-ocre); color: var(--color-encre); transform: translateY(-1px); } }
+
+/* ---------- En-tête ---------- */
+.entete {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--entete-h);
+  display: flex; align-items: center; gap: 32px;
+  padding: 0 var(--marge);
+  background: var(--color-charbon); color: var(--color-papier);
+  view-transition-name: entete;
+}
+.entete__logo { flex: none; display: block; transition: transform 220ms var(--ease-out), opacity 220ms; }
+.entete__logo img { height: 76px; width: auto; }
+@media (hover: hover) { .entete__logo:hover { transform: rotate(-3deg); opacity: .9; } }
+.entete__nav { margin-left: auto; }
+.entete__nav ul { display: flex; gap: 32px; }
+.entete__nav a, .menu a {
+  font: 500 17px/1 var(--font-lecture), sans-serif; padding: 8px 0;
+  background-image: linear-gradient(var(--color-ocre), var(--color-ocre));
+  background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat;
+  transition: background-size 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+.entete__nav a[aria-current="page"] { background-size: 100% 2px; color: var(--color-ocre); }
+@media (hover: hover) { .entete__nav a:hover, .menu a:hover { background-size: 100% 2px; color: var(--color-ocre); }
+  .entete__nav a[aria-current="page"]:hover { background-size: 100% 4px; color: var(--color-papier); } }
+.entete__actions { display: flex; gap: 10px; align-items: center; }
+.menu { position: relative; display: none; }
+.menu summary { list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu ul { position: absolute; right: 0; top: calc(100% + 10px); background: var(--color-charbon); border: 1.5px solid var(--color-ocre); padding: 12px 20px; min-width: 200px; }
+.menu li a { display: block; padding: 12px 0; }
+@media (max-width: 860px) {
+  .entete { gap: 12px; }
+  .entete__nav { display: none; }
+  .entete__actions { margin-left: auto; }
+  .menu { display: block; }
+  .entete__logo img { height: 54px; }
+}
+
+/* ---------- Composant 1 : flamme-masque (silhouette du logo) ---------- */
+.flamme {
+  position: relative;
+  aspect-ratio: 264 / 367;
+  clip-path: url(#flamme);
+  background: var(--color-ocre);
+}
+.flamme img, .flamme picture { width: 100%; height: 100%; object-fit: cover; }
+.flamme--vt { view-transition-name: flamme; }
+.picto { display: inline-block; width: .72em; height: 1em; color: var(--color-braise); vertical-align: -0.1em; }
+
+/* ---------- Composant 2 : bord déchiré ---------- */
+.dechire { position: relative; }
+.dechire::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(22px, 3vw, 44px);
+  background: var(--suite, var(--color-papier));
+  -webkit-mask: var(--dechire) 0 0 / 100% 100% no-repeat;
+  mask: var(--dechire) 0 0 / 100% 100% no-repeat;
+  pointer-events: none; z-index: 2;
+}
+.vers-papier { --suite: var(--color-papier); }
+.vers-ocre { --suite: var(--color-ocre); }
+.vers-charbon { --suite: var(--color-charbon); }
+
+/* ---------- Composant 3 : onglet de service (mot vertical des affiches) ---------- */
+.onglet {
+  writing-mode: vertical-rl;
+  font: 600 15px/1 var(--font-etiquette), sans-serif; letter-spacing: var(--tracking-etiquette);
+  text-transform: uppercase; color: var(--color-ocre);
+}
+.papier .onglet { color: #8a5f1f; }
+
+/* ---------- Fonds ---------- */
+.charbon { background-color: var(--color-charbon); color: var(--color-papier); background-image: var(--grain); background-size: 180px; background-blend-mode: soft-light; }
+.papier { background: var(--color-papier); color: var(--color-encre); }
+.ocre { background: var(--color-ocre); color: var(--color-encre); }
+.section { padding: clamp(80px, 10vw, 150px) var(--marge); }
+
+/* ---------- Composant 4 : feuille de carte ---------- */
+.feuille { display: grid; grid-template-columns: minmax(150px, 15rem) 1fr auto; column-gap: 32px; }
+.feuille__rubrique { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; break-inside: avoid; padding: 28px 0 12px; border-top: 1px solid currentColor; }
+.feuille__rubrique:first-child { border-top: 0; }
+.feuille h2, .feuille h3.feuille__titre { grid-column: 1 / -1; font: 400 var(--text-affiche-md)/1 var(--font-affiche-md), serif; margin-bottom: 20px; }
+.plat { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 12px 0; align-items: baseline; }
+.plat__nom { font: var(--font-weight-plat) var(--text-plat)/var(--leading-plat) var(--font-plat), sans-serif; }
+.plat__desc { color: inherit; opacity: .86; }
+.plat__prix { font: 700 var(--text-plat)/1 var(--font-plat), sans-serif; font-variant-numeric: tabular-nums lining-nums; text-align: right; white-space: nowrap; }
+.plat--signature .plat__nom { color: var(--color-braise); }
+@media (max-width: 760px) {
+  .feuille { grid-template-columns: 1fr auto; column-gap: 16px; }
+  .plat__desc { grid-column: 1; grid-row: 2; font-size: 16px; }
+  .feuille h2 { font-size: clamp(32px, 9.4vw, 44px); overflow-wrap: anywhere; }
+  .plat__prix { grid-column: 2; grid-row: 1; }
+}
+
+/* ---------- Pied du restaurant ---------- */
+.pied {
+  display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 48px;
+  padding: 96px var(--marge) 64px; background: var(--color-papier); color: var(--color-encre);
+  border-top: 0; font-size: 16px;
+}
+.pied__marque img { width: 150px; height: auto; }
+.pied__baseline { margin-top: 16px; font: 400 22px/1.2 var(--font-affiche-md), serif; max-width: 16ch; }
+.pied__infos p { margin-bottom: 14px; }
+.pied__liens ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; }
+.pied__action { font-weight: 700; }
+@media (max-width: 860px) { .pied { grid-template-columns: 1fr; gap: 32px; padding-top: 72px; } }
+
+/* ---------- Appel de fin de page ---------- */
+.appel { display: grid; grid-template-columns: 1fr auto; gap: 32px 64px; align-items: end; }
+.appel h2 { font-size: clamp(40px, 5.4vw, 80px); line-height: .98; max-width: 14ch; }
+.appel__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.appel__tel { font-weight: 600; }
+@media (max-width: 760px) { .appel { grid-template-columns: 1fr; } }
+
+/* ---------- Mouvement (coupé sous reduced-motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(flamme) { animation-duration: 520ms; animation-timing-function: var(--ease-io); }
+  @keyframes vt-sortie { to { opacity: 0; } }
+  @keyframes vt-entree { from { opacity: 0; } }
+  ::view-transition-old(root) { animation: vt-sortie 150ms ease-in both; }
+  ::view-transition-new(root) { animation: vt-entree 260ms var(--ease-out) 170ms both; }
+  @keyframes monter { from { opacity: 0; transform: translateY(0.35em); } }
+  @keyframes braise { from { opacity: 0; transform: scale(1.08); } }
+  .entree-flamme img { animation: braise 900ms var(--ease-out) both; }
+  .entree { animation: monter 640ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 160ms); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bouton, .commande, .entete__logo, .ext { transition-property: background-color, color, box-shadow; }
+  .bouton:hover, .commande:hover, .bouton:active { transform: none; }
+}
