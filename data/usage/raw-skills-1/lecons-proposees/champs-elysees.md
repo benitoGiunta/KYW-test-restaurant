@@ -1,1 +1,2 @@
 - 2026-12-27 · champs-elysees · raw-skills (phase 1) : <Picture> d'astro:assets rend un <img> de repli en JPEG par défaut, ce qui fait échouer le contrôle R19 « images AVIF/WebP » : poser fallbackFormat="webp" sur chaque Picture.
+- 27/12/2026 · variante-raw-skills (phase 2) : un IntersectionObserver ne voit jamais une cible rognée par clip-path (inset(0 50%) ou inset(48% 0)) : rien ne se révèle ; observer le cadre non rogné (figure) ou le parent, et rogner l'enfant (picture).

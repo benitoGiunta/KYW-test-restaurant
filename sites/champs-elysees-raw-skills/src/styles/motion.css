@@ -1,0 +1,112 @@
+/* Champs Elysées · raw-skills · phase 2 : mouvement, survols, états (R10, R16).
+   Principe : tout est visible sans JS et en reduced motion. Les états de départ ne sont posés que sous
+   html.motion (classe ajoutée par le script inline du <head> si prefers-reduced-motion: no-preference).
+   Courbes (emil-design-eng) : --ease-out pour les entrées, --ease-in-out pour ce qui se déplace à l'écran. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme, sur tous les liens du site. ---------- */
+a { transition: color 180ms ease, text-decoration-thickness 180ms ease, text-underline-offset 180ms ease; }
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 3px; text-underline-offset: 0.32em; }
+}
+/* Logo réel : la bouteille s'incline comme posée sur la table. */
+.entete__logo { display: block; transition: rotate 220ms var(--ease-out), scale 220ms var(--ease-out); }
+/* Navigation : un médaillon couché se dessine autour du lien (forme), l'encre passe au cognac. */
+.entete__nav a { padding: 0.5rem 0.8rem; border-bottom: 0; border-radius: 9999px; transition: color 180ms ease, box-shadow 220ms var(--ease-out), background-color 180ms ease; }
+.entete__nav a[aria-current='page'] { box-shadow: inset 0 0 0 2px var(--color-cognac); color: var(--color-cognac); }
+/* Le bouton d'en-tête reste secondaire (contour) : une seule action pleine par écran (R16). */
+.set--petit { background: transparent; color: var(--color-cognac); box-shadow: inset 0 0 0 2px var(--color-cognac); }
+.set { transition: background-color 200ms ease, border-radius 260ms var(--ease-out), color 180ms ease, translate 200ms var(--ease-out); }
+/* Lien texte : une barre médaillon pousse sous le mot. */
+.lien { text-decoration: none; padding: 0.15em 0.1em; background: linear-gradient(var(--color-medaillon), var(--color-medaillon)) no-repeat 0 100% / 100% 0.12em;
+  transition: background-size 260ms var(--ease-out), color 180ms ease, padding 260ms var(--ease-out); }
+.index a { transition: background-color 180ms ease, color 180ms ease, translate 200ms var(--ease-out), box-shadow 200ms ease; }
+.numero { transition: color 180ms ease, translate 260ms var(--ease-out); }
+.pied a { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (hover: hover) {
+  .entete__logo:hover { rotate: -4deg; scale: 1.04; }
+  .entete__nav a:hover { box-shadow: inset 0 0 0 2px var(--color-cognac); color: var(--color-cognac); }
+  .entete__nav a[aria-current='page']:hover { background-color: color-mix(in srgb, var(--color-cognac) 10%, transparent); }
+  .set:hover { translate: 0 -2px; }
+  .set--petit:hover { background: var(--color-cognac); color: var(--color-on-cognac); border-radius: 1.2rem; }
+  .lien:hover { background-size: 100% 100%; color: var(--color-encre); padding-inline: 0.5em; }
+  .index a:hover { translate: 0 -2px; box-shadow: inset 0 0 0 2px var(--color-foret); }
+  .numero:hover { color: var(--color-medaillon); translate: 0.15em 0; text-decoration: none; }
+  .pied a:hover { text-decoration-color: currentColor; }
+}
+.lien:focus-visible, .set:focus-visible, .index a:focus-visible { outline-offset: 4px; }
+
+/* ---------- Carte : filtre et index qui suit la lecture (interaction signature). ---------- */
+.filtre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding-block: 0 1.5rem; }
+.filtre[hidden] { display: none; }
+.filtre label { font: 800 var(--t-e)/1.2 var(--affiche); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-foret); }
+.filtre input { flex: 1 1 16rem; max-width: 28rem; min-height: 3rem; padding: 0.6rem 1.4rem; border: 0; border-radius: 9999px; background: #fff; color: var(--color-encre);
+  font: 400 1.125rem/1.2 var(--lecture); box-shadow: var(--moulure); transition: box-shadow 200ms ease, background-color 200ms ease; }
+.filtre input:focus-visible { outline: 3px solid var(--color-cognac); outline-offset: 3px; }
+.filtre output { font-size: var(--t-e); color: #4a524e; }
+.familles .vide { grid-column: 1 / -1; text-align: center; }
+.famille li[hidden], .famille[hidden] { display: none; }
+.famille mark { background: color-mix(in srgb, var(--color-medaillon) 55%, transparent); color: inherit; border-radius: 0.3em; padding-inline: 0.1em; }
+/* L'index s'allume comme la frise : rubrique lue = médaillon vert, rubrique en cours = médaillon forêt plein. */
+.index a.est-lue { box-shadow: inset 0 0 0 2px var(--color-medaillon); background: color-mix(in srgb, var(--color-medaillon) 28%, transparent); }
+.index a[aria-current='location'] { background: var(--color-foret); color: var(--color-boiserie); box-shadow: inset 0 0 0 3px var(--color-medaillon); }
+.index a { transition: background-color 320ms var(--ease-out), color 320ms var(--ease-out), box-shadow 320ms var(--ease-out), translate 200ms var(--ease-out); }
+.famille summary { transition: color 180ms ease; }
+@media (hover: hover) { .famille summary:hover h2 { text-decoration: underline 3px var(--color-medaillon); text-underline-offset: 0.2em; } }
+
+.index ol { position: relative; }
+.filtre { padding-top: 1.5rem; }
+
+/* Dessin (mascotte) dans un médaillon : entier, jamais coupé. */
+.medaillon--dessin img { object-fit: contain; padding: 14% 10%; background: var(--color-boiserie); }
+
+/* ---------- Mouvement (coupé en reduced motion par l'absence de html.motion). ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Transition de page avec élément partagé : le médaillon de tête passe d'une page à l'autre. */
+  @view-transition { navigation: auto; }
+  .medaillon--tete { view-transition-name: medaillon-tete; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(medaillon-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(medaillon-tete), ::view-transition-new(medaillon-tete) { animation-duration: 560ms; height: 100%; object-fit: cover; }
+  ::view-transition-old(root) { animation: vt-sortie 200ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entree 420ms var(--ease-out) 180ms both; }
+}
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; translate: 0 14px; } }
+
+/* Séquence d'entrée de l'accueil : le médaillon central s'ouvre (lead), le titre monte, les médaillons
+   latéraux glissent moins loin, le texte et l'action se posent en dernier (décalages décroissants). */
+html.motion:not(.vt) .scene__centre .medaillon { animation: ouvre 900ms var(--ease-out) both; }
+html.motion:not(.vt) .scene h1 { animation: monte 760ms var(--ease-out) 150ms both; }
+html.motion:not(.vt) .scene__cote--g .medaillon { animation: glisse-g 680ms var(--ease-out) 330ms both; }
+html.motion:not(.vt) .scene__cote--d .medaillon { animation: glisse-d 680ms var(--ease-out) 420ms both; }
+html.motion:not(.vt) .scene__texte { animation: pose 480ms var(--ease-out) 560ms both; }
+/* Pages intérieures : le médaillon de tête s'ouvre, le titre monte. */
+html.motion:not(.vt) .ouverture .medaillon--tete { animation: ouvre 820ms var(--ease-out) both; }
+html.motion:not(.vt) .ouverture h1 { animation: monte 700ms var(--ease-out) 120ms both; }
+@keyframes ouvre { from { clip-path: inset(22% 14% round 9999px); scale: 0.95; } to { clip-path: inset(0 round 9999px); scale: 1; } }
+@keyframes monte { from { opacity: 0; translate: 0 0.3em; } }
+@keyframes glisse-g { from { opacity: 0; translate: 1.5rem 0; } }
+@keyframes glisse-d { from { opacity: 0; translate: -1rem 0; } }
+@keyframes pose { from { opacity: 0; translate: 0 0.6rem; } }
+
+/* Révélation au défilement liée à l'objet : dans son cadre mouluré déjà posé, chaque médaillon s'ouvre du
+   centre comme un panneau de boiserie, la photo se règle à l'intérieur ; la frise se déplie du centre vers les bords. Une seule fois. */
+html.motion .medaillon.revele picture { clip-path: inset(0 round 9999px); transition: clip-path 900ms var(--ease-out); }
+html.motion .medaillon.revele img { transition: scale 1100ms var(--ease-out); }
+html.motion .medaillon.revele:not(.vu) picture { clip-path: inset(48% 0 round 9999px); }
+html.motion .medaillon.revele:not(.vu) img { scale: 1.12; }
+html.motion .frise { clip-path: inset(0); transition: clip-path 1100ms var(--ease-out); }
+html.motion .frise:not(.vu) { clip-path: inset(0 50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  html .medaillon picture, html .medaillon img, html .frise { clip-path: none !important; scale: none !important; }
+}
+
+/* Pages intérieures (bureau) : le titre passe en surimpression sur le médaillon de tête (R3). */
+@media (min-width: 48rem) {
+  .ouverture h1 { margin-right: -20rem; text-wrap: pretty; }
+}

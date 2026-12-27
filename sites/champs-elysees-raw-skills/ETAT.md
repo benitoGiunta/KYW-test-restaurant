@@ -1,27 +1,33 @@
-# ETAT · champs-elysees-raw-skills · fin de phase 1 (27/12/2026)
+# ETAT · champs-elysees-raw-skills · fin de phase 2 (27/12/2026)
 
-## Fait
-- Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules) ; socle D téléchargé aux commits fixés (refero, design.md, web-typography, emil-skills).
-- `DIRECTION.md` : audit observations / hypothèses, 3 directions sur objets réels, choix motivé : **la boiserie à médaillons** (`photos/05`, appuyé par `03`, `06`).
-- `DESIGN.md` : jetons (lint `@google/design.md` : 0 erreur, 3 avertissements bénins), export css-vars → `src/styles/tokens.css` ; palette du lieu avec fichiers ; deux voix (Bricolage Grotesque 800 + Newsreader 400, 43 Ko woff2) ; 5 composants nommés (médaillon, panneau mouluré, frise, banquette, set de table) ; direction photo et table photo → emplacement ; R1 à R20 en Do's and Don'ts ; « Outils raw-skills » (O3, O4, O7, O8, O11, O12 retenus).
-- `PLAN-SECTIONS.md` : sections par page, motifs, formes exclusives.
-- Pages : accueil (scène à trois médaillons), carte (94 lignes, 15 familles en `<details>`, index collant, sélection vedette), maison, infos (horaires en 7 panneaux, numéro géant unique, plan stylisé), 404 de marque. Données importées directement de `donnees.json` (`src/data/site.ts`).
-- og.png 1200 × 630 composée, favicon, apple-touch-icon, JSON-LD Restaurant, canonical, noindex, pied du restaurant + `@kyw/footer`.
-- Build OK : `scripts/q.sh champs-elysees-raw-skills-build node scripts/build-site.mjs sites/champs-elysees-raw-skills` ; `verifier-livraison.mjs` : 5 pages, 0 écart.
-- Contrôle éclair (Playwright, hors QA) : h1 accueil 121 px à 1440, h1 carte à 195 px du haut, aucun débordement horizontal à 390 et 1440.
+## Fait (phase 1)
+- Skills du harnais et socle D installés au niveau utilisateur ; `DIRECTION.md`, `DESIGN.md`, `PLAN-SECTIONS.md`.
+- 5 pages (accueil, carte, maison, infos, 404 de marque), données importées de `donnees.json` (`src/data/site.ts`).
+- og 1200 × 630, favicon, apple-touch-icon, canonical, JSON-LD Restaurant, noindex, pied du restaurant + `@kyw/footer`.
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée, révélation des médaillons au défilement, interaction signature (proposition : la frise de médaillons qui s'allume au survol de l'index de carte), view-transition sur le médaillon de tête, survols à 2 propriétés sur tous les liens (pied compris).
-- Carte : filtre (R11 > 60 lignes) ; mesurer la hauteur mobile (6 054 px avec 3 familles ouvertes, ramené à 2 ouvertes : à re-mesurer < 6 000) ; vérifier R15 (vedettes reprises dans leur famille : garder ou retirer le prix en vedette).
-- Accueil : vérifier R3 (vides > 200 px dans les colonnes latérales à 1440) et la lisibilité du h1 sur la photo (text-shadow crème) ; cadrage de la mascotte dans le médaillon (format 2:3 coupe le dessin).
-- Pages intérieures desktop : le h1 ne chevauche pas encore le médaillon (marge négative absorbée par la grille).
-- og.png 600 Ko : passer en JPEG ou PNG optimisé.
-- `CONTROLE.md` (tableau R1–R20 avec preuves) et relecture R20 : phase 3.
+## Fait (phase 2)
+- **Mouvement (R10)**, Emil Kowalski (emil-design-eng, choreograph) : `src/styles/motion.css` + `src/scripts/vivant.ts`.
+  - Entrée de l'accueil : médaillon central qui s'ouvre (lead), titre, médaillons latéraux, texte et action, décalages décroissants ; pages intérieures : médaillon de tête + titre. Pas d'entrée quand on arrive par transition de page (`pagereveal` → `html.vt`).
+  - Révélation au défilement liée à l'objet : la photo s'ouvre dans son cadre mouluré (clip-path en stade sur `picture`, `img` de 1,12 à 1) ; la frise se déplie du centre. Une fois, par IntersectionObserver sur le cadre (un élément rogné par clip-path n'intersecte pas : observer le cadre ou le parent).
+  - Signature : l'index collant de la carte s'allume comme la frise au fil de la lecture (rubrique en cours en forêt plein, rubriques lues en vert médaillon, défilement horizontal de l'index vers la rubrique en cours) ; un clic sur l'index ouvre la rubrique.
+  - Transition de page entre documents (`@view-transition { navigation: auto }`, sans ClientRouter) : élément partagé `medaillon-tete` (560 ms, ease-in-out), racine sortie 200 ms puis entrée 420 ms décalée, en-tête stable.
+  - Survols : au moins 2 propriétés dont une de forme sur tous les liens (nav : anneau médaillon ; `.lien` : barre médaillon qui monte ; logo : inclinaison ; set : rayon + lift ; liens texte et pied : épaisseur + décalage du soulignement). Pied KYW intact.
+  - Reduced motion : `html.motion` absent (aucun état de départ), `@view-transition` sous `prefers-reduced-motion: no-preference`, règle globale qui coupe animations et transitions. Aucune boucle infinie.
+- **Carte (R11)** : filtre « Chercher sur la carte » (amélioration progressive, `hidden` sans JS) : sans accent ni casse, rubrique entière si le mot est dans son titre, état « aucune ligne », compteur `aria-live`, retour à l'état d'ouverture d'origine quand on vide.
+- **R16** : bouton d'en-tête en contour (secondaire), un seul bouton plein par écran ; numéro géant une seule fois (infos). Restaurant à réservation, pas de commande : pas de CTA collant mobile.
+- Finitions : mascotte en `object-fit: contain` (`.medaillon--dessin`, accueil et 404) ; h1 des pages intérieures en surimpression du médaillon à 1440 (139 à 179 px de recouvrement) ; og.png passé de 606 à 152 Ko (palette).
+- Build OK (`scripts/q.sh champs-elysees-raw-skills-build node scripts/build-site.mjs sites/champs-elysees-raw-skills`) ; `verifier-livraison.mjs` : 5 pages, polices 43 Ko, 0 écart.
+- Contrôle ciblé Playwright (script hors dépôt) : 390 et 1440, aucun débordement ; à 390 logo, médaillon et bouton dans le premier écran de chaque page (h1 accueil 403-580 px) ; h1 intérieurs à 162-195 px du haut à 1440 ; 97 liens survolés, 95 à ≥ 2 propriétés, les 2 restants changent d'une passe à l'autre (survol forcé sous l'en-tête collant, vérifié à la main sur le bouton de fin de carte : translate + fond) ; filtre « croquette » 5 lignes / 3 rubriques ; reduced motion : aucun clip, pas de view-transition-name ; 0 erreur console.
+
+## Reste (phase 3)
+- Captures image par image de la transition de page (R10) et relecture R20 composant par composant à 1440 et 390.
+- Captures pleine page : défiler à la molette avant capture, sinon les médaillons sous le pli restent fermés (état `html.motion` sans `.vu`).
+- Carte : re-mesurer la hauteur mobile à l'ouverture (< 6 000 px) ; R15 (vedettes reprises dans leur famille).
+- Accueil : R3 (vides > 200 px dans les colonnes latérales à 1440), lisibilité du h1 sur la photo.
+- `CONTROLE.md` (tableau R1 à R20 avec preuves).
 
 ## Décisions et hypothèses
-- Instagram non publié (URL non vérifiée dans donnees.json) ; aucune note d'avis ; menu des fêtes patronales omis (période passée au 27/12/2026, champ `manques`).
-- Photo `12-menu-table` écartée (qualité 3, carte des vins hors données). `08` (moules) en héros sans nommer de plat absent de la carte.
-- Adresse « 5000 Namur » (retenue par donnees.json).
-- « 7/7 » déduit des horaires (7 jours renseignés) ; « au-delà de 10 personnes, téléphone » tiré de `site_actuel_analyse.reservation`.
-- `font.mjs` de `.claude/skills/awwwards/scripts/` utilisé comme simple téléchargeur de polices (la skill awwwards elle-même n'a pas été chargée).
-- Mention « Maquette KYW… » écrite une seule fois par page, par le composant `@kyw/footer`.
+- View transitions entre documents plutôt que ClientRouter d'Astro : aucune dépendance, pas de script de routage, repli natif (navigation normale) hors Chromium.
+- Pas de GSAP : CSS + IntersectionObserver suffisent (aucune dépendance nouvelle).
+- Instagram non publié ; aucune note d'avis ; menu des fêtes patronales omis (période passée) ; adresse « 5000 Namur » ; « 7/7 » déduit des horaires.
+- Mention « Maquette KYW… » écrite une seule fois par page, par `@kyw/footer`.
