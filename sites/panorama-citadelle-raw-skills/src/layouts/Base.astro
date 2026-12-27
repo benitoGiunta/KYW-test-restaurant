@@ -60,6 +60,7 @@ const f = (n: string) => u(`fonts/${n}.woff2`);
     @font-face{font-family:"Newsreader";src:url(${f('newsreader-400')}) format("woff2");font-weight:400;font-style:normal;font-display:swap}
     @font-face{font-family:"Newsreader";src:url(${f('newsreader-italic')}) format("woff2");font-weight:400;font-style:italic;font-display:swap}
   `} />
+  <script is:inline>(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('mvt');addEventListener('pagereveal',function(e){if(e.viewTransition)d.classList.add('vt');});})();</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
 <body class={`p-${page}`}>
@@ -100,5 +101,67 @@ const f = (n: string) => u(`fonts/${n}.woff2`);
     </div>
   </footer>
   <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    // Mouvement (R10) : révélation de la treille et des guirlandes, lueur sous le pointeur, ampoules qui se balancent.
+    // Rien ne tourne sous prefers-reduced-motion ; sans JS, tout le contenu reste visible.
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduit) {
+      // Révélation au défilement : une seule fois par élément, aucune boucle.
+      document.querySelectorAll<HTMLElement>('.treille').forEach((t) => {
+        [...t.children].forEach((c, i) => (c as HTMLElement).style.setProperty('--dn', `${Math.round(320 * Math.pow(i / Math.max(1, t.children.length - 1), 0.7))}ms`));
+      });
+      const io = new IntersectionObserver((entrees) => {
+        for (const e of entrees) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.classList.add('vu');
+          io.unobserve(el);
+          if (el.classList.contains('guirlande')) setTimeout(() => el.classList.add('posee'), 1500);
+        }
+      }, { threshold: 0.35, rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.treille, .guirlande').forEach((el) => io.observe(el));
+
+      // Ampoules qui se balancent quand le pointeur (ou le doigt) effleure le fil.
+      document.querySelectorAll<HTMLElement>('.guirlande').forEach((g) => {
+        let dernierX = 0;
+        g.addEventListener('pointermove', (ev) => {
+          const sens = ev.clientX >= dernierX ? 1 : -1;
+          dernierX = ev.clientX;
+          g.querySelectorAll<HTMLElement>('li').forEach((li) => {
+            const r = li.getBoundingClientRect();
+            if (Math.abs(r.left + r.width / 2 - ev.clientX) > 28 || li.classList.contains('balance')) return;
+            li.style.setProperty('--r', `${sens * 16}deg`);
+            li.classList.add('balance');
+            setTimeout(() => li.classList.remove('balance'), 160);
+          });
+        });
+      });
+
+      // Lueur sous la treille de la scène d'accueil (pointeur fin seulement), suivie avec amorti.
+      const scene = document.querySelector<HTMLElement>('.scene');
+      const lueur = scene?.querySelector<HTMLElement>('.scene__lueur');
+      if (scene && lueur && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let cx = 0, cy = 0, tx = 0, ty = 0, raf = 0;
+        const pas = () => {
+          cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+          lueur.style.setProperty('--x', `${cx.toFixed(1)}px`);
+          lueur.style.setProperty('--y', `${cy.toFixed(1)}px`);
+          raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5 ? requestAnimationFrame(pas) : 0;
+        };
+        scene.addEventListener('pointerenter', (ev) => {
+          const b = scene.getBoundingClientRect();
+          cx = tx = ev.clientX - b.left; cy = ty = ev.clientY - b.top;
+          pas();
+          scene.classList.add('est-eclairee');
+        });
+        scene.addEventListener('pointermove', (ev) => {
+          const b = scene.getBoundingClientRect();
+          tx = ev.clientX - b.left; ty = ev.clientY - b.top;
+          if (!raf) raf = requestAnimationFrame(pas);
+        });
+        scene.addEventListener('pointerleave', () => scene.classList.remove('est-eclairee'));
+      }
+    }
+  </script>
 </body>
 </html>

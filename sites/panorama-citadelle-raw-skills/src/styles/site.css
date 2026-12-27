@@ -9,6 +9,8 @@
   --poutre: 1px solid color-mix(in srgb, var(--ecorce) 55%, transparent);
   --cell: clamp(56px, 7vw, 96px);
   --hauteur-entete: 4.25rem;
+  /* Mouvement (Emil Kowalski) : ease-out fort pour entrer, ease-in-out fort pour déplacer, ease pour les survols */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); --d-survol: 200ms;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hauteur-entete) + 3.5rem); }
@@ -59,31 +61,35 @@ ul, ol { padding: 0; list-style: none; }
 .surtitre, .etiquette { font: 800 var(--t-meta)/1.3 var(--affiche); letter-spacing: .08em; text-transform: uppercase; color: var(--ecorce); }
 .surtitre--clair { color: #C9CFC2; }
 .chapeau { font-size: 1.25rem; line-height: 1.5; max-width: 38ch; }
-.lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-.lien:hover { text-decoration-thickness: 3px; color: var(--tabouret); }
+.lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; transition: text-decoration-thickness var(--d-survol) ease, text-underline-offset var(--d-survol) ease, color var(--d-survol) ease; }
+.lien:hover { text-decoration-thickness: 3px; text-underline-offset: .32em; color: var(--tabouret); }
 .marbre .lien:hover { color: var(--ampoule); }
 .lien--fort { font: 800 var(--t-3)/1.2 var(--affiche); }
 
 /* Boutons */
-.bouton { display: inline-flex; align-items: center; gap: .2em; min-height: 48px; padding: .7rem 1.4rem; border-radius: 999px; font: 800 1rem/1 var(--affiche); text-decoration: none; border: 2px solid var(--tabouret); transition: border-radius .2s, background-color .2s, color .2s; }
+.bouton { display: inline-flex; align-items: center; gap: .2em; min-height: 48px; padding: .7rem 1.4rem; border-radius: 999px; font: 800 1rem/1 var(--affiche); text-decoration: none; border: 2px solid var(--tabouret); transition: border-radius var(--d-survol) var(--ease-out), background-color var(--d-survol) ease, color var(--d-survol) ease, border-color var(--d-survol) ease, transform 160ms var(--ease-out); }
+.bouton:active { transform: scale(.97); }
 .bouton--plein { background: var(--tabouret); color: #fff; }
 .bouton--plein:hover { background: var(--marbre); border-color: var(--marbre); border-radius: 6px; }
 .bouton--sur-sombre { border-color: var(--gravier); }
-.bouton--sur-sombre:hover { background: var(--gravier); color: var(--marbre); }
+.bouton--sur-sombre:hover { background: var(--gravier); border-color: var(--gravier); color: var(--marbre); border-radius: 6px; }
 .bouton--entete, .bouton--contour, .bouton--pied { color: var(--tabouret); background: transparent; }
 .bouton--entete:hover, .bouton--contour:hover, .bouton--pied:hover { background: var(--tabouret); color: #fff; border-radius: 6px; }
 
 /* En-tête collant */
 .entete { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1.5rem; min-height: var(--hauteur-entete); padding: .5rem var(--gout); background: color-mix(in srgb, var(--gravier) 94%, transparent); border-bottom: var(--poutre); backdrop-filter: blur(6px); }
-.entete__marque { display: flex; flex-direction: column; font: 800 1.35rem/1 var(--affiche); text-decoration: none; letter-spacing: -0.02em; }
+.entete__marque { display: flex; flex-direction: column; font: 800 1.35rem/1 var(--affiche); text-decoration: none; letter-spacing: -0.02em; transition: color var(--d-survol) ease, transform var(--d-survol) var(--ease-out); }
+.entete__marque:hover { color: var(--tabouret); transform: translateY(-2px); }
 .entete__lieu { font: italic 400 .95rem/1.2 var(--lecture); letter-spacing: 0; color: var(--ecorce); }
 .entete__nav { display: flex; gap: 1.4rem; margin-left: auto; }
-.lien-nav { font: 800 1rem/1 var(--affiche); text-decoration: none; padding: .5rem 0; border-bottom: 2px solid transparent; }
-.lien-nav:hover { border-bottom-color: var(--tabouret); color: var(--tabouret); }
-.lien-nav[aria-current="page"] { border-bottom-color: var(--ampoule); }
+.lien-nav { position: relative; font: 800 1rem/1 var(--affiche); text-decoration: none; padding: .5rem 0; transition: color var(--d-survol) ease, transform var(--d-survol) var(--ease-out); }
+.lien-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--tabouret); transform: scaleX(0); transform-origin: left; transition: transform 240ms var(--ease-out); }
+.lien-nav:hover { color: var(--tabouret); transform: translateY(-2px); }
+.lien-nav:hover::after { transform: scaleX(1); }
+.lien-nav[aria-current="page"]::after { transform: scaleX(1); height: 3px; background: var(--ampoule); }
 
 /* Accueil · scène sous la treille */
-.scene { position: relative; min-height: calc(100svh - var(--hauteur-entete)); display: grid; background: var(--marbre); overflow: hidden; }
+.scene { position: relative; min-height: calc(100svh - var(--hauteur-entete)); display: grid; background: linear-gradient(var(--gravier) 0 23px, var(--marbre) 23px); overflow: hidden; }
 .scene__photo { grid-area: 1 / 1; max-width: none; width: min(100%, 1365px); justify-self: center; height: 100%; min-height: inherit; }
 .scene__treille { grid-area: 1 / 1; pointer-events: none; -webkit-mask: linear-gradient(to bottom, #000 0 35%, transparent 70%); mask: linear-gradient(to bottom, #000 0 35%, transparent 70%); }
 .scene__texte { grid-area: 1 / 1; align-self: end; z-index: 1; padding: 0 var(--gout) clamp(2rem, 6vh, 4rem); color: #fff; background: linear-gradient(to top, rgba(18, 22, 21, .82) 0, rgba(18, 22, 21, .55) 55%, transparent 100%); padding-top: 12rem; }
@@ -125,8 +131,8 @@ ul, ol { padding: 0; list-style: none; }
 .tete-carte__photo { aspect-ratio: 16 / 9; max-width: 900px; }
 .index-carte { position: sticky; top: var(--hauteur-entete); z-index: 15; background: var(--marbre); }
 .index-carte ul { display: flex; gap: .3rem; overflow-x: auto; padding: .55rem var(--gout); scrollbar-width: thin; -webkit-mask: linear-gradient(to right, #000 85%, transparent); mask: linear-gradient(to right, #000 85%, transparent); }
-.index-carte a { display: block; white-space: nowrap; padding: .45rem .8rem; color: var(--gravier); font: 800 .95rem/1 var(--affiche); text-decoration: none; border-radius: 999px; border: 1px solid transparent; }
-.index-carte a:hover { border-color: var(--ampoule); color: var(--ampoule); }
+.index-carte a { display: block; white-space: nowrap; padding: .45rem .8rem; color: var(--gravier); font: 800 .95rem/1 var(--affiche); text-decoration: none; border-radius: 999px; border: 1px solid transparent; transition: border-color var(--d-survol) ease, color var(--d-survol) ease, border-radius var(--d-survol) var(--ease-out); }
+.index-carte a:hover { border-color: var(--ampoule); color: var(--ampoule); border-radius: 6px; }
 .vedette { padding: clamp(2.5rem, 6vw, 5rem) var(--gout); display: grid; gap: 1rem; }
 .vedette__plat { display: grid; grid-template-columns: 1fr auto; gap: .5rem 2rem; align-items: baseline; }
 .vedette__nom { font: 800 clamp(2rem, 4.6vw, 4rem)/1 var(--affiche); letter-spacing: -0.02em; max-width: 20ch; }
@@ -183,8 +189,8 @@ ul, ol { padding: 0; list-style: none; }
 .tete-infos__adresse { font: normal 400 1.35rem/1.45 var(--lecture); }
 .tete-infos__photo { max-width: none; min-height: 420px; }
 .reserver { padding: clamp(3rem, 6vw, 5rem) var(--gout); display: grid; gap: 1.5rem; justify-items: start; }
-.numero { font: 800 clamp(3.2rem, 10vw, 9rem)/.95 var(--affiche); letter-spacing: -0.03em; text-decoration: none; color: var(--gravier); border-bottom: 4px solid transparent; }
-.numero:hover { border-bottom-color: var(--ampoule); color: #fff; }
+.numero { font: 800 clamp(3.2rem, 10vw, 9rem)/.95 var(--affiche); letter-spacing: -0.03em; text-decoration: none; color: var(--gravier); border-bottom: 4px solid transparent; transition: border-color var(--d-survol) ease, color var(--d-survol) ease, transform var(--d-survol) var(--ease-out); }
+.numero:hover { border-bottom-color: var(--ampoule); color: #fff; transform: translateY(-4px); }
 .pratique { padding: clamp(3rem, 6vw, 5rem) var(--gout); }
 .pratique__grille { grid-template-columns: repeat(3, 1fr); }
 .pratique__cellule { padding: 1.5rem; display: grid; gap: .8rem; align-content: start; }
@@ -233,6 +239,62 @@ ul, ol { padding: 0; list-style: none; }
   .tete-infos__photo { order: -1; min-height: 260px; }
   .vue__photo { aspect-ratio: 4 / 3; }
 }
+/* ===== Mouvement signé (R10, phase 2). Tout le contenu est visible sans JS ni animation. ===== */
+
+/* 1. Transition de page à éléments partagés : le titre et la photo de tête (cime) passent d'une page à l'autre.
+   Le titre sort avant que le nouveau n'entre (jamais deux textes superposés). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.entete { view-transition-name: entete; }
+.scene h1, .affiche--page { view-transition-name: titre-page; }
+.scene__photo, .tete-carte__photo, .tete-lieu__photo, .tete-infos__photo { view-transition-name: photo-tete; }
+::view-transition-group(*) { animation-duration: 540ms; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+::view-transition-old(root) { animation: vt-sort 200ms ease-out both; }
+::view-transition-new(root) { animation: vt-entre 380ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
+::view-transition-old(titre-page) { animation: vt-sort 110ms ease-out both; }
+::view-transition-new(titre-page) { animation: vt-entre 200ms cubic-bezier(0.23, 1, 0.32, 1) 400ms both; }
+::view-transition-old(photo-tete), ::view-transition-new(photo-tete) { height: 100%; object-fit: cover; }
+/* L'ancienne photo reste opaque sous la nouvelle : le bloc photo ne laisse jamais voir le texte au travers. */
+::view-transition-old(photo-tete) { animation: vt-sort 200ms ease 300ms both; }
+::view-transition-new(photo-tete) { animation: vt-entre 320ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* 2. Séquence d'entrée : la photo se pose, la treille descend sur la scène, puis le texte monte par ordre
+   d'importance (pas réguliers, distances décroissantes). Pas d'entrée si l'on arrive par transition de page. */
+@keyframes entree-photo { from { transform: scale(1.06); } }
+@keyframes entree-treille { from { clip-path: inset(0 0 100% 0); } }
+@keyframes entree-monte { from { opacity: 0; transform: translateY(var(--de, 24px)); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.vt) .scene__photo img { animation: entree-photo 1200ms var(--ease-out) both; }
+  html:not(.vt) .scene__treille { animation: entree-treille 900ms var(--ease-out) 120ms both; }
+  html:not(.vt) .scene__texte > .surtitre { --de: 14px; animation: entree-monte 560ms var(--ease-out) 380ms both; }
+  html:not(.vt) .scene h1 { --de: 44px; animation: entree-monte 720ms var(--ease-out) 430ms both; }
+  html:not(.vt) .scene__chapeau { --de: 22px; animation: entree-monte 600ms var(--ease-out) 580ms both; }
+  html:not(.vt) .scene__texte > .bouton { --de: 12px; animation: entree-monte 480ms var(--ease-out) 660ms both; }
+  html:not(.vt) .affiche--page { --de: 28px; animation: entree-monte 600ms var(--ease-out) 80ms both; }
+}
+
+/* 3. Révélation au défilement : la treille se noue (nœuds) et la guirlande s'allume ampoule par ampoule
+   quand elle entre dans l'écran. État caché seulement si le script tourne (.mvt). */
+.mvt .treille > *::before { transition: transform 520ms var(--ease-out), opacity 300ms ease; transition-delay: var(--dn, 0ms); }
+.mvt .treille:not(.vu) > *::before { transform: scale(.3); opacity: 0; }
+.guirlande__ampoules li { transition: background-color 280ms ease-out, box-shadow 420ms ease-out, transform 420ms var(--ease-out); transition-delay: var(--d, 0ms); transform-origin: 50% -6px; }
+.guirlande.vu li { background: var(--ampoule); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--ampoule) 45%, transparent); }
+.guirlande.vu li.is-on { box-shadow: 0 0 18px 6px color-mix(in srgb, var(--ampoule) 70%, transparent); transform: scale(1.25); }
+
+/* 4. Interaction signature : la lueur des guirlandes traverse la treille sous le pointeur (scène d'accueil),
+   et les ampoules se balancent quand on effleure le fil. */
+.scene__lueur { grid-area: 1 / 1; pointer-events: none; opacity: 0; transition: opacity 400ms ease;
+  background-image: radial-gradient(circle 260px at var(--x, 70%) var(--y, 30%), color-mix(in srgb, var(--ampoule) 42%, transparent), transparent 70%), linear-gradient(to right, var(--ampoule) 2px, transparent 2px), linear-gradient(to bottom, var(--ampoule) 2px, transparent 2px);
+  background-size: 100% 100%, var(--cell) var(--cell), var(--cell) var(--cell);
+  -webkit-mask: radial-gradient(circle 240px at var(--x, 70%) var(--y, 30%), #000, transparent 75%); mask: radial-gradient(circle 240px at var(--x, 70%) var(--y, 30%), #000, transparent 75%); }
+.scene.est-eclairee .scene__lueur { opacity: 1; }
+.guirlande.posee li { transition-delay: 0ms; }
+.guirlande li.balance, .guirlande.vu li.balance { transform: rotate(var(--r, 14deg)) scale(1.2); transition-delay: 0ms; transition-duration: 140ms; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .scene__lueur { display: none; }
 }

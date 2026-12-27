@@ -1,0 +1,1 @@
+- 2026-12-27 variante-raw-skills (phase 2) : une transition de page inter-documents (@view-transition) ne se capture pas avec Playwright ralenti par CDP (Animation.setPlaybackRate : captures vides). La figer dans la page d'arrivée : addInitScript qui, sur pagereveal, attend e.viewTransition.ready puis met chaque document.getAnimations() en pause à currentTime = T, puis capture.
