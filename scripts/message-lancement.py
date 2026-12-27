@@ -28,13 +28,13 @@ def main():
     if not m:
         sys.exit(f"bloc « Message de lancement » introuvable dans {FICHIERS[etape]}")
     msg = m.group(1)
-    valeurs = {**conf["parametres"], "slug": slug}
+    valeurs = {"variantes": "null", **conf["parametres"], "slug": slug}  # variantes : null = toutes (approche 9)
     for _ in range(2):  # deux passes : une valeur peut elle-même contenir <slug> ou <campagne>
         for cle, val in valeurs.items():
             msg = msg.replace(f"<{cle}>", str(val))
     if "A_REMPLIR" in msg:
         sys.exit("paramètre « A_REMPLIR » dans la campagne (ex. session-mere) : le remplir avant de lancer")
-    reste = sorted(set(re.findall(r"<(slug|phase|campagne|lecons|consigne-lecons|seuil-hebdo|heure-limite|session-mere|session-reporting|vars|extra|branche-publication|budget-stockage|seuil-stockage)>", msg)))
+    reste = sorted(set(re.findall(r"<(slug|phase|campagne|lecons|consigne-lecons|seuil-hebdo|heure-limite|session-mere|session-reporting|vars|variantes|extra|branche-publication|budget-stockage|seuil-stockage)>", msg)))
     if reste:
         sys.exit(f"paramètres non remplis : {', '.join(reste)}")
     sys.stdout.write(msg.strip() + "\n")
