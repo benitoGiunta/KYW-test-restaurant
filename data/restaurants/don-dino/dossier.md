@@ -37,10 +37,13 @@ Facebook : https://www.facebook.com/dondinonaninne/ (abonnés, fréquence, derni
 Section « Ils parlent de nous / Dans la presse » sans article ; logos Petit Futé et L'Avenir (lavenir.net) présents dans les images du site, titres et dates inconnus (à confirmer). Michelin, Gault&Millau : non trouvés.
 
 ## Concurrence
-Non recherchée dans le budget de ce passage : inconnu.
+Recherche du 27/12/2026 ; aucune adresse italienne trouvée à Naninne même. Trois voisins du même segment :
+- La Dolce Vita (Wépion), pizzeria-trattoria, Google 4,3/5 sur 483 avis selon Rankeat (à confirmer) (rankeat.fr/restaurants/la-dolce-vita-wepion-namur).
+- Pizzeria Don Antonio (Jambes, avenue Jean Materne), pizzas au feu de bois et pâtes (à confirmer) (koifaire.com/belgique/don,antonio-82582.html).
+- Barbetta's (Namur), pizzeria de quartier avec microbrasserie (wanderlog.com/place/details/10921660).
 
 ## Ce qui manque
-Desserts et boissons ; extraits d'avis ; presse réelle ; Instagram ; e-mail ; couverts ; fournisseurs ; récompenses ; take-away ; photos de la terrasse et de la façade ; concurrents à Namur.
+Desserts et boissons ; extraits d'avis ; presse réelle ; Instagram ; e-mail ; couverts ; fournisseurs ; récompenses ; take-away ; photos de la terrasse et de la façade.
 
 ## Matière à site
 1. Le restaurant Don Dino existe depuis 2014, à Naninne sur les hauteurs de Namur, en direction de Marche.
