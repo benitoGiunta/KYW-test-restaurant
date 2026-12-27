@@ -110,3 +110,11 @@ Retenus (4) :
 - O9 contraste d'échelle des titres : un seul effet > 100 px par page déjà pris par le h1.
 - O10 côte à côte : remplacé par la cime sur la page lieu.
 - O12 index enrichi : 12 rubriques seulement, la navigation collante suffit.
+
+## Révision 1 (27/12/2026, revue REVUE-1)
+- Héros accueil : pleine largeur, hauteur = fenêtre moins en-tête (remplace le plafond de 1365 px) ; recadrage portrait 750 x 1363 sous 700 px (R17).
+- Treille : filets fixes retirés de la photo du héros ; la treille n'y apparaît plus qu'en lueur sous le pointeur.
+- R14 : « Ouvert tous les jours jusqu'à 23 h » avec « horaires à confirmer » (les deux sources concordent sur la fermeture) ; la phrase sur le téléphone est retirée.
+- Menu des fêtes : section propre avec h2 et entrée d'index, masquée côté client après le 31/12/2026.
+- Carte : index sur plusieurs lignes au-dessus de 900 px ; sur mobile, l'en-tête de cette page n'est plus collant.
+- Lieu : panneau de titre limité à 40 rem sous la photo ; bande « Quelques repères » à trois faits.

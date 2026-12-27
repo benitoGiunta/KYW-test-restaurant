@@ -24,8 +24,7 @@ export const reseaux = { instagram: d.reseaux.instagram, facebook: d.reseaux.fac
 export const itineraire = `https://www.openstreetmap.org/?mlat=${d.geo.lat}&mlon=${d.geo.lon}#map=17/${d.geo.lat}/${d.geo.lon}`;
 
 // Horaires : sources contradictoires → phrase client, sans tableau ni statut (R14, R15).
-export const horairesPhrase = 'Ouvert tous les jours, petit-déjeuner de 8\u00a0h à 10\u00a0h\u00a030';
-export const horairesComplement = 'Horaires du service du jour par téléphone.';
+export const horairesPhrase = 'Ouvert tous les jours jusqu’à 23\u00a0h, petit-déjeuner de 8\u00a0h à 10\u00a0h\u00a030. Confirmez l’horaire par téléphone au moment de réserver';
 
 export const chef = d.equipe[0].nom; // Yves Mattagne
 export const formateurFlam = d.equipe[2].nom; // Patrice Bluntzer
@@ -44,7 +43,8 @@ export const rubriques = d.carte.map((c: any) => {
     plats: c.plats.map(clean),
   };
 });
-export const nbPlats = rubriques.reduce((s: number, r: any) => s + r.plats.length, 0);
+// Les boissons (vins, bulles) ne comptent pas comme plats.
+export const nbPlats = rubriques.filter((r: any) => r.id !== 'boissons').reduce((s: number, r: any) => s + r.plats.length, 0);
 
 const trouve = (motif: RegExp) => rubriques.flatMap((r: any) => r.plats).find((p: Plat) => motif.test(p.nom))!;
 export const signatures = [

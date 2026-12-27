@@ -1,15 +1,31 @@
 ---
 // Photo via astro:assets (AVIF/WebP, srcset jusqu'à la largeur native). `cime` = masque festonné (R1).
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-interface Props { src: ImageMetadata; alt: string; sizes: string; max?: number; cime?: boolean; prioritaire?: boolean; position?: string; classe?: string }
-const { src, alt, sizes, max, cime = false, prioritaire = false, position = '50% 50%', classe = '' } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; sizes: string; max?: number; cime?: boolean; prioritaire?: boolean; position?: string; classe?: string; portrait?: ImageMetadata }
+const { src, alt, sizes, max, cime = false, prioritaire = false, position = '50% 50%', classe = '', portrait } = Astro.props;
+// Recadrage vertical pour téléphone : la boîte haute en `cover` agrandissait trop la version 3:2.
+const vertical = portrait
+  ? await Promise.all((['avif', 'webp'] as const).map((format) => getImage({ src: portrait, format, quality: 55, widths: [480, portrait.width] })))
+  : [];
+const large = portrait
+  ? await Promise.all((['avif', 'webp'] as const).map((format) => getImage({ src, format, quality: 62, widths: [640, 1024, 1365, src.width] })))
+  : [];
 const plafond = Math.min(src.width, max ?? src.width);
 const widths = [640, 1024, 1365, 2048].filter((w) => w <= src.width);
 if (!widths.includes(src.width)) widths.push(src.width);
 ---
 <figure class={`photo ${cime ? 'cime' : ''} ${classe}`} style={`--pos:${position};--max:${Math.round(plafond / 1.5)}px`}>
-  <Picture src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} quality={62} fallbackFormat="webp"
+  {portrait ? (
+    <picture>
+      {vertical.map((v, k) => <source media="(max-width: 700px)" type={k ? 'image/webp' : 'image/avif'} srcset={v.srcSet.attribute} sizes="100vw" />)}
+      <source type="image/avif" srcset={large[0].srcSet.attribute} sizes={sizes} />
+      <img src={large[1].src} srcset={large[1].srcSet.attribute} sizes={sizes} width={src.width} height={src.height} alt={alt}
+        loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
+    </picture>
+  ) : (
+    <Picture src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} quality={62} fallbackFormat="webp"
     loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
+  )}
   <slot />
 </figure>
