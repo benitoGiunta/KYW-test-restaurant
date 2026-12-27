@@ -50,11 +50,17 @@ if (nav && 'IntersectionObserver' in window) {
     if (oui) { a.setAttribute('aria-current', 'true'); const p = a.closest('.rubriques__piste'); if (p) p.scrollTo({ left: a.offsetLeft - 16, behavior: calme ? 'auto' : 'smooth' }); }
     else a.removeAttribute('aria-current');
   });
-  const io = new IntersectionObserver((entrees) => {
-    const visibles = entrees.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-    if (visibles[0]) actif(visibles[0].target.id);
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  sections.forEach((s) => io.observe(s));
+  // La rubrique active est la dernière dont le haut a passé le bas de la barre collante.
+  let courant = '';
+  const suivre = () => {
+    const seuil = nav.getBoundingClientRect().bottom + 60;
+    let id = '';
+    for (const s of sections) if (s.getBoundingClientRect().top <= seuil) id = s.id;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = sections[sections.length - 1].id;
+    if (id !== courant) { courant = id; actif(id); }
+  };
+  addEventListener('scroll', () => requestAnimationFrame(suivre), { passive: true });
+  suivre();
 }
 
 // 5. Indice de défilement de la barre de rubriques (R17).
