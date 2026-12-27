@@ -10,7 +10,8 @@ tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 
 Entrées : le verdict calculé (dans le prompt : verdict, motifs, note stricte, notes, étalon, corrections), les preuves
 et la carte du critique (`jury/<passe>/PREUVES.md`, `CRITIQUE.md`, `controle.json`) ou la section du gabarit dans
-`REVUE-COLLECTION.md` ou `heros/tour-1/HEROS.md`, `DESIGN.md`, `ETAT.md`, le cahier. Sorties : le fichier `JURY-<…>.md`
+`REVUE-COLLECTION.md` ou `heros/tour-1/HEROS.md`, `DESIGN.md`, `ETAT.md`, le cahier, **`data/portfolio-<slug>/DECISIONS.md`**
+(décisions du propriétaire : une révision ne les défait jamais). Sorties : le fichier `JURY-<…>.md`
 si le prompt en demande un (recopie du verdict calculé, en tête), les corrections dans le gabarit, `REVISION-<…>.md` (ou
 `FINITION.md`). Plafond : 35 réponses.
 
@@ -24,8 +25,10 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
    `client/a-demander-au-client.md` ; écris dans la révision pourquoi la forme demandée n'est pas appliquée. De même
    pour une forme que le cahier interdit (avant/après sans série vérifiée, photo au-delà de sa `largeur_max`) : garde
    l'intention avec ce que le cahier permet et cite la consigne.
-   **Arbitrages** : avant d'appliquer une correction, confronte-la aux règles R et G (`REGLES.md`), aux consignes de
-   `DESIGN.md` et au cahier. Ordre : F0/F1 et règles d'abord, consigne du cahier ensuite, F2/F3 enfin ; deux
+   **Arbitrages** : avant d'appliquer une correction, confronte-la à `DECISIONS.md`, aux règles R, G et H (`REGLES.md`),
+   aux consignes de `DESIGN.md` et au cahier. Ordre : **décisions du propriétaire d'abord** (une correction qui retire
+   ce qu'elles demandent, comme l'avance automatique d'un sélecteur, ou réintroduit ce qu'elles refusent, n'est pas
+   appliquée : écris-le, et signale le conflit avec un F0/F1 pour la session mère), F0/F1 et règles ensuite, consigne du cahier ensuite, F2/F3 enfin ; deux
    corrections contradictoires du même verdict se tranchent ainsi (état du cahier gardé à la seule place majeure de la
    signature, état demandé par le critique ailleurs ; si l'un demande de rétablir la signature et l'autre une
    composition lisible, garde la mécanique et pose la composition finale au repos). Une forme que deux passes ont
@@ -48,6 +51,13 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
    qui ne ressortent pas), R6 (page sans sections) ou R8 (site cru) se corrige par la structure et le relief, pas par
    un effet de plus. Un déroulé générique (G04) se remplace par les étapes propres au service, tirées de ses données,
    ou disparaît au profit d'un bloc d'appel ; jamais une version réduite en une ligne.
+3b. **Correction gardienne (v5, H03)** : avant de déclarer la révision faite, compose une **planche avant / après du
+   premier écran** (`python3 scripts/planche.py` : maquette du cahier ou capture de la passe précédente, capture avant,
+   capture après, à 1440×900 et 390) dans `jury/<passe>/planches/garde-<passe>.png` (ou `qa/` en finition), et
+   compare-la au cahier (`v3.signature.premier_ecran`, `premier_ecran`) et à `DECISIONS.md`. Si la signature majeure a
+   disparu, a perdu sa place ou sa taille au premier écran, ou si une décision du propriétaire est défaite, la
+   correction est **refusée et reprise** (on recompose ; on ne supprime pas l'idée pour régler un défaut). Écris le
+   verdict de la planche (« signature gardée : oui / non », « décisions respectées : oui / non ») en tête de `REVISION`.
 4. **Correction de diversité** (planche des heros) : change ce que la planche désigne (fond perçu, accent, photo ou
    chantier d'ouverture, type de héros) en restant dans la matrice : si un champ de la matrice change, mets à jour
    le cahier dans `directions.json` et relance `agents/portfolio-creation/outils/matrice-diversite.py <slug>` (0 FAIL).
@@ -58,7 +68,8 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
    `directions.json`, puis `planche-heros.mjs` relancée avec 0 paire proche nouvelle. Sinon garde la photo du cahier.
    Une photo proposée se vérifie d'abord dans `actifs.json` (`nettete`, `largeur_max`, `phase`) : une vue floue n'est
    jamais prise en grand, une vue étroite ne s'étire pas en bande pleine largeur (cadre borné à `largeur_max`).
-5. **Preuve par correction** : capture ciblée (`capture-gabarit.mjs … --pages accueil` ou un script Playwright avec
+5. **Preuve par correction (obligatoire, H01)** : une correction n'est déclarée faite qu'avec une preuve mesurée sur
+   le build servi (`dist/gabarits/<id>/`) ou une capture du build ; « corrigé dans le code » ne suffit jamais. Capture ciblée (`capture-gabarit.mjs … --pages accueil` ou un script Playwright avec
    `launch` de `.claude/skills/awwwards/scripts/browser.mjs`), grep ou mesure, avant/après. Un défaut « parfois » se
    reproduit d'abord (10 chargements ou plus), puis se reprouve. Une correction de composition se vérifie en mouvement
    normal et réduit, à 1440, 1366×768 et 390, et dans l'état extrême de l'interaction ; la même grandeur se mesure sur
@@ -76,8 +87,11 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
 6. **Fin** : rebuild par `scripts/q.sh <nom> node scripts/build-site.mjs gabarits/<slug>-<id>` (le contrôle lit
    `dist/gabarits/` ; un `pnpm build` du paquet laisserait mesurer l'ancienne version), `bash scripts/elaguer-dist.sh
    dist/gabarits/<slug>-<id>`, puis `controle-gabarit.mjs` (`--json gabarits/<slug>-<id>/qa/controle-revision.json`) jusqu'à
-   0 FAIL ; rends `controle_fail` tel que mesuré. Recopie `apercu.png` si le haut de l'accueil a changé. `REVISION` :
-   pour chaque correction, fait / non fait / pourquoi, et la preuve ; `ETAT.md` à jour.
+   0 FAIL **en mode strict** (jamais `--souple`) ; rends `controle_fail` tel que mesuré. Recopie `apercu.png` si le haut
+   de l'accueil a changé. `REVISION` : un tableau « correction | fait / non fait / pourquoi | preuve » où la preuve est
+   une valeur mesurée (avant → après), la règle du contrôle disparue du JSON, ou le chemin d'une capture ; une ligne
+   sans preuve compte « non fait ». `ETAT.md` à jour. Si tu as dû toucher un composant commun (liste du README du
+   socle), marque-le `// habillage local : <raison>` et signale-le pour 07b (correction à porter au socle, H02).
 7. Si une correction révèle une lacune de méthode, rends dans `amendements` le paragraphe exact à ajouter à un rôle de
    `agents/portfolio-creation/roles/` (sinon tableau vide) ; un piège technique va dans
    `agents/lecons/portfolio-revision.md` (une ligne, sans doublon).

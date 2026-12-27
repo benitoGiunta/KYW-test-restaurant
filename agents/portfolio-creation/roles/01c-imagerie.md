@@ -44,6 +44,16 @@ doute. Pour chaque photo, à la vue et non d'après le nom de fichier :
 - `droits` : repris de `index.json` ; une photo sans droit écrit d'un tiers est exclue (`cadre:
   "exclure_grand_format"` et `services: []`).
 
+## 2b. Photos d'affichage en grand (v5, H05)
+
+Toute photo qui pourra être affichée en grand (héros, bande, tête de page, vignette de service, état révélé par une
+interaction) doit montrer un **ouvrage terminé et net** du cœur de métier : `phase` = fini, `nettete` ≠ `floue`, et une
+`largeur_max` qui couvre son cadre sans agrandissement au-delà de **1,15** (une vue de 1200 px ne sert pas une bande de
+1440 px en cover). Marque dans `actifs.json` `grand_format: true` seulement pour ces photos ; les autres (chantier en
+cours, abords, détail flou) restent des vignettes ou des étapes de galerie. Les galeries de chantier se rangent dans
+l'ordre des travaux (`ordre` croissant) et finissent sur l'ouvrage terminé. Une même photo ne sert qu'une fois par page :
+signale dans `IMAGERIE.md` les chantiers qui n'ont qu'une vue finie (risque de répétition).
+
 ## 3. Recadrages
 
 Pour chaque `a_recadrer` : un recadrage par sharp dans `photos/recadrages/<fichier>` (WebP q82, jamais agrandi),

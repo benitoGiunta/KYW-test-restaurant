@@ -190,3 +190,4 @@ Créé le 23/12/2026 (v2) avec les pièges techniques retirés de `roles/06-gaba
   composant du socle et recopier ; un script d'injection de gabarit vérifie toujours que l'élément n'existe pas déjà.
 - 26/12 (EG v3) : le déroulé (« Échange / Devis / Chantier ») tient en une ligne sur les fiches service et réalisation
   (`Deroule.astro` le fait seul selon l'URL) ; le déroulé complet reste sur une page générale.
+- Composants communs (27/12/2026, revue EG v3, H02) : 78 copies divergentes sur 9 composants communs dans EG v3 (pages Services et registre divergentes partout) ; un défaut de socle se répétait 15 fois. Habiller par jetons, classes ou slots ; toute modification voulue porte `// habillage local : <raison>` ; vérifier avec `scripts/propager-socle.mjs <slug>` (lecture) avant de rendre.

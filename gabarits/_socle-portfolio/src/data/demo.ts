@@ -33,14 +33,14 @@ export const demo: Site = {
     mention: 'Visites sur rendez-vous en dehors de ces heures.',
   },
   services: [
-    { id: 'renovation', nom: 'Rénovation intérieure', resume: "Cuisine, salle de bains, sols et murs: l'ordre des travaux est fixé avant le premier coup de marteau.", inclus: ['Démolition et évacuation', 'Maçonnerie légère', 'Finitions'], segment: null, photo: 'photos/atelier.webp', prix: null, delai: null,
+    { id: 'renovation', nom: 'Rénovation intérieure', court: 'Rénovation', resume: "Cuisine, salle de bains, sols et murs: l'ordre des travaux est fixé avant le premier coup de marteau.", inclus: ['Démolition et évacuation', 'Maçonnerie légère', 'Finitions'], segment: null, photo: 'photos/atelier.webp', prix: null, delai: null,
       etapes: [
         { titre: 'Relevé des pièces', texte: 'Murs, sols et réseaux à reprendre sont notés pièce par pièce.', duree: null },
         { titre: 'Démolition et évacuation', texte: "Les pièces sont vidées et protégées avant toute reprise.", duree: null },
         { titre: 'Finitions', texte: 'Sols, murs et menuiseries sont posés dans cet ordre.', duree: null },
       ] },
-    { id: 'extension', nom: 'Extension', resume: "Un volume en plus, raccordé proprement à l'existant.", inclus: ['Fondations', 'Gros œuvre', 'Raccords de toiture'], segment: null, photo: 'photos/facade.webp', prix: null, delai: null, etapes: null },
-    { id: 'isolation', nom: 'Isolation', resume: 'Toiture, murs et sols, dans le bon ordre pour éviter de refaire deux fois.', inclus: null, segment: null, photo: null, prix: null, delai: null, etapes: null },
+    { id: 'extension', nom: 'Extension', court: 'Extension', resume: "Un volume en plus, raccordé proprement à l'existant.", inclus: ['Fondations', 'Gros œuvre', 'Raccords de toiture'], segment: null, photo: 'photos/facade.webp', prix: null, delai: null, etapes: null },
+    { id: 'isolation', nom: 'Isolation', court: 'Isolation', resume: 'Toiture, murs et sols, dans le bon ordre pour éviter de refaire deux fois.', inclus: null, segment: null, photo: null, prix: null, delai: null, etapes: null },
   ],
   realisations: [
     { slug: 'maison-de-ville', titre: 'Maison de ville rénovée', commune: null, annee: null, type: 'rénovation', texte: "Redistribution du rez-de-chaussée et ouverture vers le jardin.", photos: ['photos/facade.webp'], caracteristiques: null, illustratif: true, service: 'extension' },

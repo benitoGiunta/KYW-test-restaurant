@@ -29,7 +29,9 @@ est au moins égal en Design et Créativité, « proche » si l'écart est ≤ 0
 Entrées : le gabarit construit (`dist/gabarits/<slug>-<id>/`), le cahier de la direction (`premier_ecran`,
 `pages_interieures`, `composants_cles`, `consignes_construction`, `concept.signature`, `reference_etalon`),
 `fiche-metier.json` (parcours, contenus, arborescence, clichés), `client/donnees.json`, `client/interdits.txt`,
-`client/exemples.json`, `client/actifs.json`, les captures de l'étalon (`data/portfolio-<slug>/captures/<site>/`).
+`client/exemples.json`, `client/actifs.json`, les captures de l'étalon (`data/portfolio-<slug>/captures/<site>/`),
+**`data/portfolio-<slug>/DECISIONS.md`** (décisions du propriétaire : jamais classées en défaut, et toute révision qui
+les défait est un F1), le `REVISION-*.md` de la passe précédente s'il existe.
 Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`. Plafond : 25 réponses.
 
 ## Méthode
@@ -61,6 +63,12 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    et la maquette du cahier (`premier_ecran`, `v3.signature.premier_ecran`, wireframe de `DESIGN.md`, `photo_ouverture`) ;
    écris dans `planches/INDEX.md` une planche « cahier | construit ». Signature perdue, cachée derrière un geste ou
    remplacée par une révision = F1 créativité ; disposition ou photo différente sans arbitrage écrit = F1 design.
+   **Garde de la révision (v5, H03)** : à partir de la passe 2, compose aussi la planche « cahier | passe précédente |
+   construit » du premier écran (1440×900 et 390) ; si la signature majeure a perdu sa place ou sa taille, ou si une
+   décision de `DECISIONS.md` est défaite (procédé retiré, demande explicite perdue), la révision est **refusée** : F1
+   créativité « correction destructrice : reprendre en recomposant » (le workflow renvoie en révision).
+   **Preuves des corrections annoncées (H01)** : chaque ligne « fait » du `REVISION-*.md` précédent sans preuve mesurée
+   ou capture est remesurée par toi ; non tenue = la correction redevient une correction de même gravité.
 6. **Question de la signature** : à partir de `concept.signature` du cahier et des planches d'épinglage, la promesse
    visuelle est-elle tenue sur image fixe à 0, 50 et 100 % ? `tenue`, `partielle` ou `non_tenue` (une `non_tenue`
    donne une correction F1 design ; `partielle` une F2).
@@ -80,13 +88,21 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    - **finition pro** (R8) : fonds, relief, cadrage, qualité des schémas, sections indistinctes ;
    - **segment dominant** (R10) : segments du héros et des réalisations mises en avant ;
    - **coordonnées** (R9) : `tel-coupe` de `controle.json`.
-   - **règles G v4** : WARN `echelle-titres`, `section-creuse`, `deroule-generique`, `image-agrandie`,
-     `photo-repetee`, `phrase-double`, `motif-repete`, `entete-mobile-deux-lignes`, `section-mobile-longue`,
-     `404-sans-nom` de `controle.json`, lus en contexte et classés.
-   **Preuve avant / après des interactions (G02)** : pour chaque interaction (bascule, survol, sélecteur, bande qui
-   s'agrandit, onglet), deux captures ciblées, avant et après, assemblées en une planche ; nomme dans `PREUVES.md`
-   l'information apparue. Rien de nouveau, ou une commande qui a l'allure d'un titre (ni état actif, ni curseur, ni
-   verbe) = F1 (nature `creativite` ou `usabilite`).
+   - **règles G et H** : FAIL `echelle-titres` (chaque type de page), `section-creuse`, `deroule-generique`,
+     `image-agrandie`, `photo-repetee`, `phrase-double`, `entete-mobile-deux-lignes`, `section-mobile-longue`,
+     `filtres-multiligne`, `appel-sans-action` (tout FAIL restant bloque l'acceptation) ; WARN `motif-repete`,
+     `filtres-options`, `404-sans-nom` lus en contexte et classés ;
+   - **mise en page** (H06) : alignement sur la grille de l'en-tête, poids des colonnes, plus grand vide continu du
+     premier écran (> 120 px = F2 design), héros entier à 1366×768 ;
+   - **contenu** (H04) : redites (commune, nom, métier plus d'une fois au premier écran), données administratives en
+     contenu, engagements interchangeables, promesses absentes des données, nom de service non constant ;
+   - **photos** (H05) : photo en grand qui n'est pas un ouvrage terminé et net (`actifs.json`), galerie hors de l'ordre
+     des travaux.
+   **Preuve avant / après des interactions (H07, ex-G02)** : pour chaque interaction (bascule, survol, sélecteur, bande
+   qui s'agrandit, onglet), deux captures ciblées, avant et après, assemblées en une planche ; nomme dans `PREUVES.md`
+   l'information apparue. Rien de nouveau, un procédé fermé au chargement, un effet signature joué alors que sa scène
+   sort de l'écran, une commande qui a l'allure d'un titre ou un élément non cliquable qui a l'allure d'un bouton = F1
+   (nature `creativite` ou `usabilite`).
    Dans `planches/INDEX.md`, ajoute la planche 1366×768 du haut de l'accueil, la planche « cahier | construit » et,
    pour chaque interaction, la planche avant / après : le critique en a besoin pour le test de lecture en 5 s et pour
    juger la beauté du premier écran.

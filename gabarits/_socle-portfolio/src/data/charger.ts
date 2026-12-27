@@ -230,7 +230,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     zone: zone ? { communes: strs(zone.communes), rayon_km: num(zone.rayon_km), siege: zone.siege ?? null, note: str(zone.note) } : null,
     horaires: horaires(premier(e, 'horaires_bureau', 'horaires') ?? d.horaires, premier(e, 'mention_horaires')),
     services: nonVide((nul<Brut[]>(d.services) ?? []).filter((s) => s.nom || s.titre).map((s, i) => ({
-      id: str(s.id) ?? `service-${i + 1}`, nom: String(s.nom ?? s.titre), resume: str(premier(s, 'resume', 'texte', 'situation')),
+      id: str(s.id) ?? `service-${i + 1}`, nom: String(s.nom ?? s.titre), court: String(premier(s, 'nom_court', 'libelle_court', 'court') ?? s.nom ?? s.titre), resume: str(premier(s, 'resume', 'texte', 'situation')),
       inclus: strs(s.inclus), segment: str(s.segment), photo: photos([s.photo], actifs)?.[0] ?? null, prix: str(premier(s, 'fourchette', 'prix', 'a_partir_de')), delai: str(s.delai),
       etapes: etapes(premier(s, 'etapes', 'deroule')),
     }))),

@@ -42,7 +42,11 @@ export interface Horaires {
 }
 
 export interface Service {
-  id: string; nom: string; resume: string | null; inclus: string[] | null; segment: string | null;
+  id: string; nom: string;
+  /** Forme courte constante du nom (v5, H04/H08) : `nom_court` ou `libelle_court` des données, sinon le nom. Sert aux
+   *  filtres, onglets et rappels ; jamais une forme inventée. */
+  court: string;
+  resume: string | null; inclus: string[] | null; segment: string | null;
   photo: string | null; prix: string | null; delai: string | null;
   /** Déroulé PROPRE au service (v4, G04) : `services[].etapes` ou `services[].deroule` des données. Jamais la méthode
    *  générale de l'entreprise recopiée : sans étapes propres, la page service n'a pas de déroulé. */

@@ -8,6 +8,9 @@
 // - v4 (G11) : la rangée s'adapte au nombre de cartes (1 → une carte large, 2 → deux colonnes, jamais de colonne vide) ;
 //   la ligne secondaire donne le NOM du service principal (`realisation.service`), jamais le code brut `type` ;
 //   le lien vers l'index porte une flèche séparée (G13). `exclure` retire les photos déjà montrées sur la page (G06).
+// - v5 (H08, H09) : prévue pour 1, 2 et N cartes ; Précédent / Suivant n'apparaissent que si la piste déborde ; sur
+//   mobile, à partir de 2 cartes, la carte suivante dépasse (ligne défilante, jamais une pile de N écrans).
+// COMPOSANT COMMUN (v5, H02) : un gabarit ne le recopie pas ; il l'habille par jetons ou par la prop `class`.
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
@@ -71,6 +74,7 @@ const nomService = (r: Realisation) => site.services?.find((s) => s.id === r.ser
   .rangee__commandes { display: flex; gap: 0.5rem; }
   .rangee__bouton { min-height: 44px; padding: 0 1rem; border: 1px solid currentColor; border-radius: var(--rayon); background: none; color: inherit; font: inherit; cursor: pointer; }
   .rangee__bouton:disabled { opacity: 0.35; cursor: default; }
+  .rangee[data-defile='false'] .rangee__commandes { display: none; }
   .rangee__piste { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--rangee-n) - 1) * var(--rangee-gap)) / var(--rangee-n)); gap: var(--rangee-gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 0.5rem; }
   .rangee__carte { scroll-snap-align: start; min-width: 0; }
   .rangee__lien { display: grid; gap: 0.5rem; color: inherit; text-decoration: none; }
@@ -88,6 +92,7 @@ const nomService = (r: Realisation) => site.services?.find((s) => s.id === r.ser
     const maj = () => {
       const fin = piste.scrollWidth - piste.clientWidth - 2;
       boutons.forEach((b) => { b.disabled = b.dataset.sens === '-1' ? piste.scrollLeft <= 2 : piste.scrollLeft >= fin; });
+      r.dataset.defile = String(fin > 2); // v5 (H08) : 1, 2 ou N cartes qui tiennent → pas de Précédent / Suivant inertes
     };
     boutons.forEach((b) => b.addEventListener('click', () => {
       const carte = piste.querySelector<HTMLElement>('.rangee__carte');
@@ -96,6 +101,7 @@ const nomService = (r: Realisation) => site.services?.find((s) => s.id === r.ser
       piste.scrollBy({ left: Number(b.dataset.sens) * pas, behavior: reduit ? 'auto' : 'smooth' });
     }));
     piste.addEventListener('scroll', maj, { passive: true });
+    addEventListener('resize', maj, { passive: true });
     maj();
   });
 </script>

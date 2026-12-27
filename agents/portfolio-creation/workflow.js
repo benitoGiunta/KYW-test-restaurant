@@ -1,9 +1,9 @@
 export const meta = {
   name: 'portfolio-creation',
-  description: 'v4 (règles R1-R12 et G01-G14 des retours sur entreprise-generale-v2 et -v3, REGLES.md) : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, revue de collection, clôture sans publication',
+  description: 'v5 (règles R1-R12, G01-G14 et H01-H11 des retours sur entreprise-generale-v2, -v3 et de la revue complète EG v3, REGLES.md ; décisions du propriétaire dans DECISIONS.md ; contrôle strict et propagation du socle) : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, revue de collection, clôture sans publication',
   whenToUse: 'Lancer avec args = { metier, slug, client: { nom, site, ville } | prospects: { depot, ids } | source_donnees, nb_directions?, phase?, jusqua?, ids?, seuil_strict? } (mode d emploi : agents/portfolio-creation/README.md)',
   phases: [
-    { title: 'Préparation', detail: 'copie des données d une autre collection (source_donnees) et inventaire du dossier pour une reprise (haiku low)' },
+    { title: 'Préparation', detail: 'DECISIONS.md créé vide s il manque ; copie des données d une autre collection (source_donnees) et inventaire du dossier pour une reprise (haiku low)' },
     { title: 'Cadrage', detail: 'fiche métier : segments, parcours, formulaires, arborescence (opus high)' },
     { title: 'Client', detail: 'choix parmi les prospects (haiku low puis opus high), dossier du client (sonnet medium)' },
     { title: 'Vérification', detail: 'relecture mot à mot, données normalisées, interdits, exemples, segments démontrables (opus high)' },
@@ -11,13 +11,13 @@ export const meta = {
     { title: 'Collecte', detail: '4 angles en parallèle (sonnet medium), fusion et lots (haiku low)' },
     { title: 'Évaluation', detail: 'par lot : captures contrôlées par script (sonnet low) puis notation (sonnet high) ; familles (sonnet medium)' },
     { title: 'Directions', detail: 'cahiers avec bloc v3 et champs v4 (signature au premier écran, échelle) (opus xhigh), matrice de diversité et contrat v4 assertés par script, critique (sonnet high), reprise (opus high), 3 tours' },
-    { title: 'Socle', detail: '_socle-<slug> dérivé de gabarits/_socle-portfolio v4, blocs branchés (services par catégories, rangée de réalisations, séquence, pages R6, sections maigres masquées, déroulé propre au service) (sonnet high)' },
+    { title: 'Socle', detail: '_socle-<slug> dérivé de gabarits/_socle-portfolio v5, blocs branchés (services par catégories, rangée de réalisations, séquence, pages R6, sections maigres masquées, déroulé propre au service, appel final, filtres sur une ligne ; composants communs non recopiés) (sonnet high)' },
     { title: 'Construction', detail: 'par gabarit : structure (sonnet high), signature (opus high)' },
-    { title: 'Intérieures', detail: 'pages intérieures (opus high), QA à 0 FAIL de controle-gabarit (sonnet medium, 2 essais)' },
+    { title: 'Intérieures', detail: 'pages intérieures (opus high), QA à 0 FAIL de controle-gabarit strict (sonnet medium, 2 essais), propager-socle en lecture' },
     { title: 'Heros', detail: 'planche des heros (script + opus high), corrections des paires trop proches avant tout jury' },
     { title: 'Jury', detail: 'preuves (cahier contre construit, avant/après des interactions) et grille (sonnet medium), critique neuf avec test de lecture en 5 s et beauté du premier écran (sonnet high) et étalon aveugle (sonnet medium), verdict calculé (F1 automatiques R1/R6/R8/R12/G14) ; défauts communs après 3 jurys ; révision ; finition F2' },
     { title: 'Collection', detail: 'revue (opus xhigh), révisions finales, rejury jusqu à 0 F0/F1, contrôle final (sonnet medium)' },
-    { title: 'Clôture', detail: 'controle-gabarit sur toute la collection, aperçus, index, BILAN, indicateurs (sonnet medium) ; rend pret_a_publier, ne publie jamais' },
+    { title: 'Clôture', detail: 'controle-gabarit strict et propager-socle (lecture) sur toute la collection, aperçus, index, BILAN, indicateurs (sonnet medium) ; rend pret_a_publier, ne publie jamais' },
   ],
 }
 
@@ -83,7 +83,7 @@ Serveur local : scripts/serve-gabarit.sh <port> (sert dist/ à la racine, PID da
 Si WebFetch n'est pas dans tes outils, lis une page par « scripts/q.sh web-<nom> curl -sL --max-time 20 <url> » puis grep dans .logs/. Ne commite pas (sauf rôle clôture). Ne lance jamais scripts/publier.sh.
 Paramètres du run : ${JSON.stringify(P)}. Données du métier : ${DATA}/.`
 const socle = (role, extra = '') => `${commun()}
-Rôle : lis ${PKG}/roles/${role}.md et applique-le ; vocabulaire commun : ${PKG}/taxonomie.md (quand ton rôle le cite) ; règles de lecture opposables (R1 à R12, G01 à G14 ; G05 refusée) : ${PKG}/REGLES.md (quand ton rôle le cite). Lis aussi ${ROOT}/agents/lecons/portfolio-${LECON[role] || role}.md s'il existe (pièges connus du rôle).
+Rôle : lis ${PKG}/roles/${role}.md et applique-le ; vocabulaire commun : ${PKG}/taxonomie.md (quand ton rôle le cite) ; règles de lecture opposables (R1 à R12, G01 à G14 avec G05 refusée, H01 à H11 de la revue complète EG v3) : ${PKG}/REGLES.md (quand ton rôle le cite) ; décisions du propriétaire : ${DATA}/DECISIONS.md (lis-le si ton rôle construit, révise ou juge : elles priment, une correction ne les défait jamais). Contrôle : controle-gabarit.mjs en mode strict (jamais --souple) ; une correction n'est faite qu'avec une preuve mesurée ou une capture du build (H01) ; un composant commun du socle ne se modifie pas dans un gabarit sans la marque « habillage local » (H02). Lis aussi ${ROOT}/agents/lecons/portfolio-${LECON[role] || role}.md s'il existe (pièges connus du rôle).
 ${extra}`
 
 // ---------- Schémas ----------
@@ -143,8 +143,19 @@ const VERIF = ['client/VERIFICATION.md', 'client/exemples.json', 'client/interdi
 const IMAGES = ['client/actifs.json', 'client/IMAGERIE.md']
 const COPIE_VERIF = [...(dansPlage('verification') ? [] : VERIF), ...(dansPlage('imagerie') ? [] : IMAGES)]
 const EXCLU_VERIF = [...(dansPlage('verification') ? VERIF : []), ...(dansPlage('imagerie') ? IMAGES : [])]
+// v5 : fichier des décisions du propriétaire, créé vide s'il n'existe pas (jamais écrasé) ; lu par la construction, la révision et le jury.
+phase('Préparation')
+await ag(`${commun()}
+Agent mécanique. Si ${DATA}/DECISIONS.md n'existe pas : mkdir -p ${DATA} puis crée-le avec exactement ces lignes (sinon ne touche à rien) :
+# Décisions du propriétaire : collection ${S}
+Fichier lu par tous les rôles de construction, de révision et de jury (agents/portfolio-creation/REGLES.md, « Décisions du propriétaire »). Une révision ne défait jamais ce qu'il contient.
+Format : une puce par décision, datée, avec le gabarit visé (ou « toute la collection ») et la décision exacte du propriétaire.
+
+## Décisions
+(aucune pour l'instant)
+Puis réponds ok. Une seule commande Bash. Au plus 2 réponses.`,
+  { label: 'decisions', phase: 'Préparation', schema: SCH_SIMPLE, model: 'haiku', effort: 'low' })
 if (P.source_donnees || DEPART > 0) {
-  phase('Préparation')
   if (P.source_donnees) {
     await ag(`${commun()}
 Agent mécanique. Prépare ${DATA}/ à partir de data/portfolio-${P.source_donnees}/ SANS rien écraser : copie (cp -rn) fiche-metier.json, FICHE-METIER.md, client/ (dossier.md, donnees.json, donnees-brut.json, photos/ avec photos/recadrages/, site-actuel/, choix.json, CHOIX.md, CANDIDATS.md${COPIE_VERIF.length ? ', ' + COPIE_VERIF.join(', ') : ''}), collecte-*.json, sites.json, lots/, eval-*.json, familles.json, FAMILLES.md ; pour captures/, un lien symbolique relatif vers la cible finale des captures de la source (si data/portfolio-${P.source_donnees}/captures est déjà un lien, suis-le avec readlink -f ; ln -s ../<dossier cible> ${DATA}/captures) s'il n'existe pas, puis vérifie que ls ${DATA}/captures/ liste des dossiers. Ne copie JAMAIS ${['directions.json', 'DIRECTIONS.md', 'matrice-diversite.json', 'CRITIQUE-DIRECTIONS.md', 'heros/', 'DEFAUTS-COMMUNS.md', 'REVUE-COLLECTION.md', 'BILAN.md', ...EXCLU_VERIF].join(', ')}. Puis fixe le champ slug de ${DATA}/fiche-metier.json à « ${S} » (jq, fichier temporaire puis mv). Écris ${DATA}/ORIGINE.md (une ligne : source, liste des éléments copiés). Au plus 8 réponses.`,
@@ -288,13 +299,17 @@ if (faire('socle')) {
 const qa = async (id, phaseName, etape) => {
   let r = null
   for (let essai = 1; essai <= 2; essai++) {
-    r = await ag(socle('06-gabarit', `PHASE 3 (QA) du gabarit ${id} (${G(id)}), essai ${essai}/2, étape ${etape}. Port : ${PORT(id)}. Lis ETAT.md. capture-gabarit puis controle-gabarit (--json ${G(id)}qa/controle-${etape}.json) ; corrige jusqu'à 0 FAIL. Écris ou mets à jour FICHE.md, RAPPORT.md et apercu.png.`),
+    r = await ag(socle('06-gabarit', `PHASE 3 (QA) du gabarit ${id} (${G(id)}), essai ${essai}/2, étape ${etape}. Port : ${PORT(id)}. Lis ETAT.md. capture-gabarit puis controle-gabarit (--json ${G(id)}qa/controle-${etape}.json) ; corrige jusqu'à 0 FAIL en mode strict (jamais --souple), chaque correction prouvée (mesure ou capture du build). Écris ou mets à jour FICHE.md, RAPPORT.md et apercu.png.`),
       { label: `qa-${etape}${essai > 1 ? '-bis' : ''}:${id}`, phase: phaseName, schema: SCH_QA, model: 'sonnet', effort: 'medium' })
     if (r && r.build_ok && r.fails === 0) break
   }
   if (!r || r.fails > 0) log(`${id} : controle-gabarit encore à ${r?.fails ?? '?'} FAIL après 2 essais de QA (${etape})`)
   return r
 }
+// v5 (H02) : état des copies des composants communs (lecture seule) ; le rapport va dans ${DATA}/propagation-<etape>.json.
+const propagationLecture = (etape, phaseName) => ag(`${commun()}
+Agent d'exécution, lecture seule. Lance : scripts/q.sh ${S}-propager-${etape} node scripts/propager-socle.mjs ${S} --json ${DATA}/propagation-${etape}.json (jamais --appliquer). Rends dans resume, en une ligne par composant commun, les gabarits dont la copie est « ancienne » ou « divergente » (non marquée habillage local). Au plus 3 réponses.`,
+  { label: `propager-${etape}`, phase: phaseName, schema: SCH_SIMPLE, model: 'haiku', effort: 'low' })
 const etapes = []
 if (faire('construction')) {
   etapes.push(
@@ -321,6 +336,9 @@ if (etapes.length) {
   bilan.construction = ids.map((id, i) => ({ id, qa_fails: res[i]?.fails ?? null, ok: !!res[i] }))
   const perdus = bilan.construction.filter((c) => !c.ok).map((c) => c.id)
   if (perdus.length) log(`Construction : gabarits sans résultat (${perdus.join(', ')}) : à reprendre avec phase « construction » et ids`)
+  const prop = await propagationLecture('construction', faire('construction') ? 'Construction' : 'Intérieures')
+  bilan.propagation_construction = prop?.resume ?? null
+  if (prop?.resume) log(`Propagation du socle (lecture, fin de construction) : ${prop.resume.slice(0, 300)}`)
 }
 
 // ---------- 6c. Planche des heros : diversité vue avant tout jury (G09) ----------
@@ -395,7 +413,7 @@ const jugement = async (id, tag, phaseName, extra = '') => {
 }
 const resumeJury = (j) => ({ passe: j?.tag, verdict: j?.verdict, note: j?.note_stricte, f01: j?.f01, v3_f1: j?.v3_f1 ?? 0, fails: j?.controle_fail, etalon: j?.etalon?.lecture ?? null })
 const verdictTexte = (j) => JSON.stringify({ verdict: j.verdict, motifs: j.motifs, note_stricte: j.note_stricte, notes: j.notes, lecture_5s: j.lecture_5s, grille: j.grille, etalon: j.etalon, signature_image_fixe: j.signature_image_fixe, corrections: j.corrections })
-const reviser = (id, j, phaseName, fichier) => ag(socle('08-revision', `Gabarit ${G(id)} ; port ${PORT(id)}. Commence par écrire ${G(id)}${fichier.replace('REVISION', 'JURY')} avec ce verdict CALCULÉ par le workflow (ne le discute pas) : ${verdictTexte(j)}. Preuves et carte du critique : ${j.dossier}PREUVES.md et ${j.dossier}CRITIQUE.md. Traite les corrections puis ramène controle-gabarit à 0 FAIL. Écris ${fichier}.`),
+const reviser = (id, j, phaseName, fichier) => ag(socle('08-revision', `Gabarit ${G(id)} ; port ${PORT(id)}. Commence par écrire ${G(id)}${fichier.replace('REVISION', 'JURY')} avec ce verdict CALCULÉ par le workflow (ne le discute pas) : ${verdictTexte(j)}. Preuves et carte du critique : ${j.dossier}PREUVES.md et ${j.dossier}CRITIQUE.md. Traite les corrections (en respectant ${DATA}/DECISIONS.md) ; planche avant / après du premier écran contre le cahier et DECISIONS.md avant de conclure (une correction qui perd la signature ou défait une décision est reprise) ; ramène controle-gabarit à 0 FAIL en mode strict. Écris ${fichier} avec une preuve (mesure ou capture du build) par correction.`),
   { label: `${fichier.replace('.md', '').toLowerCase()}:${id}`, phase: phaseName, schema: SCH_REVISION, ...modeleRevision(j.corrections) })
 
 const boucleJury = async (id, initial) => {
@@ -405,7 +423,7 @@ const boucleJury = async (id, initial) => {
     j = p === 1 && initial ? initial : await jugement(id, `p${p}`, 'Jury')
     passes.push(resumeJury(j))
     if (j.verdict === 'ACCEPTE') {
-      const fin = await ag(socle('08-revision', `FINITION F2 du gabarit ${G(id)} (accepté). Commence par écrire ${G(id)}JURY-${p}.md avec ce verdict CALCULÉ : ${verdictTexte(j)}. Traite les F2 restants puis les F3 qui coûtent une ligne, sans toucher à la signature ; ramène controle-gabarit à 0 FAIL (port ${PORT(id)}). Écris FINITION.md.`),
+      const fin = await ag(socle('08-revision', `FINITION F2 du gabarit ${G(id)} (accepté). Commence par écrire ${G(id)}JURY-${p}.md avec ce verdict CALCULÉ : ${verdictTexte(j)}. Traite les F2 restants puis les F3 qui coûtent une ligne, sans toucher à la signature ni défaire ${DATA}/DECISIONS.md ; ramène controle-gabarit à 0 FAIL en mode strict (port ${PORT(id)}). Écris FINITION.md avec une preuve (mesure ou capture du build) par correction.`),
         { label: `finition:${id}`, phase: 'Jury', schema: SCH_REVISION, model: 'sonnet', effort: 'medium' })
       if (fin?.controle_fail) log(`${id} : la finition laisse ${fin.controle_fail} FAIL de controle-gabarit (repris à la clôture)`)
       break
@@ -451,7 +469,7 @@ if (faire('collection')) {
   if (cibles.length) {
     log(`Revue de collection : ${revue.verdict}, ${cibles.length} gabarits à réviser (${cibles.map((c) => c.id).join(', ')})`)
     const finales = await pipeline(cibles, async (_, c) => {
-      await ag(socle('08-revision', `RÉVISION FINALE du gabarit ${G(c.id)} : corrections de la section « ${c.id} » de ${DATA}/REVUE-COLLECTION.md (et défauts communs qui le concernent) : ${JSON.stringify(c.corrections)}. Port : ${PORT(c.id)}. Ramène controle-gabarit à 0 FAIL. Écris REVISION-collection.md.`),
+      await ag(socle('08-revision', `RÉVISION FINALE du gabarit ${G(c.id)} : corrections de la section « ${c.id} » de ${DATA}/REVUE-COLLECTION.md (et défauts communs qui le concernent) : ${JSON.stringify(c.corrections)}. Port : ${PORT(c.id)}. Planche avant / après du premier écran contre le cahier et ${DATA}/DECISIONS.md ; ramène controle-gabarit à 0 FAIL en mode strict. Écris REVISION-collection.md avec une preuve par correction.`),
         { label: `revision-finale:${c.id}`, phase: 'Collection', schema: SCH_REVISION, ...modeleRevision(c.corrections) })
       let j = await jugement(c.id, 'final', 'Collection', `Vérifie aussi, une par une, les corrections demandées pour ${c.id} dans ${DATA}/REVUE-COLLECTION.md (non faite = correction F1).`)
       const tours = [resumeJury(j)]
@@ -470,6 +488,9 @@ if (faire('collection')) {
     bilan.controle = await ag(`${commun()}
 Contrôle final de la collection ${S} : lis ${DATA}/REVUE-COLLECTION.md, puis pour chaque gabarit révisé REVISION-collection.md et le dernier JURY. Relance scripts/q.sh heros-${S} node scripts/planche-heros.mjs ${S} --port ${PORT_COLLECTION} --out ${DATA}/heros/final/ et regarde les deux planches : chaque paire trop proche signalée par la revue est-elle résolue ? Ajoute à REVUE-COLLECTION.md une section « Contrôle final » : vérifié / restant, avec preuve (fichier de planche, ligne de controle.json). Au plus 25 réponses.`,
       { label: 'controle-final', phase: 'Collection', schema: SCH_CONTROLE, model: 'sonnet', effort: 'medium' })
+    const prop = await propagationLecture('revision', 'Collection')
+    bilan.propagation_revision = prop?.resume ?? null
+    if (prop?.resume) log(`Propagation du socle (lecture, fin des révisions) : ${prop.resume.slice(0, 300)}`)
   } else {
     log(`Revue de collection : ${revue?.verdict ?? 'non rendue'}, aucune révision demandée`)
   }
@@ -489,7 +510,7 @@ if (faire('cloture')) {
     return bilan
   }
   const ctlCollection = () => ag(`${commun()}
-Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')}, en série : scripts/q.sh ctl-${S}-<id> node scripts/controle-gabarit.mjs ${S}-<id> --port ${PORT_COLLECTION} --data ${DATA}/ --json gabarits/${S}-<id>/qa/controle-cloture.json (code 1 = au moins un FAIL : continue). Rends pour chacun le nombre de FAIL et de WARN lus dans le JSON (jq '.fail|length'). Arrête le serveur du port à la fin. Au plus 20 réponses.`,
+Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')}, en série : scripts/q.sh ctl-${S}-<id> node scripts/controle-gabarit.mjs ${S}-<id> --port ${PORT_COLLECTION} --data ${DATA}/ --json gabarits/${S}-<id>/qa/controle-cloture.json (mode strict : jamais --souple ; code 1 = au moins un FAIL : continue). Rends pour chacun le nombre de FAIL et de WARN lus dans le JSON (jq '.fail|length'). Arrête le serveur du port à la fin. Au plus 20 réponses.`,
     { label: 'controle-collection', phase: 'Clôture', schema: SCH_CTL_COLLECTION, model: 'sonnet', effort: 'low' })
   let ctl = await ctlCollection()
   let enFail = (ctl?.resultats || []).filter((r) => r.fails > 0).map((r) => norm(r.id)).filter(Boolean)
@@ -501,10 +522,13 @@ Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')
   }
   if (!ctl) enFail = ['controle-collection sans réponse']
   bilan.controle_cloture = ctl?.resultats || []
+  const propCloture = await propagationLecture('cloture', 'Clôture')
+  bilan.propagation_cloture = propCloture?.resume ?? null
   const resultats = {
     gabarits: (bilan.gabarits || []).map((g) => ({ id: g.id, statut: g.statut, passes: g.passes, dernier: g.dernier })),
     jury_final: bilan.jury_final, controle: bilan.controle, controle_cloture: bilan.controle_cloture, heros: bilan.heros,
     defauts_communs: bilan.defauts_communs?.defauts, amendements: bilan.amendements || [],
+    propagation: { construction: bilan.propagation_construction ?? null, revision: bilan.propagation_revision ?? null, cloture: bilan.propagation_cloture ?? null },
     v3: { f1_regles_dernier_jury: (bilan.gabarits || []).reduce((t, g) => t + (g.dernier?.v3_f1 || 0), 0), grilles: (bilan.gabarits || []).map((g) => ({ id: g.id, grille: g.dernier?.grille || null })) },
     cout: { agents: NB_AGENTS + 1, jetons_sortie: budget.spent() },
   }

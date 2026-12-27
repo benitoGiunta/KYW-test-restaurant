@@ -1,4 +1,4 @@
-# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026 ; v3, 25/12 ; v4, 27/12/2026)
+# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026 ; v3, 25/12 ; v4 et v5, 27/12/2026)
 
 Chantier A de la v2 de `portfolio-creation` (contrat : `agents/portfolio-creation/CONTRAT-V2.md`, problèmes G01 à G23 : `data/revue-portfolios/RAPPORT.md`).
 Tout `node`/`python3` sur `scripts/` passe par `scripts/q.sh <nom> <commande>` (hook de sobriété). Navigateur : `launch()` de `.claude/skills/awwwards/scripts/browser.mjs` (jamais `playwright install`).
@@ -10,7 +10,7 @@ Les gabarits doivent être construits dans `dist/gabarits/<id>/`. Les pages sont
 |---|---|---|
 | `scripts/serve-gabarit.sh` | `scripts/serve-gabarit.sh <port>` / `scripts/serve-gabarit.sh stop <port>` | sert `dist/` à la racine (serve.mjs de la skill awwwards), PID dans `.serve-<port>.pid` (gitignoré), journal `.logs/serve-<port>.log` ; idempotent |
 | `scripts/capture-gabarit.mjs` | `scripts/q.sh cap-<id> node scripts/capture-gabarit.mjs <id> --port <p> --out <dossier> [--pages toutes\|accueil] [--positions 3] [--largeurs 1440,1024,768,390,360] [--etats normal,reduit] [--paralleles 4]` | captures JPEG par page (`<page>/<largeur>-<état>-p<pct>.jpg`, `-pleine.jpg`, `-pin<n>-<pct>.jpg`), planches PNG (`planche-<page>-<état>.png`, `-epingles.png`, `-pleine.png`), `captures.json` |
-| `scripts/controle-gabarit.mjs` | `scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id> --port <p> --data data/portfolio-<slug>/ --json <fichier.json> [--pages toutes\|accueil\|/a/,/b/] [--paralleles 3]` | JSON ci-dessous ; code 1 s'il y a un FAIL ; imprime les totaux par règle et les 10 premiers FAIL |
+| `scripts/controle-gabarit.mjs` | `scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id> --port <p> --data data/portfolio-<slug>/ --json <fichier.json> [--pages toutes\|accueil\|/a/,/b/] [--paralleles 3] [--souple]` | JSON ci-dessous (`mesures.mode` : `strict` ou `souple`) ; code 1 s'il y a un FAIL ; imprime les totaux par règle et les 10 premiers FAIL |
 | `scripts/planche-heros.mjs` | `scripts/q.sh heros-<slug> node scripts/planche-heros.mjs <slug> --port <p> --out <dossier> [--attente 2500]` | `planche-heros-bureau.png` (1440×900), `planche-heros-mobile.png` (390×844), `heros.json` |
 | `scripts/scan-brouillon.py` | `python3 scripts/scan-brouillon.py --gabarit <id> [--json f.json]` (mode ajouté ; l'ancien `scan-brouillon.py <sortie.json> <slug>…` est inchangé) | `{gabarit, fichiers, hits: [{texte, motif, severite, pages}]}` |
 
@@ -36,7 +36,20 @@ Durées mesurées : contrôle 45 à 110 s (6 à 17 pages) ; capture complète 90
 
 ## Règles
 
-Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affiché au jury, ne bloque pas).
+Principe : FAIL = défaut visible et certain, ou règle validée par le propriétaire (bloque) ; WARN = à juger (affiché au
+jury, ne bloque pas). Un gabarit n'est livré qu'à 0 FAIL en mode strict.
+
+### Mode strict (défaut, v5) et option `--souple`
+
+Revue complète EG v3 (`data/retours-eg-v3-b/generales.json`, règle **H01**) : 173 défauts sur 15 sites, presque tous déjà
+interdits en v4 mais restés parce que le contrôle ne faisait qu'avertir. Depuis la v5, les contrôles qui portent une
+règle validée sont **bloquants** : `deroule-generique`, `section-creuse`, `entete-mobile-deux-lignes`, `echelle-titres`
+(accueil et chaque type de page, 1440 et 390), `image-agrandie` (> 1,15), `photo-repetee`, `phrase-double`,
+`section-mobile-longue`, `filtres-multiligne` et `appel-sans-action` (nouveaux) ; `tel-coupe` l'était déjà.
+
+`--souple` remet ces contrôles en WARN (sauf `tel-coupe`, FAIL depuis la v3) : réservé au recontrôle d'une collection
+produite avant la v5 (EG v3 et antérieures, restaurants) pour mesurer sans bloquer. Jamais pour livrer un gabarit v5 :
+la clôture (rôle 10) et le workflow lancent le mode strict. Le mode figure dans `mesures.mode`.
 
 | Règle | G | Largeurs | Seuil et sévérité |
 |---|---|---|---|
@@ -77,20 +90,25 @@ Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affich�
 | `nav-sans-services` | v3 R1 | 1440 (accueil) | WARN : aucun lien d'en-tête ou de nav ne nomme les services (services, travaux, métiers, expertises, prestations…) |
 | `accueil-liens-services` | v3 R1 | HTML | WARN : page `/services/<x>/` (ou `/travaux/`, `/expertises/`…) sans lien depuis l'accueil ; `mesures.services_lies_accueil` |
 | `meta-discours`, `formule-communique` | v3 (consultants-gestion) | texte | WARN (à classer F0 au jury si confirmé) : comptes de photos, « d'après les photos », « déclaré par », « sur son site », « même type) »… ; « a eu le plaisir », « est fier de »… |
-| `echelle-titres` | v4 G03 | 1440, 390 | WARN : taille du h1 visible / plus grand h2 visible du contenu < 1,5 |
+| `echelle-titres` | v4 G03, v5 H10 | 1440, 390 | **FAIL** (v5 ; WARN en `--souple`) : taille du h1 visible / plus grand h2 visible du contenu < 1,5 |
 | `paragraphe-sous-16px` | v4 G03 | 1440, 390 | WARN : `<p>` du contenu de 120 caractères ou plus sous 15,5 px (légendes, formulaires, mentions, listes et libellés exclus : 14–15 px permis) |
-| `section-creuse` | v4 G04 | 1440, 390 | WARN : section feuille du `main` (≥ 85 % de la largeur, ≥ 80 px de haut) sans intertitre, sans média, < 80 caractères et < 2 éléments de liste ; ou avec intertitre mais < 40 caractères hors titres et liens, sans média, < 2 éléments de liste et < 2 liens (ex. déroulé « en une ligne ») |
-| `image-agrandie` | v4 G06 | 1440, 390 | WARN : image ≥ 200 px de large affichée à plus de 1,15 × la largeur réelle du fichier servi (`currentSrc` relu par `createImageBitmap`, cover : max des deux rapports) ; borner à `largeur_max` ou corriger `sizes` |
-| `photo-repetee` | v4 G06 | 1440 | WARN : même fichier (nom avant le premier point, variantes de taille confondues) affiché deux fois ou plus sur la page (images ≥ 120 × 80) |
-| `phrase-double` | v4 G08 | texte (1440) | WARN : phrase de 40 caractères ou plus présente dans deux blocs du `main` dont aucun ne contient l'autre (formulaires exclus) |
+| `section-creuse` | v4 G04, v5 H04 | 1440, 390 | **FAIL** (v5 ; WARN en `--souple`) : section feuille du `main` (≥ 85 % de la largeur, ≥ 80 px de haut) sans intertitre, sans média, < 80 caractères et < 2 éléments de liste ; ou avec intertitre mais < 40 caractères hors titres et liens, sans média, < 2 éléments de liste et < 2 liens (ex. déroulé « en une ligne ») |
+| `image-agrandie` | v4 G06, v5 H05 | 1440, 390 | **FAIL** (v5 ; WARN en `--souple`) : image ≥ 200 px de large affichée à plus de 1,15 × la largeur réelle du fichier servi (`currentSrc` relu par `createImageBitmap`, cover : max des deux rapports) ; borner à `largeur_max` ou corriger `sizes` |
+| `photo-repetee` | v4 G06, v5 H05 | 1440 | **FAIL** (v5 ; WARN en `--souple`) : même fichier (nom avant le premier point, variantes de taille confondues) affiché deux fois ou plus sur la page (images ≥ 120 × 80) |
+| `phrase-double` | v4 G08, v5 H04 | texte (1440) | **FAIL** (v5 ; WARN en `--souple`) : phrase de 40 caractères ou plus présente dans deux blocs du `main` dont aucun ne contient l'autre (formulaires exclus) |
 | `motif-repete` | v4 G07 | 1440 | WARN : même ornement sur plus de 3 blocs ≥ 120 × 80 : ombre portée marquée (flou ou décalage ≥ 16 px), double filet, pseudo-élément décoratif absolu ≥ 40 px avec fond ou filet (aplat décalé) |
-| `entete-mobile-deux-lignes` | v4 G10 | 390 | WARN : en-tête de plus de 88 px, nom (texte du logo) sur plus d'une ligne, ou plus de deux commandes visibles hors logo (au plus Appeler et Menu) |
-| `section-mobile-longue` | v4 G10 | 390 (accueil) | WARN : section de premier niveau de l'accueil plus haute que deux hauteurs d'écran |
-| `404-sans-nom` | v4 G13 | HTML | WARN : `dist/gabarits/<id>/404.html` ne porte pas le nom de l'entreprise (`donnees.json`) dans le corps ; `mesures.page_404`. Le serveur local sert la 404 racine pour une adresse inconnue : la 404 servie par Vercel pour un sous-dossier se vérifie à part (curl), sans toucher à `vercel.json` |
-| `deroule-generique` | v4 G04 | HTML | WARN : même suite d'étapes (titres h3/h4 d'un `<ol>`, ou texte d'un bloc de classe `deroule`/`etapes`/`methode`) sur toutes les pages service (2 ou plus) |
+| `entete-mobile-deux-lignes` | v4 G10, v5 H09 | 390 | **FAIL** (v5 ; WARN en `--souple`) : en-tête de plus de 88 px, nom (texte du logo) sur plus d'une ligne, ou plus de deux commandes visibles hors logo (au plus Appeler et Menu) |
+| `section-mobile-longue` | v4 G10, v5 H09 | 390 (accueil) | **FAIL** (v5 ; WARN en `--souple`) : section de premier niveau de l'accueil plus haute que deux hauteurs d'écran |
+| `404-sans-nom` | v4 G13, v5 H01 | HTTP | WARN : la réponse du serveur à une vraie adresse inexistante du gabarit (`/gabarits/<id>/adresse-inexistante-controle/`) ne porte pas le nom de l'entreprise (`donnees.json`) dans le corps, ou ne répond pas 404 ; `mesures.page_404 {adresse, statut, nom_dans_la_page}`. Le serveur local (`serve.mjs`) sert, comme l'hébergement, la 404.html la plus proche en remontant du dossier demandé (celle du gabarit ou du site), sinon la 404 racine |
+| `deroule-generique` | v4 G04, v5 H04 | HTML | **FAIL** (v5 ; WARN en `--souple`) : même suite d'étapes (titres h3/h4 d'un `<ol>`, ou texte d'un bloc de classe `deroule`/`etapes`/`methode`) sur toutes les pages service (2 ou plus) |
+| `filtres-multiligne` / `filtres-options` | v5 H08 (G11) | 1440, 390 | **FAIL** (WARN en `--souple`) : groupe de filtres hors formulaire (`fieldset`, `[role=group\|tablist\|toolbar]`, classe `filtre`/`filter`, le plus intérieur) d'au moins 3 options (étiquette de radio ou case, bouton, onglet) dont les options occupent plus d'une ligne (sommets à plus de 8 px) ; une ligne défilante sur mobile passe. WARN `filtres-options` : plus de 6 options à 1440 |
+| `appel-sans-action` | v5 H11 | 1440 (accueil) + HTML | **FAIL** (WARN en `--souple`) : le bouton principal du premier écran (classe principal/primary d'abord, puis bouton hors téléphone, puis téléphone ; contenu d'abord, en-tête sinon) mène à une page dont le `<main>` n'a ni `<form>` ni lien `tel:` (ou à une ancre sans l'un ni l'autre) ; `tel:` et `mailto:` passent ; WARN si la cible est introuvable dans `dist/` ou si aucun bouton n'est repéré ; `mesures.appel_principal` |
 
 ### Non couvert ou approximé
 
+- v5 : la preuve d'une correction (H01), la signature gardée (H03), la grille et l'équilibre des colonnes (H06), les
+  interactions ouvertes au repos (H07) et la netteté des photos (H05) restent du jugement sur captures (rôles 06, 07,
+  08) ; `appel-sans-action` ne juge pas la clarté du verbe ni la taille du formulaire.
 - v4 : beauté et structure du premier écran (G14), conformité au cahier (G01, G09), preuve avant / après des
   interactions (G02) : jugement du jury (preuves et critique), pas de mesure automatique. `motif-repete` ne voit que
   les ornements CSS (ombre, filet, pseudo-élément) : un aplat dessiné dans une image ou un SVG lui échappe.

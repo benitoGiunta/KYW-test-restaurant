@@ -8,6 +8,7 @@ import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Faq from '../components/Faq.astro';
 import Deroule from '../components/Deroule.astro';
+import AppelFinal from '../components/AppelFinal.astro';
 import { site, e } from '../data/site';
 import { fr, liste } from '../lib/fr';
 import { u } from '../lib/url';
@@ -15,7 +16,8 @@ const ariane = [{ libelle: 'Services', href: u('/services/') }];
 const services = site.services ?? [];
 const premier = services[0] ?? null;
 const n = services.length;
-const colonnes = n <= 2 ? n : n === 4 ? 2 : 3;
+// v5 (H08) : tous les services en deux écrans à 1440×900 : 4 colonnes dès 7 services, photo en 3:2
+const colonnes = n <= 2 ? n : n === 4 ? 2 : n >= 7 ? 4 : 3;
 const ligne = (t: string | null) => { const p = t?.split(/(?<=[.!?])\s/)[0] ?? null; return p && p.length <= 120 ? p : null; };
 const noms = services.slice(0, 3).map((s) => s.nom.charAt(0).toLowerCase() + s.nom.slice(1));
 ---
@@ -49,6 +51,8 @@ const noms = services.slice(0, 3).map((s) => s.nom.charAt(0).toLowerCase() + s.n
   )}
 
   {site.faq && <section class="section"><div class="enveloppe"><Faq items={site.faq} /></div></section>}
+
+  <AppelFinal titre={fr('Un projet en tête ?')} />
 </Base>
 
 <style>
@@ -56,7 +60,7 @@ const noms = services.slice(0, 3).map((s) => s.nom.charAt(0).toLowerCase() + s.n
   @media (min-width: 640px) { .sommaire { grid-template-columns: repeat(var(--colonnes-m), minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .sommaire { grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); } }
   .sommaire__lien { display: grid; gap: 0.6rem; color: inherit; text-decoration: none; }
-  .sommaire__lien :global(.sommaire__photo) { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .sommaire__lien :global(.sommaire__photo) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   .sommaire__nom { font-size: var(--t-l); margin: 0; }
   .sommaire__lien:hover .lien__texte, .sommaire__lien:focus-visible .lien__texte { text-decoration: underline; text-underline-offset: 0.2em; }
   .sommaire__ligne { color: var(--c-discret); max-width: 45ch; }

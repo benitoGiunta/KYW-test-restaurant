@@ -14,7 +14,7 @@ et 2 (structure et signature faites) et avant la QA. Plafond : 40 réponses, pui
 
 Entrées : `ETAT.md`, `DESIGN.md`, le cahier (`pages_interieures`, `concept`, `art_direction`, `consignes_construction`),
 `fiche-metier.json` (`arborescence` : types, `mots_min`, regroupements), `client/donnees.json`, `client/actifs.json`,
-`client/exemples.json`. Charte de véracité et garanties du socle : `roles/06-gabarit.md` (elles s'appliquent ici
+`client/exemples.json`, `data/portfolio-<slug>/DECISIONS.md` (prioritaire). Charte de véracité et garanties du socle : `roles/06-gabarit.md` (elles s'appliquent ici
 sans exception).
 
 ## Règles
@@ -39,8 +39,12 @@ sans exception).
      service** (étapes tirées de ses données : ce qui se passe réellement pour ce service ; jamais la méthode générale
      de l'entreprise ni un « Échange · Devis · Chantier » repris sur toutes les pages ; sans matière, pas de déroulé) ;
      les réalisations liées ; questions fréquentes propres au service si la matière existe ; **appel de fin complet** :
-     titre propre au service, une phrase, un bouton, le téléphone. Deux courts paragraphes au plus en plus de la liste
-     des travaux (G08).
+     titre propre au service, une phrase, un bouton, le téléphone (`AppelFinal` du socle, dernier bloc : rien après
+     lui sauf le pied, H11). Deux courts paragraphes au plus en plus de la liste des travaux (H04).
+   - **Chaque mot apprend quelque chose (H04)** : un sous-titre ne répète pas le titre ; le nom de l'entreprise, la
+     commune et le métier une fois chacun par écran ; le service porte son nom exact, et partout la même forme courte
+     (`Service.court`) ; ni BCE ni TVA ni date d'inscription dans le corps ; aucun engagement interchangeable ni
+     promesse absente des données.
    - **Sections maigres (G04)** : une section sans intertitre ou sans deux lignes de contenu utile est masquée
      (`assez()` de `lib/sections.ts`), jamais affichée en bande vide ; aucune version réduite d'un composant sans son
      titre et son appel. Aucune phrase ni aucun fait écrit deux fois sur la page (récit, étapes, travaux : G08).
@@ -57,10 +61,14 @@ sans exception).
 6. **Index** (réalisations, services, situations) : chaque entrée mène à une page qui existe ; tri et filtres en
    HTML d'abord ; un filtre qui masque des cartes les réordonne (pas de trou dans la grille). Un registre complet a
    des colonnes nommées et un filtre par service (R7) ; seul le nom est en texte principal. **Page Services = sommaire
-   (G11)** : tous les services en deux écrans au plus, une carte chacun (photo, nom, une ligne, lien) ; registre :
-   filtres au-dessus de la grille, 6 options au plus sur une ligne, sans barre qui répète le filtre ; carte à deux
-   niveaux de texte au plus ; grille au nombre d'éléments, jamais de colonne vide.
-7. **Contact ou devis** : le `Formulaire.astro` du socle, restylé, jamais réécrit ; coordonnées complètes (pas
+   (H08)** : tous les services en deux écrans à 1440×900, une carte chacun (photo, nom, une ligne, lien) ; registre :
+   filtres au-dessus de la grille, **une ligne**, 6 options courtes au plus aux noms courts des services (contrôle
+   `filtres-multiligne`, FAIL), ligne défilante à 390, sans barre qui répète le filtre ; carte à deux niveaux de texte
+   au plus, qui ne répète pas la page où elle est ; rangées et grilles prévues pour 1, 2 et N éléments, jamais de
+   colonne vide ni de carte étirée. Ces pages sont des composants communs (H02) : habille-les, ne modifie pas leur
+   fichier.
+7. **Contact ou devis** : la page où mène le bouton principal (H11) : formulaire ET téléphone visibles, le formulaire
+   tient dans un écran de bureau (1440×900, facultatifs repliés) ; le `Formulaire.astro` du socle, restylé, jamais réécrit ; coordonnées complètes (pas
    d'e-mail inventé ; un e-mail `null` n'est pas affiché) ; un seul parcours si l'outil externe ne reçoit pas les champs.
 8. **404** du gabarit (G13) : aux couleurs et au **nom de l'entreprise**, titre dans le ton, liens vers l'accueil, les
    services et l'action principale, description SEO propre (contrôle `404-sans-nom`).
@@ -72,8 +80,10 @@ Build qui passe ; capture des pages intérieures (`scripts/q.sh <slug>-<id>-cap 
 <slug>-<id> --port <port> --out <dossier> --pages toutes`) et lecture des planches par type de page (accueil et page à
 côté : on doit voir la même famille, pas la même page) ; mots visibles par page relevés dans `ETAT.md` ; liste des
 sections de chaque type de page contre la structure R6 (présente, fondue faute de données, absente : pourquoi). La QA
-(phase 3) suit et exige 0 FAIL de `controle-gabarit.mjs`, dont les règles de longueur et de phrases copiées. Avant de
-rendre, lis les WARN v4 des pages intérieures (`section-creuse`, `deroule-generique`, `phrase-double`,
-`photo-repetee`, `image-agrandie`) et corrige-les.
+(phase 3) suit et exige 0 FAIL de `controle-gabarit.mjs` en mode strict, dont les règles de longueur et de phrases
+copiées. Avant de rendre, lance le contrôle des pages intérieures et corrige les FAIL qu'elles portent depuis la v5
+(`section-creuse`, `deroule-generique`, `phrase-double`, `photo-repetee`, `image-agrandie`, `echelle-titres` : h1 ≥ 1,5 ×
+plus grand h2 sur **chaque type de page**, à 1440 et 390, `filtres-multiligne`) ; chaque correction se prouve par la
+ligne disparue du JSON ou une mesure (H01).
 
 Réponds par l'objet demandé : build_ok, et dans `reste` ce qui manque par page.

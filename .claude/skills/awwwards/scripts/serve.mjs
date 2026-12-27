@@ -28,9 +28,23 @@ export function serve(dir, port = 4400) {
     }
     return null;
   };
+  // Unknown address: serve the nearest 404.html walking up from the requested folder (a site under
+  // /gabarits/<id>/ or /<slug>/<variant>/ answers with its own 404, as the host does), else the root 404.html.
+  const nearest404 = (p) => {
+    const clean = path.normalize(decodeURIComponent(p.split('?')[0])).replace(/^([/\\])+/, '');
+    let dir = path.join(root, clean);
+    if (!dir.startsWith(root)) return path.join(root, '404.html');
+    for (;;) {
+      const c = path.join(dir, '404.html');
+      try { if (fs.statSync(c).isFile()) return c; } catch {}
+      if (dir === root || !dir.startsWith(root)) break;
+      dir = path.dirname(dir);
+    }
+    return path.join(root, '404.html');
+  };
   const server = http.createServer((req, res) => {
     const file = resolve(req.url || '/');
-    const f = file || path.join(root, '404.html');
+    const f = file || nearest404(req.url || '/');
     if (!fs.existsSync(f)) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(file ? 200 : 404, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' });
     fs.createReadStream(f).pipe(res);

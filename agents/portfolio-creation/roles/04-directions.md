@@ -43,7 +43,9 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
 6. **Une référence prête un principe, jamais l'ouverture entière.** Dans `retenu` et `a_egaler`, écris le principe
    repris puis « Ni … » pour chaque élément de composition de l'étalon non repris (fond, place du titre, mécanique).
 7. **Règles en vigueur** (`agents/portfolio-creation/REGLES.md` : R1 à R12, retours sur EG v2 ; G01 à G14, retours sur
-   EG v3) : chaque cahier les tient dans son bloc `v3` (point 7 de la méthode), vérifié par la matrice.
+   EG v3 ; H01 à H11, revue complète EG v3, qui absorbent G01–G03, G06, G08–G12) et **décisions du propriétaire**
+   (`data/portfolio-<slug>/DECISIONS.md`, prioritaires) : chaque cahier les tient dans son bloc `v3` (point 7 de la
+   méthode), vérifié par la matrice.
    - **R1 Services d'abord** : le concept ouvre ou illustre, puis retombe sur la liste des services par catégories du
      métier dès l'écran 1 ou 2 (nom du service en grand, une ligne, lien vers sa page ; « Services » dans la
      navigation). Jamais d'entrée principale par matière, cas unique ou sous-segment. Modèle : d07 « Maison en coupe »
@@ -64,14 +66,26 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    - **G01 Signature au premier écran** : `v3.signature.premier_ecran` dit où la signature se voit **en grand, sans
      aucune action**, à 1440×900 (`bureau`) et à 390 (`mobile` : ce qui reste de l'idée quand la colonne se replie).
      Une signature qui n'apparaît qu'au clic, au survol ou au défilement pose un état de repos qui la montre déjà.
-   - **G03 Échelle** : `v3.echelle` = `{h1_1440, h2_1440, h1_390, h2_390, logotype}` en px ; h1 ≥ 1,5 × h2 aux deux
-     largeurs (FAIL de matrice sinon) ; paragraphes ≥ 16 px ; police de caractère pour les petites étiquettes ; sans
-     logo fourni, `logotype` décrit le nom composé (graisse, taille ≥ 20 px). Aucune taille minimale de nom de service.
+   - **H10 Échelle (ex-G03)** : `v3.echelle` = `{h1_1440, h2_1440, h1_390, h2_390, logotype}` en px ; h1 ≥ 1,5 × h2 aux
+     deux largeurs (FAIL de matrice sinon), **et sur chaque type de page intérieure** : `pages_interieures.<type>`
+     reprend l'échelle (titre de page ≥ 1,5 × titre de section ; un intertitre plus grand que son texte), contrôlée en
+     FAIL par `echelle-titres` sur toutes les pages ; paragraphes ≥ 16 px ; police de caractère pour les étiquettes
+     seulement, les titres longs restent dans la police de titre ; sans logo fourni, `logotype` décrit le nom composé
+     (graisse, taille ≥ 20 px). Aucune taille minimale de nom de service.
+   - **H06 Mise en page** : `premier_ecran` tient entier à 1440×900 **et 1366×768** (titre, appel, image), aligné sur la
+     grille de l'en-tête, sans vide continu de plus de 120 px ; deux colonnes y ont un poids comparable.
+   - **H07 Interactions** : chaque entrée de `v3.interactions` décrit son **état au repos ouvert** (ce qu'on voit sans
+     geste) et l'information **absente au repos** qu'elle révèle ; un effet signature se joue scène entière à l'écran.
+   - **H08, H09, H11** : listes et filtres ne se réinventent pas dans le cahier (composants communs du socle : page
+     Services en sommaire, filtres sur une ligne, rangées 1/2/N, appel final) ; `mobile_390` décrit un en-tête sur une
+     ligne, le premier écran (titre, appel, début des services) et aucune section de plus de deux écrans ;
+     `conversion` mène le bouton principal à une page avec formulaire et téléphone.
    - **G09 et G14 Premier écran** : `premier_ecran` décrit une composition équilibrée avec le contenu réel (colonnes,
      place du sous-titre et de la rangée d'appels, photo, panneau qui ne couvre pas ce qu'il commente, version 390 avec
      titre, appel et début des services) ; c'est la maquette que le jury comparera à l'accueil construit. Se demander
      si ce premier écran est **beau** : un héros bancal ou laid est un F1 design au jury, même conforme aux règles.
-   - **G06 et G07** : `photo_ouverture` d'un nouveau site = réalisation finie, nette, bien éclairée, du cœur de métier
+   - **H05 (ex-G06) et G07** : `photo_ouverture` d'un nouveau site = réalisation finie, nette, bien éclairée, du cœur de métier
+     (`grand_format: true` dans `actifs.json`, `largeur_max` suffisante pour le cadre prévu sans agrandissement > 1,15)
      (jamais chantier en cours ni abords) ; relief par plans, cadrage et superpositions propres à la direction, jamais
      d'ornement systématique sur toutes les vignettes (aplat décalé, ombre floue, double filet) ; motif signature en
      majeur une fois par page.

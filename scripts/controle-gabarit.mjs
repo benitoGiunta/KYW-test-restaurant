@@ -4,10 +4,16 @@
 // v4 (27/12/2026) : règles G des retours sur entreprise-generale-v3 (agents/portfolio-creation/REGLES.md), toutes en WARN :
 //   echelle-titres, paragraphe-sous-16px, section-creuse, image-agrandie, photo-repetee, phrase-double, motif-repete,
 //   entete-mobile-deux-lignes, section-mobile-longue, 404-sans-nom, deroule-generique.
+// v5 (27/12/2026) : règle H01 de la revue complète EG v3 (data/retours-eg-v3-b/generales.json) : les contrôles qui
+//   portent une règle validée par le propriétaire deviennent BLOQUANTS (FAIL) : deroule-generique, section-creuse,
+//   entete-mobile-deux-lignes, echelle-titres, image-agrandie, photo-repetee, phrase-double, section-mobile-longue
+//   (tel-coupe l'était déjà) ; nouveaux : filtres-multiligne (H08, FAIL), filtres-options (> 6, WARN),
+//   appel-sans-action (H11, FAIL) ; 404-sans-nom teste une vraie adresse inexistante du gabarit (serveur fidèle).
+//   Option --souple : remet ces contrôles en WARN pour une collection ancienne (tel-coupe reste FAIL).
 // Mesure le rendu réel de toutes les routes de dist/gabarits/<id>/ (+ 404) et confronte le texte visible aux données du
 // client. Règles et seuils : scripts/CONTROLES.md ; problèmes G-xx : data/revue-portfolios/RAPPORT.md.
 // Usage : scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id-gabarit> --port <p> --data <data/portfolio-<slug>/>
-//           --json <fichier.json> [--pages toutes|accueil|/route/,/autre/] [--paralleles 3]
+//           --json <fichier.json> [--pages toutes|accueil|/route/,/autre/] [--paralleles 3] [--souple]
 // Sortie : JSON {gabarit, date, fail: [{regle, page, largeur, detail, preuve}], warn: [...], mesures: {...}}.
 // Code de sortie 1 s'il y a au moins un FAIL, 2 en cas d'erreur d'usage. N'imprime que les totaux et les premiers FAIL.
 // Les pages sont défilées de haut en bas avant toute mesure (révélations au défilement, [data-motion] du socle v2).
@@ -19,7 +25,11 @@ import { ROOT, lancerNavigateur, routesGabarit, assurerServeur, urlPage, prepare
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
-const id = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
+const OPTS_VALEUR = new Set(['--port', '--data', '--json', '--pages', '--paralleles']);
+const id = args.find((a, i) => !a.startsWith('--') && !OPTS_VALEUR.has(args[i - 1] || ''));
+// v5 (H01) : sévérité des contrôles qui portent une règle validée ; --souple les remet en WARN (collections anciennes)
+const SOUPLE = args.includes('--souple');
+const BLOQUANT = SOUPLE ? 'WARN' : 'FAIL';
 const port = Number(opt('port', 0)); const dataArg = opt('data', null); const sortie = opt('json', null);
 if (!id || !port || !dataArg || !sortie) { console.error('usage : node scripts/controle-gabarit.mjs <id-gabarit> --port <p> --data <data/portfolio-<slug>/> --json <fichier.json>'); process.exit(2); }
 const t0 = Date.now();
@@ -71,7 +81,7 @@ for (const c of fiche?.cliches || []) for (const m of String(c).matchAll(/«\s*(
 const interdits = (interditsTxt || '').split('\n').map((l) => norm(l)).filter((l) => l.length >= 6 && !l.startsWith('#'));
 
 // ------------------------------------------------------------------ résultats
-const R = { gabarit: id, date: new Date().toISOString(), fail: [], warn: [], mesures: { data: path.relative(ROOT, DATA), slug, direction: direction?.id || null, code_M: codeM, parcours_essentiels: parcoursEssentiels, regles_sautees: reglesSautees, pages: [], poids: {}, js: {}, epingles: [], contrastes_mesures: 0 } };
+const R = { gabarit: id, date: new Date().toISOString(), fail: [], warn: [], mesures: { mode: SOUPLE ? 'souple' : 'strict', data: path.relative(ROOT, DATA), slug, direction: direction?.id || null, code_M: codeM, parcours_essentiels: parcoursEssentiels, regles_sautees: reglesSautees, pages: [], poids: {}, js: {}, epingles: [], contrastes_mesures: 0 } };
 const ajoute = (sev, regle, page, largeur, detail, preuve) => (sev === 'FAIL' ? R.fail : R.warn).push({ regle, page, largeur: largeur ?? null, detail, preuve: preuve ?? null });
 const ex = (arr, n = 4) => [...new Set(arr)].slice(0, n).map((s) => String(s).slice(0, 110));
 
@@ -841,15 +851,61 @@ async function controlerV4(page, r, W, H) {
     }
     return res;
   }, { W, H, accueil: r.route === '/' });
-  if (v.h1 && v.h2 && v.h1 / v.h2 < 1.5) ajoute('WARN', 'echelle-titres', r.route, W, `h1 ${Math.round(v.h1)} px pour un h2 de ${Math.round(v.h2)} px (rapport ${(v.h1 / v.h2).toFixed(2)} < 1,5)`, v.h2t);
+  if (v.h1 && v.h2 && v.h1 / v.h2 < 1.5) ajoute(BLOQUANT, 'echelle-titres', r.route, W, `h1 ${Math.round(v.h1)} px pour un h2 de ${Math.round(v.h2)} px (rapport ${(v.h1 / v.h2).toFixed(2)} < 1,5)`, v.h2t);
   if (v.petits.length) ajoute('WARN', 'paragraphe-sous-16px', r.route, W, `${v.petits.length} paragraphes de lecture sous 16 px (listes, libellés et légendes exclus)`, ex(v.petits, 3));
-  if (v.creuses.length) ajoute('WARN', 'section-creuse', r.route, W, `${v.creuses.length} sections pleine largeur sans intertitre ni contenu utile (masquer la section ou la remplir)`, ex(v.creuses, 3));
-  if (v.agrandies.length) ajoute('WARN', 'image-agrandie', r.route, W, `${v.agrandies.length} images affichées plus grandes que leur fichier (×1,15 au-delà ; borner à largeur_max ou corriger sizes)`, ex(v.agrandies, 4));
-  if (v.repetees.length && W === 1440) ajoute('WARN', 'photo-repetee', r.route, W, `${v.repetees.length} photos affichées deux fois ou plus sur la page`, ex(v.repetees, 4));
+  if (v.creuses.length) ajoute(BLOQUANT, 'section-creuse', r.route, W, `${v.creuses.length} sections pleine largeur sans intertitre ni contenu utile (masquer la section ou la remplir)`, ex(v.creuses, 3));
+  if (v.agrandies.length) ajoute(BLOQUANT, 'image-agrandie', r.route, W, `${v.agrandies.length} images affichées plus grandes que leur fichier (×1,15 au-delà ; borner à largeur_max ou corriger sizes)`, ex(v.agrandies, 4));
+  if (v.repetees.length && W === 1440) ajoute(BLOQUANT, 'photo-repetee', r.route, W, `${v.repetees.length} photos affichées deux fois ou plus sur la page`, ex(v.repetees, 4));
   if (v.motifs.length) ajoute('WARN', 'motif-repete', r.route, W, `${v.motifs.length} ornements répétés sur plus de 3 blocs (le motif signature sert en majeur une fois par page)`, ex(v.motifs, 3));
-  if (v.entete && (v.entete.lignes > 1 || v.entete.commandes > 2 || v.entete.h > 88)) ajoute('WARN', 'entete-mobile-deux-lignes', r.route, W, `en-tête ${v.entete.h} px, nom sur ${v.entete.lignes} ligne(s), ${v.entete.commandes} commandes (une ligne, au plus Appeler et Menu)`, v.entete.libelles.join(' | '));
-  if (v.doubles.length) ajoute('WARN', 'phrase-double', r.route, W, `${v.doubles.length} phrases de 40 caractères ou plus écrites deux fois sur la page (chaque fait une fois)`, ex(v.doubles, 3));
-  if (v.longues.length) ajoute('WARN', 'section-mobile-longue', r.route, W, `${v.longues.length} sections de l'accueil plus hautes que deux écrans à ${W} px`, ex(v.longues, 3));
+  if (v.entete && (v.entete.lignes > 1 || v.entete.commandes > 2 || v.entete.h > 88)) ajoute(BLOQUANT, 'entete-mobile-deux-lignes', r.route, W, `en-tête ${v.entete.h} px, nom sur ${v.entete.lignes} ligne(s), ${v.entete.commandes} commandes (une ligne, au plus Appeler et Menu)`, v.entete.libelles.join(' | '));
+  if (v.doubles.length) ajoute(BLOQUANT, 'phrase-double', r.route, W, `${v.doubles.length} phrases de 40 caractères ou plus écrites deux fois sur la page (chaque fait une fois)`, ex(v.doubles, 3));
+  if (v.longues.length) ajoute(BLOQUANT, 'section-mobile-longue', r.route, W, `${v.longues.length} sections de l'accueil plus hautes que deux écrans à ${W} px`, ex(v.longues, 3));
+}
+
+// v5 : H08 filtres d'un registre sur une ligne (6 options au plus) ; H11 bouton principal de l'accueil vers une action
+const appelsAccueil = [];
+async function controlerV5(page, r, W, H) {
+  await defiler(page, 0); await page.waitForTimeout(150);
+  const v = await page.evaluate(({ W, H, accueil }) => {
+    const C = window.__cg;
+    const pose = (e) => { const q = e.getBoundingClientRect(); return e.getClientRects().length && q.width > 1 && q.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
+    const res = { filtres: [], appel: null };
+    // H08 : groupe de filtres (hors formulaire) : options = étiquettes de bouton radio ou case, boutons, onglets
+    const groupes = new Set([...document.querySelectorAll('main fieldset, main [role="group"], main [role="tablist"], main [role="toolbar"], main [class*="filtre"], main [class*="filter"]')].filter((g) => !g.closest('form') && pose(g)));
+    for (const g of groupes) {
+      if ([...groupes].some((o) => o !== g && g.contains(o) && o.matches('fieldset, [role], [class*="filtre"], [class*="filter"]'))) continue; // on juge le groupe le plus intérieur
+      const opts = [...g.querySelectorAll('label:has(input[type="radio"], input[type="checkbox"]), button, [role="tab"], a[aria-pressed], a[aria-current]')].filter(pose);
+      if (opts.length < 3) continue;
+      const tops = opts.map((o) => Math.round(o.getBoundingClientRect().top)).sort((a, b) => a - b);
+      const lignes = 1 + tops.filter((t, i) => i && t - tops[i - 1] > 8).length;
+      res.filtres.push({ sel: C.sel(g), options: opts.length, lignes, libelles: opts.map((o) => (o.innerText || '').trim().slice(0, 18)) });
+    }
+    // H11 : bouton principal du premier écran de l'accueil (contenu d'abord, en-tête sinon)
+    if (accueil && W >= 1200) {
+      const bouton = (a) => { const cs = getComputedStyle(a); return /bouton|btn|button|cta|appel/i.test(a.className || '') || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent' && parseFloat(cs.paddingLeft) >= 8); };
+      const dansEcran = (a) => { const q = a.getBoundingClientRect(); return q.top < H && q.bottom > 0; };
+      const cands = (racine) => [...document.querySelectorAll(racine + ' a[href]')].filter((a) => pose(a) && dansEcran(a) && bouton(a) && !a.closest('nav, footer, .kyw-footer'));
+      // rang : classe « principal / primary » d'abord, puis bouton hors téléphone, puis téléphone
+      const rang = (a) => (/principal|primary|primaire/i.test(a.className || '') ? 0 : /^(tel|mailto):/i.test(a.getAttribute('href') || '') ? 2 : 1);
+      const premier = (l) => l.map((a, i) => [rang(a), i, a]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2])[0];
+      const a = premier(cands('main')) || premier(cands('header'));
+      if (a) {
+        const href = a.getAttribute('href') || ''; const u = new URL(a.href, location.href);
+        const r0 = { href, texte: (a.innerText || '').trim().slice(0, 40), chemin: u.pathname, ancre: null };
+        if (u.pathname === location.pathname && u.hash) {
+          const c = document.getElementById(decodeURIComponent(u.hash.slice(1)));
+          r0.ancre = c ? { form: !!c.querySelector('form') || c.matches('form'), tel: !!c.querySelector('a[href^="tel:"]') } : { form: false, tel: false };
+        }
+        res.appel = r0;
+      }
+    }
+    return res;
+  }, { W, H, accueil: r.route === '/' });
+  for (const f of v.filtres) {
+    if (f.lignes > 1) ajoute(BLOQUANT, 'filtres-multiligne', r.route, W, `filtres sur ${f.lignes} lignes (${f.options} options) : une ligne, options courtes aux noms des services, ligne défilante sur mobile`, `${f.sel} : ${f.libelles.join(' | ')}`.slice(0, 200));
+    if (f.options > 6 && W >= 1200) ajoute('WARN', 'filtres-options', r.route, W, `${f.options} options de filtre (6 au plus)`, f.sel);
+  }
+  if (v.appel) appelsAccueil.push({ W, ...v.appel });
 }
 
 async function controlerPage(r) {
@@ -861,6 +917,7 @@ async function controlerPage(r) {
       await preparerPage(page, url); await installer(page);
       await controlerV3(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v3 : ' + e.message.slice(0, 150), null));
       await controlerV4(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v4 : ' + e.message.slice(0, 150), null));
+      await controlerV5(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v5 : ' + e.message.slice(0, 150), null));
       const tx = await controlerTextes(page, r, 1440);
       await controlerDivers(page, r, 1440);
       if (fiche && telRequis) pg.tel1440 = await controlerTel(page);
@@ -895,6 +952,7 @@ async function controlerPage(r) {
       await preparerPage(page, url); await installer(page);
       await controlerV3(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v3 : ' + e.message.slice(0, 150), null));
       await controlerV4(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v4 : ' + e.message.slice(0, 150), null));
+      await controlerV5(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v5 : ' + e.message.slice(0, 150), null));
       await controlerTextes(page, r, 390);
       await controlerDivers(page, r, 390);
       if (fiche && telRequis) pg.tel390 = await controlerTel(page);
@@ -927,6 +985,12 @@ async function controlerPage(r) {
 
 await pool(routes.map((r) => () => controlerPage(r)), Number(opt('paralleles', 3)));
 await browser.close();
+// v5 (H01) : une vraie adresse inexistante du gabarit (le serveur local sert la 404 du dossier, comme l'hébergement)
+let reponse404 = null;
+try {
+  const rq = await fetch(`http://127.0.0.1:${port}/gabarits/${id}/adresse-inexistante-controle/`, { signal: AbortSignal.timeout(4000) });
+  reponse404 = { statut: rq.status, html: await rq.text() };
+} catch (e) { reponse404 = { statut: 0, html: '', erreur: e.message.slice(0, 80) }; }
 if (serveur) serveur.close();
 
 // ------------------------------------------------------------------ règles de contenu (texte visible)
@@ -1049,16 +1113,34 @@ for (const r of routes) {
   }
 }
 
-// règles v4 sur le HTML (WARN) : G13 404 sans le nom ; G04 déroulé générique (G08 phrase-double : dans controlerV4)
+// règles v4-v5 sur le HTML (deroule-generique et appel-sans-action bloquants en v5) : G13 404 sans le nom ; G04 déroulé générique (G08 phrase-double : dans controlerV4)
 {
   const nomE = donnees ? (donnees.entreprise || donnees.cabinet || donnees.etablissement || donnees.restaurant || {}).nom : null;
   const f404 = path.join(distG, '404.html');
-  if (nomE && fs.existsSync(f404)) {
-    const t = norm(fs.readFileSync(f404, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&rsquo;/g, "'"));
-    const corps = norm(fs.readFileSync(f404, 'utf8').replace(/<head[\s\S]*?<\/head>/, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
-    R.mesures.page_404 = { nom_dans_la_page: corps.includes(norm(nomE)) };
-    if (!t.includes(norm(nomE)) || !corps.includes(norm(nomE))) ajoute('WARN', '404-sans-nom', '404.html', null, `la 404 du gabarit ne porte pas le nom « ${nomE} » dans la page (en-tête ou texte)`, null);
+  // v5 : la page jugée est celle que le serveur répond à une adresse inexistante du gabarit (repli : le fichier 404.html)
+  const html404 = reponse404?.html || (fs.existsSync(f404) ? fs.readFileSync(f404, 'utf8') : '');
+  if (nomE && html404) {
+    const t = norm(html404.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&rsquo;/g, "'"));
+    const corps = norm(html404.replace(/<head[\s\S]*?<\/head>/, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#39;|&rsquo;/g, "'"));
+    R.mesures.page_404 = { adresse: `/gabarits/${id}/adresse-inexistante-controle/`, statut: reponse404?.statut ?? null, nom_dans_la_page: corps.includes(norm(nomE)) };
+    if (!t.includes(norm(nomE)) || !corps.includes(norm(nomE))) ajoute('WARN', '404-sans-nom', '404.html', null, `l'adresse inexistante /gabarits/${id}/adresse-inexistante-controle/ ne répond pas une page au nom « ${nomE} » (404 du gabarit absente ou générique)`, `statut ${reponse404?.statut ?? '?'}`);
+    if (reponse404 && reponse404.statut && reponse404.statut !== 404) ajoute('WARN', '404-sans-nom', '404.html', null, `l'adresse inexistante répond ${reponse404.statut} au lieu de 404`, null);
   }
+  // v5 (H11) : le bouton principal de l'accueil mène à une action immédiate (formulaire ou téléphone dans le contenu)
+  for (const a of appelsAccueil) {
+    let ok = null; let cible = a.href;
+    if (/^tel:|^mailto:/i.test(a.href)) ok = true;
+    else if (a.ancre) ok = a.ancre.form || a.ancre.tel;
+    else {
+      const pre = `/gabarits/${id}`; let rel = a.chemin.startsWith(pre) ? a.chemin.slice(pre.length) : a.chemin;
+      rel = rel.replace(/^\/+/, ''); const f = [path.join(distG, rel, 'index.html'), path.join(distG, rel), path.join(distG, rel + '.html')].find((x) => { try { return fs.statSync(x).isFile(); } catch { return false; } });
+      if (f) { const h = fs.readFileSync(f, 'utf8'); const m = h.match(/<main[\s\S]*<\/main>/); const c = m ? m[0] : h; ok = /<form\b/i.test(c) || /href=["']tel:/i.test(c); cible = path.relative(distG, f); }
+    }
+    R.mesures.appel_principal = { texte: a.texte, href: a.href, cible, action: ok };
+    if (ok === false) ajoute(BLOQUANT, 'appel-sans-action', '/', a.W, `le bouton principal « ${a.texte} » mène à une page sans formulaire ni téléphone dans son contenu (${cible})`, a.href);
+    else if (ok === null) ajoute('WARN', 'appel-sans-action', '/', a.W, `cible du bouton principal « ${a.texte} » introuvable dans dist/`, a.href);
+  }
+  if (!appelsAccueil.length && routes.some((r) => r.route === '/')) ajoute('WARN', 'appel-sans-action', '/', 1440, 'aucun bouton principal repéré au premier écran de l\'accueil', null);
   const tous = routesGabarit(id);
   const RX_SERVICE = /^\/(services?|travaux|metiers|expertises|prestations|domaines|savoir-faire|soins|specialites)\/[^/]+\/$/;
   const pagesService = tous.filter((r) => RX_SERVICE.test(r.route));
@@ -1073,7 +1155,7 @@ for (const r of routes) {
       return s;
     });
     const communes = [...signatures[0]].filter((x) => signatures.every((s) => s.has(x)));
-    if (communes.length) ajoute('WARN', 'deroule-generique', pagesService[0].route, null, `le même déroulé d'étapes figure sur les ${pagesService.length} pages service (étapes propres au service ou pas de déroulé)`, ex(communes, 2));
+    if (communes.length) ajoute(BLOQUANT, 'deroule-generique', pagesService[0].route, null, `le même déroulé d'étapes figure sur les ${pagesService.length} pages service (étapes propres au service ou pas de déroulé)`, ex(communes, 2));
   }
 }
 

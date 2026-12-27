@@ -1,9 +1,45 @@
-# `_socle-portfolio` : socle commun des gabarits portfolio (v4, 27/12/2026)
+# `_socle-portfolio` : socle commun des gabarits portfolio (v5, 27/12/2026)
 
 Paquet Astro indépendant du métier, qui build tel quel avec des données neutres (« Atelier Socle »). Il remplace
 `_socle`, `_socle-avocats`, `_socle-entreprise-generale` et `_socle-installation-electrique` pour les nouvelles
 collections. Contrat : `agents/portfolio-creation/CONTRAT-V2.md` §B et § « Version 3 ». Problèmes traités : G02, G05, G11, G12, G13, G14,
 G17, G18, G21, G22, G23 (`data/revue-portfolios/RAPPORT.md`).
+
+## Composants communs : jamais recopiés pour être modifiés (v5, règle H02)
+
+Revue complète EG v3 : le même défaut se répétait sur les 15 sites parce que chaque gabarit portait sa propre copie
+modifiée des composants communs, et une correction du socle ne s'y propageait pas. Ces composants vivent au socle du
+métier (`gabarits/_socle-<slug>/`, dérivé d'ici) ; un gabarit les **habille** par jetons (`tokens.css`), par classes
+(prop `class`, sélecteurs doublés depuis sa feuille) ou par slots, **sans modifier leur fichier**.
+
+| Composant commun | Fichier | Ce qu'il garantit (non modifiable) |
+| --- | --- | --- |
+| Déroulé | `src/components/Deroule.astro` | étapes propres au service, rien sans elles (H04, G04) |
+| En-tête et logotype | `src/components/EnTete.astro` | une ligne et deux commandes au plus à 390 ; nom en logotype (graisse forte, ≥ 20 px) (H09, G03) |
+| Services de l'accueil | `src/components/Services.astro` | chaque service une fois, le nom en plus grand texte, lien vers sa page (R1) |
+| Page Services | `src/pages/services.astro` | sommaire en deux écrans : photo, nom, une ligne, lien ; grille au nombre de services (H08) |
+| Registre et filtres | `src/pages/realisations/index.astro` | filtres sur une ligne, 6 options au plus (« Tous », noms courts, « Autres »), ligne défilante sur mobile (H08) |
+| Rangée de réalisations | `src/components/RangeeRealisations.astro` | 1, 2 ou N cartes sans colonne vide ; Précédent / Suivant seulement si la piste déborde ; défilante sur mobile (H08, H09) |
+| Séquence | `src/components/Sequence.astro` | 3 vraies étapes ou rangée légendée (H08, G12) |
+| Appel final | `src/components/AppelFinal.astro` | titre, phrase, bouton vers contact, téléphone ; dernier bloc de la page (H11) |
+| Photo | `src/components/Photo.astro` | jamais servie plus grande que son fichier ni que `largeur_max` ; vue floue à 480 px (H05) |
+
+Une modification locale voulue d'un de ces fichiers porte en tête le commentaire `// habillage local : <raison>` (ou
+`<!-- habillage local : … -->`) ; sans lui, `scripts/propager-socle.mjs <slug> --appliquer` la remplace par la version
+du socle. Après toute correction du socle : `scripts/q.sh propager-<slug> node scripts/propager-socle.mjs <slug>`
+(lecture), puis `--appliquer`, rebuild des gabarits touchés et `controle-gabarit.mjs` strict.
+
+## Ce que la v5 ajoute (27/12/2026, revue complète EG v3, règles H)
+
+| Règle | Garantie du socle | Où |
+| --- | --- | --- |
+| H11 appel final | composant `AppelFinal` (titre, phrase, bouton, téléphone ; slot pour zone et horaires) en dernier bloc de l'accueil, de la page Services, de chaque page service, du registre et de chaque fiche réalisation | `AppelFinal.astro`, pages |
+| H08 filtres | une ligne (`nowrap`, défilement horizontal), « Tous » + 4 ou 5 services les plus représentés en forme courte (`Service.court` ← `nom_court` / `libelle_court` des données) + « Autres » | `realisations/index.astro`, `charger.ts`, `types.ts` |
+| H04 nom de service | forme courte constante (`Service.court`), jamais inventée : à défaut, le nom | `charger.ts` |
+| H08 page Services | 4 colonnes dès 7 services, photo en 3:2 : tous les services en deux écrans à 1440×900 | `services.astro` |
+| H08 rangées | commandes masquées quand tout tient (1, 2 ou 3 cartes en bureau) | `RangeeRealisations.astro` |
+| H09 galerie mobile | fiche réalisation : au-delà de 3 vues, la galerie défile en ligne à 390 (vue suivante visible) | `realisations/[slug].astro` |
+| H10 échelle, H09 en-tête, logotype | inchangés depuis la v4 (h1 ≥ 1,5 × h2 par les jetons ; en-tête une ligne ; logotype) ; désormais contrôlés en FAIL | `tokens.css`, `EnTete.astro` |
 
 ## Ce que la v4 garantit (27/12/2026, règles G de `agents/portfolio-creation/REGLES.md`)
 
@@ -42,7 +78,7 @@ src/data/navigation.ts   liens de l'en-tête et du pied, action principale
 src/data/client/         reçoit donnees.json, actifs.json, fiche.json à l'étape « socle » (vide ici)
 src/photos/              photos du site (traitées par sharp au build)
 src/components/          Photo, EnTete, Formulaire, Personne, SEO, Horaires, Faq, FilAriane, PiedSite, mouvement/M1, mouvement/M2,
-                         v3 : Services, RangeeRealisations, Sequence, Deroule
+                         v3 : Services, RangeeRealisations, Sequence, Deroule ; v5 : AppelFinal
 src/layouts/Base.astro   layout unique
 src/motion/gsap.ts       moteur M2/M3, importé dynamiquement
 src/styles/              tokens.css (valeurs neutres, noms contractuels), base.css (styles neutres + garanties)
@@ -101,6 +137,7 @@ structurée ; champ `pieces_jointes` retiré du formulaire).
 | `Services` (v3, R1) | `categories?` `[{nom, services: ids}]`, `base?` (`/services/`), `titre?`, `niveau?` | chaque service une fois, dans sa catégorie (les oubliés vont dans « Autres travaux ») ; le nom est le plus grand texte du bloc, une ligne secondaire au plus ; chaque service mène à sa page ; ni numéro, ni compteur |
 | `RangeeRealisations` (v3, R7) | `slugs?`, `base?`, `titre?`, `tout?`, `max?` (6) | 3 à 6 réalisations en ligne défilante (scroll-snap, Précédent / Suivant désactivés aux bouts), nombre entier de cartes en bureau ; nom en texte principal, service et commune en petit |
 | `Sequence` (v3, R5) | `etapes` `[{titre, texte?, photo?}]`, `titre?`, `appel?` `{libelle, href, etape}` | ≥ 900 px et mouvement normal : cadre collant à côté des étapes, images superposées qui changent à chaque étape (IntersectionObserver, compatible M1) ; sinon chaque étape montre sa photo dans le flux ; jamais de grille 2×2 |
+| `AppelFinal` (v5, H11) | `titre` **obligatoire**, `texte?`, `libelle?`, `href?` (`/contact/`), `fond?` (`sombre`), `class?` ; slot | titre, phrase, bouton principal, téléphone si publié ; dernier bloc de la page ; le slot reçoit zone et horaires, jamais un autre appel |
 | `Deroule` (v3, R5) | `etapes?` (défaut `site.methode`), `titre?`, `appel?` | flux d'étapes réelles, une phrase chacune, appel posé sur l'étape de premier échange ; rien sans méthode publiée |
 
 Mouvement : marquer `data-motion` (`monte`, `fondu`, `rideau`, `parallaxe` en M2+) sur les blocs qui s'animent ;
@@ -120,6 +157,8 @@ la mention de maquette, noindex ; afficher un substitut pour une donnée null ; 
 charger GSAP/Lenis hors code M2/M3 ; ajouter loader, rideau ou ClientRouter sans que le cahier le demande ;
 utiliser `text-transform: capitalize` ; descendre sous 12 px de texte ou 24 px de cible ; ajouter un champ fichier ;
 surcharger le pied KYW (17 px, `packages/kyw-footer`) ; couper un numéro de téléphone (`a[href^="tel:"]` en nowrap).
+Ni (v5) modifier le fichier d'un composant commun (tableau plus haut) sans la marque `habillage local` : il
+l'habille par jetons, classes ou slots.
 
 ## Corrections v3 (25/12/2026, défauts communs des collections consultants-gestion et entreprise-generale-v2)
 

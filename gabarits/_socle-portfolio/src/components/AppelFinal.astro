@@ -1,0 +1,47 @@
+---
+// Appel final d'une page (v5, règle H11 ; G04 « appel de fin complet »). Composant COMMUN : un gabarit ne le recopie
+// pas, il l'habille par jetons (--c-fond-sombre, --c-texte-sombre, --f-titre) ou par la classe passée en `class`.
+// GARANTIES :
+// - toujours un titre (propre à la page : le service, le chantier, la liste), une phrase, un bouton au verbe clair
+//   vers la page où l'on agit tout de suite (contact : formulaire et téléphone) et le téléphone s'il est publié ;
+// - c'est le DERNIER bloc de la page : rien après lui, sauf le pied (le placer en fin de <Base>) ;
+// - slot par défaut : compléments de contact (zone, horaires), jamais un autre appel ;
+// - un seul style de bouton principal par page (`bouton--principal`), téléphone insécable (base.css).
+import { e, tel, parcoursPrincipal } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+interface Props {
+  /** Titre propre à la page (obligatoire) : « Votre projet de toiture », « Un projet comparable ? »… */
+  titre: string;
+  /** Une phrase ; défaut : décrire le projet ou appeler. */
+  texte?: string | null;
+  /** Libellé du bouton ; défaut : `libelle_court` du parcours principal, sinon « Demander un devis ». */
+  libelle?: string | null;
+  /** Cible du bouton ; défaut : la page contact (formulaire et téléphone). */
+  href?: string;
+  /** Fond sombre (défaut) ou clair. */
+  fond?: 'sombre' | 'clair';
+  class?: string;
+}
+const principal = parcoursPrincipal();
+const { titre, texte = null, libelle = null, href = '/contact/', fond = 'sombre', class: classe } = Astro.props;
+const bouton = libelle ?? principal?.libelle_court ?? fr('Demander un devis');
+const phrase = texte ?? fr(tel ? `Décrivez-le en quelques lignes ou appelez ${e.nom}.` : 'Décrivez-le en quelques lignes : le formulaire de contact suffit.');
+---
+<section class:list={['section', 'appel-final', classe]} data-fond={fond === 'sombre' ? 'sombre' : undefined} data-appel-final>
+  <div class="enveloppe pile">
+    <h2 class="section__titre">{titre}</h2>
+    <p class="appel-final__texte">{phrase}</p>
+    <div class="actions">
+      <a class="bouton bouton--principal" href={u(href)}>{bouton}</a>
+      {tel && <a class="bouton" href={tel.href}>{tel.texte}</a>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .appel-final[data-fond='sombre'] { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
+  .appel-final__texte { max-width: 52ch; }
+</style>

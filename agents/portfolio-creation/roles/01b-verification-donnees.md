@@ -59,6 +59,14 @@ Entrées : `data/portfolio-<slug>/client/` (`donnees.json` brut, `dossier.md`, `
    l'entreprise recopiée dans chaque service, jamais « Échange · Devis · Chantier » : sans matière propre, `etapes:
    null` (la page service n'aura pas de déroulé). Données administratives (BCE, TVA, capacités) : à part, jamais
    recopiées dans un texte de présentation (G08).
+11. **Chaque mot apprend quelque chose (v5, H04)** : pour chaque service, un **nom exact** (celui du client) et une
+   **forme courte constante** dans `services[].nom_court` (2 à 3 mots, tirée du nom, jamais inventée : « Toiture,
+   isolation et charpente » → « Toiture ») ; elle sert aux filtres, onglets et rappels de tous les gabarits (six options
+   d'un filtre doivent tenir sur une ligne). Retire des textes les engagements interchangeables (« qualité »,
+   « écoute », « sérieux », « professionnalisme ») qui ne disent rien de propre au client, les promesses absentes de la
+   source (rappel, visite, délai, tour de fin de chantier), tout texte qui commente les photos ou l'origine du contenu,
+   et les sous-titres qui répètent un titre. Données administratives (BCE, TVA, date d'inscription) : champ `registre`
+   à part, jamais dans un texte. Note dans `VERIFICATION.md` le nombre de phrases retirées par motif.
 
 ## `exemples.json` (registre unique, identique pour les N gabarits)
 

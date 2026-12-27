@@ -11,7 +11,8 @@ tools: Read, Glob, Grep, Write, Bash
 Entrées : `gabarits/<slug>-*/` (`apercu.png`, `FICHE.md`, dernier `JURY-*.md`, dernier `jury/*/controle.json` et
 planches), les résultats des jurys passés par le prompt (note stricte, F0/F1, FAIL, étalon), `directions.json`,
 `matrice-diversite.json`, `heros/` (planches de la barrière), `fiche-metier.json`, `client/donnees.json`,
-`client/interdits.txt`, `taxonomie.md`. Sortie : `data/portfolio-<slug>/REVUE-COLLECTION.md` et l'objet rendu.
+`client/interdits.txt`, `taxonomie.md`, `data/portfolio-<slug>/DECISIONS.md` (décisions du propriétaire : jamais une
+correction qui les défait). Sortie : `data/portfolio-<slug>/REVUE-COLLECTION.md` et l'objet rendu.
 Plafond : 40 réponses.
 
 Tu es le seul agent qui voit tous les gabarits ensemble ; les jurys ont jugé chaque site seul. Toutes les notes dont tu
@@ -27,7 +28,7 @@ parles sont des **notes strictes** du critique (jamais d'estimation « + 1,1 »)
    plusieurs gabarits : dis si le socle du métier, le socle commun ou une règle de rôle est en cause.
 4. **Couverture** : chaque segment démontrable, gamme et parcours essentiel a-t-il au moins 2 gabarits acceptés ?
    Aucun gabarit n'annonce un segment non démontrable (pitch de galerie, navigation, premier écran).
-4b. **Règles R et G sur la collection** (`agents/portfolio-creation/REGLES.md`) :
+4b. **Règles R, G et H sur la collection** (`agents/portfolio-creation/REGLES.md`) :
    - **tous les services partout** : pour chaque gabarit, liste des services visibles à l'accueil (deux premiers écrans)
      contre les services de `donnees.json` et les segments démontrables (`mesures.services_lies_accueil` du contrôle,
      planches) ; un service manquant ou une entrée principale par matière, cas ou sous-segment = F1 ;
@@ -41,8 +42,19 @@ parles sont des **notes strictes** du critique (jamais d'estimation « + 1,1 »)
    - **beauté et structure des premiers écrans (G14, G09)** : côte à côte, un héros laid, bancal ou déséquilibré se voit
      mieux ; F1 design, avec « recomposer la structure » (pas des détails) dans `quoi` ; vérifier que chaque signature
      se lit encore au repos (G01) et qu'aucune révision ne l'a retirée (comparer au cahier et à la planche du tour 2) ;
-   - **défauts de socle répétés** (G04, G10, G11, G13) : déroulé générique, section creuse, en-tête mobile sur deux
-     lignes, horaires en grille, 404 sans nom sur 3 gabarits ou plus = défaut commun, corrigé une fois au socle ;
+   - **défauts de socle répétés** (H02 ; G04, G13, H08, H09) : déroulé générique, section creuse, en-tête mobile sur
+     deux lignes, filtres sur deux lignes, page Services qui n'est pas un sommaire, rangée à colonne vide, appel final
+     incomplet, horaires en grille, 404 sans nom sur **2 gabarits ou plus** = défaut commun, corrigé une fois au socle
+     et propagé (`propager-socle.mjs`) ; lis le rapport de `scripts/q.sh <slug>-propager node scripts/propager-socle.mjs
+     <slug>` (lecture) : une copie divergente non marquée d'un composant commun est un défaut de collection ;
+   - **contenu (H04)** : par script sur le texte visible, la commune, le nom et le métier plus d'une fois au premier
+     écran ; BCE, TVA ou date d'inscription dans le corps ; engagements interchangeables communs à plusieurs gabarits ;
+     un service nommé de deux façons dans un même gabarit : F2 chacun (F1 si promesse absente des données) ;
+   - **photos (H05)** : une photo affichée en grand qui n'est pas un ouvrage terminé et net (`actifs.json`) ; une
+     galerie hors de l'ordre des travaux ;
+   - **mise en page et mobile (H06, H09)** : héros coupé à 1366×768, vide de plus de 120 px au premier écran, colonnes
+     de poids inégal ; premier écran mobile sans titre, appel et début des services ;
+   - **appels (H11)** : bouton principal vers une page sans formulaire ni téléphone, bloc après l'appel final ;
    - **méta-discours et formules de communiqué** sur tout `dist/gabarits/<slug>-*/` par script de motifs (comptes et
      états de photos, « déclaré par », « sur son site », « d'après les photos », « a eu le plaisir ») : F0 chacun.
 5. **Honnêteté sur les N gabarits, par script** (charte de véracité de `roles/06-gabarit.md` : null = bloc absent,
