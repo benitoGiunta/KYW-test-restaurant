@@ -7,12 +7,13 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { categories } from '../data/categories';
-import { BANDE, FAMILLE } from '../data/photos';
+import { BANDE } from '../data/photos';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 
 interface Props { ouverte?: string }
-// Même état au chargement à toutes les tailles (jury 2) : lignes fermées, une vignette de chantier par famille.
+// Revue b (d03-01) : la première ligne est ouverte au chargement, à toutes les tailles ; plus de vignette de famille,
+// la table prend toute la largeur et la famille devient un intertitre de rangée.
 const { ouverte = '' } = Astro.props;
 const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((s) => s.id === id)!) }));
 const bas = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
@@ -24,7 +25,6 @@ let rang = 0;
     <div class="table__groupe" style={`--rangs: ${g.services.length}`}>
       <div class="table__famille">
         <p class="table__categorie">{g.nom}</p>
-        {FAMILLE[g.nom] && <div class="table__vignette"><Photo src={FAMILLE[g.nom]} sizes="(min-width: 900px) 400px, 80px" largeurs={[480, 800]} prioritaire={gi === 0} /></div>}
       </div>
       <div class="table__lignes">
         {g.services.map((s) => (
@@ -38,11 +38,12 @@ let rang = 0;
               <div class="table__bande">
                 <div class="table__contenu" data-contenu>
                   <div class="table__photos" style={`--n: ${(BANDE[s.id] ?? []).length}`}>
-                    {(BANDE[s.id] ?? []).map((p) => <Photo src={p} sizes={`(min-width: 900px) ${(BANDE[s.id] ?? []).length < 3 ? 320 : 220}px, calc(100vw - 2rem)`} />)}
+                    {(BANDE[s.id] ?? []).map((p, k) => <Photo src={p} sizes="(min-width: 900px) 400px, 82vw" prioritaire={s.id === ouverte && k === 0} />)}
                   </div>
                   <div class="table__inclus">
                     {s.inclus && <ul>{s.inclus.map((x, j) => <li style={`--j: ${j}`}>{x}</li>)}</ul>}
                     <p class="table__liens">
+                      <a class="lien table__voir" href={u(`/services/${s.id}/`)}>{fr('Voir le service')}</a>
                       <a class="lien" href={u(`/contact/?travaux=${s.id}`)}>{fr('Devis pour ces travaux')}</a>
                     </p>
                   </div>
@@ -140,6 +141,25 @@ let rang = 0;
   @keyframes filet { from { transform: scaleX(0); } }
   :global(html.motion) .table:not(.est-touchee) .table__ligne::before { transform-origin: left; animation: filet 0.7s var(--ease-ecart) calc(0.1s + var(--i) * 0.06s) backwards; }
   :global(html.motion) .table:not(.est-touchee) .est-ouverte::after { animation: filet 0.7s var(--ease-ecart) 0.2s backwards; }
+  /* Revue b (d03-01) : table pleine largeur, famille en intertitre de rangée (libellé de 14 px), bande ouverte en grand :
+     trois photos 4:3 sur 8 colonnes, liste « inclus » sur 4 colonnes, « Voir le service » en bout de bande. Sous 900 px :
+     même ligne ouverte, photos en ligne défilante. */
+  .table__famille { display: block; height: auto !important; padding-block: 1.25rem 0.5rem !important; border-bottom: 0 !important; }
+  .table__categorie { font-size: 0.875rem; color: var(--c-accent); }
+  .table__photos :global(img) { height: auto !important; aspect-ratio: 4 / 3; object-fit: cover; }
+  .table__voir { font-weight: 600; }
+  @media (max-width: 899px) {
+    .table__photos { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 0.5rem; }
+    .table__photos :global(img) { display: block !important; max-width: none !important; scroll-snap-align: start; }
+  }
+  @media (min-width: 900px) {
+    .table__groupe { display: block; }
+    .table__ligne { min-height: 0; }
+    .table__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) 3rem; }
+    .table__contenu { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 2rem; }
+    .table__photos { grid-column: 1; gap: 1rem; padding-bottom: 1.5rem; }
+    .table__inclus { grid-column: 2; font-size: 1.0625rem; }
+  }
 </style>
 
 <script>

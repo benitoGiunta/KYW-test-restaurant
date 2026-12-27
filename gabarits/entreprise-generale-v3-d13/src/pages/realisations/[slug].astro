@@ -6,7 +6,6 @@ import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import Reponses from '../../components/Reponses.astro';
 import { site, tel } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { PROGRESSIONS, TRAVAUX, RECITS, VUS, HEROS_FICHE, photo } from '../../data/d13';
@@ -34,8 +33,14 @@ const etapes = (PROGRESSIONS[r.slug] ?? []).map(([id, titre, texte]) => ({ titre
   .filter((x) => x.photo && x.photo !== couverture && !floue(x.photo));
 etapes.forEach((x) => (titreEtape[x.photo!] = x.titre));
 // Progression collante seulement avec trois vues nettes d'au moins 1200 px (le cadre collant les montre en grand).
-const sequence = etapes.length >= 3 && etapes.every((x) => nette(x.photo, 1200));
-const galerie = sequence ? [] : [...new Set([...etapes.map((x) => x.photo!), ...(r.photos ?? [])])].filter((p) => p !== couverture && nette(p, 400));
+// Revue b (d13-08) : la séquence exige aussi une phrase de 15 mots ou plus par étape ; sinon, rangée de photos légendées
+// dans l'ordre des phases (les légendes courtes restent sous chaque photo).
+const mots = (x: { titre: string; texte: string | null }) => (x.texte ?? x.titre).split(/\s+/).filter(Boolean).length;
+const sequence = etapes.length >= 3 && etapes.every((x) => nette(x.photo, 1200) && mots(x) >= 15);
+const galerie = sequence ? [] : [...new Set([...etapes.map((x) => x.photo!), ...(r.photos ?? [])])].filter((p) => p !== couverture && nette(p, 400)).slice(0, 8);
+const colonnes = galerie.length >= 4 ? 4 : Math.max(galerie.length, 1);
+const legende = (p: string) => { const x = etapes.find((e) => e.photo === p); return x ? (x.texte ?? x.titre) : null; };
+const POUR: Record<string, string> = { 'construction-neuve': 'une construction neuve', extensions: 'une extension', renovation: 'une rénovation', 'toiture-facade': 'une toiture ou une façade', interieur: 'un aménagement intérieur', exterieur: 'des abords' };
 const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
 const liees = [...autres.filter((x) => x.type === r.type), ...autres.filter((x) => x.type !== r.type)].slice(0, 3).map((x) => x.slug);
 const demande = service ? `/contact/?travaux=${service.id}` : '/contact/';
@@ -92,8 +97,9 @@ const etat = (p: string) => (site.actifs[p]?.phase === 'fini' ? 'Terminé' : nul
   {galerie.length > 0 && (
     <section class="section plan-bloc">
       <div class="enveloppe pile">
-        <h2 class="section__titre">{sequence ? fr('Sous d’autres angles') : fr('Le chantier en images')}</h2>
-        <ul class:list={['cartes carte galerie', `galerie--${galerie.length === 4 ? 2 : Math.min(galerie.length, 3)}`]}>{galerie.map((p) => <li><figure style={`--lmax: ${(site.actifs[p] as any)?.largeur_max ?? 1200}px`}><Photo src={p} sizes={galerie.length >= 3 && galerie.length !== 4 ? '(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw' : galerie.length === 2 || galerie.length === 4 ? '(min-width: 640px) 46vw, 92vw' : '(min-width: 1024px) 80vw, 92vw'} />{(titreEtape[p] || etat(p)) && <figcaption>{titreEtape[p] ? <>{titreEtape[p]}{etat(p) && !titreEtape[p].toLowerCase().startsWith('avant') && <span>{' · '}{fr(etat(p)!)}</span>}</> : fr(etat(p)!)}</figcaption>}</figure></li>)}</ul>
+        <h2 class="section__titre">{sequence ? fr('Sous d’autres angles') : etapes.length ? fr('Le chantier, dans l’ordre') : fr('Le chantier en images')}</h2>
+        <ul class="phases" role="list" style={`--cols: ${colonnes}`}>{galerie.map((p) => { const a: any = site.actifs[p]; const lm = a?.largeur_max ?? 1200; const l = legende(p) ?? (etat(p) ? fr(etat(p)!) : null); return (
+          <li><figure><div class="phases__photo"><Photo src={p} sizes={`(min-width: 1024px) min(${lm}px, ${Math.round(92 / colonnes)}vw), (min-width: 640px) min(${lm}px, 46vw), min(${lm}px, 92vw)`} /></div>{l && <figcaption>{l}</figcaption>}</figure></li>); })}</ul>
       </div>
     </section>
   )}
@@ -104,10 +110,12 @@ const etat = (p: string) => (site.actifs[p]?.phase === 'fini' ? 'Terminé' : nul
 
   <section class="section plan-creme">
     <div class="enveloppe">
-      <Reponses question={fr('Un projet comme celui-ci ?')}
-        reponses={[{ libelle: fr('Oui, quelque chose de proche'), href: demande }, { libelle: fr('Autre chose'), href: '/contact/', autre: true }]}>
-        <p class="reponses__note">{fr('Dites-nous où, et ce que vous imaginez.')}{tel && <>{' '}{fr('Ou de vive voix :')}{' '}<a href={tel.href}>{tel.texte}</a></>}</p>
-      </Reponses>
+      <div class="appel-final pile">
+        <h2 class="section__titre">{fr('Un projet comme celui-ci ?')}</h2>
+        <p class="deroule-ligne">{fr('Dites-nous où se trouve le chantier et ce que vous imaginez : la demande part de là, avec vos photos si vous en avez.')}</p>
+        <p class="actions"><a class="bouton bouton--principal" href={u(demande)}>{fr(service && POUR[service.id] ? `Demander un devis pour ${POUR[service.id]}` : 'Demander un devis')}</a>{tel && <a class="appel-final__tel" href={tel.href}>{tel.texte}</a>}</p>
+        <p class="reponses__note"><a class="lien" href={u('/contact/')}>{fr('Un autre projet ? Décrivez-le')}</a></p>
+      </div>
     </div>
   </section>
 </Base>

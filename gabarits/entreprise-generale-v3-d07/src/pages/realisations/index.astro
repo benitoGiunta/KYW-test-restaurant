@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import Maison from '../../components/Maison.astro';
-import { PARTIES, devisPour } from '../../data/parties';
+import { categories, partieDe, devisPour } from '../../data/parties';
 import { parcoursPrincipal } from '../../data/site';
 import FilAriane from '../../components/FilAriane.astro';
 import { site } from '../../data/site';
@@ -15,9 +15,12 @@ import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const lignes = (site.realisations ?? []).map((r) => ({ r, s: serviceDe(r) }));
 // Un filtre par service présent dans les photos d'au moins une réalisation (toiture comprise : chantiers où elle figure).
-const filtres = PARTIES.filter((p) => lignes.some((l) => l.r.photos?.some((ph) => site.actifs[ph]?.services?.includes(p.service))));
+// Retours EG v3-b (filtres sur une ligne) : un filtre par catégorie du site (Rénover, Construire, Aménager), le nom du
+// service reste sous chaque carte ; une zone de la coupe choisit la catégorie de sa partie.
+const montre = (id: string) => lignes.some((l) => l.r.photos?.some((ph) => site.actifs[ph]?.services?.includes(id)));
+const filtres = categories.map((c) => ({ id: c.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), nom: c.nom, services: c.services.filter(montre), teinte: partieDe(c.services[0])?.teinte ?? 'sable' })).filter((c) => c.services.length);
 const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
-const regles = filtres.map((f) => `.registre:has(#filtre-${f.service}:checked) .rangee__carte:not([data-services~="${f.service}"]) { display: none; }`).join('\n');
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not(${f.services.map((id) => `[data-services~="${id}"]`).join(', ')}) { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
   description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
@@ -30,8 +33,8 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.service}:checked) .
         <div class="registre__dessin"><Maison interactif /></div>
         <fieldset class="registre__filtres">
           <legend class="sr-only">{fr('Filtrer par service')}</legend>
-          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
-          {filtres.map((f) => <label style={`--actif: var(--c-${f.teinte})${f.teinte === 'ardoise' ? '; --actif-texte: var(--c-texte-sombre)' : ''}`}><input type="radio" name="filtre" id={`filtre-${f.service}`} /> <span>{f.nom}</span></label>)}
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
+          {filtres.map((f) => <label style={`--actif: var(--c-${f.teinte})${f.teinte === 'ardoise' ? '; --actif-texte: var(--c-texte-sombre)' : ''}`}><input type="radio" name="filtre" id={`filtre-${f.id}`} data-services={f.services.join(' ')} /> <span>{f.nom}</span></label>)}
         </fieldset>
       </div>
       <RangeeRealisations titre={null} tout={null} max={24} class="registre__grille" />
@@ -44,7 +47,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.service}:checked) .
 
 <script>
   document.querySelectorAll<SVGGElement>('.registre__dessin .zone').forEach((z) => {
-    const radio = document.getElementById(`filtre-${z.dataset.service}`) as HTMLInputElement | null;
+    const radio = [...document.querySelectorAll<HTMLInputElement>('input[name="filtre"][data-services]')].find((r) => r.dataset.services!.split(' ').includes(z.dataset.service!)) ?? null;
     if (!radio) { z.removeAttribute('role'); z.removeAttribute('tabindex'); return; }
     z.setAttribute('tabindex', '0');
     const choisir = () => { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -52,10 +55,11 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.service}:checked) .
     z.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); } });
   });
   document.querySelector('.registre')?.addEventListener('change', () => {
-    const id = (document.querySelector<HTMLInputElement>('input[name="filtre"]:checked')?.id ?? '').replace('filtre-', '');
+    const ids = (document.querySelector<HTMLInputElement>('input[name="filtre"]:checked')?.dataset.services ?? '').split(' ');
     document.querySelectorAll<SVGGElement>('.registre__dessin .zone').forEach((z) => {
-      z.classList.toggle('est-actif', z.dataset.service === id);
-      z.setAttribute('aria-pressed', String(z.dataset.service === id));
+      const oui = ids.includes(z.dataset.service!);
+      z.classList.toggle('est-actif', oui);
+      z.setAttribute('aria-pressed', String(oui));
     });
   });
 </script>

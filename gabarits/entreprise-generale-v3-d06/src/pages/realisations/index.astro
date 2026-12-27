@@ -6,7 +6,8 @@ import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { site } from '../../data/site';
 import { serviceDe } from '../../data/metier';
-import { categorieDeRealisation } from '../../data/categories';
+import { categorieDeRealisation, CATEGORIES } from '../../data/categories';
+import { format } from '../../data/format';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -15,9 +16,10 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 // comme sur les pages service ; un filtre par service présent, libellé = nom du service.
 const lignes = (site.realisations ?? []).map((r) => ({ r, s: serviceDe(r),
   ids: [...new Set([serviceDe(r)?.id, ...(r.photos ?? []).flatMap((p) => site.actifs[p]?.services ?? [])].filter(Boolean))] as string[] }));
-const filtres = (site.services ?? []).filter((x) => lignes.some((l) => l.ids.includes(x.id)));
+// Retours EG v3-b (d06-11) : filtres par famille (Rénover, Construire, Aménager), aux couleurs des aplats, sur une ligne.
+const filtres = CATEGORIES.map((c) => ({ id: c.id, nom: c.nom, services: c.services })).filter((f) => lignes.some((l) => l.ids.some((x) => f.services.includes(x))));
 const avecCommune = lignes.some((l) => l.r.commune);
-const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__ligne:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__ligne${f.services.map((x) => `:not([data-services~="${x}"])`).join('')} { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
   description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
@@ -29,15 +31,15 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
       {filtres.length > 1 && (
         <fieldset class="registre__filtres">
           <legend class="sr-only">{fr('Filtrer par service')}</legend>
-          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
-          {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
+          {filtres.map((f) => <label class={`filtre--${f.id}`} style={`--cat: var(--cat-${f.id})`}><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{fr(f.nom)}</span></label>)}
         </fieldset>
       )}
       <ul class="registre__liste">
         {lignes.map(({ r, s, ids }) => (
           <li class="registre__ligne" data-service={s?.id} data-services={ids.join(' ')} style={`--cat: var(--cat-${categorieDeRealisation(r).id})`}>
             <a href={u(`/realisations/${r.slug}/`)}>
-              {r.photos?.[0] && <Photo src={r.photos[0]} alt="" sizes="(min-width: 1100px) 26rem, (min-width: 640px) 45vw, calc(100vw - 2rem)" class="registre__vignette" />}
+              {r.photos?.[0] && <Photo src={r.photos[0]} alt="" sizes={`(min-width: 1100px) calc(${Math.max(1, format(r.photos[0]) / (4 / 3)).toFixed(2)} * 26rem), (min-width: 640px) calc(${Math.max(1, format(r.photos[0]) / (4 / 3)).toFixed(2)} * 45vw), calc(${Math.max(1, format(r.photos[0]) / (4 / 3)).toFixed(2)} * 100vw)`} class="registre__vignette" />}
               <span class="registre__nom">{r.titre}<span aria-hidden="true">&nbsp;→</span></span>
               <span class="registre__service">{s?.nom}{avecCommune && r.commune ? `, ${r.commune}` : ''}</span>
             </a>
@@ -60,6 +62,9 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
   .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; }
   .registre__filtres label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); border-radius: var(--rayon); cursor: pointer; }
   .registre__filtres label:has(:checked) { border-color: currentColor; }
+  .registre__filtres label[style] { border-left: 6px solid var(--cat); }
+  @media (max-width: 639px) { .registre__filtres { gap: 0.3rem; } .registre__filtres label { padding-inline: 0.55rem; font-size: 0.9375rem; gap: 0; } }
+  .registre__filtres label[style]:has(:checked) { background: var(--cat); color: #F4F1E4; border-color: var(--cat); }
   /* Jury final 3 : sous 640 px, les filtres tiennent sur une rangée défilante (les photos remontent). */
   @media (max-width: 639.98px) {
     .registre__filtres { position: relative; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 0.5rem; }
@@ -70,7 +75,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
   @media (min-width: 640px) { .registre__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1100px) { .registre__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .registre__ligne a { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
-  .registre__ligne a :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-bottom: 10px solid var(--cat); box-shadow: 0 14px 30px -18px rgb(30 28 24 / 0.55); transition: translate 0.25s ease; }
+  .registre__ligne a :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 10px solid var(--cat); transition: translate 0.25s ease; }
   .registre__ligne a:hover :global(img) { translate: 0 -4px; }
   .registre__nom { margin-top: 0.6rem; font-family: var(--f-titre); font-weight: 600; font-size: var(--t-l); line-height: 1.2; }
   .registre__ligne a:hover .registre__nom { text-decoration: underline; text-decoration-color: var(--c-or); text-underline-offset: 0.2em; }

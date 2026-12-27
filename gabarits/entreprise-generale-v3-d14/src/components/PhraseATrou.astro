@@ -1,7 +1,8 @@
 ---
 // Signature d14 (majeure, premier écran seulement) : un h1 « Entreprise générale à Malonne : j'ai … » dont la fin
-// change au choix du visiteur (révision finale 2 : plus d'avance automatique ni de Pause) ; photo et lien « Voir : … »
-// suivent. Pas d'aria-live sur le h1 : la situation choisie est portée par le bouton pressé.
+// change seule toutes les 5 s (revue b, d14-01, demande de Benito) : arrêt au survol du héros, au focus d'un choix,
+// hors de l'écran, en mouvement réduit et par le bouton Pause ; un clic sur un choix l'arrête pour de bon. Photo et lien
+// « Voir : … » suivent. Pas d'aria-live sur le h1 : la situation choisie est portée par le bouton pressé.
 import Photo from './Photo.astro';
 import { e, parcoursPrincipal } from '../data/site';
 import { SITUATIONS, serviceParId, NOM_COURT } from '../data/choix';
@@ -42,10 +43,11 @@ function blocs(fin: string): string[] {
         <ul class="choix__liste">
           {SITUATIONS.map((s, i) => (
             <li>
-              <button type="button" class="choix__bouton" data-choix={s.id} data-fin-texte={s.fin} data-blocs={JSON.stringify(blocs(s.fin))} data-service-nom={serviceParId(s.id)?.nom} aria-pressed={i === 0 ? 'true' : 'false'}><span class="choix__long">{serviceParId(s.id)?.nom ?? s.court}</span><span class="choix__court">{fr(NOM_COURT[s.id] ?? s.court)}</span></button>
+              <button type="button" class="choix__bouton" data-choix={s.id} data-fin-texte={s.fin} data-blocs={JSON.stringify(blocs(s.fin))} data-service-nom={serviceParId(s.id)?.nom} aria-pressed={i === 0 ? 'true' : 'false'}><span class="choix__court">{s.court}</span></button>
             </li>
           ))}
         </ul>
+        <button type="button" class="choix__pause" data-pause aria-pressed="false" hidden><span class="choix__pause-icone" aria-hidden="true"></span>Pause</button>
       </div>
     </div>
     <p class="ouverture__actions">
@@ -57,7 +59,7 @@ function blocs(fin: string): string[] {
     <div class="ouverture__photos">
       {SITUATIONS.map((s, i) => (
         <div class:list={['ouverture__photo', { 'est-active': i === 0 }]} data-photo={s.id}>
-          <Photo src={s.photo} alt={s.alt} position={s.position} sizes="(min-width: 900px) min(34vw, 520px), calc(100vw - 2rem)" prioritaire={i === 0} />
+          <Photo src={s.photo} alt={s.alt} position={s.position} sizes="(min-width: 900px) 62vw, calc(100vw - 2rem)" prioritaire={i === 0} />
         </div>
       ))}
     </div>
@@ -66,8 +68,7 @@ function blocs(fin: string): string[] {
 
 <script>
   // Mise en scène : les mots de l'ancienne fin montent hors de leur fenêtre, ceux de la nouvelle montent à leur place
-  // (verbe : compléter) ; la photo se découvre de bas en haut sur la précédente. Seul le visiteur change la situation
-  // (clic sur un choix ou balayage) : aucune avance automatique, donc ni jauge ni Pause.
+  // (verbe : compléter) ; la photo se découvre de bas en haut sur la précédente.
   const racine = document.querySelector<HTMLElement>('[data-ouverture]');
   if (racine) {
     const groupe = racine.querySelector<HTMLElement>('[data-choix-groupe]')!;
@@ -136,7 +137,26 @@ function blocs(fin: string): string[] {
       document.dispatchEvent(new CustomEvent('d14:situation', { detail: { id: b.dataset.choix, fin: b.dataset.finTexte, service: b.dataset.serviceNom } }));
     }
 
-    boutons.forEach((b, i) => b.addEventListener('click', () => choisir(i)));
+    // Avance automatique (d14-01) : la jauge du choix pressé dure 5 s (CSS) ; sa fin fait avancer d'une situation.
+    // Suspendue au survol du héros, au focus dans les choix, hors de l'écran ; Pause la fige ; un choix l'arrête.
+    const pause = racine.querySelector<HTMLButtonElement>('[data-pause]');
+    const suspensions = new Set<string>();
+    const suspendre = (motif: string, oui: boolean) => { oui ? suspensions.add(motif) : suspensions.delete(motif); racine.classList.toggle('est-suspendu', suspensions.size > 0); };
+    const arreter = () => { racine.dataset.avance = 'arret'; if (pause) pause.hidden = true; };
+    if (!reduit.matches && pause) {
+      racine.dataset.avance = 'marche';
+      pause.hidden = false;
+      pause.addEventListener('click', () => { const p = pause.getAttribute('aria-pressed') !== 'true'; pause.setAttribute('aria-pressed', String(p)); suspendre('pause', p); });
+      racine.addEventListener('pointerenter', (ev) => { if ((ev as PointerEvent).pointerType === 'mouse') suspendre('survol', true); });
+      racine.addEventListener('pointerleave', () => suspendre('survol', false));
+      liste.addEventListener('focusin', () => suspendre('focus', true));
+      liste.addEventListener('focusout', (ev) => { if (!liste.contains((ev as FocusEvent).relatedTarget as Node)) suspendre('focus', false); });
+      new IntersectionObserver(([en]) => suspendre('hors', !en.isIntersecting), { threshold: 0.35 }).observe(racine);
+      liste.addEventListener('animationend', (ev) => { if ((ev as AnimationEvent).animationName === 'd14-jauge' && racine.dataset.avance === 'marche') montrer(courant + 1); });
+      reduit.addEventListener('change', () => { if (reduit.matches) arreter(); });
+    }
+
+    boutons.forEach((b, i) => b.addEventListener('click', () => { arreter(); choisir(i); }));
     // Balayage tactile sur la phrase ou la photo (pas sur la rangée des choix, qui défile) : situation voisine.
     let x0: number | null = null;
     let y0 = 0;
@@ -148,7 +168,7 @@ function blocs(fin: string): string[] {
         if (x0 === null) return;
         const t = ev.changedTouches[0]!; const d = t.clientX - x0;
         x0 = null;
-        if (Math.abs(d) > 48 && Math.abs(d) > Math.abs(t.clientY - y0) * 1.5) choisir(courant + (d < 0 ? 1 : -1));
+        if (Math.abs(d) > 48 && Math.abs(d) > Math.abs(t.clientY - y0) * 1.5) arreter(), choisir(courant + (d < 0 ? 1 : -1));
       }, { passive: true });
     });
   }

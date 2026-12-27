@@ -17,8 +17,9 @@ const toutes = site.realisations ?? [];
 // services, data-services de RangeeRealisations), dans l'ordre des familles.
 const ordre = categories.flatMap((c) => c.services);
 const montres = new Set(toutes.flatMap((r) => [serviceDe(r)?.id, ...(r.photos?.some((p) => site.actifs[p]?.services?.includes('toiture-facade')) ? ['toiture-facade'] : [])]).filter(Boolean));
-const filtres = (site.services ?? []).filter((s) => montres.has(s.id)).sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
-const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
+// Retours EG v3-b (filtres sur une ligne) : un filtre par famille (Construire, Rénover, Aménager) au lieu de six noms longs.
+const filtres = categories.map((c, i) => ({ id: `famille-${i + 1}`, nom: c.nom, services: c.services.filter((x) => montres.has(x)) })).filter((f) => f.services.length);
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte${f.services.map((x) => `:not([data-services~="${x}"])`).join('')} { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane}
   description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
@@ -28,7 +29,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .range
       <h1>Réalisations</h1>
       <p class="chapeau">{fr('Maison en brique, annexes, bâtiment ancien, combles, salle de bain ou abords : ouvrez une réalisation pour voir ses photos et les travaux menés.')}</p>
       <fieldset class="registre__filtres">
-        <legend class="sr-only">{fr('Filtrer par service')}</legend>
+        <legend class="sr-only">{fr('Filtrer par famille de travaux')}</legend>
         <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Toutes')}</span></label>
         {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
       </fieldset>
@@ -48,7 +49,9 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .range
   .registre :global(.rangee__tete) { display: none; }
   .registre :global(.rangee__piste) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); overflow: visible; row-gap: 2.5rem; }
   /* Révision 2 : trois colonnes au bureau (neuf cartes = trois rangées pleines), filets de teinte retirés (sans légende). */
-  @media (min-width: 900px) { .registre :global(.rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .registre :global(.rangee__lien img) { aspect-ratio: 4 / 3; } }
+  @media (min-width: 900px) { .registre :global(.rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .registre :global(.rangee__lien img) { aspect-ratio: 4 / 3; }
+  @media (max-width: 599px) { .registre__filtres { min-width: 0; max-width: calc(100% + 2 * var(--marge)); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); } .registre__filtres label { flex: none; padding-inline: 0.75rem; } }
   /* Défauts communs : filtres en boutons, radio masqué mais toujours accessible au clavier. */
   label:has(> input[type='radio']) { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
   label > input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }

@@ -16,8 +16,8 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const lignes = (site.realisations ?? []).map((r) => ({ r, s: serviceDe(r), tous: servicesDe(r) }));
 const presents = new Map(lignes.flatMap((l) => l.tous).map((x) => [x.id, x]));
 const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => presents.get(id)).filter((x) => !!x) })).filter((g) => g.services.length);
-// d10-10 : une rangée de trois onglets (Tous · Dehors · Dedans, avec leur nombre) puis une liste « Service » qui affine.
-// Les onglets filtrent en CSS seul (:has) ; la liste demande le script (sans script, elle est masquée).
+// d10-10 (revue b) : un seul système de filtre, une rangée de trois onglets (Tous · Dehors · Dedans), sans compteur ni
+// liste déroulante ; filtre en CSS seul (:has). Les cartes portent déjà le service.
 const coteDe = (l: (typeof lignes)[number]) => coteRealisation(l.s?.id)?.toLowerCase() ?? '';
 const onglets = [{ id: 'tous', nom: 'Tous', n: lignes.length }, ...groupes.map((g) => ({ id: g.nom.toLowerCase(), nom: g.nom, n: lignes.filter((l) => coteDe(l) === g.nom.toLowerCase()).length }))];
 const regles = groupes.map((g) => `.registre:has(#filtre-${g.nom.toLowerCase()}:checked) .registre__carte:not([data-cote="${g.nom.toLowerCase()}"]) { display: none; }`).join('\n');
@@ -34,16 +34,8 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
         <div class="registre__filtres" id="filtres">
           <fieldset class="registre__onglets">
             <legend class="sr-only">{fr('Côté de la maison')}</legend>
-            {onglets.map((o) => <label><input type="radio" name="filtre" id={`filtre-${o.id}`} value={o.id} checked={o.id === 'tous'} /> <span>{o.nom}</span> <span class="registre__n">{o.n}</span></label>)}
+            {onglets.map((o) => <label><input type="radio" name="filtre" id={`filtre-${o.id}`} value={o.id} checked={o.id === 'tous'} /> <span>{o.nom}</span></label>)}
           </fieldset>
-          <p class="registre__service">
-            <label for="filtre-service">{fr('Service')}</label>
-            <select id="filtre-service" data-service>
-              <option value="">{fr('Tous les services')}</option>
-              {groupes.map((g) => g.services.map((f) => <option value={f!.id} data-cote={g.nom.toLowerCase()}>{f!.nom}</option>))}
-            </select>
-          </p>
-          <p class="registre__compte" aria-live="polite" data-compte>{fr(`${lignes.length} chantiers`)}</p>
         </div>
       </div>
     </section>
@@ -54,7 +46,7 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
           {lignes.map(({ r, s, tous }) => (
             <li class="registre__carte" data-cote={coteDe({ r, s, tous })} data-service={s?.id} data-services={tous.map((x) => x.id).join(' ')}>
               <a href={u(`/realisations/${r.slug}/`)}>
-                {photosFiche(r)[0] && <Photo src={photosFiche(r)[0]} sizes="(min-width: 1200px) 27rem, (min-width: 820px) 50vw, 100vw" />}
+                {photosFiche(r)[0] && <Photo src={photosFiche(r)[0]} sizes="(min-width: 1200px) 36rem, (min-width: 820px) 60vw, 130vw" />}
                 <h3>{r.titre}</h3>
                 {tous.length > 0 && <p>{tous.map((x) => x.nom).join(' · ')}</p>}
               </a>
@@ -68,23 +60,6 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
     </section>
   </div>
   <style is:inline set:html={regles}></style>
-  <script>
-    // d10-10 : onglets (CSS) + liste Service (script) ; plus de barre collante. Le compte suit les cartes visibles.
-    const grille = document.querySelector<HTMLElement>('[data-grille]');
-    const compte = document.querySelector<HTMLElement>('[data-compte]');
-    const choix = document.querySelector<HTMLSelectElement>('[data-service]');
-    const maj = () => {
-      if (!grille || !compte || !choix) return;
-      const cote = (document.querySelector<HTMLInputElement>('input[name="filtre"]:checked')?.value) ?? 'tous';
-      [...choix.options].forEach((o) => { o.hidden = !!o.dataset.cote && cote !== 'tous' && o.dataset.cote !== cote; });
-      if (choix.selectedOptions[0]?.hidden) choix.value = '';
-      [...grille.children].forEach((c) => { (c as HTMLElement).hidden = !!choix.value && !(c as HTMLElement).dataset.services?.split(' ').includes(choix.value); });
-      const n = [...grille.children].filter((c) => getComputedStyle(c).display !== 'none').length;
-      compte.textContent = `${n} chantier${n > 1 ? 's' : ''}`;
-    };
-    document.querySelectorAll<HTMLInputElement>('input[name="filtre"]').forEach((i) => i.addEventListener('change', maj));
-    choix?.addEventListener('change', maj);
-  </script>
 </Base>
 
 <style>
@@ -92,15 +67,9 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
   .registre__onglets { display: flex; border: 0; padding: 0; margin: 0; min-width: 0; border-bottom: 2px solid var(--c-accent); }
   .registre__onglets label { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 48px; padding: 0 1.1rem; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
   .registre__onglets label:has(:checked) { background: var(--c-accent); color: var(--c-sur-accent); box-shadow: none; }
-  .registre__n { font-weight: 400; letter-spacing: 0; opacity: 0.8; }
-  .registre__service { display: none; align-items: center; gap: 0.6rem; margin: 0; }
-  :global(html.js) .registre__service { display: flex; }
-  .registre__service label { font-size: 1.0625rem; font-weight: 600; }
-  .registre__service select { flex: 1; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 2.25rem 0 0.75rem; font: inherit; font-size: 1.0625rem; color: var(--c-texte); background: transparent; border: 1px solid var(--c-texte); border-radius: 0; }
-  .registre__compte { margin: 0 0 0 auto; font-weight: 600; align-self: center; }
   .registre__grille { scroll-margin-top: calc(var(--entete-h, 4.5rem) + 1rem); }
   .registre__carte[hidden] { display: none; }
-  @media (max-width: 639px) { .registre__onglets { width: 100%; } .registre__service { width: 100%; } .registre__onglets label { flex: 1; justify-content: center; padding-inline: 0.5rem; } .registre__compte { margin-left: 0; } }
+  @media (max-width: 639px) { .registre__onglets { width: 100%; } .registre__onglets label { flex: 1; justify-content: center; padding-inline: 0.5rem; } }
   .registre__grille { display: grid; gap: calc(var(--u) * 3) calc(var(--u) * 2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
   .registre__carte a { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
   .registre__carte :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

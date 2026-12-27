@@ -44,12 +44,13 @@ export const PHOTO_INCLUS: Record<string, Record<number, string>> = {
 };
 
 /** Couverture des six réalisations de l'accueil, hors des photos des bandes. */
+// Revue b (d03-06) : une pièce maîtresse finie (l'annexe bardée) et quatre vignettes ; la maison à baie cintrée par sa
+// façade aux menuiseries posées, plus sous échafaudage.
 export const ACCUEIL: Record<string, string> = {
-  'maison-brique-baie-cintree': f('neuf-04'),
+  'annexe-bois-terrasse': f('annexe-05'),
+  'maison-brique-baie-cintree': f('neuf-01'),
   'batiment-en-pierre': f('transformation-03'),
-  'annexe-brique-foncee': f('annexe-02'),
   'salle-de-bain-sous-toiture': f('sanitaire-05'),
-  'terrasses-et-allees': f('terrasse-03'),
   'garage-et-piscine': f('garage-piscine-08'),
 };
 

@@ -10,13 +10,13 @@ import Photo from '../../components/Photo.astro';
 import { INCLUS } from '../../data/pages';
 import FilAriane from '../../components/FilAriane.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, tel, parcoursPrincipal } from '../../data/site';
 import { coteDe } from '../../data/categories';
 import { photoService, photoInterieure } from '../../data/photos';
 import { serviceDe, servicesDe } from '../../data/metier';
 import { preparationService, questionsService, conseilDemande } from '../../data/pages';
 import type { Service } from '../../data/types';
-import { fr, liste } from '../../lib/fr';
+import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -37,7 +37,11 @@ const liees = propres.length ? propres : (site.realisations ?? []).filter((r) =>
 const inclus = (INCLUS[s.id] ?? s.inclus ?? []).map((t) => fr(t));
 const prep = preparationService(s.id);
 const cote = coteDe(s.id);
-const photo = photoService[s.id] ?? null;
+// d10-09 : la photo du héros n'est jamais la couverture d'une carte de la même page ; sinon, une autre photo nette du service.
+const couvertures = new Set(liees.map((slug) => site.realisations?.find((r) => r.slug === slug)?.photos?.[0]).filter(Boolean));
+const candidates = [photoService[s.id], ...(site.realisations ?? []).filter((r) => liees.includes(r.slug)).flatMap((r) => (r.photos ?? []).slice(1))]
+  .filter((p): p is string => !!p && !couvertures.has(p) && (site.actifs[p]?.largeur_max ?? site.actifs[p]?.largeur_source ?? 0) >= 900 && site.actifs[p]?.nettete !== 'floue');
+const photo = candidates.find((p) => site.actifs[p]?.phase === 'fini') ?? candidates[0] ?? photoService[s.id] ?? null;
 const photo2 = photoInterieure[s.id] ?? null;
 const questions = questionsService(s.id);
 const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
@@ -67,19 +71,6 @@ const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
     </div>
   </section>
 
-  {prep && (
-    <section class="section pierre preparer">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Préparer votre demande : ${s.nom.toLowerCase()}`)}</h2>
-        <div class="preparer__colonnes">
-          <div class="preparer__col"><h3>{fr('Ce qu’il faut nous décrire')}</h3><p>{prep.decrire}</p></div>
-          <div class="preparer__col"><h3>{fr('Ce que suit le devis')}</h3><p>{prep.chiffrer}</p></div>
-        </div>
-        <p class="preparer__appel"><a class="bouton bouton--principal" href={devis}>{appel}</a></p>
-      </div>
-    </section>
-  )}
-
   {liees.length > 0 && (
     <section class="section">
       <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations de ce service')} class="en-grille" resume /></div>
@@ -95,25 +86,23 @@ const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
     </section>
   )}
 
+  {/* d10-09 : un seul bloc d'appel, en fin de page, propre au service (ce qu'il faut nous décrire), avec le téléphone. */}
   <section class="section pierre fin">
-    <div class="enveloppe pile">
-      <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
-      <p>{conseilDemande}</p>
-      {site.zone?.communes && <p>{fr(`Zone d’intervention : ${liste(site.zone.communes)}.`)}</p>}
-      <div class="actions"><a class="bouton bouton--principal" href={devis}>{appel}</a></div>
+    <div class="enveloppe fin__corps">
+      <h2 class="section__titre">{fr(`Votre projet : ${s.nom.toLowerCase()}`)}</h2>
+      <p class="fin__phrase">{prep?.decrire ?? conseilDemande}</p>
+      <p class="fin__actions"><a class="bouton bouton--principal" href={devis}>{appel}</a>{tel && <a class="fin__tel" href={tel.href}>{tel.texte}</a>}</p>
     </div>
   </section>
 </Base>
 
 <style>
-  /* d10-02 : la section ardoise porte un titre et deux colonnes propres au service (filet mousse en tête). */
-  .preparer .section__titre { font-size: clamp(2rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.05; max-width: 26ch; }
-  .preparer__colonnes { display: grid; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
-  .preparer__col { border-top: 2px solid #8DBA6E; padding-top: calc(var(--u) * 1.5); }
-  .preparer__col h3 { font-family: var(--f-titre); font-weight: 400; font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2.1rem); line-height: 1.1; margin: 0 0 0.5rem; }
-  .preparer__col p { font-size: 1.0625rem; line-height: 1.55; max-width: 46ch; margin: 0; }
-  .preparer__appel { margin-top: calc(var(--u) * 3); }
-  @media (min-width: 900px) { .preparer__colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 5); } }
+  .fin__corps { display: grid; gap: calc(var(--u) * 1.5); justify-items: start; }
+  .fin__corps .section__titre { margin: 0; max-width: 24ch; }
+  .fin__phrase { font-size: var(--t-m); max-width: 52ch; }
+  .fin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin-top: calc(var(--u) * 0.5); }
+  .fin__tel { font-family: var(--f-titre); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); line-height: 1.1; color: inherit; text-decoration: none; white-space: nowrap; }
+  .fin__tel:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-color: #8DBA6E; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   @media (min-width: 900px) {
     .entree--droite { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .entree--droite .entree__texte { grid-column: 2; grid-row: 1; }

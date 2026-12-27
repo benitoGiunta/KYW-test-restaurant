@@ -16,7 +16,7 @@ const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), lis
   {volets.map((v, i) => (
     <section class="volet" aria-label={nomCategorie(v)}>
       <div class="volet__photo">
-        <Photo src={v.src} sizes={mode === 'ouverture' ? '(min-width: 900px) 45vw, (min-width: 600px) 40vw, 60vw' : '(min-width: 900px) 45vw, 100vw'} prioritaire={i === 0 && mode === 'ouverture'} position={v.position} />
+        <Photo src={v.src} sizes={mode === 'ouverture' ? '(min-width: 900px) 60vw, 130vw' : '(min-width: 900px) 45vw, 100vw'} prioritaire={i === 0 && mode === 'ouverture'} position={v.position} />
       </div>
       <div class="volet__bande">
         <p class="sur-titre-categorie volet__categorie">{nomCategorie(v)}</p>
@@ -28,6 +28,21 @@ const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), lis
               : s!.inclus && <ul class="volet__inclus">{s!.inclus.map((x) => <li>{x}</li>)}</ul>}
           </div>
         ))}
+        {/* Retours EG v3-b (d09-02) : au survol ou au focus (≥ 1200 px, pointeur fin), le volet s'élargit et révèle, posé
+            sur le pied de sa photo, ce que chaque service comprend (résumé, trois travaux inclus, lien) ; au repos, la
+            bande ne porte que la catégorie et les deux noms. Dessous et au toucher, les résumés restent écrits. */}
+        {mode === 'ouverture' && (
+          <div class="volet__plus">
+            {v.liste.map((s) => (
+              <div class="volet__plus-service">
+                <p class="volet__plus-nom">{s!.nom}</p>
+                {s!.resume && <p>{s!.resume}</p>}
+                {s!.inclus && <ul class="volet__plus-inclus">{s!.inclus.slice(0, 3).map((x) => <li>{x}</li>)}</ul>}
+                <a class="volet__plus-lien" href={u(`/services/${s!.id}/`)}>{`Voir le service`}<span aria-hidden="true"> →</span></a>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   ))}
@@ -53,17 +68,15 @@ const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), lis
   .volet__resume p { padding-top: 0.15rem; color: #E9DDE5; }
   /* Révision final3 (F2 usabilité, 390/360) : sous 900 px, chaque volet devient une rangée (photo en bande à gauche,
      services à droite) : les six services tiennent dans le premier écran ; sous 600 px, noms seuls (résumés sur la page). */
+  /* Retours EG v3-b (d09-06) : sous 900 px, trois volets pleine largeur empilés, photo en 16:9 et bande aubergine
+     dessous (catégorie, deux noms, résumés) : l'idée des trois panneaux reste lisible. */
   @media (max-width: 899.98px) {
-    .triptyque--ouverture .volet { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); grid-template-rows: auto; }
-    .triptyque--ouverture .volet__photo { height: auto; min-height: 9rem; max-height: none; }
-    .triptyque--ouverture .volet__bande { border-top: 0; border-left: 2px solid #22101F; padding: 0.75rem var(--marge) 0.8rem 1rem; gap: 0.4rem; }
+    .triptyque--ouverture .volet__photo { height: auto; aspect-ratio: 16 / 9; min-height: 0; max-height: none; }
+    .triptyque--ouverture .volet__bande { padding: 0.9rem var(--marge) 1.1rem; gap: 0.45rem; }
+    .triptyque--ouverture .volet__nom { font-size: 1.3125rem; }
   }
-  @media (max-width: 599.98px) {
-    .triptyque--ouverture .volet__resume { display: none; }
-    .triptyque--ouverture .volet__nom { font-size: 1.25rem; }
-    .triptyque--ouverture .volet__bande { padding-block: 0.6rem 0.65rem; gap: 0.3rem; }
-    .triptyque--ouverture .volet__nom a { min-height: 24px; }
-  }
+  .volet__plus { display: none; }
+  .volet__bande { position: relative; }
   .volet__inclus { display: grid; gap: 0.15rem; padding-top: 0.35rem; color: #E4D5DF; }
 
   @media (min-width: 900px) {
@@ -71,11 +84,22 @@ const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), lis
     .triptyque--ouverture .volet { grid-row: span 2; grid-template-rows: subgrid; }
     /* Révision final2 : la photo remplit toute la rangée (max-height 46svh laissait ~44 px d'aplat vide au-dessus de la bande). */
     .triptyque--ouverture .volet__photo { height: auto; min-height: 0; max-height: none; }
-    .triptyque--ouverture .volet__bande { padding: 0.8rem var(--marge) 1rem; }
+    .triptyque--ouverture .volet__bande { padding: 0.9rem 2rem 1.1rem; }
     .triptyque--services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .triptyque--services .volet__photo { height: 46svh; }
     .triptyque--services .volet__bande { padding: 1.25rem 1.25rem 2rem; gap: 1rem; }
   }
+  @media (min-width: 1200px) and (hover: hover) {
+    .triptyque--ouverture .volet__resume { display: none; }
+    .triptyque--ouverture .volet__plus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; position: absolute; left: 0; right: 0; bottom: 100%; padding: 1.1rem 2rem 1.25rem; background: rgb(34 16 31 / 0.92); color: #F1ECE3; visibility: hidden; opacity: 0; translate: 0 0.75rem; transition: opacity 0.3s ease 0.1s, translate 0.35s cubic-bezier(0.3, 0.7, 0.2, 1) 0.1s, visibility 0s 0.45s; }
+    .triptyque--ouverture .volet:is(:hover, :focus-within) .volet__plus { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.3s ease 0.15s, translate 0.35s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s, visibility 0s; }
+    .volet__plus-service { display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+    .volet__plus-nom { font-family: var(--f-titre); font-weight: 600; color: #E2B04A; }
+    .volet__plus-inclus { display: grid; gap: 0.1rem; color: #E4D5DF; font-size: 0.9375rem; }
+    .volet__plus-inclus li::before { content: '– '; }
+    .volet__plus-lien { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: #F1ECE3; text-decoration-color: #E2B04A; text-underline-offset: 0.18em; }
+  }
+  @media (min-width: 1200px) and (hover: hover) and (prefers-reduced-motion: reduce) { .triptyque--ouverture .volet__plus { transition: none !important; translate: none !important; } }
   @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
     .triptyque--ouverture:has(> .volet:nth-child(1):is(:hover, :focus-within)) { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); }
     .triptyque--ouverture:has(> .volet:nth-child(2):is(:hover, :focus-within)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
@@ -85,10 +109,10 @@ const volets = VOLETS.map((v) => ({ ...v, src: chemin(site.actifs, v.photo), lis
     /* Révision p2 : la bande ne change plus de hauteur au survol (photos fixes) ; les noms gardent la largeur d'un volet
        étroit (1/3,7 du triptyque), donc ne se recoupent pas ; les résumés montent en panneau sur le pied de la photo. */
     .triptyque--ouverture { container-type: inline-size; }
-    .triptyque--ouverture .volet__nom { max-width: calc(100cqi / 3.7 - 2 * var(--marge)); }
+    .triptyque--ouverture .volet__nom { max-width: calc(100cqi / 3.7 - 4rem); }
     /* Révision final3 (F2 usabilité) : chaque description reste écrite sous son nom, à la largeur d'un volet étroit
        (pas de reflux au survol) ; l'ouverture élargit la photo du volet (plus de chantier visible). */
-    .triptyque--ouverture .volet__resume { max-width: calc(100cqi / 3.7 - 2 * var(--marge)); }
+    .triptyque--ouverture .volet__resume { max-width: calc(100cqi / 3.7 - 4rem); }
   }
 
   /* 390 (tactile) : les volets empilés s'ouvrent en largeur quand ils entrent dans l'écran (une fois), les deux noms

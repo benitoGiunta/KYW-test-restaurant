@@ -36,15 +36,21 @@ const seqStyle = (() => {
   const wmax = Math.min(...ps.map((x) => (site.actifs[x]?.largeur_max ?? 1600) / Math.max(1, format(x) / rc)));
   return `--seq-r:${rc.toFixed(3)};--seq-wmax:${Math.floor(wmax)}px`;
 })();
+// Retours EG v3-b (d05-09) : galerie dans l'ordre du chantier (vues en cours d'abord, puis l'ouvrage fini, ordre des
+// données gardé dans chaque groupe) ; mise en page sans case vide (2 + 3, 2 + 2, 3 + 3…).
 const galerie = (r.photos ?? []).filter((p) => !vues.has(p) && (site.actifs[p]?.largeur_max ?? 0) > 200)
   .map((p, i) => ({ p, i, fini: site.actifs[p]?.phase === 'fini' }))
-  .sort((a, b) => Number(b.fini) - Number(a.fini) || a.i - b.i).map((x) => x.p);
+  .sort((a, b) => Number(a.fini) - Number(b.fini) || a.i - b.i).map((x) => x.p);
+const larges = galerie.length % 3 === 2 ? 2 : galerie.length % 3 === 1 ? 4 : 0;
+const sizesGal = (p: string, k: number) => { const fct = Math.max(1, format(p) / (4 / 3)).toFixed(2); return k < larges ? `(min-width: 640px) calc(${fct} * min(50vw, 600px)), calc(${fct} * 100vw)` : `(min-width: 640px) calc(${fct} * min(33vw, 400px)), calc(${fct} * 100vw)`; };
 // Voisines : même service d'abord, puis même teinte, puis les autres (trois au plus).
 const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
 // Révision 2 : voisines du même service seulement (consigne de fiche) ; à défaut, la même teinte.
+// Retours EG v3-b (d05-10) : toujours trois chantiers, le même service d'abord, puis la même teinte, puis les autres.
 const memes = autres.filter((x) => serviceDe(x)?.id === service?.id);
-const memeService = memes.length > 0;
-const liees = (memeService ? memes : autres.filter((x) => fiche(x.slug)?.teinte === f.teinte)).slice(0, 2).map((x) => x.slug);
+const memeTeinte = autres.filter((x) => !memes.includes(x) && fiche(x.slug)?.teinte === f.teinte);
+const liees = [...memes, ...memeTeinte, ...autres.filter((x) => !memes.includes(x) && !memeTeinte.includes(x))].slice(0, 3).map((x) => x.slug);
+const memeService = memes.length >= 3;
 // Galerie courte (1 ou 2 vues) : posée sous le texte du projet, à la largeur de la colonne, au lieu d'une section à moitié vide.
 const galerieCourte = galerie.length > 0 && galerie.length <= 2;
 // Photo d'en-tête en paysage : format naturel (un 4:5 en cover l'agrandirait au-delà de largeur_max).
@@ -77,12 +83,12 @@ const lien = service ? `/contact/?type=${service.id}` : '/contact/';
 
   <section class="section section--serre fond-enduit" data-teinte={f.teinte}>
     <div class="enveloppe fiche__grille">
-      <div class="pile"><h2 class="section__titre">{fr('Le projet')}</h2>{r.texte && <p class="fiche__texte">{r.texte}</p>}<p>{fr(CONTEXTE[r.slug] ?? '')}</p>
+      <div class="pile"><h2 class="section__titre">{fr('Le projet')}</h2>{CONTEXTE[r.slug] ? <p class="fiche__texte">{fr(CONTEXTE[r.slug])}</p> : r.texte && <p class="fiche__texte">{r.texte}</p>}
         {galerieCourte && <ul class="fiche__galerie fiche__galerie--courte" aria-label={fr('En photos')}>{galerie.map((p) => <li style={plafond(p)}><Photo src={p} sizes="(min-width: 900px) 40vw, 100vw" largeurs={[480, 800, 1200]} /></li>)}</ul>}
       </div>
       <div class="pile">
         <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
-        <dl class="fiche__travaux">{f.travaux.map(([t, d]) => <div><dt>{fr(t)}</dt><dd>{fr(d)}</dd></div>)}</dl>
+        <ul class="fiche__travaux">{f.travaux.map(([t]) => <li>{fr(t)}</li>)}</ul>
         {postes.length > 0 && (
           <div class="fiche__postes"><p class="fiche__postes-titre">{fr('Dans nos services')}</p>
             <ul>{postes.map((x) => <li><a href={u(`/services/${x.s!.id}/`)}><span>{x.t}</span><span class="fiche__postes-service">{x.s!.nom} →</span></a></li>)}</ul></div>
@@ -101,14 +107,14 @@ const lien = service ? `/contact/?type=${service.id}` : '/contact/';
     <section class:list={['section', 'section--serre', { 'fond-enduit': !!f.sequence }]}>
       <div class="enveloppe">
         <h2 class="section__titre">{fr('En photos')}</h2>
-        <ul class="fiche__galerie">{galerie.map((p) => <li style={plafond(p)}><Photo src={p} sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, 100vw" largeurs={[480, 800, 1200]} cadre={0.8} /></li>)}</ul>
+        <ul class="fiche__galerie fiche__galerie--mosaique">{galerie.map((p, k) => <li class:list={[{ 'fiche__galerie-large': k < larges }]}><Photo src={p} sizes={sizesGal(p, k)} largeurs={[480, 800, 1200]} /></li>)}</ul>
       </div>
     </section>
   )}
 
   {liees.length > 0 && (
     <section class="section section--serre">
-      <div class="enveloppe"><GrandesCartes slugs={liees} titre={memeService ? fr('Dans le même service') : fr('Réalisations voisines')}
+      <div class="enveloppe"><GrandesCartes slugs={liees} rangee ligne="service" titre={memeService ? fr('Dans le même service') : fr('D’autres chantiers')}
         lien={service ? { libelle: fr(`Tout le service ${service.nom.charAt(0).toLowerCase()}${service.nom.slice(1)}`), href: `/services/${service.id}/` } : null} /></div>
     </section>
   )}
@@ -145,10 +151,12 @@ const lien = service ? `/contact/?type=${service.id}` : '/contact/';
   .fiche__grille { display: grid; gap: 2.5rem; }
   @media (min-width: 900px) { .fiche__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .fiche__texte { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.35; }
-  .fiche__travaux > div { display: grid; gap: 0.3rem; padding-block: 0.9rem; border-bottom: 1px solid var(--c-ligne); }
-  .fiche__travaux > div:first-child { border-top: 4px solid var(--teinte); }
-  .fiche__travaux dt { font-family: var(--f-titre); font-size: var(--t-m); }
-  .fiche__travaux dd { margin: 0; max-width: 52ch; }
+  .fiche__travaux { margin: 0; padding: 0; list-style: none; }
+  .fiche__travaux li { padding-block: 0.8rem; border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: var(--t-m); }
+  .fiche__travaux li:first-child { border-top: 4px solid var(--teinte); }
+  .fiche__galerie.fiche__galerie--mosaique { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .fiche__galerie.fiche__galerie--mosaique { grid-template-columns: repeat(6, minmax(0, 1fr)); } .fiche__galerie--mosaique li { grid-column: span 2; } .fiche__galerie--mosaique li.fiche__galerie-large { grid-column: span 3; } }
+  .fiche__galerie.fiche__galerie--mosaique :global(img) { aspect-ratio: 4 / 3; }
   .fiche-tete__photo--paysage :global(img) { aspect-ratio: auto; height: auto; max-height: none; }
   .fiche__galerie.fiche__galerie--courte { margin-top: 1rem; grid-template-columns: minmax(0, 1fr); }
   .fiche__galerie.fiche__galerie--courte :global(img) { aspect-ratio: auto; height: auto; }

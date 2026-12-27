@@ -9,6 +9,7 @@ import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
 import { serviceDe } from '../data/metier';
+import { floue } from '../data/pages';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -20,11 +21,16 @@ interface Props {
   tout?: { libelle: string; href: string } | null;
   max?: number;
   class?: string;
+  sauf?: string | null;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, sauf = null } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
+// Retours EG v3-b : une couverture plafonnée sous 640 px utiles (portrait de la grange) cède la place à une autre vue
+// nette du même chantier, jamais à la photo déjà en tête de page (`sauf`).
+const largeurUtile = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
+const couverture = (r: Realisation) => largeurUtile(r.photos![0]) >= 640 ? r.photos![0] : (r.photos!.find((p) => p !== sauf && largeurUtile(p) >= 640 && !floue(p)) ?? r.photos![0]);
 const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
 ---
 {liste.length > 0 && (
@@ -40,11 +46,12 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
     </div>
     <ul class="rangee__piste" id={id} aria-labelledby={titre ? `${id}-titre` : undefined}>
       {liste.map((r) => (
-        <li class="rangee__carte">
+        <li class="rangee__carte" style={largeurUtile(couverture(r)) < 900 ? `--lmax:${Math.round(largeurUtile(couverture(r)) * 1.12)}px` : undefined}>
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos![0]} sizes={liste.length === 1 ? "(min-width: 1024px) 52vw, (min-width: 640px) 90vw, 85vw" : liste.length === 2 ? "(min-width: 640px) 45vw, 85vw" : "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw"} class="rangee__photo" />
+            <Photo src={couverture(r)} sizes={liste.length === 1 ? "(min-width: 1024px) 1000px, (min-width: 640px) 80vw, 110vw" : liste.length === 2 ? "(min-width: 640px) 60vw, 110vw" : "(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw"} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(serviceDe(r) || r.commune) && <p class="rangee__meta">{[serviceDe(r)?.nom, r.commune].filter(Boolean).join(' · ')}</p>}
+            {liste.length === 1 && <span class="rangee__voir" aria-hidden="true">{fr('Voir le chantier')}&nbsp;→</span>}
           </a>
         </li>
       ))}
@@ -62,8 +69,10 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
   @media (min-width: 1024px) {
     .rangee[data-n='2'] { --rangee-n: 2; }
     .rangee[data-n='2'] .rangee__lien :global(img) { aspect-ratio: 16 / 9; }
-    .rangee[data-n='1'] .rangee__lien { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 3); align-items: end; }
-    .rangee[data-n='1'] .rangee__lien :global(img) { grid-row: span 2; aspect-ratio: 16 / 9; }
+    /* Retours EG v3-b (d08-03) : carte seule horizontale, photo sur 7 colonnes, nom, service et lien alignés en haut. */
+    .rangee[data-n='1'] .rangee__lien { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto auto 1fr; column-gap: calc(var(--u) * 3); row-gap: 0.5rem; align-items: start; align-content: start; }
+    .rangee[data-n='1'] .rangee__lien :global(img) { grid-row: 1 / -1; aspect-ratio: 16 / 9; }
+    .rangee[data-n='1'] .rangee__lien > :not(img) { grid-column: 2; align-self: start; }
   }
   .rangee__tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--u); }
   .rangee__tete .section__titre { margin-bottom: 0; }
@@ -73,17 +82,20 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
   .rangee__piste { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--rangee-n) - 1) * var(--rangee-gap)) / var(--rangee-n)); gap: var(--rangee-gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 0.5rem; }
   .rangee__carte { scroll-snap-align: start; min-width: 0; }
   .rangee__lien { display: grid; gap: 0.5rem; color: inherit; text-decoration: none; }
-  .rangee__lien :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .rangee__lien :global(img) { width: 100%; max-width: var(--lmax, 100%); aspect-ratio: 4 / 3; object-fit: cover; }
   .rangee__nom { font-size: var(--t-m); line-height: 1.2; margin: 0; }
   .rangee__meta { font-size: var(--t-petit); color: var(--c-discret); }
   .rangee__lien:hover .rangee__nom, .rangee__lien:focus-visible .rangee__nom { text-decoration: underline; text-underline-offset: 0.15em; }
   .rangee__bouton[hidden] { display: none !important; }
   /* Carte seule (correction collection v3) : présentée en large, photo 3:2 à gauche, nom et service à droite. */
   .rangee--seule .rangee__piste { grid-auto-columns: 100%; overflow-x: visible; }
+  .rangee__voir { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
   @media (min-width: 640px) {
-    .rangee--seule .rangee__lien { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-content: end; column-gap: calc(var(--u, 0.5rem) * 3); }
+    /* Retours EG v3-b (d08-03) : carte horizontale, photo sur 7 colonnes ; nom, service et lien alignés en haut. */
+    .rangee--seule .rangee__lien { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; align-content: start; column-gap: calc(var(--u, 0.5rem) * 3); }
     .rangee--seule .rangee__lien :global(img) { grid-row: 1 / span 3; aspect-ratio: 3 / 2; }
-    .rangee--seule .rangee__lien > :not(img) { grid-column: 2; align-self: end; }
+    .rangee--seule .rangee__lien > :not(img) { grid-column: 2; align-self: start; }
+    .rangee--seule .rangee__nom { font-size: var(--t-l); }
   }
 </style>
 

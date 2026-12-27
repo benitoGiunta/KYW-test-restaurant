@@ -201,3 +201,15 @@ const TRAVAUX: Record<string, [string, string][]> = {
   ],
 };
 export const travauxDe = (slug: string) => TRAVAUX[slug]?.map(([id, t]) => ({ id, texte: fr(t) })) ?? null;
+
+/** Retours EG v3-b (d08-08) : galerie d'une fiche dans l'ordre du chantier, l'ouvrage le plus avancé en dernier ;
+ * légende réduite à la phase (sujet d'actifs.json), sans le nom du chantier. Hors table : vues en cours d'abord. */
+const ORDRE_GALERIE: Record<string, string[]> = { 'annexe-brique-foncee': ['annexe-07', 'annexe-06', 'annexe-03', 'annexe-02'] };
+const PHASE: Record<string, string> = { 'annexe-07': 'Élévation en blocs', 'annexe-06': 'Portique en acier', 'annexe-03': 'Parement posé', 'annexe-02': 'Volume en U fermé' };
+export const ordonnerGalerie = (slug: string, photos: string[]) => photos.map((p, i) => ({ p, i })).sort((a, b) => {
+  const o = ORDRE_GALERIE[slug];
+  const ra = o ? (o.indexOf(id(a.p)) + 1 || 99) : (enCoursBrut(a.p) ? 0 : 1);
+  const rb = o ? (o.indexOf(id(b.p)) + 1 || 99) : (enCoursBrut(b.p) ? 0 : 1);
+  return ra - rb || a.i - b.i;
+}).map((x) => x.p);
+export const legendePhase = (src: string) => (PHASE[id(src)] ? fr(PHASE[id(src)]) : legendeOuvrage(src));

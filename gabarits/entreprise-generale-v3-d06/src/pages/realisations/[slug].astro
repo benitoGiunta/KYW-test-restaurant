@@ -11,6 +11,7 @@ import type { Realisation } from '../../data/types';
 import { travaux } from '../../data/travaux';
 import { conseils } from '../../data/pages';
 import { fr } from '../../lib/fr';
+import { format } from '../../data/format';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -25,7 +26,11 @@ const [premiere, ...toutes] = r.photos ?? [];
 const galerie = toutes.filter((p) => site.actifs[p]?.cadre !== 'exclure_grand_format');
 const lmax = (p: string) => { const a = site.actifs[p]; return Math.min(a?.largeur_max ?? 1600, a?.floue ? 320 : 1600); };
 const borne = (p: string) => `--lmax:${lmax(p)}px`;
-const lmaxUne = premiere ? Math.min(site.actifs[premiere]?.largeur_max ?? 1600, site.actifs[premiere]?.floue ? 600 : 1600) : 0;
+// Retours EG v3-b (d06-02) : une case 4:3 en cover ne dépasse jamais largeur_max ÷ max(1, format ÷ 4:3).
+const fx = (p: string) => Math.max(1, format(p) / (4 / 3));
+const caseMax = (p: string) => Math.floor(lmax(p) / fx(p));
+const lmaxUne0 = premiere ? Math.min(site.actifs[premiere]?.largeur_max ?? 1600, site.actifs[premiere]?.floue ? 600 : 1600) : 0;
+const lmaxUne = premiere ? Math.floor(lmaxUne0 / fx(premiere)) : 0;
 const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id === service?.id);
 const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id !== service?.id && categorieDeRealisation(x).id === c.id);
 const voisines = [...liees, ...autres].slice(0, 3).map((x) => x.slug);
@@ -60,7 +65,7 @@ const nG = grandes.length;
 const cols = nG <= 3 ? Math.max(nG, 1) : nG === 4 ? 2 : 3;
 const reste = nG % cols || cols;
 const span = (i: number) => (i >= nG - reste ? 6 / reste : 6 / cols);
-const largeurGrille = Math.min(...grandes.map((p, i) => (lmax(p) * 6) / span(i)), 99999);
+const largeurGrille = Math.min(...grandes.map((p, i) => (caseMax(p) * 6) / span(i)), 99999);
 const lPetite = Math.min(...petites.map(lmax), 99999);
 const depart = [premiere, ...chrono].find((p) => p && rang(p) === 0) ?? null;
 const arrivee = [premiere, ...chrono].find((p) => p && rang(p) === 3) ?? null;
@@ -76,6 +81,12 @@ for (const p of [...petites, ...grandes]) {
 }
 // Galerie de plusieurs chantiers (actifs.json `chantier`) : pas de titre « dans l'ordre du chantier ».
 const nbChantiers = new Set(grandes.map((p) => site.actifs[p]?.chantier ?? p)).size;
+// Retours EG v3-b (d06-10) : un seul intertitre ; deux phrases de contexte (départ, arrivée ou vue de tête), sans redire la liste.
+const bas = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+const contexte = [
+  depart ? fr(`Au départ, ${bas(court(depart))}.`) : null,
+  arrivee ? fr(`À l’arrivée, ${bas(court(arrivee))}.`) : premiere && premiere !== depart ? fr(`${court(premiere)}.`) : null,
+].filter(Boolean) as string[];
 const titreGalerie = nbChantiers > 1 ? 'En photos, des chantiers de ce type' : 'En photos, dans l’ordre du chantier';
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
@@ -87,7 +98,7 @@ const titreGalerie = nbChantiers > 1 ? 'En photos, des chantiers de ce type' : '
         <h1>{r.titre}</h1>
         {service && <p class="fiche__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
       </div>
-      {premiere && <figure class:list={['fiche__une', { 'cadre-45--haut': RECADRE_HAUT.has(premiere), eclaircie: ECLAIRCIR.has(premiere) }]} style={`--lmax:${lmaxUne}px`}><Photo src={premiere} prioritaire sizes="(min-width: 900px) 45vw, calc(100vw - 2rem)" /></figure>}
+      {premiere && <figure class:list={['fiche__une', { 'cadre-45--haut': RECADRE_HAUT.has(premiere), eclaircie: ECLAIRCIR.has(premiere) }]} style={`--lmax:${lmaxUne}px`}><Photo src={premiere} prioritaire sizes={`(min-width: 900px) calc(${(fx(premiere) * (RECADRE_HAUT.has(premiere) ? 1.3 : 1)).toFixed(2)} * min(45vw, ${lmaxUne}px)), calc(${(fx(premiere) * (RECADRE_HAUT.has(premiere) ? 1.3 : 1)).toFixed(2)} * min(100vw, ${lmaxUne}px))`} /></figure>}
     </div>
   </section>
 
@@ -97,51 +108,46 @@ const titreGalerie = nbChantiers > 1 ? 'En photos, des chantiers de ce type' : '
         <h2 class="section__titre">{fr('Le chantier')}</h2>
         <div class="fiche__chantier">
           <div class="fiche__recit pile">
-            {depart && (<><h3 class="fiche__sous">{fr('Au départ')}</h3><p>{fr(court(depart))}.</p></>)}
-            <h3 class="fiche__sous">{fr(depart ? 'Le projet' : 'Le projet en bref')}</h3>
-            <p class="fiche__texte">{r.texte}</p>
+            {contexte.map((t) => <p class="fiche__texte">{t}</p>)}
             {metiers.length > 0 && (
               <p>{fr('Autres métiers mobilisés sur ce chantier : ')}{metiers.map((m, i) => <>{i > 0 && (i === metiers.length - 1 ? ' et ' : ', ')}<a href={u(`/services/${m!.id}/`)}>{m!.nom.toLowerCase()}</a></>)}.</p>
             )}
-            {arrivee && (<><h3 class="fiche__sous">{fr('À l’arrivée')}</h3><p>{fr(court(arrivee))}.</p></>)}
           </div>
-          <div class="fiche__cote">
-            {faits && (
-              <>
-                <h3 class="fiche__sous">{fr('Ce que nous y avons fait')}</h3>
-                <ul class="fiche__inclus">{faits.map((t) => <li>{t}</li>)}</ul>
-              </>
-            )}
-            {petites.length > 0 && (
-              <ul class="fiche__petites" style={`--lp:${lPetite}px`}>
-                {petites.map((p) => (
-                  <li><figure class:list={{ eclaircie: ECLAIRCIR.has(p) }}>
-                    <Photo src={p} sizes={`${lPetite}px`} />
-                    {(legendes.get(p)?.etape || legendes.get(p)?.texte) && <figcaption>{legendes.get(p)?.etape && <span class="fiche__phase">{fr(legendes.get(p)!.etape!)}</span>} {legendes.get(p)?.texte && fr(legendes.get(p)!.texte!)}</figcaption>}
-                  </figure></li>
-                ))}
-              </ul>
-            )}
-          </div>
+          {faits && (
+            <div class="fiche__cote">
+              <p class="fiche__cote-titre">{fr('Ce que nous y avons fait')}</p>
+              <ul class="fiche__inclus">{faits.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          )}
         </div>
       </div>
     </section>
   )}
 
-  {nG > 0 && (
+  {(nG > 0 || petites.length > 0) && (
     <section class="section plan plan--ombre">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(titreGalerie)}</h2>
-        <ul class="fiche__galerie" style={`--lg:${Math.round(largeurGrille)}px`}>
+        {nG > 0 && <ul class="fiche__galerie" style={`--lg:${Math.round(largeurGrille)}px`}>
           {grandes.map((p, i) => (
-            <li style={`--span:${span(i)};--lmax:${lmax(p)}px`}>
+            <li style={`--span:${span(i)};--lmax:${caseMax(p)}px`}>
               <figure class:list={{ eclaircie: ECLAIRCIR.has(p) }}>
-                <Photo src={p} sizes={`(min-width: 640px) min(${Math.round(span(i) / 6 * 100)}vw, ${lmax(p)}px), min(100vw, ${lmax(p)}px)`} />
+                <Photo src={p} sizes={`(min-width: 640px) calc(${fx(p).toFixed(2)} * min(${Math.round(span(i) / 6 * 100)}vw, ${caseMax(p)}px)), calc(${fx(p).toFixed(2)} * min(100vw, ${caseMax(p)}px))`} />
                 {(legendes.get(p)?.etape || legendes.get(p)?.texte) && <figcaption>{legendes.get(p)?.etape && <span class="fiche__phase">{fr(legendes.get(p)!.etape!)}</span>} {legendes.get(p)?.texte && fr(legendes.get(p)!.texte!)}</figcaption>}
               </figure>
             </li>
           ))}
-        </ul>
+        </ul>}
+        {petites.length > 0 && (
+          <ul class="fiche__petites" style={`--lp:${lPetite}px`}>
+            {petites.map((p) => (
+              <li><figure class:list={{ eclaircie: ECLAIRCIR.has(p) }}>
+                <Photo src={p} sizes={`${lPetite}px`} />
+                {(legendes.get(p)?.etape || legendes.get(p)?.texte) && <figcaption>{legendes.get(p)?.etape && <span class="fiche__phase">{fr(legendes.get(p)!.etape!)}</span>} {legendes.get(p)?.texte && fr(legendes.get(p)!.texte!)}</figcaption>}
+              </figure></li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   )}
@@ -178,7 +184,7 @@ const titreGalerie = nbChantiers > 1 ? 'En photos, des chantiers de ce type' : '
   .fiche__service a { text-underline-offset: 0.16em; text-decoration-color: var(--c-or); }
   .fiche__texte { font-family: var(--f-titre); font-size: var(--t-l); max-width: 44ch; }
   /* Grande photo d'ouverture (4:3), bornée à sa largeur_max. */
-  .fiche__une { margin: 0; aspect-ratio: 4 / 3; overflow: clip; width: 100%; max-width: min(100%, var(--lmax)); box-shadow: 0 18px 40px -18px rgb(30 28 24 / 0.55); }
+  .fiche__une { margin: 0; aspect-ratio: 4 / 3; overflow: clip; width: 100%; max-width: min(100%, var(--lmax)); }
   .fiche__une :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .fiche__une.cadre-45--haut :global(img) { height: 128%; }
   @media (min-width: 900px) { .tete--fiche :global(.tete__grille) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .fiche__une { justify-self: end; } }
@@ -189,7 +195,13 @@ const titreGalerie = nbChantiers > 1 ? 'En photos, des chantiers de ce type' : '
   @media (min-width: 900px) { .fiche__chantier { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 6%; } }
   .fiche__recit .fiche__sous { margin-top: calc(var(--u) * 1); }
   .fiche__recit > p + .fiche__sous { margin-top: calc(var(--u) * 3); }
-  .fiche__cote { display: grid; gap: calc(var(--u) * 2); padding: calc(var(--u) * 3); background: var(--c-creme-ombre); border-top: 3px solid var(--c-or); box-shadow: 0 18px 40px -26px rgb(30 28 24 / 0.45); min-width: 0; }
+  .fiche__cote { display: grid; gap: calc(var(--u) * 1); min-width: 0; }
+  .fiche__cote-titre { font-family: var(--f-titre); font-size: var(--t-l); }
+  .fiche__petites li { max-width: var(--lp); }
+  /* La finition commune élargit une vue seule à 40rem : une petite vue reste à sa largeur (jamais agrandie). */
+  :global(body[data-page='realisation'] main) .fiche__petites > li > figure { max-inline-size: var(--lp) !important; }
+  :global(body[data-page='realisation'] main) .fiche__petites > li { grid-column: auto !important; max-inline-size: var(--lp) !important; }
+  .fiche__chantier + .fiche__petites, .fiche__galerie + .fiche__petites { margin-top: calc(var(--u) * 3); }
   .fiche__petites { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fill, minmax(0, var(--lp))); }
   .fiche__petites figure, .fiche__galerie figure { margin: 0; display: grid; gap: 0.4rem; }
   .fiche__petites :global(img), .fiche__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }

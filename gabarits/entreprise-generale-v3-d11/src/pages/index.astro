@@ -21,10 +21,11 @@ const commune = e.adresse?.commune;
       <div class="panneau__cases ouverture__cases">
         <div class="case ouverture__tete">
           <h1>{fr(`Entreprise générale à ${commune}`)}</h1>
-          <p>{fr(`Construction, rénovation et aménagements, de ${commune} au Brabant wallon.`)}</p>
+          <p>{fr('Construction, rénovation et aménagements, du gros œuvre aux finitions.')}</p>
         </div>
         <div class="case ouverture__travaux">
           <Services categories={categories} titre={null} niveau="h2" />
+          {p && <p class="ouverture__devis-mobile"><a class="bouton bouton--principal" href={u('/contact/')}>{p.libelle_court}</a></p>}
         </div>
         <div class="ouverture__photo">
           <div class="ouverture__vue"><Photo src={OUVERTURE} sizes="(min-width: 900px) 760px, 100vw" prioritaire position="50% 60%" /></div>
@@ -36,7 +37,7 @@ const commune = e.adresse?.commune;
             {e.email && <a class="courriel" href={`mailto:${e.email}`}>{e.email}</a>}
           </p>
           <p class="ouverture__actions">
-            {p && <a class="bouton bouton--principal" href={u('/contact/')}>{p.libelle_court}</a>}
+            {p && <a class="bouton bouton--principal ouverture__devis-bureau" href={u('/contact/')}>{p.libelle_court}</a>}
             <a class="bouton" href="#realisations">{fr('Voir les réalisations')}</a>
           </p>
         </div>
@@ -59,8 +60,8 @@ const commune = e.adresse?.commune;
         <div class="case pile">
           <h2 class="section__titre">{fr('Une entreprise suivie de près')}</h2>
           <dl class="preuves">
-            <div><dt>{fr('Depuis 2010')}</dt><dd>{fr('Inscrite et assujettie à la TVA depuis le 1er août 2010, employeur depuis 2011.')}</dd></div>
-            <div><dt>{fr('Tous les corps de métier')}</dt><dd>{fr('Capacités enregistrées du gros œuvre aux finitions : toiture, menuiserie, carrelage, chauffage, sanitaire et électricité.')}</dd></div>
+            <div><dt>{fr('Depuis 2010')}</dt><dd>{fr('Une entreprise de Malonne, sur les chantiers de la région depuis sa création.')}</dd></div>
+            <div><dt>{fr('Tous les corps de métier')}</dt><dd>{fr('Toiture, menuiserie, carrelage, chauffage, sanitaire et électricité : un seul interlocuteur.')}</dd></div>
             <div><dt>{fr('Un devis détaillé')}</dt><dd>{fr('Sans frais, clair et chiffré poste par poste.')}</dd></div>
           </dl>
         </div>
@@ -81,17 +82,10 @@ const commune = e.adresse?.commune;
         <div class="panneau__cases devis__cases">
           <div class="case pile devis__intro">
             <h2 class="section__titre">{fr('Demandez votre devis')}</h2>
-            {tel && (
-              <p class="devis__joindre">
-                <span class="libelle">{fr('Plutôt de vive voix')}</span>
-                <a class="tel devis__tel" href={tel.href}>{tel.texte}</a>
-                {e.email && <a class="courriel devis__courriel" href={`mailto:${e.email}`}>{e.email}</a>}
-                {e.adresse && <span>{fr(`${e.adresse.rue}, ${e.adresse.cp} ${e.adresse.commune}`)}</span>}
-              </p>
-            )}
             <p>{fr('Dites ce qui doit changer chez vous : nous vous conseillons, puis vous recevez un devis clair et détaillé, sans frais.')}</p>
             <div class="devis__aide"><p class="libelle">{fr('Utile pour chiffrer, si vous les avez')}</p>
               <ul class="devis__liste">{['Plans ou croquis du projet', 'Photos des pièces ou de la façade', 'Période souhaitée pour les travaux'].map((x) => <li>{fr(x)}</li>)}</ul></div>
+            {tel && <p class="devis__joindre">{fr('Ou appelez le')} <a class="tel devis__tel" href={tel.href}>{tel.texte}</a></p>}
           </div>
           <div class="case"><Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse /></div>
         </div>
@@ -108,10 +102,9 @@ const commune = e.adresse?.commune;
   .ouverture__photo { display: grid; grid-template-rows: 3fr 2fr; gap: 3px; min-height: 16rem; background: var(--c-texte); }
   .ouverture__vue { position: relative; overflow: hidden; background: var(--c-fond); }
   .ouverture__vue :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* En-tête de l'accueil : téléphone et devis seulement quand le pied du panneau n'est plus à l'écran (R2, jury p2) */
-  :global(html[data-pied-visible] .entete__appel), :global(html[data-pied-visible] .entete__action) { visibility: hidden; }
-  @media (min-width: 1024px) { :global(html[data-pied-visible] .entete__nav) { translate: var(--decal-nav, 0px) 0; } }
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { :global(.entete__nav) { transition: translate 0.2s ease-out; } }
+  /* d11-02 : l'en-tête complet (liens, téléphone, devis) est le même sur toutes les pages, accueil compris. */
+  .ouverture__devis-mobile { display: none; margin-top: var(--u); }
+  @media (max-width: 1023.98px) { .ouverture__devis-mobile { display: block; } .ouverture__devis-bureau { display: none; } }
   .ouverture__pied { display: flex; flex-wrap: wrap; gap: var(--u) calc(var(--u) * 3); align-items: center; justify-content: space-between; }
   .ouverture__contact { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; max-width: none; }
   .ouverture__contact a { display: inline-flex; min-height: 28px; align-items: center; }
@@ -136,14 +129,14 @@ const commune = e.adresse?.commune;
   .entreprise__capacites li:not(:last-child)::after { content: '·'; padding-inline: 0.5rem; opacity: 0.7; }
   .entreprise__equipe :global(li) { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
   .devis__intro { align-content: start; }
+  @media (min-width: 900px) { .devis__intro { position: sticky; top: calc(var(--entete-h) + var(--u) * 2); align-self: start; } }
   .devis__aide { padding-top: var(--u); border-top: 1px solid var(--c-ligne); }
   .devis__liste { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; }
   .devis__liste li { padding-block: 0.6rem; border-bottom: 1px dashed var(--c-ligne); }
   .devis__liste li::before { content: '→ '; color: var(--c-accent); }
-  /* d11-09 : téléphone juste sous le titre, liste ensuite, plus de trou dans la colonne */
-  .devis__joindre { display: grid; gap: 0.15rem; max-width: none; }
-  .devis__tel { font-size: 1.375rem; font-weight: 700; display: inline-flex; min-height: 44px; align-items: center; justify-self: start; }
-  .devis__courriel { justify-self: start; display: inline-flex; min-height: 28px; align-items: center; }
+  /* d11-07 : une seule ligne d'appel sous la liste (e-mail et adresse restent au pied). */
+  .devis__joindre { max-width: none; padding-top: var(--u); }
+  .devis__tel { font-size: 1.375rem; font-weight: 700; display: inline-flex; min-height: 44px; align-items: center; }
   .devis__intro .section__titre { margin-bottom: calc(var(--u) * 0.5); }
   @media (min-width: 900px) { .devis__cases { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
   /* 390 (cahier, correction F3 jury p1) : en-tête (Appeler, Devis), h1, Travaux, photo, pied */
@@ -153,15 +146,3 @@ const commune = e.adresse?.commune;
     .ouverture__photo { min-height: 0; grid-template-rows: none; grid-template-columns: 3fr 2fr; aspect-ratio: 16 / 9; }
   }
 </style>
-<script>
-  // Navigation calée à droite tant que Appeler / Devis sont masqués (F2 jury final) : translation, sans décalage de mise en page.
-  const nav = document.querySelector<HTMLElement>('.entete__nav'), act = document.querySelector<HTMLElement>('.entete__actions');
-  const caler = () => { if (nav && act) document.documentElement.style.setProperty('--decal-nav', `${Math.max(0, act.offsetLeft + act.offsetWidth - nav.offsetLeft - nav.offsetWidth)}px`); };
-  caler(); addEventListener('resize', caler);
-  const pied = document.querySelector<HTMLElement>('.ouverture__pied');
-  if (pied && 'IntersectionObserver' in window) {
-    const r = pied.getBoundingClientRect();
-    document.documentElement.toggleAttribute('data-pied-visible', r.top < innerHeight && r.bottom > 80);
-    new IntersectionObserver(([x]) => document.documentElement.toggleAttribute('data-pied-visible', x.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(pied);
-  }
-</script>

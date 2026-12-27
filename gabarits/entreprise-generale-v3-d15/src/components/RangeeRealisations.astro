@@ -20,10 +20,13 @@ interface Props {
   tout?: { libelle: string; href: string } | null;
   /** Révision 2 : affiche le texte de la réalisation (données) sous le nom. */
   textes?: boolean;
+  /** Revue b : photos déjà montrées sur la page (la carte prend la suivante du chantier). */
+  eviter?: (string | null | undefined)[];
   max?: number;
   class?: string;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, textes = false, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, textes = false, eviter = [], class: classe } = Astro.props;
+const vue = (r: Realisation) => r.photos!.find((p) => !eviter.includes(p)) ?? r.photos![0];
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -49,7 +52,7 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos![0]} sizes={taillePhoto(r.photos![0])} class="rangee__photo" />
+            <Photo src={vue(r)} sizes={taillePhoto(vue(r))} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
             {textes && r.texte && <p class="rangee__texte">{r.texte}</p>}

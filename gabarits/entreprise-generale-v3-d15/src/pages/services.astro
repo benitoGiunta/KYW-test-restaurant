@@ -3,10 +3,9 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
-import Deroule from '../components/Deroule.astro';
-import { site, e, parcoursPrincipal } from '../data/site';
+import { site, e, parcoursPrincipal, tel } from '../data/site';
 import { categories } from '../data/categories';
-import { PHOTOS_SERVICE, ETAPES_PAGES } from '../data/chantiers';
+import { PHOTOS_SERVICE } from '../data/chantiers';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const principal = parcoursPrincipal();
@@ -26,39 +25,53 @@ const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((i
     </div>
   </section>
 
-  {groupes.map((g, i) => (
-    <section class:list={['section', i % 2 ? 'fouille' : 'creme']}>
-      <div class="enveloppe">
-        <h2 class="section__titre rubrique-titre">{g.nom}</h2>
-        <ul class="liste">
-          {g.services.map((s) => (
-            <li class="liste__service">
-              <div class="liste__cadre">{PHOTOS_SERVICE[s.id]?.[0] && <Photo src={PHOTOS_SERVICE[s.id][0]} sizes="(min-width: 900px) 40vw, 100vw" />}</div>
-              <h3 class="liste__nom"><a href={u(`/services/${s.id}/`)}>{s.nom}<span class="liste__fleche" aria-hidden="true"> →</span></a></h3>
-              {s.inclus && <ul class="liste__inclus">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  ))}
+  {/* Revue b (d15-01) : un sommaire, six cartes groupées par catégorie (photo, nom, ligne de résumé, lien) ; les listes de
+      travaux restent sur chaque page service ; plus de déroulé général en bas de page. */}
+  <section class="section creme">
+    <div class="enveloppe sommaire">
+      {groupes.map((g) => (
+        <div class="sommaire__groupe">
+          <h2 class="sommaire__categorie">{g.nom}</h2>
+          <ul class="sommaire__liste" role="list">
+            {g.services.map((s) => (
+              <li class="carte-service">
+                <a href={u(`/services/${s.id}/`)}>
+                  <span class="carte-service__cadre">{PHOTOS_SERVICE[s.id]?.[0] && <Photo src={PHOTOS_SERVICE[s.id][0]} sizes="(min-width: 900px) 26vw, (min-width: 600px) 46vw, 100vw" />}</span>
+                  <span class="carte-service__nom">{s.nom}<span class="carte-service__fleche" aria-hidden="true"> →</span></span>
+                  {s.resume && <span class="carte-service__resume">{s.resume}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 
   <section class="section terre">
-    <div class="enveloppe">
-      <Deroule titre={fr('Du premier appel au chantier')} etapes={ETAPES_PAGES} appel={{ libelle: appel, href: '/contact/', etape: 0 }} />
+    <div class="enveloppe appel-sommaire">
+      <h2 class="section__titre">{fr('Votre projet touche plusieurs services ?')}</h2>
+      <p class="appel-sommaire__phrase">{fr('Une extension avec sa terrasse, une rénovation avec sa salle de bain : décrivez l’ensemble, le devis reste clair et détaillé, poste par poste.')}</p>
+      <p class="appel-sommaire__actions"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>{tel && <a class="appel-sommaire__tel" href={tel.href}>{tel.texte}</a>}</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .rubrique-titre { border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
-  .liste { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 3); }
-  .liste__service { display: grid; gap: var(--u); align-content: start; }
-  .liste__cadre { overflow: clip; aspect-ratio: 16 / 10; }
-  .liste__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .liste__nom { font-size: var(--t-l); }
-  .liste__nom a { text-decoration: none; }
-  .liste__inclus { color: var(--c-discret); }
-  .liste__inclus li { padding-block: 0.4rem; border-top: 1px solid var(--c-ligne); }
-  @media (min-width: 900px) { .liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sommaire { display: grid; gap: calc(var(--u) * 3); }
+  @media (min-width: 900px) { .sommaire { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sommaire__groupe { display: grid; gap: var(--u); align-content: start; }
+  .sommaire__categorie { font-size: var(--t-m); border-top: 3px solid var(--c-accent); padding-top: 0.6rem; }
+  .sommaire__liste { display: grid; gap: calc(var(--u) * 2); }
+  @media (min-width: 600px) and (max-width: 899px) { .sommaire__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .carte-service a { display: grid; gap: 0.4rem; text-decoration: none; color: inherit; }
+  .carte-service__cadre { display: block; overflow: clip; aspect-ratio: 16 / 10; margin-bottom: 0.3rem; }
+  .carte-service__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 0.5s ease; }
+  .carte-service a:hover .carte-service__cadre :global(img) { scale: 1.03; }
+  .carte-service__nom { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.2; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; transition: text-decoration-color 0.2s; }
+  .carte-service a:is(:hover, :focus-visible) .carte-service__nom { text-decoration-color: var(--c-accent); }
+  .carte-service__resume { color: var(--c-discret); font-size: var(--t-petit); }
+  .appel-sommaire__phrase { max-width: 52ch; margin-bottom: calc(var(--u) * 2); }
+  .appel-sommaire__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .appel-sommaire__tel { font-weight: 600; font-size: 1.0625rem; color: inherit; }
 </style>

@@ -1,4 +1,5 @@
 ---
+import { ratioDe } from '../data/ratio';
 // Ligne défilante de réalisations (v3, règle R7). GARANTIES :
 // - 3 à 6 réalisations (les premières de `site.realisations`, ou `slugs` dans l'ordre), chacune liée à sa page ;
 // - seul le NOM du chantier est en texte principal ; service (`type`) et commune en petit ; aucun libellé descriptif,
@@ -21,11 +22,16 @@ interface Props {
   /** Photo déjà montrée plus haut sur la page : la carte prend alors la suivante. */
   eviter?: string | null;
   class?: string;
+  /** Revue b (d14-09) : sizes propre à la mise en page (largeur peinte en cover). */
+  sizes?: string;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, eviter = null, class: classe } = Astro.props;
+const { sizes = null, slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, eviter = null, class: classe } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
+// Revue b : cadre 4:5 en cover : une photo plus large s'affiche à hauteur × ratio ; sizes le dit, photo par photo.
+const tailleCover = (p: string) => { const r = ratioDe(p); const k = Math.max(1, r / (4 / 3));
+  return `(min-width: 1024px) ${Math.round(30 * k)}vw, (min-width: 640px) ${Math.round(45 * k)}vw, ${Math.round(85 * k)}vw`; };
 const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
 ---
 {liste.length > 0 && (
@@ -43,7 +49,7 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos!.find((ph) => ph !== eviter) ?? r.photos![0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <Photo src={r.photos!.find((ph) => ph !== eviter) ?? r.photos![0]} sizes={sizes ?? tailleCover(r.photos!.find((ph) => ph !== eviter) ?? r.photos![0])} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
           </a>

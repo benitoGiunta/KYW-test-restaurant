@@ -33,6 +33,9 @@ visé ou « toute la collection ». Règles :
 - **Une révision ne défait jamais une décision** : une correction qui retire ce que DECISIONS.md demande (ou réintroduit
   ce qu'il refuse) est refusée et reprise (H03). Un conflit entre une décision et un F0/F1 se signale dans
   `REVISION-*.md` pour la session mère ; il ne se tranche pas en silence.
+- **Exceptions de contrôle** : quand une décision refuse une correction qu'un contrôle strict exige (ex. EG v3 d08,
+  en-tête mobile gardé sur deux lignes), DECISIONS.md la liste sous « Exceptions de contrôle acceptées » (gabarit +
+  nom du contrôle). Ces FAIL-là ne bloquent pas la livraison ; tout autre FAIL bloque.
 - Les décisions sur EG v3 (`data/retours-eg-v3/DECISIONS.md`) valent pour toute nouvelle collection en tant que règles
   générales (G01–G14, G05 refusée) ; leurs détails par site ne s'appliquent qu'à EG v3.
 

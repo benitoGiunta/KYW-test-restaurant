@@ -6,6 +6,7 @@
 // - défilement natif à aimantation (scroll-snap) + boutons Précédent / Suivant (désactivés aux extrémités) ; en bureau,
 //   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
 import Photo from './Photo.astro';
+import { estFloue } from '../data/gabarit';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
 import { fr } from '../lib/fr';
@@ -21,8 +22,12 @@ interface Props {
   class?: string;
   /** Révision final3 (gabarit) : phrase de travaux par chantier, écrite dans sa carte. */
   notes?: Record<string, string> | null;
+  /** Photo déjà en tête de page : jamais reprise en couverture (retours EG v3-b, photo répétée). */
+  sauf?: string | null;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, notes = null } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, notes = null, sauf = null } = Astro.props;
+const base_ = (p?: string | null) => (p ?? '').replace(/^.*\//, '');
+const couverture = (r: Realisation) => (base_(r.photos![0]) !== base_(sauf) ? r.photos![0] : (r.photos!.find((p) => base_(p) !== base_(sauf) && !estFloue(site.actifs, p)) ?? r.photos!.find((p) => base_(p) !== base_(sauf)) ?? r.photos![0]));
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -43,7 +48,7 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos![0]} sizes="(min-width: 1024px) 40vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <Photo src={couverture(r)} sizes="(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw" class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
             {notes?.[r.slug] && <p class="rangee__note">{notes[r.slug]}</p>}

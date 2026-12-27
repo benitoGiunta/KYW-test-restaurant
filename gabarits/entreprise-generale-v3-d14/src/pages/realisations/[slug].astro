@@ -1,4 +1,5 @@
 ---
+import { ratioDe } from '../../data/ratio';
 // Fiche (R6) : situation, titre et service ; contexte ; travaux ; progression (série vérifiée, Sequence) ou galerie ;
 // réalisations liées du même service ; appel.
 import Base from '../../layouts/Base.astro';
@@ -46,6 +47,11 @@ const etats = !sequence && complete.length >= 3 ? complete : null;
 // Photos de moins de 300 px de largeur_max (sources floues de 309 px) : jamais en galerie, elles y seraient agrandies.
 const vues = (sequence ? autres.filter((p) => !serie.some((x) => x.photo === p)) : etats ? (r.photos ?? []).filter((p) => !etats.some((x) => x.photo === p)) : autres).filter((p) => (site.actifs[p]?.largeur_max ?? 9999) >= 300);
 const travaux = TRAVAUX[r.slug]?.map((t) => fr(t)) ?? [];
+// Revue b (d14-07) : galerie dans l'ordre du chantier (phase d'actifs.json, puis ce que montre la photo : fouilles et
+// portique avant l'élévation, l'élévation avant le parement, les vues d'ensemble à la fin) ; légende propre à chaque vue.
+const PHASE: Record<string, number> = { avant: 0, en_cours: 1, fini: 2 };
+const tempsDe = (p: string) => { const t = (site.actifs[p]?.sujet ?? '').toLowerCase(); return /fouille|terrassement|implantation/.test(t) ? 0 : /portique|coffrage|dalle/.test(t) ? 1 : /élévation|gros œuvre|blocs/.test(t) ? 2 : /parement|isolation|isolant/.test(t) ? 3 : 4; };
+const ordonner = (l: string[]) => [...l].sort((a, b) => (PHASE[site.actifs[a]?.phase ?? 'en_cours'] ?? 1) - (PHASE[site.actifs[b]?.phase ?? 'en_cours'] ?? 1) || tempsDe(a) - tempsDe(b));
 // Révision finale (revue de collection, F1 contenu) : la légende d'une vue reprend le sujet d'actifs.json, sans les notes
 // de prise de vue (R11 : rien qui ne décrive que le cadrage) ; la commune, la durée et la contrainte sont null, rien n'est écrit.
 const PRISE_DE_VUE = /premier plan|contre-jour|vue d.ensemble|vue du jardin|vue depuis|vue de face|de dos|big bag|bonbonnes?|en arrière-plan|au loin|ciel|visages?/i;
@@ -55,6 +61,9 @@ const legende = (p: string) => {
   const parts = t.split(/\s*[,;]\s*/).filter((x) => x && !PRISE_DE_VUE.test(x));
   return parts.length ? fr(parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.') : null;
 };
+const tailleVue = (p: string, n: number) => { const r = ratioDe(p); const k45 = Math.max(1, r / (4 / 3)); const k43 = Math.max(1, r / (4 / 3)); const k32 = Math.max(1, r / (16 / 9));
+  return n <= 2 ? `(min-width: 640px) min(37.5rem, ${Math.round(46 * k32)}vw), ${Math.round(100 * k45)}vw` : `(min-width: 1024px) ${Math.round((n >= 4 ? 24 : 32) * k43)}vw, (min-width: 640px) ${Math.round(46 * k43)}vw, ${Math.round(92 * k45)}vw`; };
+const legendeCourte = (p: string) => { const l = legende(p); if (!l) return null; const t = l.replace(/^[^:]*:\s*/, '').replace(/\.$/, '').split(/,\s*/).slice(0, 2).join(', '); return t ? fr(t.replace(/^./, (c) => c.toUpperCase()) + '.') : null; };
 // Ce que couvre aussi le service lié (inclus de donnees.json), en une phrase dans l'appel final.
 const inclus = (service?.inclus ?? []).map((x) => x.charAt(0).toLowerCase() + x.slice(1));
 const duService = (sid: string) => (site.realisations ?? []).filter((x) => x.slug !== r.slug && !horsService(x.slug, sid) && x.photos?.some((p) => site.actifs[p]?.services?.includes(sid))).map((x) => x.slug);
@@ -83,7 +92,7 @@ const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
       <div class="enveloppe pile">
         <h2 class="section__titre">{fr('Le bâtiment en trois temps')}</h2>
         <ol class="etats">{etats.map((x, i) => (
-          <li class="etats__etat"><figure><div class="etats__cadre"><Photo src={x.photo} sizes="(min-width: 900px) min(24rem, 30vw), calc(100vw - 2rem)" prioritaire={i === 0} /></div><figcaption><span class="etats__titre">{fr(x.titre)}</span>{x.texte && <span class="etats__texte">{fr(x.texte)}</span>}</figcaption></figure></li>
+          <li class="etats__etat"><figure><div class="etats__cadre"><Photo src={x.photo} sizes={`(min-width: 900px) ${Math.round(30 * Math.max(1, ratioDe(x.photo) / (4 / 3)))}vw, ${Math.round(100 * Math.max(1, ratioDe(x.photo) / (4 / 3)))}vw`} prioritaire={i === 0} /></div><figcaption><span class="etats__titre">{fr(x.titre)}</span>{x.texte && <span class="etats__texte">{fr(x.texte)}</span>}</figcaption></figure></li>
         ))}</ol>
       </div>
     </section>
@@ -94,8 +103,7 @@ const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
       <div class="deux">
         <h2 class="section__titre">{fr('Le chantier')}</h2>
         <div class="pile">
-          {r.texte && <p class="fiche__texte">{r.texte}</p>}
-          {RECITS[r.slug] && <p>{RECITS[r.slug]}</p>}
+          {RECITS[r.slug] ? <p>{RECITS[r.slug]}</p> : r.texte && <p class="fiche__texte">{r.texte}</p>}
         </div>
       </div>
       {travaux.length > 0 && (
@@ -118,11 +126,11 @@ const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
       <div class="enveloppe pile">
         <h2 class="section__titre">{sequence ? fr('Aussi sur ce chantier') : fr('En images')}</h2>
         <div class:list={['vues', { 'vues--court': vues.length <= 2 }]}>
-        <ul class:list={['grille-photos grille-photos--legendes', { 'grille-photos--paire': vues.length === 4, 'grille-photos--n1': vues.length === 1, 'grille-photos--n2': vues.length === 2 }]}>{vues.map((p, i) => (
+        <ul class:list={['grille-photos grille-photos--legendes', { 'grille-photos--rangee': vues.length >= 3, 'grille-photos--n1': vues.length === 1, 'grille-photos--n2': vues.length === 2 }]}>{ordonner(vues).map((p, i) => (
           <li>
             <figure>
-              <div class="grille-photos__cadre"><Photo src={p} sizes={vues.length <= 2 ? '(min-width: 640px) min(37.5rem, 46vw), 100vw' : '(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw'} /></div>
-              {etatLegende(p) && <figcaption><span class="vue__rang">{fr(ETAT[etatLegende(p)!].replace(/^./, (c) => c.toUpperCase()))}</span></figcaption>}
+              <div class="grille-photos__cadre"><Photo src={p} sizes={tailleVue(p, vues.length)} /></div>
+              {legendeCourte(p) && <figcaption>{legendeCourte(p)}</figcaption>}
             </figure>
           </li>
         ))}</ul>
@@ -169,15 +177,19 @@ const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
   .vue__rang + .vue__sujet { margin-top: 0.15rem; }
   .grille-photos--legendes li { aspect-ratio: auto; overflow: visible; }
   .grille-photos--legendes figure { display: grid; gap: 0.6rem; margin: 0; }
-  .grille-photos__cadre { aspect-ratio: 4 / 5; overflow: clip; }
+  .grille-photos__cadre { aspect-ratio: 4 / 3; overflow: clip; }
   .grille-photos--legendes figcaption { font-size: var(--t-petit); max-width: 40ch; }
   /* Quatre vues : deux rangées de deux (jamais trois plus une orpheline), grille resserrée. */
+  .grille-photos--rangee { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+  .grille-photos--rangee .grille-photos__cadre { aspect-ratio: 4 / 3; }
+  @media (min-width: 1024px) { .grille-photos--rangee { grid-template-columns: repeat(4, minmax(0, 1fr)); } .grille-photos--rangee:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 639px) { .grille-photos--rangee { grid-template-columns: minmax(0, 1fr); } }
   @media (min-width: 640px) { .grille-photos--paire { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 46rem; } }
   /* Une ou deux vues : en grand, jamais une petite photo seule dans une grille de trois. */
   @media (min-width: 640px) {
     .grille-photos--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; }
     .grille-photos--n1 { grid-template-columns: minmax(0, 1fr); max-width: 37.5rem; }
-    .grille-photos--n1 .grille-photos__cadre, .grille-photos--n2 .grille-photos__cadre { aspect-ratio: 3 / 2; }
+    .grille-photos--n1 .grille-photos__cadre, .grille-photos--n2 .grille-photos__cadre { aspect-ratio: 16 / 9; }
   }
   .vue__rang { display: block; font-weight: 600; color: var(--c-discret); }
   .fiche__inclus { display: grid; gap: 0.75rem; }
@@ -185,7 +197,7 @@ const lienDevis = u('/contact/') + (service ? `?type=${service.id}` : '');
   /* Trois états de la grange (révision finale 3, F2 créativité) : section propre, en grand, légendes sous chaque vue. */
   .etats { display: grid; gap: calc(var(--u) * 3); }
   .etats figure { display: grid; gap: 0.75rem; margin: 0; }
-  .etats__cadre { aspect-ratio: 4 / 5; overflow: clip; background: var(--c-profond); }
+  .etats__cadre { aspect-ratio: 4 / 3; overflow: clip; background: var(--c-profond); }
   .etats__cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .etats__titre { display: block; font-family: var(--f-titre); font-size: var(--t-m); font-weight: 700; line-height: 1.2; }
   .etats__texte { display: block; margin-top: 0.3rem; max-width: 36ch; }

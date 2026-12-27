@@ -29,6 +29,13 @@ export function largeurCase(src: string | null | undefined): number {
   return Math.floor(plafond(src) * Math.min(1, 4 / 3 / ratio));
 }
 
+/** Rapport largeur / hauteur du fichier source (actifs.json brut) ; 4:3 par défaut. */
+export function ratioDe(src: string | null | undefined): number {
+  const nom = src?.split('/').pop();
+  const a = (actifs as (Brut & { hauteur_source?: number })[]).find((x) => x.fichier.split('/').pop() === nom);
+  return a?.largeur_source && a?.hauteur_source ? a.largeur_source / a.hauteur_source : 4 / 3;
+}
+
 const ex = (id: string) => fr((exemples as { id: string; matiere: string }[]).find((x) => x.id === id)?.matiere ?? '');
 
 export interface Travail { texte: string; service?: string }

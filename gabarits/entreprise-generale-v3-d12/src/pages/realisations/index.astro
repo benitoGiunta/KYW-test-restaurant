@@ -7,6 +7,7 @@ import { site, parcoursPrincipal } from '../../data/site';
 import { teteDe } from '../../data/photos';
 import { serviceDe } from '../../data/metier';
 import { fr } from '../../lib/fr';
+import { categories } from '../../data/categories';
 import { u } from '../../lib/url';
 
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
@@ -17,9 +18,11 @@ const autres = (site.realisations ?? []).filter((r) => !teteDe(r));
 // Ordre : une grande, trois petites ; les fiches sans photo large restent dans les grilles.
 const grandes = nettes.slice(0, 3);
 const petites = [...nettes.slice(3), ...autres];
-const filtres = services.filter((sv) => (site.realisations ?? []).some((r) => citent(r).includes(sv.id)));
-// Filtre en HTML d'abord : une radio par service, une règle CSS par service (sans JS, le tri marche).
-const regles = filtres.map((sv) => `.index-rea:has(#f-${sv.id}:checked) .fiche:not([data-services~="${sv.id}"]) { display: none; }`).join('\n');
+// Revue b (d12-10) : filtre par catégorie, sur une ligne (Tous, Construire, Rénover, Aménager) ; le service reste sur
+// chaque carte. Une fiche appartient aux catégories des services que ses photos citent. HTML et CSS seuls (:has).
+const catDe = (r: any) => categories.filter((c) => c.services.some((id) => citent(r).includes(id))).map((c) => c.id);
+const filtres = categories.filter((c) => (site.realisations ?? []).some((r) => catDe(r).includes(c.id)));
+const regles = filtres.map((c) => `.index-rea:has(#f-${c.id}:checked) .fiche:not([data-cats~="${c.id}"]) { display: none; }`).join('\n');
 const liste = grandes.flatMap((g, i) => [{ r: g, grande: true }, ...petites.slice(i * 3, i * 3 + 3).map((r) => ({ r, grande: false }))]);
 ---
 <Base title="Réalisations" ariane={ariane} description={fr('Maisons, annexes, rénovations, terrasses et salles de bain : les chantiers en photos, à trier par service.')}>
@@ -28,17 +31,17 @@ const liste = grandes.flatMap((g, i) => [{ r: g, grande: true }, ...petites.slic
   <section class="section index-rea">
     <div class="enveloppe pile">
       <fieldset class="filtres">
-        <legend>{fr('Filtrer par service')}</legend>
+        <legend class="sr-only">{fr('Filtrer par type de travaux')}</legend>
         <div class="boutons">
-          <label class="filtre"><input type="radio" name="service" id="f-tous" value="" checked /><span>{fr('Tous les services')}</span></label>
-          {filtres.map((sv) => <label class="filtre"><input type="radio" name="service" id={`f-${sv.id}`} value={sv.id} /><span>{sv.nom}</span></label>)}
+          <label class="filtre"><input type="radio" name="service" id="f-tous" value="" checked /><span>{fr('Tous')}</span></label>
+          {filtres.map((c) => <label class="filtre"><input type="radio" name="service" id={`f-${c.id}`} value={c.id} /><span>{c.titre}</span></label>)}
         </div>
       </fieldset>
       <ul class="registre">
         {liste.map(({ r, grande }) => (
-          <li class:list={['fiche', { 'fiche--grande': grande }]} data-services={citent(r).join(' ')}>
+          <li class:list={['fiche', { 'fiche--grande': grande }]} data-services={citent(r).join(' ')} data-cats={catDe(r).join(' ')}>
             <a href={u(`/realisations/${r.slug}/`)}>
-              <Photo src={grande ? teteDe(r) : r.photos?.[0]} sizes={grande ? '100vw' : '(min-width: 1024px) 30vw, 100vw'} />
+              <Photo src={grande ? teteDe(r) : r.photos?.[0]} sizes={grande ? '100vw' : '(min-width: 1024px) 36rem, (min-width: 640px) 60vw, 130vw'} />
               <div class="fiche__cartouche">
                 <h2>{r.titre}</h2>
                 {serviceDe(r) && <p>{serviceDe(r)!.nom}</p>}
@@ -67,8 +70,9 @@ const liste = grandes.flatMap((g, i) => [{ r: g, grande: true }, ...petites.slic
   @media (max-width: 639.98px) {
     .filtres { min-width: 0; }
     /* Révision finale 3 (F2 usabilité) : les filtres passent à la ligne, tous les choix restent visibles (plus de rangée coupée). */
-    .filtres .boutons { flex-wrap: wrap; gap: 0.5rem; }
-    .filtre span { padding: 0.25rem 0.75rem; font-size: 0.9375rem; }
+    .filtres .boutons { flex-wrap: nowrap; gap: 0.25rem; }
+    .filtres .filtre { flex: 1 1 auto; }
+    .filtres .filtre span { width: 100%; justify-content: center; padding: 0.25rem 0.35rem; font-size: 0.8125rem; letter-spacing: -0.01em; }
   }
   .filtre input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .filtre span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 2px solid var(--bleu); color: var(--bleu); font-weight: 700; }

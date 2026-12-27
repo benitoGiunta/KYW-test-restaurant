@@ -6,7 +6,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, parcoursPrincipal } from '../../data/site';
-import { categorieDe, nomCategorie, estFloue, CAPACITES, REPERES, TRAVAUX, ratioPhoto } from '../../data/gabarit';
+import { categorieDe, nomCategorie, estFloue, REPERES, TRAVAUX, ratioPhoto, etapesDu } from '../../data/gabarit';
 import { serviceDe } from '../../data/metier';
 import exemples from '../../data/client/exemples.json';
 import type { Service } from '../../data/types';
@@ -23,10 +23,11 @@ const devis = `/contact/?service=${s.id}`;
 const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const cat = categorieDe(s.id);
 const voisin = site.services?.find((x) => x.id !== s.id && cat?.services.includes(x.id)) ?? null;
-const capacites = CAPACITES[s.id] ?? [];
 const depuis = site.certifications?.find((c) => /capacit/i.test(c.nom))?.detail?.match(/depuis le ([^:]+)/)?.[1]?.trim() ?? null;
 const reperes = (REPERES[s.id] ?? []).map((x) => ({ q: fr(x.q), r: (exemples as any[]).find((m) => m.id === x.id)?.matiere as string | undefined })).filter((x) => x.r);
 const objet = s.nom.charAt(0).toLocaleLowerCase('fr') + s.nom.slice(1);
+const annee = depuis?.match(/\d{4}/)?.[0] ?? null;
+const etapes = etapesDu(s.id);
 // Révision p1 : d'abord les chantiers dont c'est le service principal, puis ceux qui en montrent une part.
 const reals = site.realisations ?? [];
 const principales = reals.filter((r) => serviceDe(r)?.id === s.id);
@@ -61,7 +62,7 @@ const notes = Object.fromEntries(faitIci.map((x) => [x.slug, fr(x.lignes.map((t,
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
   <div class:list={['diptyque charnieres', { 'diptyque--etroite': etroite }]} style={s.photo ? styleTete : undefined}>
-    {s.photo && <div class="diptyque__photo"><Photo src={s.photo} sizes={etroite ? `(min-width: 600px) min(${lTete}px, 46vw), min(100vw, ${lTete}px)` : '(min-width: 900px) max(58vw, 120vh), 100vw'} prioritaire /></div>}
+    {s.photo && <div class="diptyque__photo"><Photo src={s.photo} sizes={etroite ? `(min-width: 600px) min(${lTete}px, 46vw), 140vw` : '(min-width: 900px) max(58vw, 120vh), 140vw'} prioritaire /></div>}
     <div class="diptyque__volet plan-aubergine">
       <FilAriane etapes={ariane} />
       {cat && <p class="sur-titre-categorie">{nomCategorie(cat)}</p>}
@@ -77,27 +78,25 @@ const notes = Object.fromEntries(faitIci.map((x) => [x.slug, fr(x.lignes.map((t,
        <div class="pile">
         <h2 class="section__titre">{fr('Pour quels projets')}</h2>
         <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>
-        {capacites.length > 0 && (
-          <p class="capacites"><strong>{fr('Reconnue pour ces travaux')}</strong> {fr(`${capacites.join(' ; ')}. Accès à la profession enregistré à la Banque-Carrefour des Entreprises${depuis ? ` depuis le ${depuis}` : ''}.`)}</p>
-        )}
         {voisin && (
           <p>{fr('Dans le même domaine :')} <a href={u(`/services/${voisin.id}/`)}>{voisin.nom}</a></p>
         )}
        </div>
-       {vue && <figure class="projets__vue"><Photo src={vue} sizes="(min-width: 900px) 40vw, 100vw" /></figure>}
+       {vue && <figure class="projets__vue"><Photo src={vue} sizes="(min-width: 900px) 55vw, 130vw" /></figure>}
       </div>
     </section>
   )}
 
-  {site.methode && (
+  {/* Retours EG v3-b (d09-05) : déroulé propre au service (data/gabarit.ts), l'appel sur l'échange ; sans étapes, rien. */}
+  {etapes && (
     <section class="section plan-safran">
-      <div class="enveloppe"><Deroule titre={fr('De la première discussion au chantier')} appel={{ libelle: appel, href: devis }} /></div>
+      <div class="enveloppe"><Deroule complet etapes={etapes} titre={fr(`${s.nom} : le chantier pas à pas`)} appel={{ libelle: appel, href: devis, etape: 0 }} /></div>
     </section>
   )}
 
   {liees.length > 0 && (
     <section class="section">
-      <div class="enveloppe liees-service liees-plafond"><RangeeRealisations slugs={liees} titre={fr('Déjà réalisé dans ce domaine')} class="grille-realisations" notes={notes} />
+      <div class="enveloppe liees-service liees-plafond"><RangeeRealisations slugs={liees} sauf={s.photo} titre={fr('Déjà réalisé dans ce domaine')} class="grille-realisations" notes={notes} />
       </div>
     </section>
   )}
@@ -122,6 +121,8 @@ const notes = Object.fromEntries(faitIci.map((x) => [x.slug, fr(x.lignes.map((t,
     <div class="enveloppe pile">
       <h2 class="section__titre">{fr(`Un projet ${de(objet)} ?`)}</h2>
       <p>{fr('Décrivez-le en quelques lignes : ce type de travaux sera déjà choisi dans la demande.')}</p>
+      {/* Retours EG v3-b (d09-08) : l'encadré administratif quitte le corps ; une garantie lisible rejoint l'appel. */}
+      {annee && <p class="appel__garantie">{fr(`Accès à la profession enregistré depuis ${annee}.`)}</p>}
       <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
     </div>
   </section>
@@ -136,10 +137,11 @@ const notes = Object.fromEntries(faitIci.map((x) => [x.slug, fr(x.lignes.map((t,
   @media (min-width: 900px) { .fait-ici { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: calc(var(--u) * 3); } }
   .inclus { display: grid; max-width: 52rem; border-top: 2px solid var(--c-texte); }
   .inclus li { padding-block: 0.7rem; border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: var(--t-l); font-weight: 500; line-height: 1.2; }
+  .appel__garantie { color: #E9DDE5; }
   .capacites { max-width: 60ch; padding: 0.9rem 1.1rem; border-left: 4px solid var(--c-safran); background: rgb(226 176 74 / 0.14); font-size: var(--t-m); line-height: 1.4; }
   .capacites strong { display: block; font-family: var(--f-titre); font-weight: 600; }
   .projets { display: grid; gap: calc(var(--u) * 4); align-items: start; }
-  .projets__vue { margin: 0; outline: 2px solid var(--c-filet); }
+  .projets__vue { margin: 0; outline: 2px solid var(--c-filet); box-shadow: none; }
   .projets__vue :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   @media (min-width: 900px) { .projets--vue { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
   .reperes { grid-template-columns: minmax(0, 1fr); }

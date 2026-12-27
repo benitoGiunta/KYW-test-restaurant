@@ -50,9 +50,11 @@ export const HEROS_ACCUEIL: { defaut: string | null; parService: Record<string, 
   // plus la terrasse floue ; chaque service a sa propre vue nette au survol, « Autre chose » garde la vue de repos.
   // Correction collection (attribution unique des ouvertures) : annexe-05 ouvre d08 ; repos sur la terrasse dallée à
   // pergola (terrasse-03, ouvrage fini, nette ; chantier terrasse-gabions, partagé avec d09 seulement).
-  defaut: photo('terrasse-03'),
+  // Revue b (d13-02) : repos sur une réalisation terminée du cœur de métier, nette à sa taille (angle en brique à baie
+  // cintrée, maison neuve ; neuf-01 ouvre d04) ; la légende est le nom de la réalisation, lié à sa page.
+  defaut: photo('neuf-08'),
   parService: {
-    [nomDe('construction-neuve')]: photo('neuf-08'), [nomDe('renovation')]: photo('transformation-04'),
+    [nomDe('construction-neuve')]: photo('neuf-07'), [nomDe('renovation')]: photo('transformation-04'),
     [nomDe('extensions')]: photo('annexe-06'), [nomDe('toiture-facade')]: photo('transformation-08'),
     [nomDe('interieur')]: photo('direct-2592'), [nomDe('exterieur')]: photo('terrasse-04'),
   },
@@ -209,3 +211,14 @@ export const PRESENTATIONS: Record<string, string[]> = {
     'Sur nos chantiers : de la pierre bleue devant l’entrée et le garage, une terrasse en bois composite sur deux niveaux, de grandes dalles grises contre un mur en gabions, une plage de piscine en grands carreaux clairs bordée d’un muret en pierre.',
   ],
 };
+
+/** Revue b (d13-06) : appel final de chaque page service. Titre et phrase propres au service, tirés de ce qu'il faut
+ *  préparer pour ce type de travaux (même matière que la rubrique « Pour votre demande » de d15). Jamais de déroulé. */
+export const APPEL_SERVICE: Record<string, { titre: string; phrase: string }> = Object.fromEntries(Object.entries({
+  'construction-neuve': ['Un terrain, un projet de maison ?', 'Joignez les plans s’il y en a, quelques photos du terrain, l’accès possible pour les engins et la surface envisagée.'],
+  renovation: ['Un bâtiment à transformer ?', 'Des photos de l’existant, l’âge approximatif du bâtiment et les pièces que vous voulez changer suffisent pour commencer.'],
+  extensions: ['Une pièce en plus, un garage ?', 'Dites à quoi servira la pièce ou le garage, la place disponible au sol, et envoyez quelques photos de la façade concernée.'],
+  'toiture-facade': ['Une toiture ou une façade à reprendre ?', 'Une photo de chaque façade ou de la toiture, sa surface approximative et les traces d’humidité visibles suffisent pour comprendre le problème.'],
+  interieur: ['Une salle de bain, une pièce à refaire ?', 'Indiquez la pièce concernée, ses dimensions approximatives et le matériel déjà choisi ou non, avec quelques photos de l’état actuel.'],
+  exterieur: ['Une terrasse, une allée, des abords ?', 'La surface approximative, la matière souhaitée (pierre, klinkers, bois), l’accès au jardin et des photos des lieux suffisent pour préparer le devis.'],
+}).map(([k, [titre, phrase]]) => [k, { titre: fr(titre), phrase: fr(phrase) }]));

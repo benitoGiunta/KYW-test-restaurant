@@ -8,7 +8,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import Sequence from '../../components/Sequence.astro';
 import Enseigne from '../../components/Enseigne.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, tel, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { RECITS } from '../../data/chantiers';
 import { FICHES, FLOUES, ECLAT, plafond, largeurCase } from '../../data/pages';
@@ -36,7 +36,6 @@ const lmax = vignette ? Math.min(520, plafond(vignette), fiche?.duo ? plafond(fi
 // puis le service lié dans la case restante (plus d'aplat vide à côté d'une seule photo).
 const tetes = vignette ? [vignette, ...(fiche?.duo ? [fiche.duo] : [])] : [];
 const legendes = tetes.map((src) => recit?.vues?.find((v) => v.photo === src) ?? null);
-const noms = Object.fromEntries((site.services ?? []).map((s) => [s.id, s.nom]));
 // Chaque photo une fois : la couverture (ou la vignette) ne revient pas dans la galerie.
 const vues = recit?.vues?.filter((v) => v.photo !== couverture && !tetes.includes(v.photo)) ?? [];
 // Galerie à ratio unique (4:3), dans l'ordre du récit : vues nettes d'abord (les floues sortent s'il en reste deux),
@@ -113,7 +112,7 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
       <div class="enveloppe contexte travaux">
         <h2 class="section__titre">{fr('Travaux réalisés')}</h2>
         <ul>{fiche.travaux.map((t) => (
-          <li><span class="travaux__nom">{t.texte}</span>{t.service && noms[t.service] && <a class="travaux__service" href={u(`/services/${t.service}/`)}>{noms[t.service]}</a>}</li>
+          <li><span class="travaux__nom">{t.texte}</span></li>
         ))}</ul>
       </div>
     )}
@@ -141,7 +140,8 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
   <section class="section plan-bois">
     <div class="enveloppe appel">
       <div class="pile">
-        <p class="appel__question lettres">{fr('Des travaux du même genre chez vous ?')}</p>
+        <h2 class="appel__question lettres">{fr('Des travaux du même genre chez vous ?')}</h2>
+        <p>{fr(`Décrivez-les en quelques lignes, avec la commune du chantier${tel ? `, ou appelez le ${tel.texte}` : ''}.`)}</p>
         <p><a class="bouton bouton--creme" href={lien}>{appel}</a></p>
       </div>
     </div>
@@ -152,8 +152,8 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
   .tete__bloc { display: grid; box-shadow: 0 18px 40px -18px rgb(40 24 12 / 0.55); }
   .tete__photo { grid-area: 1 / 1; height: min(44vh, 26rem); overflow: hidden; }
   .tete__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
-  @media (max-width: 599px) { .tete__photo :global(img) { object-position: var(--pos-mobile, var(--pos, 50% 50%)); } }
-  .tete__titre { grid-area: 1 / 1; align-self: end; position: relative; margin: 0; padding: 2.5rem clamp(0.75rem, 2vw, 1.5rem) 0.75rem; font-size: clamp(1.5rem, 1rem + 2.4vw, 3.25rem); line-height: 1.05; color: var(--c-creme); background: linear-gradient(rgb(22 14 8 / 0), rgb(22 14 8 / 0.62) 55%); }
+  @media (max-width: 599px) { .tete__photo { height: auto; aspect-ratio: 4 / 3; } .tete__photo :global(img) { object-position: var(--pos-mobile, var(--pos, 50% 50%)); } }
+  .tete__titre { grid-area: 1 / 1; align-self: end; position: relative; margin: 0; padding: 2.5rem clamp(0.75rem, 2vw, 1.5rem) 0.75rem; font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem); line-height: 1.05; color: var(--c-creme); background: linear-gradient(rgb(22 14 8 / 0), rgb(22 14 8 / 0.62) 55%); }
   .tete__service { margin-top: calc(var(--u) * 1.5); padding-top: var(--u); border-top: 2px solid var(--c-texte); font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem); line-height: 1.15; }
   .tete__service a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
   .tete__service a::after { content: ' →'; }
@@ -164,7 +164,6 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
   .contexte__texte { font-size: var(--t-m); max-width: 56ch; }
   .travaux ul { border-top: 2px solid var(--c-ligne); }
   .travaux li { display: grid; gap: 0.15rem; padding-block: var(--u); border-bottom: 2px solid var(--c-ligne); }
-  @media (min-width: 640px) { .travaux li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--u) * 2); align-items: baseline; } }
   .travaux__nom { font-weight: 600; }
   /* Interligne 1,15 : à 1440, « Rénovation et transformations » passe sur deux lignes (24 px d'interligne les superposait). */
   .tete__service a { display: inline-block; min-height: 24px; line-height: 1.15; padding-block: 0.1em; }
@@ -191,7 +190,7 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
   }
   .a-cote { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); align-items: start; }
   .a-cote li { flex: 0 1 var(--l); min-width: 0; }
-  .a-cote :global(img) { width: 100%; height: auto; display: block; filter: brightness(var(--eclat, 1)) contrast(1.05); box-shadow: 0 14px 30px -18px rgb(40 24 12 / 0.55); }
+  .a-cote :global(img) { width: 100%; height: auto; display: block; filter: brightness(var(--eclat, 1)) contrast(1.05); }
   @media (min-width: 900px) {
     .contexte--vues { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; align-items: start; }
     .a-cote { flex-wrap: nowrap; }
@@ -200,22 +199,22 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x)
   .vues { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, var(--case)); justify-content: center; align-items: start; }
   @media (min-width: 600px) { .vues { grid-template-columns: repeat(min(2, var(--colonnes)), minmax(0, var(--case))); } }
   @media (min-width: 900px) { .vues { grid-template-columns: repeat(var(--colonnes, 3), minmax(0, var(--case))); } }
-  .vues :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(var(--eclat, 1)) contrast(1.05); box-shadow: 0 14px 30px -18px rgb(40 24 12 / 0.55); }
+  .vues :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(var(--eclat, 1)) contrast(1.05); }
   .tete :global(.fil) { margin-block: calc(var(--u) * 1.5) calc(var(--u) * 2); }
   .tete__photo :global(img) { filter: brightness(var(--eclat, 1)) contrast(1.05); }
   figcaption { display: grid; gap: 0.2rem; padding-top: 0.6rem; }
   figcaption strong { font-weight: 600; }
   figcaption span { color: var(--c-discret); }
   .appel { display: grid; gap: calc(var(--u) * 3); align-items: end; }
-  .appel__question { font-size: clamp(1.25rem, 0.9rem + 1.3vw, 2rem); line-height: 1.1; }
+  .appel__question { font-size: var(--t-xl); line-height: 1.1; margin: 0; }
   /* Mouvement réduit : la photo d'étape en flux ne dépasse pas la largeur servie (sizes 50vw au bureau). */
   @media (min-width: 900px) { :global(.sequence__photo-flux) { max-width: 720px; } }
-  /* Séquence : l'étape active se lit seule (encre, filet bois de 4 px), les autres s'effacent ; étapes resserrées. */
-  /* Révision finale 2 : grisage seulement quand le cadre colle (≥ 900 px) ; dessous, toutes les photos sont en flux. */
+  /* Séquence (retours EG v3-b, d04-07) : visuel à 55 % de la largeur, texte d'étape en 17 px encre ; l'étape active est
+     marquée par un filet bois de 4 px, les autres restent lisibles (plus de pâleur). */
   @media (min-width: 900px) {
-    :global(html.motion .sequence.sequence--photos .sequence__etape) { min-height: 42svh; color: var(--c-discret); border-left-width: 4px; }
-    :global(html.motion .sequence.sequence--photos .sequence__etape .sequence__titre) { color: var(--c-discret); }
-    :global(html.motion .sequence.sequence--photos .sequence__etape.est-active) { color: var(--c-texte); border-left-color: var(--c-bois); }
-    :global(html.motion .sequence.sequence--photos .sequence__etape.est-active .sequence__titre) { color: var(--c-texte); }
+    :global(html.motion .sequence.sequence--photos .sequence__corps) { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); column-gap: calc(var(--u) * 5); }
+    :global(html.motion .sequence.sequence--photos .sequence__etape) { min-height: 36svh; border-left-width: 4px; border-left-color: var(--c-ligne); }
+    :global(html.motion .sequence.sequence--photos .sequence__etape.est-active) { border-left-color: var(--c-bois); }
   }
+  :global(.sequence .sequence__texte) { font-size: 1.0625rem; color: var(--c-texte); max-width: 44ch; }
 </style>

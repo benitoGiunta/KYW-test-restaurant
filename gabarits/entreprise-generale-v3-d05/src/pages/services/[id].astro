@@ -3,12 +3,11 @@
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
-import Deroule from '../../components/Deroule.astro';
 import GrandesCartes from '../../components/GrandesCartes.astro';
 import Faq from '../../components/Faq.astro';
-import { site, e, parcoursPrincipal } from '../../data/site';
+import { site, e, tel, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
-import { SERVICES_D05, QUESTIONS_SERVICE, PROJETS, ALT, fiche, plafond } from '../../data/d05';
+import { SERVICES_D05, QUESTIONS_SERVICE, PROJETS, ALT, SOUS_TITRE, fiche, plafond } from '../../data/d05';
 import type { Service } from '../../data/types';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -32,6 +31,10 @@ const projets = (s.inclus ?? []).map((i) => {
   const voir = p?.voir ?? (site.realisations ?? []).filter((r) => fiche(r.slug)?.postes.includes(i)).map((r) => r.slug);
   return { nom: i, texte: p?.texte ?? null, voir: voir.slice(0, 2) };
 });
+// Chaque chantier n'est cité qu'une fois dans la liste (chaque fait une fois sur la page).
+const cites = new Set<string>();
+for (const x of projets) { x.voir = x.voir.filter((v) => !cites.has(v)); x.voir.forEach((v) => cites.add(v)); }
+const nomBas = s.nom.charAt(0).toLowerCase() + s.nom.slice(1);
 const questions = [...(site.faq ?? []).filter((q) => /suit le chantier/i.test(q.q)), ...(QUESTIONS_SERVICE[s.id] ?? [])];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={d?.photo} service={{ nom: s.nom, description: s.resume }} faq={questions}
@@ -41,7 +44,7 @@ const questions = [...(site.faq ?? []).filter((q) => /suit le chantier/i.test(q.
       <div class="pile">
         <FilAriane etapes={ariane} />
         <h1>{s.nom}</h1>
-        {s.resume && <p class="tete-service__resume">{s.resume}</p>}
+        {(SOUS_TITRE[s.id] ?? s.resume) && <p class="tete-service__resume">{SOUS_TITRE[s.id] ?? s.resume}</p>}
         <p><a class="bouton bouton--principal" href={u(lien)}>{appel}</a></p>
       </div>
       {d && <div class="tete-service__photo" style={plafond(d.photo)}><Photo src={d.photo} alt={ALT[d.photo]} sizes="(min-width: 900px) 40vw, 100vw" prioritaire largeurs={[480, 800, 1200]} cadre={0.8} /></div>}
@@ -64,13 +67,9 @@ const questions = [...(site.faq ?? []).filter((q) => /suit le chantier/i.test(q.
     </section>
   )}
 
-  <section class="section section--serre fond-bois bande-deroule">
-    <div class="enveloppe"><Deroule titre={fr('Comment se passe le chantier')} appel={null} /></div>
-  </section>
-
   {liees.length > 0 && (
     <section class="section realisations-service">
-      <div class="enveloppe"><GrandesCartes slugs={liees} titre={fr(`Nos réalisations en ${s.nom.charAt(0).toLowerCase()}${s.nom.slice(1)}`)} /></div>
+      <div class="enveloppe"><GrandesCartes slugs={liees} titre={fr(`Nos réalisations en ${nomBas}`)} /></div>
     </section>
   )}
 
@@ -78,19 +77,30 @@ const questions = [...(site.faq ?? []).filter((q) => /suit le chantier/i.test(q.
     <section class="section section--serre fond-enduit">
       <div class="enveloppe pile">
         <Faq items={questions} titre={fr('Avant de vous lancer')} />
-        <p><a class="bouton bouton--principal" href={u(lien)}>{appel}</a></p>
       </div>
     </section>
   )}
+
+  {/* Retours EG v3-b (d05-02) : plus de déroulé générique ; un bloc d'appel propre au service. */}
+  <section class="section fond-bois appel-service">
+    <div class="enveloppe appel-service__grille">
+      <h2 class="section__titre">{fr(`Un projet en ${nomBas} ?`)}</h2>
+      <div class="pile">
+        <p>{fr(`Décrivez les travaux en quelques lignes, avec la commune du chantier${tel ? `, ou appelez le ${tel.texte}` : ''}.`)}</p>
+        <p class="appel-service__actions"><a class="bouton bouton--principal" href={u(lien)}>{appel}</a>{tel && <a class="appel-service__tel" href={tel.href}>{tel.texte}</a>}</p>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
   .tete-service { display: grid; gap: 2rem; }
-  @media (min-width: 640px) { .tete-service { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .tete-service__photo { justify-self: end; width: 100%; } }
-  .bande-deroule :global(.deroule) { display: grid; gap: 1rem 3rem; }
-  .bande-deroule :global(.deroule .section__titre) { font-size: var(--t-m); margin: 0; }
-  .bande-deroule :global(.deroule__etape) { padding-top: 0.75rem; border-top-color: rgb(29 27 25 / 0.35); }
-  @media (min-width: 900px) { .bande-deroule :global(.deroule) { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; } }
+  @media (min-width: 640px) { .tete-service { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: stretch; } .tete-service > .pile { display: flex; flex-direction: column; } .tete-service > .pile > h1 { margin-top: auto; } .tete-service > .pile > :last-child { margin-bottom: auto; } .tete-service__photo { justify-self: end; width: 100%; } }
+  .appel-service__grille { display: grid; gap: 1rem 3rem; align-items: center; }
+  .appel-service .section__titre { margin: 0; }
+  @media (min-width: 900px) { .appel-service__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .appel-service__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .appel-service__tel { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--f-titre); font-size: var(--t-l); color: inherit; }
   .tete-service__resume { font-family: var(--f-titre); font-size: var(--t-l); }
   .tete-service__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; max-height: 70svh; object-fit: cover; }
   .projets__grille { display: grid; gap: 1.5rem; }

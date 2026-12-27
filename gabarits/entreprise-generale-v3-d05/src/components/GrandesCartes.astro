@@ -5,16 +5,19 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { serviceDe } from '../data/metier';
-import { couverture, teinte, plafond, fiche, format, CONTEXTE } from '../data/d05';
+import { couverture, teinte, plafond, fiche, format } from '../data/d05';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
-interface Props { slugs: string[]; titre: string; lien?: { libelle: string; href: string } | null }
-const { slugs, titre, lien = null } = Astro.props;
+interface Props { slugs: string[]; titre: string; lien?: { libelle: string; href: string } | null; ligne?: 'travaux' | 'service'; rangee?: boolean }
+// Retours EG v3-b (d05-08) : carte à deux niveaux, nom du chantier et une ligne (travaux principaux, ou service quand
+// les cartes mêlent plusieurs métiers), puis le lien ; plus d'étiquette du service courant ni de paragraphe.
+const { slugs, titre, lien = null, ligne = 'travaux', rangee = false } = Astro.props;
+const travauxDe = (slug: string) => { const t = fiche(slug)?.travaux.slice(0, 3).map(([x]) => x.charAt(0).toLowerCase() + x.slice(1)) ?? []; return t.length ? fr(t.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.') : null; };
 const cartes = slugs.map((s) => (site.realisations ?? []).find((r) => r.slug === s)).filter((r) => !!r);
 ---
 {cartes.length > 0 && (
-  <div class="cartes">
+  <div class:list={['cartes', { 'cartes--rangee': rangee }]}>
     <h2 class="section__titre">{titre}</h2>
     <ul class="cartes__liste">
       {cartes.map((r) => {
@@ -23,13 +26,11 @@ const cartes = slugs.map((s) => (site.realisations ?? []).find((r) => r.slug ===
         return (
           <li class="carte fond-teinte" data-teinte={teinte(r!.slug)}>
             <a class="carte__photo" href={u(`/realisations/${r!.slug}/`)} tabindex="-1" aria-hidden="true" style={`${plafond(photo)};--c-hmax:${Math.floor((site.actifs[photo]?.largeur_max ?? 1600) / format(photo))}px`}>
-              <Photo src={photo} alt="" sizes="(min-width: 900px) 34vw, (min-width: 700px) 42vw, 100vw" largeurs={[480, 800, 1200]} cadre={0.8} />
+              <Photo src={photo} alt="" sizes={rangee ? `(min-width: 900px) calc(${Math.max(1, format(photo) / (4 / 3)).toFixed(2)} * min(33vw, 400px)), calc(${Math.max(1, format(photo) / (4 / 3)).toFixed(2)} * 100vw)` : "(min-width: 900px) 34vw, (min-width: 700px) 42vw, 100vw"} largeurs={[480, 800, 1200]} cadre={0.8} />
             </a>
             <div class="carte__texte">
               <h3 class="carte__nom"><a href={u(`/realisations/${r!.slug}/`)}>{r!.titre}</a></h3>
-              {s && <p class="carte__service">{s.nom}</p>}
-              {CONTEXTE[r!.slug] && <p class="carte__contexte">{fr(CONTEXTE[r!.slug])}</p>}
-              {fiche(r!.slug)?.travaux.length && <p class="carte__travaux">{fr('Travaux : ')}{fiche(r!.slug)!.travaux.map(([t]) => t.charAt(0).toLowerCase() + t.slice(1)).join(', ')}.</p>}
+              {ligne === 'service' ? (s && <p class="carte__ligne">{s.nom}</p>) : (travauxDe(r!.slug) && <p class="carte__ligne">{travauxDe(r!.slug)}</p>)}
               <p class="carte__voir" aria-hidden="true">{fr('Voir le chantier')} →</p>
             </div>
           </li>
@@ -50,9 +51,7 @@ const cartes = slugs.map((s) => (site.realisations ?? []).find((r) => r.slug ===
   .carte__nom { font-size: var(--t-l); line-height: 1.15; margin: 0; }
   .carte__nom a { color: inherit; text-decoration: none; }
   .carte__nom a::after { content: ''; position: absolute; inset: 0; }
-  .carte__service { font-size: var(--t-petit); letter-spacing: 0.04em; text-transform: uppercase; }
-  .carte__contexte { max-width: 56ch; }
-  .carte__travaux { font-size: var(--t-petit); max-width: 60ch; }
+  .carte__ligne { max-width: 52ch; }
   .carte__voir { text-decoration: underline; text-underline-offset: 0.2em; }
   .carte:focus-within { outline: 3px solid var(--c-encre); outline-offset: 3px; }
   @media (hover: hover) { .carte:hover .carte__photo :global(img) { scale: 1.025; } .carte:hover .carte__nom a { text-decoration: underline; } }
@@ -66,5 +65,11 @@ const cartes = slugs.map((s) => (site.realisations ?? []).find((r) => r.slug ===
     .carte__photo { align-self: stretch; }
     .carte__photo :global(img) { height: 100%; max-height: var(--c-hmax, none); aspect-ratio: auto; }
   }
+  /* Rangée régulière de trois cartes (fiches réalisation) : photo 4:3 au-dessus, nom et une ligne dessous. */
+  @media (min-width: 900px) { .cartes--rangee .cartes__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .cartes--rangee .carte { grid-template-columns: minmax(0, 1fr) !important; align-content: start; }
+  .cartes--rangee .carte__photo { max-width: none !important; }
+  .cartes--rangee .carte__photo :global(img) { height: auto !important; aspect-ratio: 4 / 3 !important; max-height: none; }
+  .cartes--rangee .carte__texte { padding: 1rem 1.25rem 1.25rem; align-content: start; }
   .cartes__lien a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

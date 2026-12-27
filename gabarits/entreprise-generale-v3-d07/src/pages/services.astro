@@ -5,7 +5,6 @@ import FilAriane from '../components/FilAriane.astro';
 import { site, e, parcoursPrincipal } from '../data/site';
 import Photo from '../components/Photo.astro';
 import { categories, servicesOrdonnes, photoDe, partieDe } from '../data/parties';
-import { projetsDe } from '../data/reperes';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const principal = parcoursPrincipal();
@@ -21,26 +20,31 @@ const ariane = [{ libelle: 'Services', href: u('/services/') }];
       <p class="chapeau">{fr('Repérez la partie de votre maison, puis ouvrez la page du travail qui vous occupe.')}</p>
     </div>
   </section>
-  {categories.map((c, i) => (
-    <section class:list={['section', 'cat', `cat--${i}`]}>
-      <div class="enveloppe">
-        <h2 class="section__titre">{c.nom}</h2>
-        <ul class="cat__liste">
-          {c.services.map((id) => {
-            const s = site.services!.find((x) => x.id === id)!;
-            return (
-              <li class="cat__item" id={id} style={`--t: var(--c-${partieDe(id)?.teinte ?? 'sable'})`}>
-                <h3><a href={u(`/services/${id}/`)}>{s.nom}<span aria-hidden="true"> →</span></a></h3>
-                {photoDe(id) && <div class="cat__photo"><Photo src={photoDe(id)!} sizes="(min-width: 900px) 40vw, 100vw" /></div>}
-                {(projetsDe(id) ?? s.resume) && <p>{projetsDe(id) ?? s.resume}</p>}
-                {s.inclus && <ul class="cat__inclus">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-  ))}
+  {/* Retours EG v3-b (d07-07) : la page Services est un sommaire. Une carte par service (photo, nom lié, une ligne,
+      « Voir le service »), groupées sous Rénover, Construire, Aménager ; les travaux inclus restent sur chaque page. */}
+  <section class="section cat">
+    <div class="enveloppe cat__grille">
+      {categories.map((c) => (
+        <div class="cat__colonne">
+          <h2 class="cat__nom">{c.nom}</h2>
+          <ul class="cat__liste">
+            {c.services.map((id) => {
+              const s = site.services!.find((x) => x.id === id)!;
+              const ligne = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null;
+              return (
+                <li class="cat__item" id={id} style={`--t: var(--c-${partieDe(id)?.teinte ?? 'sable'})`}>
+                  {photoDe(id) && <div class="cat__photo"><Photo src={photoDe(id)!} sizes="(min-width: 900px) 30vw, (min-width: 600px) 45vw, calc(100vw - 2.5rem)" /></div>}
+                  <h3><a class="cat__lien" href={u(`/services/${id}/`)}>{s.nom}</a></h3>
+                  {ligne && <p class="cat__ligne">{ligne}</p>}
+                  <p class="cat__voir" aria-hidden="true">{fr('Voir le service')} →</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
   {principal && (
     <section class="section cat-fin">
       <div class="enveloppe pile">
@@ -52,18 +56,23 @@ const ariane = [{ libelle: 'Services', href: u('/services/') }];
   )}
 </Base>
 <style>
-  .cat--1 { background: var(--c-papier); }
-  .cat--2 { background: var(--c-sable); }
-  .cat__liste { display: grid; gap: calc(var(--u) * 5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-  .cat__item { display: grid; gap: var(--u); align-content: start; }
-  .cat__item h3 { font-size: var(--t-l); }
-  .cat__item h3 a { display: inline-flex; min-height: 44px; align-items: center; }
-  .cat__item h3 { border-top: 4px solid var(--t); padding-top: calc(var(--u) * 0.5); }
+  .cat { background: var(--c-papier); }
+  .cat__grille { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 3); }
+  @media (min-width: 600px) and (max-width: 899px) { .cat__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .cat__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .cat__colonne { display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
+  .cat__nom { font-size: var(--t-l); padding-bottom: calc(var(--u) * 0.5); border-bottom: 1px solid var(--c-ligne); }
+  .cat__liste { display: grid; gap: calc(var(--u) * 3); }
+  .cat__item { position: relative; display: grid; gap: calc(var(--u) * 0.6); align-content: start; }
+  .cat__item h3 { font-size: var(--t-m); border-top: 4px solid var(--t); padding-top: calc(var(--u) * 0.6); }
+  .cat__lien { color: inherit; text-decoration: none; }
+  .cat__lien::after { content: ''; position: absolute; inset: 0; }
+  .cat__item:hover .cat__lien, .cat__lien:focus-visible { text-decoration: underline; text-underline-offset: 0.15em; }
+  .cat__ligne { color: var(--c-discret); max-width: 48ch; }
+  .cat__voir { font-weight: 600; }
   .cat__photo { border-radius: var(--rayon); overflow: clip; aspect-ratio: 16 / 9; box-shadow: var(--ombre-photo); }
   .cat__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  /* Jury final 3 (F2) : en-tête de page resserré, premier métier nommé en entier au premier écran. */
   .cat-tete { padding-bottom: calc(var(--u) * 1.5); }
-  .cat--0 { padding-top: calc(var(--u) * 1.5); }
+  .cat { padding-top: calc(var(--u) * 1.5); }
   .cat-fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
-  .cat__inclus li { padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
 </style>

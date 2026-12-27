@@ -129,6 +129,8 @@ export const etapesService = (id: string): Etape[] => ETAPES_PAGE.map((e, i) => 
   return t ? { ...e, texte: fr(t) } : e;
 });
 /** Intertitre de chaque repère « Avant de commencer » (correction F2 jury p2), dans l'ordre de REPERES. */
+/** d11-04 : repères déjà dits par le déroulé du service, retirés de « Avant de commencer » (index). */
+export const REPERES_REDITS: Record<string, number[]> = { renovation: [0, 2], extensions: [0], interieur: [0, 1] };
 export const TITRES_REPERES: Record<string, string[]> = {
   'construction-neuve': ['Le permis', 'Le chiffrage'], renovation: ['L’existant', 'Vos priorités', 'Les murs porteurs'],
   extensions: ['L’ordre du chantier', 'Vivre sur place', 'L’implantation'], 'toiture-facade': ['Tout ensemble', 'Toiture plate', 'Ce qui vous pousse'],
@@ -147,11 +149,11 @@ const QR = {
 /** Une question propre à chaque métier (F2 contenu, jury final) : faits du dossier (capacités enregistrées, suivi
  * quotidien) et ouvrages visibles sur les photos des chantiers ; aucune durée, aucun prix. */
 const PROPRES: Record<string, { q: string; r: string }> = {
-  'construction-neuve': { q: 'Le gros œuvre seul, ou toute la maison ?', r: 'Les deux. Fondations, dalle et murs, ou la maison jusqu’aux finitions : toiture, menuiserie, carrelage, chauffage, sanitaire et électricité font partie des capacités enregistrées de l’entreprise.' },
+  'construction-neuve': { q: 'Le gros œuvre seul, ou toute la maison ?', r: 'Les deux. Fondations, dalle et murs, ou la maison jusqu’aux finitions : toiture, menuiserie, carrelage, chauffage, sanitaire et électricité, avec un seul interlocuteur.' },
   renovation: { q: 'Peut-on ouvrir un mur porteur ?', r: 'Oui, l’entreprise en a déjà ouvert : poutres métalliques posées sur étais avant de toucher au mur. L’ouverture de baies fait partie de ses travaux de rénovation.' },
   extensions: { q: 'Comment l’extension rejoint-elle la maison ?', r: 'Le nouveau volume monte contre la façade existante ; l’accès du chantier et l’ouverture du mur qui reliera les pièces se décident dès le premier échange.' },
   'toiture-facade': { q: 'Toiture, isolation et façade en une fois ?', r: 'Oui : toiture plate en EPDM, isolation et bardage en bois ou en Eternit sont tous dans les travaux de l’entreprise, qui les suit comme un seul chantier.' },
-  interieur: { q: 'Qui coordonne les métiers à l’intérieur ?', r: 'Une seule entreprise : carrelage, sanitaire, chauffage et électricité sont dans ses capacités enregistrées, et chaque pièce est contrôlée avant de passer à la suivante.' },
+  interieur: { q: 'Qui coordonne les métiers à l’intérieur ?', r: 'Une seule entreprise coordonne carrelage, sanitaire, chauffage et électricité : vous n’avez qu’un interlocuteur pour toute la pièce.' },
   exterieur: { q: 'Quels matériaux pour une allée ou une terrasse ?', r: 'Pierre bleue, pavés, grands carreaux, terrasse en bois : nos chantiers en montrent plusieurs. Le choix suit le terrain, ses niveaux et l’usage de chaque surface.' },
 };
 const choix: Record<string, (keyof typeof QR)[]> = {

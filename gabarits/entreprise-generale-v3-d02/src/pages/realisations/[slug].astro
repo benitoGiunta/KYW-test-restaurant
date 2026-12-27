@@ -1,5 +1,6 @@
 ---
 // Fiche réalisation (R6) : nom et service en grand, le projet, les travaux, la galerie ordonnée, les liées, l'appel.
+import { borne, taillesCover, ratioFichier } from '../../lib/borne';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
@@ -29,6 +30,9 @@ const parFamille = autres.filter((x) => teinteDe(serviceDe(x)?.id) === teinteDe(
 const liees = [...new Set([...parService, ...parFamille, ...autres].map((x) => x.slug))].slice(0, 3);
 const teinte = teinteDe(service?.id);
 const largeur = site.actifs[fiche.principale]?.largeur_max ?? 1200;
+const ratioDe = (src: string) => { const x = site.actifs[src] as { largeur_source?: number; hauteur_source?: number } | undefined; return x?.largeur_source && x?.hauteur_source ? x.largeur_source / x.hauteur_source : 4 / 3; };
+// Revue b (d02-09) : la photo d'ouverture garde le format de sa source (jamais un portrait rogné en paysage).
+const ratioTete = ratioFichier(fiche.principale);
 const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo: v.src }));
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={fiche.principale}
@@ -36,13 +40,16 @@ const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo
   <div class={`teinte-${teinte}`}>
     <section class="section">
       <div class="enveloppe tete">
-        <div class="pile">
+        <div class="tete__titre pile">
           <FilAriane etapes={ariane} />
-          <h1>{r.titre}</h1>
           {service && <p class="tete__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+          <h1>{r.titre}</h1>
+        </div>
+        <div class="tete__texte pile">
+          <p class="chapeau">{fiche.conseil}</p>
           <p class="tete__devis"><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
         </div>
-        <div class="tete__photo cadre-aplat" style={`max-width: ${largeur}px`}><Photo src={fiche.principale} sizes="(min-width: 900px) 50vw, 100vw" prioritaire /></div>
+        <div class="tete__photo" style={`--ratio:${ratioTete.toFixed(3)};max-width: min(${Math.round(largeur * 1.12)}px, ${(72 * ratioTete).toFixed(1)}svh, 100%)`}><Photo src={fiche.principale} sizes={`(min-width: 900px) ${Math.min(Math.round(largeur * 1.12), 800)}px, 100vw`} prioritaire /></div>
       </div>
     </section>
 
@@ -72,7 +79,7 @@ const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo
                   <li>
                     <figure style={`max-width: ${Math.min(site.actifs[v.src]?.largeur_max ?? 600, 620)}px`}>
                       <div class="galerie__emboite" data-ecart={i === 0 ? 'grand' : i === 1 ? 'petit' : undefined}>
-                        <div class="galerie__photo cadre-aplat"><Photo src={v.src} sizes={(site.actifs[v.src]?.largeur_max ?? 600) < 400 ? `${(site.actifs[v.src]?.largeur_max ?? 600) - 28}px` : '(min-width: 900px) 33vw, 100vw'} /></div>
+                        <div class="galerie__photo cadre-aplat" style={`max-width: min(100%, ${borne(v.src, 4 / 3)}px)`}><Photo src={v.src} sizes={taillesCover(v.src, 4 / 3, 48)} /></div>
                       </div>
                       <figcaption><strong>{v.legende}</strong><span>{v.texte}</span></figcaption>
                     </figure>
@@ -84,24 +91,6 @@ const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo
         </div>
       </section>
     )}
-
-    <section class="section">
-      <div class="enveloppe projet">
-        <div class="pile">
-          <h2 class="section__titre">{fr('Pour un projet semblable')}</h2>
-          <p>{fiche.conseil}</p>
-        </div>
-        {service && (
-          <div class="pile">
-            <h2 class="section__titre">{fr('Le service concerné')}</h2>
-            {service.resume && <p>{fr(service.resume)}</p>}
-            <p>{fr('Les mêmes équipes prennent aussi en charge :')}</p>
-            {service.inclus && <ul class="travaux">{service.inclus.map((i) => <li>{i}</li>)}</ul>}
-            <p><a class="lien" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>
-          </div>
-        )}
-      </div>
-    </section>
 
     {liees.length > 0 && (
       <section class="section fond-blanc liees">
@@ -123,15 +112,16 @@ const etapes = fiche.suite.map((v) => ({ titre: v.legende, texte: v.texte, photo
 <style>
   .tete > *, .projets > *, .projet > * { min-width: 0; }
   .tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: center; }
-  @media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: calc(var(--u) * 6); } }
+  @media (min-width: 900px) { .tete { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: calc(var(--u) * 3) calc(var(--u) * 6); align-items: start; } .tete__titre { grid-column: 1 / -1; } }
+  .tete .tete__titre h1 { font-size: clamp(2.125rem, 1rem + 3vw, 3.5rem); overflow-wrap: anywhere; max-width: 22ch; text-wrap: balance; }
   /* Révision 1 : le service devient une étiquette liée (aplat de la catégorie, filet d'encre), nettement sous le h1. */
-  .tete__service { font-family: var(--f-texte); font-weight: 500; font-size: 1.125rem; line-height: 1.25; }
+  .tete__service { font-family: var(--f-texte); font-weight: 600; font-size: 1.25rem; line-height: 1.25; }
   .tete__service a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.4rem 0; color: #1C1B19; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .tete__service a::before { content: ''; width: 2.25rem; height: 6px; background: var(--teinte); flex: none; }
   .tete__service a::after { content: '→' / ''; margin-left: 0.4em; }
   .tete__devis { margin-top: calc(var(--u) * 1.5); }
   /* Jury final p2 (F2) : photo de tête sur toute sa colonne, alignée au texte (plus de décalage à droite). */
-  .tete__photo { aspect-ratio: 4 / 3; overflow: hidden; width: 100%; justify-self: start; align-self: start; }
+  .tete__photo { aspect-ratio: var(--ratio, 4 / 3); overflow: hidden; width: 100%; justify-self: start; align-self: start; }
   .projet { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); }
   @media (min-width: 900px) { .projet { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(var(--u) * 6); } }
   .travaux li { padding-block: 0.6rem; border-top: 3px solid var(--teinte); }

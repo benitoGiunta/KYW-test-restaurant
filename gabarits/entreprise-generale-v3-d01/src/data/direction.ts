@@ -27,7 +27,7 @@ export const categories = [
   { nom: 'Rénover', services: ['renovation', 'toiture-facade'] },
   { nom: 'Aménager', services: ['interieur', 'exterieur'] },
 ];
-/** Photo nette montrée dans le cadre pour chaque service (jamais une photo floue). */
+/** Photo nette montrée en tête de chaque page service (jamais une photo floue). */
 export const photosServices: Record<string, string> = {
   'construction-neuve': 'photos/neuf-01.webp',
   extensions: 'photos/recadrages/annexe-02.webp',
@@ -36,12 +36,20 @@ export const photosServices: Record<string, string> = {
   interieur: 'photos/recadrages/sanitaire-05.webp',
   exterieur: 'photos/exterieur-04.webp',
 };
+/** Cadre de l'accueil (survol des services) : la vue finie la plus nette de chaque service (revue b, d01-06). */
+export const photosCadre: Record<string, string> = {
+  ...photosServices,
+  extensions: 'photos/recadrages/annexe-05.webp',
+  renovation: 'photos/recadrages/transformation-03.webp',
+  'toiture-facade': 'photos/recadrages/transformation-08.webp',
+};
+/** Page Contact : une réalisation terminée (l'annexe bardée), jamais une photo de chantier. */
+export const photoContact = 'photos/recadrages/annexe-05.webp';
 /** Légende du cadre d'accueil : la ligne « inclus » du service que la photo montre (jamais une autre). */
 export const legendesCadre: Record<string, string> = {
   'construction-neuve': 'Maçonnerie en blocs, briques, pierre, pierre bleue',
-  extensions: 'Annexes et garages',
-  renovation: 'Ouverture de baies',
-  'toiture-facade': 'Isolation',
+  extensions: 'Annexes',
+  renovation: 'Rénovation de grange ou de bâtiments anciens',
   interieur: 'Pose et finitions de carrelage',
   exterieur: 'Pavage et dallage',
 };
@@ -129,7 +137,7 @@ export const sequences: Record<string, { titre: string; texte: string; photo: st
 /** Récit propre à chaque chantier, limité à ce que ses textes et photos montrent. */
 export const recits: Record<string, string> = {
   'annexe-bois-terrasse': 'Le volume ajouté garde un toit plat et mêle deux peaux : des lames de bois et des panneaux gris. De larges baies coulissantes mènent à une terrasse en grands carreaux clairs, de plain-pied avec la nouvelle pièce.',
-  'annexe-brique-foncee': 'Le chantier commence par la structure : un portique métallique, des murs en blocs et des étais, avec une baie courbe réservée dans la maçonnerie. La brique foncée habille ensuite les volumes, ouverts sur le jardin avant la pose des menuiseries.',
+  'annexe-brique-foncee': 'Le chantier commence par la structure : un portique métallique, des murs en blocs et des étais, avec une baie courbe réservée dans la maçonnerie.',
   'maison-brique-baie-cintree': 'Les pignons montent en blocs, la façade en brique suit sous échafaudage. La grande arche se prépare avec un coffrage et une armature avant de recevoir sa baie. La porte d’entrée double est encadrée de pierre bleue et le pignon accueille la porte du garage.',
   'batiment-en-pierre': 'Au départ, une grange en pierre et en brique entourée d’un jardin en friche. La façade reçoit son isolation, puis le pignon s’ouvre sur une grande surface vitrée et un oculus, avec une porte en bois pour entrer.',
   'abords-pierre-bleue': 'Côté rue, un muret en blocs noirs, des jardinières et une allée pavée avec son caniveau à grille. Devant la maison, un perron et des marches en pierre bleue rejoignent la porte en bois, et le même pavage se prolonge jusqu’à la porte du garage.',

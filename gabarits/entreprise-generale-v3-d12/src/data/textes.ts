@@ -69,8 +69,7 @@ export const fiches: Record<string, { contexte: string[]; travaux: string[] }> =
     travaux: [fr('Terrasse en bois composite sur deux niveaux'), fr('Terrasse en grandes dalles grises, mur en gabions'), fr('Murets en pierre bleue dans un jardin en pente'), fr('Allées et marches en pierre bleue, caniveau à grille')] },
   'combles-amenages': { contexte: [
     fr('Un grenier devenu étage habitable.'),
-    fr('Sous les fenêtres de toit, la poutre ancienne reste apparente ; les sous-pentes sont doublées puis enduites, le parquet est posé et le palier ouvre sur une salle de bain.'),
-    fr('Une partie du chantier en est encore aux plaques non jointoyées et à la chape brute, avant les finitions.')],
+    fr('Sous les fenêtres de toit, la poutre ancienne reste apparente ; les sous-pentes sont doublées puis enduites, le parquet est posé et le palier ouvre sur une salle de bain.')],
     travaux: [fr('Sous-pentes en plaques de plâtre, puis enduites'), fr('Chape, puis parquet stratifié'), fr('Poutre ancienne laissée apparente'), fr('Palier ouvert sur une salle de bain à double vasque')] },
 };
 

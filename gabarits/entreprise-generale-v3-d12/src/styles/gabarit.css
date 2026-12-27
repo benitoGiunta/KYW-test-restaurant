@@ -42,7 +42,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
 :is(.tete--fiche, .tete--page):not(.tete--sans) { min-height: 0; align-items: stretch; }
 .tete__cadre { position: relative; overflow: clip; }
 .tete__cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
-:is(.tete--fiche, .tete--page):not(.tete--sans) h1 { font-size: clamp(2.25rem, min(5vw, 9vh), 5rem); }
+:is(.tete--fiche, .tete--page):not(.tete--sans) h1 { font-size: clamp(2.375rem, min(5vw, 9vh), 5rem); }
 @media (min-width: 900px) {
   :is(.tete--fiche, .tete--page):not(.tete--sans) { min-height: 64vh; }
   :is(.tete--fiche, .tete--page) .tete__cadre { position: absolute; top: 0; bottom: 0; right: 0; width: min(48vw, 44rem); }
@@ -60,7 +60,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
 }
 @media (max-width: 899.98px) {
   .tete__voile, .tete--fiche:not(.tete--sans) .tete__voile { transform: none; background: linear-gradient(to top, rgb(var(--n) / 0.86), rgb(var(--n) / 0.72) 60%, rgb(var(--n) / 0.1)); }
-  .tete h1 { font-size: clamp(2rem, 8.5vw, 4rem); }
+  .tete h1 { font-size: clamp(2.375rem, 9vw, 4rem); }
   .tete, .tete--fiche { min-height: 44vh; }
   .tete--sans { min-height: 0; }
   .tete--sans .tete__texte { padding-top: 2rem; }
@@ -86,10 +86,14 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
 .rangee.rea-grille .rangee__piste { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; row-gap: 2rem; }
 @media (min-width: 640px) { .rangee.rea-grille .rangee__piste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .rangee.rea-grille .rangee__piste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 640px) { .rangee.rea-grille--remplie .rangee__piste { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); } }
+@media (min-width: 640px) { .rangee.rea-grille--remplie .rangee__piste { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 30rem)); } } /* revue b : 30rem au plus (vues de 500 à 600 px jamais agrandies) */
 .tete { --c-discret: #fff; }
 .tete nav, .tete nav a, .tete nav li { color: #fff; }
-@media (max-width: 479.98px) { .entete .entete__nom { white-space: normal; overflow: visible; text-overflow: clip; font-size: 0.875rem; line-height: 1.15; } }
+/* d12-04 / d12-09 : logotype, premier élément lu de l'en-tête ; sous 1024 px, une ligne et deux commandes (Appeler, Menu). */
+.logotype { display: flex; align-items: flex-start; gap: 0.5rem; white-space: nowrap; line-height: 1; color: var(--c-texte); }
+.logotype__pre { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 0.3rem; }
+.logotype__nom { font-size: 1.625rem; font-weight: 800; letter-spacing: -0.01em; }
+@media (max-width: 1023.98px) { .entete .entete__action { display: none; } .logotype__nom { font-size: 1.375rem; } .logotype__pre { padding-top: 0.2rem; } }
 
 /* Pages intérieures : sous-titre d'une section, conseils en colonnes, travaux d'une fiche. */
 .sous-titre { font-size: var(--t-m); font-weight: 700; color: var(--bleu); }
@@ -138,3 +142,28 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
 /* Retours EG v3 (d12-13) : dans le pied, l'heure suit son jour sur la même ligne (en gras, 0,5 em après), alignée à gauche. */
 .pied .horaires__liste div { justify-content: flex-start; gap: 0 0.5em; }
 .pied .horaires__liste dd { font-weight: 700; }
+
+/* Revue b (d12-06) : la grange de l'accueil en cadre 4:3 tenu dans l'écran (35rem au plus : la vue finale n'a que
+   500 px, jamais agrandie au-delà de ×1,15) ; les étapes prennent la largeur qui reste. */
+@media (min-width: 900px) {
+  html.motion .sequence--quatre .sequence__corps { grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); }
+  html.motion .sequence--quatre .sequence__cadre { height: auto; aspect-ratio: 4 / 3; max-height: calc(100svh - var(--entete-h) - var(--u) * 4); top: calc(50svh - 13rem); }
+  html.motion .sequence--quatre .sequence__etapes { padding-top: 4svh; }
+  html.motion .sequence--quatre .sequence__etape { min-height: 18svh; }
+}
+
+/* Revue b (d12-08) : réalisations de l'accueil en ligne défilante du socle sous 640 px (carte à 80 %, la suivante visible). */
+@media (max-width: 639.98px) {
+  .rangee.rea-grille.rea-defile { --rangee-n: 1.25; }
+  .rangee.rea-grille.rea-defile .rangee__piste { grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; row-gap: 0; }
+  .rangee.rea-grille.rea-defile .rangee__commandes { display: flex; }
+}
+
+/* Revue b (d12-07) : photo de tête de petite définition (largeur_max ≤ 700) : cadre à sa taille, au format de la photo,
+   centré en hauteur, jamais agrandi. */
+@media (min-width: 900px) {
+  .tete--fiche .tete__cadre:has(img:is([data-lmax='500'], [data-lmax='600'], [data-lmax='700'])) { top: 50%; bottom: auto; translate: 0 -50%; width: min(42vw, var(--lmax-tete, 600px)); height: auto; right: var(--marge); box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.5); }
+  .tete--fiche .tete__cadre:has(img[data-lmax='500']) { --lmax-tete: 500px; }
+  .tete--fiche .tete__cadre:has(img[data-lmax='700']) { --lmax-tete: 700px; }
+  .tete--fiche .tete__cadre img:is([data-lmax='500'], [data-lmax='600'], [data-lmax='700']) { height: auto; }
+}

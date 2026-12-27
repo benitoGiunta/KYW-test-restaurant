@@ -1,10 +1,10 @@
 ---
 // Page service (R6) : ce que c'est, pour quels travaux (table dont une ligne s'écarte sur sa photo), déroulé avec
 // l'avant et l'après du chantier, réalisations du même type, deux questions, appel pré-rempli.
+import { borne, taillesCover } from '../../lib/borne';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
-import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
@@ -35,12 +35,14 @@ const questions = questionsDu(s.id);
 const famille = categories.find((c) => c.services.includes(s.id))?.nom ?? '';
 const groupes = categories.map((c) => ({ nom: c.nom, services: c.services.map((id) => site.services!.find((x) => x.id === id)!) }));
 const galerie = inclus.map((x, n) => ({ titre: x.titre, photo: photos[n] })).filter((x) => x.photo);
-const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, prises)]));
+// Revue b (photo-repetee) : une réalisation dont toutes les vues sont déjà sur la page n'est pas reprise.
+const lieesVues = liees.filter((r) => !prises.includes(couverture(r, prises)));
+const couvertures = Object.fromEntries(lieesVues.map((r) => [r.slug, couverture(r, prises)]));
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={TETE[s.id]} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les travaux compris, le déroulé du chantier et des réalisations en photos.`)}>
   <section class="section">
-    <div class="enveloppe tete" style={`--lmax: ${Math.min(720, site.actifs[TETE[s.id]]?.largeur_max ?? 720)}px`}>
+    <div class="enveloppe tete" style={`--lmax: ${Math.min(720, borne(TETE[s.id], 4 / 3))}px`}>
       <div class="pile">
         <FilAriane etapes={ariane} />
         {famille && <p class="tete__famille">{famille}</p>}
@@ -48,7 +50,7 @@ const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, p
         {(SERVICE_TEXTE[s.id] ?? []).map((t) => <p class="tete__texte">{t}</p>)}
         <p><a class="bouton bouton--principal" href={lien}>{appel}</a></p>
       </div>
-      <div class="tete__photo"><Photo src={TETE[s.id]} sizes="(min-width: 1024px) 720px, calc(100vw - 2rem)" prioritaire /></div>
+      <div class="tete__photo"><Photo src={TETE[s.id]} sizes={taillesCover(TETE[s.id], 4 / 3, 52, 100)} prioritaire /></div>
     </div>
   </section>
 
@@ -63,8 +65,8 @@ const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, p
           {galerie.length > 0 && (
             <ul class="travaux__galerie" style={`--n: ${galerie.length === 1 ? 1 : galerie.length === 3 ? 3 : 2}`}>
               {galerie.map((x) => (
-                <li style={`--lmax: ${site.actifs[x.photo]?.largeur_max ?? 1200}px`}>
-                  <Photo src={x.photo} sizes={galerie.length === 1 ? '(min-width: 1024px) 500px, calc(100vw - 2rem)' : galerie.length === 3 ? '(min-width: 1024px) 400px, calc(100vw - 2rem)' : '(min-width: 1024px) 600px, calc(100vw - 2rem)'} largeurs={[480, 800, 1200]} />
+                <li style={`--lmax: ${borne(x.photo, 4 / 3)}px`}>
+                  <Photo src={x.photo} sizes={taillesCover(x.photo, 4 / 3, galerie.length === 1 ? 36 : galerie.length === 3 ? 28 : 42, 100)} largeurs={[480, 800, 1200]} />
                   <p>{x.titre}</p>
                 </li>
               ))}
@@ -75,17 +77,9 @@ const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, p
     </section>
   )}
 
-  {site.methode && (
-    <section class="section">
-      <div class="enveloppe">
-        <Deroule titre={fr('Comment se passe le chantier')} appel={{ libelle: appel, href: `/contact/?travaux=${s.id}`, etape: 0 }} />
-      </div>
-    </section>
-  )}
-
-  {liees.length > 0 && (
+  {lieesVues.length > 0 && (
     <section class="section section--teinte">
-      <div class="enveloppe"><RangeeRealisations slugs={liees.map((r) => r.slug)} couvertures={couvertures} titre={fr(liees.every((r) => serviceDe(r)?.id === s.id) ? 'Des chantiers de ce type' : 'Des chantiers avec ces travaux')} /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={lieesVues.map((r) => r.slug)} couvertures={couvertures} titre={fr(liees.every((r) => serviceDe(r)?.id === s.id) ? 'Des chantiers de ce type' : 'Des chantiers avec ces travaux')} /></div>
     </section>
   )}
 
@@ -127,7 +121,7 @@ const couvertures = Object.fromEntries(liees.map((r) => [r.slug, couverture(r, p
   .tete { display: grid; gap: 2rem; align-items: start; }
   /* Jury final : la colonne photo a la largeur de la photo (sous sa largeur_max) et touche le bord droit de la grille. */
   @media (min-width: 1024px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--lmax), 58%)); gap: 3rem; align-items: center; } }
-  .tete h1 { font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); }
+  .tete h1 { font-size: clamp(2.125rem, 1.2rem + 3vw, 3.5rem); }
   .tete__texte { max-width: 60ch; }
   /* En-tête situé dans la table : famille en petites capitales, filet olive de la ligne ouverte sous le nom. */
   .tete__famille { font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }

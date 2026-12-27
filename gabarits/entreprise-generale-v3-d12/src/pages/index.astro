@@ -31,10 +31,12 @@ const choisies = ['maison-brique-baie-cintree', 'annexe-brique-foncee', 'combles
 // Récit de chantier (F2 créativité) : la grange en trois vues, série vérifiée de sa fiche ; le texte complet reste sur la fiche.
 const grange = site.realisations?.find((r) => r.slug === 'batiment-en-pierre');
 // Révision 2 : une phrase par étape (ce qui a été fait), tirée des sujets d'actifs.json, formulée autrement que la fiche.
+// Revue b (d12-06) : chaque étape en une phrase d'au moins quinze mots, tirée des sujets des photos et du texte de la
+// fiche (état de départ, isolation de la façade, parement en pierre, pignon vitré et oculus) ; cadre 4:3 tenu dans l'écran.
 const recit = grange ? [
-  ['transformation-01', 'Au départ', 'Une ancienne grange en pierre et en brique, au milieu d’un jardin en friche.'],
-  ['transformation-02', 'Isolation', 'L’équipe isole la façade avant de la refermer.'],
-  ['transformation-03', 'Façade refermée', 'Parement en pierre, pignon vitré et oculus : la grange a retrouvé une façade.']]
+  ['transformation-01', 'Au départ', 'Au départ, une ancienne grange en pierre et en brique se dresse au milieu d’un jardin laissé en friche.'],
+  ['transformation-02', 'Isolation', 'Pignon bâché, deux ouvriers isolent la façade de la grange avant de la refermer sous son nouveau parement.'],
+  ['transformation-03', 'Façade refermée', 'La façade est refermée : parement en pierre, grand pignon vitré, oculus et porte en bois redonnent vie à la grange.']]
   .map(([n, t, x]) => ({ titre: fr(t), texte: fr(x), photo: photo(n) })) : [];
 ---
 <Base title={h1} type="accueil" image={ouverture}
@@ -43,7 +45,7 @@ const recit = grange ? [
        en bas à gauche ; la liste des services sort du héros, les bandes qui suivent la portent seules. -->
   <section class="ouverture">
     <div class="ouverture__vue">
-      <Photo src={ouverture} sizes="100vw" prioritaire class="ouverture__photo" position="50% 62%" />
+      <Photo src={ouverture} sizes="(min-width: 700px) 100vw, 160vw" prioritaire class="ouverture__photo" position="50% 62%" />
     </div>
     <div class="enveloppe ouverture__cale">
       <div class="ouverture__bloc franc">
@@ -62,7 +64,7 @@ const recit = grange ? [
   {grange && recit.length === 3 && (
     <section class="section blanc">
       <div class="enveloppe">
-        <Sequence titre={fr(`Une grange en pierre, étape par étape`)} etapes={recit} class="sequence--portrait" sizes="(min-width: 900px) 1200px, 100vw"
+        <Sequence titre={fr(`Une grange en pierre, étape par étape`)} etapes={recit} class="sequence--quatre" sizes="(min-width: 900px) 35rem, 100vw"
           appel={{ libelle: fr('Voir le chantier'), href: `/realisations/${grange.slug}/`, etape: 2 }} />
       </div>
     </section>
@@ -82,7 +84,7 @@ const recit = grange ? [
   )}
 
   <section class="section blanc" data-motion="cascade">
-    <div class="enveloppe"><RangeeRealisations slugs={choisies} class="rea-grille" titre={fr('Réalisations')} /></div>
+    <div class="enveloppe"><RangeeRealisations slugs={choisies} class="rea-grille rea-defile" titre={fr('Réalisations')} /></div>
   </section>
 
   {p?.formulaire && (
@@ -103,7 +105,7 @@ const recit = grange ? [
   // Réalisations : les cartes encore sous l'écran montent en cascade (rang × 70 ms) quand elles entrent ; une carte
   // sautée (ancre, touche Fin) est posée sans animation. L'état d'attente n'existe que si ce script le pose.
   const cartes = [...document.querySelectorAll<HTMLElement>('.rea-grille .rangee__carte')];
-  if (cartes.length && document.documentElement.classList.contains('motion') && 'IntersectionObserver' in window) {
+  if (cartes.length && document.documentElement.classList.contains('motion') && 'IntersectionObserver' in window && matchMedia('(min-width: 640px)').matches) {
     const attente = cartes.filter((c) => c.getBoundingClientRect().top > innerHeight);
     attente.forEach((c) => c.classList.add('en-attente'));
     const io = new IntersectionObserver((entrees) => {
@@ -129,7 +131,7 @@ const recit = grange ? [
   .ouverture__vue :global(.ouverture__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ouverture__cale { position: relative; display: grid; align-items: end; padding-block: clamp(2rem, 6vh, 4rem); }
   .ouverture__bloc { width: min(100%, 40rem); display: grid; gap: 1.1rem; justify-items: start; padding: clamp(1.75rem, 3vw, 2.75rem); box-shadow: 0 2rem 3.5rem -1.5rem rgb(8 16 50 / 0.55); }
-  .ouverture__bloc h1 { font-size: clamp(2.25rem, 1.1rem + 2.6vw, 3.375rem); line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+  .ouverture__bloc h1 { font-size: clamp(2.5rem, 1.2rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
   .ouverture__contexte { font-size: var(--t-m); line-height: 1.45; max-width: 34ch; }
   .ouverture__bloc .boutons { margin-top: 0.4rem; }
   .ouverture__bloc .bouton:not(.bouton--principal) { color: #fff; border-color: #fff; }
@@ -145,7 +147,7 @@ const recit = grange ? [
     .ouverture__vue { position: relative; inset: auto; height: min(78vw, 46svh); }
     .ouverture__cale { margin-top: -3rem; padding-block: 0 1.5rem; }
     .ouverture__bloc { padding: 1.5rem 1.25rem; gap: 0.9rem; }
-    .ouverture__bloc h1 { font-size: 2.125rem; }
+    .ouverture__bloc h1 { font-size: 2.5rem; }
     .ouverture__contexte { font-size: 1.0625rem; }
   }
   /* d12-08 : trois faits en grand sur une bande bleu nuit, séparés par un filet bleu clair. */

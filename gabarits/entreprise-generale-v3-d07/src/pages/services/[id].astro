@@ -11,6 +11,7 @@ import Mini from '../../components/Mini.astro';
 import { photoDe, partieDe, devisPour } from '../../data/parties';
 import { premiereNette } from '../../data/nettete';
 import { REPERES, chapeauDe, projetsDe } from '../../data/reperes';
+import { etapesDu } from '../../data/travaux';
 import FilAriane from '../../components/FilAriane.astro';
 import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
@@ -32,8 +33,8 @@ const projets = projetsDe(s.id);
 const photo = photoDe(s.id);
 const repere = REPERES[s.id];
 // Jury final 3 (F2) : étapes déclinées au service avec ses seuls inclus (données) ; aucune étape ni durée inventée.
-const inclusTexte = (s.inclus ?? []).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toLowerCase() + x.slice(1)));
-const etapes = site.methode?.map((m) => ({ ...m, texte: /^devis/i.test(m.titre) && inclusTexte.length ? fr(`Un devis clair et détaillé pour ${inclusTexte.length > 1 ? `${inclusTexte.slice(0, -1).join(', ')} et ${inclusTexte.at(-1)}` : inclusTexte[0]}.`) : (m.texte?.replace('devis gratuit, clair', 'devis clair') ?? null) }));
+// Retours EG v3-b (d07-01) : étapes propres au service (data/travaux.ts), jamais la méthode générale ; sans étapes, pas de déroulé.
+const etapes = etapesDu(s.id);
 const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
 const couvertures = Object.fromEntries((site.realisations ?? []).map((r) => [r.slug, premiereNette(r.photos, photo) ?? '']).filter(([, p]) => p));
 ---
@@ -48,7 +49,7 @@ const couvertures = Object.fromEntries((site.realisations ?? []).map((r) => [r.s
         <p><a class="bouton service__appel" href={u(devisPour(s.id))}>{appel}</a></p>
       </div>
       {photo
-        ? <div class="cadre service__photo service__photo--tete"><Photo src={photo} sizes="(min-width: 1024px) 45vw, 100vw" prioritaire /></div>
+        ? <div class="cadre service__photo service__photo--tete"><Photo src={photo} sizes="(min-width: 1024px) 65vw, 130vw" prioritaire /></div>
         : <div class="service__dessin"><Mini service={s.id} titre={fr(`Maison en coupe, partie concernée : ${s.nom}`)} /></div>}
     </div>
   </section>
@@ -78,15 +79,15 @@ const couvertures = Object.fromEntries((site.realisations ?? []).map((r) => [r.s
     </section>
   )}
 
-  {site.methode && (
+  {etapes && (
     <section class="section">
-      <div class="enveloppe"><Deroule etapes={etapes} titre={fr('Comment se passe le chantier')} appel={{ libelle: appel, href: `/contact/?type=${s.id}`, etape: 0 }} /></div>
+      <div class="enveloppe"><Deroule complet etapes={etapes} titre={fr(`${s.nom} : le chantier pas à pas`)} appel={{ libelle: appel, href: `/contact/?type=${s.id}`, etape: 0 }} /></div>
     </section>
   )}
 
   {liees.length > 0 && (
     <section class:list={['section', 'service__realisations', { 'est-duo': liees.length === 2 }]}>
-      <div class="enveloppe"><RangeeRealisations couvertures={couvertures} slugs={liees} titre={fr('Chantiers où ces travaux figurent')} /></div>
+      <div class="enveloppe"><RangeeRealisations couvertures={couvertures} slugs={liees} sauf={photo} sizes={liees.length === 2 ? '(min-width: 1024px) 600px, (min-width: 640px) 60vw, 110vw' : '(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw'} titre={fr('Chantiers où ces travaux figurent')} /></div>
     </section>
   )}
 
@@ -113,7 +114,8 @@ const couvertures = Object.fromEntries((site.realisations ?? []).map((r) => [r.s
   @media (min-width: 900px) { .service__projets { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .service__inclus { margin-top: calc(var(--u) * 0.5); } }
   .service__inclus li:last-child { border-bottom: 1px solid var(--c-ligne); }
   /* Jury final 3 (F3) : deux chantiers = deux colonnes (pas de troisième vide). */
-  @media (min-width: 1024px) { .service__realisations.est-duo :global(.rangee__piste) { --rangee-n: 2; } }
+  /* Retours EG v3-b (d07-06) : deux chantiers = deux cartes bornées à 420 px (jamais une photo agrandie). */
+  @media (min-width: 1024px) { .service__realisations.est-duo :global(.rangee) { --rangee-n: 2; } .service__realisations.est-duo :global(.rangee__piste) { max-width: calc(2 * 420px + var(--rangee-gap)); } }
   .service__inclus li { padding-block: 0.75rem; border-top: 1px solid var(--c-ligne); font-size: var(--t-m); }
   .service__repere { background: var(--c-papier); }
   .service__photo { border-radius: var(--rayon); overflow: clip; box-shadow: var(--ombre-photo); }

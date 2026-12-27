@@ -15,7 +15,7 @@ import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { PHOTO } from '../../data/trait-annexe';
 import { SOMBRES } from '../../data/choix';
-import { floue, etapeDe, servicesDe, inclusCites, legendeOuvrage, formatDe, projetDe, servicesPhoto, travauxDe } from '../../data/pages';
+import { floue, etapeDe, servicesDe, inclusCites, legendeOuvrage, formatDe, projetDe, servicesPhoto, travauxDe, ordonnerGalerie, legendePhase } from '../../data/pages';
 import type { Realisation } from '../../data/types';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -55,7 +55,7 @@ const reste = enSequence ? galerie.filter((p) => !phases.includes(p)) : galerie;
 const lmax = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
 const duo = premiere && (lmax(premiere) < 1000 || floue(premiere)) ? (reste.find((p) => !floue(p)) ?? reste[0] ?? null) : null;
 const tete = [premiere, duo].filter(Boolean) as string[];
-const grille = reste.filter((p) => p !== duo);
+const grille = ordonnerGalerie(r.slug, reste.filter((p) => p !== duo));
 const sombre = (p: string) => SOMBRES.includes(p);
 const etapes = phases.map((p) => ({ titre: fr(etapeDe(p)!.titre), texte: fr(etapeDe(p)!.texte), photo: p }));
 // Trois réalisations liées : même service d'abord, puis celles dont les photos montrent ce service.
@@ -85,7 +85,10 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || projet || travaux.length
       <div class="enveloppe realisation__principale">
         <div class:list={['realisation__tete-rangee', cote && 'realisation__tete-rangee--cote']}>
         <div class:list={['realisation__tete-photos', tete.length > 1 && 'realisation__tete-photos--duo']} style={cote ? `--n:${tete.length}` : undefined}>
-          {tete.map((p, i) => (
+          {/* Retours EG v3-b : la photo du trait n'est montrée qu'une fois ; sur sa fiche, le trait (trois parties nommées)
+              devient la tête au lieu d'une section plus bas qui répétait la même photo. */}
+          {avecTrait && <ClicheTrait fiche prioritaire sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" />}
+          {!avecTrait && tete.map((p, i) => (
             <div class:list={['cadre-trait', sombre(p) && 'photo-eclaircie']} style={`max-width:${lmax(p)}px`}>
               <Photo src={p} sizes={tete.length > 1 ? `(min-width: 1200px) ${Math.min(568, lmax(p))}px, (min-width: 640px) 50vw, calc(100vw - 2rem)` : `(min-width: 1200px) ${Math.min(1152, lmax(p))}px, calc(100vw - 2rem)`} prioritaire={i === 0} />
             </div>
@@ -148,14 +151,6 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || projet || travaux.length
     </section>
   )}
 
-  {avecTrait && (
-    <section class="section">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">{fr('Qui a fait quoi sur cette annexe')}</h2>
-        <ClicheTrait fiche sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" />
-      </div>
-    </section>
-  )}
 
   {enSequence && (
     <section class="section">
@@ -167,10 +162,10 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || projet || travaux.length
     <section class:list={['section', (enSequence || avecTrait || cote) && 'section--grise']}>
       <div class:list={['enveloppe', grille.length === 1 && 'realisation__vues--une']}>
         <h2 class="section__titre">{enSequence ? fr('Autres vues') : fr('En photos')}</h2>
-        <ul class:list={['realisation__galerie', grille.length === 1 && 'realisation__galerie--une', petites && 'realisation__galerie--petites']} style={`--n:${Math.min(grille.length, 3)}`}>{grille.map((p) => (
+        <ul class:list={['realisation__galerie', grille.length === 1 && 'realisation__galerie--une', petites && 'realisation__galerie--petites']} style={`--n:${grille.length === 4 ? 2 : Math.min(grille.length, 3)}`}>{grille.map((p) => (
           <li><figure>
-            <div class:list={[sombre(p) && 'photo-eclaircie']}><Photo src={p} sizes={`(min-width: 1024px) ${Math.min(368, lmax(p))}px, (min-width: 640px) ${Math.min(Math.round(lmax(p)), 600)}px, calc(100vw - 2rem)`} /></div>
-            {legendeOuvrage(p) && <figcaption>{legendeOuvrage(p)}</figcaption>}
+            <div class:list={[sombre(p) && 'photo-eclaircie', floue(p) && 'vue-floue']}><Photo src={p} sizes={floue(p) ? '480px' : `(min-width: 1024px) ${grille.length === 4 ? 820 : 520}px, (min-width: 640px) 65vw, 130vw`} /></div>
+            {legendePhase(p) && <figcaption>{legendePhase(p)}</figcaption>}
           </figure></li>
         ))}</ul>
       </div>
@@ -206,6 +201,8 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || projet || travaux.length
     .realisation__tete-photos--duo :global(img) { max-height: none; }
   }
   .realisation__galerie figure { display: grid; gap: 0.5rem; margin: 0; }
+  /* Retours EG v3-b : une vue floue (servie à 480 px au plus) n'est jamais peinte au-delà de 440 px. */
+  .vue-floue :global(img) { max-inline-size: 440px !important; }
   .realisation__galerie figcaption { color: var(--c-discret); max-width: 40ch; }
   .realisation__galerie--une { max-width: 46rem; }
   .realisation__temps { display: grid; gap: calc(var(--u) * 1.25); margin: 0; }

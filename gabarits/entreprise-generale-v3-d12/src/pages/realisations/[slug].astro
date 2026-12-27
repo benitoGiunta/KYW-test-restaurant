@@ -21,7 +21,8 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 const service = serviceDe(r);
 // Révision 2 (jury p2) : tête choisie à l'œil quand la règle automatique prend un détail (vue d'ensemble sous toiture).
-const TETES: Record<string, [string, string]> = { 'salle-de-bain-sous-toiture': ['sanitaire-06', '50% 45%'] };
+// Revue b (d12-07) : les combles s'ouvrent sur la vue la plus aboutie, la pièce sous la fenêtre de toit (cadre borné).
+const TETES: Record<string, [string, string]> = { 'salle-de-bain-sous-toiture': ['sanitaire-06', '50% 45%'], 'combles-amenages': ['renovation-03', '50% 50%'] };
 const tete = TETES[r.slug] ? photo(TETES[r.slug][0]) : teteDe(r);
 const positionTete = TETES[r.slug]?.[1];
 // Séries vérifiées à l'œil (un même chantier, dans l'ordre), déclarées par nom de fichier.
@@ -52,7 +53,9 @@ const CHRONO: Record<string, [string, string][]> = {
     ['annexe-04', 'Le volume fermé, menuiseries à poser']],
 };
 const chrono = (CHRONO[r.slug] ?? []).map(([n, l]) => ({ src: photo(n), legende: fr(l) })).filter((x) => x.src !== tete && r.photos?.includes(x.src));
-const galerie = chrono.length ? chrono.map((x) => x.src) : (r.photos ?? []).filter((p) => p !== tete && !dansSerie.has(p)).sort((a, b) => rangPhoto(a) - rangPhoto(b));
+const galerieBrute = chrono.length ? chrono.map((x) => x.src) : (r.photos ?? []).filter((p) => p !== tete && !dansSerie.has(p)).sort((a, b) => rangPhoto(a) - rangPhoto(b));
+// Revue b (d12-07) : les vignettes de moins de 400 px de fichier sortent de la galerie dès qu'il reste une vue plus grande.
+const galerie = galerieBrute.some((p) => largeurMax(p) >= 400) ? galerieBrute.filter((p) => largeurMax(p) >= 400) : galerieBrute;
 const grandes = galerie.filter((p) => largeurMax(p) >= 400);
 const petites = galerie.filter((p) => largeurMax(p) < 400);
 // Révision finale 3 (F2) : moins de trois grandes vues = une seule rangée à hauteur commune (grandes et petites
@@ -111,8 +114,8 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x,
       <div class="enveloppe pile">
         <h2 class="section__titre">{pendant ? fr('Pendant les travaux') : fr('En images')}</h2>
         {rang ? <ul class="galerie-rang">{galerie.map((p) => <li style={`--max:${largeurMax(p) || 400}px`}><Photo src={p} sizes={`${Math.min(largeurMax(p) || 400, 600)}px`} /></li>)}</ul> : <>
-        {chrono.length > 0 ? <ol class="galerie galerie--chrono">{galerie.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 100vw" /><figcaption>{legende(p)}</figcaption></figure></li>)}</ol> : <>
-        {grandes.length > 0 && <ul class="galerie">{grandes.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}
+        {chrono.length > 0 ? <ol class="galerie galerie--chrono">{galerie.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 40rem, (min-width: 640px) 60vw, 130vw" /><figcaption>{legende(p)}</figcaption></figure></li>)}</ol> : <>
+        {grandes.length > 0 && <ul class="galerie" data-n={grandes.length}>{grandes.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}
         {petites.length > 0 && <ul class="galerie galerie--petites">{petites.map((p) => <li style={`--max:${largeurMax(p) || 200}px`}><figure><Photo src={p} sizes="200px" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}</>}</>}
       </div>
     </section>
@@ -141,6 +144,7 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x,
   <section class="section nuit">
     <div class="enveloppe fin">
       <h2 class="section__titre">{fr('Vous avez des travaux de ce genre ?')}</h2>
+      <p>{fr('Décrivez-les en quelques lignes : le type de travaux, la commune et ce qui doit changer. Quelques photos de l’existant aident à chiffrer.')}</p>
       <p><a class="bouton bouton--principal" href={u(service ? `/contact/?service=${service.id}` : '/contact/')}>{appel}</a></p>
     </div>
   </section>
@@ -163,6 +167,8 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x,
   @media (min-width: 900px) { .fiche__conseils { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
   @media (min-width: 640px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* d12-07 : 2 ou 4 vues en grille de 2 (jamais une vignette orpheline). */
+  @media (min-width: 640px) { .galerie:is([data-n='2'], [data-n='4']) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 52rem; } }
   /* d12-10 : galerie chronologique, une ligne de 4 colonnes au même format 4:5, légende de 16 px sous chaque étape. */
   .galerie.galerie--chrono { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .galerie--chrono :global(img) { aspect-ratio: 4 / 5; }

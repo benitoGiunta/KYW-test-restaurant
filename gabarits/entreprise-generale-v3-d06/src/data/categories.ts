@@ -9,7 +9,7 @@ export interface Categorie { id: IdCategorie; nom: string; services: string[]; p
 
 export const CATEGORIES: Categorie[] = [
   { id: 'renover', nom: 'Rénover', services: ['renovation', 'toiture-facade'], photo: 'photos/recadrages/transformation-08.webp', position: '88% 50%', haut: true },
-  { id: 'construire', nom: 'Construire', services: ['construction-neuve', 'extensions'], photo: 'photos/neuf-08.webp', position: '40% 50%', haut: true },
+  { id: 'construire', nom: 'Construire', services: ['construction-neuve', 'extensions'], photo: 'photos/neuf-01.webp', position: '62% 40%' }, // retours EG v3-b (d06-01) : la façade à baie cintrée entière
   { id: 'amenager', nom: 'Aménager', services: ['interieur', 'exterieur'], photo: 'photos/terrasse-03.webp', position: '55% 50%' },
 ];
 

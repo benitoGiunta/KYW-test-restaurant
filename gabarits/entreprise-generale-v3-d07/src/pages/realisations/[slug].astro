@@ -14,7 +14,7 @@ import Maison from '../../components/Maison.astro';
 import Sequence from '../../components/Sequence.astro';
 import { devisPour, partieDe } from '../../data/parties';
 import { REPERES } from '../../data/reperes';
-import { travauxDe, conseilDe, recitDe } from '../../data/travaux';
+import { travauxDe, conseilDe, contexteDe, etatDe, TETE_DE, legendeDe, rangGalerie } from '../../data/travaux';
 import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import type { Realisation } from '../../data/types';
@@ -40,13 +40,15 @@ const petite = (p: string) => meta(p)?.nettete === 'floue' || (meta(p)?.largeur_
 const largeurVignette = (p: string) => Math.min(240, meta(p)?.largeur_max ?? 240);
 // Tête choisie quand la première vue nette ne dit pas le titre (terrasses « en pierre bleue » : allée en pierre bleue).
 // La grange ouvre sur son état fini (transformation-03) : la séquence ne garde que le départ et les travaux.
-const TETE: Record<string, string> = { 'terrasses-et-allees': 'terrasse-05.webp', 'batiment-en-pierre': 'transformation-03.webp' };
+const TETE: Record<string, string> = TETE_DE;
 const toutes = r.photos ?? [];
 const nettes = toutes.filter((p) => !petite(p));
 const premiere = nettes.find((p) => p.endsWith(TETE[r.slug] ?? '\u0000')) ?? nettes[0];
 // Une vue qui n'est qu'un recadrage de la vue de tête (sujet « cadrage … de la prise de vue d'<id> ») n'est pas répétée.
 const idDe = (p?: string) => (p ?? '').split('/').pop()?.replace(/\.webp$/, '') ?? '';
-const galerie = nettes.filter((p) => p !== premiere && !(premiere && String((meta(p) as any)?.sujet ?? '').includes(`prise de vue d'${idDe(premiere)}`)));
+const galerie = nettes.filter((p) => p !== premiere && !(premiere && String((meta(p) as any)?.sujet ?? '').includes(`prise de vue d'${idDe(premiere)}`)))
+  // Retours EG v3-b (d07-12) : ordre du chantier (data/travaux.ts), l'ouvrage le plus avancé en dernier.
+  .map((p, i) => ({ p, i })).sort((a, b) => rangGalerie(r.slug, a.p) - rangGalerie(r.slug, b.p) || a.i - b.i).map((x) => x.p);
 // Vues finies d'abord (phase d'actifs.json), à défaut l'ordre de la fiche.
 const vignettes = toutes.filter(petite).sort((a, b) => Number((meta(b) as any)?.phase === 'fini') - Number((meta(a) as any)?.phase === 'fini'));
 // Fiche sans aucune vue nette (combles : quatre photos floues) : pas de grande photo (consigne du cahier), la tête
@@ -72,7 +74,8 @@ const sequence = r.slug === 'batiment-en-pierre' ? [
 // Consigne « jamais en grand » : le cadre de la séquence est borné à la plus petite largeur_max de ses vues.
 const seqMax = sequence ? Math.min(...sequence.map((e) => meta(e.photo)?.largeur_max ?? 1152)) : null;
 const travaux = travauxDe(r.slug);
-const recit = recitDe(r.slug);
+const contexte = contexteDe(r.slug);
+const etat = etatDe(r.slug);
 const conseil = conseilDe(r.slug);
 // Avant un chantier semblable : le conseil propre à la fiche et le renvoi au service (les repères restent sur la page service).
 const repere = idService ? REPERES[idService] : null;
@@ -81,7 +84,7 @@ const nGalerie = galerie.length;
 // Vue principale jamais agrandie au-delà de sa source (ni de largeur_max) ; un format portrait reste dans une demi-page.
 const ap = premiere ? site.actifs[premiere] : null;
 const portrait = ap?.largeur_source && ap?.hauteur_source ? ap.hauteur_source > ap.largeur_source : false;
-const lTete = teteFloue ? Math.min(meta(teteFloue)?.largeur_max ?? 600, 640) : 0;
+const lTete = teteFloue ? Math.min(meta(teteFloue)?.largeur_max ?? 600, 480) : 0; // retours EG v3-b : jamais au-delà du fichier servi
 const largeurPrincipale = Math.min(1152, ap?.largeur_max ?? 1152, ap?.largeur_source ?? 1152, portrait ? 620 : 1152);
 // Voisines : d'abord les chantiers du même service, puis les autres, jusqu'à une rangée pleine de trois ; seulement des
 // chantiers qui ont une vue nette (jamais une carte floue).
@@ -109,20 +112,19 @@ const liees = [...memes, ...autres.filter((x) => !memes.includes(x))].slice(0, 3
       {teteFloue && (
         <div class="realisation__principale realisation__principale--sans-grande" style={`inline-size: min(100%, ${lTete}px)`}>
           <div class="cadre realisation__cadre realisation__eclaircie"><Photo src={teteFloue} sizes={`(min-width: 900px) ${lTete}px, calc(100vw - 2rem)`} prioritaire /></div>
-          {bandeTete.length > 0 && <ul class="realisation__bande">{bandeTete.map((p) => <li><Photo src={p} sizes="200px" largeurs={[240]} /></li>)}</ul>}
+          {bandeTete.length > 0 && <ul class="realisation__bande">{bandeTete.map((p) => <li><Photo src={p} sizes="360px" largeurs={[240, 480]} /></li>)}</ul>}
         </div>
       )}
     </div>
   </section>
 
-  {(r.texte || travaux.length > 0) && (
+  {(contexte || r.texte || travaux.length > 0) && (
     <section class="section realisation__projet">
       <div class="enveloppe realisation__grille">
-        {r.texte && (
+        {(contexte || r.texte) && (
           <div class="pile">
             <h2 class="section__titre">{fr('Le projet')}</h2>
-            <p class="realisation__texte">{r.texte}</p>
-            {recit[0] && <p>{recit[0]}</p>}
+            <p class="realisation__texte">{contexte ?? r.texte}</p>
           </div>
         )}
         {travaux.length > 0 && (
@@ -145,7 +147,7 @@ const liees = [...memes, ...autres.filter((x) => !memes.includes(x))].slice(0, 3
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('En photos')}</h2>
-        {galerie.length > 0 && <ul class={`realisation__galerie galerie--${nGalerie > 6 ? 'n' : nGalerie}`}>{galerie.map((p) => <li><Photo src={p} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></li>)}</ul>}
+        {galerie.length > 0 && <ul class={`realisation__galerie galerie--${nGalerie > 6 ? 'n' : nGalerie}`}>{galerie.map((p) => <li><figure><Photo src={p} sizes={nGalerie === 3 || nGalerie >= 6 ? '(min-width: 1024px) 520px, (min-width: 640px) 65vw, 130vw' : '(min-width: 1200px) 1100px, (min-width: 640px) 90vw, 130vw'} />{legendeDe(p) && <figcaption class="realisation__legende">{legendeDe(p)}</figcaption>}</figure></li>)}</ul>}
       </div>
     </section>
   )}
@@ -153,10 +155,10 @@ const liees = [...memes, ...autres.filter((x) => !memes.includes(x))].slice(0, 3
   {(conseil || repere || service) && (
     <section class="section realisation__lien">
       <div class="enveloppe realisation__duo">
-        {recit[1] && (
+        {etat && (
           <div class="pile">
-            <h2 class="section__titre">{fr(fini ? 'À la fin du chantier' : 'Sur les dernières photos')}</h2>
-            <p class="realisation__texte">{recit[1]}</p>
+            <h2 class="section__titre">{fr(fini ? 'À la fin du chantier' : 'Où en est le chantier')}</h2>
+            <p class="realisation__texte">{etat}</p>
           </div>
         )}
         <div class="pile">
@@ -243,5 +245,9 @@ const liees = [...memes, ...autres.filter((x) => !memes.includes(x))].slice(0, 3
     .galerie--5 li:nth-child(n + 4), .galerie--5 li:last-child { grid-column: span 3; }
   }
   .realisation__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .realisation__galerie figure { display: grid; gap: 0.5rem; margin: 0; }
+  /* Quatre vues en 2 × 2, colonnes bornées (≈ 550 px) : aucune vue plafonnée à 600 px n'est agrandie. */
+  @media (min-width: 640px) { .realisation__galerie.galerie--4 { max-width: 70rem; } .realisation__galerie.galerie--4 :global(img) { aspect-ratio: 3 / 2; } }
+  .realisation__legende { font-size: var(--t-petit, 0.9rem); color: var(--c-discret); }
   .realisation__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
 </style>

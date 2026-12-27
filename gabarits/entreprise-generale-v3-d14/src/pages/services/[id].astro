@@ -1,15 +1,16 @@
 ---
+import { ratioDe } from '../../data/ratio';
 // Page service (R6) : situation et nom, résumé et appel ; pour quels projets ; déroulé ; réalisations du service ;
 // questions de la FAQ qui le concernent (2 au plus) ; appel pré-rempli.
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Jai from '../../components/Jai.astro';
-import Deroule from '../../components/Deroule.astro';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, parcoursPrincipal, tel } from '../../data/site';
 import type { Service } from '../../data/types';
 import { situationDe } from '../../data/choix';
-import { CONSEILS, ETAPES, questionsReformulees } from '../../data/recit';
+import { CONSEILS, questionsReformulees } from '../../data/recit';
+import { serviceDe } from '../../data/metier';
 import { fr, liste } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -31,13 +32,15 @@ const chantiers = liees.map((slug) => {
   const r = site.realisations!.find((x) => x.slug === slug)!;
   const choix = [COUVERTURES[slug], ...(r.photos ?? [])].filter((p): p is string => !!p && p !== tete && (site.actifs[p]?.largeur_max ?? 9999) >= 300)
     .sort((a, b) => Number(site.actifs[a]?.nettete === 'floue') - Number(site.actifs[b]?.nettete === 'floue'));
-  return { slug, titre: fr(TITRES[slug] ?? r.titre), travaux: (TRAVAUX[slug] ?? []).map((t) => fr(t)), photo: choix[0] ?? null };
+  return { slug, titre: fr(TITRES[slug] ?? r.titre), service: serviceDe(r)?.nom ?? null, photo: choix[0] ?? null };
 });
+// Revue b (d14-03) : un seul appel final, avec une phrase propre au service tirée de son conseil de préparation.
+const phrases = (CONSEILS[s.id] ?? '').split(/(?<=[.!?])\s+/);
+const phraseAppel = phrases.reduce((acc, x) => (acc.length < 110 ? (acc ? `${acc} ${x}` : x) : acc), '');
 // Questions générales qui concernent le service (deux au plus).
 const CHOIX_FAQ: Record<string, number[]> = { 'construction-neuve': [3, 2], extensions: [3, 0], renovation: [3, 0], 'toiture-facade': [0, 2], interieur: [3, 4], exterieur: [2, 4] };
 const questions = (CHOIX_FAQ[s.id] ?? []).map((i) => site.faq?.[i]).filter((q): q is NonNullable<typeof q> => !!q);
 import { horsService, COUVERTURES, TITRES } from '../../data/couvertures';
-import { TRAVAUX } from '../../data/choix';
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={si.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les projets concernés, le déroulé du chantier et des réalisations en photos.`)}>
@@ -65,34 +68,24 @@ import { TRAVAUX } from '../../data/choix';
     </section>
   )}
 
-  <section class="section">
-    <div class="enveloppe deux">
-      <h2 class="section__titre">{fr('Avant de nous écrire')}</h2>
-      <p class="conseil">{CONSEILS[s.id]}</p>
-    </div>
-  </section>
-
-
   {chantiers.length > 0 && (
-    <section class="section section--rose">
+    <section class="section">
       <div class="enveloppe pile">
         <h2 class="section__titre">{fr('Ce que nous avons fait sur ces chantiers')}</h2>
-        {chantiers.map((c) => (
-          <article class="tete chantier">
-            <div class="pile">
-              <h3 class="chantier__titre"><a class="lien-trou" href={u(`/realisations/${c.slug}/`)}>{c.titre}</a></h3>
-              {c.travaux.length > 0 && <ul class="lignes">{c.travaux.map((t) => <li>{t}</li>)}</ul>}
-            </div>
-            {c.photo && <div class="tete__photo"><Photo src={c.photo} sizes="(min-width: 900px) min(42rem, 52vw), calc(100vw - 2rem)" /></div>}
-          </article>
-        ))}
+        <ul class="cartes-chantier" role="list">
+          {chantiers.map((c) => (
+            <li class="carte-chantier">
+              <a href={u(`/realisations/${c.slug}/`)}>
+                {c.photo && <span class="carte-chantier__photo"><Photo src={c.photo} sizes={`(min-width: 900px) ${Math.round(30 * Math.max(1, ratioDe(c.photo) / (4 / 3)))}vw, (min-width: 600px) ${Math.round(46 * Math.max(1, ratioDe(c.photo) / (4 / 3)))}vw, ${Math.round(100 * Math.max(1, ratioDe(c.photo) / (4 / 3)))}vw`} /></span>}
+                <span class="carte-chantier__nom">{c.titre}</span>
+                {c.service && <span class="carte-chantier__meta">{c.service}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}
-
-  <section class="section section--profond">
-    <div class="enveloppe"><Deroule etapes={ETAPES} titre={fr('Comment se passe le chantier')} appel={parcoursPrincipal() ? { libelle: appel, href: `/contact/?type=${s.id}` } : null} /></div>
-  </section>
 
   {questions.length > 0 && (
     <section class="section">
@@ -108,15 +101,28 @@ import { TRAVAUX } from '../../data/choix';
   <section class="section section--profond">
     <div class="enveloppe pile">
       <Jai fin={si.fin} class="jai--grand" />
-      <p><a class="bouton bouton--principal" href={lienDevis}>{appel}</a></p>
+      {phraseAppel && <p class="appel-service__phrase">{phraseAppel}</p>}
+      <p class="appel-service__actions"><a class="bouton bouton--principal" href={lienDevis}>{appel}</a>{tel && <a class="appel-service__tel" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>{tel.texte}</a>}</p>
     </div>
   </section>
 </Base>
 
 <style>
   .zone-note { margin-top: calc(var(--u) * 1.5); font-size: var(--t-petit); color: var(--c-discret); max-width: 52ch; }
-  .chantier { padding-block: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); }
-  .chantier__titre { font-size: var(--t-l); line-height: 1.15; }
+  .cartes-chantier { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) { .cartes-chantier { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .cartes-chantier { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .carte-chantier a { display: grid; gap: 0.4rem; color: inherit; text-decoration: none; }
+  .carte-chantier__photo { display: block; aspect-ratio: 4 / 3; overflow: clip; margin-bottom: 0.4rem; }
+  .carte-chantier__photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 0.5s var(--e-sort); }
+  .carte-chantier a:hover .carte-chantier__photo :global(img) { scale: 1.03; }
+  .carte-chantier__nom { font-family: var(--f-titre); font-size: var(--t-m); font-weight: 700; line-height: 1.2; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 6px; transition: text-decoration-color 0.25s; }
+  .carte-chantier a:is(:hover, :focus-visible) .carte-chantier__nom { text-decoration-color: currentColor; }
+  .carte-chantier__meta { font-size: var(--t-petit); color: var(--c-discret); }
+  .appel-service__phrase { font-size: var(--t-m); max-width: 52ch; }
+  .appel-service__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .appel-service__tel { font-family: var(--f-titre); font-weight: 800; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); color: inherit; text-decoration: none; letter-spacing: -0.01em; }
+  .appel-service__tel:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   /* Questions visibles (rien de replié : la règle 4 du rôle 06b interdit de masquer du contenu en page intérieure). */
   .questions { display: grid; border-top: 1px solid var(--c-ligne); max-width: 52rem; margin: 0; }
   .questions__item { display: grid; gap: 0.4rem; padding-block: calc(var(--u) * 1.5); border-bottom: 1px solid var(--c-ligne); }

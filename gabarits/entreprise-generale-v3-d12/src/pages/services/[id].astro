@@ -69,24 +69,22 @@ const reste = (s.inclus ?? []).filter((i) => !cartes.some((c) => c.poste === i))
           <h2 class="section__titre">{fr('Pour quels projets')}</h2>
           {projets[s.id]?.titre && <p class="sous-titre">{projets[s.id].titre}</p>}
         </div>
+        {/* d12-05 (revue b) : les projets en liste sans photo (poste et une ligne de la fiche) ; les photos restent dans
+            « Des chantiers de ce type », plus bas. « Également compris » suit, sans colonne vide. */}
         {cartes.length > 0 && (
-          <ul class="projets__cartes">
+          <ul class="projets__liste">
             {cartes.map((c) => (
-              <li>
-                <a class="projet" href={u(`/realisations/${c.r!.slug}/`)}>
-                  <span class="projet__photo"><Photo src={c.photo} alt="" sizes="(min-width: 900px) min(38rem, 46vw), (min-width: 640px) 50vw, 100vw" /></span>
-                  <h3 class="projet__poste">{c.poste}</h3>
-                  <p class="projet__phrase">{c.phrase}</p>
-                  <span class="projet__lien"><span>{fr(`Voir la réalisation : ${c.r!.titre}`)}</span><span aria-hidden="true">→</span></span>
-                </a>
+              <li class="projet">
+                <h3 class="projet__poste">{c.poste}</h3>
+                <p class="projet__phrase">{c.phrase}</p>
               </li>
             ))}
           </ul>
         )}
         {reste.length > 0 && (
-          <div class:list={['projets__reste', { duo: cartes.length > 0 }]}>
+          <div class="projets__reste">
             {cartes.length > 0 && <h3 class="projets__sous">{fr('Également compris')}</h3>}
-            <ul class="lignes">{reste.map((i) => <li>{i}</li>)}</ul>
+            <ul class="lignes projets__lignes">{reste.map((i) => <li>{i}</li>)}</ul>
           </div>
         )}
       </div>
@@ -121,6 +119,7 @@ const reste = (s.inclus ?? []).filter((i) => !cartes.some((c) => c.poste === i))
   <section class="section nuit">
     <div class="enveloppe fin">
       <h2 class="section__titre">{fr('Décrivez-nous vos travaux')}</h2>
+      <p>{fr(`${s.nom} : quelques lignes suffisent, avec la commune, ce qui doit changer et, si vous en avez, des photos de l’existant.`)}</p>
       <p><a class="bouton bouton--principal" href={versDevis}>{appel}</a></p>
     </div>
   </section>
@@ -129,19 +128,14 @@ const reste = (s.inclus ?? []).filter((i) => !cartes.some((c) => c.poste === i))
 <style>
   .projets__tete { display: grid; gap: 0.5rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
   .projets__tete .section__titre { margin-bottom: 0; }
-  .projets__cartes { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 640px) { .projets__cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .projet { display: grid; gap: 0.6rem; align-content: start; color: inherit; text-decoration: none; }
-  .projet__photo { display: block; overflow: clip; background: var(--nuit); margin-bottom: 0.5rem; }
-  .projet__photo :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .projet:hover .projet__photo :global(img) { scale: 1.03; }
-  .projet__poste { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.75rem); line-height: 1.1; color: var(--nuit); }
-  .projet__phrase { max-width: 44ch; }
-  .projet__lien { display: inline-flex; gap: 0.6em; align-items: center; min-height: 44px; font-weight: 700; color: var(--bleu); }
-  .projet__lien > span:first-child { text-decoration: underline; text-decoration-color: var(--clair); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-  .projet__lien > span:last-child { transition: translate 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .projet:hover .projet__lien > span:last-child, .projet:focus-visible .projet__lien > span:last-child { translate: 4px 0; }
-  .projets__reste { margin-top: clamp(2rem, 4vw, 3rem); }
-  .projets__sous { font-size: var(--t-l); line-height: 1.15; }
-  @media (prefers-reduced-motion: reduce) { .projet__photo :global(img), .projet__lien > span:last-child { transition: none; } }
+  .projets__liste { display: grid; gap: 0 clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .projets__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .projet { display: grid; gap: 0.4rem; align-content: start; padding-block: 1.1rem; border-top: 3px solid var(--clair); }
+  .projet__poste { font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.625rem); line-height: 1.15; color: var(--nuit); }
+  .projet__phrase { max-width: 48ch; }
+  .projets__reste { margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+  .projets__sous { font-size: var(--t-m); line-height: 1.2; margin-bottom: 0.6rem; }
+  @media (min-width: 640px) { .projets__lignes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 3vw, 2.5rem); } .projets__lignes > li:nth-child(2) { border-top: 1px solid var(--c-ligne); } }
+  /* Bon à savoir suit à l'espacement standard. */
+  .section:has(.projets__tete) + .section { padding-top: 0; border-top: 0; }
 </style>

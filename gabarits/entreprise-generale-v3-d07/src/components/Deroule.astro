@@ -14,12 +14,14 @@ interface Props {
   /** Bouton sur l'étape de premier échange (index, 0 par défaut). */
   appel?: { libelle: string; href: string; etape?: number } | null;
   class?: string;
+  /** Retours EG v3-b : déroulé complet même sur une fiche (étapes propres au service). */
+  complet?: boolean;
 }
-const { etapes = site.methode, titre = 'Comment se passe un chantier', appel = null, class: classe } = Astro.props;
+const { etapes = site.methode, titre = 'Comment se passe un chantier', appel = null, class: classe, complet = false } = Astro.props;
 const liste = etapes ?? [];
 // Correction collection v3 (garde-fou « une ligne commune au plus ») : sur une fiche service ou réalisation, le déroulé
 // tient en une ligne (titres des étapes, dans l'ordre) avec l'appel ; le déroulé complet reste sur les pages générales.
-const fiche = /\/(services|realisations)\/[^/]+\/?$/.test(Astro.url.pathname);
+const fiche = !complet && /\/(services|realisations)\/[^/]+\/?$/.test(Astro.url.pathname);
 const phrase = (t: string | null) => (t ? t.split(/(?<=[.!?])\s/)[0] : null);
 ---
 {fiche && liste.length > 0 ? (

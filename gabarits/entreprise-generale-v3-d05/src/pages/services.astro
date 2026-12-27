@@ -1,10 +1,9 @@
 ---
-// Liste des services par catégories (R1), même liste qu'à l'accueil, puis le déroulé et l'appel.
+// Liste des services par catégories (R1), même liste qu'à l'accueil, puis l'appel.
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Services from '../components/Services.astro';
-import Deroule from '../components/Deroule.astro';
-import { site, e, parcoursPrincipal } from '../data/site';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
 import { categories } from '../data/categories';
 import { SERVICES_D05 } from '../data/d05';
 import { fr, de } from '../lib/fr';
@@ -26,7 +25,14 @@ const premier = site.services?.[0] ?? null;
     </div>
   </section>
   <section class="section fond-bois">
-    <div class="enveloppe"><div class="panneau"><Deroule titre={fr('Du premier échange au chantier')} appel={{ libelle: appel, href: '/contact/', etape: 0 }} /></div></div>
+    {/* Retours EG v3-b (d05-02) : plus de déroulé générique ; un appel pour les travaux qui touchent plusieurs métiers. */}
+    <div class="enveloppe appel-plusieurs">
+      <h2 class="section__titre">{fr('Vos travaux en touchent plusieurs ?')}</h2>
+      <div class="pile">
+        <p>{fr(`Une extension avec sa toiture, une rénovation jusqu’aux abords : décrivez l’ensemble en quelques lignes${tel ? `, ou appelez le ${tel.texte}` : ''}.`)}</p>
+        <p class="appel-plusieurs__actions"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>{tel && <a class="appel-plusieurs__tel" href={tel.href}>{tel.texte}</a>}</p>
+      </div>
+    </div>
   </section>
 </Base>
 
@@ -38,4 +44,9 @@ const premier = site.services?.[0] ?? null;
   .d05-services :global(.services__lien--photo) { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; padding: 0 0 1.25rem; }
   .d05-services :global(.services__texte) { padding-inline: 1.25rem; }
   .d05-services :global(.services__vignette) { aspect-ratio: 3 / 2; }
+  .appel-plusieurs { display: grid; gap: 1rem 3rem; align-items: center; }
+  .appel-plusieurs .section__titre { margin: 0; }
+  @media (min-width: 900px) { .appel-plusieurs { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .appel-plusieurs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .appel-plusieurs__tel { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--f-titre); font-size: var(--t-l); color: inherit; }
 </style>

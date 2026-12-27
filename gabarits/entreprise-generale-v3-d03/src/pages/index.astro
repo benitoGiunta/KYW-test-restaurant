@@ -31,13 +31,13 @@ const renforts = (site.equipe ?? []).filter(redit);
           </div>
         </div>
       </div>
-      <TableServices />
+      <TableServices ouverte="construction-neuve" />
     </div>
   </section>
 
   <section class="section" id="realisations">
     <div class="enveloppe">
-      <RangeeRealisations titre={fr('Quelques chantiers de près')} slugs={Object.keys(ACCUEIL)} couvertures={ACCUEIL} class="grille-rea" />
+      <RangeeRealisations titre={fr('Quelques chantiers de près')} slugs={Object.keys(ACCUEIL)} couvertures={ACCUEIL} max={5} class="grille-rea" sizesPremier="(min-width: 1024px) 960px, 85vw" />
     </div>
   </section>
 
@@ -69,22 +69,32 @@ const renforts = (site.equipe ?? []).filter(redit);
   /* R8 (revue de collection) : l'ouverture sur la teinte, la table des services posée sur un plan clair en relief
      (filet olive en tête, ombre portée courte) ; puis l'alternance clair (réalisations), sombre (équipe), clair (devis
      sur un plan teinté), teinte (pied). */
-  .ouverture { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 6vw, 6rem); background: var(--c-fond-section); }
-  :global(.ouverture .table) { background: #fff; border-top: 3px solid var(--c-accent); padding: 0.25rem var(--marge) 0.75rem; margin-inline: calc(-1 * var(--marge)); box-shadow: 0 1px 0 var(--c-ligne), 0 22px 40px -30px rgb(28 30 29 / 0.45); }
+  .ouverture { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 6vw, 6rem); background: var(--c-fond); }
+  /* Revue b (d03-02) : la table posée à même le fond crème, pleine largeur, sans carte flottante ; le seul ornement est
+     le filet olive épais sous le titre. */
+  :global(.ouverture .table) { background: none; border-top: 1px solid var(--c-texte); padding: 0; margin: 0; box-shadow: none; }
   :global(.ouverture .table__categorie) { color: var(--c-accent); }
-  @media (min-width: 900px) { :global(.ouverture .table) { margin-inline: 0; padding: 0.5rem clamp(1.25rem, 2.2vw, 2rem) 1rem; border-radius: var(--rayon); } }
   .ouverture__tete { display: grid; gap: 1rem; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
-  .ouverture h1 { font-size: clamp(2rem, 1.1rem + 2.9vw, 3.25rem); line-height: 1.04; }
+  .ouverture h1 { font-size: clamp(2.125rem, 0.9rem + 3.9vw, 4.25rem); line-height: 1.02; max-width: 20ch; text-wrap: balance; }
+  .ouverture h1::after { content: ''; display: block; width: 6rem; height: 6px; margin-top: clamp(0.75rem, 1.5vw, 1.25rem); background: var(--c-accent); }
   .ouverture__sous { font-size: var(--t-m); }
   .ouverture__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
   /* Jury final3 (390) : un seul bouton sous le titre, les services remontent. */
   @media (max-width: 599px) { .ouverture__actions .bouton:not(.bouton--principal) { display: none; } }
   @media (min-width: 900px) {
-    .ouverture__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 2.5rem; align-items: end; }
+    .ouverture__cote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+    .ouverture__cote .ouverture__actions { margin-top: 0; }
   }
-  :global(.grille-rea .rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); overflow: visible; row-gap: 2rem; }
-  :global(.grille-rea .rangee__commandes) { display: none; }
-  @media (min-width: 1024px) { :global(.grille-rea .rangee__piste) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Revue b (d03-06, d03-09) : au bureau, une pièce maîtresse sur deux colonnes et deux rangées, quatre vignettes
+     autour ; sous 768 px, la ligne défilante du composant (carte suivante visible, Précédent / Suivant). */
+  @media (min-width: 768px) {
+    :global(.grille-rea .rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; row-gap: 2rem; }
+    :global(.grille-rea .rangee__commandes) { display: none !important; }
+    :global(.grille-rea .rangee__carte:first-child) { grid-column: span 2; grid-row: span 2; }
+    :global(.grille-rea .rangee__carte:first-child .rangee__lien) { height: 100%; grid-template-rows: minmax(0, 1fr) auto auto; }
+    :global(.grille-rea .rangee__carte:first-child .rangee__lien img) { aspect-ratio: auto; height: 100%; min-height: 0; }
+    :global(.grille-rea .rangee__carte:first-child .rangee__nom) { font-size: var(--t-l); }
+  }
   /* Engagement (jury final3) : une seule composition, sans trou. À gauche le titre et la phrase ; à droite un plan
      plus clair (relief sur le fond sombre) qui porte le conducteur de chantier et l'équipe. */
   .engagement { display: grid; gap: 1.5rem; }

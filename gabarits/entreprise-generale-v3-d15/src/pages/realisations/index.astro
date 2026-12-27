@@ -14,6 +14,8 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const toutes = site.realisations ?? [];
 const montre = (r: (typeof toutes)[number], id: string) => r.photos?.some((p) => site.actifs[p]?.services?.includes(id));
 const filtres = servicesEnOrdre().filter((s) => toutes.some((r) => montre(r, s.id)));
+// Revue b (d15-08) : forme courte constante des services, sur une ligne ; le nom complet reste en title et sur la carte.
+const COURT: Record<string, string> = { 'construction-neuve': 'Construction neuve', extensions: 'Extensions', renovation: 'Rénovation', 'toiture-facade': 'Toiture et façade', interieur: 'Intérieur', exterieur: 'Extérieur' };
 const regles = filtres.map((f) => {
   const gardees = toutes.filter((r) => montre(r, f.id)).map((r) => `a[href$="/${r.slug}/"]`).join(',');
   return `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not(:has(${gardees})) { display: none; }`;
@@ -32,8 +34,8 @@ const regles = filtres.map((f) => {
       </div>
       <fieldset class="registre__filtres">
         <legend class="sr-only">{fr('Filtrer par service')}</legend>
-        <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les chantiers')}</span></label>
-        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+        <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
+        {filtres.map((f) => <label title={f.nom}><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{fr(COURT[f.id] ?? f.nom)}</span></label>)}
       </fieldset>
       <div class="registre__grille">
         <RangeeRealisations titre={null} max={toutes.length} tout={null} class="grille-registre" />
@@ -47,9 +49,10 @@ const regles = filtres.map((f) => {
 <style>
   .registre { display: grid; gap: calc(var(--u) * 3); }
   .registre__tete { display: grid; gap: calc(var(--u) * 1.5); }
-  .registre h1 { font-size: var(--t-xl); }
+  .registre h1 { font-size: var(--t-xxl); }
   .registre__tete .chapeau { max-width: 62ch; }
   /* Filtres en pastilles : bordure fine, pastille active en brun plein ; radio masqué mais accessible au clavier. */
+  .registre__filtres label { white-space: nowrap; }
   .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
   .registre__filtres label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid rgb(35 28 23 / 0.35); border-radius: 999px; cursor: pointer; font-size: 0.9375rem; color: var(--c-texte); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
   .registre__filtres label:hover { border-color: #231C17; }

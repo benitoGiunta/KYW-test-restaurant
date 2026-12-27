@@ -5,14 +5,14 @@ import Maison from '../components/Maison.astro';
 import Panneau from '../components/Panneau.astro';
 import Services from '../components/Services.astro';
 import RangeeRealisations from '../components/RangeeRealisations.astro';
-import Faq from '../components/Faq.astro';
 import Personne from '../components/Personne.astro';
 import { site, e, tel, parcoursPrincipal } from '../data/site';
-import { PARTIES, categories, devisPour } from '../data/parties';
+import { PARTIES, categories, devisPour, partieDe } from '../data/parties';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
-const depart = PARTIES[0];
+// Retours EG v3-b (d07-04) : la coupe s'ouvre sur un ouvrage terminé (l'annexe bardée de bois), pas sur un chantier en cours.
+const depart = partieDe('extensions') ?? PARTIES[0];
 const commune = e.adresse?.commune;
 const couvertures: Record<string, string> = {
   'batiment-en-pierre': 'photos/recadrages/transformation-03.webp',
@@ -25,11 +25,12 @@ const couvertures: Record<string, string> = {
 const equipe = site.equipe ?? [];
 // « Qui suit le chantier » en un paragraphe (jury final 2, F2) : la première personne et son rôle, puis les autres ;
 // aucune photo d'équipe au dossier (demandée au client).
-const equipeTexte = equipe.length ? fr(`${equipe[0].nom}${equipe[0].role ? ` (${equipe[0].role.charAt(0).toLowerCase()}${equipe[0].role.slice(1)})` : ''}${equipe.length > 1 ? `, avec ${equipe.slice(1).map((p: any) => p.nom.charAt(0).toLowerCase() + p.nom.slice(1)).join(' et ')}` : ''}.`) : '';
-const presence = site.engagements?.find((x) => /terrain/i.test(x.titre));
-const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNullable<typeof site.faq>;
+// Retours EG v3-b (d07-05) : une phrase complète, sans parenthèses ni slogan ; la FAQ qui la redisait quitte l'accueil.
+const roles = (equipe[0]?.role ?? '').split(', ').filter((r: string) => !/présent sur chantier/i.test(r)).map((r: string) => r.charAt(0).toLowerCase() + r.slice(1));
+const autres = equipe.slice(1).map((p: any) => p.nom.charAt(0).toLowerCase() + p.nom.slice(1));
+const equipeTexte = equipe.length ? fr(`${equipe[0].nom}${roles.length ? `, ${roles.join(' et ')},` : ''} est sur chaque chantier${autres.length ? ` avec ${autres.join(' et ')}` : ''}.`) : '';
 ---
-<Base type="accueil" image={depart.photo} faq={questions}
+<Base type="accueil" image={depart.photo}
   description={fr(`${e.nom}, entreprise générale à ${commune} : la maison partie par partie, du gros œuvre aux abords.`)}>
   <section class="ouverture" data-coupe data-teinte={depart.teinte}>
     <div class="enveloppe">
@@ -48,7 +49,7 @@ const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNull
             <Services categories={categories} titre={null} niveau="h2" />
           </div>
           <div class="ouverture__panneaux" aria-live="polite">
-            {PARTIES.map((p, i) => <Panneau id={p.service} actif={i === 0} />)}
+            {PARTIES.map((p) => <Panneau id={p.service} actif={p.service === depart.service} />)}
           </div>
         </div>
       </div>
@@ -69,15 +70,8 @@ const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNull
         <h2 class="section__titre">{fr('Qui suit le chantier')}</h2>
         <div class="pile">
           <p class="accueil-equipe__texte">{equipeTexte}</p>
-          {presence?.texte && <p>{fr(`${presence.titre} : ${presence.texte.toLowerCase().replace(/\.$/, '')}.`)}</p>}
         </div>
       </div>
-    </section>
-  )}
-
-  {questions.length > 0 && (
-    <section class="section accueil-faq">
-      <div class="enveloppe accueil-faq__grille"><Faq items={questions} titre={fr('Questions fréquentes')} /></div>
     </section>
   )}
 
@@ -108,7 +102,9 @@ const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNull
     const html = document.documentElement;
     const zones = [...racine.querySelectorAll<SVGGElement>('.zone')];
     const panneaux = [...racine.querySelectorAll<HTMLElement>('[data-panneau]')];
-    const ordre = panneaux.map((p) => p.dataset.panneau!);
+    // La partie de départ (panneau actif au rendu) ouvre aussi la course épinglée ; les autres suivent l'ordre de la liste.
+    const depart0 = panneaux.find((p) => p.classList.contains('est-actif'))?.dataset.panneau;
+    const ordre = panneaux.map((p) => p.dataset.panneau!).sort((a, b) => Number(b === depart0) - Number(a === depart0));
     const devis = document.querySelector<HTMLAnchorElement>('[data-devis]');
     const choix = document.querySelector<HTMLElement>('[data-choix]');
     const liens = [...racine.querySelectorAll<HTMLAnchorElement>('.services__lien')];
@@ -231,7 +227,7 @@ const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNull
 
 <style>
   .ouverture { padding-block: calc(var(--u) * 1.5) calc(var(--u) * 7); }
-  h1 { font-size: clamp(2rem, 0.9rem + 2.9vw, 3.5rem); font-weight: 400; letter-spacing: -0.01em; }
+  h1 { font-size: var(--t-xxl); font-weight: 400; letter-spacing: -0.01em; }
   .ouverture__intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); margin-top: var(--u); }
   .ouverture__intro p { font-size: var(--t-m); }
   .ouverture__grille { margin-top: calc(var(--u) * 1.25); }
@@ -365,8 +361,13 @@ const questions = [3, 2, 4].map((i) => site.faq?.[i]).filter(Boolean) as NonNull
   .accueil-real :global(.rangee__lien:focus-visible .rangee__photo img) { transform: scale(1.03); }
   @media (prefers-reduced-motion: reduce) { .accueil-real :global(.rangee__photo img) { transition: none; } }
   .accueil-real { background: var(--c-sable); }
-  .accueil-real :global(.rangee__commandes) { display: none; }
-  .accueil-real :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); grid-auto-columns: auto; overflow: visible; row-gap: calc(var(--u) * 3); }
+  /* Retours EG v3-b (d07-08) : sous 700 px, ligne défilante (carte à 80 %, la suivante visible, Précédent / Suivant) ;
+     au-delà, grille de cartes. */
+  @media (max-width: 699px) { .accueil-real :global(.rangee) { --rangee-n: 1.25; } }
+  @media (min-width: 700px) {
+    .accueil-real :global(.rangee__commandes) { display: none; }
+    .accueil-real :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); grid-auto-columns: auto; overflow: visible; row-gap: calc(var(--u) * 3); }
+  }
   .accueil-real :global(.rangee__photo) { border-radius: var(--rayon); }
   .accueil-real :global(.rangee__meta) { color: var(--c-texte); }
   .accueil-faq { background: var(--c-fond-sombre); color: var(--c-texte-sombre); --focus: var(--focus-sombre); }

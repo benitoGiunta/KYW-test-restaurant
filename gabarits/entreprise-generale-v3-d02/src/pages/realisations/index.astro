@@ -19,6 +19,8 @@ const idsDe = (r: (typeof toutes)[number]) => [...new Set([serviceDe(r)?.id, ...
 const services = Object.fromEntries(toutes.map((r) => [r.slug, idsDe(r).join(' ')]));
 const presents = new Set(toutes.flatMap(idsDe));
 const filtres = (site.services ?? []).filter((x) => presents.has(x.id));
+// Revue b (d02-12) : libellés courts sur une ligne ; le nom complet reste en title et sur les cartes.
+const courts: Record<string, string> = { 'construction-neuve': 'Neuf', extensions: 'Extensions', renovation: 'Rénovation', 'toiture-facade': 'Toiture et façade', interieur: 'Intérieur', exterieur: 'Extérieur' };
 const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .rangee__carte:not([data-service~="${f.id}"]) { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={COUVERTURES['annexe-bois-terrasse']}
@@ -31,7 +33,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .range
       <fieldset class="filtres">
         <legend class="sr-only">{fr('Filtrer par service')}</legend>
         <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
-        {filtres.map((f) => <label class={`teinte-${teinteDe(f.id)}`}><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+        {filtres.map((f) => <label class={`teinte-${teinteDe(f.id)}`}><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span title={f.nom}>{fr(courts[f.id] ?? f.nom)}</span></label>)}
       </fieldset>
       <RangeeRealisations slugs={toutes.map((r) => r.slug)} max={toutes.length} vues={COUVERTURES} services={services} titre={null} tout={null} />
     </div>
@@ -39,7 +41,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .range
   <section class="section fond-sable">
     <div class="enveloppe pile">
       <h2 class="section__titre">{fr('Votre chantier pourrait ressembler à l’un d’eux')}</h2>
-      {site.zone?.communes && <p>{fr(`Pour des travaux à ${liste(site.zone.communes)} : décrivez-nous le projet, joignez quelques photos des lieux, et nous revenons vers vous avec un devis détaillé.`)}</p>}
+      <p>{fr('Décrivez votre projet et joignez quelques photos des lieux : nous établissons un devis gratuit, clair et détaillé.')}</p>
       <div class="actions">
         <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
         {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
@@ -55,10 +57,11 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .range
      hauteur automatique, 12 px de marge interne, texte centré ; état actif = aplat et filet d'encre, sans barre basse qui
      coupe les libellés sur deux lignes. Sous 640 px : une rangée de puces défilante. */
   .filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin-block: calc(var(--u) * 2); min-width: 0; }
-  .filtres label { flex: 0 0 auto; justify-content: center; text-align: center; line-height: 1.25; padding: 12px 0.9rem; white-space: normal; min-width: 0; min-height: 44px; height: auto; background: #fff; border: 2px solid var(--c-ligne); cursor: pointer; }
+  .filtres label { flex: 0 0 auto; justify-content: center; text-align: center; line-height: 1.25; padding: 12px 0.9rem; white-space: nowrap; min-width: 0; min-height: 44px; height: auto; background: #fff; border: 2px solid var(--c-ligne); cursor: pointer; }
   /* Jury final p3 (F3) : puces à largeur naturelle, état actif en couleur pleine (encre, texte clair). */
   .filtres label:has(:checked) { border-color: #1C1B19; background: #1C1B19; color: #FAF8F3; box-shadow: none !important; }
-  @media (max-width: 639px) {
+  @media (min-width: 1200px) { .filtres { flex-wrap: nowrap; } }
+  @media (max-width: 1199.98px) {
     .filtres { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.4rem; margin-inline: calc(var(--marge, 1rem) * -1); padding-inline: var(--marge, 1rem); scroll-padding-inline: var(--marge, 1rem); }
     .filtres label { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; position: relative; }
   }

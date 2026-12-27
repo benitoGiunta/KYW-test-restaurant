@@ -6,6 +6,7 @@
 // pile se lit. Ailleurs (390, mouvement réduit, navigateur sans timeline) : sections successives.
 import Photo from './Photo.astro';
 import { CATEGORIES, serviceParId } from '../data/categories';
+import { format } from '../data/format';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 import { tel } from '../data/site';
@@ -50,7 +51,7 @@ const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['',
             </ul>
           </div>
           <figure class:list={['aplat__photo', 'cadre-45', { 'cadre-45--haut': c.haut }]} data-motion={i > 0 ? 'aplat' : undefined} style="--i:2">
-            <Photo src={c.photo} position={c.position} prioritaire={i === 0} sizes="(min-width: 900px) 30vw, calc(100vw - 2rem)" />
+            <Photo src={c.photo} position={c.position} prioritaire={i === 0} sizes={`(min-width: 900px) calc(${Math.max(1, format(c.photo) / 0.8).toFixed(2)} * min(30vw, 440px)), calc(${Math.max(1, format(c.photo) / (16 / 7)).toFixed(2)} * 100vw)`} />
           </figure>
         </div>
       </section>
@@ -76,10 +77,11 @@ const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['',
   .aplat__tranche { display: none; }
   /* Index des deux autres familles (390, tablette, mouvement réduit) : les six services dans les deux premiers écrans. */
   .aplat__services { display: grid; gap: clamp(0.75rem, 2.5vh, 1.75rem); list-style: none; padding: 0; }
-  .aplat__nom { font-size: clamp(1.75rem, 4.25vw, 3.875rem); line-height: 1.08; }
-  .aplat:first-child .aplat__nom { font-size: clamp(1.5rem, 2.8vw, 2.625rem); }
-  .aplat__nom a { text-decoration: underline; text-decoration-color: rgb(244 241 228 / 0.4); text-decoration-thickness: 2px; text-underline-offset: 0.16em; transition: text-decoration-color 0.25s ease, text-underline-offset 0.25s ease; }
-  .aplat__nom a:hover, .aplat__nom a:focus-visible { text-decoration-color: var(--c-or); text-underline-offset: 0.22em; }
+  /* Retours EG v3-b (d06-05, d06-06) : une seule taille de nom de service pour les trois aplats (40 px au bureau), h1 ≥ 1,5 ×
+     cette taille ; aucun soulignement au repos, la flèche est le repère ; soulignement or au survol et au focus. */
+  .aplat__nom { font-size: clamp(1.5rem, 2.8vw, 2.625rem); line-height: 1.1; }
+  .aplat__nom a { text-decoration: none; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .aplat__nom a:hover, .aplat__nom a:focus-visible { text-decoration: underline; text-decoration-color: var(--c-or); text-decoration-thickness: 2px; }
   .aplat__fleche { display: inline-block; margin-left: 0.3em; font-family: var(--f-texte); font-size: 0.6em; vertical-align: 0.18em; transition: translate 0.25s ease; }
   .aplat__nom a:hover .aplat__fleche, .aplat__nom a:focus-visible .aplat__fleche { translate: 0.2em 0; }
   .aplat__resume { margin-top: 0.25rem; font-size: 1.125rem; }
@@ -121,12 +123,9 @@ const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['',
       .aplat__tranche-nom { font-size: 1rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; min-width: 9rem; }
       .aplat__tranche-lien { font-family: var(--f-titre); font-size: 1.375rem; text-decoration: underline; text-decoration-color: rgb(244 241 228 / 0.45); text-underline-offset: 0.2em; }
       .aplat__tranche a:hover { text-decoration-color: var(--c-or); }
-      .aplat + .aplat .aplat__tranche {
-        /* Jury final 2 : la tranche reste opaque (aucun fondu illisible) et s'efface d'un coup une fois l'aplat posé. */
-        animation: aplat-tranche steps(1, end) both;
-        animation-timeline: --pile;
-        animation-range: cover var(--debut) cover var(--fin);
-      }
+      /* Retours EG v3-b (d06-01) : la tranche reste en place une fois l'aplat posé et sert de sur-titre (un seul libellé de
+         famille par aplat : l'intertitre du contenu est masqué dans la scène). */
+      .aplat + .aplat .aplat__onglet { display: none; }
       /* Jury final 3 : dès que l'aplat se lève, sa tranche ne garde que le nom de la famille (les liens sont alors
          écrits en grand dessous). */
       .aplat + .aplat .aplat__tranche-lien {
@@ -147,6 +146,24 @@ const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['',
       .aplat:has(+ .aplat) {
         --suiv-debut: calc(var(--depart) + var(--rang) * (var(--pas) + var(--palier)) + var(--palier));
         --suiv-fin: calc(var(--depart) + (var(--rang) + 1) * (var(--pas) + var(--palier)));
+      }
+      /* Retours EG v3-b (d06-01) : pendant que l'aplat suivant monte, le contenu de l'aplat recouvert s'efface dès le
+         premier quart de la course (aucune ligne lisible coupée à mi-hauteur) et le papier recule et s'assombrit. */
+      /* Le h1 du premier aplat s'assombrit au lieu de disparaître (il reste dans la page, illisible sous l'aplat qui monte). */
+      .aplat:first-child .aplat__ouverture {
+        animation: aplat-assombrit linear both;
+        animation-timeline: --pile;
+        animation-range: cover var(--suiv-debut) cover calc(var(--suiv-debut) + (var(--suiv-fin) - var(--suiv-debut)) * 0.3);
+      }
+      .aplat:first-child .aplat__onglet, .aplat:first-child .aplat__services, .aplat:first-child .aplat__photo, .aplat:has(+ .aplat) > .aplat__tranche {
+        animation: aplat-efface linear both;
+        animation-timeline: --pile;
+        animation-range: cover var(--suiv-debut) cover calc(var(--suiv-debut) + (var(--suiv-fin) - var(--suiv-debut)) * 0.3);
+      }
+      .aplat + .aplat:has(+ .aplat) > .aplat__grille {
+        animation: aplat-contenu cubic-bezier(0.2, 0.7, 0.2, 1) both, aplat-efface linear both;
+        animation-timeline: --pile, --pile;
+        animation-range: cover var(--debut) cover var(--fin), cover var(--suiv-debut) cover calc(var(--suiv-debut) + (var(--suiv-fin) - var(--suiv-debut)) * 0.3);
       }
       .aplat:first-child {
         animation: aplat-recule linear both;
@@ -184,7 +201,9 @@ const coupe = (n: string) => { const i = n.lastIndexOf(' '); return i < 0 ? ['',
     .aplat:first-child .aplat__photo.cadre-45 { aspect-ratio: 4 / 3; }
   }
   @keyframes aplat-tranche { to { opacity: 0; visibility: hidden; } }
-  @keyframes aplat-recule { to { scale: 0.955; } }
+  @keyframes aplat-recule { to { scale: 0.955; filter: brightness(0.72); } }
+  @keyframes aplat-efface { to { opacity: 0; } }
+  @keyframes aplat-assombrit { to { filter: brightness(0.3); } }
   @keyframes aplat-contenu { from { translate: 0 5svh; } to { translate: 0 0; } }
   @keyframes aplat-filet { from { background-size: 18% 1px; } to { background-size: 100% 1px; } }
 </style>

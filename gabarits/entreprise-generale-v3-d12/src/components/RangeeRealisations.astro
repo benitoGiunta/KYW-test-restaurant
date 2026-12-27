@@ -5,6 +5,7 @@
 //   aucun compte de photos ; la première photo est la vue la plus aboutie (choix fait par les données du gabarit) ;
 // - défilement natif à aimantation (scroll-snap) + boutons Précédent / Suivant (désactivés aux extrémités) ; en bureau,
 //   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
+import { serviceDe } from '../data/metier';
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
@@ -22,7 +23,7 @@ interface Props {
   max?: number;
   class?: string;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, tailles = '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw' } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, tailles = '(min-width: 1024px) 36rem, (min-width: 640px) 60vw, 130vw' } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -45,8 +46,9 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
             <Photo src={r.photos![0]} sizes={tailles} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
-            {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
           </a>
+          {/* d12-11 : le nom exact du service, lié à sa page, comme dans le registre. */}
+          {serviceDe(r) && <p class="rangee__meta"><a class="rangee__service" href={u(`/services/${serviceDe(r)!.id}/`)}>{serviceDe(r)!.nom}</a>{r.commune && ` · ${r.commune}`}</p>}
         </li>
       ))}
     </ul>
@@ -78,6 +80,8 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
     .rangee--seule .rangee__lien :global(img) { grid-row: 1 / span 3; aspect-ratio: 3 / 2; }
     .rangee--seule .rangee__lien > :not(img) { grid-column: 2; align-self: end; }
   }
+  .rangee__service { display: inline-block; padding-block: 0.25rem; color: inherit; text-decoration: underline; text-decoration-color: var(--c-ligne); text-underline-offset: 0.25em; }
+  .rangee__service:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 </style>
 
 <script>

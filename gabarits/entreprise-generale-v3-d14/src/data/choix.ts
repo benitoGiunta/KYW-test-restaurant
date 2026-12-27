@@ -22,7 +22,9 @@ const R = 'photos/recadrages/';
 
 /** Ordre de l'avance : la rotation part d'une situation large (annexe, maison), la salle de bain vient en dernier (R12, revue de collection). */
 export const SITUATIONS: Situation[] = [
-  { id: 'extensions', fin: 'une annexe à construire', court: 'Annexe', photo: `${R}annexe-02.webp`, alt: 'Annexe en U en brique foncée accolée à la maison, gros œuvre terminé', position: '38% 50%' },
+  // Revue b (d14-02) : la première situation s'ouvre sur un ouvrage fini et net (annexe bardée de bois, cadrage vertical
+  // pour la colonne pleine hauteur du héros) ; l'annexe en brique encore en gros œuvre passe dans la rangée.
+  { id: 'extensions', fin: 'une annexe à construire', court: 'Annexe', photo: `${P}direct-2593.webp`, alt: 'Annexe bardée de bois et de panneaux gris, terrasse claire devant les baies', position: '50% 40%' },
   { id: 'construction-neuve', fin: 'une maison à construire', court: 'Maison', photo: `${P}neuf-07.webp`, alt: 'Façade arrière en brique d’une maison en construction', position: '35% 50%', filtre: 'du gros œuvre à faire' },
   { id: 'renovation', fin: 'un mur à ouvrir', court: 'Mur à ouvrir', photo: `${R}transformation-04.webp`, alt: 'Ouverture d’un mur porteur : poutres métalliques sur étais, pendant le chantier', filtre: 'une grange à rénover' },
   { id: 'toiture-facade', fin: 'une toiture à isoler', court: 'Toiture', photo: `${R}transformation-08.webp`, alt: 'Longère en brique rénovée avec sa toiture neuve en tuiles noires', position: '30% 50%' },
@@ -36,7 +38,7 @@ export const serviceParId = (id: string) => site.services?.find((s) => s.id === 
 export { COUVERTURES };
 
 /** Les six réalisations de l'accueil (cinq segments, aucune photo du premier écran). */
-export const RANGEE = ['salle-de-bain-sous-toiture', 'annexe-bois-terrasse', 'batiment-en-pierre', 'terrasses-et-allees', 'maison-brique-baie-cintree', 'garage-et-piscine'];
+export const RANGEE = ['salle-de-bain-sous-toiture', 'annexe-brique-foncee', 'batiment-en-pierre', 'terrasses-et-allees', 'maison-brique-baie-cintree', 'garage-et-piscine'];
 
 /** Séries de phases vérifiées à l'œil (même chantier, ordre du travail) : servent à Sequence.astro. */
 export const SERIES: Record<string, { titre: string; texte: string; photo: string }[]> = {

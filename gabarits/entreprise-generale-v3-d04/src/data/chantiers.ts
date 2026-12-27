@@ -36,28 +36,28 @@ export const RECITS: Record<string, Recit> = {
   'annexe-bois-terrasse': { titre: fr('L’annexe à toit plat'), vues: [
     v('annexe-05', 'Baies coulissantes posées'), v('annexe-01', 'Bardage bois et panneaux gris'), v('annexe-08', 'Finition du toit plat')] },
   'annexe-brique-foncee': { titre: fr('Comment l’annexe s’est montée'), etapes: [
-    e('L’élévation en blocs', 'annexe-07', 'Les murs montent en blocs autour d’une structure métallique qui portera les grandes ouvertures.'),
-    e('La structure métallique', 'annexe-06', 'Un portique en acier et des étais tiennent l’ensemble pendant la maçonnerie.'),
-    e('Le parement en brique', 'annexe-03', 'La brique foncée habille le gros œuvre ; les menuiseries viennent ensuite.'),
-    e('Vue du jardin', 'annexe-04', 'L’annexe prend sa place contre la maison, le terrain reste à aménager.')] },
+    e('L’élévation en blocs', 'annexe-07', 'Contre la maison, sur la terre des fouilles, les murs montent en blocs autour d’une structure métallique qui portera les grandes ouvertures.'),
+    e('La structure métallique', 'annexe-06', 'Un portique en acier rouge et des étais tiennent l’ensemble pendant la maçonnerie, la baie courbe attend déjà sa place dans les blocs.'),
+    e('Le parement en brique', 'annexe-03', 'La brique foncée habille le gros œuvre et dessine le volume d’angle ; les baies restent ouvertes, les menuiseries viennent ensuite.'),
+    e('Vue du jardin', 'annexe-04', 'Vue du jardin, l’annexe en brique foncée prend sa place contre la maison ; les menuiseries ne sont pas posées et le terrain reste à aménager.')] },
   'maison-brique-baie-cintree': { titre: fr('Les temps forts de la maison'), etapes: [
-    e('L’arche coffrée et armée', 'neuf-04', 'La grande arche en brique se construit sur coffrage, avec son armature, depuis l’échafaudage.'),
-    e('La façade arrière', 'neuf-07', 'Des baies vitrées en retrait s’abritent sous un porte-à-faux en brique.'),
-    e('L’entrée', 'neuf-03', 'Une porte double encadrée de pierre bleue ouvre la façade en brique.'),
-    e('Le pignon du garage', 'neuf-02', 'Le garage est bâti avec la maison, dans le même chantier, fermé par une porte sectionnelle.')] },
+    e('L’arche coffrée et armée', 'neuf-04', 'Depuis l’échafaudage, la grande arche en brique se monte sur un coffrage, avec son armature, avant de porter la baie cintrée de la façade.'),
+    e('La façade arrière', 'neuf-07', 'Côté jardin, la façade arrière en brique abrite des baies vitrées en retrait sous un porte-à-faux, au-dessus d’abords encore en terre.'),
+    e('L’entrée', 'neuf-03', 'Devant les abords en gravier, une porte d’entrée double, encadrée de pierre bleue et encore sous film de protection, ouvre la façade en brique.'),
+    e('Le pignon du garage', 'neuf-02', 'Le garage est bâti avec la maison, dans le même chantier : un pignon en brique, fermé par une porte sectionnelle, sur des abords encore en terre.')] },
   'batiment-en-pierre': { titre: fr('Avant et pendant les travaux'), vues: [
     v('transformation-01', 'Avant les travaux'), v('transformation-02', 'Isolation de la façade'), v('transformation-03', 'Parement en pierre et pignon vitré')] },
   'abords-pierre-bleue': { titre: fr('La pierre bleue devant la maison'), etapes: [
-    e('L’allée côté rue', 'exterieur-01', 'Un muret en blocs noirs et des jardinières bordent l’allée pavée.'),
-    e('Le perron', 'exterieur-03', 'Les marches en pierre bleue montent jusqu’à la porte en bois.'),
-    e('Le pavage du garage', 'exterieur-05', 'La pierre bleue couvre l’accès du garage et l’escalier d’entrée.')] },
+    e('L’allée côté rue', 'exterieur-01', 'Côté rue, un muret en blocs noirs et des jardinières bordent l’allée pavée, drainée par un caniveau à grille jusqu’à l’entrée de la maison.'),
+    e('Le perron', 'exterieur-03', 'Devant l’entrée, le perron et ses marches en pierre bleue montent jusqu’à la porte en bois, pendant que le chantier se termine autour.'),
+    e('Le pavage du garage', 'exterieur-05', 'La pierre bleue couvre aussi l’accès du garage et l’escalier d’entrée : un même pavage relie la rue, la porte en bois et le garage.')] },
   'salle-de-bain-sous-toiture': { titre: fr('La salle de bain, pièce par pièce'), vues: [
     v('sanitaire-05', 'Baignoire sous la pente'), v('sanitaire-08', 'Meuble vasque en chêne et douche'), v('sanitaire-04', 'Douche à bande de mosaïque'), v('sanitaire-06', 'Vasque suspendue sous toiture')] },
   'garage-et-piscine': { titre: fr('Des fouilles aux murs du garage'), etapes: [
-    e('L’implantation', 'garage-piscine-05', 'Les fouilles sont ouvertes contre la maison ; des piquets marquent l’emplacement des murs.'),
-    e('Les fondations', 'garage-piscine-04', 'Deux ouvriers coulent les fondations, bétonnière et sable à pied d’œuvre.'),
-    e('La dalle', 'garage-piscine-06', 'La dalle de béton est coulée dans ses coffrages, les attentes d’évacuation déjà en place.'),
-    e('Les murs', 'garage-piscine-07', 'Les murs en blocs montent, palettes de blocs à portée de main.')] },
+    e('L’implantation', 'garage-piscine-05', 'Le terrassement ouvre les fouilles contre la maison ; des piquets d’implantation marquent au sol l’emplacement exact des futurs murs du garage.'),
+    e('Les fondations', 'garage-piscine-04', 'Deux ouvriers de l’équipe coulent les fondations dans les fouilles, avec la bétonnière et le tas de sable installés à pied d’œuvre.'),
+    e('La dalle', 'garage-piscine-06', 'La dalle de béton est coulée dans ses coffrages, avec les attentes d’évacuation déjà en place avant que les murs ne montent dessus.'),
+    e('Les murs', 'garage-piscine-07', 'Sur la dalle, les murs du garage montent en blocs, avec la bétonnière, le sable et les palettes de blocs à portée de main.')] },
   'terrasses-et-allees': { titre: fr('Terrasses, allées et escaliers'), vues: [
     v('terrasse-02', 'Dalles grises et mur en gabions'), v('terrasse-03', 'Terrasse et pergola à lames'), v('terrasse-01', 'Bois composite sur deux niveaux'), v('terrasse-07', 'Escalier en pierre bleue'), v('terrasse-05', 'Allée en pierre bleue')] },
   'combles-amenages': { titre: fr('Les combles aménagés'), vues: [

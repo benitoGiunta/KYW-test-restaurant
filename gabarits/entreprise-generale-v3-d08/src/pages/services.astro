@@ -4,18 +4,15 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
-import Deroule from '../components/Deroule.astro';
 import { site, e, parcoursPrincipal } from '../data/site';
 import { categories } from '../data/categories';
-import { etapesService } from '../data/pages';
-import { serviceDe } from '../data/metier';
+import { presentationDu } from '../data/pages';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const principal = parcoursPrincipal();
 const ariane = [{ libelle: 'Services', href: u('/services/') }];
 const premier = site.services?.[0] ?? null;
-const inclusPropres = (s: { resume: string | null; inclus: string[] | null }) => (s.inclus ?? []).filter((i) => !(s.resume ?? '').toLowerCase().includes(i.toLowerCase()));
-const chantiersDu = (id: string) => (site.realisations ?? []).filter((r) => serviceDe(r)?.id === id);
+const ligne = (r: string | null) => r?.split(/(?<=[.!?])\s/)[0] ?? null;
 const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ?? []).filter((s) => c.services.includes(s.id)) }));
 ---
 <Base title="Services" type="service" ariane={ariane} image={premier?.photo}
@@ -29,35 +26,25 @@ const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ??
     </div>
   </section>
 
-  {/* Retours EG v3 (d08-07) : sections sur le même fond, séparées par l'espacement et le filet du titre. */}
-  {groupes.map((g, n) => (
-    <section class:list={'section'} id={`cat-${g.nom.toLowerCase()}`}>
-      <div class="enveloppe">
-        <h2 class="section__titre">{g.nom}</h2>
-        <div class="services-cartes">
+  {/* Retours EG v3-b (d08-04, d08-07) : sommaire en grille 3 × 2 de cartes au trait, une colonne par catégorie (photo,
+      nom du service en lien, une ligne) ; travaux inclus, déroulé et chantiers restent sur la page de chaque service.
+      Plus de déroulé général : la page finit sur l'appel. */}
+  <section class="section sommaire">
+    <div class="enveloppe sommaire__grille">
+      {groupes.map((g) => (
+        <div class="sommaire__colonne" id={`cat-${g.nom.toLowerCase()}`}>
+          <h2 class="sommaire__cat">{g.nom}</h2>
           {g.services.map((s) => (
-            <article class="service-carte" id={s.id}>
-              {s.photo && <div class="cadre service-carte__photo"><Photo src={s.photo} sizes="(min-width: 1024px) 520px, 100vw" /></div>}
-              <div class="service-carte__corps">
-                <h3><a href={u(`/services/${s.id}/`)}>{s.nom}<span class="fleche" aria-hidden="true">&nbsp;→</span></a></h3>
-                {s.resume && <p>{s.resume}</p>}
-                {/* Final 3 (F2) : sans sommaire en tête ; une puce déjà dite par le résumé n'est pas répétée. */}
-                {inclusPropres(s).length > 0 && <ul class="liste-travaux">{inclusPropres(s).map((i) => <li>{i}</li>)}</ul>}
-                {chantiersDu(s.id).length > 0 && <p class="service-carte__chantiers">{fr('Chantiers : ')}{chantiersDu(s.id).map((r, i) => <>{i > 0 && ', '}<a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></>)}</p>}
-                {s.prix && <p><strong>{s.prix}</strong></p>}
-              </div>
+            <article class="carte-trait" id={s.id}>
+              {s.photo && <div class="carte-trait__photo"><Photo src={s.photo} sizes="(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw" /></div>}
+              <h3 class="carte-trait__nom"><a href={u(`/services/${s.id}/`)}>{s.nom}<span aria-hidden="true">&nbsp;→</span></a></h3>
+              {(ligne(presentationDu(s)) ?? s.resume) && <p class="carte-trait__ligne">{ligne(presentationDu(s)) ?? s.resume}</p>}
             </article>
           ))}
         </div>
-      </div>
-    </section>
-  ))}
-
-  {site.methode && (
-    <section class="section">
-      <div class="enveloppe"><Deroule etapes={etapesService()} titre={fr('Comment se passe le chantier')} /></div>
-    </section>
-  )}
+      ))}
+    </div>
+  </section>
 
   {principal && (
     <section class="section section--sombre" data-fond="sombre">
@@ -69,3 +56,22 @@ const groupes = categories.map((c) => ({ nom: c.nom, services: (site.services ??
     </section>
   )}
 </Base>
+
+<style>
+  .sommaire { padding-top: calc(var(--u) * 1.5); }
+  .sommaire__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 2.5); }
+  @media (min-width: 640px) and (max-width: 1023px) { .sommaire__colonne { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sommaire__cat { grid-column: 1 / -1; } }
+  .sommaire__colonne > * { min-width: 0; }
+  @media (min-width: 1024px) { .sommaire__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sommaire__colonne { display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
+  .sommaire__cat { font: 600 var(--t-petit)/1.2 var(--f-titre); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 0.5rem; border-bottom: var(--trait) solid var(--c-texte); }
+  .carte-trait { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0 0 calc(var(--u) * 1.25); border: var(--trait) solid var(--c-texte); background: var(--c-fond); }
+  .carte-trait__photo { aspect-ratio: 16 / 9; overflow: clip; border-bottom: var(--trait) solid var(--c-texte); }
+  .carte-trait__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .carte-trait > :not(.carte-trait__photo) { padding-inline: calc(var(--u) * 1.25); }
+  .carte-trait__nom { font: 600 var(--t-m)/1.25 var(--f-titre); }
+  .carte-trait__nom a { color: inherit; text-decoration: none; }
+  .carte-trait__nom a::after { content: ''; position: absolute; inset: 0; }
+  .carte-trait:hover .carte-trait__nom a, .carte-trait__nom a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+  .carte-trait__ligne { color: var(--c-discret); }
+</style>

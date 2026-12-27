@@ -40,6 +40,14 @@ const entete = (choisie && toutes.includes(choisie) && !dansSequence.has(choisie
 const legende = entete && sortie?.photo === entete ? sortie : null;
 const galerie = toutes.filter((p) => p !== entete && !dansSequence.has(p));
 const travaux = travauxDe(r);
+// Revue b (d15-02) : la séquence au défilement exige une phrase de 15 mots ou plus par étape ; sinon, rangée de photos
+// légendées dans l'ordre du chantier, qui reprend aussi les autres vues (plus de section à une seule photo).
+const mots = (t: string | null | undefined) => (t ?? '').split(/\s+/).filter(Boolean).length;
+const enSequence = !!etapes && etapes.length >= 3 && etapes.every((x) => mots(x.texte) >= 15);
+const rangee = !enSequence && etapes ? [...etapes.filter((x) => x.photo !== entete).map((x) => ({ photo: x.photo!, legende: x.texte || x.titre })), ...galerie.filter((p) => !etapes.some((x) => x.photo === p)).map((p) => ({ photo: p, legende: null as string | null }))] : null;
+// Rangée sans photo orpheline : colonnes de 4 (ou 3), coupée au dernier rang complet.
+const colsR = rangee ? (rangee.length % 4 === 0 || rangee.length < 4 ? Math.min(rangee.length, 4) : rangee.length % 3 === 0 ? 3 : 4) : 4;
+if (rangee && rangee.length > colsR) rangee.splice(Math.floor(rangee.length / colsR) * colsR);
 // Même service = même service principal (serviceDe), pas une photo qui cite le service en second.
 const liees = service ? (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id === service.id).map((x) => x.slug).slice(0, 3) : [];
 // Retours EG v3 (d15-12) : toujours une rangée de 3 cartes de même format : le même service d'abord, puis des services de
@@ -60,8 +68,8 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
       <div class="pile">
         <FilAriane etapes={ariane} />
         <div class="titre-trace fiche__tete">
+          {service && <p class="fiche__service"><a href={u(`/services/${service.id}/`)}>{service.nom}<span aria-hidden="true"> →</span></a></p>}
           <h1>{r.titre}</h1>
-          {service && <p class="fiche__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
         </div>
       </div>
       {entete && <figure class="fiche__couverture" style={`--max:${largeur(entete)}px`}><Photo src={entete} sizes={`(min-width: 900px) min(${largeur(entete)}px, 64vw), 100vw`} prioritaire />{legende && <figcaption class="fiche__legende"><strong>{legende.titre}.</strong> {legende.texte}</figcaption>}</figure>}
@@ -70,34 +78,44 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
 
   <section class="section creme">
     <div class="enveloppe fiche__projet carnet" data-carnet>
-      {r.texte && (
+      {/* Revue b (d15-05) : deux blocs. Le projet (le contexte, sans redire la liste), puis les travaux ; ce que les détails
+          ont de propre (ce qui décide du rendu) devient une phrase sous la liste. */}
+      {(CONTEXTES[r.slug] || r.texte) && (
         <div class="fiche__bloc carnet__bloc">
           <h2 class="section__titre">{fr('Le projet')}</h2>
-          <div class="pile"><p class="fiche__texte">{r.texte}</p>{CONTEXTES[r.slug] && <p class="fiche__texte">{CONTEXTES[r.slug]}</p>}</div>
+          <div class="pile"><p class="fiche__texte">{CONTEXTES[r.slug] ?? r.texte}</p></div>
         </div>
       )}
       {travaux.length > 0 && (
         <div class="fiche__bloc carnet__bloc">
           <h2 class="section__titre">{fr('Les travaux réalisés')}</h2>
-          <ul class="fiche__travaux">{travaux.map((t) => <li>{t}</li>)}</ul>
-        </div>
-      )}
-      {DETAILS[r.slug] && (
-        <div class="fiche__bloc carnet__bloc">
-          <h2 class="section__titre">{fr('Les détails qui comptent')}</h2>
-          <p class="fiche__texte">{DETAILS[r.slug]}</p>
+          <div class="pile">
+            <ul class="fiche__travaux">{travaux.map((t) => <li>{t}</li>)}</ul>
+            {DETAILS[r.slug] && <p class="fiche__note">{DETAILS[r.slug]}</p>}
+          </div>
         </div>
       )}
     </div>
   </section>
 
-  {etapes && (
+  {enSequence && etapes && (
     <section class="section terre">
       <div class="enveloppe"><Sequence etapes={etapes} titre={fr('Ce que la finition recouvre')} /></div>
     </section>
   )}
 
-  {galerie.length > 0 && (
+  {rangee && (
+    <section class="section terre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce que la finition recouvre')}</h2>
+        <ol class="phases" role="list" style={`--cols:${colsR}`}>{rangee.map((x) => (
+          <li><figure><div class="phases__photo"><Photo src={x.photo} sizes={`(min-width: 1024px) min(${largeur(x.photo)}px, ${rangee.length >= 4 ? 30 : 40}vw), (min-width: 640px) 60vw, 120vw`} /></div>{x.legende && <figcaption>{x.legende}</figcaption>}</figure></li>
+        ))}</ol>
+      </div>
+    </section>
+  )}
+
+  {!rangee && galerie.length > 0 && (
     <section class="section fouille">
       <div class:list={['enveloppe', { 'fiche__une': galerie.length === 1 }]}>
         <h2 class="section__titre">{fr(etapes ? 'Aussi sur ce chantier' : 'En photos')}</h2>
@@ -108,7 +126,7 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
 
   {voisines.length > 0 && (
     <section class="section creme">
-      <div class="enveloppe"><RangeeRealisations slugs={voisines} titre={fr(titreVoisines)} max={3} class="grille-six" tout={{ libelle: fr('Toutes les réalisations'), href: '/realisations/' }} /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={voisines} titre={fr(titreVoisines)} max={3} class="grille-six" tout={{ libelle: fr('Toutes les réalisations'), href: '/realisations/' }} eviter={[entete]} /></div>
     </section>
   )}
 
@@ -124,8 +142,19 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
 </Base>
 
 <style>
-  .fiche__service { font-family: var(--f-titre); font-size: var(--t-l); }
-  .fiche__haut { display: grid; gap: calc(var(--u) * 3); align-items: end; }
+  .fiche__service { font-family: var(--f-titre); font-size: 1.25rem; }
+  .fiche__service a { color: var(--c-accent); text-decoration: none; }
+  .fiche__service a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .fiche__note { font-size: var(--t-petit); color: var(--c-discret); max-width: 60ch; margin-top: var(--u); }
+  .phases { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .phases { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); } }
+  .phases figure { margin: 0; display: grid; gap: 0.6rem; align-content: start; }
+  .phases__photo { aspect-ratio: 4 / 3; overflow: clip; }
+  .phases__photo :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-width: 639px) { .phases__photo { aspect-ratio: auto; } .phases__photo :global(img) { height: auto; aspect-ratio: auto; } }
+  .phases figcaption { font-size: 0.9375rem; line-height: 1.4; color: var(--c-discret); }
+  .fiche__haut { display: grid; gap: calc(var(--u) * 3); align-items: start; }
   .fiche__couverture { margin: 0; display: grid; gap: 0.75rem; }
   .fiche__legende { font-size: var(--t-petit); color: var(--c-discret); max-width: 60ch; }
   .fiche__legende strong { color: var(--c-texte); font-weight: 600; }

@@ -3,10 +3,11 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Services from '../components/Services.astro';
-import RangeeRealisations from '../components/RangeeRealisations.astro';
 import Formulaire from '../components/Formulaire.astro';
-import Horaires from '../components/Horaires.astro';
 import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { serviceDe } from '../data/metier';
+import { p } from '../data/chemin';
+import { grouper } from '../lib/horaires';
 import { categories } from '../data/categories';
 import { fr, liste } from '../lib/fr';
 import { u } from '../lib/url';
@@ -18,56 +19,88 @@ const photo = 'photos/neuf-01.webp';
 // Des faits à la place d'engagements interchangeables : le dirigeant, l'équipe, sa présence, l'inscription.
 const [chef, ...autres] = site.equipe ?? [];
 const presence = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte;
-const bce = site.certifications?.find((c) => /BCE/.test(c.nom));
 const capitale = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-// Preuve courte tirée de la ligne BCE (dates de TVA et d'employeur) ; le numéro reste en pied de page.
-const tva = bce?.detail?.match(/TVA depuis le (?:\d+(?:er)?\s+)?(\S+ \d{4})/)?.[1];
-const onss = bce?.detail?.match(/ONSS depuis le .*?(\d{4})/)?.[1];
+const sousTitre = fr('Construction neuve, extensions, rénovation et aménagements.');
 const equipePhoto = 'photos/garage-piscine-04.webp';
+// Retours EG v3-b (d04-09) : des faits utiles (le fondateur présent, l'équipe), l'ancienneté en une ligne ; plus de dates
+// d'inscription TVA ou ONSS (le numéro de TVA reste en pied de page).
+const depuis = e.fondee ? fr(`Depuis ${e.fondee} à ${e.adresse?.commune ?? 'Malonne'}`) : null;
 const faits = [
-  // Révision final3 (R2) : le dirigeant nommé une seule fois ; la présence sur chantier reprise par « il ».
-  chef && { titre: chef.nom, texte: fr(`${chef.nom}, ${chef.role.replace(/,\s*présent sur chantier/i, '').toLowerCase()}, dirige l’entreprise.`) },
-  autres.length > 0 && { titre: fr('L’équipe'), texte: fr(capitale(`${liste(autres.map((x) => x.nom.toLowerCase()))} travaillent à ses côtés.`)) },
-  presence && { titre: fr('Sur le chantier'), texte: fr(chef ? presence.replace(chef.nom, 'Il') : presence) },
-  tva && { titre: fr(`Depuis ${tva.split(' ')[1]}`), texte: fr(`L’entreprise est inscrite à la TVA depuis ${tva}${onss ? `, employeur depuis ${onss}` : ''}.`) },
-].filter(Boolean) as { titre: string; texte: string }[];
-const vedettes = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'batiment-en-pierre', 'abords-pierre-bleue'];
+  chef && fr(`${chef.nom}, ${chef.role.replace(/,\s*présent sur chantier/i, '').toLowerCase()}, dirige l’entreprise.`),
+  autres.length > 0 && fr(capitale(`${liste(autres.map((x) => x.nom.toLowerCase()))} travaillent à ses côtés.`)),
+  presence && fr(chef ? presence.replace(chef.nom, 'Il') : presence),
+].filter(Boolean) as string[];
+// Retours EG v3-b (d04-03) : une pièce maîtresse (l'annexe bardée, terminée) et trois vignettes au même cadre 4:3,
+// une par service ; la façade à baie cintrée est déjà au premier écran.
+const VEDETTES: { slug: string; photo: string }[] = [
+  { slug: 'annexe-bois-terrasse', photo: p('annexe-05') },
+  { slug: 'salle-de-bain-sous-toiture', photo: p('sanitaire-05') },
+  { slug: 'batiment-en-pierre', photo: p('transformation-03') },
+  { slug: 'abords-pierre-bleue', photo: p('exterieur-04') },
+];
+const vedettes = VEDETTES.map((v) => ({ ...v, r: site.realisations?.find((x) => x.slug === v.slug) })).filter((v) => v.r)
+  .map((v) => ({ ...v, service: serviceDe(v.r!)?.nom ?? v.r!.type }));
+const [maitresse, ...vignettes] = vedettes;
+// Retours EG v3-b (d04-10) : horaires sur une ligne (« Lun–ven 8 h–19 h »).
+const JOURS_COURTS: Record<string, string> = { lundi: 'lun', mardi: 'mar', mercredi: 'mer', jeudi: 'jeu', vendredi: 'ven', samedi: 'sam', dimanche: 'dim' };
+const lignesH = site.horaires?.semaine ? grouper(site.horaires.semaine) : site.horaires?.lignes ?? [];
+const horaireCourt = lignesH.map((l) => {
+  const j = l.jours.replace(/^du\s+/, '').replace(/\s+au\s+/, '–').replace(/\s+et\s+/, ', ').replace(/[a-zé]+/g, (m) => JOURS_COURTS[m] ?? m);
+  return `${capitale(j)} ${l.heures.replace(/\u00A0–\u00A0/g, '–')}`;
+}).join(' · ');
 ---
-<Base type="accueil" sansNom image={photo} faq={site.faq}
+<Base type="accueil" piedReduit image={photo} faq={site.faq}
   description={fr(`${enseigne}, ${lieu} : construction neuve, extensions, rénovation et aménagements dans la province de Namur et alentour.`)}>
+  {/* Retours EG v3-b (d04-01) : « DEPASSE » en capitales étendues sur toute la largeur de la photo, posé en pied de
+      photo sur un dégradé, sans cartouche ; la suite du h1, le sous-titre et les deux boutons en tête de la bande bois. */}
   <div class="facade enveloppe">
     <div class="facade__photo">
       <Photo src={photo} sizes="(max-width: 599px) 100vw, min(1200px, 100vw)" prioritaire />
     </div>
-    <div class="facade__plaque plan-bois veinage">
-      <h1 class="facade__h1">
-        <span class="facade__enseigne"><span class="facade__mot lettres">{enseigne}</span></span><span class="sr-only">, </span><span class="facade__suite">{lieu}</span>
-      </h1>
-    </div>
   </div>
-
-  <section class="section metiers plan-bois veinage" id="services">
-    <div class="enveloppe">
+  <section class="metiers plan-bois veinage" id="services" aria-labelledby="titre-accueil">
+    <div class="enveloppe metiers__enveloppe">
+      <div class="facade__rang">
+        <h1 class="facade__h1 lettres" id="titre-accueil"><span class="facade__mot">{enseigne}</span><span class="sr-only">, </span><span class="facade__suite">{lieu}</span></h1>
+        <p class="facade__sous-titre">{sousTitre}</p>
+        <p class="facade__boutons"><a class="bouton bouton--creme" href={u('/contact/')}>{appel}</a><a class="bouton bouton--trait" href={u('/services/')}>{fr('Nos services')}</a></p>
+      </div>
       <h2 class="sr-only">Services</h2>
       <Services categories={categories} titre={null} />
-      <p class="metiers__appel"><a class="bouton bouton--creme" href={u('/contact/')}>{appel}</a></p>
     </div>
   </section>
 
-  <section class="section quatre plan-ivoire" id="realisations">
-    <div class="enveloppe">
-      <RangeeRealisations slugs={vedettes} titre={fr('Réalisations')} />
-    </div>
-  </section>
+  {maitresse && (
+    <section class="section quatre plan-ivoire" id="realisations">
+      <div class="enveloppe">
+        <div class="quatre__tete">
+          <h2 class="section__titre">{fr('Réalisations')}</h2>
+          <a class="lien" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a>
+        </div>
+        <a class="maitresse" href={u(`/realisations/${maitresse.slug}/`)}>
+          <span class="maitresse__photo"><Photo src={maitresse.photo} alt="" sizes="(min-width: 1248px) 1200px, calc(100vw - 2 * var(--marge, 1rem))" /></span>
+          <span class="maitresse__texte"><span class="vedette__nom">{maitresse.r!.titre}</span><span class="vedette__service">{maitresse.service}</span></span>
+        </a>
+        <ul class="vignettes">
+          {vignettes.map((v) => (
+            <li><a class="vignette" href={u(`/realisations/${v.slug}/`)}>
+              <span class="vignette__photo"><Photo src={v.photo} alt="" sizes="(min-width: 1248px) 384px, (min-width: 700px) calc((100vw - 2 * var(--marge, 1rem) - 4rem) / 3), calc(100vw - 2rem)" /></span>
+              <span class="vedette__nom">{v.r!.titre}</span><span class="vedette__service">{v.service}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   {faits.length > 0 && (
     <section class="section plan-gris" id="entreprise">
       <div class="enveloppe engagements">
-        {/* Révision finale 2 : grande photo d'équipe au travail et texte suivi (plus de liste en tableau). */}
-        <figure class="engagements__photo"><Photo src={equipePhoto} sizes="(min-width: 900px) 600px, min(600px, calc(100vw - 2rem))" /></figure>
+        <figure class="engagements__photo"><Photo src={equipePhoto} sizes="(min-width: 900px) 520px, calc(100vw - 2rem)" /></figure>
         <div class="engagements__corps">
           <h2 class="section__titre">{fr('L’entreprise')}</h2>
-          <p class="engagements__recit">{faits.map((g) => g.texte).join(' ')}</p>
+          {depuis && <p class="engagements__depuis lettres">{depuis}</p>}
+          <p class="engagements__recit">{faits.join(' ')}</p>
         </div>
       </div>
     </section>
@@ -75,13 +108,15 @@ const vedettes = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'batimen
 
   <section class="section devis plan-bois" id="devis">
     <div class="enveloppe devis__grille">
-      <div class="pile">
+      <div class="pile devis__cote">
         <h2 class="section__titre">{appel}</h2>
         <p class="chapeau">{fr('Racontez-nous les travaux en quelques lignes, ou appelez.')}</p>
         {tel && <p><a class="devis__tel tel lettres" href={tel.href}>{tel.texte}</a></p>}
-        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
-        {site.zone?.communes && <p>{fr(`Chantiers à ${liste(site.zone.communes)}.`)}</p>}
-        <Horaires titre={fr('Horaires du bureau')} />
+        <ul class="devis__infos">
+          {e.email && <li><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></li>}
+          {site.zone?.communes && <li>{fr(`Chantiers à ${liste(site.zone.communes)}`)}</li>}
+          {horaireCourt && <li>{fr(`Bureau : ${horaireCourt}`)}</li>}
+        </ul>
       </div>
       {principal?.formulaire && <div class="cartouche"><Formulaire champs={principal.formulaire} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse /></div>}
     </div>
@@ -89,42 +124,78 @@ const vedettes = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'batimen
 </Base>
 
 <style>
-  /* L'enseigne posée sur la façade : plaque bois accrochée en haut à gauche de la photo (l'arche reste dégagée à
-     droite) ; au bureau, la façade s'arrête assez haut pour que les métiers peints dessous se lisent au premier écran. */
-  .facade { display: flex; flex-direction: column; container-type: inline-size; margin-block-start: calc(var(--u) * 1.5); box-shadow: 0 22px 44px -22px rgb(40 24 12 / 0.55); }
-  .facade__plaque { order: -1; padding: clamp(1rem, 3.2vh, 2rem) clamp(1rem, 3vw, 2.25rem) clamp(0.9rem, 2.6vh, 1.5rem); display: grid; justify-items: center; text-align: center; }
-  .facade__h1 { display: grid; justify-items: center; gap: clamp(0.4rem, 1.2vh, 0.75rem); margin: 0; letter-spacing: 0; }
-  .facade__enseigne { border-block: 2px solid var(--c-creme); color: var(--c-creme); }
-  .facade__mot { display: block; font-size: min(13cqi, 15vh, 7rem); line-height: 0.88; padding-block: 0.06em 0.02em; white-space: nowrap; letter-spacing: -0.02em; }
-  .facade__suite { font-size: clamp(1.2rem, 0.9rem + 1.1vw, 1.6rem); line-height: 1.15; font-stretch: 125%; font-weight: 800; color: var(--c-creme); }
-  .facade__photo { position: relative; overflow: hidden; aspect-ratio: 3 / 2; }
+  /* Retours EG v3-b (d04-01) : photo sans ombre ni cartouche ; « DEPASSE » couvre la largeur de la photo, en pied, sur un
+     dégradé ; au bureau, la photo s'arrête assez haut pour que la tête de bande et les six services se lisent au premier écran. */
+  .facade { margin-block-start: calc(var(--u) * 1.5); }
+  .facade__photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--c-bois); }
   .facade__photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+  .facade__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(52 32 17 / 0.92), rgb(52 32 17 / 0.55) 22%, rgb(52 32 17 / 0) 46%); }
   @media (min-width: 900px) and (min-height: 600px) {
-    .facade { display: grid; height: clamp(17rem, calc(100svh - var(--entete-h) - var(--u) * 1.5 - 18rem), 34rem); }
-    .facade__photo { grid-area: 1 / 1; aspect-ratio: auto; }
-    .facade__plaque { grid-area: 1 / 1; align-self: start; justify-self: start; margin: clamp(1.25rem, 3.5cqi, 2.5rem); box-shadow: 0 16px 30px -14px rgb(20 12 6 / 0.7); z-index: 1; }
-    .facade__mot { font-size: min(7.5cqi, 10vh, 5.75rem); }
+    .facade__photo { aspect-ratio: auto; height: clamp(16rem, calc(100svh - var(--entete-h) - var(--u) * 1.5 - 25rem), 32rem); }
   }
   @media (max-width: 599px) {
     .facade { width: 100%; }
-    .facade__photo { aspect-ratio: 1; max-height: 48vh; }
-    .facade__photo :global(img) { object-position: 68% 30%; }
+    .facade__photo :global(img) { object-position: 62% 30%; }
   }
-  .metiers { padding-block: calc(var(--u) * 2) calc(var(--u) * 5); }
-  .metiers__appel { margin-top: calc(var(--u) * 4); }
-  .engagements ul { border-top: 2px solid var(--c-texte); }
-  .engagements li { display: grid; gap: 0.25rem; padding-block: calc(var(--u) * 1.25); border-bottom: 2px solid var(--c-texte); }
-  .engagements__titre { font-size: clamp(1.1rem, 0.8rem + 1.1vw, 1.75rem); line-height: 1.15; }
-  .engagements__texte { color: var(--c-discret); font-size: var(--t-texte); max-width: 40ch; }
+  .metiers { padding-block: 0 calc(var(--u) * 5); }
+  .metiers__enveloppe { container-type: inline-size; }
+  .facade__rang { display: grid; gap: calc(var(--u) * 1.25) calc(var(--u) * 3); padding-block: calc(var(--u) * 1.5) calc(var(--u) * 2.5); margin-bottom: calc(var(--u) * 2.5); border-bottom: 2px solid var(--c-ligne); }
+  .facade__h1 { display: grid; gap: calc(var(--u) * 1.25); margin: 0; font-size: 16.5cqi; letter-spacing: -0.02em; color: var(--c-creme); }
+  .facade__mot { position: relative; z-index: 1; display: block; line-height: 0.8; white-space: nowrap; margin-top: calc(-0.8em - var(--u) * 3.5); text-shadow: 0 2px 18px rgb(30 18 9 / 0.35); }
+  .facade__suite { font-size: clamp(1.25rem, 0.95rem + 1vw, 1.75rem); line-height: 1.1; letter-spacing: 0; }
+  .facade__sous-titre { color: var(--c-creme); font-size: var(--t-texte); max-width: 40ch; }
+  .facade__boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .bouton--trait { background: transparent; color: var(--c-creme); border: 1px solid var(--c-creme); }
+  .bouton--trait:hover { background: rgb(246 238 226 / 0.12); opacity: 1; }
+  /* Dès 900 px : la suite du h1 et le sous-titre à gauche, les deux boutons à droite, sur une rangée (h1 en sous-grille). */
   @media (min-width: 900px) {
-    .engagements { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: center; }
-    .engagements .section__titre { margin: 0 0 calc(var(--u) * 2); padding-top: calc(var(--u) * 1.25); font-size: var(--t-xl); }
-    .engagements li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--u) * 2); align-items: baseline; }
+    .facade__rang { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; row-gap: calc(var(--u) * 0.75); align-items: center; }
+    .facade__h1 { grid-column: 1 / -1; grid-row: 1 / span 2; grid-template-columns: subgrid; grid-template-rows: subgrid; row-gap: inherit; }
+    .facade__mot { grid-column: 1 / -1; grid-row: 1; }
+    .facade__suite { grid-column: 1; grid-row: 2; }
+    .facade__sous-titre { grid-column: 1; grid-row: 3; max-width: none; }
+    .facade__boutons { grid-column: 2; grid-row: 2 / span 2; }
   }
-  .engagements__photo { margin: 0 0 calc(var(--u) * 2); max-width: 600px; }
+  /* h1 porté par le mot d'enseigne (taille du h1 = taille du mot) ; la suite et le sous-titre restent en texte courant. */
+  .metiers :global(.services) { margin-top: 0; }
+
+  /* Réalisations (d04-03) : une pièce maîtresse puis trois vignettes au même cadre 4:3, légendes alignées. */
+  .quatre__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--u) calc(var(--u) * 3); margin-bottom: calc(var(--u) * 3); }
+  .quatre__tete .section__titre { margin: 0; }
+  .maitresse, .vignette { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
+  .maitresse__photo, .vignette__photo { display: block; overflow: hidden; background: var(--c-gris-chaud); }
+  .maitresse__photo { aspect-ratio: 16 / 9; }
+  .vignette__photo { aspect-ratio: 4 / 3; margin-bottom: 0.35rem; }
+  .maitresse__photo :global(img), .vignette__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .maitresse__texte { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; padding-top: 0.6rem; }
+  .maitresse .vedette__nom { font-size: var(--t-l); }
+  .vedette__nom { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: var(--t-m); line-height: 1.15; }
+  .vedette__service { color: var(--c-discret); font-size: var(--t-petit); }
+  .maitresse:hover .vedette__nom, .maitresse:focus-visible .vedette__nom, .vignette:hover .vedette__nom, .vignette:focus-visible .vedette__nom { text-decoration: underline 2px; text-underline-offset: 0.18em; }
+  .vignettes { display: grid; gap: calc(var(--u) * 3) calc(var(--u) * 4); margin-top: calc(var(--u) * 4); }
+  @media (min-width: 700px) { .vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+
+  /* L'entreprise (d04-09) : photo sans ombre, à la hauteur du texte. */
+  .engagements { display: grid; gap: calc(var(--u) * 3); }
+  @media (min-width: 900px) {
+    .engagements { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: calc(var(--u) * 5); align-items: stretch; }
+    .engagements__photo { margin: 0; }
+    .engagements__photo :global(img) { height: 100%; min-height: 18rem; object-fit: cover; }
+  }
+  .engagements__photo { margin: 0; max-width: 600px; }
+  .engagements__photo :global(img) { display: block; width: 100%; height: auto; }
+  .engagements__corps { align-self: center; }
+  .engagements .section__titre { margin-bottom: calc(var(--u) * 1.5); }
+  .engagements__depuis { font-size: var(--t-m); margin-bottom: var(--u); }
   .engagements__recit { font-size: var(--t-m); line-height: 1.55; max-width: 46ch; }
-  .engagements__photo :global(img) { width: 100%; height: auto; box-shadow: 0 14px 30px -18px rgb(40 24 12 / 0.55); }
+
+  /* Bloc devis (d04-10) : colonne collante à côté du formulaire ; e-mail, zone et horaires sur une ligne chacun. */
   .devis__grille { display: grid; gap: calc(var(--u) * 4); align-items: start; }
-  @media (min-width: 900px) { .devis__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-  .devis__tel { display: inline-block; min-height: 44px; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); text-decoration: underline 2px; }
+  @media (min-width: 900px) {
+    .devis__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .devis__cote { position: sticky; top: calc(var(--entete-h) + var(--u) * 3); }
+  }
+  .devis__tel { display: inline-block; min-height: 44px; font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); text-decoration: underline 2px; text-underline-offset: 0.15em; }
+  .devis__infos { display: grid; gap: 0.5rem; border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .devis__infos li { display: flex; align-items: center; min-height: 32px; }
 </style>

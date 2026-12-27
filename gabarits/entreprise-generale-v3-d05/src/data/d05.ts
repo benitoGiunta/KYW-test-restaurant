@@ -25,7 +25,7 @@ export interface FicheD05 {
 }
 
 export const FICHES: Record<string, FicheD05> = {
-  'abords-pierre-bleue': { teinte: 'pierre', couverture: p('exterieur-04'),
+  'abords-pierre-bleue': { teinte: 'pierre', couverture: p('exterieur-05'),
     matiere: 'La pierre bleue des marches, du palier et du pavage, face aux moellons de la façade.',
     travaux: [
       ['Marches d’entrée et palier', 'Quelques marches en pierre bleue mènent à un palier devant la porte en bois ; la pierre reprend le gris de la façade en moellons.'],
@@ -149,10 +149,20 @@ export const ACCUEIL = ['maison-brique-baie-cintree', 'batiment-en-pierre', 'sal
 export const SERVICES_D05: Record<string, { photo: string; repere: string }> = {
   'construction-neuve': { photo: p('neuf-04'), repere: fr('Avant l’ouverture d’un chantier, mieux vaut avoir arrêté l’ordre des travaux et les pièces qui doivent rester utilisables. Pour savoir si un permis est nécessaire, interrogez le service urbanisme de votre commune.') },
   renovation: { photo: p('recadrages/transformation-04'), repere: fr('Dans un bâtiment ancien, l’état des murs et ce que cache un doublage pèsent dans le chiffrage. Dites-nous d’abord ce que vous voulez changer : la liste des travaux part de là.') },
-  extensions: { photo: p('annexe-04'), repere: fr('Une annexe se monte souvent à l’extérieur avant d’ouvrir le mur existant, ce qui limite la gêne si vous habitez sur place. La question se règle en préparant le chantier.') },
+  extensions: { photo: p('recadrages/annexe-05'), repere: fr('Une annexe se monte souvent à l’extérieur avant d’ouvrir le mur existant, ce qui limite la gêne si vous habitez sur place. La question se règle en préparant le chantier.') },
   'toiture-facade': { photo: p('recadrages/transformation-08'), repere: fr('Pour chiffrer une toiture ou une façade, quelques photos de l’existant font déjà beaucoup, avec les plans s’il y en a. Précisez aussi ce qui vous gêne aujourd’hui.') },
   interieur: { photo: p('recadrages/sanitaire-04'), repere: fr('À la fin d’un chantier, faites le tour des pièces et des façades et notez par écrit vos remarques avant de considérer les travaux comme terminés.') },
   exterieur: { photo: p('terrasse-03'), repere: fr('Pierre, klinkers ou bois : dites-nous la matière qui vous plaît et la surface à couvrir. Quelques photos de l’existant aident à préparer le devis.') },
+};
+
+/** Sous-titre du héros des pages service (retours EG v3-b, d05-07) : tiré des `inclus` du service, jamais son résumé. */
+export const SOUS_TITRE: Record<string, string> = {
+  'construction-neuve': fr('Une maison, un garage ou un volume monté depuis le terrain : terrassement, égouttage, dalle, puis murs en blocs, en brique ou en pierre.'),
+  renovation: fr('Redonner un usage à une grange ou à un bâtiment ancien, ouvrir une baie, revoir l’organisation d’une maison existante.'),
+  extensions: fr('Une pièce de plus, une annexe ou un garage contre la maison, du gros œuvre au parement.'),
+  'toiture-facade': fr('Une toiture plate sous membrane EPDM, l’isolation, puis un bardage en bois ou en Eternit pour habiller les façades.'),
+  interieur: fr('Cloisons, faux plafonds, isolation, carrelage et salle de bain complète, jusqu’au grenier aménagé ou à l’escalier en béton.'),
+  exterieur: fr('Allées pavées ou dallées, terrasses en pierre, en klinkers ou en bois, murets, gabions, abords de piscine et carport.'),
 };
 
 /** Contexte de fiche : uniquement ce que montrent les photos du chantier. */

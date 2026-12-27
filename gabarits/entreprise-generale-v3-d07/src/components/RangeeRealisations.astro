@@ -23,8 +23,12 @@ interface Props {
   /** Couverture choisie par slug (une photo une seule fois par page). */
   couvertures?: Record<string, string>;
   class?: string;
+  /** Largeur peinte des cartes (retours EG v3-b, d07-06 : jamais de photo agrandie). */
+  sizes?: string;
+  /** Photo déjà montrée ailleurs sur la page (héros) : jamais reprise en vignette (d07-10). */
+  sauf?: string | null;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, couvertures = {}, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, couvertures = {}, class: classe, sizes = '(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw', sauf = null } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -45,7 +49,7 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte" data-service={serviceDe(r)?.id} data-services={[...new Set((r.photos ?? []).flatMap((p) => site.actifs[p]?.services ?? []))].join(' ')}>
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={couvertures[r.slug] && !estFloue(couvertures[r.slug]) ? couvertures[r.slug] : premiereNette(r.photos)!} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <Photo src={couvertures[r.slug] && !estFloue(couvertures[r.slug]) && couvertures[r.slug] !== sauf ? couvertures[r.slug] : premiereNette(r.photos, sauf)!} sizes={sizes} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
           </a>

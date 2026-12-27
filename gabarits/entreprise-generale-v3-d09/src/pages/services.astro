@@ -2,14 +2,16 @@
 // Les six services, rangés en trois volets : chaque service, ce qu'il comprend, et son lien.
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
-import Triptyque from '../components/Triptyque.astro';
-import Deroule from '../components/Deroule.astro';
+import Photo from '../components/Photo.astro';
+import { VOLETS, nomCategorie } from '../data/gabarit';
 import { site, e, parcoursPrincipal } from '../data/site';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const principal = parcoursPrincipal();
 const ariane = [{ libelle: 'Services', href: u('/services/') }];
 const premier = site.services?.[0] ?? null;
+const ligne = (r: string | null) => r?.split(/(?<=[.!?])\s/)[0] ?? null;
+const groupes = VOLETS.map((v) => ({ nom: nomCategorie(v), services: v.services.map((id) => site.services?.find((x) => x.id === id)).filter((x) => !!x) }));
 ---
 <Base title="Services" type="service" ariane={ariane} image={premier?.photo}
   service={premier ? { nom: premier.nom, description: premier.resume } : null}
@@ -21,10 +23,55 @@ const premier = site.services?.[0] ?? null;
       <p class="chapeau">{fr('Aménager, construire ou rénover : ouvrez le domaine de vos travaux, puis le service qui vous concerne.')}</p>
     </div>
   </div>
-  <Triptyque mode="services" />
-  {site.methode && (
-    <section class="section">
-      <div class="enveloppe"><Deroule titre={fr('Comment se passe le chantier')} appel={principal ? { libelle: principal.libelle_court!, href: '/contact/' } : null} /></div>
+  {/* Retours EG v3-b (d09-11, d09-05) : sommaire illustré, une carte par service (photo propre, nom, une ligne, lien)
+      en grille 3 × 2 sous les trois catégories ; le triptyque reste à l'accueil, le déroulé sur chaque page service. */}
+  <section class="section sommaire">
+    <div class="enveloppe sommaire__grille">
+      {groupes.map((g) => (
+        <div class="sommaire__colonne">
+          <h2 class="sur-titre-categorie sommaire__cat">{g.nom}</h2>
+          <ul class="sommaire__liste charnieres">
+            {g.services.map((s) => (
+              <li class="carte-service">
+                {s!.photo && <div class="carte-service__photo"><Photo src={s!.photo} sizes="(min-width: 900px) 560px, (min-width: 600px) 60vw, 110vw" /></div>}
+                <div class="carte-service__corps">
+                  <h3 class="carte-service__nom"><a href={u(`/services/${s!.id}/`)}>{s!.nom}</a></h3>
+                  {ligne(s!.resume) && <p>{ligne(s!.resume)}</p>}
+                  <p class="carte-service__voir" aria-hidden="true">{fr('Voir le service')} →</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  {principal && (
+    <section class="section plan-nuit">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Plusieurs travaux en vue ?')}</h2>
+        <p>{fr('Une seule demande suffit : décrivez-les en quelques lignes, le devis est gratuit, clair et détaillé.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a></p>
+      </div>
     </section>
   )}
 </Base>
+
+<style>
+  .sommaire__grille { display: grid; gap: calc(var(--u) * 4) calc(var(--u) * 2.5); }
+  @media (min-width: 900px) { .sommaire__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sommaire__colonne { display: grid; gap: 0.75rem; align-content: start; }
+  .sommaire__cat { margin: 0; }
+  .sommaire__liste { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) and (max-width: 899.98px) { .sommaire__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .carte-service { position: relative; display: grid; grid-template-rows: auto 1fr; background: #3D1E3A; color: #F1ECE3; --focus: #E2B04A; }
+  .carte-service__photo { aspect-ratio: 16 / 9; overflow: hidden; }
+  .carte-service__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .carte-service__corps { display: grid; gap: 0.5rem; align-content: start; padding: 1rem 2rem 1.5rem; border-top: 2px solid #E2B04A; }
+  .carte-service__corps p { color: #E9DDE5; }
+  .carte-service__nom { font-size: var(--t-l); line-height: 1.15; }
+  .carte-service__nom a { color: inherit; text-decoration: none; }
+  .carte-service__nom a::after { content: ''; position: absolute; inset: 0; }
+  .carte-service:hover .carte-service__nom a, .carte-service__nom a:focus-visible { text-decoration: underline; text-underline-offset: 0.16em; }
+  .carte-service__voir { font-weight: 600; color: #E2B04A !important; }
+</style>

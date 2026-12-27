@@ -5,6 +5,7 @@
 //   aucun compte de photos ; la première photo est la vue la plus aboutie (choix fait par les données du gabarit) ;
 // - défilement natif à aimantation (scroll-snap) + boutons Précédent / Suivant (désactivés aux extrémités) ; en bureau,
 //   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
+import { taillesCover } from '../lib/borne';
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
@@ -12,6 +13,8 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
 interface Props {
+  /** Revue b : sizes de la première carte quand elle est présentée en pièce maîtresse. */
+  sizesPremier?: string | null;
   slugs?: string[] | null;
   base?: string;
   titre?: string | null;
@@ -22,7 +25,7 @@ interface Props {
   couvertures?: Record<string, string> | null;
   class?: string;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, couvertures = null, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, couvertures = null, class: classe, sizesPremier = null } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -40,10 +43,10 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       )}
     </div>
     <ul class="rangee__piste" id={id} aria-labelledby={titre ? `${id}-titre` : undefined}>
-      {liste.map((r) => (
+      {liste.map((r, i) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={couvertures?.[r.slug] ?? r.photos![0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <Photo src={couvertures?.[r.slug] ?? r.photos![0]} sizes={i === 0 && sizesPremier ? sizesPremier : taillesCover(couvertures?.[r.slug] ?? r.photos![0], 4 / 3, 31, 88).replace('(min-width: 900px)', '(min-width: 1024px)')} class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
           </a>

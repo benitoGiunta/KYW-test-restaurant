@@ -7,7 +7,7 @@
 //   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
 import Photo from './Photo.astro';
 import { site } from '../data/site';
-import { plafond } from '../data/pages';
+import { plafond, ratioDe } from '../data/pages';
 import type { Realisation } from '../data/types';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
@@ -20,8 +20,12 @@ interface Props {
   tout?: { libelle: string; href: string } | null;
   max?: number;
   class?: string;
+  /** Cartes par rangée au bureau (3 par défaut, 2 pour une rangée de deux). */
+  colonnes?: number;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe, colonnes = 3 } = Astro.props;
+// Retours EG v3-b : `sizes` sur la largeur peinte, majorée du recadrage 4:3 en cover (photo plus large que 4:3).
+const taille = (src: string) => { const f = Math.max(1, ratioDe(src) / (4 / 3)).toFixed(2); return `(min-width: 1024px) calc(${f} * min(1200px, 100vw) / ${colonnes}), (min-width: 640px) calc(${f} * 50vw), calc(${f} * 87vw)`; };
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
@@ -42,7 +46,7 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos![0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class={`rangee__photo${plafond(r.photos![0]) < 600 ? ` rangee__photo--b${Math.floor(plafond(r.photos![0]) / 20) * 20}` : ''}`} />
+            <Photo src={r.photos![0]} sizes={taille(r.photos![0])} class={`rangee__photo${plafond(r.photos![0]) < 600 ? ` rangee__photo--b${Math.floor(plafond(r.photos![0]) / 20) * 20}` : ''}`} />
             <h3 class="rangee__nom">{r.titre}</h3>
             {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
           </a>

@@ -4,16 +4,17 @@ import { site } from './site';
 import { fr } from '../lib/fr';
 import type { Etape, QR } from './types';
 
+// Revue b (d14-08) : le récit ne dit que ce que la liste « Ce qui a été fait » ne dit pas (contexte, état du chantier).
 export const RECITS: Record<string, string> = {
-  'annexe-bois-terrasse': 'La maison gagne un volume couvert d’un toit plat. Le bois habille le haut du volume, des panneaux gris le bas. De grandes baies coulissantes ouvrent sur le jardin, et une terrasse dallée prolonge la pièce dehors. Pendant le chantier, la terre est encore nue au pied du volume et la baie attend ses menuiseries ; une fois fini, les dalles claires font le lien avec le jardin.',
-  'annexe-brique-foncee': 'Ici, l’extension prend la forme d’un U côté jardin. Les murs sont montés en blocs, une structure métallique porte les grandes ouvertures le temps que tout se mette en place, puis la brique foncée vient en parement. Les baies attendent encore leurs menuiseries. Vu du jardin, le volume d’angle montre déjà ses grandes ouvertures, la terre de fouille encore nue à ses pieds.',
-  'maison-brique-baie-cintree': 'Une maison neuve en brique, avec une grande arche qui donne sa forme à la façade. L’arche est d’abord coffrée et armée avant que la brique ne prenne le relais. La porte d’entrée reçoit un encadrement en pierre bleue, et le pignon une porte de garage sectionnelle.',
-  'batiment-en-pierre': 'Une ancienne grange en pierre et en brique, au jardin en friche, est rénovée. La façade reçoit son isolation, puis son parement en pierre. Le pignon s’ouvre par une grande partie vitrée, un oculus et une porte en bois complètent l’ensemble.',
-  'abords-pierre-bleue': 'Les abords de la maison sont refaits autour de la pierre bleue : marches et palier devant une façade en moellons, pavage devant la porte de garage et l’escalier d’entrée, muret en blocs noirs et jardinières côté rue. Devant l’entrée, le palier en pierre bleue répond à la porte en bois.',
-  'salle-de-bain-sous-toiture': 'Sous la pente du toit, chaque centimètre compte. La baignoire se glisse sous le rampant, la douche est carrelée de noir avec une bande de mosaïque, et un meuble vasque en bois est suspendu.',
-  'garage-et-piscine': 'Une piscine et le gros œuvre d’un garage dans le même chantier : on commence sous terre avec les fouilles et l’implantation, puis la dalle avec ses évacuations en attente, les murs en blocs qui montent, et pour finir la piscine enterrée avec sa plage en grands carreaux.',
-  'terrasses-et-allees': 'Des terrasses et des allées : bois composite sur deux niveaux ou grandes dalles, mur en gabions et claustra, et pierre bleue dans les allées et les escaliers, avec une membrane drainante dessous.',
-  'combles-amenages': 'Le grenier est aménagé sous les fenêtres de toit. Les sous-pentes sont fermées en plaques de plâtre et enduites, le parquet est posé, et la poutre d’origine reste visible. Un accès mène à une salle de bain aménagée dans le prolongement.',
+  'annexe-bois-terrasse': 'Le bois habille le haut du volume, les panneaux gris le bas, et la terrasse prolonge la pièce dehors. Pendant le chantier, la terre est encore nue au pied du volume ; une fois fini, les dalles claires font le lien avec le jardin.',
+  'annexe-brique-foncee': 'L’extension s’accroche à la maison existante et se referme en U côté jardin. Le gros œuvre est terminé : les baies attendent encore leurs menuiseries, et la terre de fouille est nue au pied du volume.',
+  'maison-brique-baie-cintree': 'Une maison neuve dont la grande arche donne sa forme à la façade : sa courbe se décide au coffrage, avant que la brique ne prenne le relais.',
+  'batiment-en-pierre': 'Au départ, une ancienne grange en pierre et en brique, au jardin en friche. L’isolant est posé avant le parement, qui le recouvre.',
+  'abords-pierre-bleue': 'Les abords de la maison sont refaits autour de la pierre bleue, devant une façade en moellons. Devant l’entrée, le palier répond à la porte en bois.',
+  'salle-de-bain-sous-toiture': 'Sous la pente du toit, chaque centimètre compte : la baignoire se glisse sous le rampant.',
+  'garage-et-piscine': 'Une piscine et le gros œuvre d’un garage dans le même chantier : tout commence sous terre, et la piscine vient en dernier.',
+  'terrasses-et-allees': 'Des terrasses et des allées refaites dans le même chantier : deux revêtements de terrasse, la pierre bleue pour circuler.',
+  'combles-amenages': 'Le grenier devient une pièce, et la poutre d’origine reste visible.',
 };
 for (const k of Object.keys(RECITS)) RECITS[k] = fr(RECITS[k]!);
 

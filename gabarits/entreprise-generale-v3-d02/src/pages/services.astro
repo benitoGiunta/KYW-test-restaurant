@@ -1,5 +1,6 @@
 ---
 // Liste des six services par catégories (R1).
+import { borne, taillesCover } from '../lib/borne';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
@@ -32,7 +33,7 @@ const groupes = categories.map((c) => ({ ...c, liste: (site.services ?? []).filt
           {g.liste.map((s) => (
             <li class="groupe__item">
               <a href={u(`/services/${s.id}/`)}>
-                <div class="groupe__photo cadre-aplat"><Photo src={PHOTO_SERVICE[s.id]} alt="" sizes="(min-width: 900px) 40vw, 100vw" /></div>
+                <div class="groupe__photo cadre-aplat" style={`max-width: min(100%, ${borne(PHOTO_SERVICE[s.id], 1.6)}px)`}><Photo src={PHOTO_SERVICE[s.id]} alt="" sizes={taillesCover(PHOTO_SERVICE[s.id], 1.6, 44)} /></div>
                 <h2 class="groupe__titre">{s.nom}</h2>
               </a>
               {/* Révision 2 (jury p2, F2) : une phrase par service, les postes restent sur la page service. */}
@@ -57,7 +58,9 @@ const groupes = categories.map((c) => ({ ...c, liste: (site.services ?? []).filt
 </Base>
 
 <style>
-  .groupe__nom { display: inline-block; font-family: var(--f-titre); font-weight: 800; line-height: 1.1; background: var(--teinte); padding: 0.4rem 1rem; font-size: var(--t-l); margin-bottom: calc(var(--u) * 3); box-shadow: var(--ombre); }
+  /* Revue b (d02-08) : étiquette de famille en simple texte, avec le filet de couleur de la liste des services. */
+  .groupe__nom { display: flex; align-items: center; gap: 0.6rem; font-family: var(--f-titre); font-weight: 700; line-height: 1.1; font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: calc(var(--u) * 3); }
+  .groupe__nom::before { content: ''; width: 2.25rem; height: 6px; background: var(--teinte); flex: none; }
   .groupe__liste { display: grid; gap: calc(var(--u) * 4); }
   @media (min-width: 900px) { .groupe__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 5); } }
   .groupe__item { display: grid; gap: 0.75rem; align-content: start; }

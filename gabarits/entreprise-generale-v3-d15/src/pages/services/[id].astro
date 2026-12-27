@@ -88,8 +88,8 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
           </div>
         )}
         {AVANT[s.id] && (
-          <aside class="service__avant" aria-labelledby={`avant-${s.id}`}>
-            <h2 id={`avant-${s.id}`}>{AVANT[s.id].titre}</h2>
+          <aside class="service__avant">
+            <p class="service__avant-etiquette">{AVANT[s.id].titre}</p>
             <p>{AVANT[s.id].phrase}</p>
           </aside>
         )}
@@ -99,7 +99,7 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
 
   {liees.length > 0 && (
     <section class="section fouille">
-      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Des chantiers de ce service')} max={3} class="grille-six" tout={null} textes /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Des chantiers de ce service')} max={3} class="grille-six" tout={null} eviter={[une, deux]} /></div>
     </section>
   )}
 
@@ -114,6 +114,7 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
         </div>
         <div class="appel-service__actions">
           <p><a class="bouton bouton--principal appel-service__bouton" href={devis}>{appel}</a></p>
+          {voisin && <p class="appel-service__voisin"><a class="lien" href={u(`/services/${voisin.id}/`)}>{fr(`Voir aussi : ${voisin.nom}`)}<span aria-hidden="true"> →</span></a></p>}
           {tel && <p class="appel-service__tel"><a href={tel.href}><span class="sr-only">{fr('Téléphone : ')}</span>{tel.texte}</a></p>}
           {APPELS[s.id] && (
             <div class="appel-service__ordre">
@@ -123,15 +124,6 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
           )}
         </div>
       </div>
-      <div class="service__textes service__suite">
-        {site.zone?.communes && <div class="pile service__bloc"><h2>{fr('Où nous travaillons')}</h2><p>{fr(`À ${liste(site.zone.communes)}.`)}</p></div>}
-        {voisin && (
-          <div class="pile service__bloc">
-            <h2>{fr('À voir aussi')}</h2>
-            <p><a class="lien" href={u(`/services/${voisin.id}/`)}>{voisin.nom}</a>{voisin.resume && <>{'\u00a0: '}{voisin.resume}</>}</p>
-          </div>
-        )}
-      </div>
     </div>
   </section>
 </Base>
@@ -139,7 +131,7 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
 <style>
   .service { display: grid; gap: calc(var(--u) * 4); }
   .service__colle { display: grid; gap: calc(var(--u) * 2); align-content: start; }
-  .service h1 { font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem); }
+  .service h1 { font-size: var(--t-xxl); }
   .service__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u); align-items: start; min-width: 0; }
   .service__photos figure { margin: 0; max-width: var(--max); }
   .service__photos :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
@@ -153,8 +145,8 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
   .service__inclus li { padding-block: 0.75rem; border-top: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: 1.3125rem; line-height: 1.3; }
   .service__inclus li + li { margin-top: 0.25rem; }
   .service__avant { align-self: start; padding: 0.25rem 0 0.25rem 1.25rem; border-left: 3px solid var(--c-accent); }
-  .service__avant h2 { font-size: var(--t-petit); font-family: var(--f-texte); font-weight: 600; letter-spacing: 0.04em; color: var(--c-discret); margin-bottom: 0.5rem; }
-  .service__avant p { font-family: var(--f-titre); font-size: 1.25rem; line-height: 1.4; color: var(--c-texte); max-width: 34ch; }
+  .service__avant .service__avant-etiquette { font-size: 0.875rem; font-family: var(--f-texte); font-weight: 600; letter-spacing: 0.04em; color: var(--c-discret); margin-bottom: 0.5rem; }
+  .service__avant p:not(.service__avant-etiquette) { font-family: var(--f-titre); font-size: 1.25rem; line-height: 1.4; color: var(--c-texte); max-width: 34ch; }
   .service__bloc p { max-width: 42ch; }
   /* d15-05 : bloc d'appel distinct, fond brun plus clair, filet d'accent de 3 px en haut. */
   .appel-service { display: grid; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 3); background-color: #3A3029; border-top: 3px solid var(--c-accent); box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.6); }
@@ -162,6 +154,7 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
   .appel-service__phrase { margin-top: calc(var(--u) * 1.5); max-width: 52ch; color: var(--c-texte); }
   .appel-service__actions { display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
   .appel-service__bouton { min-height: 52px; padding-inline: 1.6em; font-weight: 600; }
+  .appel-service__voisin { font-size: 1.0625rem; }
   .appel-service__tel a { font-size: 1.625rem; font-weight: 600; letter-spacing: 0.02em; color: var(--c-texte); text-decoration: none; white-space: nowrap; }
   .appel-service__tel a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
   .appel-service__ordre { padding-top: var(--u); border-top: 1px solid var(--c-ligne); }

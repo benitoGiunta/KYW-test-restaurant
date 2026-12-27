@@ -31,7 +31,7 @@ const petites = nettes.length < 2;
 const premiere = nettes[0] ?? toutes[0] ?? null;
 const teteFloue = !!premiere && estFloue(site.actifs, premiere);
 const photos = petites ? toutes : nettes;
-const reste = photos.filter((p) => p !== premiere);
+const reste0 = photos.filter((p) => p !== premiere);
 // Boîte de la photo de tête bornée par largeur_max (largeur ET hauteur, recadrage cover compris).
 const aTete = premiere ? site.actifs[premiere] : null;
 // Révision finale (F1) : ratio réel du fichier (le chargeur perd hauteur_source, tout valait 1,5).
@@ -43,9 +43,14 @@ const styleTete = `--lmax: ${lTete}px; --hmax: ${Math.round(lTete / rTete)}px; -
 const etroite = lTete < 900;
 const ratioDe = (p: string) => ratioPhoto(p, 1.33);
 const chrono = chronologie(site.actifs, r.slug).filter((p) => photos.includes(p));
+// Retours EG v3-b (d09-10) : la galerie suit l'ordre du chantier (dossier chronologique).
+const rang = (p: string) => { const i = chrono.indexOf(p); return i < 0 ? 99 : i; };
+const reste = [...reste0].sort((a, b) => rang(a) - rang(b));
 // Séquence seulement si au moins trois vues sont de vraies phases (avant travaux ou chantier en cours), sinon galerie.
 const phases = chrono.filter((p) => ['Avant travaux', 'Pendant le chantier'].includes(etatPhoto(site.actifs, p))).length;
-const sequence = !petites && phases >= 3;
+// Retours EG v3-b (d09-10) : la séquence de l'annexe en brique foncée est déjà sur l'accueil ; sa fiche montre la galerie
+// ordonnée (jamais la même séquence deux fois).
+const sequence = !petites && phases >= 3 && r.slug !== 'annexe-brique-foncee';
 const cap = (t: string) => t.charAt(0).toLocaleUpperCase('fr') + t.slice(1);
 const etapes = chrono.map((p) => {
   const e = etapeDe(p);
@@ -82,7 +87,7 @@ const objet = service ? service.nom.charAt(0).toLocaleLowerCase('fr') + service.
 <Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
   description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
   <div class:list={['diptyque charnieres', { 'diptyque--seul': !premiere, 'diptyque--vignette': teteFloue, 'diptyque--etroite': etroite }]} style={premiere ? styleTete : undefined}>
-    {premiere && <div class="diptyque__photo"><Photo src={premiere} sizes={`(min-width: 900px) min(${lTete}px, max(58vw, ${Math.round(64 * rTete)}vh)), ${etroite ? `(min-width: 600px) min(${lTete}px, 46vw), ` : ''}min(100vw, ${lTete}px)`} prioritaire /></div>}
+    {premiere && <div class="diptyque__photo"><Photo src={premiere} sizes={`(min-width: 900px) min(${lTete}px, max(58vw, ${Math.round(64 * rTete)}vh)), ${etroite ? `(min-width: 600px) min(${lTete}px, 46vw), ` : ''}140vw`} prioritaire /></div>}
     <div class="diptyque__volet plan-aubergine">
       <FilAriane etapes={ariane} />
       {cat && <p class="sur-titre-categorie">{nomCategorie(cat)}</p>}
@@ -112,7 +117,7 @@ const objet = service ? service.nom.charAt(0).toLocaleLowerCase('fr') + service.
           <div class="pile projet__vues">
             <h2 class="section__titre">{titreGalerie}</h2>
             <ul class="vues">{vues.map(({ p, w }) => (
-              <li style={`--w: ${w}px`}><figure><Photo src={p} sizes={`${w}px`} /><figcaption>{fr(vueDe(p))}</figcaption></figure></li>
+              <li style={`--w: ${w}px`}><figure><Photo src={p} sizes={`${Math.round(w * 1.4)}px`} /><figcaption>{fr(vueDe(p))}</figcaption></figure></li>
             ))}</ul>
           </div>
         )}
@@ -128,7 +133,7 @@ const objet = service ? service.nom.charAt(0).toLocaleLowerCase('fr') + service.
         ) : (
           <h2 class="section__titre">{titreGalerie}</h2>
           <ul class:list={['galerie', { 'galerie--petite': petites }]} style={`--cols: ${reste.length <= 3 ? reste.length : reste.length % 3 === 0 ? 3 : 2}${petites ? `; --case: ${casePetite}px` : ''}`}>{reste.map((p) => (
-            <li><figure><Photo src={p} sizes={petites ? `${casePetite}px` : `(min-width: 900px) ${Math.round(100 / Math.min(reste.length, 3))}vw, (min-width: 560px) 50vw, 100vw`} />{(legende(p) || vueDe(p)) && <figcaption><span>{fr(legende(p) ?? vueDe(p))}</span></figcaption>}</figure></li>
+            <li><figure><Photo src={p} sizes={petites ? `${casePetite}px` : `(min-width: 900px) ${Math.round(130 / (reste.length <= 3 ? reste.length : reste.length % 3 === 0 ? 3 : 2))}vw, (min-width: 560px) 65vw, 130vw`} />{(legende(p) || vueDe(p)) && <figcaption><span>{fr(legende(p) ?? vueDe(p))}</span></figcaption>}</figure></li>
           ))}</ul>
         )}
       </div>
@@ -186,7 +191,7 @@ const objet = service ? service.nom.charAt(0).toLocaleLowerCase('fr') + service.
   .vues { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
   .vues li { flex: 0 1 var(--w); max-width: 100%; }
   .vues figure { display: grid; gap: 0.4rem; }
-  .vues :global(img) { display: block; width: 100%; height: auto; box-shadow: 0 0 0 2px var(--c-filet), 6px 6px 0 rgb(61 30 58 / 0.18); }
+  .vues :global(img) { display: block; width: 100%; height: auto; box-shadow: 0 0 0 2px var(--c-filet); }
   .vues figcaption { font-size: var(--t-petit); line-height: 1.35; color: var(--c-discret); max-width: 30ch; }
   @media (min-width: 900px) { .projet--vues { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
   .galerie.galerie--petite { grid-template-columns: repeat(auto-fill, var(--case)); }

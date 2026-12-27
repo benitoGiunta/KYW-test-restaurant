@@ -7,10 +7,12 @@ import actifsBruts from './client/actifs.json';
 export interface Categorie { nom: string; photo: string; position: string; services: string[] }
 // Ordre et photos (correction de diversité, planche des heros tour 1) : Aménager ouvre sur terrasse-02 (chantier
 // terrasse-gabions de la matrice) ; Construire passe sur neuf-08 pour sortir garage-et-piscine du premier écran.
+// Retours EG v3-b (d09-03) : les trois ouvrages finis du cahier, dans l'ordre de la navigation (Construire, Rénover,
+// Aménager) : garage et piscine, longère rénovée, terrasse en gabions ; horizon calé au même tiers.
 export const VOLETS: Categorie[] = [
+  { nom: 'Construire', photo: 'garage-piscine-08', position: '50% 62%', services: ['construction-neuve', 'extensions'] },
+  { nom: 'Rénover', photo: 'transformation-08', position: '50% 40%', services: ['renovation', 'toiture-facade'] },
   { nom: 'Aménager', photo: 'terrasse-02', position: '45% 50%', services: ['interieur', 'exterieur'] },
-  { nom: 'Construire', photo: 'neuf-08', position: '50% 30%', services: ['construction-neuve', 'extensions'] },
-  { nom: 'Rénover', photo: 'transformation-04', position: '50% 45%', services: ['renovation', 'toiture-facade'] },
 ];
 
 // Couverture d'une réalisation : une vue nette, finie quand elle existe, hors des trois photos du premier écran.
@@ -28,7 +30,8 @@ const COUVERTURES: Record<string, string> = {
 // Photo nette par service (neuf-05, sanitaire-06 et annexe-01 sont floues) ; intérieur : sanitaire-05, la pièce entière
 // (révision p1 : sanitaire-04, un pan de douche, se lisait mal en grand).
 const SERVICES_PHOTOS: Record<string, string> = {
-  'construction-neuve': 'neuf-01', renovation: 'transformation-08', extensions: 'annexe-05',
+  // Retours EG v3-b (d09-11) : une photo propre à chaque service (rénovation et toiture ne partagent plus la longère).
+  'construction-neuve': 'neuf-01', renovation: 'transformation-02', extensions: 'annexe-05',
   'toiture-facade': 'transformation-08', interieur: 'sanitaire-05', exterieur: 'terrasse-03',
 };
 
@@ -158,3 +161,15 @@ export function cadreSequence(actifs: Site['actifs'], photos: string[]): string 
   const lc = Math.max(...photos.map((p) => actifs[p]?.largeur_max ?? 1600), 300);
   return `--rc: ${rc.toFixed(3)}; --lc: ${lc}px`;
 }
+
+// Retours EG v3-b (d09-05) : déroulé propre à chaque service (étapes tirées de ses lignes « inclus » et des chantiers
+// du dossier, rédigées pour ce client) ; jamais le « Échange · Devis · Chantier » général. Sans entrée : pas de déroulé.
+const E: Record<string, [string, string][]> = {
+  'construction-neuve': [['Échange', 'Vous décrivez le terrain et le bâtiment voulu ; plans et photos du terrain aident à chiffrer.'], ['Le terrain', 'Terrassement de petite envergure, nivellement et égouttage préparent l’assise.'], ['La dalle', 'La dalle en béton reçoit ensuite les murs.'], ['Les murs', 'Blocs, briques, pierre, pierre bleue ou ossature bois, selon la façade voulue.']],
+  renovation: [['Échange', 'Vous décrivez le bâtiment et ce qu’il doit devenir ; quelques photos de l’existant suffisent pour commencer.'], ['La façade', 'Isolée, puis habillée d’un parement en pierre : sur la grange, le bâtiment garde sa silhouette.'], ['Les ouvertures', 'Les baies s’ouvrent dans les murs existants : le pignon de la grange a reçu un grand vitrage.'], ['L’aménagement', 'Sous les combles, sous-pentes fermées en plaques, murs enduits et parquet posé.']],
+  extensions: [['Échange', 'Vous décrivez l’annexe ou le garage voulu et sa place contre la maison.'], ['Le gros œuvre', 'Fondations, élévation en blocs et, si le projet le demande, structure métallique.'], ['Le toit et le parement', 'Toit plat, puis bardage bois ou parement de brique.'], ['Les abords', 'Terrasse ou dallage au pied du nouveau volume, quand le projet en prévoit.']],
+  'toiture-facade': [['Échange', 'Vous décrivez la toiture ou la façade à reprendre ; une photo de l’état actuel aide à cadrer la demande.'], ['L’isolation', 'Le toit ou les murs sont isolés d’abord : sur la grange, la façade est isolée avant son parement.'], ['La couverture', 'Toiture plate en couverture EPDM.'], ['Le bardage', 'Bardage en bois ou en Eternit pour finir la façade ; sur l’annexe, sous-face et angle en bois clair.']],
+  interieur: [['Échange', 'Vous décrivez la pièce, ce qui doit changer et ce qui reste en place.'], ['Le gros du travail', 'Isolation des murs et des sols, cloisons, faux plafonds et enduit des plaques.'], ['Les équipements', 'Douche à l’italienne, sanitaires et WC, escalier en béton, selon le projet.'], ['Les finitions', 'Pose et finitions de carrelage.']],
+  exterieur: [['Échange', 'Vous décrivez les abords, les accès et l’usage de la terrasse.'], ['Les murets', 'Murets en blocs ou en pierre, murs en gabion : ils bordent les allées et les terrasses.'], ['Les sols', 'Sur une membrane drainante, pavage, dallage ou pierre bleue ; terrasse en pierre, en klinkers ou en bois.'], ['Les abords', 'Abords de piscine et carport, quand le projet en compte.']],
+};
+export const etapesDu = (service: string) => (E[service] ? E[service].map(([titre, texte]) => ({ titre: fr(titre), texte: fr(texte), duree: null })) : null);

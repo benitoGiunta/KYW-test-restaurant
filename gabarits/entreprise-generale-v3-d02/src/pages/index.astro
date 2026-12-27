@@ -1,72 +1,67 @@
 ---
-// Accueil d02 « Cadres emboîtés » : ouverture (trois cadres emboîtés, sans animation), services en registre de trois
-// lignes (une par famille, couleur du cadre), un chantier de bout en bout, réalisations, déroulé.
+// Accueil d02 « Cadres emboîtés » (revue b, 27/12/2026) : trois cadres emboîtés au repos (grand, moyen, petit, bordure
+// d'aplat de 14 px sable, gris, canard) ; au défilement (≥ 1200 px, 120 vh épinglés), ils s'écartent en escalier puis
+// s'alignent en trois colonnes, têtes de Construire / Rénover / Aménager avec leurs services dessous. Sans JS, en
+// mouvement réduit et entre 900 et 1199 px : état aligné direct ; au téléphone : cadres emboîtés fixes, familles dessous.
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import Services from '../components/Services.astro';
-import Sequence from '../components/Sequence.astro';
 import RangeeRealisations from '../components/RangeeRealisations.astro';
-import Deroule from '../components/Deroule.astro';
 import { site, e, tel, parcoursPrincipal } from '../data/site';
 import { categories } from '../data/categories';
-import { COUVERTURES, FICHES, PHOTO_SERVICE } from '../data/chantiers';
+import { COUVERTURES, FICHES } from '../data/chantiers';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
 const principal = parcoursPrincipal();
-// Jury final p2 (F2 contenu) : la personne derrière l'entreprise, d'après l'équipe du dossier (rôle tel quel).
-const dirigeant = site.equipe?.[0] ?? null;
 const appel = principal?.libelle_court ?? fr('Demander un devis');
-// Jury final p3 (F1 #1/#10/#11, F2 #14) : chaque cadre est la tête de sa famille, aligné d'emblée sur sa colonne ; il
-// montre tour à tour la photo propre de chacun de ses deux services (PHOTO_SERVICE, la même que sur /services/), au
-// défilement (scène collante, deux états), au survol ou au focus d'un service, et au téléphone quand le service passe au
-// centre de l'écran. Au repos : deux ouvrages finis (annexe, terrasse) et la grange en cours.
-const ordre: Record<string, string[]> = { sable: ['construction-neuve', 'extensions'], gris: ['renovation', 'toiture-facade'], canard: ['exterieur', 'interieur'] };
-const tirages = categories.map((c) => (ordre[c.teinte] ?? c.services).filter((id) => c.services.includes(id) && PHOTO_SERVICE[id]).map((id) => ({ id, src: PHOTO_SERVICE[id] })));
-const tailles = '(min-width: 1500px) 440px, (min-width: 900px) 30vw, 38vw';
-// Le chantier de l'accueil reprend la suite de sa fiche (mêmes titres, même ordre), sans les fouilles déjà en tête.
-// Textes propres à l'accueil (la fiche raconte chaque étape plus en détail).
-const textesAccueil = [
-  'L’assise est préparée et nivelée avant toute coulée.',
-  'Les évacuations sont posées avant la coulée : rien à casser ensuite.',
-  'Les murs montent en blocs, prêts pour le parement.',
-  'La brique habille le garage autour de sa grande ouverture.',
-  'Plage de piscine et muret en pierre : le jardin retrouve son usage.',
-];
-const chantier = FICHES['garage-et-piscine'].suite.slice(1).map((v, i) => ({ titre: v.legende, texte: fr(textesAccueil[i] ?? v.texte), photo: v.src }));
-// Six réalisations de cinq services ; aucune photo déjà montrée plus haut (les tirages et la séquence).
-const choix = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'salle-de-bain-sous-toiture', 'terrasses-et-allees', 'abords-pierre-bleue'];
-const vues = { ...COUVERTURES, 'annexe-bois-terrasse': 'photos/annexe-01.webp', 'salle-de-bain-sous-toiture': 'photos/recadrages/sanitaire-04.webp', 'terrasses-et-allees': 'photos/terrasse-03.webp', 'abords-pierre-bleue': 'photos/exterieur-04.webp' };
+// d02-02 : chaque cadre montre la vue finie la plus nette de sa famille (actifs.json). Construire : l'annexe bardée
+// finie (la piscine terminée ferme la rangée du chantier plus bas : une photo n'est montrée qu'une fois par page) ;
+// Rénover : la grange transformée, pignon vitré ; Aménager : le pavage en pierre bleue.
+const tirages: Record<string, string> = { sable: 'photos/recadrages/annexe-05.webp', gris: 'photos/recadrages/transformation-03.webp', canard: 'photos/exterieur-05.webp' };
+const ratios: Record<string, number> = { sable: 1805 / 984, gris: 677 / 1022, canard: 1.6 };
+const part: Record<string, number> = { sable: 100, gris: 68, canard: 38 };
+const taille = (t: string) => `(min-width: 900px) ${Math.ceil(Math.max(460, 345 * (ratios[t] ?? 1.33)))}px, ${Math.ceil((part[t] ?? 100) * Math.max(1, (ratios[t] ?? 1.33) / 1.333))}vw`;
+const services = (ids: string[]) => ids.map((id) => site.services?.find((s) => s.id === id)).filter(Boolean) as NonNullable<typeof site.services>;
+// d02-03 : quatre étapes du garage et piscine (fondations, murs, garage, piscine) en rangée légendée sur un écran ; les
+// données ne donnent pas quinze mots par étape. Elle finit sur la piscine terminée.
+const etapes = FICHES['garage-et-piscine'].suite.slice(2);
+// d02-07 : cinq réalisations de cinq services, une pièce maîtresse (la terrasse finie) et quatre vignettes.
+const choix = ['terrasses-et-allees', 'maison-brique-baie-cintree', 'salle-de-bain-sous-toiture', 'annexe-brique-foncee', 'batiment-en-pierre'];
+const vues = { ...COUVERTURES, 'terrasses-et-allees': 'photos/terrasse-03.webp', 'salle-de-bain-sous-toiture': 'photos/recadrages/sanitaire-04.webp', 'annexe-brique-foncee': 'photos/annexe-04.webp', 'batiment-en-pierre': 'photos/recadrages/transformation-02.webp' };
 ---
-<Base type="accueil" image={tirages[0][0].src}
+<Base type="accueil" image={tirages.sable}
   description={fr(`${e.nom} à Malonne : maisons neuves, annexes, rénovations et abords, suivis chaque jour sur le chantier.`)}>
   <section class="ouverture">
-    <div class="enveloppe scene">
-      <div class="scene__texte">
-        <h1>{fr('Entreprise générale à Malonne : maisons, annexes et abords')}</h1>
-        <div class="scene__suite">
-          <p class="chapeau">{fr('Gros œuvre, transformations et aménagements, suivis chaque jour sur le chantier.')}</p>
-          <div class="actions">
-            <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
-            <a class="bouton" href={u('/realisations/')}>{fr('Voir les réalisations')}</a>
-          </div>
+    <div class="enveloppe ouverture__tete">
+      <h1>{fr('Entreprise générale à Malonne : maisons, annexes et abords')}</h1>
+      <div class="ouverture__suite">
+        <p class="chapeau">{fr('Gros œuvre, transformations et aménagements, suivis chaque jour sur le chantier.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+          <a class="bouton" href={u('/realisations/')}>{fr('Voir les réalisations')}</a>
         </div>
       </div>
-      <div class="familles" id="services">
-        <ul class="nid" aria-label={fr('Construire, rénover, aménager : un chantier par famille de services')}>
-          {tirages.map((vues, i) => (
-            <li class={`nid__cadre nid__cadre--${i + 1} teinte-${categories[i]?.teinte}`} data-famille={i}>
-              {vues.map((v, j) => (
-                <div class:list={['nid__vue', { 'est-montre': j === 0 }]} data-service={v.id}>
-                  <Photo src={v.src} sizes={tailles} prioritaire={i === 0 && j === 0} alt={j === 0 ? undefined : ''} />
-                </div>
-              ))}
+    </div>
+    <div class="etalage" id="services" data-etalage>
+      <div class="enveloppe etalage__scene">
+        <ul class="nid" aria-label={fr('Construire, rénover, aménager')}>
+          {categories.map((c, i) => (
+            <li class={`nid__cadre nid__cadre--${i + 1}`} style={`--teinte: var(--c-${c.teinte})`}>
+              <Photo src={tirages[c.teinte]} sizes={taille(c.teinte)} prioritaire={i === 0} />
             </li>
           ))}
         </ul>
-        <p class="nid__repere" aria-hidden="true"><span class="nid__n">1</span>&nbsp;/&nbsp;2</p>
-        <div class="scene__services">
-          <Services categories={categories} titre={null} niveau="h2" />
+        <div class="familles">
+          {categories.map((c) => (
+            <div class="famille" style={`--teinte: var(--c-${c.teinte})`}>
+              <p class="famille__nom">{c.nom}</p>
+              <ul class="famille__liste">
+                {services(c.services).map((s) => (
+                  <li><a class="famille__lien" href={u(`/services/${s.id}/`)}><h2 class="famille__service">{s.nom}</h2>{s.resume && <span class="famille__ligne">{s.resume}</span>}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -74,68 +69,96 @@ const vues = { ...COUVERTURES, 'annexe-bois-terrasse': 'photos/annexe-01.webp', 
 
   <section class="section fond-sable chantier">
     <div class="enveloppe">
-      <Sequence titre={fr('Un chantier de bout en bout : garage et piscine')} etapes={chantier} class="chantier__seq" />
+      <h2 class="section__titre">{fr('Un chantier de bout en bout : garage et piscine')}</h2>
+      <ol class="etapes-photos">
+        {etapes.map((x) => (
+          <li class="etapes-photos__item">
+            <Photo src={x.src} sizes="(min-width: 1100px) 440px, (min-width: 640px) 80vw, 130vw" />
+            <h3 class="etapes-photos__titre">{x.legende}</h3>
+            <p class="etapes-photos__texte">{x.texte}</p>
+          </li>
+        ))}
+      </ol>
       <p class="chantier__lien"><a class="lien" href={u('/realisations/garage-et-piscine/')}>{fr('Suivre tout ce chantier')}</a></p>
-      {dirigeant && <p class="chantier__qui">{fr(`${dirigeant.nom}, ${dirigeant.role?.split(',')[0]?.toLowerCase()} de l’entreprise, ${dirigeant.role?.split(',').slice(1).join(',').trim()}.`)}</p>}
     </div>
   </section>
 
   <section class="section fond-blanc" id="realisations">
-    <div class="enveloppe escalier" data-motion>
-      <RangeeRealisations slugs={choix} vues={vues} titre={fr('Réalisations')} />
+    <div class="enveloppe vitrine">
+      <RangeeRealisations slugs={choix} vues={vues} max={5} titre={fr('Réalisations')} sizesPremier="(min-width: 768px) 960px, 100vw" />
     </div>
   </section>
 
   <section class="section" data-fond="sombre">
-    <div class="enveloppe deroule-bloc" data-motion>
-      <Deroule titre={fr('De la première conversation au chantier')} />
-      <p class="deroule-bloc__appel"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
-      {tel && <p class="deroule-bloc__tel">{fr('Vous préférez en parler ?')} <a class="lien" href={tel.href}>Appeler le {tel.texte}</a></p>}
+    <div class="enveloppe appel-fin">
+      <h2 class="section__titre">{fr('Une maison, une annexe ou des abords à confier ?')}</h2>
+      <p class="appel-fin__texte">{fr('Décrivez votre projet et joignez quelques photos des lieux : nous établissons un devis gratuit, clair et détaillé.')}</p>
+      <p class="appel-fin__actions"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+        {tel && <a class="lien appel-fin__tel" href={tel.href}>{fr('Appeler le')} <span class="tel">{tel.texte}</span></a>}</p>
     </div>
   </section>
 </Base>
 
 <script>
-  // Jury final p3 (F1 #1/#11, F2 #14) : la photo de chaque cadre suit le service désigné. Bureau : deux états sur la
-  // course collante (0-45 svh : premier service de chaque famille ; 45-90 svh : le second). Téléphone : le service qui
-  // passe au centre de l'écran. Partout : survol et focus d'un service. Sans JS : premier état, rien de masqué.
-  const familles = document.querySelector<HTMLElement>('.ouverture .familles');
-  if (familles) {
-    const cadres = [...familles.querySelectorAll<HTMLElement>('.nid__cadre')];
-    const items = [...familles.querySelectorAll<HTMLElement>('.services__item')];
-    const idDe = (li: Element) => li.querySelector('a')?.getAttribute('href')?.match(/services\/([^/]+)\/?$/)?.[1] ?? '';
-    const montrer = (id: string) => {
-      const cadre = cadres.find((c) => c.querySelector(`[data-service="${id}"]`));
-      if (!cadre) return;
-      cadre.querySelectorAll<HTMLElement>('.nid__vue').forEach((v) => v.classList.toggle('est-montre', v.dataset.service === id));
-      const ids = [...cadre.querySelectorAll<HTMLElement>('.nid__vue')].map((v) => v.dataset.service);
-      items.forEach((li) => { const x = idDe(li); if (ids.includes(x)) li.classList.toggle('est-montre', x === id); });
-    };
-    const etat = (n: number) => {
-      cadres.forEach((c) => { const v = c.querySelectorAll<HTMLElement>('.nid__vue')[n] ?? c.querySelector<HTMLElement>('.nid__vue'); if (v?.dataset.service) montrer(v.dataset.service); });
-      const rep = familles.querySelector('.nid__n'); if (rep) rep.textContent = String(n + 1);
-    };
-    etat(0);
-    items.forEach((li) => {
-      const id = idDe(li);
-      li.addEventListener('pointerenter', () => montrer(id));
-      li.querySelector('a')?.addEventListener('focus', () => montrer(id));
+  // Écartement des trois cadres (signature, d02-01). Bureau ≥ 1200 px avec mouvement : la scène s'épingle 120 vh ;
+  // 0 → 0,45 : emboîtés → escalier ; 0,45 → 0,85 : escalier → alignés ; les familles apparaissent de 0,7 à 0,9.
+  // Les positions sont calculées depuis l'état aligné (celui du flux), par translation et échelle ; la bordure de 14 px
+  // est compensée de l'échelle. Ailleurs (sans JS, mouvement réduit, < 1200 px) : rien n'est touché.
+  const etalage = document.querySelector<HTMLElement>('[data-etalage]');
+  const nid = etalage?.querySelector<HTMLElement>('.nid');
+  const cadres = nid ? [...nid.querySelectorAll<HTMLElement>('.nid__cadre')] : [];
+  const familles = etalage?.querySelector<HTMLElement>('.familles');
+  const bureau = matchMedia('(min-width: 1200px) and (min-height: 640px)');
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  const lisse = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  // Échelle et décalage (en largeurs / hauteurs de cadre) de chaque cadre, emboîtés puis en escalier.
+  const EMBOITE = [1.1, 0.74, 0.4];
+  const ESCALIER = [{ x: -0.6, y: -0.16, s: 1 }, { x: 0, y: 0, s: 0.9 }, { x: 0.6, y: 0.16, s: 0.8 }];
+  let actif = false; let force = false; let tic = 0;
+  const poser = () => {
+    tic = 0;
+    if (!etalage || !nid || !familles) return;
+    const entete = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 72;
+    const haut = etalage.getBoundingClientRect().top - entete - 16;
+    const p = force ? 1 : Math.min(1, Math.max(0, -haut / (innerHeight * 1.2)));
+    const a = lisse(p / 0.45), b = lisse((p - 0.45) / 0.4);
+    const W = cadres[0].offsetWidth, H = cadres[0].offsetHeight;
+    const cx = nid.clientWidth / 2, cy = H * 0.56;
+    cadres.forEach((c, i) => {
+      const ox = c.offsetLeft + c.offsetWidth / 2, oy = c.offsetTop + c.offsetHeight / 2;
+      // Emboîtés (centrés) → escalier → alignés (0, 0, 1).
+      const ex = cx - ox, ey = cy - oy, es = EMBOITE[i];
+      const sx = cx + ESCALIER[i].x * W - ox, sy = cy + ESCALIER[i].y * H - oy, ss = ESCALIER[i].s;
+      const x = mix(mix(ex, sx, a), 0, b), y = mix(mix(ey, sy, a), 0, b), s = mix(mix(es, ss, a), 1, b);
+      c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      c.style.borderWidth = `${(14 / s).toFixed(2)}px`;
     });
-    const bureau = matchMedia('(min-width: 900px) and (min-height: 680px)');
-    const ouverture = familles.closest<HTMLElement>('.ouverture');
-    let courant = 0;
-    addEventListener('scroll', () => {
-      if (!bureau.matches || !ouverture || !document.documentElement.classList.contains('motion')) return;
-      const course = innerHeight * 0.9;
-      const p = (scrollY - (ouverture.offsetTop - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 0))) / course;
-      const n = p < 0.5 ? 0 : 1;
-      if (n !== courant) { courant = n; etat(n); }
-    }, { passive: true });
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((xs) => { if (bureau.matches) return; xs.forEach((x) => { if (x.isIntersecting) montrer(idDe(x.target)); }); }, { rootMargin: '-45% 0px -45% 0px' });
-      items.forEach((li) => io.observe(li));
+    const o = lisse((p - 0.7) / 0.2);
+    familles.style.opacity = String(o);
+    familles.style.visibility = o < 0.02 ? 'hidden' : '';
+    etalage.dataset.etat = p < 0.3 ? 'emboites' : p < 0.8 ? 'escalier' : 'alignes';
+  };
+  const mesurer = () => { const sc = etalage?.querySelector<HTMLElement>('.etalage__scene'); if (sc && familles) { const v = familles.style.visibility; familles.style.visibility = 'hidden'; etalage!.style.setProperty('--scene-h', `${sc.offsetHeight}px`); familles.style.visibility = v; } };
+  const demander = () => { if (!tic) tic = requestAnimationFrame(poser); };
+  const regler = () => {
+    const doit = bureau.matches && !calme.matches && document.documentElement.classList.contains('motion');
+    if (doit === actif) { if (actif) { mesurer(); demander(); } return; }
+    actif = doit;
+    etalage?.classList.toggle('etalage--anime', actif);
+    if (actif) { addEventListener('scroll', demander, { passive: true }); mesurer(); poser(); }
+    else {
+      removeEventListener('scroll', demander);
+      cadres.forEach((c) => { c.style.transform = ''; c.style.borderWidth = ''; });
+      if (familles) { familles.style.opacity = ''; familles.style.visibility = ''; }
     }
-  }
+  };
+  // Clavier : un focus dans les familles les montre aussitôt (état aligné), sans attendre le défilement.
+  familles?.addEventListener('focusin', () => { force = true; if (actif) poser(); });
+  familles?.addEventListener('focusout', (ev) => { if (!familles.contains(ev.relatedTarget as Node)) { force = false; if (actif) poser(); } });
+  addEventListener('resize', regler);
+  bureau.addEventListener('change', regler); calme.addEventListener('change', regler);
+  regler();
 
   // Révision 2 (jury p2, F2) : un seul appel plein au premier écran ; celui de l'en-tête passe en contour tant que le
   // bouton du héros est visible.
@@ -147,109 +170,79 @@ const vues = { ...COUVERTURES, 'annexe-bois-terrasse': 'photos/annexe-01.webp', 
 
 <style>
   :global(html.appel-heros-visible .entete__action) { background: transparent !important; color: #1C1B19 !important; border: 1px solid #1C1B19 !important; box-shadow: none !important; outline: 0; }
-  /* Révision de collection (F1 design, R8) : l'aplat canard et les cernes d'encre sont retirés. Ouverture sur blanc
-     cassé, canard en accent seulement (bouton principal, repère de la famille Aménager, filet de survol). Un seul
-     passe-partout, clair et fin, autour des deux cadres posés dans le grand ; ombre douce pour séparer les plans. */
   .ouverture { background: var(--c-fond); padding-bottom: calc(var(--u) * 6); }
   .ouverture .bouton--principal { background: var(--c-canard); color: #1C1B19; border-color: var(--c-canard); }
   .ouverture .bouton--principal:is(:hover, :focus-visible) { background: #1C1B19; color: #FAF8F3; border-color: #1C1B19; }
-  .scene { display: grid; gap: calc(var(--u) * 2.5); padding-top: calc(var(--u) * 2.5); grid-template-columns: minmax(0, 1fr); }
-  .scene__texte { display: grid; gap: calc(var(--u) * 1.5); align-content: center; }
-  /* Jury final p3 (F2 #13/#17) : h1 sur toute la largeur (2 lignes à 1440 et 1366, 3 à 390), chapeau et boutons en
-     rangée sous lui ; plus de suite qui flotte à droite au-dessus du titre. */
-  h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; }
-  .scene__suite { display: grid; gap: calc(var(--u) * 1.5); }
+  .ouverture__tete { display: grid; gap: calc(var(--u) * 1.5); padding-top: calc(var(--u) * 2.5); }
+  h1 { font-size: clamp(2.0625rem, 0.9rem + 3.4vw, 3.5rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; text-wrap: balance; max-width: 22ch; }
+  .ouverture__suite { display: grid; gap: calc(var(--u) * 1.5); }
   @media (min-width: 900px) {
-    h1 { font-size: clamp(1.75rem, 0.6rem + 2.9vw, 3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.06; }
-    .scene__suite { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 4); }
-    .scene__suite .chapeau { max-width: 52ch; }
+    .ouverture__suite { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 4); }
+    .ouverture__suite .chapeau { max-width: 52ch; }
   }
 
-  /* Familles (signature, R1/R3/R4) : chaque cadre est la tête de sa famille, aligné d'emblée sur sa colonne (jury final
-     p3, F1 #10 : plus de chevauchement au repos). Le cadre porte les photos des deux services de sa famille ; la photo
-     montrée suit le service désigné (défilement, survol, focus, centre de l'écran au téléphone). Un plan papier derrière
-     la rangée des cadres donne le relief (R8). */
-  .familles { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 2); row-gap: calc(var(--u) * 2); }
-  .nid, .scene__services, .scene__services :global(.services) { display: contents; }
-  .nid__cadre { position: relative; overflow: clip; aspect-ratio: 4 / 3; align-self: start; display: grid; background: var(--c-fond); box-shadow: 0 12px 30px rgb(28 27 25 / 0.18); grid-column: 1; z-index: 1; }
-  .nid__vue { grid-area: 1 / 1; position: relative; min-height: 0; opacity: 0; transition: opacity 0.5s ease; transition-delay: var(--retard, 0s); }
-  .nid__vue.est-montre { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .nid__vue:not(.est-montre) { visibility: hidden; } }
-  .nid__vue :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .nid__cadre::after { content: ''; position: absolute; inset: 0 auto auto 0; width: 34%; height: 6px; background: var(--teinte-cadre); z-index: 1; }
-  .nid__cadre--1 { grid-row: 1; --teinte-cadre: var(--c-sable); }
-  .nid__cadre--2 { grid-row: 2; --teinte-cadre: var(--c-gris); --retard: 0.12s; }
-  .nid__cadre--3 { grid-row: 3; --teinte-cadre: var(--c-canard); --retard: 0.24s; }
-  .nid__repere { display: none; }
-  .scene__services :global(.services__categorie) { grid-column: 2; align-self: start; display: grid; gap: calc(var(--u) * 0.5); min-width: 0; }
-  .scene__services :global(.services__categorie:nth-child(1)) { grid-row: 1; --teinte: var(--c-sable); }
-  .scene__services :global(.services__categorie:nth-child(2)) { grid-row: 2; --teinte: var(--c-gris); }
-  .scene__services :global(.services__categorie:nth-child(3)) { grid-row: 3; --teinte: var(--c-canard); }
-  .scene__services :global(.services__categorie-nom) { display: flex; align-items: center; gap: 0.6rem; color: var(--c-texte); font-family: var(--f-titre); font-weight: 700; font-size: 1rem; letter-spacing: 0.02em; text-transform: uppercase; }
-  .scene__services :global(.services__categorie-nom::before) { content: ''; width: 2.25rem; height: 6px; background: var(--teinte); flex: none; }
-  .scene__services :global(.services__liste) { --services-colonnes: 1; border-top: 1px solid var(--c-ligne); }
-  .scene__services :global(.services__lien) { padding-block: calc(var(--u) * 0.75); padding-inline: 0; }
-  .scene__services :global(.services__nom) { font-size: clamp(1rem, 0.6rem + 1.2vw, 1.5rem); overflow-wrap: normal; }
-  .scene__services :global(.services__ligne) { display: none; }
-  .scene__services :global(.services__item) { position: relative; background: linear-gradient(var(--teinte), var(--teinte)) left bottom / 0% 4px no-repeat; transition: background-size 0.35s ease; }
-  .scene__services :global(.services__item.est-montre) { background-size: 100% 4px; }
-  .scene__services :global(.services__item:has(.services__lien:is(:hover, :focus-visible))) { background-image: linear-gradient(var(--c-canard), var(--c-canard)); background-size: 100% 4px; }
-  .scene__services :global(.services__nom::after) { content: '→' / ''; display: inline-block; margin-left: 0.35em; font-family: var(--f-texte); font-weight: 400; transition: translate 0.25s ease; }
-  .scene__services :global(.services__lien:is(:hover, :focus-visible) .services__nom::after) { translate: 0.3em 0; }
+  /* Cadres emboîtés (signature) : au téléphone, trois tirages centrés l'un dans l'autre, fixes. */
+  .etalage { margin-top: calc(var(--u) * 3); }
+  .nid { list-style: none; margin: 0; padding: 0; position: relative; aspect-ratio: 4 / 3; }
+  .nid__cadre { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 4 / 3; box-sizing: border-box; border: 10px solid var(--teinte); background: var(--teinte); overflow: clip; }
+  .nid__cadre :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .nid__cadre--1 { width: 100%; z-index: 1; }
+  .nid__cadre--2 { width: 68%; z-index: 2; }
+  .nid__cadre--3 { width: 38%; z-index: 3; }
 
+  .familles { display: grid; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
+  .famille { display: grid; gap: calc(var(--u) * 1); align-content: start; }
+  .famille__nom { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-family: var(--f-titre); font-weight: 700; font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .famille__nom::before { content: ''; width: 2.25rem; height: 6px; background: var(--teinte); flex: none; }
+  .famille__liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-ligne); }
+  .famille__liste li { border-bottom: 1px solid var(--c-ligne); background: linear-gradient(var(--teinte), var(--teinte)) left bottom / 0% 4px no-repeat; transition: background-size 0.3s ease; }
+  .famille__liste li:has(.famille__lien:is(:hover, :focus-visible)) { background-size: 100% 4px; }
+  .famille__lien { display: grid; gap: 0.2rem; padding-block: calc(var(--u) * 1.25); color: inherit; text-decoration: none; }
+  .famille__service { margin: 0; font-size: clamp(1.125rem, 0.95rem + 0.5vw, 1.375rem); line-height: 1.2; }
+  .famille__service::after { content: '→' / ''; display: inline-block; margin-left: 0.35em; font-family: var(--f-texte); font-weight: 400; transition: translate 0.25s ease; }
+  .famille__lien:is(:hover, :focus-visible) .famille__service::after { translate: 0.3em 0; }
+  .famille__ligne { color: var(--c-discret); font-size: 1rem; }
+
+  /* Bureau : état aligné (sans JS, mouvement réduit, 900-1199 px) ; trois colonnes, cadre en tête de sa famille. */
   @media (min-width: 900px) {
-    .familles { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); row-gap: calc(var(--u) * 1.25); }
-    .familles::before { content: ''; grid-column: 1 / -1; grid-row: 1; margin-top: 3.5rem; margin-bottom: -0.5rem; background: #EFEADF; box-shadow: 0 0 0 100vmax #EFEADF; clip-path: inset(0 -100vmax); z-index: 0; }
-    .nid__cadre { grid-row: 1; aspect-ratio: auto; height: clamp(8.5rem, 100svh - var(--entete-h) - 30rem, 21rem); }
-    .nid__cadre--1 { grid-column: 1; }
-    .nid__cadre--2 { grid-column: 2; margin-top: 0.75rem; }
-    .nid__cadre--3 { grid-column: 3; margin-top: 1.5rem; }
-    .scene__services :global(.services__categorie) { grid-row: 2 !important; }
-    .scene__services :global(.services__categorie:nth-child(1)) { grid-column: 1; }
-    .scene__services :global(.services__categorie:nth-child(2)) { grid-column: 2; }
-    .scene__services :global(.services__categorie:nth-child(3)) { grid-column: 3; }
+    .nid, .familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 4); }
+    .nid { aspect-ratio: auto; }
+    .nid__cadre { position: relative; left: auto; top: auto; translate: none; width: auto; border-width: 14px; transform-origin: 50% 50%; will-change: transform; }
+    .nid__cadre--1, .nid__cadre--2, .nid__cadre--3 { width: auto; }
+    .familles { margin-top: calc(var(--u) * 2.5); }
   }
-  /* Scène collante (consigne d'épinglage du cahier, ≤ 120 vh) : 90 svh de course, deux états de 45 svh ; les colonnes
-     changent en escalier (retard 0 / 0,12 / 0,24 s) et le repère « n / 2 » dit où l'on en est. */
-  @media (min-width: 900px) and (min-height: 680px) {
-    :global(html.motion) .ouverture::after { content: ''; display: block; height: 90svh; }
-    :global(html.motion) .ouverture .scene { position: sticky; top: var(--entete-h); }
-    :global(html.motion) .nid__repere { display: block; position: absolute; right: 0; top: 0.5rem; margin: 0; font-size: var(--t-petit, 0.875rem); font-variant-numeric: tabular-nums; color: var(--c-texte); z-index: 2; }
-  }
+  /* Bureau ≥ 1200 px avec mouvement : la scène s'épingle 120 vh (le script pose les états). */
+  .etalage--anime { height: calc(var(--scene-h, 40rem) + 120vh); }
+  .etalage--anime .etalage__scene { position: sticky; top: calc(var(--entete-h) + 1rem); }
+  .etalage--anime .familles { transition: none; }
 
-  /* Un chantier : cadre collant à la largeur des sources (600 px au plus), en 16/9. */
-  .chantier__lien { margin-top: calc(var(--u) * 2); }
-  .chantier__qui { margin-top: calc(var(--u) * 1); max-width: 60ch; }
-  .chantier :global(.sequence__rang) { justify-self: start; border-radius: 999px; background: var(--c-fond); padding: 0.15rem 0.75rem; color: var(--c-texte); }
-  .chantier :global(.sequence__etape) { border-left-width: 4px; }
-  /* Révision 1 : étapes resserrées (36 svh) pour que le texte actif reste à hauteur du cadre collant. */
-  @media (min-width: 900px) { :global(html.motion) .chantier :global(.sequence--photos .sequence__etape) { min-height: 36svh; } :global(html.motion) .chantier :global(.sequence__etapes) { padding-bottom: 8svh; } }
-  /* Sans mouvement : grandes paires photo et texte sur toute la largeur (jury final p2, F2). */
-  @media (min-width: 700px) { .chantier :global(.sequence--photos .sequence__etape:has(.sequence__photo-flux)) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; } }
-  .chantier :global(.sequence__photo-flux img) { max-width: 672px; border: var(--cadre-bord) solid #fff; box-shadow: var(--ombre); }
-  @media (min-width: 900px) {
-    /* Jury final p2 (F2, R8) : photo plus grande, texte rapproché, étapes inactives estompées. */
-    :global(html.motion) .chantier :global(.sequence.sequence--photos .sequence__corps) { grid-template-columns: minmax(0, 42rem) minmax(0, 30rem); gap: calc(var(--u) * 3); justify-content: center; }
-    :global(html.motion) .chantier :global(.sequence--photos .sequence__etape:not(.est-active)) { opacity: 0.72; }
-    :global(html.motion) .chantier :global(.sequence--photos .sequence__etape) { transition: opacity 0.3s ease, border-color 0.3s ease; padding-left: calc(var(--u) * 2); }
-    :global(html.motion) .chantier :global(.sequence.sequence--photos .sequence__cadre) { height: auto; aspect-ratio: 16 / 9; top: max(calc(var(--entete-h) + 1.5rem), calc(50svh + var(--entete-h) / 2 - 11rem)); border: var(--cadre-bord) solid #fff; box-shadow: var(--ombre); }
-    :global(html.motion) .chantier :global(.sequence__vue) { min-height: 0; }
-    :global(html.motion) .chantier :global(.sequence__vue img) { max-width: none; border: 0; box-shadow: none; }
-  }
+  /* Un chantier de bout en bout (d02-03) : quatre étapes en rangée légendée, sur un écran, finit sur la piscine. */
+  .etapes-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 3) calc(var(--u) * 2.5); grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 0.5rem; }
+  .etapes-photos__item { scroll-snap-align: start; }
+  @media (min-width: 640px) { .etapes-photos { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .etapes-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .etapes-photos__item { display: grid; gap: calc(var(--u) * 1); align-content: start; }
+  .etapes-photos__item :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .etapes-photos__titre { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+  .etapes-photos__texte { margin: 0; }
+  .chantier__lien { margin-top: calc(var(--u) * 3); }
 
-  /* Grille régulière de six, en léger escalier (écho des cadres). */
-  .escalier :global(.rangee__commandes) { display: none; }
-  .escalier :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(var(--rangee-n), minmax(0, 1fr)); overflow: visible; row-gap: calc(var(--u) * 4); }
-  @media (max-width: 639px) { .escalier :global(.rangee__piste) { grid-template-columns: minmax(0, 1fr); } }
-  .escalier :global(.rangee__lien img) { border: var(--cadre-bord) solid var(--c-fond); box-shadow: var(--ombre); transition: border-color 0.3s ease, box-shadow 0.3s ease; }
-  /* Survol d'une réalisation : le cadre prend l'aplat sable, comme un tirage qu'on sort du lot. */
-  .escalier :global(.rangee__lien:is(:hover, :focus-visible) img) { border-color: var(--c-sable); box-shadow: 0 14px 30px rgb(28 27 25 / 0.18); }
-  @media (min-width: 1024px) {
-    .escalier :global(.rangee__piste) { padding-bottom: 2.5rem; }
-    .escalier :global(.rangee__carte:nth-child(3n + 2)) { translate: 0 1.25rem; }
-    .escalier :global(.rangee__carte:nth-child(3n)) { translate: 0 2.5rem; }
+  /* Réalisations (d02-07) : au bureau, une pièce maîtresse sur deux colonnes et quatre vignettes ; sous 768 px, la
+     ligne défilante du composant (carte suivante visible, Précédent / Suivant). Photos nues (d02-08). */
+  @media (min-width: 768px) {
+    .vitrine :global(.rangee__commandes) { display: none; }
+    .vitrine :global(.rangee__piste) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; row-gap: calc(var(--u) * 3); }
+    .vitrine :global(.rangee__carte:first-child) { grid-column: span 2; grid-row: span 2; }
+    .vitrine :global(.rangee__carte:first-child .rangee__lien img) { aspect-ratio: auto; height: 100%; min-height: 0; }
+    .vitrine :global(.rangee__carte:first-child .rangee__lien) { grid-template-rows: minmax(0, 1fr) auto auto; height: 100%; }
+    .vitrine :global(.rangee__carte:first-child .rangee__nom) { font-size: var(--t-l); }
   }
+  @media (max-width: 767.98px) { .vitrine :global(.rangee) { --rangee-n: 1.18; } }
 
-  .deroule-bloc { display: grid; gap: calc(var(--u) * 4); }
-  .deroule-bloc__tel .lien { margin-left: 0.5rem; }
+  /* Appel de fin (d02-05) : titre, une phrase, bouton, numéro. */
+  .appel-fin { display: grid; gap: calc(var(--u) * 2); justify-items: start; }
+  .appel-fin .section__titre { margin: 0; max-width: 24ch; }
+  .appel-fin__texte { max-width: 56ch; margin: 0; }
+  .appel-fin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin: 0; }
+  .appel-fin__tel .tel { white-space: nowrap; }
 </style>

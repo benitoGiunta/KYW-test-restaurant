@@ -8,7 +8,7 @@ import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, tel } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { categories } from '../../data/categories';
-import { PHOTOS_SERVICE, VUS, PRESENTATIONS } from '../../data/d13';
+import { PHOTOS_SERVICE, VUS, PRESENTATIONS, APPEL_SERVICE } from '../../data/d13';
 import type { Service } from '../../data/types';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -32,6 +32,8 @@ const questions = [
 const categorie = categories.find((c) => c.services.includes(s.id));
 const voisins = (categorie?.services ?? []).filter((id) => id !== s.id).map((id) => site.services?.find((x) => x.id === id)).filter((x): x is Service => !!x);
 const photo = PHOTOS_SERVICE[s.id] ?? null;
+// Revue b (d13-06) : appel final propre au service (titre et phrase « Pour votre demande »), plus de déroulé en prose.
+const appel = APPEL_SERVICE[s.id] ?? null;
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les postes compris, les chantiers qui les montrent, le déroulé et deux réponses utiles.`)}>
@@ -87,8 +89,8 @@ const photo = PHOTOS_SERVICE[s.id] ?? null;
 
   <section class="section plan-creme">
     <div class="enveloppe pile">
-      <h2 class="section__titre">{fr('Et chez vous, par quoi commence-t-on ?')}</h2>
-      <p class="deroule-ligne">{fr(`Par un échange : vous racontez le projet, nous vous conseillons. Vient ensuite le devis, gratuit et détaillé, puis le chantier, suivi sur place chaque jour par le fondateur.`)}</p>
+      <h2 class="section__titre">{appel?.titre ?? fr('Votre projet')}</h2>
+      {appel?.phrase && <p class="deroule-ligne">{appel.phrase}</p>}
       <p><a class="bouton bouton--principal" href={u(demande)}>{fr('Demander un devis')}</a></p>
       {tel && <p class="reponses__note">{fr('Ou de vive voix :')} <a href={tel.href}>{tel.texte}</a></p>}
       {voisins.length > 0 && categorie && (

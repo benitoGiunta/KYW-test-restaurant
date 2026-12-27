@@ -1,6 +1,7 @@
 ---
 // Fiche réalisation (R6) : nom et service en grand, contexte, travaux réalisés, galerie en table (une rangée par vue,
 // la plus aboutie d'abord, toutes les photos visibles), le service en lignes, réalisations du même service, appel.
+import { borne, taillesCover } from '../../lib/borne';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
@@ -44,6 +45,11 @@ const lmaxPlein = Math.min(aTete?.largeur_max ?? 640, floue(tete) ? 400 : 1600);
 const lseul = (ps: string[]) => Math.min(...ps.map((p) => site.actifs[p]?.largeur_max ?? 1200));
 const lmin = (ps: string[]) => Math.min(Math.round(880 / Math.min(ps.length, 3)), ...ps.map((p) => site.actifs[p]?.largeur_max ?? 1200));
 const prises = [tete, ...rangees.flatMap((x) => x.photos)];
+// Revue b (d03-08) : suite des vues dans l'ordre des phases, les vues finies en dernier ; largeur commune (≈ 8 colonnes,
+// 760 px), jamais au-delà de 1,12 fois la plus petite largeur permise de la suite.
+const phases = rangees.flatMap((x) => x.photos.map((p, k) => ({ p, nom: x.nom, texte: k === 0 ? x.texte : '' })))
+  .sort((a, b) => Number(site.actifs[a.p]?.phase === 'fini') - Number(site.actifs[b.p]?.phase === 'fini'));
+const lphase = Math.min(760, ...phases.map((x) => borne(x.p, 1.5)));
 // Même service d'abord, puis d'autres chantiers, pour une rangée de trois cartes.
 const autres = (site.realisations ?? []).filter((x) => x.slug !== r.slug);
 const liees = [...autres.filter((x) => x.type === r.type), ...autres.filter((x) => x.type !== r.type)].slice(0, 3);
@@ -79,19 +85,16 @@ const couvertures = Object.fromEntries(liees.map((x) => [x.slug, couverture(x, p
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Le chantier en photos')}</h2>
-        <div class="galerie">
-          {rangees.map((x, n) => (
-            <div class:list={['galerie__rangee', { 'est-ouverte': n === 0 }]}>
-              <div class="galerie__legende">
-                <h3>{x.nom}</h3>
-                {x.texte && <p>{x.texte}</p>}
-              </div>
-              <div class="galerie__photos" style={`--n: ${x.photos.length}; --lmin: ${lmin(x.photos)}px; --lseul: ${lseul(x.photos)}px`}>
-                {x.photos.map((p) => <div class:list={['galerie__vue', { 'galerie__vue--sombre': floue(p) }]}><Photo src={p} sizes={`(min-width: 600px) ${lmin(x.photos)}px, min(${lseul(x.photos)}px, calc(100vw - 2rem))`} /></div>)}
-              </div>
-            </div>
+        {/* Revue b (d03-08) : photos de même largeur dans l'ordre des phases, légende de 16 px sous chacune ; une vue
+            finie ferme la suite. */}
+        <ol class="phases" style={`--lphase: ${lphase}px`}>
+          {phases.map((x) => (
+            <li class="phases__item">
+              <div class:list={['phases__vue', { 'galerie__vue--sombre': floue(x.p) }]}><Photo src={x.p} sizes={taillesCover(x.p, 1.5, 54, 100)} /></div>
+              <p class="phases__legende"><strong>{x.nom}</strong>{x.texte && <> · {x.texte}</>}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   )}
@@ -120,7 +123,7 @@ const couvertures = Object.fromEntries(liees.map((x) => [x.slug, couverture(x, p
   .tete { display: grid; gap: 2rem; align-items: end; }
   /* Jury final : la colonne photo a la largeur de la photo (largeur_max, 400 px si floue) et touche le bord droit. */
   @media (min-width: 1024px) { .tete { grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--lmax), 58%)); gap: 3rem; } }
-  .tete h1 { font-size: clamp(2rem, 1.2rem + 2.8vw, 3.25rem); }
+  .tete h1 { font-size: clamp(2.125rem, 1.2rem + 3.2vw, 3.5rem); }
   .tete__service { font-size: var(--t-l); line-height: 1.2; }
   .tete__service a { color: var(--c-accent); }
   .tete__texte { color: var(--c-discret); max-width: 44ch; }
@@ -169,4 +172,9 @@ const couvertures = Object.fromEntries(liees.map((x) => [x.slug, couverture(x, p
   .bon { margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--c-accent); max-width: 60ch; display: grid; gap: 0.5rem; }
   .bon h3 { font-size: var(--t-m); }
   .appel__texte { max-width: 52ch; }
+  .phases { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--c-texte); padding-top: 1.5rem; }
+  .phases__item { display: grid; gap: 0.6rem; width: min(100%, var(--lphase)); }
+  .phases__vue :global(img) { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .phases__legende { font-size: 1rem; max-width: 60ch; }
+  .phases__legende strong { font-weight: 600; }
 </style>

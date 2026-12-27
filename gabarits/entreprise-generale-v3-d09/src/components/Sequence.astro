@@ -21,7 +21,7 @@ interface Props {
 }
 const { etapes, titre = null, appel = null, class: classe } = Astro.props;
 const avecPhotos = etapes.filter((e) => e.photo).length >= 2;
-const sizesCadre = '(min-width: 900px) 50vw, 100vw';
+const sizesCadre = '(min-width: 900px) 70vw, 130vw';
 ---
 {etapes.length > 0 && (
   <div class:list={['sequence', { 'sequence--photos': avecPhotos }, classe]} data-sequence>
@@ -46,6 +46,14 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
           </li>
         ))}
       </ol>
+      {/* Retours EG v3-b (d09-09) : sous 900 px, pas à pas dans un cadre fixe (photo en haut, texte dessous). */}
+      {avecPhotos && (
+        <div class="sequence__pas" hidden>
+          <button type="button" class="sequence__bouton" data-pas="-1">Étape précédente</button>
+          <span class="sequence__compte" aria-live="polite"></span>
+          <button type="button" class="sequence__bouton" data-pas="1">Étape suivante</button>
+        </div>
+      )}
     </div>
   </div>
 )}
@@ -60,6 +68,18 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
   .sequence__texte { max-width: 52ch; }
   .sequence__photo-flux :global(img) { width: 100%; height: auto; }
   .sequence__cadre { display: none; }
+  .sequence__pas { display: none; }
+  @media (max-width: 899.98px) {
+    :global(html.js) .sequence--photos .sequence__etape:not(.est-courante) { display: none; }
+    :global(html.js) .sequence--photos .sequence__etapes { min-height: 0; }
+    :global(html.js) .sequence--photos .sequence__etape { border-left: 0; padding-left: 0; grid-template-rows: auto auto 1fr; min-height: calc(min(100vw, 40rem) * 0.75 + 11rem); align-content: start; }
+    :global(html.js) .sequence--photos .sequence__photo-flux { aspect-ratio: 4 / 3; overflow: hidden; }
+    :global(html.js) .sequence--photos .sequence__photo-flux :global(img) { height: 100%; object-fit: cover; }
+    :global(html.js) .sequence__pas:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .sequence__bouton { min-height: 44px; padding: 0 0.9rem; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+    .sequence__bouton:disabled { opacity: 0.35; cursor: default; }
+    .sequence__compte { font-size: var(--t-petit); }
+  }
   @media (min-width: 900px) {
     :global(html.motion) .sequence--photos .sequence__corps { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
     :global(html.motion) .sequence--photos .sequence__cadre { display: grid; position: sticky; top: calc(var(--entete-h) + var(--u) * 2); height: min(70svh, calc(100svh - var(--entete-h) - var(--u) * 6)); }
@@ -86,5 +106,20 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
       for (const en of entrees) if (en.isIntersecting) activer(Number((en.target as HTMLElement).dataset.etape));
     }, { rootMargin: '-45% 0px -45% 0px' });
     etapes.forEach((e) => io.observe(e));
+    // Pas à pas (sous 900 px) : une étape à la fois, boutons Étape précédente / suivante.
+    const pas = s.querySelector<HTMLElement>('.sequence__pas');
+    if (pas) {
+      let n = 0;
+      const compte = pas.querySelector<HTMLElement>('.sequence__compte')!;
+      const boutons = pas.querySelectorAll<HTMLButtonElement>('[data-pas]');
+      const montrer = () => {
+        etapes.forEach((e, i) => e.classList.toggle('est-courante', i === n));
+        compte.textContent = `Étape ${n + 1} sur ${etapes.length}`;
+        boutons.forEach((b) => { b.disabled = b.dataset.pas === '-1' ? n === 0 : n === etapes.length - 1; });
+      };
+      boutons.forEach((b) => b.addEventListener('click', () => { n = Math.min(etapes.length - 1, Math.max(0, n + Number(b.dataset.pas))); montrer(); }));
+      pas.hidden = false;
+      montrer();
+    }
   });
 </script>

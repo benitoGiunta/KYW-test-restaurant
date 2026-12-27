@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, parcoursPrincipal, tel } from '../../data/site';
 import { SITUATIONS, serviceParId } from '../../data/choix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -18,6 +18,8 @@ const regles = filtres.map((f) => {
   return `.registre:has(#f-${f.id}:checked) .rangee__carte${garder} { display: none; }`;
 }).join('\n');
 const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
+// Revue b (d14-10) : fins courtes, sur une ligne (écho de la signature, sans casser la barre).
+const COURT: Record<string, string> = { extensions: 'une annexe', 'construction-neuve': 'une maison', renovation: 'un mur à ouvrir', 'toiture-facade': 'une toiture', exterieur: 'une terrasse', interieur: 'une salle de bain' };
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={liste[0]?.photos?.[0]}
   description={fr('Les chantiers de l’entreprise, à filtrer selon votre situation : salle de bain, annexe, terrasse, mur à ouvrir, toiture ou maison.')}>
@@ -34,12 +36,12 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
       <style is:inline set:html={regles}></style>
       <fieldset class="registre__filtres">
         <legend class="jai jai--grand">{fr('J’ai')} …</legend>
-        <label><input type="radio" name="situation" id="f-tout" checked /> <span>{fr('envie de tout voir')}</span></label>
+        <label><input type="radio" name="situation" id="f-tout" checked /> <span>{fr('Tout')}</span></label>
         {filtres.map((f) => (
-          <label><input type="radio" name="situation" id={`f-${f.id}`} /> <span title={serviceParId(f.id)?.nom}>{f.fin}</span></label>
+          <label><input type="radio" name="situation" id={`f-${f.id}`} /> <span title={serviceParId(f.id)?.nom}>{fr(COURT[f.id] ?? f.fin).replace(/ (à|de) /g, '\u00a0$1\u00a0').replace('salle de', 'salle\u00a0de')}</span></label>
         ))}
       </fieldset>
-      <RangeeRealisations slugs={liste.map((r) => r.slug)} max={99} titre={null} tout={null} class="rangee--grille" />
+      <RangeeRealisations slugs={liste.map((r) => r.slug)} max={99} titre={null} tout={null} class="rangee--grille" sizes="(min-width: 1024px) 42vw, (min-width: 640px) 64vw, 128vw" />
     </div>
   </section>
   <script>
@@ -53,9 +55,11 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
     });
   </script>
 
-  <section class="section">
-    <div class="enveloppe">
-      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+  <section class="section section--profond">
+    <div class="enveloppe pile appel-registre">
+      <h2 class="jai jai--grand">{fr('J’ai un projet qui ressemble à l’un d’eux')}</h2>
+      <p class="appel-registre__phrase">{fr('Dites-nous de quel chantier il se rapproche.')}</p>
+      <p class="appel-registre__actions"><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>{tel && <a class="appel-registre__tel" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>{tel.texte}</a>}</p>
     </div>
   </section>
 </Base>
@@ -68,6 +72,13 @@ const appel = parcoursPrincipal()?.libelle_court ?? fr('Demander un devis');
   .par-service dd { margin: 0; max-width: 60ch; }
   .par-service dt a { display: inline-block; min-height: 24px; padding-block: 0.1rem; }
   @media (min-width: 900px) { .par-service__ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--u) * 3); } }
+  .appel-registre__phrase { font-size: var(--t-m); max-width: 52ch; }
+  .appel-registre__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .appel-registre__tel { font-family: var(--f-titre); font-weight: 800; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); color: inherit; text-decoration: none; letter-spacing: -0.01em; }
+  .appel-registre__tel:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .registre :global(.rangee--grille .rangee__lien.rangee__lien img) { aspect-ratio: 4 / 3; }
+  .registre__filtres span { white-space: nowrap; }
+  @media (max-width: 899px) { .registre__filtres.registre__filtres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; } .registre__filtres label { flex: none; } }
   .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; scroll-margin-top: calc(var(--entete-h, 4.5rem) + 1rem); }
   .registre__filtres legend { padding: 0; margin-bottom: calc(var(--u) * 1.5); }
   .registre__filtres label { position: relative; display: inline-flex; }

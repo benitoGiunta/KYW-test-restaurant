@@ -158,8 +158,9 @@ function aboutiesDAbord(v: any, actifs: Record<string, Actif>): any[] {
 // Socle du métier : `type` est affiché tel quel (RangeeRealisations) ; le code brut (neuf, renovation…) devient le
 // libellé court du service que les photos citent le plus (à égalité, celui que le code annonce).
 export const TYPE_DU_SERVICE: Record<string, string> = {
-  'construction-neuve': 'Construction neuve', renovation: 'Rénovation', extensions: 'Extension',
-  'toiture-facade': 'Toiture et façade', interieur: 'Aménagement intérieur', exterieur: 'Aménagements extérieurs',
+  // Revue b (d13-11) : le nom du service, le même dans la navigation, les filtres (title) et les cartes.
+  'construction-neuve': 'Construction neuve et gros œuvre', renovation: 'Rénovation et transformations', extensions: 'Extensions et annexes',
+  'toiture-facade': 'Toiture, isolation et façade', interieur: 'Aménagements intérieurs', exterieur: 'Aménagements extérieurs',
 };
 const SERVICE_DU_CODE: Record<string, string> = { neuf: 'construction-neuve', extension: 'extensions', interieur: 'interieur', renovation: 'renovation' };
 function typeLisible(code: string | null, liste: string[] | null, actifs: Record<string, Actif>): string | null {

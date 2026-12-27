@@ -16,8 +16,10 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 // services de l'accueil (Construire, Rénover, Aménager), un filtre par service qui a au moins un chantier.
 const lignes = (site.realisations ?? []).map((r) => { const s = serviceDe(r); return { r, s, tous: servicesDe(r, s?.id ?? null) }; });
 const ordre = categories.flatMap((c) => c.services);
-const filtres = ordre.filter((id) => lignes.some((l) => l.tous.includes(id))).map((id) => site.services!.find((x) => x.id === id)!).filter(Boolean);
-const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__carte:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
+// Retours EG v3-b (d08-09) : filtres par catégorie du site (Tous, Construire, Rénover, Aménager), sur une ligne ; le nom
+// complet du service reste sous chaque carte. Une carte entre dans une catégorie si un de ses services y figure.
+const filtres = categories.filter((c) => lignes.some((l) => l.tous.some((id) => c.services.includes(id)))).map((c) => ({ id: c.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), nom: c.nom, services: c.services }));
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__carte:not(${f.services.map((id) => `[data-services~="${id}"]`).join(', ')}) { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
   description={fr('Annexes, maisons, salles de bain, terrasses : les chantiers en photos, à trier selon le service qui vous intéresse.')}>
@@ -29,7 +31,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
       {filtres.length > 1 && (
         <fieldset class="registre__filtres">
           <legend class="sr-only">{fr('Filtrer par service')}</legend>
-          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous')}</span></label>
           {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
         </fieldset>
       )}
@@ -37,7 +39,7 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
         {lignes.map(({ r, s, tous }) => (
           <li class="registre__carte" data-service={s?.id} data-services={tous.join(' ')}>
             <a href={u(`/realisations/${r.slug}/`)}>
-              {r.photos?.[0] && <span class="registre__image cadre-trait"><Photo src={r.photos[0]} alt="" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" largeurs={[480, 800]} /></span>}
+              {r.photos?.[0] && <span class="registre__image cadre-trait"><Photo src={r.photos[0]} alt="" sizes="(min-width: 1024px) 560px, (min-width: 640px) 60vw, 110vw" largeurs={[480, 800]} /></span>}
               <h2 class="registre__nom">{r.titre}</h2>
               <span class="registre__service">{s?.nom}</span>
             </a>

@@ -5,8 +5,16 @@ import Photo from '../../components/Photo.astro';
 import { site } from '../../data/site';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
+import { serviceDe } from '../../data/metier';
+import { tel } from '../../data/site';
+// Revue b (d13-11) : les filtres portent les noms des services (forme courte constante), dans l'ordre de la navigation ;
+// la carte reprend le nom complet du service. Un service sans réalisation n'a pas de filtre (dit une fois sous la barre).
+const COURT: Record<string, string> = { 'construction-neuve': 'Construction neuve', extensions: 'Extensions', renovation: 'Rénovation', 'toiture-facade': 'Toiture et façade', interieur: 'Intérieur', exterieur: 'Extérieur' };
 const toutes = (site.realisations ?? []).filter((r) => r.photos?.length);
-const types = [...new Set(toutes.map((r) => r.type).filter((t): t is string => !!t))];
+const servis = new Set(toutes.map((r) => serviceDe(r)?.id).filter(Boolean));
+const ordre = ['construction-neuve', 'extensions', 'renovation', 'toiture-facade', 'interieur', 'exterieur'];
+const types = ordre.filter((id) => servis.has(id));
+const sans = ordre.filter((id) => !servis.has(id)).map((id) => site.services?.find((x) => x.id === id)?.nom).filter(Boolean) as string[];
 const regles = types.map((_, i) => `[data-filtrable]:has(#type-${i}:checked) .carte:not([data-type="${i}"]){display:none}`).join('');
 ---
 <Base title={fr('Réalisations')} type="liste" description={fr('Maisons, annexes, rénovations et abords : les chantiers en photos, à filtrer par type de travaux.')}>
@@ -18,48 +26,38 @@ const regles = types.map((_, i) => `[data-filtrable]:has(#type-${i}:checked) .ca
         <fieldset class="filtre">
           <legend class="question">{fr('Quel type de travaux ?')}</legend>
           <label><input type="radio" name="type" id="type-tous" checked /><span>Tous</span></label>
-          {types.map((t, i) => <label><input type="radio" name="type" id={`type-${i}`} /><span>{t}</span></label>)}
+          {types.map((t, i) => <label title={site.services?.find((x) => x.id === t)?.nom}><input type="radio" name="type" id={`type-${i}`} /><span>{fr(COURT[t])}</span></label>)}
         </fieldset>
+        {sans.length > 0 && <p class="filtre__note">{fr(`Pas encore de chantier en photo pour ${sans.join(' ni ').toLowerCase()}.`)}</p>}
       </div>
     </section>
     <section class="section plan-creme">
       <div class="enveloppe pile">
         <ul class="cartes">
           {toutes.map((r) => (
-            <li class="carte" data-type={types.indexOf(r.type ?? '')}>
+            <li class="carte" data-type={types.indexOf(serviceDe(r)?.id ?? '')}>
               <a href={u(`/realisations/${r.slug}/`)}>
                 <Photo src={r.photos![0]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                 <h2>{r.titre}</h2>
-                {r.type && <p>{r.type}</p>}
+                {serviceDe(r) && <p>{serviceDe(r)!.nom}</p>}
               </a>
             </li>
           ))}
         </ul>
-        <p class="question">{fr('Un chantier vous fait penser au vôtre ?')}</p>
-        <p><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a></p>
       </div>
     </section>
   </div>
-  <section class="section">
+  <section class="section appel-final">
     <div class="enveloppe pile">
-      <h2 class="section__titre">{fr('Ce que l’on peut vous confier')}</h2>
-      <div class="familles">
-        {(site.services ?? []).filter((s) => s.inclus).map((s) => (
-          <div>
-            <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
-            <ul>{s.inclus!.map((i) => <li>{i}</li>)}</ul>
-          </div>
-        ))}
-      </div>
+      <h2 class="section__titre">{fr('Un chantier vous fait penser au vôtre ?')}</h2>
+      <p class="deroule-ligne">{fr('Dites-nous de quelle réalisation il se rapproche : la demande part de là.')}</p>
+      <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Demander un devis')}</a>{tel && <a class="appel-final__tel" href={tel.href}>{tel.texte}</a>}</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .familles { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
-  .familles > div { display: grid; gap: var(--u); align-content: start; }
-  .familles h3 { font-size: var(--t-m); }
-  .familles li { color: var(--c-discret); padding-block: 0.25rem; }
+  .filtre__note { margin-top: var(--u); color: var(--c-discret); font-size: var(--t-petit); }
   .filtre { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
   .filtre legend { margin-bottom: var(--u); padding: 0; }
   .filtre label { position: relative; cursor: pointer; }

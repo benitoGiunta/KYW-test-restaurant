@@ -36,22 +36,25 @@ export const ouvertureMax = 1400;
 // Retours EG v3 (d12-06) : l'annexe bardée ouvre l'accueil, la bande Extensions passe sur l'annexe en brique foncée
 // (annexe-04, nette, largeur_max 1500) ; la terrasse surexposée (terrasse-03) laisse la place à la terrasse en dalles et
 // gabions (terrasse-02, même service, nette, largeur_max 1500).
+// Revue b (d12-03) : une vue nette d'ouvrage fini ou presque par service, cadrée sur le sujet (jamais de terre nue, de
+// gravats ni de sol brut en grand) : maison à baie cintrée, annexe en U achevée sur pelouse, longère rénovée, toiture en
+// ardoise du pignon neuf, douche vitrée, pavage en pierre bleue. Photo bornée à 50rem (BandesServices) : ×1,13 au plus.
 export const bande: Record<string, string> = {
-  'construction-neuve': photo('neuf-07'),
-  extensions: photo('annexe-04'),
+  'construction-neuve': photo('neuf-01'),
+  extensions: photo('annexe-02'),
   renovation: photo('transformation-08'),
-  'toiture-facade': photo('neuf-08'),
-  interieur: photo('sanitaire-05'),
-  exterieur: photo('terrasse-02'),
+  'toiture-facade': photo('neuf-02'),
+  interieur: photo('direct-2592'),
+  exterieur: photo('exterieur-05'),
 };
-/** d12-06 : seules les photos les plus nettes et les plus larges passent en bande pleine (photo sur toute la largeur) ;
- *  les autres services ont une bande basse, photo dans un cadre à 58 % sous un léger voile. */
-export const bandePleine = new Set(['construction-neuve', 'renovation']);
 export const cadrage: Record<string, string> = {
-  'construction-neuve': '50% 62%', extensions: '50% 55%', renovation: '50% 45%',
-  'toiture-facade': '50% 35%', interieur: '50% 68%', exterieur: '50% 60%',
+  'construction-neuve': '50% 30%', extensions: '50% 45%', renovation: '50% 40%',
+  'toiture-facade': '50% 18%', interieur: '50% 45%', exterieur: '50% 60%',
 };
 /** Photo de tête d'une fiche : nette et assez large pour un bandeau, sinon aucune. */
 export const teteDe = (r: Realisation) => r.photos?.find((p) => !floue(p) && largeurMax(p) >= 1200) ?? null;
 // Révision finale 3 : la carte de la maison ne reprend jamais la photo du héros (neuf-01 passe en dernier dans sa fiche).
 for (const r of site.realisations ?? []) if (r.photos?.includes(ouverture)) r.photos.sort((a, b) => Number(a === ouverture) - Number(b === ouverture));
+// Revue b (photo-repetee) : une carte de réalisation ne reprend jamais la photo d'une bande de service de l'accueil.
+const enBande = new Set(Object.values(bande));
+for (const r of site.realisations ?? []) if (r.photos?.some((p) => enBande.has(p)) && r.photos.some((p) => !enBande.has(p))) r.photos.sort((a, b) => Number(enBande.has(a)) - Number(enBande.has(b)));

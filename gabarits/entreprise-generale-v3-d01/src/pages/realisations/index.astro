@@ -28,6 +28,13 @@ const planche = (ps: string[] | null) => {
   return pa.length >= 2 && po.length >= 2 ? [pa[pa.length - 1], po[0], po[1], pa[0]] : ps.slice(0, 4);
 };
 const filtres = (site.services ?? []).filter((s) => lignes.some((l) => l.ids.includes(s.id)));
+// Revue b (d01-07) : libellés courts sur une ligne (le nom complet reste en title et sur la carte).
+const courts: Record<string, string> = { 'construction-neuve': 'Neuf et gros œuvre', extensions: 'Extensions', renovation: 'Rénovation', 'toiture-facade': 'Toiture et façade', interieur: 'Intérieur', exterieur: 'Extérieur' };
+// Revue b (d01-02) : sizes calculé sur la largeur peinte d'une tuile 3:4 en cover (max(largeur, hauteur × ratio)).
+const tailles = (src: string | null) => {
+  const r = src ? ratioDe(src) : 0.75;
+  return `(min-width: 900px) ${Math.ceil(Math.max(360, 480 * r))}px, ${Math.ceil(Math.max(46, 62 * r))}vw`;
+};
 const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .chantiers li:not([data-types~="${f.id}"]) { display: none; }`).join('\n');
 ---
 <Base colonne title="Réalisations" type="liste" ariane={ariane}
@@ -46,16 +53,16 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .chant
     <div class="enveloppe pile registre">
       <fieldset class="filtres">
         <legend class="sr-only">{fr('Filtrer par service')}</legend>
-        <label><input type="radio" name="filtre" id="filtre-tous" checked /><span>{fr('Tous les travaux')}</span></label>
-        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /><span>{f.nom}</span></label>)}
+        <label><input type="radio" name="filtre" id="filtre-tous" checked /><span>{fr('Tous')}</span></label>
+        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /><span title={f.nom}>{fr(courts[f.id] ?? f.nom)}</span></label>)}
       </fieldset>
       <ul class="chantiers">
         {lignes.map(({ r, s, ids }, i) => (
           <li data-type={s?.id} data-types={ids.join(' ')} data-floue={floue(couverture(r.slug, r.photos) ?? '') ? '' : undefined} style={floue(couverture(r.slug, r.photos) ?? '') ? `--ratio:${ratioDe(couverture(r.slug, r.photos)!).toFixed(3)}` : undefined}>
             <a href={u(`/realisations/${r.slug}/`)}>
               {floue(couverture(r.slug, r.photos) ?? '') && planche(r.photos)
-                ? <span class="planche">{planche(r.photos)!.map((p) => <Photo src={p} alt="" sizes="(min-width: 900px) 200px, 45vw" />)}</span>
-                : <Photo src={couverture(r.slug, r.photos)} alt="" sizes="(min-width: 900px) 420px, (min-width: 640px) 50vw, 92vw" prioritaire={i === 0} />}
+                ? <span class="planche">{planche(r.photos)!.map((p) => <Photo src={p} alt="" sizes={`(min-width: 900px) ${Math.ceil(Math.max(180, 240 * ratioDe(p)))}px, ${Math.ceil(Math.max(23, 31 * ratioDe(p)))}vw`} />)}</span>
+                : <Photo src={couverture(r.slug, r.photos)} alt="" sizes={tailles(couverture(r.slug, r.photos))} prioritaire={i === 0} />}
               <h2>{r.titre}</h2>
               {r.type && <p>{r.type}</p>}
             </a>

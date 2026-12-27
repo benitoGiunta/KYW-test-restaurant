@@ -6,8 +6,8 @@ import KywFooter from '@kyw/footer';
 import { site, e, tel, adresseLigne } from '../data/site';
 import Horaires from './Horaires.astro';
 import type { LienNav } from './EnTete.astro';
-interface Props { liens: LienNav[]; fond?: 'clair' | 'sombre' | 'accent' }
-const { liens, fond = 'clair' } = Astro.props;
+interface Props { liens: LienNav[]; fond?: 'clair' | 'sombre' | 'accent'; reduit?: boolean }
+const { liens, fond = 'clair', reduit = false } = Astro.props;
 const adresse = adresseLigne();
 ---
 <section class="pied" aria-label="Coordonnées" data-fond={fond}>
@@ -15,12 +15,12 @@ const adresse = adresseLigne();
     <div class="pied__bloc">
       <p class="pied__nom">{e.nom}</p>
       {adresse && <address>{adresse}</address>}
-      {tel && <p><a href={tel.href}>{tel.texte}</a></p>}
-      {e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
+      {!reduit && tel && <p><a href={tel.href}>{tel.texte}</a></p>}
+      {!reduit && e.email && <p><a href={`mailto:${e.email}`}>{e.email}</a></p>}
       {e.tva && <p>TVA {e.tva}</p>}
     </div>
-    {site.horaires && <div class="pied__bloc"><Horaires statut={false} /></div>}
-    {site.zone?.communes && (
+    {!reduit && site.horaires && <div class="pied__bloc"><Horaires statut={false} /></div>}
+    {!reduit && site.zone?.communes && (
       <div class="pied__bloc">
         <p class="pied__titre">Zone d’intervention</p>
         <p>{site.zone.communes.join(', ')}</p>

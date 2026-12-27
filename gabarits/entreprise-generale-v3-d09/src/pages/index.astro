@@ -13,19 +13,21 @@ import { u } from '../lib/url';
 const principal = parcoursPrincipal();
 const adresse = adresseLigne();
 const photo = (n: string) => chemin(site.actifs, n);
+// Retours EG v3-b (d09-10) : la séquence suit le chantier et finit sur la vue la plus aboutie (annexe en U, pelouse) ;
+// textes d'au moins quinze mots, tirés des travaux du chantier (sujets d'actifs.json), sans fait ajouté.
 const etapes = [
-  { titre: fr('Les murs montent contre la maison'), texte: fr('Les blocs et la structure métallique s’élèvent ensemble, raccordés à l’habitation existante.'), photo: photo('annexe-07') },
-  { titre: fr('Un portique pour une grande baie'), texte: fr('L’acier reprend les charges et laisse la façade s’ouvrir largement sur le jardin.'), photo: photo('annexe-06') },
-  { titre: fr('La brique foncée habille le volume'), texte: fr('Le parement donne à l’annexe sa teinte, autour d’un plan en U.'), photo: photo('annexe-02') },
-  { titre: fr('L’angle prend forme'), texte: fr('Les baies sont réparties sur deux façades pour faire entrer la lumière de plusieurs côtés.'), photo: photo('annexe-03') },
-  { titre: fr('Côté jardin'), texte: fr('Le toit plat garde la maison d’origine dégagée.'), photo: photo('annexe-04') },
+  { titre: fr('Les murs montent contre la maison'), texte: fr('Les blocs s’élèvent contre l’habitation existante, avec la structure métallique qui portera la grande ouverture vers le jardin.'), photo: photo('annexe-07') },
+  { titre: fr('Un portique pour une grande baie'), texte: fr('Un portique en acier rouge, tenu par des étais pendant le gros œuvre, reprend les charges au-dessus de la baie courbe.'), photo: photo('annexe-06') },
+  { titre: fr('La brique foncée habille l’angle'), texte: fr('Le parement en brique foncée habille le volume d’angle ; ses baies, encore sans menuiseries, se suivent d’une façade à l’autre.'), photo: photo('annexe-03') },
+  { titre: fr('Le volume fermé, côté jardin'), texte: fr('Vu du jardin, le volume en brique foncée est fermé sur ses façades ; les menuiseries ne sont pas encore posées.'), photo: photo('annexe-04') },
+  { titre: fr('Le gros œuvre terminé'), texte: fr('L’annexe en U et son parement de brique foncée font face au jardin, la pelouse au premier plan, prête pour ses menuiseries.'), photo: photo('annexe-02') },
 ];
 const slugs = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'salle-de-bain-sous-toiture', 'abords-pierre-bleue', 'terrasses-et-allees'];
 ---
 <Base title={accroche} description={fr(`${e.nom}, à Malonne : construire, rénover et aménager, du gros œuvre aux abords. Devis gratuit, clair et détaillé.`)} image={photo('terrasse-02')}>
   <div class="ouverture">
     <div class="ouverture__bande plan-safran">
-      <h1>{fr('Entreprise générale à Malonne, Namur et environs')}</h1>
+      <h1><span class="ouverture__l1">{fr('Entreprise générale à Malonne,')}</span> <span class="ouverture__l2">{fr('Namur et environs')}</span></h1>
       <div class="ouverture__suite">
         <p class="ouverture__soustitre">{fr('Devis gratuit, clair et détaillé, du gros œuvre aux abords.')}</p>
         <p class="ouverture__actions">
@@ -46,7 +48,7 @@ const slugs = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-e
 
   <section class="section">
     <div class="enveloppe" data-motion="cascade">
-      <RangeeRealisations slugs={slugs} titre={fr('Sorti de nos chantiers')} class="grille-realisations" />
+      <RangeeRealisations slugs={slugs} titre={fr('Sorti de nos chantiers')} class="grille-realisations grille-realisations--defile" />
     </div>
   </section>
 
@@ -67,7 +69,10 @@ const slugs = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-e
 <style>
   .ouverture { display: flex; flex-direction: column; }
   .ouverture__bande { display: grid; gap: 1rem; padding: 1.25rem var(--marge) 1.25rem; border-bottom: 2px solid var(--c-filet); }
-  .ouverture h1 { font-size: clamp(2.125rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.02; max-width: 22ch; }
+  /* Retours EG v3-b (d09-04, d09-07) : h1 de l'accueil sur deux lignes (40 → 60 px), bandeau calé sur la marge de
+     l'en-tête ; sous-titre et boutons en colonnes 9 à 12, alignés sur la dernière ligne du titre. */
+  .ouverture h1 { font-size: clamp(2.5rem, 1.886rem + 1.905vw, 3.75rem); line-height: 1.02; }
+  .ouverture h1 span { display: block; }
   .ouverture__suite { display: grid; gap: 0.8rem; }
   .ouverture__soustitre { font-size: var(--t-m); max-width: 34ch; }
   .ouverture__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
@@ -78,8 +83,9 @@ const slugs = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-e
   @media (max-width: 399.98px) { .ouverture__actions { column-gap: 0.75rem; } .ouverture__actions .bouton { padding-inline: 0.85rem; } }
   @media (min-width: 900px) {
     .ouverture { min-height: calc(100svh - var(--entete-h) - 2px); }
-    .ouverture__bande { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; column-gap: 2px; padding-inline: 0; min-height: 22svh; }
-    .ouverture__bande > * { padding-inline: var(--marge); }
+    .ouverture__bande { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; column-gap: calc(var(--u) * 2); padding-inline: max(var(--marge), (100% - var(--largeur)) / 2); padding-block: 1.75rem 1.75rem; min-height: 22svh; }
+    .ouverture__bande h1 { grid-column: 1 / span 8; }
+    .ouverture__suite { grid-column: 9 / -1; padding-bottom: 0.35rem; }
   }
   .devis { display: grid; gap: calc(var(--u) * 5); align-items: start; }
   .devis__tel { font-family: var(--f-titre); font-size: var(--t-xl); font-weight: 600; }

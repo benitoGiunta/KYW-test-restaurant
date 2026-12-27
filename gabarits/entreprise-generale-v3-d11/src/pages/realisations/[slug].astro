@@ -60,7 +60,7 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
       <div class="panneau">
         <div class:list={['panneau__cases tete', { 'tete--bornee': bornee }]} style={`--lmax:${lmax(tete)}px`}>
           <div class="case pile tete__texte">
-            {service && <p class="faits__service"><span class="libelle">Service</span><a class="faits__pastille" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+            {service && <p class="faits__service"><a class="faits__lien" href={u(`/services/${service.id}/`)}>{service.nom} <span aria-hidden="true">→</span></a></p>}
             <h1>{r.titre}</h1>
             {r.texte && <p>{r.texte}</p>}
             <p class="tete__appel"><a class="bouton bouton--principal" href={u(devis)}>{service && PROJET[service.id] ? fr(`${PROJET[service.id]} Demander un devis`) : appel}</a></p>
@@ -79,9 +79,10 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
   <section class="section plan-creme">
     <div class="enveloppe projet">
       <div class="pile"><h2 class="section__titre">{fr('Le projet')}</h2>{CONTEXTE[r.slug] && <p class="chapeau">{CONTEXTE[r.slug]}</p>}
-        {seule && <figure class:list={['vue-seule', { 'tete-photo--sombre': sombre(seule) }]} style={`--lmax:${caseSeule}px`}><div class="galerie__cadre"><Photo src={seule} sizes="(min-width: 900px) 540px, 92vw" /></div>
-          {(etat(seule) || legende(seule)) && <figcaption>{etat(seule) && <span class="libelle">{etat(seule)}</span>}{legende(seule) && <span>{legende(seule)}</span>}</figcaption>}</figure>}</div>
+</div>
       {TRAVAUX[r.slug] && <div class="pile"><h2 class="section__titre">{fr('Les travaux')}</h2><ul class="travaux">{TRAVAUX[r.slug].map((t) => <li>{t}</li>)}</ul></div>}
+      {seule && <figure class:list={['vue-seule', { 'tete-photo--sombre': sombre(seule) }]} style={`--lmax:${caseSeule}px`}><div class="galerie__cadre"><Photo src={seule} sizes="(min-width: 900px) 540px, 92vw" /></div>
+          {(etat(seule) || legende(seule)) && <figcaption>{etat(seule) && <span class="libelle">{etat(seule)}</span>}{legende(seule) && <span>{legende(seule)}</span>}</figcaption>}</figure>}
       {question && <div class="pile question"><h2 class="section__titre">{fr('Une question souvent posée')}</h2><p><strong>{question.q}</strong></p><p>{question.r}</p></div>}
     </div>
   </section>
@@ -120,9 +121,12 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
 </Base>
 <style>
   .tete__texte { align-content: start; container-type: inline-size; }
-  .tete__texte h1 { font-size: min(var(--t-xxl), 9.6cqi); }
+  .tete__texte h1 { font-size: min(var(--t-xxl), 12cqi); }
   /* d11-05 : service au-dessus du titre (étiquette + pastille encadrée 18 px), appel contextualisé en pied de colonne */
-  .faits__service { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; max-width: none; }
+  /* d11-09 : le service en grand au-dessus du titre, lié, avec la flèche. */
+  .faits__service { max-width: none; }
+  .faits__lien { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; font-size: 1.375rem; font-weight: 700; line-height: 1.2; color: var(--c-accent); text-decoration: none; }
+  .faits__lien:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.18em; }
   .faits__pastille { display: inline-flex; align-items: center; min-height: 40px; padding: 0.25rem 0.75rem; border: 1px solid var(--c-texte); font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: var(--c-accent); text-decoration: underline; text-underline-offset: 0.2em; }
   .faits__pastille:hover, .faits__pastille:focus-visible { background: var(--c-fond-sombre); color: var(--c-texte-sombre); border-color: var(--c-fond-sombre); }
   .tete__texte .faits__service + h1 { margin-top: calc(var(--u) * 1.5); }
@@ -143,7 +147,7 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
     .tete--bornee .tete-photo { align-items: stretch; min-height: 18rem; }
     .tete--bornee .tete-photo :global(img) { width: 100%; height: 100%; max-height: none; }
   }
-  .vue-seule { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2) 0 0; max-width: min(100%, var(--lmax)); }
+  .vue-seule { grid-column: 1 / -1; display: grid; gap: 0.5rem; margin: 0; width: min(100%, var(--lmax)); }
   .vue-seule figcaption { display: grid; gap: 0.15rem; font-size: 1rem; }
   .vue-seule :global(img) { width: 100%; height: 100%; object-fit: cover; }
   :global(.seq-chantier .sequence__photo-flux) { max-width: var(--cadre-max); }

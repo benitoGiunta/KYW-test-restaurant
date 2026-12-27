@@ -3,12 +3,12 @@
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
-import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, tel, parcoursPrincipal } from '../../data/site';
 import type { Service } from '../../data/types';
 import { teinteDe, categories } from '../../data/categories';
 import { COUVERTURES, PHOTO_SERVICE } from '../../data/chantiers';
+import { borne, taillesCover } from '../../lib/borne';
 import { TEXTES, QUESTIONS } from '../../data/services-textes';
 import { fr, liste } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -25,6 +25,8 @@ const etapes = (site.methode ?? []).map((m, i) => ({ titre: m.titre, texte: text
 const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug).slice(0, 3);
 const teinte = teinteDe(s.id);
 const image = PHOTO_SERVICE[s.id];
+// Revue b (photo-repetee) : une réalisation liée dont la couverture est la photo de tête montre une autre de ses vues.
+const vuesLiees: Record<string, string> = Object.fromEntries(liees.map((slug) => { const r = site.realisations?.find((x) => x.slug === slug); const c = COUVERTURES[slug]; const autre = (r?.photos ?? []).map((p) => (typeof p === 'string' ? p : (p as { src: string }).src)).find((p) => p.split('/').pop() !== image?.split('/').pop() && !site.actifs[p]?.nettete?.toString().includes('floue')); return [slug, c && c.split('/').pop() === image?.split('/').pop() && autre ? autre : c]; }));
 const famille = categories.find((c) => c.services.includes(s.id));
 const voisins = (site.services ?? []).filter((x) => x.id !== s.id && famille?.services.includes(x.id));
 const questions = QUESTIONS[s.id] ?? [];
@@ -40,7 +42,7 @@ const questions = QUESTIONS[s.id] ?? [];
           {texte && <p class="chapeau">{texte.pour}</p>}
           <p class="tete__appel"><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p>
         </div>
-        <div class="tete__photo cadre-aplat"><Photo src={image} sizes="(min-width: 900px) 45vw, 100vw" prioritaire /></div>
+        <div class="tete__photo cadre-aplat" style={`max-width: min(100%, ${borne(image, 4 / 3)}px)`}><Photo src={image} sizes={taillesCover(image, 4 / 3, 46)} prioritaire /></div>
       </div>
     </section>
 
@@ -56,13 +58,6 @@ const questions = QUESTIONS[s.id] ?? [];
         {s.inclus && <ul class="projets__liste">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
       </div>
     </section>
-
-    {etapes.length > 0 && (
-      <section class="section fond-sable">
-        <div class="enveloppe pile"><Deroule etapes={etapes} titre={fr('Comment nous procédons')} />
-          <p><a class="bouton bouton--principal" href={u(devis)}>{appel}</a></p></div>
-      </section>
-    )}
 
     {texte && (
       <section class="section">
@@ -84,7 +79,7 @@ const questions = QUESTIONS[s.id] ?? [];
 
     {liees.length > 0 && (
       <section class="section liees">
-        <div class="enveloppe"><RangeeRealisations slugs={liees} vues={COUVERTURES} titre={fr('Réalisations liées')} /></div>
+        <div class="enveloppe"><RangeeRealisations slugs={liees} vues={vuesLiees} titre={fr('Réalisations liées')} /></div>
       </section>
     )}
 

@@ -22,6 +22,8 @@ const lignes = (site.realisations ?? []).map((r) => {
 // Filtres : les six services, noms complets, dans l'ordre de l'accueil (familles), s'ils ont au moins un chantier.
 const ordre = categories.flatMap((c) => c.services);
 const filtres = ordre.map((id) => site.services!.find((x) => x.id === id)!).filter((f) => lignes.some((l) => l.ids.includes(f.id)));
+// Revue b (d03-11) : libellés courts sur une ligne ; le nom complet reste en title et dans la colonne Service.
+const courts: Record<string, string> = { 'construction-neuve': 'Neuf', extensions: 'Extensions', renovation: 'Rénovation', 'toiture-facade': 'Toiture et façade', interieur: 'Intérieur', exterieur: 'Extérieur' };
 const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__ligne:not([data-services~="${f.id}"]) { display: none; }`).join('\n');
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
@@ -34,15 +36,15 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
       <fieldset class="registre__filtres">
         <legend class="sr-only">{fr('Filtrer par service')}</legend>
         <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>Tous</span></label>
-        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+        {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span title={f.nom}>{fr(courts[f.id] ?? f.nom)}</span></label>)}
       </fieldset>
       <div class="registre__entete" aria-hidden="true"><span></span><span>{fr('Réalisation')}</span><span>Service</span></div>
       <ul class="lignes registre__liste">
         {lignes.map(({ r, s, ids }) => (
           <li class="registre__ligne" data-services={ids.join(' ')}>
             <a class="registre__lien" href={u(`/realisations/${r.slug}/`)}>
-              <span class="registre__photo">{(ACCUEIL[r.slug] ?? vues(r)[0]) && <Photo src={ACCUEIL[r.slug] ?? vues(r)[0]} alt="" sizes="(min-width: 900px) 240px, 7.5rem" />}</span>
-              <span class="registre__titre"><h2 class="registre__nom">{r.titre}</h2>{r.texte && <span class="registre__texte">{r.texte}</span>}</span>
+              <span class="registre__photo">{(ACCUEIL[r.slug] ?? vues(r)[0]) && <Photo src={ACCUEIL[r.slug] ?? vues(r)[0]} alt="" sizes="(min-width: 900px) 360px, 8rem" />}</span>
+              <span class="registre__titre"><h2 class="registre__nom">{r.titre}</h2></span>
               <span class="registre__service">{s?.nom}</span>
               <span class="fleche" aria-hidden="true"></span>
             </a>
@@ -94,5 +96,12 @@ const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .regis
     .registre__nom { font-size: var(--t-l); }
     .registre__service { font-size: 1rem; }
     .registre__lien > .fleche { display: inline-block; justify-self: end; }
+  }
+  /* Revue b (d03-11) : filtres sur une ligne (libellés courts), vignettes de 240 px en 4:3, description retirée (elle
+     est sur la page de la réalisation) ; colonnes Réalisation · Service conservées. */
+  .registre__filtres label { white-space: nowrap; }
+  @media (min-width: 900px) {
+    :global(main) .registre__filtres { flex-wrap: nowrap; }
+    :global(main) .registre__entete, :global(main) .registre__lien { grid-template-columns: 15rem minmax(0, 6fr) minmax(0, 3fr) 3rem; }
   }
 </style>

@@ -1,14 +1,13 @@
 ---
-// Signature d10 : le seuil, refait (retours propriétaire du 27/12/2026, commentaire 2 : « la première section est
-// moche, changer la structure ; garder la palette, la DA et l'idée du trait »). Premier écran en deux temps :
-// 1. en haut, le texte (slot : titre, phrase, appel, téléphone) face à une grande photo nette tenue dans un dessin au
-//    trait (filets de construction qui dépassent du cadre) ;
-// 2. en bas, la ligne du seuil : un filet ardoise sur toute la largeur, « Dehors » à gauche, « Dedans » à droite.
-//    Les deux têtes de colonne sont les onglets de la bascule (d10-03) : petites capitales, « voir en photo »,
-//    picto demi-cercle, filet mousse de 2 px ; le côté choisi passe en plein mousse, déplie les lignes de ses services
-//    et bascule la photo sur une réalisation de ce côté (lien vers sa fiche) ; l'autre côté garde ses noms en brun pierre.
-// Au repos, chaque service n'affiche que son nom (d10-03) ; noms jamais soulignés, flèche mousse (d10-14).
-// Photos (d10-05) : largeur native ≥ 1,5 × la largeur affichée (1 000 px au plus en bureau).
+// Signature d10 : le seuil (cahier, directions.json). Héros refait le 27/12/2026 (commentaire 2 du propriétaire :
+// « garder la palette, la DA et l'idée du trait, changer la structure »), puis recentré sur la bascule (revue b, d10-01) :
+// 1. en haut, sur toute la largeur, le texte (slot : titre à gauche, phrase et appel à droite) ;
+// 2. dessous, le seuil en trois colonnes : Dehors et ses quatre services à gauche (alignés vers la porte), la photo
+//    verticale 3:4 au centre (52 vh au plus) avec les deux boutons Dehors / Dedans collés dessous, Dedans et ses deux
+//    services à droite. Cliquer un côté change la photo et déplie sous chaque nom de ce côté ce qu'il comprend.
+// Le trait (d10-02) : un cadre fermé et régulier autour de la photo et de la bascule, filets de 1,5 px ardoise à 60 %
+// prolongés aux quatre coins comme les lignes de construction d'un plan. L'aplat mousse décalé est conservé (décision).
+// Sous 1100 px (d10-05) : titre, appel, onglets et liste des services, puis la photo à 4:3.
 import Photo from './Photo.astro';
 import Services from './Services.astro';
 import { categories } from '../data/categories';
@@ -25,17 +24,17 @@ const COURT: Record<string, string> = {
   interieur: 'Carrelage, salle de bain, grenier',
 };
 const detail = (s: Service): string | null => (COURT[s.id] ? fr(COURT[s.id]) : null);
-// Repos : le seuil au sens propre (marches et palier en pierre bleue devant une porte, ouvrage fini, 1 920 px).
-// Dehors : terrasse dallée sous pergola (1 920 px, la plus nette du dossier). Dedans : baignoire sous pente (1 600 px).
+// Repos : marches et palier en pierre bleue devant la porte (ouvrage fini). Dehors : allée en pierre bleue (terrasse-05,
+// cahier). Dedans (d10-03) : la douche vitrée terminée (direct-2592, cahier), jamais un chantier en cours.
 const vues = [
-  { cote: '', src: 'photos/exterieur-04.webp', position: '50% 55%' },
-  { cote: 'dehors', src: 'photos/terrasse-03.webp', position: '50% 60%' },
-  { cote: 'dedans', src: 'photos/recadrages/sanitaire-05.webp', position: '45% 55%' },
+  { cote: '', src: 'photos/exterieur-04.webp', position: '50% 60%' },
+  { cote: 'dehors', src: 'photos/recadrages/terrasse-05.webp', position: '50% 55%' },
+  { cote: 'dedans', src: 'photos/recadrages/direct-2592.webp', position: '50% 50%' },
 ];
 const legendes = [
-  { cote: '', texte: fr('Marches et palier en pierre bleue devant la porte'), href: u('/realisations/abords-pierre-bleue/') },
-  { cote: 'dehors', texte: fr('Terrasse dallée sous pergola : voir la réalisation'), href: u('/realisations/terrasses-et-allees/') },
-  { cote: 'dedans', texte: fr('Salle de bain sous toiture : voir la réalisation'), href: u('/realisations/salle-de-bain-sous-toiture/') },
+  { cote: '', texte: fr('Marches en pierre bleue'), href: u('/realisations/abords-pierre-bleue/') },
+  { cote: 'dehors', texte: fr('Allée en pierre bleue'), href: u('/services/exterieur/') },
+  { cote: 'dedans', texte: fr('Douche vitrée et vasque'), href: u('/services/interieur/') },
 ];
 const onglets = categories.map((c) => ({ id: c.nom.toLowerCase(), nom: c.nom }));
 ---
@@ -43,32 +42,30 @@ const onglets = categories.map((c) => ({ id: c.nom.toLowerCase(), nom: c.nom }))
   <div class="seuil__texte"><slot /></div>
 
   <div class="seuil__plan">
-    <figure class="seuil__photo">
+    <div class="seuil__objet">
+      <span class="seuil__trait" aria-hidden="true"></span>
       <div class="seuil__vues" data-glisser>
         {vues.map((v) => (
           <div class="seuil__vue" data-vue={v.cote} aria-hidden={v.cote === '' ? undefined : 'true'}>
-            <Photo src={v.src} position={v.position} sizes="(min-width: 1100px) 44rem, (min-width: 640px) 90vw, 100vw" prioritaire={v.cote === ''} />
+            <Photo src={v.src} position={v.position} sizes="(min-width: 1100px) 50rem, (min-width: 640px) 90vw, 130vw" prioritaire={v.cote === ''} />
           </div>
         ))}
       </div>
-      <figcaption class="seuil__legendes" aria-live="polite">
-        {legendes.map((l) => <a class="seuil__legende" data-legende={l.cote} href={l.href}>{l.texte} <span aria-hidden="true">→</span></a>)}
-      </figcaption>
-    </figure>
+      <div class="seuil__onglets" role="group" aria-label={fr('Choisir un côté de la maison')}>
+        {onglets.map((o) => (
+          <button type="button" class="seuil__onglet" data-choix={o.id} aria-pressed="false">
+            <span class="seuil__picto" aria-hidden="true"></span>
+            <span class="seuil__onglet-nom">{o.nom}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <p class="seuil__legendes" aria-live="polite">
+      {legendes.map((l) => <a class="seuil__legende" data-legende={l.cote} href={l.href}>{l.texte} <span aria-hidden="true">→</span></a>)}
+    </p>
   </div>
 
-  <div class="seuil__ligne">
-    <div class="seuil__onglets" role="group" aria-label={fr('Choisir un côté de la maison')}>
-      {onglets.map((o) => (
-        <button type="button" class="seuil__onglet" data-choix={o.id} aria-pressed="false">
-          <span class="seuil__picto" aria-hidden="true"></span>
-          <span class="seuil__onglet-nom">{o.nom}</span>
-          <span class="seuil__onglet-voir">{fr('voir en photo')}</span>
-        </button>
-      ))}
-    </div>
-    <Services categories={categories} titre={null} niveau="h2" detail={detail} class="seuil__services" />
-  </div>
+  <Services categories={categories} titre={null} niveau="h2" detail={detail} class="seuil__services" />
 </div>
 
 <script>
@@ -94,100 +91,111 @@ const onglets = categories.map((c) => ({ id: c.nom.toLowerCase(), nom: c.nom }))
   });
 </script>
 
-
 <style>
-  .seuil { --duree: 250ms; --courbe: cubic-bezier(0.6, 0, 0.2, 1); --trait: rgb(43 49 54 / 0.35); --deborde: 1.5rem;
-    display: grid; gap: calc(var(--u) * 3); grid-template-areas: 'texte' 'plan' 'ligne'; }
+  .seuil { --duree: 250ms; --courbe: cubic-bezier(0.6, 0, 0.2, 1); --trait: rgb(43 49 54 / 0.6); --ecart: 1.25rem; --depasse: 0.75rem;
+    display: grid; gap: calc(var(--u) * 2.5); grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'texte' 'onglets' 'dehors' 'dedans' 'plan'; }
   .seuil__texte { grid-area: texte; }
-  .seuil__plan { grid-area: plan; position: relative; }
-  .seuil__ligne { grid-area: ligne; }
+  .seuil__plan { grid-area: plan; display: contents; }
+  .seuil :global(.seuil__services) { display: contents; }
+  .seuil :global([data-categorie='dehors']) { grid-area: dehors; }
+  .seuil :global([data-categorie='dedans']) { grid-area: dedans; }
 
-  /* Le dessin au trait : le filet du haut et les deux montants dépassent du cadre, comme les traits de construction d'un plan ;
-     en bas, le plan mousse décalé (conservé, décision d10-06). */
-  .seuil__photo { position: relative; margin: 0; }
-  .seuil__photo::before, .seuil__photo::after { content: ''; position: absolute; pointer-events: none; }
-  .seuil__photo::before { inset: 0 calc(var(--deborde) * -1) auto; border-top: 1px solid var(--trait); }
-  .seuil__photo::after { inset: calc(var(--deborde) * -1) 0 auto; height: var(--deborde); border-inline: 1px solid var(--trait); }
-  .seuil__vues { position: relative; aspect-ratio: 4 / 3; overflow: clip; touch-action: pan-y; box-shadow: 0.75rem 0.75rem 0 rgb(63 90 45 / 0.22); }
+  /* L'objet du seuil : la photo et sa bascule, posés sur l'aplat mousse décalé (conservé) et tenus dans le cadre au trait. */
+  .seuil__objet { grid-area: plan; position: relative; display: grid; box-shadow: 0.75rem 0.75rem 0 rgb(63 90 45 / 0.22); }
+  .seuil__trait { position: absolute; inset: calc((var(--ecart) + var(--depasse)) * -1); pointer-events: none; z-index: 3;
+    --l: linear-gradient(var(--trait), var(--trait));
+    background: var(--l) 0 var(--depasse) / 100% 1.5px no-repeat, var(--l) 0 calc(100% - var(--depasse)) / 100% 1.5px no-repeat,
+      var(--l) var(--depasse) 0 / 1.5px 100% no-repeat, var(--l) calc(100% - var(--depasse)) 0 / 1.5px 100% no-repeat; }
+  .seuil__vues { position: relative; aspect-ratio: 4 / 3; overflow: clip; touch-action: pan-y; }
   .seuil__vue { position: absolute; inset: 0; opacity: 0; z-index: 1; }
   .seuil__vue[data-vue='dehors'] { clip-path: inset(0 100% 0 0); }
   .seuil__vue[data-vue='dedans'] { clip-path: inset(0 0 0 100%); }
   .seuil__vue :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .seuil[data-cote=''] [data-vue=''], .seuil[data-cote='dehors'] [data-vue='dehors'], .seuil[data-cote='dedans'] [data-vue='dedans'] { opacity: 1; clip-path: inset(0); z-index: 2; }
-  .seuil__legendes { display: grid; min-height: 2.25rem; padding-top: 1rem; align-items: end; justify-items: end; }
+
+  /* La bascule, collée sous la photo : deux moitiés égales, état actif en aplat mousse. */
+  .seuil__onglets { display: grid; grid-template-columns: 1fr 1fr; background: var(--c-fond); }
+  :global(html:not(.js)) .seuil__onglets { display: none; }
+  .seuil__onglet { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.5rem 0.75rem; border: 0; border-top: 2px solid var(--c-accent); background: rgb(63 90 45 / 0.08); color: var(--c-texte); font: inherit; cursor: pointer; }
+  .seuil__onglet + .seuil__onglet { border-left: 1px solid rgb(43 49 54 / 0.3); }
+  .seuil__onglet-nom { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .seuil__picto { width: 1rem; height: 1rem; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); flex: none; }
+  .seuil__onglet[data-choix='dedans'] .seuil__picto { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
+  .seuil__onglet[aria-pressed='true'] { background: var(--c-accent); color: var(--c-sur-accent); }
+  .seuil__onglet:focus-visible { outline-offset: -5px; }
+  .seuil__onglet[aria-pressed='true']:focus-visible { outline-color: var(--focus-accent); }
+  @media (hover: hover) { .seuil__onglet[aria-pressed='false']:hover { background: rgb(63 90 45 / 0.18); } }
+
+  .seuil__legendes { grid-area: plan; align-self: end; display: grid; margin: 0; translate: 0 calc(100% + var(--ecart) + var(--depasse) + 0.5rem); }
   :global(html:not(.js)) .seuil__legende:not([data-legende='']) { display: none; }
-  .seuil__legende { grid-area: 1 / 1; visibility: hidden; color: var(--c-texte); font-size: 1rem; text-decoration: none; }
+  .seuil__legende { grid-area: 1 / 1; min-height: 1.75rem; display: inline-flex; align-items: center; gap: 0.3em; visibility: hidden; justify-self: center; text-align: center; color: var(--c-texte); font-size: 0.9375rem; text-decoration: none; }
   .seuil__legende:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
   .seuil__legende span { color: var(--c-accent); }
   .seuil[data-cote=''] [data-legende=''], .seuil[data-cote='dehors'] [data-legende='dehors'], .seuil[data-cote='dedans'] [data-legende='dedans'] { visibility: visible; }
 
-  /* La ligne du seuil : onglets en tête des deux colonnes de services. */
-  .seuil__ligne { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: calc(var(--u) * 3); border-top: 1px solid var(--c-texte); }
-  .seuil__onglets { display: contents; }
-  :global(html:not(.js)) .seuil__onglet { pointer-events: none; }
-  .seuil__onglet { grid-row: 1; display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.5rem 0.9rem; border: 0; border-bottom: 2px solid var(--c-accent); background: none; color: var(--c-texte); font: inherit; text-align: left; cursor: pointer; }
-  .seuil__onglet[data-choix='dehors'] { grid-column: 1; }
-  .seuil__onglet[data-choix='dedans'] { grid-column: 2; }
-  .seuil__onglet-nom { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-  .seuil__onglet-voir { margin-inline-start: auto; font-size: 0.9375rem; color: var(--c-discret); }
-  :global(html:not(.js)) .seuil__onglet-voir, :global(html:not(.js)) .seuil__picto { display: none; }
-  .seuil__picto { width: 1rem; height: 1rem; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); flex: none; }
-  .seuil__onglet[data-choix='dedans'] .seuil__picto { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
-  .seuil__onglet[aria-pressed='true'] { background: var(--c-accent); color: var(--c-sur-accent); }
-  .seuil__onglet[aria-pressed='true'] .seuil__onglet-voir { color: var(--c-sur-accent); }
-  .seuil__onglet:focus-visible { outline-offset: -5px; }
-  .seuil__onglet[aria-pressed='true']:focus-visible { outline-color: var(--focus-accent); }
-  @media (hover: hover) { .seuil__onglet[aria-pressed='false']:hover { background: rgb(63 90 45 / 0.12); } }
-
-  .seuil :global(.seuil__services) { display: contents; }
-  .seuil :global(.services__categorie) { grid-row: 2; gap: 0; }
-  .seuil :global([data-categorie='dehors']) { grid-column: 1; }
-  .seuil :global([data-categorie='dedans']) { grid-column: 2; }
-  .seuil :global(.services__categorie-nom) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .seuil :global(.services__liste) { border-top: 0; column-gap: calc(var(--u) * 2.5); }
-  .seuil :global([data-categorie='dehors'] .services__liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .seuil :global([data-categorie='dedans'] .services__liste) { grid-template-columns: minmax(0, 1fr); }
-  .seuil :global(.services__item) { border-bottom: 1px solid var(--c-ligne); padding: 0.85rem 0.9rem 0.85rem 0; }
+  /* Les deux côtés : libellé avec le demi-cercle, puis les noms (h2 liés). */
+  .seuil :global(.services__categorie) { gap: 0; align-content: start; }
+  .seuil :global(.services__categorie-nom) { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--c-texte); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-texte); }
+  .seuil :global(.services__categorie-nom)::before { content: ''; width: 0.875rem; height: 0.875rem; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .seuil :global([data-categorie='dedans'] .services__categorie-nom)::before { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
+  .seuil :global(.services__liste) { border-top: 0; grid-template-columns: minmax(0, 1fr); }
+  .seuil :global(.services__item) { border-bottom: 1px solid var(--c-ligne); padding: 0.6rem 0; }
   .seuil :global(.services__lien) { padding: 0; min-height: 44px; align-content: center; }
   .seuil :global(.services__nom) { font-size: clamp(1.375rem, 1.1rem + 0.6vw, 1.75rem); line-height: 1.1; text-decoration: none; transition: color var(--duree); }
   .seuil :global(.services__nom)::after { content: '→'; font-family: var(--f-texte); font-size: 0.6em; color: var(--c-accent); display: inline-block; margin-inline-start: 0.4em; vertical-align: 0.15em; }
   .seuil :global(.services__lien:is(:hover, :focus-visible) .services__nom) { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
   .seuil :global(.services__ligne) { display: none; }
-  .seuil :global(.services__inclus) { font-size: 1rem; line-height: 1.4; color: var(--c-discret); margin-top: 0.3rem; }
-  /* Repos : les noms seuls (avec JS) ; le côté choisi déplie ses lignes, l'autre passe en brun pierre (6,9:1). */
-  :global(html.js) .seuil :global(.services__inclus) { display: none; }
+  .seuil :global(.services__inclus) { font-size: 0.9375rem; line-height: 1.4; color: var(--c-discret); margin: 0.2rem 0 0; }
+  /* Repos : les noms seuls (avec JS) ; le côté choisi déplie ses lignes (espace réservé : aucun décalage), l'autre passe en brun pierre. */
+  :global(html.js) .seuil :global(.services__inclus) { visibility: hidden; opacity: 0; }
   :global(html.js) .seuil[data-cote='dehors'] :global([data-categorie='dehors'] .services__inclus),
-  :global(html.js) .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__inclus) { display: block; }
+  :global(html.js) .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__inclus) { visibility: visible; opacity: 1; }
   .seuil[data-cote='dehors'] :global([data-categorie='dedans'] .services__nom),
   .seuil[data-cote='dedans'] :global([data-categorie='dehors'] .services__nom) { color: var(--c-discret); }
 
-  @media (max-width: 899px) {
-    .seuil { gap: calc(var(--u) * 2.5); --deborde: 0.75rem; }
-    .seuil__ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; }
-    .seuil__onglet { padding-inline: 0.75rem; }
-    .seuil__onglet[data-choix='dedans'] { border-left: 1px solid var(--c-ligne); }
-    .seuil__onglet-voir { display: none; }
-    .seuil :global(.services__categorie) { grid-column: 1 / -1 !important; }
-    .seuil :global([data-categorie='dedans']) { grid-row: 3; }
-    .seuil :global([data-categorie='dehors'] .services__liste) { grid-template-columns: minmax(0, 1fr); }
-    .seuil[data-cote='dedans'] :global([data-categorie='dedans']) { grid-row: 2; }
-    .seuil[data-cote='dedans'] :global([data-categorie='dehors']) { grid-row: 3; }
-    .seuil :global(.services__item) { padding-block: 0.55rem; }
+  /* Mobile et tablette : les onglets mènent la liste ; seuls les inclus du côté choisi prennent de la place. */
+  @media (max-width: 1099.98px) {
+    .seuil { --ecart: 0.75rem; --depasse: 0.5rem; }
+    .seuil__objet { display: contents; }
+    .seuil__onglets { grid-area: onglets; }
+    .seuil__vues { grid-area: plan; box-shadow: 0.5rem 0.5rem 0 rgb(63 90 45 / 0.22); }
+    .seuil__trait { display: none; }
+    .seuil__legendes { grid-area: legende; translate: none; margin-top: calc(var(--u) * -1.5); }
+    .seuil__legende { justify-self: start; text-align: left; }
+    .seuil :global(.services__categorie-nom) { display: none; }
+    .seuil :global(.services__item) { padding: 0.25rem 0; }
+    :global(html.js) .seuil :global(.services__inclus) { display: none; }
+    :global(html.js) .seuil[data-cote='dehors'] :global([data-categorie='dehors'] .services__inclus),
+    :global(html.js) .seuil[data-cote='dedans'] :global([data-categorie='dedans'] .services__inclus) { display: block; }
+    .seuil { grid-template-areas: 'texte' 'onglets' 'dehors' 'dedans' 'plan' 'legende'; row-gap: calc(var(--u) * 2); }
+    .seuil :global([data-categorie]) { margin-top: calc(var(--u) * -2); }
+    .seuil[data-cote='dedans'] { grid-template-areas: 'texte' 'onglets' 'dedans' 'dehors' 'plan' 'legende'; }
   }
-  @media (max-width: 639px) {
-    .seuil__vues { aspect-ratio: 3 / 2; }
-    .seuil__legendes { justify-items: start; }
+  @media (min-width: 640px) and (max-width: 1099.98px) {
+    .seuil :global([data-categorie='dehors'] .services__liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
+    .seuil :global([data-categorie='dedans'] .services__liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
+    .seuil__vues { max-height: 32rem; }
   }
+
+  /* Bureau : le seuil en trois colonnes, la porte au centre, les côtés tournés vers elle. */
   @media (min-width: 1100px) {
-    .seuil { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'texte plan' 'ligne ligne'; column-gap: calc(var(--u) * 5); row-gap: calc(var(--u) * 3.5); align-items: center; }
-    .seuil__vues { aspect-ratio: auto; height: clamp(20rem, calc(100svh - var(--entete-h) - 17rem), 34rem); }
+    .seuil { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'texte texte texte' 'dehors plan dedans';
+      column-gap: calc(var(--u) * 3 + var(--ecart) + var(--depasse)); row-gap: calc(var(--u) * 2 + var(--ecart) + var(--depasse)); align-items: start; }
+    .seuil__plan { display: grid; grid-area: plan; position: relative; }
+    .seuil__onglets { width: 0; min-width: 100%; }
+    .seuil__legendes { position: absolute; z-index: 4; inset: auto 0.5rem calc(3.25rem + 0.5rem); translate: none; justify-items: start; }
+    .seuil__legende { justify-self: start; text-align: left; font-size: 0.875rem; padding: 0.3rem 0.55rem; background: rgb(240 223 194 / 0.94); }
+    .seuil__vues { aspect-ratio: 3 / 4; height: clamp(17rem, min(52vh, calc(100svh - var(--entete-h) - 20rem)), 30rem); }
+    .seuil :global([data-categorie='dehors']) { text-align: right; }
+    .seuil :global([data-categorie='dehors'] .services__categorie-nom) { justify-content: flex-end; }
+    .seuil :global([data-categorie='dehors'] .services__lien) { justify-items: end; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .seuil__vue { transition: opacity 0s var(--duree), clip-path 0s var(--duree); }
     .seuil[data-cote=''] [data-vue=''] { transition: opacity var(--duree) ease; }
     .seuil[data-cote='dehors'] [data-vue='dehors'], .seuil[data-cote='dedans'] [data-vue='dedans'] { transition: clip-path var(--duree) var(--courbe); }
     .seuil__onglet { transition: color var(--duree), background-color var(--duree); }
-    :global(html.js) .seuil :global(.services__inclus) { animation: seuil-suite var(--duree) ease; }
+    :global(html.js) .seuil :global(.services__inclus) { transition: opacity var(--duree) ease, visibility 0s; }
   }
-  @keyframes seuil-suite { from { opacity: 0; translate: 0 -0.25rem; } }
 </style>

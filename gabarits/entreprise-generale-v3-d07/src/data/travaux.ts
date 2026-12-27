@@ -43,3 +43,57 @@ const R: Record<string, [string, string]> = {
 export const recitDe = (slug: string) => (R[slug] ?? []).map(fr);
 
 export const conseilDe = (slug: string) => (C[slug] ? fr(C[slug]) : null);
+
+// Retours EG v3-b (d07-02, d07-11) : « Le projet » dit le contexte en une phrase, sans reprendre un poste de la liste ;
+// l'état du chantier se dit sans parler des photos. Textes repris de la matière du même client (sujets d'actifs.json,
+// texte du dossier), aucun fait ajouté. [contexte, état en fin de reportage]
+const P: Record<string, [string, string]> = {
+  'annexe-bois-terrasse': ['Un volume à toit plat à ouvrir par de grandes baies sur le jardin.', 'L’annexe terminée s’ouvre par ses baies coulissantes sur sa terrasse dallée.'],
+  'annexe-brique-foncee': ['Une annexe en U à monter contre la maison, avec une grande ouverture courbe vers le jardin.', 'Le gros œuvre est terminé et le volume parementé ; les menuiseries restent à poser.'],
+  'maison-brique-baie-cintree': ['Une maison neuve en brique, avec une grande baie cintrée en façade.', 'La maison est fermée, menuiseries posées ; les abords sont encore en terre.'],
+  'batiment-en-pierre': ['Une ancienne grange en pierre et en brique, au milieu d’un jardin en friche, à rendre habitable.', 'La grange garde sa silhouette et prend un pignon vitré ; les abords restent à faire.'],
+  'abords-pierre-bleue': ['Les abords d’une maison : le côté rue, l’entrée et l’accès au garage.', 'De la rue à la porte d’entrée, l’allée, les marches et le pavage se suivent en pierre bleue.'],
+  'salle-de-bain-sous-toiture': ['Une salle de bain à loger sous la toiture, entre les pentes et les fenêtres de toit.', 'Sanitaires et carrelage sont posés ; le sol en panneaux bruts attend sa finition.'],
+  'garage-et-piscine': ['Un garage à construire contre la maison, et la plage d’une piscine enterrée.', 'Le garage monte sur sa dalle ; la piscine a sa plage finie.'],
+  'terrasses-et-allees': ['Des jardins autour de maisons en brique, chacun avec sa terrasse et ses passages.', 'Les terrasses sont finies, dont une sous une pergola à lames, et l’allée latérale en pierre bleue relie la façade au jardin.'],
+  'combles-amenages': ['Des combles sous fenêtres de toit et poutres anciennes, à transformer en pièces de vie.', 'Les pièces sous fenêtres de toit gardent leurs poutres apparentes et ouvrent sur une salle de bain.'],
+};
+export const contexteDe = (slug: string) => (P[slug] ? fr(P[slug][0]) : null);
+export const etatDe = (slug: string) => (P[slug] ? fr(P[slug][1]) : null);
+
+// Retours EG v3-b (d07-12) : vue de tête = l'ouvrage le plus abouti ; galerie dans l'ordre du chantier, chaque vue
+// légendée par sa phase (sujet d'actifs.json raccourci). Un chantier absent de la table garde l'ordre du dossier.
+export const TETE_DE: Record<string, string> = {
+  'terrasses-et-allees': 'terrasse-05.webp', 'batiment-en-pierre': 'transformation-03.webp', 'annexe-brique-foncee': 'annexe-02.webp',
+  'maison-brique-baie-cintree': 'neuf-01.webp', 'garage-et-piscine': 'garage-piscine-08.webp',
+};
+export const ORDRE_GALERIE: Record<string, string[]> = {
+  'annexe-brique-foncee': ['annexe-07', 'annexe-06', 'annexe-03', 'annexe-04'],
+  'maison-brique-baie-cintree': ['neuf-04', 'neuf-02', 'neuf-07', 'neuf-03'],
+  'abords-pierre-bleue': ['exterieur-03', 'exterieur-05', 'exterieur-04'],
+  'salle-de-bain-sous-toiture': ['sanitaire-08', 'sanitaire-04'],
+  'garage-et-piscine': ['garage-piscine-05', 'garage-piscine-04', 'garage-piscine-06', 'garage-piscine-07'],
+  'terrasses-et-allees': ['terrasse-07', 'terrasse-02', 'terrasse-03'],
+};
+const L: Record<string, string> = {
+  'annexe-07': 'Élévation en blocs et structure métallique', 'annexe-06': 'Portique en acier sous étais', 'annexe-03': 'Parement en brique foncée, volume d’angle', 'annexe-04': 'Le volume fermé, vu du jardin',
+  'neuf-04': 'Arche coffrée et armée', 'neuf-02': 'Pignon et porte de garage', 'neuf-07': 'Façade arrière, baies en retrait', 'neuf-03': 'Entrée encadrée de pierre bleue',
+  'exterieur-03': 'Perron et marches en pose', 'exterieur-05': 'Pavage devant le garage', 'exterieur-04': 'Marches et palier terminés',
+  'sanitaire-08': 'Meuble vasque et douche', 'sanitaire-04': 'Douche carrelée, mosaïque posée',
+  'garage-piscine-05': 'Terrassement et fouilles', 'garage-piscine-04': 'Fondations', 'garage-piscine-06': 'Dalle coulée', 'garage-piscine-07': 'Élévation en blocs',
+  'terrasse-07': 'Escalier et allée en pose', 'terrasse-02': 'Terrasse en dalles et gabions', 'terrasse-03': 'Terrasse sous pergola',
+};
+export const legendeDe = (p: string) => { const k = p.split('/').pop()!.replace(/\.\w+$/, ''); return L[k] ? fr(L[k]) : null; };
+export const rangGalerie = (slug: string, p: string) => { const o = ORDRE_GALERIE[slug]; const k = p.split('/').pop()!.replace(/\.\w+$/, ''); const i = o ? o.indexOf(k) : -1; return i < 0 ? 99 : i; };
+
+// Retours EG v3-b (d07-01) : déroulé propre à chaque service (étapes tirées de ses lignes « inclus » et des chantiers
+// du dossier, rédigées pour ce client) ; jamais le « Échange · Devis · Chantier » général. Sans entrée : pas de déroulé.
+const E: Record<string, [string, string][]> = {
+  'construction-neuve': [['Échange', 'Vous décrivez le terrain et le bâtiment voulu ; plans et photos du terrain aident à chiffrer.'], ['Le terrain', 'Terrassement de petite envergure, nivellement et égouttage préparent l’assise.'], ['La dalle', 'La dalle en béton reçoit ensuite les murs.'], ['Les murs', 'Blocs, briques, pierre, pierre bleue ou ossature bois, selon la façade voulue.']],
+  renovation: [['Échange', 'Vous décrivez le bâtiment et ce qu’il doit devenir ; quelques photos de l’existant suffisent pour commencer.'], ['La façade', 'Isolée, puis habillée d’un parement en pierre : sur la grange, le bâtiment garde sa silhouette.'], ['Les ouvertures', 'Les baies s’ouvrent dans les murs existants : le pignon de la grange a reçu un grand vitrage.'], ['L’aménagement', 'Sous les combles, sous-pentes fermées en plaques, murs enduits et parquet posé.']],
+  extensions: [['Échange', 'Vous décrivez l’annexe ou le garage voulu et sa place contre la maison.'], ['Le gros œuvre', 'Fondations, élévation en blocs et, si le projet le demande, structure métallique.'], ['Le toit et le parement', 'Toit plat, puis bardage bois ou parement de brique.'], ['Les abords', 'Terrasse ou dallage au pied du nouveau volume, quand le projet en prévoit.']],
+  'toiture-facade': [['Échange', 'Vous décrivez la toiture ou la façade à reprendre ; une photo de l’état actuel aide à cadrer la demande.'], ['L’isolation', 'Le toit ou les murs sont isolés d’abord : sur la grange, la façade est isolée avant son parement.'], ['La couverture', 'Toiture plate en couverture EPDM.'], ['Le bardage', 'Bardage en bois ou en Eternit pour finir la façade ; sur l’annexe, sous-face et angle en bois clair.']],
+  interieur: [['Échange', 'Vous décrivez la pièce, ce qui doit changer et ce qui reste en place.'], ['Le gros du travail', 'Isolation des murs et des sols, cloisons, faux plafonds et enduit des plaques.'], ['Les équipements', 'Douche à l’italienne, sanitaires et WC, escalier en béton, selon le projet.'], ['Les finitions', 'Pose et finitions de carrelage.']],
+  exterieur: [['Échange', 'Vous décrivez les abords, les accès et l’usage de la terrasse.'], ['Les murets', 'Murets en blocs ou en pierre, murs en gabion : ils bordent les allées et les terrasses.'], ['Les sols', 'Sur une membrane drainante, pavage, dallage ou pierre bleue ; terrasse en pierre, en klinkers ou en bois.'], ['Les abords', 'Abords de piscine et carport, quand le projet en compte.']],
+};
+export const etapesDu = (service: string) => (E[service] ? E[service].map(([titre, texte]) => ({ titre: fr(titre), texte: fr(texte), duree: null })) : null);

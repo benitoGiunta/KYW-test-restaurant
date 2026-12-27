@@ -13,7 +13,11 @@ import EnTete from '../components/EnTete.astro';
 import PiedSite from '../components/PiedSite.astro';
 import M1 from '../components/mouvement/M1.astro';
 import M2 from '../components/mouvement/M2.astro';
-import { site } from '../data/site';
+import { site, e } from '../data/site';
+// d10-06 : le nom composé en logotype (« Entreprise » en petites capitales au-dessus, le nom propre en grand).
+const motsNom = (e.nom ?? '').split(' ');
+const preNom = motsNom.length > 1 && /^entreprise$/i.test(motsNom[0]) ? motsNom[0] : null;
+const nomPropre = preNom ? motsNom.slice(1).join(' ') : e.nom;
 import { liens as liensDefaut, action as actionDefaut } from '../data/navigation';
 import { asset } from '../lib/url';
 import type { CodeM } from '../data/types';
@@ -55,7 +59,9 @@ import '../data/metier'; // libellés de réalisation unifiés sur le nom du ser
   </head>
   <body data-page={(seo as any).type}>
     <a class="evitement" href="#main">Aller au contenu</a>
-    <EnTete liens={liens} action={action} fond={fond} appeler={true} />
+    <EnTete liens={liens} action={action} fond={fond} appeler={true}>
+      <span slot="logo" class="logotype">{preNom && <span class="logotype__pre">{preNom}</span>}<span class="logotype__nom">{nomPropre}</span></span>
+    </EnTete>
     <main id="main" tabindex="-1">
       <slot />
     </main>

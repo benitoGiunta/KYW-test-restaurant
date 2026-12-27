@@ -1,110 +1,139 @@
 ---
-// Signature d12 : six bandes photo pleine largeur, groupées sous trois intertitres de catégorie.
-// Retours EG v3 (27/12/2026, validés) :
-// - d12-02 : de vrais rectangles pleine largeur, bords alignés, séparés par un joint régulier de 6 px blanc cassé ;
-//   l'alternance gauche / droite du texte est le seul rythme ;
-// - d12-03 : l'effet « bande active » (photo qui se découvre, bouton qui se remplit) est retiré : bandes fixes, tout est
-//   lisible au repos, sans JS ni CLS ;
-// - d12-05 : chaque catégorie s'ouvre sur un vrai intertitre (44 px, bleu franc, bas de casse) posé sur le blanc cassé ;
-// - d12-06 : seules les photos les plus nettes passent en bande pleine (≈ 62 vh, nom en très grand, dégradé sous la
-//   colonne de texte) ; les autres ont une bande basse (≈ 40 vh), photo dans un cadre à 58 % sous un léger voile ;
-// - d12-12 : sous 700 px, chaque service est une photo 4:3 pleine largeur, nom posé dessus sur un dégradé bleu nuit,
-//   toute la carte cliquable, sans bouton flèche.
+// Signature d12 : six bandes photo groupées sous trois intertitres de catégorie, nom du service en très grand, bande
+// centrale agrandie (cahier). Revue b (27/12/2026) :
+// - d12-02 : un seul traitement pour les six bandes : aplat bleu nuit, nom toujours à gauche, photo à droite sous un
+//   voile bleu uniforme, prolongée vers le texte par un dégradé bleu → transparent. La photo est bornée (55 %, 50rem au
+//   plus) parce que les meilleures vues d'ouvrages finis n'ont que 700 px de large : jamais agrandies au-delà de ×1,15 ;
+// - d12-01 : au repos, une bande ne montre que le nom ; la bande au centre de l'écran s'agrandit (la hauteur de son
+//   groupe est fixe : sa voisine se resserre, rien ne bouge autour) et révèle en fondu de 250 ms le résumé, trois travaux
+//   tirés de la fiche et le lien. Sans script, en mouvement réduit et sous 700 px, toutes les bandes sont ouvertes ;
+// - d12-03 : une vue nette d'ouvrage fini ou presque par service (data/photos.ts), cadrée sur le sujet.
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { categories } from '../data/categories';
-import { bande, bandePleine, cadrage } from '../data/photos';
+import { bande, cadrage } from '../data/photos';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+import type { Service } from '../data/types';
 
-const blocs = categories.map((c) => ({ ...c, liste: c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s) => !!s) }));
-let rang = 0;
+const blocs = categories.map((c) => ({ ...c, liste: c.services.map((id) => site.services?.find((s) => s.id === id)).filter((s): s is Service => !!s) }));
+// Trois travaux de la fiche du service (première partie de chaque ligne inclus), en une ligne.
+const travaux = (s: Service) => (s.inclus ?? []).slice(0, 3).map((x, i) => { const c = x.split(',')[0].trim(); return i ? c.charAt(0).toLowerCase() + c.slice(1) : c; }).join(' · ');
 ---
 <div class="bandes" data-bandes>
   {blocs.map((c) => (
     <section class="bandes__groupe" aria-labelledby={`cat-${c.id}`}>
       <div class="enveloppe"><h2 class="bandes__cat" id={`cat-${c.id}`}>{c.titre}</h2></div>
-      <ul class="bandes__liste">
-        {c.liste.map((s) => {
-          const pleine = bandePleine.has(s!.id);
-          return (
-            <li class:list={['bande', pleine ? 'bande--pleine' : 'bande--cadre', { 'bande--droite': rang++ % 2 === 1 }]}>
-              <div class="bande__scene">
-                <Photo src={bande[s!.id]} alt="" position={cadrage[s!.id]} class="bande__photo"
-                  sizes={pleine ? '100vw' : '(min-width: 900px) 58vw, (min-width: 700px) 100vw, calc(100vw - 2rem)'} />
+      <ul class="bandes__liste" style={`--n-bandes:${c.liste.length}`}>
+        {c.liste.map((s) => (
+          <li class="bande" data-bande>
+            <div class="bande__scene">
+              <Photo src={bande[s.id]} alt="" position={cadrage[s.id]} class="bande__photo" sizes="(min-width: 700px) min(55vw, 50rem), calc(100vw - 2rem)" />
+            </div>
+            <div class="enveloppe bande__texte">
+              <h3 class="bande__nom"><a class="bande__lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              <div class="bande__plus">
+                <div class="bande__plus-corps">
+                  {s.resume && <p class="bande__resume">{s.resume}</p>}
+                  {travaux(s) && <p class="bande__travaux">{fr(travaux(s))}</p>}
+                  <p class="bande__voir" aria-hidden="true">{fr('Voir ce service')} <span class="bande__fleche">→</span></p>
+                </div>
               </div>
-              <div class="enveloppe bande__texte">
-                <h3 class="bande__nom">{s!.nom}</h3>
-                {s!.resume && <p class="bande__resume">{s!.resume}</p>}
-                <a class="bande__lien" href={u(`/services/${s!.id}/`)} aria-label={fr(`Voir ce service : ${s!.nom}`)}><span class="bande__lien-txt">{fr('Voir ce service')}</span><span class="bande__fleche" aria-hidden="true">→</span></a>
-              </div>
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
       </ul>
     </section>
   ))}
 </div>
 
+<script>
+  // La bande dont la position de repos est la plus proche du centre de l'écran devient active (calcul sur la position
+  // de repos : la bande qui grandit ne déplace pas le choix). Rien sous 700 px ni en mouvement réduit (tout est ouvert).
+  const racine = document.querySelector<HTMLElement>('[data-bandes]');
+  const mq = matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)');
+  if (racine) {
+    const listes = [...racine.querySelectorAll<HTMLElement>('.bandes__liste')];
+    let attente = 0;
+    const maj = () => {
+      attente = 0;
+      const bandes = [...racine.querySelectorAll<HTMLElement>('[data-bande]')];
+      if (!mq.matches) { bandes.forEach((b) => b.removeAttribute('data-actif')); return; }
+      const mi = innerHeight / 2; let meilleure: HTMLElement | null = null; let d = Infinity;
+      for (const l of listes) {
+        const q = l.getBoundingClientRect(); const items = [...l.children] as HTMLElement[]; const h = q.height / items.length;
+        items.forEach((b, i) => { const c = q.top + h * (i + 0.5); const e = Math.abs(c - mi); if (e < d) { d = e; meilleure = b; } });
+      }
+      const seuil = innerHeight * 0.3;
+      bandes.forEach((b) => b.toggleAttribute('data-actif', b === meilleure && d < seuil));
+    };
+    const demander = () => { if (!attente) attente = requestAnimationFrame(maj); };
+    addEventListener('scroll', demander, { passive: true }); addEventListener('resize', demander); mq.addEventListener('change', demander);
+    racine.classList.add('bandes--vivantes'); maj();
+  }
+</script>
+
 <style>
   .bandes { background: var(--casse); padding-bottom: 6px; }
-  /* d12-05 : intertitre de catégorie, 44 px, 88 px d'air au-dessus, 28 px en dessous. */
-  .bandes__cat { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(1.25rem, 2vw, 1.75rem); font-size: clamp(2rem, 1.2rem + 1.7vw, 2.75rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: var(--bleu); }
-  .bandes__liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bandes__cat { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(1.25rem, 2vw, 1.75rem); font-size: clamp(1.625rem, 1rem + 1.6vw, 2.5rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: var(--bleu); }
+  .bandes__liste { display: flex; flex-direction: column; gap: 6px; }
   .bande > * { min-width: 0; }
 
   .bande { --n: 19 37 110; position: relative; display: grid; align-items: center; overflow: clip; isolation: isolate; background: var(--nuit); color: #fff; --focus: #fff; }
   .bande__scene { position: absolute; inset: 0; z-index: -2; }
   .bande :global(.bande__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .bande__texte { display: grid; gap: 0.9rem; justify-items: start; padding-block: 2.5rem; }
-  .bande__nom { line-height: 0.98; letter-spacing: -0.025em; overflow-wrap: normal; hyphens: manual; text-wrap: balance; }
-  .bande__resume { font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.3125rem); font-weight: 500; line-height: 1.4; max-width: 30ch; }
+  .bande__texte { display: grid; justify-items: start; padding-block: 2rem; }
+  .bande__nom { line-height: 0.98; letter-spacing: -0.025em; overflow-wrap: normal; hyphens: manual; text-wrap: balance; font-weight: 800; }
+  .bande__lien { color: #fff; text-decoration: none; }
   /* Toute la bande est cliquable : la zone du lien couvre la bande. */
-  .bande__lien { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; font-size: 1.125rem; font-weight: 700; color: #fff; text-decoration: none; }
   .bande__lien::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-  .bande__lien-txt { text-decoration: underline; text-decoration-color: var(--clair); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-  .bande__fleche { color: var(--clair); transition: translate 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .bande:hover .bande__fleche, .bande:focus-within .bande__fleche { translate: 4px 0; }
-  .bande:hover .bande__lien-txt { text-decoration-thickness: 3px; }
   .bande__lien:focus-visible { outline: none; }
   .bande__lien:focus-visible::after { outline: 3px solid #fff; outline-offset: -6px; }
+  .bande__plus { display: grid; grid-template-rows: 1fr; }
+  .bande__plus-corps { overflow: hidden; display: grid; gap: 0.6rem; padding-top: 0.9rem; }
+  .bande__resume { font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem); font-weight: 500; line-height: 1.4; max-width: 34ch; }
+  .bande__travaux { font-size: 1rem; line-height: 1.4; color: #d5dcf8; max-width: 44ch; }
+  .bande__voir { display: inline-flex; align-items: center; gap: 0.5em; font-size: 1.0625rem; font-weight: 700; text-decoration: underline; text-decoration-color: var(--clair); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .bande__fleche { color: var(--clair); transition: translate 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bande:hover .bande__fleche, .bande:focus-within .bande__fleche { translate: 4px 0; }
 
   @media (min-width: 700px) {
-    .bande--droite .bande__texte { justify-items: end; text-align: right; }
-    /* Bande pleine : photo sur toute la bande, dégradé limité à la colonne de texte, nom en très grand (5,4 vw). */
-    .bande--pleine { min-height: max(62svh, 30rem); }
-    .bande--pleine::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(to right, rgb(var(--n) / 0.92), rgb(var(--n) / 0.78) 34%, rgb(var(--n) / 0) 58%); }
-    .bande--pleine.bande--droite::before { background: linear-gradient(to left, rgb(var(--n) / 0.92), rgb(var(--n) / 0.78) 34%, rgb(var(--n) / 0) 58%); }
-    .bande--pleine .bande__texte > * { max-width: min(46vw, 40rem); }
-    .bande--pleine .bande__nom { font-size: clamp(2.75rem, 5.4vw, 5.25rem); }
-    /* Bande cadre : texte sur l'aplat bleu nuit (42 %), photo dans un cadre à 58 % sous un léger voile. */
-    .bande--cadre { min-height: max(40svh, 22rem); }
-    .bande--cadre .bande__scene { left: 42%; }
-    .bande--cadre.bande--droite .bande__scene { left: 0; right: 42%; }
-    .bande--cadre .bande__scene::after { content: ''; position: absolute; inset: 0; background: rgb(var(--n) / 0.14); }
-    .bande--cadre .bande__texte { --decal: max(var(--marge), (100vw - var(--largeur)) / 2); }
-    .bande--cadre .bande__texte > * { max-width: calc(42vw - var(--decal) - 2.5rem); }
-    .bande--cadre .bande__nom { font-size: clamp(2rem, 1rem + 2.4vw, 3.5rem); }
+    /* Un seul traitement : photo à droite (55 %, 50rem au plus) sous un voile bleu, fondue vers le texte. */
+    .bande { min-height: 21rem; }
+    .bande__scene { left: auto; width: min(55%, 50rem); }
+    .bande__scene::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to right, rgb(var(--n)) 0%, rgb(var(--n) / 0.55) 22%, rgb(var(--n) / 0.18) 45%, rgb(var(--n) / 0.18) 100%); }
+    .bande__texte > * { max-width: calc(100% - min(55%, 50rem) + var(--marge)); }
+    .bande__nom { font-size: clamp(2.25rem, 1rem + 2.9vw, 4rem); max-width: min(13ch, calc(100% - min(55vw, 50rem) + var(--marge) - 1.5rem)); }
+    /* Bande centrale agrandie (avec script, hors mouvement réduit) : groupe à hauteur fixe, la bande active prend la place. */
+    :global(.bandes--vivantes) .bandes__liste { height: calc(var(--n-bandes) * 21rem + (var(--n-bandes) - 1) * 6px); }
+    :global(.bandes--vivantes) .bande { flex: 1 1 0; min-height: 0; transition: flex-grow 450ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    :global(.bandes--vivantes) .bande[data-actif] { flex-grow: 1.7; }
+    :global(.bandes--vivantes) .bande__plus { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 250ms ease, opacity 250ms ease, visibility 0s 250ms; }
+    :global(.bandes--vivantes) .bande[data-actif] .bande__plus { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 250ms ease, opacity 250ms ease 100ms, visibility 0s; }
+  }
+  @media (min-width: 700px) and (prefers-reduced-motion: reduce) {
+    :global(.bandes--vivantes) .bandes__liste { height: auto; }
+    :global(.bandes--vivantes) .bande { flex: none; min-height: 21rem; }
+    :global(.bandes--vivantes) .bande__plus { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+    .bande__fleche { transition: none; }
   }
   @media (min-width: 700px) and (max-width: 1023.98px) {
-    .bande--pleine .bande__texte > * { max-width: 62vw; }
-    .bande--pleine::before { background: linear-gradient(to right, rgb(var(--n) / 0.92), rgb(var(--n) / 0.8) 48%, rgb(var(--n) / 0) 80%); }
-    .bande--pleine.bande--droite::before { background: linear-gradient(to left, rgb(var(--n) / 0.92), rgb(var(--n) / 0.8) 48%, rgb(var(--n) / 0) 80%); }
+    .bande__nom { font-size: clamp(1.875rem, 1rem + 2.4vw, 2.5rem); }
+    .bande__resume { max-width: 26ch; }
+    .bande__travaux { display: none; }
   }
-  /* d12-12 : sous 700 px, une photo 4:3 pleine largeur par service, nom posé dessus en pied sur un dégradé bleu nuit. */
+  /* Sous 700 px : une photo 4:3 pleine largeur par service, nom et résumé posés dessus sur un dégradé bleu nuit. */
   @media (max-width: 699.98px) {
     .bandes__cat { padding-block: 2.5rem 1rem; }
     .bandes__liste { gap: 1rem; padding-inline: var(--marge); }
     .bande { aspect-ratio: 4 / 3; min-height: 0; align-items: end; }
     .bande::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background: linear-gradient(to top, rgb(var(--n) / 0.94), rgb(var(--n) / 0.72) 42%, rgb(var(--n) / 0) 72%); }
-    .bande__texte.enveloppe { width: auto; margin: 0; padding: 1rem 1rem 1.1rem; gap: 0.35rem; }
+    .bande__texte.enveloppe { width: auto; margin: 0; padding: 1rem 1rem 1.1rem; }
     .bande__nom { font-size: clamp(1.625rem, 7.6vw, 1.875rem); line-height: 1.02; }
+    .bande__plus-corps { padding-top: 0.35rem; }
     .bande__resume { font-size: 1rem; line-height: 1.35; max-width: none; }
-    .bande__lien { position: static; min-height: 0; }
-    .bande__lien-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .bande__fleche { display: none; }
+    .bande__travaux, .bande__voir { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .bande__fleche { transition: none; } }
 </style>
