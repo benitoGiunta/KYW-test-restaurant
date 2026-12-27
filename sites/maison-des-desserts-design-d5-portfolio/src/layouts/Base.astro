@@ -1,0 +1,119 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/19-logo.png';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { R, nom, tel, telHref, adresse, horairesLigne, boutique, instagram, facebook, itineraire, geo } from '../data.js';
+
+interface Props { titre: string; description: string; page: string; sombre?: boolean }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lien = (p: string) => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+const pages = [
+  { cle: 'salon', label: 'Le salon', href: lien('salon/') },
+  { cle: 'comptoir', label: 'Le comptoir', href: lien('comptoir/') },
+  { cle: 'maison', label: 'La maison', href: lien('maison/') },
+  { cle: 'infos', label: 'Infos', href: lien('infos/') },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': ['Restaurant', 'Bakery'],
+  name: nom,
+  url: new URL(base, Astro.site).href,
+  image: ogImage,
+  telephone: '+32 81 22 74 51',
+  email: R.email,
+  servesCuisine: ['Pâtisserie', 'Salon de thé'],
+  address: { '@type': 'PostalAddress', streetAddress: `Rue Haute Marcelle ${R.adresse.numero}`, postalCode: R.adresse.cp, addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],
+  sameAs: [instagram, facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="L'entremets rouge de La Maison des Desserts et son étiquette" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1c1a19" />
+  <link rel="icon" href={lien('favicon.svg')} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
+  <link rel="preload" href={lien('fonts/bodoni-moda-500.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={lien('fonts/hanken-grotesk.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:"Bodoni Moda";src:url(${lien('fonts/bodoni-moda-500.woff2')}) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Hanken Grotesk";src:url(${lien('fonts/hanken-grotesk.woff2')}) format("woff2");font-weight:400 600;font-display:swap}`} />
+  <link rel="expect" href="#titre-page" blocking="render" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={base} aria-label={`${nom}, accueil`}>
+      <Image src={logo} alt="" width={132} height={60} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {pages.map((p) => (
+          <li><a class:list={['nav-lien', { 'est-courant': page === p.cle }]} href={p.href} aria-current={page === p.cle ? 'page' : undefined}>{p.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="entete__action" href={boutique} rel="noopener">Commander<span class="ext" aria-hidden="true"> ↗</span><span class="sr">(boutique en ligne, nouvelle page du site de la maison)</span></a>
+    <details class="menu">
+      <summary class="entete__commande">Menu</summary>
+      <ul>
+        <li><a class="nav-lien" href={base}>Accueil</a></li>
+        {pages.map((p) => (<li><a class:list={['nav-lien', { 'est-courant': page === p.cle }]} href={p.href}>{p.label}</a></li>))}
+      </ul>
+    </details>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied semelle-haut">
+    <div class="pied__grille">
+      <div class="pied__marque">
+        <Image src={logo} alt={nom} width={198} height={90} />
+        <p>{R.baseline}.</p>
+      </div>
+      <div class="pied__infos">
+        <p><a class="lien" href={itineraire} rel="noopener">{adresse}<span aria-hidden="true"> ↗</span></a></p>
+        <p>{horairesLigne}</p>
+        <p><a class="lien" href={telHref}>{tel}</a></p>
+      </div>
+      <ul class="pied__pages">
+        <li><a class="lien" href={base}>Accueil</a></li>
+        {pages.map((p) => <li><a class="lien" href={p.href}>{p.label}</a></li>)}
+      </ul>
+      <div class="pied__action">
+        <a class="bouton bouton--principal" href={boutique} rel="noopener">Commander en ligne<span aria-hidden="true"> ↗</span></a>
+        <p class="pied__reseaux"><a class="lien" href={instagram} rel="noopener">Instagram<span aria-hidden="true"> ↗</span></a> <a class="lien" href={facebook} rel="noopener">Facebook<span aria-hidden="true"> ↗</span></a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>
+    // Ferme le menu mobile après un choix ; le menu fonctionne sans JS (details).
+    document.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Baran from '../components/Baran.astro';
+import Appel from '../components/Appel.astro';
+import barquette from '../assets/photos/09-plateau-barquette.jpg';
+import { tel, telHref, adresse, itineraire, horairesPhrase, codesPostaux, seuilLivraison, remiseEmporter, paiements, commande } from '../data.js';
+
+const cash = paiements.filter((p) => /^cash/i.test(p)).map((p) => p.replace(/^cash\s*/i, ''));
+const cartes = paiements.filter((p) => !/^cash/i.test(p));
+---
+<Base titre="Infos pratiques · Yayami Sushi, rue de Bruxelles 15, Namur" description="Adresse, heures d’ouverture, téléphone, zone de livraison et moyens de paiement de Yayami Sushi à Namur." og="infos" page="infos">
+  <section class="infos-ouverture" aria-labelledby="titre-page">
+    <div class="enveloppe">
+      <div class="barquette plan">
+        <div class="case plan__ilot plan__ilot--texte">
+          <h1 id="titre-page" class="titre-page">{adresse.rue} {adresse.numero}, à {adresse.commune}</h1>
+          <p class="chapeau">{adresse.cp} {adresse.commune}. La commande se prend en ligne ou par téléphone, puis se retire sur place ou se fait livrer.</p>
+          <a class="lien-texte" href={itineraire} target="_blank" rel="noopener">Ouvrir l’itinéraire<span class="externe" aria-hidden="true">↗</span><span class="sr">(OpenStreetMap, nouvel onglet)</span></a>
+        </div>
+        <div class="case plan__ilot plan__ilot--photo">
+          <Picture class="amateur" src={barquette} alt="Barquette noire de maki et california à l’avocat et à la mangue, avec wasabi" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960]} sizes="(min-width: 900px) 30vw, 60vw" loading="eager" />
+        </div>
+        <div class="case plan__ilot plan__ilot--haut" aria-hidden="true"></div>
+        <div class="plan__rue" role="img" aria-label={`Plan stylisé : Yayami Sushi au numéro ${adresse.numero} de la ${adresse.rue}`}><span>{adresse.rue}</span></div>
+        <div class="case plan__ilot plan__ilot--ici">
+          <span class="plan__repere" aria-hidden="true"></span>
+          <span class="plan__num">n°&nbsp;{adresse.numero}</span>
+        </div>
+        <div class="case plan__ilot" aria-hidden="true"></div>
+        <div class="case plan__ilot" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="numero" aria-labelledby="numero-titre">
+    <Baran couleur="var(--color-saumon)" graine={31} />
+    <div class="enveloppe numero__grille">
+      <h2 id="numero-titre" class="sous-titre numero__label">Pour commander par téléphone</h2>
+      <a class="numero__tel" href={telHref}>{tel}</a>
+      <p class="numero__heures">{horairesPhrase}</p>
+    </div>
+  </section>
+
+  <section class="livraison page-claire" id="livraison" aria-labelledby="livraison-titre">
+    <Baran couleur="var(--color-riz)" graine={37} />
+    <div class="enveloppe">
+      <h2 id="livraison-titre" class="titre">Livrée gratuitement dès {seuilLivraison}&nbsp;€ dans {codesPostaux.length} codes postaux</h2>
+      <div class="livraison__grille">
+        <ul class="barquette livraison__codes" role="list" aria-label="Codes postaux livrés">
+          {codesPostaux.map((c) => <li class="case livraison__code">{c}</li>)}
+          <li class="case case--saumon livraison__remise"><span>−{remiseEmporter}&nbsp;%</span> en venant chercher sur place</li>
+        </ul>
+      </div>
+      <dl class="paiement">
+        <div class="paiement__ligne"><dt>En espèces</dt><dd>{cash.join(' et ')}</dd></div>
+        <div class="paiement__ligne"><dt>Par carte</dt><dd>{cartes.join(', ')}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <Appel titre="Tout est prêt pour commander" texte="Passez par la boutique en ligne, ou appelez le restaurant aux heures d’ouverture." graine={41} conditions={false} />
+</Base>

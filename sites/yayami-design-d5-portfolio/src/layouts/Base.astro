@@ -1,0 +1,103 @@
+---
+import { existsSync, statSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Couvercle from '../components/Couvercle.astro';
+import Pied from '../components/Pied.astro';
+import BarreMobile from '../components/BarreMobile.astro';
+import { nom, tel, telHref, adresse, geo, commande, horairesSchema } from '../data.js';
+
+interface Props { titre: string; description: string; og: string; page?: string }
+const { titre, description, og, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+
+// R19 : livraison bloquante, le build échoue s'il manque un élément.
+const racines = [join(process.cwd(), 'sites/yayami-design-d5-portfolio'), process.cwd()];
+const racine = racines.find((r) => existsSync(join(r, 'public/og')));
+if (!racine) throw new Error('R19 : dossier public/og introuvable');
+const manque = [];
+for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', `og/${og}.jpg`]) if (!existsSync(join(racine, 'public', f))) manque.push(f);
+if (!existsSync(join(racine, 'src/pages/404.astro'))) manque.push('404.astro');
+const polices = readdirSync(join(racine, 'public/fonts')).filter((f) => f.endsWith('.woff2'));
+const poids = polices.reduce((t, f) => t + statSync(join(racine, 'public/fonts', f)).size, 0);
+if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 Ko`);
+if (!titre || !description) manque.push('titre ou description');
+if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
+
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href,
+  telephone: '+32 ' + tel.replace(/^0/, ''), servesCuisine: 'Japonaise', hasMenu: new URL(`${base}carte/`, Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesSchema.map(([o, c]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: o, closes: c })),
+  potentialAction: { '@type': 'OrderAction', target: commande },
+};
+const fontes = `
+@font-face{font-family:'Unbounded';src:url('${base}fonts/unbounded.woff2') format('woff2');font-weight:500 800;font-display:swap}
+@font-face{font-family:'Zen Old Mincho';src:url('${base}fonts/zenoldmincho-4.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Zen Old Mincho';src:url('${base}fonts/zenoldmincho-7.woff2') format('woff2');font-weight:700;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#0d0d0e" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/unbounded.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/zenoldmincho-4.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <Couvercle page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+  <BarreMobile />
+  <script>
+    // Révélation au défilement liée à l'objet : chaque case « reçoit » son contenu (R10).
+    const aReveler = document.querySelectorAll('.menus-plateau__lien, .eclatee__case > *, .livraison__code, .rubrique > *, .coupelles__rang > .coupelle');
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revele'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+      aReveler.forEach((el, i) => { el.style.setProperty('--i', String(i % 4)); el.classList.add('a-reveler'); io.observe(el); });
+    }
+    // CTA collant mobile : masqué quand un appel principal est déjà à l'écran (R16).
+    const barre = document.querySelector('.barre-mobile');
+    const ciblesCta = document.querySelectorAll('[data-cta-principal]');
+    if (ciblesCta.length && 'IntersectionObserver' in window) {
+      const visibles = new Set();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => (e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
+        barre?.classList.toggle('est-masquee', visibles.size > 0);
+        document.body.classList.toggle('cta-visible', visibles.size > 0);
+      });
+      ciblesCta.forEach((c) => io.observe(c));
+    }
+  </script>
+</body>
+</html>

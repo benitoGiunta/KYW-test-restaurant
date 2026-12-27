@@ -1,0 +1,98 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import salle from '../../../../data/restaurants/pizzeria-doria/photos/01-salle-des-coffres.jpg';
+import { telLien, commande, adresse, plat, prix, nbLignes, midis, avis } from '../lib/data.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tires = [
+  { famille: 'Pizzas', nom: 'Margherita' },
+  { famille: 'Pizzas', nom: 'Doria' },
+  { famille: 'Pasta', nom: 'Lasagna (maison)' },
+  { famille: 'Glaces et desserts', nom: 'Tiramisu (maison)' },
+].map((t) => ({ ...t, ...plat(t.famille, t.nom) }));
+const coffre = avis.find((a) => /coffre de banque/.test(a.texte));
+const moisFr = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const quandAvis = `${moisFr[+coffre.date.slice(5, 7) - 1]} ${coffre.annee}`;
+const citation = coffre.texte.split('. ')[0] + '.';
+---
+<Base titre="Pizzeria Doria · Pizzas dans la salle des coffres, Malonne" description="Pizzas, pâtes fraîches et cuisine italienne dans la salle des coffres d’une ancienne banque de Malonne. Réservation par téléphone." page="accueil">
+  <section class="scene mur" aria-labelledby="titre">
+    <div class="scene__grille">
+      <h1 class="scene__titre" id="titre"><span>Pizzeria</span><span>Doria</span></h1>
+      <figure class="casier-ouvert scene__photo">
+        <div class="porte" aria-hidden="true"></div>
+        <div class="photo">
+          <Picture src={salle} formats={['avif', 'webp']} widths={[320, 427, 640]} sizes="(min-width: 1001px) 400px, 60vw" alt="La salle des coffres : tables en bois et chaises noires entre deux murs de casiers d’acier" loading="eager" fetchpriority="high" />
+        </div>
+      </figure>
+      <div class="scene__texte">
+        <p class="plaque scene__adresse">{adresse.rue}</p>
+        <p class="chapeau">Pizzas, pâtes et cuisine italienne, servies dans la salle des coffres d’une ancienne banque restaurée.</p>
+        <p class="actions">
+          <a class="bouton" href={telLien}>Appeler pour réserver</a>
+          <a class="lien" href={commande} rel="noopener" target="_blank">Commander à emporter<span class="ext" aria-label=" (nouvel onglet)">↗</span></a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiroirs sombre mur mur--sombre" aria-labelledby="t-tiroirs">
+    <div class="conteneur tiroirs__tete">
+      <h2 id="t-tiroirs">Quatre tiroirs à ouvrir avant la carte</h2>
+      <a class="lien" href={`${base}carte/`}>Les {nbLignes} lignes de la carte</a>
+    </div>
+    <ol class="tiroirs__liste">
+      {tires.map((t) => (
+        <li class="tiroir">
+          <div class="tiroir__facade" aria-hidden="true">
+            <span class="plaque">{t.famille === 'Glaces et desserts' ? 'Dessert' : t.famille === 'Pasta' ? 'Pâtes' : 'Pizza'}</span>
+            <span class="tiroir__boutons"><i></i><i></i></span>
+          </div>
+          <div class="tiroir__corps">
+            <h3 class="tiroir__nom">{t.nom.replace(' (maison)', ' maison')}</h3>
+            {t.desc && <p class="tiroir__desc">{t.desc}</p>}
+          </div>
+          <span class="prix">{prix(t.prix)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="citation bois" aria-label="Avis d’un client">
+    <div class="conteneur">
+      <blockquote>
+        <p>« {citation} »</p>
+        <cite>Avis Tripadvisor, {quandAvis}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-midis">
+    <div class="conteneur">
+      <h2 id="t-midis">Le midi, des cornets de pâtes à 5 €</h2>
+      <p class="intro" style="margin-top:18px">{midis.quand}, Doria prépare des cornets de pâtes et des paninis maison.</p>
+      <div class="registre">
+        <div>
+          <h3>Cornets de pâtes</h3>
+          <dl>{midis.cornets.map((c) => <div class="registre__ligne"><dt class="prix">{prix(c.prix)}</dt><dd>{c.choix}</dd></div>)}</dl>
+        </div>
+        <div>
+          <h3>Paninis maison</h3>
+          <dl>{midis.paninis.map((c) => <div class="registre__ligne"><dt class="prix">{prix(c.prix)}</dt><dd>{c.choix}</dd></div>)}</dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="joint mur" aria-hidden="true"></div>
+  <section class="appel" aria-labelledby="t-appel">
+    <div class="conteneur appel__grille">
+      <div>
+        <h2 id="t-appel">Une table au coffre ? Un appel suffit.</h2>
+        <p>Doria prend les réservations par téléphone.</p>
+      </div>
+      <a class="bouton" href={telLien}>Appeler pour réserver</a>
+    </div>
+  </section>
+</Base>

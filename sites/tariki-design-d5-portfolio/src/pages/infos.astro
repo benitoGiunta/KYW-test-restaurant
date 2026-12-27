@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import { d, tel, telHref, adresse, itineraire, reservation, instagram, instagramNom, horaires } from '../lib/donnees';
+const nomJour = (j: string) => j[0].toUpperCase() + j.slice(1);
+---
+<Base page="infos" titre="Venir · horaires, adresse et réservation · Tariki, Namur" description="Tariki, rue de l'Ouvrage 2 à 5000 Namur. Ouvert le soir du lundi au samedi et le midi du mercredi au samedi. Téléphone +32 492 92 18 39.">
+  <section class="venir papier dechire vers-charbon" aria-labelledby="titre-venir">
+    <div class="venir__texte">
+      <h1 id="titre-venir">Rue de l'Ouvrage&nbsp;2, à&nbsp;Namur</h1>
+      <p class="venir__tel-label">Pour réserver ou poser une question</p>
+      <a class="venir__tel num" href={telHref}>{tel}</a>
+      <div class="venir__actions">
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver en ligne<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+        <a href={`mailto:${d.email}`}>{d.email}</a>
+      </div>
+    </div>
+    <figure class="plan" aria-labelledby="plan-legende">
+      <svg class="plan__dessin" viewBox="0 0 520 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path class="plan__rue" d="M-10 300 C 120 290, 220 250, 300 240 S 470 228, 540 214" />
+        <text class="plan__nom-rue"><textPath href="#rue-texte" startOffset="12%">Rue de l'Ouvrage</textPath></text>
+        <path id="rue-texte" d="M-10 276 C 120 266, 220 226, 300 216 S 470 204, 540 190" fill="none" />
+        <use href="#picto-flamme" x="276" y="92" width="58" height="81" class="plan__flamme" />
+        <path class="plan__pointe" d="M305 176 L305 232" />
+        <circle class="plan__point" cx="305" cy="238" r="7" />
+      </svg>
+      <figcaption id="plan-legende" class="plan__legende">
+        <span class="plan__adresse">{adresse}</span>
+        <a href={itineraire} rel="noopener" target="_blank">Itinéraire<span class="ext" aria-hidden="true">↗</span><span class="sr">(Google Maps, nouvel onglet)</span></a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="semaine charbon dechire vers-papier" aria-labelledby="titre-semaine">
+    <div class="semaine__tete">
+      <h2 id="titre-semaine">Le feu s'allume six soirs sur sept</h2>
+      <span class="onglet">Venir</span>
+    </div>
+    <table class="grille">
+      <caption class="sr">Horaires d'ouverture de Tariki, par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((h) => (
+          <tr data-jour={h.jour} class={h.ferme ? 'ferme' : ''}>
+            <th scope="row">{nomJour(h.jour)}</th>
+            {h.ferme ? (
+              <td colspan="2" class="grille__ferme">Fermé</td>
+            ) : (
+              <>
+                <td class={h.midi ? 'num' : 'vide'}>{h.midi ?? <span><span aria-hidden="true">–</span><span class="sr">pas de service</span></span>}</td>
+                <td class={h.soir ? 'num' : 'vide'}>{h.soir ?? <span><span aria-hidden="true">–</span><span class="sr">pas de service</span></span>}</td>
+              </>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section papier suivre" aria-labelledby="titre-suivre">
+    <div class="appel">
+      <h2 id="titre-suivre">Le chemin continue sur Instagram</h2>
+      <div class="appel__actions">
+        {instagram && <a class="suivre__ig" href={instagram} rel="noopener" target="_blank">{instagramNom}<span class="ext" aria-hidden="true">↗</span><span class="sr">(Instagram, nouvel onglet)</span></a>}
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .venir { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: stretch; padding: 48px var(--marge) 110px; }
+  .venir h1 { font-size: clamp(44px, 5vw, 76px); line-height: 1; max-width: 13ch; }
+  .venir__tel-label { margin: 40px 0 4px; font-weight: 600; }
+  .venir__tel {
+    display: inline-block; font: 400 clamp(52px, 8vw, 124px)/1 var(--font-affiche-xl), serif; letter-spacing: -0.02em;
+    color: var(--color-braise); background: none !important; padding: 0;
+    transition: color 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  @media (hover: hover) { .venir__tel:hover { color: var(--color-encre) !important; transform: translateX(6px); } }
+  .venir__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
+  .plan { display: flex; flex-direction: column; justify-content: space-between; margin: 0; background: var(--color-ocre); padding: 24px 24px 28px; clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); }
+  .plan__dessin { display: block; width: 100%; flex: 1; min-height: 0; max-height: 420px; }
+  .plan__rue { fill: none; stroke: var(--color-papier); stroke-width: 34; stroke-linecap: round; }
+  .plan__nom-rue { font: 600 17px var(--font-etiquette), sans-serif; letter-spacing: .06em; fill: var(--color-encre); }
+  .plan__flamme { color: var(--color-encre); }
+  .plan__pointe { stroke: var(--color-encre); stroke-width: 2; }
+  .plan__point { fill: var(--color-braise); stroke: var(--color-papier); stroke-width: 3; }
+  .plan__legende { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; font-size: 18px; }
+  .plan__adresse { font-weight: 700; }
+
+  .semaine { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; padding: clamp(90px, 10vw, 140px) var(--marge) clamp(110px, 12vw, 160px); }
+  .semaine__tete { display: flex; justify-content: space-between; gap: 24px; }
+  .semaine h2 { font-size: clamp(42px, 5vw, 76px); line-height: .98; color: var(--color-ocre); max-width: 11ch; }
+  .grille { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .grille th, .grille td { padding: 16px 18px; text-align: left; border-bottom: 1px solid rgba(250, 248, 243, .22); }
+  .grille thead th { font: 600 15px/1 var(--font-etiquette), sans-serif; letter-spacing: var(--tracking-etiquette); text-transform: uppercase; color: var(--color-ocre); }
+  .grille tbody th { font: 400 26px/1 var(--font-affiche-md), serif; }
+  .grille .vide { color: var(--color-cendre-clair); }
+  .grille__ferme { color: var(--color-cendre-clair); font-style: italic; }
+  .grille tr.aujourdhui { background: var(--color-ocre); color: var(--color-encre); }
+  .grille tr.aujourdhui .vide, .grille tr.aujourdhui .grille__ferme { color: var(--color-encre); }
+  .grille tr.aujourdhui th::after { content: " · aujourd'hui"; font: 600 14px var(--font-etiquette), sans-serif; letter-spacing: .04em; }
+
+  .suivre__ig { font: 400 clamp(30px, 3vw, 44px)/1.1 var(--font-affiche-md), serif; }
+
+  @media (max-width: 860px) {
+    .venir { grid-template-columns: 1fr; gap: 40px; padding: 24px var(--marge) 80px; }
+    .venir h1 { font-size: clamp(38px, 10.5vw, 52px); }
+    .venir__tel-label { margin-top: 24px; }
+    .venir__tel { font-size: clamp(40px, 11.5vw, 60px); }
+    .venir__actions { margin-top: 24px; }
+    .semaine { grid-template-columns: 1fr; gap: 32px; }
+    .semaine__tete .onglet { display: none; }
+    .grille { font-size: 17px; }
+    .grille th, .grille td { padding: 14px 8px; }
+    .grille tbody th { font-size: 21px; }
+  }
+</style>

@@ -1,0 +1,387 @@
+/* Café Fleuri D5 : système de la plaque de rue émaillée. Valeurs issues de tokens.css (DESIGN.md). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-survol: 200ms;
+  --marge: clamp(20px, 5vw, 72px);
+  --affiche: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --lecture: "Literata", Georgia, "Times New Roman", serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body {
+  margin: 0; overflow-x: clip;
+  background: var(--color-citron);
+  color: var(--color-encre);
+  font-family: var(--lecture);
+  font-size: var(--text-lecture);
+  line-height: var(--leading-lecture);
+  font-variant-numeric: lining-nums;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, dl, dd, ul, figure, blockquote { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.evitement { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--color-encre); color: var(--color-blanc-email); padding: 10px 16px; border-radius: 8px; }
+.evitement:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--color-framboise); outline-offset: 3px; border-radius: 4px; }
+.ext { display: inline-block; margin-left: .2em; font-family: var(--lecture); transition: transform var(--t-survol) ease; }
+
+/* ---------- Composant Plaque (R1) ---------- */
+.plaque {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 22% 12%, rgb(255 255 255 / .16), transparent 55%),
+    var(--color-email);
+  color: var(--color-blanc-email);
+  border-radius: var(--radius-plaque);
+  box-shadow:
+    inset 0 0 0 10px var(--color-email),
+    inset 0 0 0 13px rgb(255 253 246 / .9),
+    0 3px 0 rgb(21 32 57 / .28);
+  padding: 30px 40px;
+}
+.plaque::after { /* grain d'émail (matière) */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background-image: var(--grain); opacity: .07; mix-blend-mode: overlay; pointer-events: none;
+}
+.plaque--titre { view-transition-name: plaque-titre; }
+.vis {
+  position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: linear-gradient(135deg, #e9e4d3, #9c9784);
+  box-shadow: inset 0 0 0 1px rgb(21 32 57 / .35);
+}
+.vis::before { content: ""; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: rgb(21 32 57 / .55); border-radius: 1px; transform: rotate(var(--vis-angle, 35deg)); transition: transform 700ms var(--ease-out); }
+.vis--hg { top: 22px; left: 22px; } .vis--hd { top: 22px; right: 22px; }
+.vis--bg { bottom: 22px; left: 22px; } .vis--bd { bottom: 22px; right: 22px; }
+.vis--puce { position: relative; display: inline-block; flex: none; }
+
+/* ---------- Composant Numéro (R1) ---------- */
+.numero {
+  display: inline-grid; place-items: center;
+  font-family: var(--affiche); font-weight: 800; line-height: 1;
+  background: var(--color-email); color: var(--color-blanc-email);
+  border-radius: var(--radius-numero);
+  box-shadow: inset 0 0 0 6px var(--color-email), inset 0 0 0 8px rgb(255 253 246 / .9), 0 3px 0 rgb(21 32 57 / .28);
+}
+
+/* ---------- Composant Fossé (R1) : découpe du bord haut, couleur de la section précédente ---------- */
+.fosse { position: relative; }
+.fosse::before {
+  content: ""; position: absolute; top: -1px; --fw: min(38%, 520px);
+  left: min(var(--fosse-x, 31%), calc(100% - var(--fw) - 24px)); width: var(--fw); height: 30px;
+  background: var(--fond-avant, var(--color-citron));
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  transform-origin: top;
+}
+
+/* ---------- Boutons et liens ---------- */
+.bouton {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 12px 26px;
+  border-radius: var(--radius-bouton);
+  background: var(--color-framboise); color: var(--color-blanc-email);
+  font-family: var(--affiche); font-weight: 800; font-size: 21px; letter-spacing: .06em; text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--t-survol) ease, transform var(--t-survol) var(--ease-out), box-shadow var(--t-survol) ease;
+  box-shadow: 0 3px 0 rgb(21 32 57 / .35);
+}
+.bouton .ico { width: 20px; height: 20px; }
+.bouton:active { transform: translateY(1px); box-shadow: 0 1px 0 rgb(21 32 57 / .35); }
+.lien {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
+  text-decoration-color: currentColor;
+  transition: color var(--t-survol) ease, text-decoration-thickness var(--t-survol) ease, text-underline-offset var(--t-survol) ease;
+}
+.lien--fort { font-family: var(--affiche); font-weight: 800; font-size: 22px; letter-spacing: .05em; text-transform: uppercase; color: var(--color-email); }
+.lien--clair { color: var(--color-blanc-email); }
+.lien-nav {
+  position: relative; text-decoration: none; padding: 6px 2px;
+  font-family: var(--affiche); font-weight: 800; font-size: 20px; letter-spacing: .08em; text-transform: uppercase;
+  transition: color var(--t-survol) ease, transform var(--t-survol) var(--ease-out);
+}
+.lien-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--color-framboise); transform: scaleX(0); transform-origin: left; transition: transform var(--t-survol) var(--ease-out); }
+.lien-nav[aria-current="page"]::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .bouton--entete:hover { background-color: var(--color-framboise); color: var(--color-blanc-email); transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--color-framboise); }
+  .bouton:not(.bouton--entete):hover { background-color: var(--color-encre); transform: translateY(-2px); box-shadow: 0 5px 0 rgb(179 18 63 / .55); }
+  .lien:hover { color: var(--color-framboise); text-decoration-thickness: 3px; text-underline-offset: .32em; }
+  .lien--clair:hover { color: var(--color-rose); }
+  .lien:hover .ext, .bouton:hover .ext { transform: translate(2px, -2px); }
+  .lien-nav:hover { color: var(--color-framboise); transform: translateY(-2px); }
+  .lien-nav:hover::after { transform: scaleX(1); }
+  .entete__marque:hover { transform: translateY(-1px); }
+  .entete__marque:hover .entete__plaque { transform: rotate(-2deg); background-color: #22467f; }
+  .telephone__numero:hover { color: var(--color-framboise); letter-spacing: .02em; }
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: clamp(14px, 3vw, 40px);
+  padding: 10px var(--marge);
+  background: rgb(243 236 203 / .94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgb(21 32 57 / .12);
+}
+.entete__marque { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: transform var(--t-survol) var(--ease-out); }
+.entete__plaque {
+  display: inline-block; padding: 7px 14px 6px; border-radius: 8px;
+  background-color: var(--color-email); color: var(--color-blanc-email);
+  box-shadow: inset 0 0 0 3px var(--color-email), inset 0 0 0 4.5px rgb(255 253 246 / .85);
+  font-family: var(--affiche); font-weight: 800; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; line-height: 1.1;
+  transition: transform var(--t-survol) var(--ease-out), background-color var(--t-survol) ease;
+  transform-origin: 10% 20%;
+}
+.entete__numero { width: 34px; height: 34px; font-size: 18px; display: inline-grid; place-items: center; border-radius: 6px; background: var(--color-email); color: var(--color-blanc-email); font-family: var(--affiche); font-weight: 800; box-shadow: inset 0 0 0 3px var(--color-email), inset 0 0 0 4.5px rgb(255 253 246 / .85); }
+.entete__nav { display: flex; gap: clamp(12px, 2.4vw, 34px); margin-left: auto; }
+.bouton--entete { min-height: 44px; padding: 8px 18px; font-size: 18px; background: transparent; color: var(--color-framboise); box-shadow: inset 0 0 0 2px var(--color-framboise); }
+.bouton--entete:active { box-shadow: inset 0 0 0 2px var(--color-framboise); }
+
+/* ---------- Accueil : scène pleine page « le coin de rue » ---------- */
+.scene {
+  min-height: calc(100svh - 66px);
+  display: grid; grid-template-rows: 1fr auto;
+  padding: clamp(28px, 5vh, 56px) var(--marge) clamp(28px, 5vh, 48px);
+  background:
+    radial-gradient(80% 60% at 70% 30%, rgb(255 255 255 / .35), transparent 70%),
+    var(--color-citron);
+  overflow: clip;
+}
+.scene__mur { position: relative; align-self: center; padding: 40px 0 62px; }
+.scene__nom { padding: clamp(40px, 3.6vw, 56px) clamp(20px, 2vw, 32px) clamp(24px, 2.2vw, 36px); transform-origin: 30px 30px; transition: transform 600ms var(--ease-out); }
+.scene__titre {
+  font-family: var(--affiche); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(88px, 19.6vw, 300px); line-height: .84; letter-spacing: .005em;
+  white-space: nowrap; text-align: center;
+}
+.plaque--rue {
+  position: absolute; top: 0; left: clamp(12px, 4vw, 64px); z-index: 2;
+  padding: 16px 40px 14px; border-radius: 12px;
+  box-shadow: inset 0 0 0 6px var(--color-email), inset 0 0 0 8px rgb(255 253 246 / .9), 0 3px 0 rgb(21 32 57 / .28);
+  font-family: var(--affiche); font-weight: 800; font-size: clamp(20px, 1.9vw, 28px); letter-spacing: .12em; text-transform: uppercase; line-height: 1;
+  rotate: -1.5deg;
+}
+.plaque--rue .vis { width: 9px; height: 9px; top: 50%; margin-top: -4.5px; }
+.plaque--rue .vis--hg { left: 14px; } .plaque--rue .vis--hd { right: 14px; }
+.numero--scene { position: absolute; right: clamp(-6px, -0.4vw, 4px); bottom: -16px; z-index: 2; width: clamp(84px, 8vw, 118px); height: clamp(84px, 8vw, 118px); font-size: clamp(50px, 4.8vw, 72px); rotate: 2deg; }
+.scene__bas { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 18px 40px; }
+.scene__chapeau { font-size: clamp(19px, 1.6vw, 24px); max-width: 30ch; line-height: 1.4; }
+.scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; grid-column: 1; }
+.scene__note { grid-column: 2; grid-row: 1 / span 2; align-self: end; font-size: 17px; text-align: right; }
+.scene__note strong { font-weight: 600; color: var(--color-email); }
+
+/* Séquence d'entrée (R10) */
+@media (prefers-reduced-motion: no-preference) {
+  .scene__rue, .scene__nom, .numero--scene, .scene__bas { animation: poser 700ms var(--ease-out) backwards; }
+  .scene__rue { animation-delay: 80ms; }
+  .scene__nom { animation-delay: 0ms; }
+  .numero--scene { animation-delay: 160ms; }
+  .scene__bas { animation-delay: 260ms; }
+  .scene .vis::before { animation: visser 900ms var(--ease-out) 200ms backwards; }
+}
+@keyframes poser { from { opacity: 0; transform: translateY(14px); } }
+@keyframes visser { from { transform: rotate(-55deg); } }
+
+/* ---------- Accueil : trio d'affiche (O7) ---------- */
+.trio { background: var(--color-rose); padding: clamp(80px, 10vw, 140px) var(--marge) clamp(64px, 8vw, 110px); }
+.trio__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 4.4vw, 64px); line-height: .95; max-width: 14ch; color: var(--color-email); }
+.trio__liste { margin-top: clamp(36px, 5vw, 64px); display: grid; gap: 0; }
+.trio__ligne {
+  display: grid; grid-template-columns: auto minmax(0, 7fr) minmax(0, 5fr); align-items: baseline; gap: 10px 24px;
+  padding: 22px 0 20px calc(var(--decal) * clamp(0px, 6vw, 110px));
+  border-top: 2px solid rgb(27 58 107 / .25);
+}
+.trio__ligne .vis--puce { align-self: center; }
+.trio__ligne:last-child { border-bottom: 2px solid rgb(27 58 107 / .25); }
+.trio__nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 84px); line-height: .9; color: var(--color-encre); }
+.trio__mots { font-size: 19px; line-height: 1.45; }
+.trio__prix { margin-top: 28px; display: flex; align-items: baseline; justify-content: flex-end; gap: 20px; font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(44px, 4.2vw, 60px); line-height: 1; color: var(--color-email); }
+.trio__prix strong { font-family: var(--affiche); font-weight: 800; font-size: 48px; color: var(--color-framboise); line-height: 1; }
+
+/* ---------- Accueil : manchette (O5) ---------- */
+.manchette { background: var(--color-email); color: var(--color-blanc-email); padding: clamp(90px, 10vw, 140px) var(--marge) clamp(70px, 8vw, 110px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.manchette__media { grid-column: 1 / span 4; font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: 24px; letter-spacing: .06em; line-height: 1.15; }
+.manchette__titre { grid-column: 5 / span 8; font-style: italic; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.3; }
+.manchette .lien { grid-column: 5 / span 8; justify-self: start; font-size: 18px; }
+
+/* ---------- Accueil : mardi ---------- */
+.mardi { padding: clamp(70px, 9vw, 130px) var(--marge); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px; }
+.mardi__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 4.4vw, 64px); line-height: .95; color: var(--color-email); max-width: 12ch; }
+.plaque--ticket { rotate: 2.5deg; padding: 40px 48px 36px; max-width: 460px; justify-self: center; }
+.mardi__jour { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: 64px; line-height: .9; letter-spacing: .04em; }
+.mardi__texte { margin-top: 10px; font-size: 21px; line-height: 1.35; }
+
+/* ---------- Appels de fin de page ---------- */
+.appel { padding: clamp(64px, 8vw, 110px) var(--marge); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; border-top: 2px solid rgb(27 58 107 / .2); }
+.appel__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; max-width: 22ch; color: var(--color-email); }
+.appel--infos { background: var(--color-rose); border-top: 0; }
+
+/* ---------- Têtes des pages intérieures ---------- */
+.tete { padding: clamp(32px, 4vw, 56px) var(--marge) clamp(40px, 3.4vw, 48px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 56px; align-items: center; }
+.plaque--h1 { justify-self: start; padding: 40px 56px 34px; }
+.plaque--h1 h1 { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(56px, 6.2vw, 88px); line-height: .92; letter-spacing: .01em; }
+.tete__bloc { display: grid; gap: 18px; justify-items: start; }
+.tete__coord { font-family: var(--affiche); font-weight: 800; letter-spacing: .08em; font-size: 20px; color: var(--color-email); }
+.tete__chapeau { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.45; max-width: 34ch; }
+
+/* Carte : tarifs (O6) */
+.tete--carte { grid-template-columns: auto minmax(0, 1fr); }
+.tarifs { display: grid; gap: 0; max-width: 760px; width: 100%; justify-self: end; }
+.tarifs__ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 2px solid rgb(27 58 107 / .25); }
+.tarifs__ligne:first-child { border-top: 2px solid rgb(27 58 107 / .25); }
+.tarifs__nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 4vw, 58px); line-height: 1; }
+.tarifs__prix, .trio__prix strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tarifs__prix { font-family: var(--affiche); font-weight: 800; font-size: 48px; line-height: 1; color: var(--color-framboise); white-space: nowrap; }
+
+/* Carte : ardoise (une seule composition, R11) */
+.ardoise-zone { background: var(--color-rose); padding: clamp(64px, 6vw, 84px) var(--marge) clamp(70px, 8vw, 110px); }
+.plaque--ardoise { padding: clamp(48px, 6vw, 88px) clamp(28px, 6vw, 96px); display: grid; gap: clamp(44px, 5vw, 72px); }
+.ardoise__etiquette { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: 20px; letter-spacing: .14em; color: var(--color-rose); margin-bottom: 14px; }
+.ardoise__vedette { text-align: center; max-width: 900px; justify-self: center; }
+.ardoise__vedette-nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(48px, 6.4vw, 92px); line-height: .9; }
+.ardoise__desc { font-size: 18px; line-height: 1.5; color: rgb(255 253 246 / .92); }
+.ardoise__vedette .ardoise__desc { margin-top: 12px; font-size: 21px; font-style: italic; }
+.croisement__plan { display: grid; grid-template-columns: 1fr minmax(0, .8fr) 1fr; align-items: stretch; }
+.croisement__cote { padding: 34px 36px; border-top: 2px solid rgb(255 253 246 / .55); border-bottom: 2px solid rgb(255 253 246 / .55); break-inside: avoid; }
+.croisement__cote--sale { padding-left: 0; }
+.croisement__cote--sucre { padding-right: 0; text-align: right; }
+.croisement__milieu { padding: 34px 28px; background: var(--color-framboise); clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); padding-inline: 12%; margin: -18px -2px; text-align: center; display: grid; align-content: center; }
+.croisement__nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(34px, 3.2vw, 48px); line-height: .95; margin-bottom: 12px; }
+.ardoise__liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 48px; }
+.ardoise__liste li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 12px; break-inside: avoid; }
+.ardoise__liste li .ardoise__desc { grid-column: 2; }
+.ardoise__liste .vis--puce { transform: translateY(2px); }
+.ardoise__nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(28px, 2.4vw, 36px); line-height: 1; }
+.ardoise__pied { font-size: 17px; text-align: center; color: rgb(255 253 246 / .9); }
+
+/* Maison : plaque commémorative (exclusive) */
+.memoire { background: var(--color-rose); padding: clamp(64px, 6vw, 84px) var(--marge) clamp(80px, 9vw, 120px); }
+.plaque--memoire { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding: clamp(40px, 5vw, 72px) clamp(28px, 5vw, 80px); max-width: 1180px; margin-inline: auto; }
+.numero--memoire { width: clamp(150px, 16vw, 230px); height: clamp(150px, 16vw, 230px); font-size: clamp(96px, 11.7vw, 168px); background: var(--color-framboise); box-shadow: inset 0 0 0 8px var(--color-framboise), inset 0 0 0 11px rgb(255 253 246 / .9), 0 3px 0 rgb(21 32 57 / .3); }
+.memoire__texte { display: grid; gap: 14px; font-size: 19px; max-width: 54ch; }
+.memoire__ici { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter-spacing: .01em; }
+.memoire__avant { font-weight: 600; }
+
+/* Maison : grande citation */
+.citation { background: var(--color-email); color: var(--color-blanc-email); padding: clamp(100px, 12vw, 170px) var(--marge) clamp(80px, 10vw, 140px); }
+.citation figure { max-width: 1100px; margin-left: clamp(0px, 8vw, 140px); }
+.citation__texte { font-style: italic; font-size: clamp(54px, 7vw, 96px); line-height: 1.25; letter-spacing: -.01em; }
+.citation__source { margin-top: 22px; font-family: var(--affiche); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: 20px; color: var(--color-rose); }
+
+/* Maison : ledger */
+.ledger-zone { padding: clamp(70px, 8vw, 120px) var(--marge); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 56px; align-items: start; }
+.ledger__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 3.8vw, 56px); line-height: .95; color: var(--color-email); position: sticky; top: 100px; }
+.ledger__ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; padding: 20px 4px; border-top: 2px solid rgb(27 58 107 / .25); align-items: baseline; }
+.ledger__ligne:last-child { border-bottom: 2px solid rgb(27 58 107 / .25); }
+.ledger dt { display: flex; align-items: center; gap: 14px; font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; }
+.ledger dd { font-size: 19px; }
+
+/* Infos : plaque d'adresse et plan (exclusive) */
+.plaque--adresse h1 { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.adresse__num { display: inline-grid; place-items: center; min-width: 1.4em; padding: .08em .14em 0; border-radius: 12px; background: var(--color-framboise); box-shadow: inset 0 0 0 4px var(--color-framboise), inset 0 0 0 6px rgb(255 253 246 / .9); }
+.plan-zone { background: var(--color-rose); padding: clamp(64px, 6vw, 84px) var(--marge) clamp(60px, 7vw, 100px); }
+.plan__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 3.8vw, 56px); line-height: .95; color: var(--color-email); margin-bottom: 32px; }
+.plan__vue { position: relative; display: grid; grid-template-rows: 1fr auto 1fr; gap: 14px; height: clamp(240px, 26vw, 360px); padding: 28px; border-radius: var(--radius-plaque); background: #e9c7cf; overflow: hidden; }
+.plan__facades { display: flex; gap: 12px; }
+.plan__facades i { background: var(--color-rose); border-radius: 6px; }
+.plan__rue { position: relative; margin-inline: -28px; padding: 18px 28px; background: var(--color-encre); color: var(--color-blanc-email); font-family: var(--affiche); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(16px, 1.8vw, 26px); line-height: 1; }
+.plan__rue span { position: relative; z-index: 1; background: var(--color-encre); padding: 0 20px 0 28px; margin-left: -28px; }
+.plan__rue::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; margin-top: -1.5px; height: 0; border-top: 3px dashed var(--color-citron); }
+.plan__ici { position: absolute; left: 58%; top: 28px; width: clamp(64px, 7vw, 96px); height: calc(50% - 46px); min-height: 64px; font-size: clamp(36px, 4vw, 56px); background: var(--color-framboise); box-shadow: inset 0 0 0 5px var(--color-framboise), inset 0 0 0 7px rgb(255 253 246 / .9), 0 3px 0 rgb(21 32 57 / .3); }
+.plan__legende { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; font-size: 18px; }
+
+/* Infos : téléphone (unique en très grand sur le site, R16) */
+.telephone { background: var(--color-email); color: var(--color-blanc-email); padding: clamp(90px, 10vw, 140px) var(--marge) clamp(70px, 8vw, 110px); display: grid; gap: 22px; }
+.telephone__titre { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; font-size: clamp(24px, 2.2vw, 32px); letter-spacing: .04em; line-height: 1.1; max-width: 30ch; color: var(--color-rose); }
+.telephone__numero { font-family: var(--affiche); font-weight: 800; font-size: clamp(76px, 11.7vw, 168px); line-height: .9; text-decoration: none; white-space: nowrap; transition: color var(--t-survol) ease, letter-spacing var(--t-survol) ease; justify-self: start; }
+.telephone__phrase { font-size: 21px; }
+
+/* 404 */
+.perdu { min-height: 70svh; padding: clamp(40px, 6vw, 80px) var(--marge); display: grid; align-content: center; justify-items: start; gap: 28px; }
+.numero--perdu { width: auto; padding: 18px 34px 10px; font-size: clamp(110px, 11.7vw, 168px); background: var(--color-framboise); box-shadow: inset 0 0 0 8px var(--color-framboise), inset 0 0 0 11px rgb(255 253 246 / .9), 0 3px 0 rgb(21 32 57 / .3); rotate: -2deg; }
+
+/* ---------- Pied du restaurant ---------- */
+.pied { background: var(--color-email); color: var(--color-blanc-email); padding: 48px var(--marge); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 24px 48px; align-items: center; }
+.pied__plaque { padding: 18px 26px; border-radius: 12px; background: var(--color-email); box-shadow: inset 0 0 0 5px var(--color-email), inset 0 0 0 7px rgb(255 253 246 / .85), 0 3px 0 rgb(0 0 0 / .3); }
+.pied__nom { font-family: var(--affiche); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 26px; line-height: 1; }
+.pied__adresse { font-style: normal; margin-top: 6px; font-size: 16px; line-height: 1.4; }
+.pied__infos { font-size: 16px; display: grid; gap: 4px; }
+.pied__nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 16px; }
+.pied a[href^="tel"] { white-space: nowrap; }
+.pied .lien:hover { color: var(--color-rose); }
+.bouton--pied { font-size: 18px; }
+
+/* ---------- Révélation liée à l'objet : le fossé se creuse (R10) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .fosse::before { animation: creuser linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes creuser { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---------- Transition de page avec élément partagé (R10) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(plaque-titre) { animation-duration: 520ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(plaque-titre), ::view-transition-new(plaque-titre) { height: 100%; object-fit: contain; }
+  ::view-transition-old(root) { animation: 260ms ease both sortie; }
+  ::view-transition-new(root) { animation: 360ms var(--ease-out) 120ms both entree; }
+}
+@keyframes sortie { to { opacity: 0; } }
+@keyframes entree { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .plaque--titre { view-transition-name: none; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 860px) {
+  .entete { gap: 10px; padding-block: 8px; }
+  .entete__plaque { font-size: 16px; padding: 6px 10px 5px; letter-spacing: .08em; }
+  .entete__numero { display: none; }
+  .entete__nav { gap: 12px; }
+  .lien-nav { font-size: 17px; letter-spacing: .05em; }
+  .bouton--entete { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .bouton--entete .bouton__texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .scene { min-height: calc(100svh - 60px); padding-top: 22px; padding-bottom: 26px; }
+  .scene__mur { padding: 34px 0 52px; }
+  .scene__titre { font-size: min(30vw, 150px); white-space: normal; line-height: .84; }
+  .scene__nom { padding: 34px 18px 22px; }
+  .plaque--rue { left: 6px; padding: 12px 30px 10px; font-size: 16px; letter-spacing: .1em; }
+  .numero--scene { right: 4px; width: 76px; height: 76px; font-size: 44px; }
+  .scene__bas { grid-template-columns: 1fr; gap: 16px; }
+  .scene__note { grid-column: 1; grid-row: auto; text-align: left; display: flex; align-items: baseline; gap: 10px; font-size: 16px; }
+  .scene__chapeau { font-size: 18px; }
+
+  .trio__ligne { grid-template-columns: auto 1fr; padding-left: calc(var(--decal) * 18px); }
+  .trio__mots { grid-column: 2; font-size: 17px; }
+  .manchette, .mardi, .tete, .ledger-zone { grid-template-columns: 1fr; }
+  .manchette__media, .manchette__titre, .manchette .lien { grid-column: 1; }
+  .plaque--ticket { justify-self: start; }
+  .plaque--h1 { padding: 38px 40px 30px; }
+  .tarifs__nom { font-size: 34px; } .tarifs__prix { font-size: 32px; }
+  .croisement__plan { grid-template-columns: 1fr; }
+  .croisement__cote--sale, .croisement__cote--sucre { text-align: left; padding-inline: 0; }
+  .croisement__cote--sale { border-bottom: 0; }
+  .croisement__cote--sucre { border-top: 0; }
+  .croisement__milieu { margin: 0 -10px; clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%); padding: 34px 22px; }
+  .croisement__cote { padding-block: 26px; }
+  .ardoise__liste { grid-template-columns: 1fr; }
+  .plaque--memoire { grid-template-columns: 1fr; }
+  .ledger__titre { position: static; }
+  .ledger__ligne { grid-template-columns: 1fr; }
+  .pied { grid-template-columns: 1fr; }
+  .appel { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .lien-nav { font-size: 16px; }
+  .entete__nav { gap: 10px; }
+}

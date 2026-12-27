@@ -1,0 +1,113 @@
+---
+import KywFooter from '@kyw/footer';
+import Vague from '../components/Vague.astro';
+import Lien from '../components/Lien.astro';
+import { resto, horairesLigne } from '../data/resto.js';
+import '../styles/tokens.css';
+import '../styles/masques.css';
+import '../styles/site.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Venir', id: 'infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: resto.nom,
+  url: canonical,
+  telephone: resto.telIntl,
+  email: resto.email,
+  servesCuisine: 'Gastronomique de saison',
+  address: { '@type': 'PostalAddress', streetAddress: resto.rue, postalCode: resto.cp, addressLocality: 'Wierde', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon },
+  acceptsReservations: resto.reservation,
+  sameAs: [resto.facebook, resto.siteActuel],
+  image: ogImage,
+};
+---
+<!doctype html>
+<html lang="fr-BE" data-page={page}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={resto.nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="La ferme en briques du D'Arville au bord de l'étang, sous le lambris bleu ondulé" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0d2a47" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <link rel="preload" href={`${base}fonts/marcellus.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/schibsted-grotesk.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Marcellus';src:url(${base}fonts/marcellus.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Schibsted Grotesk';src:url(${base}fonts/schibsted-grotesk.woff2) format('woff2');font-weight:400 700;font-display:swap}`}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__nom" href={base} aria-label="Le D'Arville, accueil">Le D'Arville</a>
+    <nav class="entete__nav" aria-label="Pages">
+      <details class="menu">
+        <summary class="commande commande--contour">Menu</summary>
+        <ul>
+          {liens.map((l) => (
+            <li><a class="lien lien--nav" href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </details>
+      <ul class="entete__liens">
+        {liens.map((l) => (
+          <li><a class="lien lien--nav" href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="commande commande--contour" href={resto.reservation} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <Vague couleur="var(--color-nuit)" classe="vague--pied" />
+    <div class="pied__corps">
+      <p class="pied__nom">Le D'Arville</p>
+      <div class="pied__ligne">
+        <p class="pied__adresse">{resto.adresseLigne}<br /><Lien href={resto.itineraire} classe="lien lien--clair">Itinéraire</Lien></p>
+        <p>{horairesLigne}<br /><a class="lien lien--clair" href={`${base}infos/`}>Jours de service et fermetures</a></p>
+        <p><a class="lien lien--clair" href={resto.telHref}>{resto.telAffiche}</a><br /><a class="lien lien--clair" href={`mailto:${resto.email}`}>{resto.email}</a></p>
+      </div>
+      <div class="pied__ligne pied__ligne--bas">
+        <a class="commande commande--contour" href={resto.reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+        <Lien href={resto.facebook} classe="lien lien--clair">Facebook</Lien>
+        <ul class="pied__pages">
+          <li><a class="lien lien--clair" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien lien--clair" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>import '../scripts/site.js';</script>
+</body>
+</html>

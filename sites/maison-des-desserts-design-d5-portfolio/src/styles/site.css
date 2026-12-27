@@ -1,0 +1,194 @@
+/* La Maison des Desserts — D5 « l'étiquette piquée ». Jetons : tokens.css (export DESIGN.md). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-survol: 220ms;
+  --marge: max(5vw, 20px);
+  --or-filet: #c7a26f;
+  --ombre-etiquette: 0 6px 14px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+body {
+  margin: 0;
+  background: var(--color-papier);
+  color: var(--color-encre);
+  font-family: var(--font-corps), "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--text-corps);
+  line-height: var(--leading-corps);
+  font-variant-numeric: lining-nums;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: var(--font-affiche), "Didot", Georgia, serif; font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(3.25rem, 7vw, 6.25rem); line-height: 0.94; letter-spacing: var(--tracking-affiche); }
+h2 { font-size: clamp(2.25rem, 4vw, var(--text-titre)); line-height: var(--leading-titre); letter-spacing: var(--tracking-titre); }
+h3 { font-size: var(--text-sous-titre); line-height: var(--leading-sous-titre); }
+p { margin: 0 0 1em; max-width: 68ch; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.evitement { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-papier); color: var(--color-encre); padding: 10px 14px; }
+.evitement:focus { top: 12px; }
+:focus-visible { outline: 2px solid var(--color-glacage); outline-offset: 3px; }
+.ardoise :focus-visible, .entete :focus-visible, .pied :focus-visible { outline-color: var(--color-or); }
+.prix, .heure { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+/* ——— Fonds ——— */
+.ardoise { background-color: var(--color-ardoise); color: var(--color-papier); position: relative; isolation: isolate; }
+.ardoise::after { content: ""; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.045; pointer-events: none; z-index: -1; }
+.papier { background: var(--color-papier); color: var(--color-encre); }
+.glacage { background: var(--color-glacage); color: var(--color-on-glacage); }
+
+/* ——— Semelle festonnée (R1, composant 2) ——— */
+.semelle-haut, .semelle-bas { position: relative; }
+.semelle-haut::before, .semelle-bas::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 28px; z-index: 2; pointer-events: none;
+  background: var(--color-or);
+  -webkit-mask: radial-gradient(circle at 14px 28px, #000 13.5px, transparent 14px) 0 0 / 28px 28px repeat-x;
+  mask: radial-gradient(circle at 14px 28px, #000 13.5px, transparent 14px) 0 0 / 28px 28px repeat-x;
+}
+.semelle-haut::before { top: -27px; }
+.semelle-bas::before { bottom: -27px; transform: scaleY(-1); }
+
+/* ——— Étiquette (R1, composant 1) ——— */
+.etiquette {
+  --angle: -10deg;
+  display: inline-block; position: relative;
+  background: var(--color-papier); color: var(--color-encre);
+  padding: 0.7em 1em 0.75em; border-radius: var(--radius-etiquette);
+  box-shadow: var(--ombre-etiquette);
+  transform: rotate(var(--angle));
+  outline: 1px solid var(--or-filet); outline-offset: -6px;
+}
+.etiquette--droite { --angle: 7deg; }
+.etiquette__nom { font-family: var(--font-affiche), Georgia, serif; font-size: 1.375rem; line-height: 1.1; display: block; }
+.etiquette__petit { font-size: var(--text-detail); font-weight: 600; letter-spacing: var(--tracking-detail); display: block; }
+/* Pique (R1, composant 4) : la tige or qui tient l'étiquette. */
+.pique::before {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: var(--tige, 70px);
+  background: linear-gradient(var(--color-or), #a8865a); transform-origin: top; transform: translateX(-50%) rotate(8deg); z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pique-vue { animation: piquer linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  }
+}
+@keyframes piquer {
+  from { transform: translateY(-26px) rotate(calc(var(--angle) + 10deg)); }
+  to { transform: translateY(0) rotate(var(--angle)); }
+}
+
+/* ——— Plateau (R1, composant 3) ——— */
+.plateau { margin: 0; position: relative; aspect-ratio: 1; }
+.plateau__couronne { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plateau__couronne path { fill: var(--color-or); }
+.plateau picture, .plateau > img, .plateau__fond { position: absolute; inset: 5.5%; border-radius: 50%; overflow: hidden; }
+.plateau img { width: 100%; height: 100%; object-fit: cover; }
+.plateau figcaption { position: absolute; left: 50%; bottom: -0.4em; translate: -50% 0; white-space: nowrap; }
+
+/* ——— Liens et boutons (R10 : 2 propriétés au survol) ——— */
+.lien {
+  color: inherit; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--t-survol) var(--ease-out), color var(--t-survol) ease;
+}
+.lien:hover, .lien:focus-visible { background-size: 100% 3px; color: var(--color-glacage); }
+.ardoise .lien:hover, .ardoise .lien:focus-visible, .pied .lien:hover, .pied .lien:focus-visible, .glacage .lien:hover { color: var(--color-or); }
+.glacage .lien:hover, .glacage .lien:focus-visible { color: #fff; background-size: 100% 3px; letter-spacing: 0.01em; }
+.bouton {
+  display: inline-flex; align-items: center; gap: 0.4em; min-height: 48px;
+  padding: 0.8em 1.3em; border-radius: var(--radius-bouton);
+  font: 600 1rem/1.1 var(--font-corps), Arial, sans-serif; letter-spacing: 0.01em; text-decoration: none;
+  transition: background-color var(--t-survol) ease, transform var(--t-survol) var(--ease-out), box-shadow var(--t-survol) ease, color var(--t-survol) ease;
+}
+.bouton:active { transform: scale(0.97); }
+.bouton--principal { background: var(--color-glacage); color: var(--color-on-glacage); box-shadow: 0 2px 0 var(--color-glacage-fonce); }
+.bouton--principal:hover, .bouton--principal:focus-visible { background: var(--color-glacage-fonce); transform: translateY(-2px); box-shadow: 0 4px 0 #5e140e; }
+.glacage .bouton--principal { background: var(--color-papier); color: var(--color-glacage); box-shadow: 0 2px 0 #6e1810; }
+.glacage .bouton--principal:hover, .glacage .bouton--principal:focus-visible { background: #fff; color: var(--color-glacage-fonce); }
+.bouton--second { background: transparent; color: var(--color-papier); box-shadow: inset 0 0 0 1px var(--color-or); }
+.bouton--second:hover, .bouton--second:focus-visible { background: var(--color-or); color: var(--color-ardoise); transform: translateY(-2px); }
+.papier .bouton--second { color: var(--color-encre); box-shadow: inset 0 0 0 1px var(--color-encre); }
+.papier .bouton--second:hover, .papier .bouton--second:focus-visible { background: var(--color-encre); color: var(--color-papier); }
+
+/* ——— En-tête sticky (logo réel) ——— */
+.entete {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 28px;
+  padding: 6px var(--marge); min-height: 72px;
+  background: var(--color-ardoise); color: var(--color-papier);
+}
+.entete__logo { view-transition-name: logo; display: block; transition: transform var(--t-survol) var(--ease-out), opacity var(--t-survol) ease; }
+.entete__logo:hover { transform: rotate(-2deg) scale(1.03); opacity: 0.9; }
+.entete__logo img { width: 132px; height: auto; }
+.entete__nav { margin-left: auto; }
+.entete__nav ul { display: flex; gap: 6px; }
+.nav-lien {
+  display: inline-block; padding: 8px 12px; color: var(--color-papier); text-decoration: none; font-weight: 600; font-size: 1rem;
+  border-radius: var(--radius-etiquette);
+  transition: transform var(--t-survol) var(--ease-out), background-color var(--t-survol) ease, color var(--t-survol) ease;
+}
+.nav-lien:hover, .nav-lien:focus-visible { color: var(--color-or); transform: translateY(-2px) rotate(-2deg); }
+/* Page courante : l'étiquette piquée. */
+.nav-lien.est-courant { background: var(--color-papier); color: var(--color-encre); transform: rotate(-6deg); box-shadow: var(--ombre-etiquette); outline: 1px solid var(--or-filet); outline-offset: -4px; }
+.nav-lien.est-courant:hover { color: var(--color-glacage); transform: rotate(0deg); }
+.entete__action, .entete__commande {
+  min-height: 44px; padding: 0.65em 1.1em; font: 600 1rem/1.1 var(--font-corps), Arial, sans-serif; border-radius: var(--radius-bouton);
+  background: transparent; color: var(--color-papier); box-shadow: inset 0 0 0 1px var(--color-or);
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center;
+  transition: background-color var(--t-survol) ease, color var(--t-survol) ease, transform var(--t-survol) var(--ease-out);
+}
+.entete__action:hover, .entete__action:focus-visible, .entete__commande:hover { background: var(--color-or); color: var(--color-ardoise); transform: translateY(-2px); }
+.entete__commande::-webkit-details-marker { display: none; }
+.menu { display: none; position: relative; }
+.menu ul { position: absolute; right: 0; top: calc(100% + 10px); background: var(--color-ardoise); padding: 12px; min-width: 200px; box-shadow: 0 12px 24px rgba(0,0,0,.35); display: grid; gap: 4px; }
+@media (max-width: 860px) {
+  .entete { gap: 10px; min-height: 60px; padding-block: 4px; }
+  .entete__logo img { width: 106px; }
+  .entete__nav { display: none; }
+  .entete__action { margin-left: auto; }
+  .menu { display: block; }
+}
+
+/* ——— Pied du restaurant ——— */
+.pied { background: var(--color-ardoise); color: var(--color-papier); padding: 88px var(--marge) 56px; margin-top: 28px; }
+.pied__grille { display: grid; grid-template-columns: 1.2fr 1.3fr 0.8fr 1.1fr; gap: 40px; align-items: start; }
+.pied__marque img { width: 198px; }
+.pied__marque p { margin-top: 14px; color: #d8d1c6; max-width: 30ch; }
+.pied__infos p { margin: 0 0 8px; }
+.pied__pages { display: grid; gap: 8px; }
+.pied__action { display: grid; gap: 18px; justify-items: start; }
+.pied__action .bouton--principal { background: transparent; color: var(--color-papier); box-shadow: inset 0 0 0 1px var(--color-or); }
+.pied__action .bouton--principal:hover, .pied__action .bouton--principal:focus-visible { background: var(--color-or); color: var(--color-ardoise); }
+.pied__reseaux { display: flex; gap: 18px; }
+@media (max-width: 860px) { .pied__grille { grid-template-columns: 1fr 1fr; } .pied__marque { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .pied__grille { grid-template-columns: 1fr; } }
+
+/* ——— Sections communes ——— */
+.section { padding: clamp(72px, 9vw, 144px) var(--marge); position: relative; }
+.chapeau { font-size: 1.1875rem; line-height: 1.5; }
+.appel { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; }
+.appel { max-width: 1180px; }
+.appel h2 { max-width: 20ch; }
+.appel p { margin: 14px 0 0; }
+@media (max-width: 720px) { .appel { grid-template-columns: 1fr; } }
+h1#titre-page { view-transition-name: titre-page; }
+
+/* ——— Transition de page (élément partagé : h1 et logo) ——— */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(titre-page), ::view-transition-group(logo) { animation-duration: 520ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(root) { animation: 260ms ease-out both sortie; }
+  ::view-transition-new(root) { animation: 420ms var(--ease-out) 120ms both entree; }
+  ::view-transition-old(titre-page) { animation: 180ms ease-out both sortie; height: 100%; object-fit: none; object-position: left top; }
+  ::view-transition-new(titre-page) { animation: 340ms var(--ease-out) 180ms both entree; height: 100%; object-fit: none; object-position: left top; }
+}
+@keyframes sortie { to { opacity: 0; } }
+@keyframes entree { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}

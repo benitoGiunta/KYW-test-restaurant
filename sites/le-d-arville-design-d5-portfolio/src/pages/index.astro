@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import Photo from '../components/Photo.astro';
+import Lien from '../components/Lien.astro';
+import { resto, carte, vedette, congeEnCours } from '../data/resto.js';
+import etang from '../assets/photos/09-batiment-etang.jpg';
+import assiette from '../assets/photos/04-dessert-assiette-blanche.jpg';
+import salle from '../assets/photos/10-salle-bleue.jpg';
+import terrasse from '../assets/photos/07-terrasse-bassin.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plat = (id, nom) => carte.find((r) => r.id === id).plats.find((p) => p.nom === nom);
+const signatures = [
+  vedette,
+  plat('plats', 'Sole meunière'),
+  plat('plats', 'Le lièvre en deux préparations'),
+  plat('fromages', 'Chariot de fromages affinés'),
+];
+signatures[3] = { ...signatures[3], desc: "Fromages de nos régions, de France et d'ailleurs, salade et petit pain." };
+---
+<Base titre="Le D'Arville · table gastronomique à Wierde (Namur)" description="Table gastronomique de saison dans une ferme du XIXe siècle à Wierde : homard du vivier, chasse, poissons, terrasse au bord de l'étang." page="accueil">
+  <section class="heros" data-crete aria-labelledby="titre-accueil">
+    <div class="heros__photo">
+      <Photo src={etang} alt="La ferme en briques du D'Arville, sa terrasse et l'étang aux plantes aquatiques" sizes="(max-width: 900px) 100vw, min(1365px, 100vw)" widths={[640, 960, 1365, 2048]} qualite={60} prioritaire position="50% 62%" />
+    </div>
+    <div class="heros__bas">
+      <Vague couleur="var(--color-nuit)" vt />
+      <div class="heros__panneau">
+        <h1 id="titre-accueil">Le D'Arville</h1>
+        <div class="heros__texte">
+          <p>Table gastronomique dans une ferme du XIXe siècle à Wierde, aux portes de Namur.</p>
+          <div class="heros__actions">
+            <a class="commande commande--pleine" href={resto.reservation} rel="noopener" target="_blank">{congeEnCours ? 'Réserver après les congés' : 'Réserver une table'}<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+            <a class="lien lien--clair" href={resto.telHref}>ou appeler le <span class="num">{resto.telAffiche}</span></a>
+          </div>
+          <p class="heros__preuves"><strong>{resto.tripadvisor.note}/5</strong> sur Tripadvisor ({resto.tripadvisor.nombre} avis) · recommandé par Gault&amp;Millau</p>
+        </div>
+        <figure class="heros__assiette">
+          <Photo src={assiette} alt="Assiette dressée sur un rondin de bois, couverts dorés" sizes="(max-width: 900px) 0px, 520px" widths={[520, 800, 1040]} prioritaire />
+          <figcaption>Assiette dressée sur un rondin de bois.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="assiettes mur" aria-labelledby="titre-assiettes">
+    <div class="assiettes__intro">
+      <h2 id="titre-assiettes" class="titre-section">Ce qui sort de la cuisine ouverte</h2>
+      <p class="chapo">Olivier Bourguignon cuisine la chasse, les poissons et le homard au fil des saisons, devant la salle.</p>
+      <p><a class="lien" href={`${base}carte/`}>Toute la carte et les deux menus</a></p>
+    </div>
+    <ul class="assiettes__liste">
+      {signatures.map((p) => (
+        <li>
+          <h3>{p.nom}</h3>
+          <span class="prix">{p.prix}</span>
+          <p>{p.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="scene lambris" aria-labelledby="titre-salle">
+    <Vague couleur="var(--color-nuit)" classe="vague--entree" />
+    <figure class="scene__cadre">
+      <Vague couleur="transparent" classe="scene__ligne" />
+      <Photo src={salle} alt="La salle bleue : banquette ondulée bleu nuit, mur ocre éclairé par en dessous, tables en bois massif" sizes="(max-width: 900px) 90vw, min(1100px, 82vw)" widths={[640, 1100, 1333, 2000]} />
+    </figure>
+    <div class="scene__legende">
+      <h2 id="titre-salle" class="titre-section">Une vague bleue court le long du mur</h2>
+      <p>Dans la salle, le lambris ondule sous un mur ocre et la lumière glisse sur sa crête. Les tables en bois massif font face à la cuisine ouverte.</p>
+    </div>
+  </section>
+
+  <section class="domaine mur" aria-labelledby="titre-domaine">
+    <Vague couleur="var(--color-ocre)" lueur={false} classe="vague--entree" />
+    <figure class="domaine__photo">
+      <Photo src={terrasse} alt="La terrasse en bois et le bâtiment en briques au bord du bassin" sizes="(max-width: 900px) 90vw, 56vw" widths={[640, 960, 1365]} fenetre />
+    </figure>
+    <div class="domaine__texte">
+      <h2 id="titre-domaine" class="titre-section">Déjeuner au bord de l'étang</h2>
+      <p>Côté jardin, la terrasse longe le plan d'eau. Le domaine compte plus de cinq hectares : la prairie mène à la villa Barabas, les chambres d'hôtes de la maison, à 200 m.</p>
+      <p><a class="lien" href={`${base}maison/`}>L'histoire de la ferme et de la villa</a></p>
+    </div>
+  </section>
+
+  <section class="appel braise" aria-labelledby="titre-appel">
+    <Vague couleur="var(--color-orange)" lueur={false} />
+    <div class="appel__corps">
+      <h2 id="titre-appel">Un vendredi soir, un dimanche midi : la table se réserve en ligne.</h2>
+      <div class="appel__actions">
+        <a class="commande commande--nuit" href={resto.reservation} rel="noopener" target="_blank">Réserver en ligne<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+        <p>À plus de six convives, la réservation se fait par téléphone ou par e-mail.</p>
+      </div>
+    </div>
+  </section>
+</Base>
