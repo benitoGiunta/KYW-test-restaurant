@@ -1,8 +1,9 @@
 ---
 // Page service type (v3, règle R6) : on la lit de haut en bas, en sections distinctes à intertitre explicite :
 // 1. en-tête : le NOM du service en grand, une phrase (ce que c'est), l'appel ; 2. ce que le service comprend ;
-// 3. le déroulé ; 4. les réalisations liées (photos dont actifs.json cite ce service) ; 5. l'appel final.
-// Une section sans donnée disparaît (règle du null). Questions fréquentes : seulement si les données en ont pour ce
+// 3. le déroulé PROPRE au service (service.etapes ; jamais la méthode générale) ; 4. les réalisations dont c'est le
+// service principal ; 5. l'appel final complet (titre propre au service, une phrase, un bouton, le téléphone).
+// v4 (G04) : une section sans intertitre ou sans deux lignes de contenu utile est masquée (lib/sections.ts). Questions fréquentes : seulement si les données en ont pour ce
 // service (le socle du métier les ajoute ; jamais la FAQ générale recopiée sur chaque page service).
 // Jamais deux colonnes de texte qui défilent l'une contre l'autre ; une colonne collante ne porte que service et appel.
 import Base from '../../layouts/Base.astro';
@@ -10,9 +11,10 @@ import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, e, tel, parcoursPrincipal } from '../../data/site';
 import type { Service } from '../../data/types';
-import { fr } from '../../lib/fr';
+import { fr, de } from '../../lib/fr';
+import { assez } from '../../lib/sections';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -24,7 +26,9 @@ const appel = principal?.libelle_court ?? fr('Demander un devis');
 const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const premiere = s.resume?.split(/(?<=[.!?])\s/)[0] ?? null;
 const suite = s.resume && premiere && s.resume.length > premiere.length ? s.resume.slice(premiere.length).trim() : null;
-const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
+const liees = (site.realisations ?? []).filter((r) => r.service === s.id).map((r) => r.slug);
+const comprend = assez({ texte: suite, items: s.inclus });
+const nomMin = s.nom.charAt(0).toLowerCase() + s.nom.slice(1);
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : ce que le service comprend, le déroulé du chantier et des réalisations en photos.`)}>
@@ -40,7 +44,7 @@ const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site
     </div>
   </section>
 
-  {(suite || s.inclus) && (
+  {comprend && (
     <section class="section">
       <div class="enveloppe pile">
         <h2 class="section__titre">{fr('Ce que comprend le service')}</h2>
@@ -51,22 +55,26 @@ const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site
     </section>
   )}
 
-  {site.methode && (
+  {(s.etapes?.length ?? 0) >= 2 && (
     <section class="section">
-      <div class="enveloppe"><Deroule titre={fr('Comment se passe le chantier')} /></div>
+      <div class="enveloppe"><Deroule etapes={s.etapes} titre={fr(`${s.nom} : les étapes`)} appel={{ libelle: appel, href: '/contact/' }} /></div>
     </section>
   )}
 
   {liees.length > 0 && (
     <section class="section">
-      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations de ce service')} /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations de ce service')} exclure={s.photo ? [s.photo] : []} /></div>
     </section>
   )}
 
   <section class="section service__fin">
     <div class="enveloppe pile">
-      <h2 class="section__titre">{fr('Parlons de votre projet')}</h2>
-      <p><a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a></p>
+      <h2 class="section__titre">{fr(`Votre projet ${de(nomMin)}`)}</h2>
+      <p class="service__fin-texte">{fr(tel ? `Décrivez-le en quelques lignes ou appelez ${e.nom}.` : 'Décrivez-le en quelques lignes : le formulaire de contact suffit.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
+        {tel && <a class="bouton" href={tel.href}>{tel.texte}</a>}
+      </div>
     </div>
   </section>
 </Base>

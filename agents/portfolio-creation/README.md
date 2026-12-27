@@ -1,59 +1,134 @@
-# agent-portfolio-creation (v3, 25/12/2026)
+# agent-portfolio-creation (v4, 27/12/2026)
 
-Paquet autonome et extractible qui produit une **collection de N gabarits originaux** (15 par défaut) pour un corps
-de métier : sites de référence collectés et évalués, regroupés en directions réellement différentes, construits sur
-les données **vérifiées** d'un client de référence et sur un socle commun, jugés par un critique indépendant dont le
-verdict est **calculé**, puis revus en collection.
+**Ce que fait l'agent, en 5 lignes**
+1. Il produit, pour un corps de métier (CDM), une **collection de N gabarits de site originaux** (15 par défaut).
+2. Il part d'un client de référence réel (choisi parmi des prospects), dont il vérifie mot à mot les données et les photos.
+3. Il collecte et note ~140 sites du métier, en tire N directions vraiment différentes, critiquées puis assertées par script.
+4. Il construit chaque gabarit sur un socle commun éprouvé, le contrôle par script (0 FAIL) et le fait juger par un critique indépendant (verdict calculé, révisions).
+5. Il revoit la collection entière, la clôt (bilan, indicateurs, index) et rend `pret_a_publier` ; il ne publie jamais.
 
-La v3 répond aux retours du propriétaire sur les 15 gabarits d'`entreprise-generale-v2` (`data/retours-eg-v2/RETOURS.md`),
-ramenés à douze règles de lecture **R1 à R12**, opposables à chaque étape : `REGLES-V3.md`. Elle intègre aussi les
-leçons des runs consultants-gestion et entreprise-generale-v2 (`agents/lecons/portfolio-*.md`, en-têtes « Intégré à la
-v3 ») et les amendements proposés par leurs jurys (`data/retours-eg-v2/amendements-runs-v2.md`). La v2 (réponse à la
-revue des 60 gabarits de la v1, `data/revue-portfolios/RAPPORT.md`) reste dans l'historique git (eea9473e7, 1619a324f) ;
-toutes ses garanties sont conservées. Interfaces partagées avec les scripts de contrôle, le socle commun et la galerie :
-`CONTRAT-V2.md` (§ « Version 3 » pour les ajouts).
+Règles opposables à chaque étape : `REGLES.md` (R1 à R12 tirées des retours sur EG v2, G01 à G14 tirées des retours sur
+EG v3, G05 refusée). Interfaces partagées avec les scripts, le socle et la galerie : `CONTRAT-V2.md` (§ « Version 3 »
+et « Version 4 »). Vocabulaire : `taxonomie.md`. Un rôle par fichier dans `roles/`, orchestration dans `workflow.js`.
 
-## Ce qui change par rapport à la v2, et pourquoi
+## Produire un nouveau portfolio
 
-| Retour sur EG v2 (`RETOURS.md`) | Changement v3 |
+### 1. Prérequis
+
+- **Disque** : ~30 Go libres. Une collection de 15 gabarits occupe ~300 Mo par paquet `gabarits/<slug>-<id>/`
+  (`node_modules` compris, ~4,5 Go en tout), ~140 Mo de `dist/gabarits/<slug>-*` après élagage et ~0,1 à 1 Go dans
+  `data/portfolio-<slug>/` (captures des sites de référence). Contrôle : `df -h /home/user`.
+- **Base de prospection** : le dépôt `/home/user/kyn-project-prospecting` (lecture seule) : propositions de lot dans
+  `artefacts/propositions-lot/data.json` (champ `id`, pas `lot_id`) et table `categorie` de `data/prospects.db`
+  (`categorie_id`). Trouver l'id d'une catégorie :
+  `python3 -c "import sqlite3;c=sqlite3.connect('file:/home/user/kyn-project-prospecting/data/prospects.db?mode=ro',uri=True);print(c.execute(\"select id,nom from categorie where nom like '%couvr%'\").fetchall())"`
+  → `[(49, 'Couvreurs et toitures')]`.
+- **Outils** : skills `awwwards` et `jury` dans `.claude/skills/`, Chromium Playwright préinstallé (jamais
+  `playwright install`), `sharp` et PIL, règles `agents/sobriete.md` (hook : `scripts/q.sh` devant node, python sur
+  `scripts/`, pnpm et curl).
+- **Quota** : vérifier l'utilisation du compte et le quota de recherche web (200 requêtes par tour ; les 4 collecteurs
+  en prennent 45 chacun au plus). Deux collections peuvent tourner ensemble (ports, dossiers et journaux dérivés du slug).
+
+### 2. Paramètres essentiels
+
+| Clé | Exemple | Rôle |
+| --- | --- | --- |
+| `metier` | `"couvreur"` | libellé du corps de métier (obligatoire) |
+| `slug` | `"couvreurs"` | slug de la collection : chemins, ports, galerie ; une seconde collection d'un métier prend un slug distinct (`entreprise-generale-v3`) (obligatoire) |
+| `prospects` | `{ depot: "/home/user/kyn-project-prospecting", ids: [52, 53] }` | propositions de lot parmi lesquelles 1a choisit le client de référence ; ou `lots` (lots à évaluer si la collecte ne tourne pas) ; ou `client: { nom, site, ville }` pour imposer le client |
+| `categorie_id` | `49` | id de la table `categorie` de la base de prospection, écrit dans la fiche et lu par la galerie |
+| `nb_directions` | `15` | nombre de gabarits |
+| `seuil_strict` | `7.2` | note stricte du critique exigée pour ACCEPTE (0,4 D + 0,3 U + 0,2 C + 0,1 Ct) |
+| `phase` | `"cadrage"` | phase de départ (reprise) : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` |
+| `jusqua` | `"directions"` | dernière phase exécutée (valider les cahiers avant de construire, puis relancer avec `phase: "socle"`) |
+
+Tous les paramètres : section « Paramètres (`args` du workflow) » plus bas.
+
+### 3. Lancer (commande à copier)
+
+Nouveau CDM, exemple des couvreurs (remplacer les `ids` par les propositions de lot du CDM) :
+
+```
+Workflow({ scriptPath: "agents/portfolio-creation/workflow.js",
+           args: { metier: "couvreur", slug: "couvreurs",
+                   prospects: { depot: "/home/user/kyn-project-prospecting", ids: [52, 53] },
+                   categorie_id: 49, nb_directions: 15, seuil_strict: 7.2 } })
+```
+
+En deux temps (recommandé pour un nouveau CDM) : ajouter `jusqua: "directions"`, lire `DIRECTIONS.md` et
+`CRITIQUE-DIRECTIONS.md`, puis relancer les mêmes `args` avec `phase: "socle"` (sans `jusqua`). Reprise après
+interruption : `resumeFromRunId` (même script, mêmes `args`), ou `phase` et `ids`. Nouvelle collection d'un métier déjà
+traité, sur ses données vérifiées : `source_donnees: "<slug existant>", phase: "directions"` (ou `"verification"`).
+
+### 4. Durée et coût indicatifs (runs réels)
+
+| Run | Départ | Agents | Durée | Jetons de sortie | Lus en cache |
+| --- | --- | --- | --- | --- | --- |
+| consultants-gestion (v2, 24-25/12) | cadrage (complet) | ~616 | ~33 h | ~46 M | ~5,5 G |
+| entreprise-generale-v2 (v2, 24-25/12) | vérification | ~626 | ~26 h | — | — |
+| entreprise-generale-v3 (v3, 25-26/12) | directions (données reprises) | ~432 | ~10,5 h | ~50 M | ~5,8 G |
+
+Compter **une journée et demie** et ~600 agents pour un CDM neuf complet, ~11 h et ~430 agents en repartant des
+directions. Le jury et les révisions font l'essentiel du coût (3 appels par passe, jusqu'à 3 passes par gabarit, puis
+rejury après la revue de collection). Mesures tirées des journaux de workflow (`subagents/workflows/wf_*`).
+
+### 5. Après le workflow (session mère)
+
+1. **Défauts communs** : lire `DEFAUTS-COMMUNS.md`, `REVUE-COLLECTION.md` et le `BILAN.md` ; un défaut présent sur
+   plusieurs gabarits se corrige une fois au socle du métier (ou au socle commun), puis se recopie dans les gabarits
+   (jamais 15 corrections à la main). Rebuild de chaque gabarit touché :
+   `scripts/q.sh <slug>-<id>-build node scripts/build-site.mjs gabarits/<slug>-<id>` puis `controle-gabarit.mjs` à 0 FAIL.
+2. **Élaguer** : `bash scripts/elaguer-dist.sh` (retire les originaux de photos copiés par Astro, ~8 Mo par gabarit).
+3. **Galerie** : ajouter la collection dans `scripts/portfolio.mjs`, table `CATEGORIES` :
+   `'couvreurs': { categorie_id: 49, categorie: 'Couvreurs et toitures' },`.
+4. **Index** : `scripts/q.sh index pnpm index` (régénère `dist/index.html` et `dist/portfolio/`), commit sur la branche
+   de travail (message à l'impératif), push.
+5. **Publication restreinte** (`agents/lecons/publication.md`) : `git diff --name-only origin/publication HEAD -- dist`.
+   S'il sort du périmètre (`dist/gabarits/<slug>-*/`, `dist/portfolio/`, `dist/index.html`), publier depuis un arbre
+   séparé : `git worktree add -b pub-<slug> /tmp/pub-<slug> origin/publication`, y remplacer seulement ces dossiers
+   (`git rm -r` puis `git checkout <branche> -- <dossier>`), commiter, puis lancer
+   `scripts/publier.sh "Collection <slug>"` depuis cet arbre. Une publication par collection ; ne pas fusionner ensuite
+   `origin/publication` dans la branche de travail. `scripts/publier.sh` demande l'accord de Benito (le classifieur
+   du mode automatique le refuse à un sous-agent).
+6. **Vérifier en ligne** une fois Vercel construit :
+   `scripts/q.sh verif curl -s -o /dev/null -w "%{http_code}\n" https://<domaine>/portfolio/<slug>/` (200), même chose
+   pour `/gabarits/<slug>-d01/`, une page service, `/portfolio/cdm.json` (le slug y figure) et une adresse inconnue
+   sous `/gabarits/<slug>-d01/` (404 du gabarit attendue ; une 404 générique se signale, sans toucher à `vercel.json`).
+7. **Purger** : `scripts/q.sh purge bash scripts/purger-deploiements.sh` quand la nouvelle version répond (il ne doit
+   rester qu'un déploiement READY), puis `git worktree remove /tmp/pub-<slug>`. Prévenir la super-orchestratrice pour
+   l'artefact « Couverture des CDM ».
+
+## Retours sur EG v3 → changements v4
+
+| Retour (EG v3, `data/retours-eg-v3/DECISIONS.md`) | Changement v4 |
 | --- | --- |
-| Les services ne ressortent pas : le concept (un cas, une matière, l'annexe, l'avant-après) prend la place de l'entrée par service (d01-d06, d09, d10, d15) | **R1** : bloc `v3.services` de chaque cahier (écran 1 ou 2, catégories couvrant tous les segments démontrables, façon dont le concept retombe sur la liste), FAIL de matrice sinon ; `Services.astro` au socle commun ; critique des directions `A_REPRENDRE` si le concept remplace l'entrée par service ; contrôles `accueil-liens-services` et `nav-sans-services` ; grille du critique `services_visibles` → **F1 calculé** |
-| Trop de texte, hiérarchie plate : numéros de carte, compteurs, libellés, redites (d01, d03, d06, d09, d11, d15) | **R2** chiffrée (premier écran ≤ 3 images, ≤ 2 niveaux de titre, 1 h1, 1 + 1 CTA, rien sous 14 px) dans 04, 06, 06b ; contrôles `premier-ecran-images`, `premier-ecran-titres`, `premier-ecran-petit-texte`, `h1-multiple`, `numeros-decoratifs`, `compteur-decoratif` |
-| Credo énoncé et répété (d05, d09, d10) | **R3** : `v3.signature` (une place majeure + échos), procédé ≤ 2 fois par page (assertion de matrice), critique et jury |
-| Interactions sans bénéfice ou mal placées (d01, d08, d09, d12, d14) | **R4** : `v3.interactions` (information révélée, déclencheur et visuel ensemble à 1440×900 et 1366×768), avance automatique 4-6 s des sélecteurs ; grille `interaction_utile` ; planche 1366×768 au jury |
-| Récits de chantier en grille 2×2, déroulé sans appel (d09, d15) | **R5** : `Sequence.astro` (cadre collant ≥ 900 px, images superposées, annotation par étape) et `Deroule.astro` (appel sur l'étape de premier échange) au socle commun |
-| Pages intérieures sans structure (d03, d09, d15) | **R6** : pages `services/[id]` et `realisations/[slug]` du socle commun dans l'ordre des sections ; règle 3 de 06b ; grille `pages_structurees` → **F1 calculé** |
-| Galeries et registres illisibles (d03, d11, d15) | **R7** : `RangeeRealisations.astro` (scroll-snap, Précédent / Suivant, cartes entières) et registre `realisations/` (colonnes, filtre par service) |
-| Finition amateur, sites « crus » (d06, d10, d12, d15) | **R8** : relief et sections distinctes exigés dès le cahier et en fin de phase 2 ; « site cru » = F1 design ; grille `finition_pro` → **F1 calculé** |
-| Téléphone sur 4 lignes (d01) | **R9** : `a[href^="tel:"]` insécable au socle commun ; contrôle `tel-coupe` en **FAIL** |
-| Tout sur l'annexe et le garage, tout sur un cas (d02, d04) | **R10** : `v3.segments_montres` ≥ 2, segment principal ≤ N/3 de la collection (matrice) ; revue de collection « aucun segment dominant » |
-| « Pignon bâché », croquis, libellés descriptifs (d09, d10) | **R11** dans 06 et 06b, jury |
-| Lecture difficile : on s'y perd (d03, d11) | **R12** : test de lecture en 5 s du critique (`lecture_5s`) ; chaque réponse qui demande un effort devient un **F1 usabilité calculé** par le workflow |
-| Méta-discours sur l'origine des chiffres (14 gabarits consultants sur 15), formules de communiqué, compteurs faux, défauts du socle corrigés 15 fois | contrôles `meta-discours` et `formule-communique` ; charte de véracité élargie (06) ; socle commun corrigé une fois (404, pied en bas, menu mobile, formulaire replié et sans réception simulée, horaires sans jour inventé, chargeur) ; élagage `scripts/elaguer-dist.sh` au build, à la révision et à la clôture |
+| La signature disparaît ou se cache derrière un clic après révision (d08, d12, d15) | **G01** : `v3.signature.premier_ecran {bureau, mobile}` exigé (matrice `v4_G01`) ; jury : planche « cahier, construit » ; 08 : une révision ne retire jamais la signature |
+| Interactions sans effet visible, commandes qui ressemblent à des titres (d10, d12) | **G02** : preuve avant / après de chaque interaction au jury (07), F1 sinon |
+| Hiérarchie plate, nom de l'entreprise effacé (d08, d11, d12) | **G03** : `v3.echelle` (h1 ≥ 1,5 × h2 à 1440 et 390, matrice `v4_G03`), logotype ; `tokens.css` ; contrôles `echelle-titres`, `paragraphe-sous-16px` ; nuance : pas de taille imposée aux noms de service, listes à 14–15 px permises |
+| Sections creuses, déroulé « Échange · Devis · Chantier » identique partout (d08-09, d10, d11, d15) | **G04** + commentaire 1 : socle `assez()`, `Deroule` sans variante réduite ni méthode générale sur une fiche, `services[].etapes` (01b), en-tête de réalisation avec le service en grand, appel de fin complet ; contrôles `section-creuse`, `deroule-generique` |
+| Formulaire sur l'accueil (d08, d10, d11) | **G05 refusée** : le formulaire sur l'accueil reste permis |
+| Photos floues, agrandies, répétées (d08, d10, d12) | **G06** : chargeur garde `nettete` et `hauteur_source`, `Photo` plafonne une vue floue à 480 px (`data-lmax`, `borne`), `exclure` dans la rangée ; contrôles `image-agrandie`, `photo-repetee` ; nuance : pas de remplacement forcé d'une photo de héros qui porte le concept |
+| Ornements génériques (aplat décalé, ombres, doubles filets) (d08, d11) | **G07** : interdit dans 04, 05, 06 ; contrôle `motif-repete` ; nuance : accent non imposé depuis les photos |
+| Faits répétés, registre administratif en bloc (d08, d11, d12, d15) | **G08** : 01b, `sansRedite()`, 06b ; contrôle `phrase-double` |
+| Premier écran différent du cahier, déséquilibré (d08, d10, d12, d15) | **G09** : comparaison au cahier en fin de phase 1 (06) et au jury (07), planche des héros |
+| En-tête mobile sur deux lignes, galeries et sections trop longues (d10, d11) | **G10** : `EnTete` à deux commandes sous 600 px ; contrôles `entete-mobile-deux-lignes`, `section-mobile-longue` |
+| Pages listes illisibles (d10, d11, d15) | **G11** : page Services en sommaire, grilles au nombre d'éléments, rangée avec le nom du service |
+| Séquences maigres (d10, d11, d12, d15) | **G12** : `Sequence` exige 3 étapes illustrées de 15 mots, sinon rangée légendée ; cadre au ratio des photos ; étape active à la position |
+| Horaires en grille, flèches soulignées, 404 générique (d11, d12, d15) | **G13** : `Horaires` sur une ligne, `.fleche`, 404 nommée ; contrôle `404-sans-nom` |
+| Héros de d10 « moche, très moche » (commentaire 2) | **G14** : critère `beaute_premier_ecran` de la grille du critique → **F1 design calculé** ; regard G14 en fin de phase 2 (06) ; la révision recompose la structure |
+| Leçons et 64 amendements des jurys EG v3 | intégrés et dédoublonnés : « Garde-fous de méthode » de `REGLES.md`, arbitrages et preuves de 08, classement de 07, socle commun (finition des fiches, chargeur) |
 
-Référence positive transmise aux directions et aux critiques : d07 « Maison en coupe » (le concept distribue les
-services). Contre-exemples nommés : d03, d11, d12.
+## Historique des versions
 
-## Ce qui avait changé par rapport à la v1 (v2, conservé)
+| Version | Date | Ce qui change | Collections produites |
+| --- | --- | --- | --- |
+| v1 | 22/12/2026 | Premier pipeline : collecte, évaluation, directions, construction, jury auto-noté | entreprise-generale, avocats, installation-electrique (revus avec 15 restaurants dans `data/revue-portfolios/RAPPORT.md`, 60 gabarits) |
+| v2 | 23/12/2026 (eea9473e7, 1619a324f) | Charte de véracité, vérification des données (1b), imagerie (1c), socle commun, contrôle par script (0 FAIL), jury en trois appels à verdict calculé, pages intérieures, planche des héros | consultants-gestion, entreprise-generale-v2 |
+| v3 | 25/12/2026 (443959920) | Règles R1 à R12 (retours sur EG v2) : services d'abord, hiérarchie, credo suggéré, interactions utiles, séquences, pages structurées, finition ; test de lecture en 5 s → F1 calculés | entreprise-generale-v3 |
+| v4 | 27/12/2026 | Règles G01 à G14 (retours sur EG v3, G05 refusée) : signature au premier écran, échelle, sections maigres, déroulé propre au service, photos, pages listes, finitions, beauté du premier écran au jury ; socle commun et contrôles étendus ; mode d'emploi réutilisable | — (première collection v4 à venir) |
 
-| Constat de la revue (v1) | Changement v2 |
-| --- | --- |
-| G01, G02 : les trous du dossier étaient comblés par des faits inventés marqués « exemple » ; notes de travail affichées (« à confirmer », 57 badges par page) | **Charte de véracité** (`roles/06-gabarit.md`, rappelée dans 04, 07, 09) : un champ `null` fait disparaître le bloc ; liste de ce qui ne s'invente jamais ; lexique interdit hors pied KYW. Règle « une donnée, un drapeau » et `donnees_exemple_necessaires` supprimés ; `donnees_consommees` vérifié par script ; seul texte de démonstration : `exemples.json`, sans fait |
-| G04 : données recopiées brutes (coquilles, phrases tronquées, phrase interdite dans 5 gabarits, forfaits incohérents) | **Étape 1b** `roles/01b-verification-donnees.md` (opus high) : relecture mot à mot contre le site, `donnees.json` normalisé, `VERIFICATION.md`, `interdits.txt`, `exemples.json`, `a-demander-au-client.md` |
-| G03 : directions et segments que le client ne peut pas montrer | `segments[].demontrable` calculé en 1b ; segment principal démontrable seulement ; critique `A_REMPLACER` automatique si un champ consommé est null ou l'offre absente |
-| G08, G23 : photos hors sujet, floues, agrandies, chantiers en cours « terminés » ; initiales à la place des portraits | **Étape 1c** `roles/01c-imagerie.md` : `actifs.json` (sujet vu, chantier, phase, netteté mesurée par sharp, cadre, largeur max, visage) et recadrages ; direction « patron/équipe » seulement avec un portrait réel |
-| G07 : défauts mesurables jamais mesurés (captures limitées à 3 pages, haiku qui déclare « ok ») | `scripts/capture-gabarit.mjs` + `scripts/controle-gabarit.mjs` (chantier A) : **0 FAIL exigé** en fin de QA, de révision, avant verdict et à la clôture ; plus aucun haiku ne juge une capture |
-| G06 : 107 jurys sur 114 auto-notés, offset + 1,1, étalon « proche » 98 fois, ACCEPTE qui ferme les F2, pas de boucle après la revue | **Jury en trois appels** : `preuves` (sonnet medium, aucune note), `critique` (agent neuf, autre modèle que le constructeur, planches et mesures seulement), étalon noté à l'aveugle ; **verdict calculé** par le workflow ; passe de finition F2 ; rejury après la revue de collection, clôture bloquée tant qu'un F0/F1 reste |
-| G09 : collection qui se lit comme un seul site décliné | Matrice de diversité vue (chantier d'ouverture, fond perçu, accent, type de héros, sujet du premier écran, blocs pauvres) **assertée par script** (`outils/matrice-diversite.py`) ; barrière « planche des heros » avant tout jury |
-| G10 : pages intérieures pauvres ou copiées de l'accueil | `pages_interieures` dans chaque cahier ; **phase 2b** `roles/06b-pages-interieures.md` (opus high) ; arborescence minimale dans la fiche |
-| G11-G14, G17, G21, G22 : en-tête mobile, typographie, images, formulaires, moteur, SEO refaits (mal) gabarit par gabarit | **Socle commun** `gabarits/_socle-portfolio/` (chantier B) copié par l'étape socle (`roles/05b-socle.md`) ; un gabarit change l'apparence, pas les garanties ; formulaire piloté par `parcours[].formulaire` |
-| G15, G16, G18 : signatures fragiles, premier écran sans métier ni ville, retours au générique | Règle de premier écran commune, signature lisible sur image fixe et épinglage ≤ 150 vh (04, 06), liste anti-générique (06) |
-| G19 : galerie aux libellés faux, pitchs de cahier | `libelle_court` (segments, parcours), `pitch_galerie` (≤ 18 mots), `profil` ; aperçus recapturés à la clôture ; galerie lue par `scripts/portfolio.mjs` (chantier D) |
-| G20 : leçons jamais relues, défauts de socle corrigés 15 fois, rôle 06 en catalogue de micro-règles, ports partagés, publication refusée au sous-agent | Chaque appel lit `agents/lecons/portfolio-<rôle>.md` (dédoublonnés) ; agent **défauts communs** après 3 jurys ; 06 réécrit par phase ; ports dérivés du slug ; `data/portfolio-indicateurs.json` ; la clôture rend `pret_a_publier` et ne publie jamais |
-| PR-015, PR-019, PR-025, PR-029 | 3 tours de critique des directions ; plus d'options passées à planche.py ; segments recalculés après 1b ; familles sans lien par S seul, composantes > 25 % scindées par script |
-
-Choix conservés : un client de référence par collection (sa matière limite la collection : le choix 01a pèse la
-matière réelle) ; des directions taillées pour des profils du métier.
+Les tableaux détaillés des changements v2 (réponse à la revue des 60 gabarits v1) et v3 (réponse aux retours sur EG v2)
+sont dans l'historique git de ce fichier (commits eea9473e7 et 443959920) ; toutes leurs garanties restent en vigueur.
 
 ## Paramètres (`args` du workflow)
 
@@ -80,7 +155,8 @@ matière réelle) ; des directions taillées pour des profils du métier.
 | `categorie_id` | — | id de la table `categorie` de la base de prospection, écrit dans la fiche à la clôture |
 | `port_base` | dérivé du slug | premier port de la collection (40 ports : 2 par gabarit, 36-39 pour la collection) |
 | `publier` | — | accepté pour compatibilité, sans effet : la session mère publie |
-| `racine`, `lots` | — | dépôt de travail ; lots à évaluer si la collecte n'a pas tourné |
+| `racine` | — | dépôt de travail (défaut `/home/user/KYW-test-restaurant`) |
+| `lots` | — | lots à évaluer si la collecte n'a pas tourné |
 
 Reprise : une phase de départ réutilise ce que le dossier contient. Un agent d'inventaire (haiku low) liste les sorties
 présentes ; `client`, `collecte` et `evaluation` sont sautées si leurs sorties existent et qu'elles ne sont pas la phase
@@ -132,7 +208,7 @@ qualité (cadrage, vérification des données, imagerie, directions, signature, 
 | 6e | Planche des heros (`09b-planche-heros.md`) | opus · high | 1 à 2 | Jugement visuel comparatif |
 | 6f | Correction de diversité (`08-revision.md`) | opus · high | 1 par gabarit désigné ║ | Changer un premier écran sans casser le système |
 | 7a | Jury · preuves (`07-jury.md`) | sonnet · medium | 1 par passe ║ | Exécuter scripts et confronter aux données ; aucune note |
-| 7b | Jury · critique (prompt dans `workflow.js`) | sonnet · high (`modele_critique`) | 1 par passe ║ | Agent neuf, autre modèle que le constructeur, preuves seules ; test de lecture en 5 s et grille v3, d'où le workflow tire des F1 (R1, R6, R8, R12) |
+| 7b | Jury · critique (prompt dans `workflow.js`) | sonnet · high (`modele_critique`) | 1 par passe ║ | Agent neuf, autre modèle que le constructeur, preuves seules ; test de lecture en 5 s et grille (dont beauté et structure du premier écran), d'où le workflow tire des F1 (R1, R6, R8, R12, G14) |
 | 7c | Jury · étalon aveugle (prompt dans `workflow.js`) | sonnet · medium | 1 par passe ║ | Deux sites anonymes, Design et Créativité seulement |
 | 7d | Défauts communs (`07b-defauts-communs.md`) | sonnet · high | 1 | Corriger le socle une fois, propager par script |
 | 7e | Révision (`08-revision.md`) | opus · high si design ou créativité F0-F2, sinon sonnet · medium | 1 par passe ║ | Le modèle suit la nature des corrections |
@@ -159,58 +235,14 @@ Concurrence : 8 agents à la fois au plus (moteur de workflow).
 - `data/portfolio-indicateurs.json` : une entrée par collection (note stricte, F0/F1/F2 ouverts, FAIL, poids, passes,
   coût en agents et jetons de sortie) pour comparer les versions de l'agent.
 
-## Lancer
-
-```
-Workflow({ scriptPath: "agents/portfolio-creation/workflow.js",
-           args: { metier: "consultance de gestion", slug: "consultants-gestion",
-                   prospects: { depot: "/home/user/kyn-project-prospecting", ids: [34, 35, 36] }, categorie_id: 21 } })
-```
-
-Seconde collection d'un métier déjà traité, en repartant des données vérifiées à neuf :
-
-```
-args: { metier: "entreprise générale", slug: "entreprise-generale-v2", source_donnees: "entreprise-generale",
-        phase: "verification", categorie_id: 1 }
-```
-
-**Collection v3 d'entreprise générale**, sur les données vérifiées de la v2 (fiche, client normalisé, vérification,
-exemples, interdits, actifs et recadrages, collecte, lots, évaluations, familles ; captures en lien symbolique), en
-repartant des directions :
-
-```
-Workflow({ scriptPath: "agents/portfolio-creation/workflow.js",
-           args: { metier: "entreprise générale", slug: "entreprise-generale-v3",
-                   source_donnees: "entreprise-generale-v2", phase: "directions", categorie_id: 1 } })
-```
-
-La préparation copie `data/portfolio-entreprise-generale-v2/` vers `data/portfolio-entreprise-generale-v3/` sans rien
-écraser (jamais `directions.json`, `matrice-diversite.json`, critiques, `heros/`, défauts communs, revue ni bilan),
-fixe le slug de la fiche, puis l'inventaire vérifie `client/VERIFICATION.md`, `client/actifs.json` et `familles.json`
-(le run s'arrête s'ils manquent). Client, vérification, imagerie, collecte et évaluation ne tournent pas. Pour valider
-les cahiers avant de construire : ajouter `jusqua: "directions"`, puis relancer avec `phase: "socle"`.
-
-Deux collections peuvent tourner en même temps : ports, dossiers et journaux dépendent du slug. Reprise après
-interruption : `resumeFromRunId` (même script, mêmes `args`), ou `phase` et `ids`. Chaque agent écrit son état sur
-disque (`ETAT.md`) et ne refait pas ce qui existe. Avant le lancement : vérifier l'utilisation du compte et le quota de
-recherche web (200 requêtes par tour ; les 4 collecteurs en prennent 45 chacun au plus).
-
-## Publication
-
-Le workflow ne publie pas. La clôture commite sur la branche de travail et rend `pret_a_publier` ; la session mère
-vérifie le diff (`dist/gabarits/<slug>-*/`, `dist/portfolio/`, `dist/index.html` seulement) puis lance
-`scripts/publier.sh "Collection <slug>"` (une publication par collection), et prévient la super-orchestratrice pour
-l'artefact « Couverture des CDM ». URL : hub `/portfolio/`, page du métier `/portfolio/<slug>/`, gabarits
-`/gabarits/<slug>-<id>/`, manifeste `/portfolio/cdm.json`.
-
 ## Dépendances (extraire le paquet ailleurs)
 
 - Skills `awwwards` et `jury` dans `.claude/skills/` (`hallmark` en option).
 - Scripts : `capture-site.mjs`, `planche.py`, `build-site.mjs`, `q.sh`, et ceux du contrat v2 : `serve-gabarit.sh`,
   `capture-gabarit.mjs`, `controle-gabarit.mjs`, `planche-heros.mjs`, `scan-brouillon.py --gabarit`, `portfolio.mjs`.
 - Socle commun `gabarits/_socle-portfolio/` et pied de marque `packages/kyw-footer`.
-- `agents/portfolio-creation/outils/matrice-diversite.py` (Python 3, sans dépendance ; contrat v3 si `directions.json`
-  porte `"version": "v3"`) ; `scripts/elaguer-dist.sh` ; `sharp` (Node) et PIL (Python).
+- `agents/portfolio-creation/outils/matrice-diversite.py` (Python 3, sans dépendance ; contrats v3 et v4 selon le
+  `"version"` de `directions.json`) ; `scripts/elaguer-dist.sh` ; `sharp` (Node) et PIL (Python).
 - Règles de sobriété `agents/sobriete.md` (sinon les prompts gardent leurs plafonds).
 
 ## Suivi

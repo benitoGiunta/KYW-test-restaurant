@@ -3,19 +3,24 @@
 // Europe/Brussels (horaires.ts), jours fériés belges et exceptions compris, SEULEMENT si les sept jours et la règle des
 // jours fériés sont publiés (statutCalculable) ; un jour absent n'est jamais « fermé ». Sans semaine lisible : les lignes
 // publiées s'affichent telles quelles et le statut disparaît. Sans horaires du tout : le composant disparaît.
+// v4 (G13) : les horaires s'écrivent sur une ligne (jours abrégés et heures, groupes séparés par « · »), jamais en grille
+// étirée ; `liste` rend la forme longue en lignes courtes (page contact), sans justification d'un bord à l'autre.
 import { site } from '../data/site';
 import { grouper, statutCalculable } from '../lib/horaires';
-interface Props { statut?: boolean; titre?: string | null }
-const { statut = true, titre = 'Horaires' } = Astro.props;
+interface Props { statut?: boolean; titre?: string | null; liste?: boolean }
+const { statut = true, titre = 'Horaires', liste = false } = Astro.props;
 const h = site.horaires;
-const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
+const lignes = h?.semaine ? grouper(h.semaine, !liste) : h?.lignes ?? null;
 const regles = h?.semaine && statutCalculable(h) ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
 ---
 {h && (lignes || h.mention) && (
   <div class="horaires" data-horaires={regles ?? undefined}>
     {titre && <p class="horaires__titre">{titre}</p>}
     {statut && regles && <p class="horaires__statut" data-statut hidden></p>}
-    {lignes && (
+    {lignes && !liste && (
+      <p class="horaires__ligne">{lignes.map((l, i) => <span class="horaires__groupe">{i > 0 && <span aria-hidden="true"> · </span>}<span class="horaires__jours">{l.jours}</span>{'\u00A0'}<span class="horaires__heures">{l.heures}</span></span>)}</p>
+    )}
+    {lignes && liste && (
       <dl class="horaires__liste">
         {lignes.map((l) => <div><dt>{l.jours}</dt><dd>{l.heures}</dd></div>)}
       </dl>

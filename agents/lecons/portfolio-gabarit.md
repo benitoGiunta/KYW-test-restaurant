@@ -1,6 +1,7 @@
 # Leçons · portfolio-gabarit (constructeurs, phases 1, 2, 2b, 3)
 
 Intégré à la v3 le 25/12 : photo d'ouvrage terminé au premier écran sur la moitié de la largeur, page entreprise ouverte sur la personne, aucun bloc générique commun aux fiches, élagage des dist après build, méta-discours (sources de chiffres, « sans photo publiée »), défaut de données corrigé une fois au chargement (rôles 06, 07b ; contrôle meta-discours) ; état des photos par une seule fonction, avant/après sur série vérifiée, objet collant ≥ 900 px, SVG ≥ 12 px, scène du premier écran partant du défilement 0 (rôle 06). Le reste : pièges techniques, gardés ici. (7 leçons retirées de ce fichier.)
+Intégré à la v4 le 27/12 : leçons EG v3 sur les photos (`sizes` en cover, vue floue, `largeur_max`, `nettete` et `hauteur_source` gardés par le chargeur), état actif à la position, restylage d'un composant du socle par classe doublée prouvé par mesure, composant commun corrigé au socle puis recopié, déroulé en une ligne supprimé (G04), finition commune des fiches au socle commun, promesses absentes des données (REGLES.md « Garde-fous », rôle 06 points 4 et 7, socle v4). Les lignes ci-dessous restent pour leurs détails techniques.
 
 Créé le 23/12/2026 (v2) avec les pièges techniques retirés de `roles/06-gabarit.md` (ce qui est mesuré par
 `controle-gabarit.mjs` ou garanti par le socle commun n'y figure plus). Une règle = une puce.

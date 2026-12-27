@@ -41,7 +41,7 @@ lis l'idée, la signature et le premier écran). Les autres FAIL (matrice, champ
 6. **Copie** : compare chacun des N premiers écrans à son étalon, un par un (pas seulement les cas flagrants) : une
    direction qui reprend fond + place du titre + mécanique est une copie. Regarde aussi la capture de signature au
    milieu de page, et compare les mécaniques entre directions (deux « choisir puis panneau latéral » = doublon).
-7. **Règles v3** (`agents/portfolio-creation/REGLES-V3.md`) : **`A_REPRENDRE` au moins** pour une direction
+7. **Règles R et G** (`agents/portfolio-creation/REGLES.md`) : **`A_REPRENDRE` au moins** pour une direction
    - dont le concept **remplace l'entrée par service** au lieu d'y retomber (R1) : services absents des deux premiers
      écrans, entrée principale par matière (d05 d'entreprise-generale-v2), par un cas unique (d02) ou par un
      sous-segment ; `v3.services.presentation` vague ;
@@ -50,7 +50,16 @@ lis l'idée, la signature et le premier écran). Les autres FAIL (matrice, champ
      déclencheur n'est pas visible avec ce qu'il change (d01 : liste sous l'image) ;
    - qui **énonce son credo** en titre ou le répète sur chaque section (R3 : d05, d09, d10) ;
    - dont le premier écran prévu dépasse 3 images, 2 niveaux de titre ou 1 + 1 appels (R2 : d03), ou dont le
-     concept ne laisse qu'un fond et aucun relief (R8 : d10, d12, sites « crus »).
+     concept ne laisse qu'un fond et aucun relief (R8 : d10, d12, sites « crus ») ;
+   - dont la signature ne se lit pas au premier écran sans geste, au bureau ou à 390 (G01 :
+     `v3.signature.premier_ecran` vague, ou qui dépend d'un clic, d'un survol, d'un défilement) ;
+   - dont l'échelle typographique est plate (G03 : h1 < 1,5 × h2 à 1440 ou à 390 dans `v3.echelle`, nom de
+     l'entreprise en texte faible sans logotype) ;
+   - dont le premier écran prévu est déséquilibré ou **laid** (G09, G14 : colonne vide d'un tiers, sous-titre et
+     appels mêlés, panneau sur ce qu'il commente, photo d'ouverture en chantier, floue ou d'abords ; contre-exemple :
+     le héros de d10 EG v3, bonne palette, bonne idée, structure « très moche ») ;
+   - qui prévoit un ornement systématique sur toutes les vignettes (G07) ou un déroulé générique répété sur toutes les
+     pages service (G04 : les étapes sont propres à chaque service ou absentes).
    Référence positive à citer : d07 « Maison en coupe » (la coupe distribue les services). À l'échelle de la
    collection, aucun segment ne domine (segment principal de plus d'un tiers des directions : reprises désignées).
 8. **Tours suivants** : compare entre eux les premiers écrans repris (une reprise crée souvent un nouveau doublon) et

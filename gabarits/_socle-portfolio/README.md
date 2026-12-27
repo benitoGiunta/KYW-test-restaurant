@@ -1,9 +1,25 @@
-# `_socle-portfolio` : socle commun des gabarits portfolio (v3, 25/12/2026)
+# `_socle-portfolio` : socle commun des gabarits portfolio (v4, 27/12/2026)
 
 Paquet Astro indépendant du métier, qui build tel quel avec des données neutres (« Atelier Socle »). Il remplace
 `_socle`, `_socle-avocats`, `_socle-entreprise-generale` et `_socle-installation-electrique` pour les nouvelles
 collections. Contrat : `agents/portfolio-creation/CONTRAT-V2.md` §B et § « Version 3 ». Problèmes traités : G02, G05, G11, G12, G13, G14,
 G17, G18, G21, G22, G23 (`data/revue-portfolios/RAPPORT.md`).
+
+## Ce que la v4 garantit (27/12/2026, règles G de `agents/portfolio-creation/REGLES.md`)
+
+| Règle | Garantie du socle | Où |
+| --- | --- | --- |
+| G04 sections maigres | une section n'apparaît qu'avec un intertitre et deux lignes de contenu utile (`assez()`) | `src/lib/sections.ts`, `services/[id]`, `realisations/[slug]` |
+| G04 déroulé | aucune variante réduite ni générique : sur une fiche, seules les étapes propres au service (`services[].etapes` ou `deroule` des données) ; sans elles, pas de déroulé | `Deroule.astro`, `charger.ts` (`Service.etapes`) |
+| G04 appel de fin | page service : titre propre au service, une phrase, bouton, téléphone | `services/[id]` |
+| G04 réalisation | service principal (`Realisation.service`) au-dessus du titre, en grand, lié à sa page ; « Dans le même service » filtré par service principal | `realisations/[slug]`, `charger.ts` |
+| G06 photos | vue finie et nette d'abord ; `nettete` et `hauteur_source` gardés par le chargeur ; photo floue servie à 480 px au plus ; `data-lmax`, `data-floue`, prop `borne` ; photo de tête jamais répétée dans la galerie ni dans la rangée (`exclure`) | `charger.ts`, `Photo.astro`, `RangeeRealisations.astro` |
+| G03 échelle | h1 ≥ 1,5 × h2 à toutes les largeurs ; nom en logotype (700, 20 px au moins) | `tokens.css`, `base.css` |
+| G10 en-tête mobile | sous 600 px, une ligne, au plus Appeler et Menu (l'action passe dans le panneau) | `EnTete.astro` |
+| G11 listes | page Services en sommaire de cartes ; grilles au nombre d'éléments (galerie, rangée, sommaire), jamais de colonne vide ; rangée : nom du service, pas le code `type` | `services.astro`, `RangeeRealisations.astro`, `realisations/[slug]` |
+| G12 séquences | séquence collante seulement avec 3 étapes ou plus, chacune avec photo et phrase de 15 mots ; sinon rangée de photos légendées ; cadre au rapport médian des photos ; étape active à la position | `Sequence.astro` |
+| G13 finition | horaires sur une ligne (jours abrégés) ; flèche de lien séparée (`.fleche`, `.lien__texte`) ; 404 du gabarit avec le nom de l'entreprise et les services | `Horaires.astro`, `horaires.ts`, `base.css`, `404.astro` |
+| finition des fiches | « Finition commune » des images de fiche réalisation (reprise de la correction EG v3) ; `body[data-page]` | `base.css`, `Base.astro` |
 
 Un socle **ne se publie pas** : après un build, supprimer `dist/gabarits/_socle-*` (ne jamais le commiter).
 

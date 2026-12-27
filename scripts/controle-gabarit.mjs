@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Contrôle bloquant d'un gabarit du portfolio (chantier A de la v2 de portfolio-creation, 23/12/2026).
 // v3 (25/12/2026) : règles des retours sur entreprise-generale-v2 (tel-coupe en FAIL ; premier écran, numéros, services, méta-discours en WARN : voir CONTROLES.md).
+// v4 (27/12/2026) : règles G des retours sur entreprise-generale-v3 (agents/portfolio-creation/REGLES.md), toutes en WARN :
+//   echelle-titres, paragraphe-sous-16px, section-creuse, image-agrandie, photo-repetee, phrase-double, motif-repete,
+//   entete-mobile-deux-lignes, section-mobile-longue, 404-sans-nom, deroule-generique.
 // Mesure le rendu réel de toutes les routes de dist/gabarits/<id>/ (+ 404) et confronte le texte visible aux données du
 // client. Règles et seuils : scripts/CONTROLES.md ; problèmes G-xx : data/revue-portfolios/RAPPORT.md.
 // Usage : scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id-gabarit> --port <p> --data <data/portfolio-<slug>/>
@@ -736,6 +739,119 @@ async function controlerV3(page, r, W, H) {
   if (v.navServices === false) ajoute('WARN', 'nav-sans-services', '/', 1440, 'la navigation ne nomme pas les services (« Services » ou équivalent métier)', null);
 }
 
+// règles v4 (retours de Benito sur entreprise-generale-v3, G03, G04, G06, G07, G08, G10) : toutes en WARN.
+async function controlerV4(page, r, W, H) {
+  await defiler(page, 0); await page.waitForTimeout(250);
+  const v = await page.evaluate(async ({ W, H, accueil }) => {
+    const C = window.__cg;
+    const vis = (e) => { const q = e.getBoundingClientRect(); return e.getClientRects().length && q.width > 1 && q.height > 1 && C.opEff(e) > 0.1 && getComputedStyle(e).visibility !== 'hidden' && !C.ah(e); };
+    const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const res = { h1: 0, h2: 0, h2t: '', petits: [], creuses: [], agrandies: [], repetees: [], motifs: [], entete: null, longues: [], doubles: [] };
+    // G08 : phrase de 40 caractères ou plus écrite dans deux blocs distincts du contenu (ni parent ni enfant l'un de l'autre)
+    if (W >= 1200) {
+      const porteurs = new Map();
+      for (const e of document.querySelectorAll('main :is(p, li, h1, h2, h3, h4, h5, h6, figcaption, dd, dt, blockquote, td)')) {
+        if (!vis(e) || e.closest('form, [aria-hidden="true"]')) continue;
+        const t = (e.innerText || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        for (const ph of new Set(t.split(/(?<=[.!?])\s+/).filter((x) => x.length >= 40))) (porteurs.get(ph) || porteurs.set(ph, []).get(ph)).push(e);
+      }
+      for (const [ph, l] of porteurs) { const min = l.filter((e) => !l.some((o) => o !== e && e.contains(o))); if (min.length > 1) res.doubles.push(`${ph.slice(0, 70)} ×${min.length}`); }
+    }
+    // G03 : titre principal ≥ 1,5 × titre de section (h2 visible le plus grand du contenu)
+    const h1 = [...document.querySelectorAll('main h1, h1')].find(vis);
+    const h2s = [...document.querySelectorAll('main h2')].filter((e) => vis(e) && !e.closest('footer, .kyw-footer'));
+    if (h1) res.h1 = fs(h1);
+    for (const e of h2s) if (fs(e) > res.h2) { res.h2 = fs(e); res.h2t = e.textContent.trim().slice(0, 40); }
+    // G03 : paragraphe de lecture (≥ 120 caractères) sous 16 px ; listes, libellés et légendes exclus
+    for (const p of document.querySelectorAll('main p')) {
+      if (!vis(p) || p.closest('figcaption, form, footer, .kyw-footer, small, [data-mention]')) continue;
+      const t = p.textContent.replace(/\s+/g, ' ').trim(); if (t.length < 120) continue;
+      if (fs(p) < 15.5) res.petits.push(`${Math.round(fs(p) * 10) / 10} px « ${t.slice(0, 40)} »`);
+    }
+    // G04 : section pleine largeur sans intertitre ni contenu, ou intertitre sans contenu utile
+    for (const s of document.querySelectorAll('main section, main > div, main > article')) {
+      if (!vis(s) || s.closest('form')) continue;
+      const q = s.getBoundingClientRect(); if (q.width < 0.85 * W || q.height < 80) continue;
+      if (s.querySelector('section')) continue; // on juge les sections feuilles
+      const titres = [...s.querySelectorAll('h1, h2, h3')].filter(vis);
+      const media = [...s.querySelectorAll('img, video, svg, canvas, iframe, form, table')].filter(vis).length;
+      const liens = [...s.querySelectorAll('a, button')].filter(vis).length;
+      const items = [...s.querySelectorAll('li')].filter(vis).length;
+      let txt = (s.innerText || '').replace(/\s+/g, ' ').trim();
+      for (const t of titres) txt = txt.replace((t.innerText || '').replace(/\s+/g, ' ').trim(), '');
+      for (const a of s.querySelectorAll('a, button')) txt = txt.replace((a.innerText || '').replace(/\s+/g, ' ').trim(), '');
+      txt = txt.trim();
+      if (!titres.length && !media && txt.length < 80 && items < 2) res.creuses.push(`${C.sel(s)} : sans intertitre ni contenu (${txt.length} car.)`);
+      else if (titres.length && !media && txt.length < 40 && items < 2 && liens < 2) res.creuses.push(`${C.sel(s)} : « ${titres[0].textContent.trim().slice(0, 30)} » sans contenu utile (${txt.length} car., ${liens} lien)`);
+    }
+    // G06 : image affichée plus grande que son fichier (largeur réelle du fichier servi, cover compris) ; photo répétée
+    const vus = {}; const bitmaps = {};
+    const dims = async (src) => {
+      if (bitmaps[src]) return bitmaps[src];
+      const p = (async () => { const b = await (await fetch(src)).blob(); const bm = await createImageBitmap(b); const d = { w: bm.width, h: bm.height }; bm.close?.(); return d; })();
+      bitmaps[src] = Promise.race([p, new Promise((ok) => setTimeout(() => ok(null), 1500))]).catch(() => null);
+      return bitmaps[src];
+    };
+    for (const im of document.querySelectorAll('main img, header img')) {
+      if (!im.complete || !im.naturalWidth || !vis(im) || im.closest('.kyw-footer')) continue;
+      const q = im.getBoundingClientRect(); if (q.width < 120 || q.height < 80) continue;
+      const src = im.currentSrc || im.src; const nom = decodeURIComponent(src.split('/').pop() || '').split('.')[0];
+      if (nom && !/^data:/.test(src)) (vus[nom] ||= []).push(C.sel(im));
+      if (q.width < 200) continue;
+      const d = await dims(src); if (!d) continue;
+      const fit = getComputedStyle(im).objectFit;
+      const ech = fit === 'cover' ? Math.max(q.width / d.w, q.height / d.h) : fit === 'contain' || fit === 'scale-down' ? Math.min(q.width / d.w, q.height / d.h) : q.width / d.w;
+      if (ech > 1.15) res.agrandies.push(`${nom} ${d.w}px affiché ×${ech.toFixed(2)} (${Math.round(q.width)}×${Math.round(q.height)}${fit === 'cover' ? ', cover' : ''})`);
+    }
+    for (const [nom, l] of Object.entries(vus)) if (l.length > 1) res.repetees.push(`${nom} ×${l.length}`);
+    // G07 : même ornement (ombre portée, pseudo-élément décoratif, double filet) répété sur plus de 3 blocs
+    if (W >= 1200) {
+      const sig = {};
+      for (const e of document.querySelectorAll('main *')) {
+        const q = e.getBoundingClientRect(); if (q.width < 120 || q.height < 80 || !vis(e)) continue;
+        const cs = getComputedStyle(e); const parts = [];
+        if (cs.boxShadow && cs.boxShadow !== 'none' && Math.max(...(cs.boxShadow.match(/-?\d+(?:\.\d+)?px/g) || ['0px']).map((x) => Math.abs(parseFloat(x)))) >= 16) parts.push(`ombre ${cs.boxShadow.slice(0, 50)}`); // ombre marquée (flou ou décalage ≥ 16 px), pas l'ombre de 1-2 px d'une carte
+        if (cs.borderTopStyle === 'double') parts.push('double filet');
+        for (const ps of ['::before', '::after']) {
+          const p = getComputedStyle(e, ps); if (!p.content || p.content === 'none' || p.content === 'normal') continue;
+          if (p.position !== 'absolute') continue;
+          const bg = p.backgroundColor !== 'rgba(0, 0, 0, 0)' || p.backgroundImage !== 'none'; const bd = parseFloat(p.borderTopWidth) > 0 || parseFloat(p.borderLeftWidth) > 0;
+          if ((bg || bd) && parseFloat(p.width) >= 40 && parseFloat(p.height) >= 40) parts.push(`${ps} ${bg ? p.backgroundColor : 'filet'} ${Math.round(parseFloat(p.width) / q.width * 10)}`);
+        }
+        if (parts.length) { const k = parts.join(' + '); (sig[k] ||= []).push(C.sel(e)); }
+      }
+      for (const [k, l] of Object.entries(sig)) if (l.length > 3) res.motifs.push(`${l.length} blocs : ${k.slice(0, 70)}`);
+    }
+    // G10 : en-tête mobile sur une ligne (nom sans retour, au plus deux commandes visibles) ; sections de l'accueil ≤ 2 écrans
+    if (W < 500) {
+      const h = [...document.querySelectorAll('body > header, header')].find((e) => vis(e) && !e.closest('main, footer'));
+      if (h) {
+        const q = h.getBoundingClientRect();
+        const marque = h.querySelector('[class*="marque"], [class*="logo"], a[href$="/"]');
+        let lignes = 1;
+        if (marque) { // lignes du texte seul (nœuds texte), regroupées à 8 px près
+          const tops = []; const tw = document.createTreeWalker(marque, NodeFilter.SHOW_TEXT); let n;
+          while ((n = tw.nextNode())) { if (!n.textContent.trim() || !n.parentElement || !vis(n.parentElement)) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const x of rg.getClientRects()) if (x.width > 2 && x.height > 4) tops.push(x.top); }
+          tops.sort((a, b) => a - b); lignes = tops.length ? 1 + tops.filter((t, i) => i && t - tops[i - 1] > 8).length : 1;
+        }
+        const cmd = [...h.querySelectorAll('a, button')].filter((a) => vis(a) && a !== marque && !marque?.contains(a) && !a.closest('nav[hidden], [hidden], [aria-hidden="true"]')).filter((a) => { const r = a.getBoundingClientRect(); return r.top < q.top + q.height && r.bottom > q.top && r.right > 0 && r.left < W; });
+        res.entete = { h: Math.round(q.height), lignes, commandes: cmd.length, libelles: cmd.map((a) => a.textContent.trim().slice(0, 14)) };
+      }
+      if (accueil) for (const s of document.querySelectorAll('main > section, main > div > section')) { const q = s.getBoundingClientRect(); if (vis(s) && q.height > 2 * H) res.longues.push(`${C.sel(s)} ${Math.round(q.height / H * 10) / 10} écrans`); }
+    }
+    return res;
+  }, { W, H, accueil: r.route === '/' });
+  if (v.h1 && v.h2 && v.h1 / v.h2 < 1.5) ajoute('WARN', 'echelle-titres', r.route, W, `h1 ${Math.round(v.h1)} px pour un h2 de ${Math.round(v.h2)} px (rapport ${(v.h1 / v.h2).toFixed(2)} < 1,5)`, v.h2t);
+  if (v.petits.length) ajoute('WARN', 'paragraphe-sous-16px', r.route, W, `${v.petits.length} paragraphes de lecture sous 16 px (listes, libellés et légendes exclus)`, ex(v.petits, 3));
+  if (v.creuses.length) ajoute('WARN', 'section-creuse', r.route, W, `${v.creuses.length} sections pleine largeur sans intertitre ni contenu utile (masquer la section ou la remplir)`, ex(v.creuses, 3));
+  if (v.agrandies.length) ajoute('WARN', 'image-agrandie', r.route, W, `${v.agrandies.length} images affichées plus grandes que leur fichier (×1,15 au-delà ; borner à largeur_max ou corriger sizes)`, ex(v.agrandies, 4));
+  if (v.repetees.length && W === 1440) ajoute('WARN', 'photo-repetee', r.route, W, `${v.repetees.length} photos affichées deux fois ou plus sur la page`, ex(v.repetees, 4));
+  if (v.motifs.length) ajoute('WARN', 'motif-repete', r.route, W, `${v.motifs.length} ornements répétés sur plus de 3 blocs (le motif signature sert en majeur une fois par page)`, ex(v.motifs, 3));
+  if (v.entete && (v.entete.lignes > 1 || v.entete.commandes > 2 || v.entete.h > 88)) ajoute('WARN', 'entete-mobile-deux-lignes', r.route, W, `en-tête ${v.entete.h} px, nom sur ${v.entete.lignes} ligne(s), ${v.entete.commandes} commandes (une ligne, au plus Appeler et Menu)`, v.entete.libelles.join(' | '));
+  if (v.doubles.length) ajoute('WARN', 'phrase-double', r.route, W, `${v.doubles.length} phrases de 40 caractères ou plus écrites deux fois sur la page (chaque fait une fois)`, ex(v.doubles, 3));
+  if (v.longues.length) ajoute('WARN', 'section-mobile-longue', r.route, W, `${v.longues.length} sections de l'accueil plus hautes que deux écrans à ${W} px`, ex(v.longues, 3));
+}
+
 async function controlerPage(r) {
   const pg = { route: r.route, mots: 0, visible: [] }; parPage[r.route] = pg;
   const url = urlPage(port, id, r.route);
@@ -744,6 +860,7 @@ async function controlerPage(r) {
     try {
       await preparerPage(page, url); await installer(page);
       await controlerV3(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v3 : ' + e.message.slice(0, 150), null));
+      await controlerV4(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v4 : ' + e.message.slice(0, 150), null));
       const tx = await controlerTextes(page, r, 1440);
       await controlerDivers(page, r, 1440);
       if (fiche && telRequis) pg.tel1440 = await controlerTel(page);
@@ -777,6 +894,7 @@ async function controlerPage(r) {
     try {
       await preparerPage(page, url); await installer(page);
       await controlerV3(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v3 : ' + e.message.slice(0, 150), null));
+      await controlerV4(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v4 : ' + e.message.slice(0, 150), null));
       await controlerTextes(page, r, 390);
       await controlerDivers(page, r, 390);
       if (fiche && telRequis) pg.tel390 = await controlerTel(page);
@@ -928,6 +1046,34 @@ for (const r of routes) {
     const meta = textes.filter((t) => RX_META.test(t)); const com = textes.filter((t) => RX_COMMUNIQUE.test(t));
     if (meta.length) ajoute('WARN', 'meta-discours', r.route, null, `${meta.length} textes qui parlent des photos, des chiffres ou de leur source (jamais de méta-discours : à classer F0 au jury si confirmé)`, ex(meta.map((t) => t.match(RX_META) ? t.slice(Math.max(0, t.search(RX_META) - 30), t.search(RX_META) + 50) : t), 3));
     if (com.length) ajoute('WARN', 'formule-communique', r.route, null, `${com.length} formules de communiqué (« a eu le plaisir », « est fier de ») : raconter le cas sans elles`, ex(com, 3));
+  }
+}
+
+// règles v4 sur le HTML (WARN) : G13 404 sans le nom ; G04 déroulé générique (G08 phrase-double : dans controlerV4)
+{
+  const nomE = donnees ? (donnees.entreprise || donnees.cabinet || donnees.etablissement || donnees.restaurant || {}).nom : null;
+  const f404 = path.join(distG, '404.html');
+  if (nomE && fs.existsSync(f404)) {
+    const t = norm(fs.readFileSync(f404, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&rsquo;/g, "'"));
+    const corps = norm(fs.readFileSync(f404, 'utf8').replace(/<head[\s\S]*?<\/head>/, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+    R.mesures.page_404 = { nom_dans_la_page: corps.includes(norm(nomE)) };
+    if (!t.includes(norm(nomE)) || !corps.includes(norm(nomE))) ajoute('WARN', '404-sans-nom', '404.html', null, `la 404 du gabarit ne porte pas le nom « ${nomE} » dans la page (en-tête ou texte)`, null);
+  }
+  const tous = routesGabarit(id);
+  const RX_SERVICE = /^\/(services?|travaux|metiers|expertises|prestations|domaines|savoir-faire|soins|specialites)\/[^/]+\/$/;
+  const pagesService = tous.filter((r) => RX_SERVICE.test(r.route));
+  if (pagesService.length >= 2) {
+    const texte = (h) => norm(h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' '));
+    const signatures = pagesService.map((r) => {
+      const h = fs.readFileSync(path.join(distG, r.fichier), 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ');
+      const m = h.match(/<main[\s\S]*<\/main>/); const corps = m ? m[0] : h;
+      const s = new Set();
+      for (const ol of corps.matchAll(/<ol\b[\s\S]*?<\/ol>/g)) { const titres = [...ol[0].matchAll(/<h[3-4][^>]*>([\s\S]*?)<\/h[3-4]>/g)].map((x) => texte(x[1])); if (titres.length >= 2) s.add(titres.join(' | ')); }
+      for (const d of corps.matchAll(/<(p|div|ul)\b[^>]*class="[^"]*(?:deroule|etapes|methode)[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)) { const t = texte(d[2]); if (t.length >= 15) s.add(t.slice(0, 200)); }
+      return s;
+    });
+    const communes = [...signatures[0]].filter((x) => signatures.every((s) => s.has(x)));
+    if (communes.length) ajoute('WARN', 'deroule-generique', pagesService[0].route, null, `le même déroulé d'étapes figure sur les ${pagesService.length} pages service (étapes propres au service ou pas de déroulé)`, ex(communes, 2));
   }
 }
 

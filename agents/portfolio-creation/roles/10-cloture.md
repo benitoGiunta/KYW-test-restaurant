@@ -38,11 +38,13 @@ le refuse aux sous-agents et la règle du dépôt réserve la publication à la 
    `a-demander-au-client.md`) ; défauts communs et défauts du socle commun à remonter ; coût (agents, jetons de sortie
    transmis par le workflow) ; décisions et limites. Une seule échelle : la note stricte.
 5. **Indicateurs** : `data/portfolio-indicateurs.json` est partagé entre collections (relis-le juste avant d'écrire,
-   remplace seulement l'entrée de ta collection) : `{"collections": [{"slug", "date", "version_agent": "v3",
+   remplace seulement l'entrée de ta collection) : `{"collections": [{"slug", "date", "version_agent": "v4",
    "nb_gabarits", "acceptes", "escalades", "note_stricte_moyenne", "note_stricte_min", "note_stricte_max",
    "f0_ouverts", "f1_ouverts", "f2_ouverts", "fails_cloture", "poids_moyen_accueil_mobile_ko", "passes_jury_total",
-   "cout": {"agents", "jetons_sortie"}, "v3": {"lecture_5s_f1", "grille_f1", "warn_v3"}}]}` (poids et WARN v3 lus
-   dans les `controle-cloture.json`, F1 v3 transmis par le workflow). BILAN.md ajoute une colonne « grille v3 » (critères
+   "cout": {"agents", "jetons_sortie"}, "v3": {"lecture_5s_f1", "grille_f1", "warn_v3"}, "v4": {"beaute_f1",
+   "warn_v4"}}]}` (poids, WARN v3 et WARN v4 — `echelle-titres`, `section-creuse`, `image-agrandie`, `photo-repetee`,
+   `phrase-double`, `motif-repete`, `entete-mobile-deux-lignes`, `404-sans-nom`, `deroule-generique` — lus dans les
+   `controle-cloture.json` ; F1 de grille et `beaute_premier_ecran` en défaut transmis par le workflow). BILAN.md ajoute une colonne « grille v3 » (critères
    en défaut au dernier jury).
 6. **Leçons** : relis les leçons ajoutées pendant le run dans `agents/lecons/portfolio-*.md` ; fusionne les doublons
    (une règle = une puce, la plus précise) ; toute leçon mesurable (un débordement, un texte, une taille, une

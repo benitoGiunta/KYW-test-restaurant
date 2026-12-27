@@ -17,7 +17,7 @@
 // Règles : aucune valeur par défaut inventée ; chaîne vide, « à confirmer », « non communiqué », tableau vide → null ;
 // les champs de type `pieces_jointes` / fichier sont retirés des formulaires (G13).
 import { lireHoraire, type Semaine } from '../lib/horaires';
-import type { Site, Champ, TypeChamp, Parcours, Actif, Personne, Realisation, Caracteristique, CodeM, Horaires } from './types';
+import type { Site, Champ, TypeChamp, Parcours, Actif, Personne, Realisation, Caracteristique, CodeM, Horaires, Etape } from './types';
 
 type Brut = Record<string, any>;
 
@@ -125,7 +125,7 @@ function personnes(actifs: Record<string, Actif>, ...listes: any[]): Personne[] 
   return p.length ? p.map((x) => ({ ...x, detail: Array.isArray(x.detail) ? x.detail.join(', ') : x.detail })) : null;
 }
 
-const ACTIF_VIDE = { chantier: null, services: null, phase: null, cadre: null, largeur_source: null, largeur_max: null, visage: null, droits: null };
+const ACTIF_VIDE = { chantier: null, services: null, phase: null, cadre: null, largeur_source: null, largeur_max: null, visage: null, droits: null, hauteur_source: null, nettete: null };
 
 /** Photos d'une fiche : chaînes ou objets { src, alt, sujet, avant } → chemins ; l'alt manquant dans actifs.json
  *  y est ajouté (sujet), une photo « avant » est marquée phase en_cours. */
@@ -142,16 +142,45 @@ function photos(v: any, actifs: Record<string, Actif>): string[] | null {
   return l.length ? l : null;
 }
 
+/** v4 (G06) : la vue la plus aboutie d'abord (finie, nette, assez large ; jamais un « avant » en tête), sinon l'ordre
+ *  des données. La galerie garde ensuite l'ordre des phases (le gabarit peut la retrier par `phase`). */
+function aboutiesDAbord(v: any, actifs: Record<string, Actif>): any[] {
+  const rang = (x: any) => {
+    const src = typeof x === 'string' ? x : String(x?.src ?? x?.fichier);
+    const a = actifs[ALIAS[src] ?? src];
+    return (x?.avant ? 2 : 0) + (a?.phase === 'fini' ? 0 : 1) + (a?.nettete === 'floue' ? 0.75 : 0)
+      + (a?.cadre === 'exclure_grand_format' ? 0.5 : 0) + ((a?.largeur_max ?? 1000) < 600 ? 0.25 : 0);
+  };
+  return (nul<any[]>(v) ?? []).map((x, i) => [x, i] as const).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(([x]) => x);
+}
+
+/** v4 : service principal d'une réalisation = `service` des données, sinon celui que ses photos citent le plus
+ *  (à égalité, le premier cité) ; jamais le seul premier service de la première photo. */
+function servicePrincipal(x: Brut, vues: string[] | null, actifs: Record<string, Actif>): string | null {
+  if (str(x.service)) return str(x.service);
+  const score = new Map<string, number>();
+  for (const p of vues ?? []) (actifs[p]?.services ?? []).forEach((id, i) => score.set(id, (score.get(id) ?? 0) + (i === 0 ? 1 : 0.5)));
+  return [...score.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
 function realisations(brut: any, actifs: Record<string, Actif>): Realisation[] | null {
   const r = (nul<Brut[]>(brut) ?? []).filter((x) => x.titre).map((x): Realisation => {
     const caracs: Caracteristique[] = Object.entries(CARACS).filter(([k]) => x[k] != null).map(([k, [libelle, f]]) => ({ libelle, valeur: f(x[k]) }));
+    const vues = photos(aboutiesDAbord(x.photos, actifs), actifs);
     return {
       slug: str(x.slug) ?? String(x.titre).toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-'), titre: String(x.titre),
-      commune: str(x.commune), annee: num(x.annee), type: str(x.type), texte: str(x.texte), photos: photos(x.photos, actifs),
+      commune: str(x.commune), annee: num(x.annee), type: str(x.type), texte: str(x.texte), photos: vues,
       caracteristiques: caracs.length ? caracs : null, illustratif: x.illustratif === true,
+      service: servicePrincipal(x, vues, actifs),
     };
   });
   return r.length ? r : null;
+}
+
+/** Étapes d'un déroulé (méthode générale ou étapes propres à un service) ; chaînes ou objets { titre, texte, duree }. */
+function etapes(v: any): Etape[] | null {
+  const l = (nul<any[]>(v) ?? []).map((m) => (typeof m === 'string' ? { titre: m, texte: null, duree: null } : { titre: String(m.titre ?? m.nom ?? ''), texte: str(m.texte ?? m.description), duree: str(m.duree) })).filter((m) => m.titre);
+  return l.length ? l : null;
 }
 
 /** donnees.json (+ actifs.json, + fiche.json) → Site. */
@@ -173,6 +202,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     actifs[a.fichier] = {
       fichier: a.fichier, sujet: str(a.sujet), chantier: str(a.chantier), services: strs(a.services), phase: a.phase ?? null,
       cadre: a.cadre ?? null, largeur_source: num(a.largeur_source), largeur_max: num(a.largeur_max), visage: a.visage ?? null, droits: str(a.droits),
+      hauteur_source: num(a.hauteur_source), nettete: a.nettete === 'floue' ? 'floue' : num(a.nettete),
     };
   }
 
@@ -202,6 +232,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     services: nonVide((nul<Brut[]>(d.services) ?? []).filter((s) => s.nom || s.titre).map((s, i) => ({
       id: str(s.id) ?? `service-${i + 1}`, nom: String(s.nom ?? s.titre), resume: str(premier(s, 'resume', 'texte', 'situation')),
       inclus: strs(s.inclus), segment: str(s.segment), photo: photos([s.photo], actifs)?.[0] ?? null, prix: str(premier(s, 'fourchette', 'prix', 'a_partir_de')), delai: str(s.delai),
+      etapes: etapes(premier(s, 'etapes', 'deroule')),
     }))),
     realisations: realisations(d.realisations, actifs),
     equipe: personnes(actifs, d.equipe, d.avocats, d.equipe_administrative),
@@ -210,7 +241,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     faq: nonVide((nul<Brut[]>(d.faq) ?? []).filter((x) => x.q && x.r).map((x) => ({ q: String(x.q), r: String(x.r) }))),
     forfaits: nul<Brut[]>(d.forfaits)?.map((f) => ({ nom: String(f.nom), a_partir_de: str(f.a_partir_de), inclus: strs(f.inclus), exclus: strs(f.exclus) })) ?? null,
     certifications: nul<Brut[]>(d.certifications ?? d.garanties)?.map((c) => ({ nom: String(c.nom), detail: str(c.detail), preuve: str(c.preuve), lien: str(c.lien) })) ?? null,
-    methode: nul<Brut[]>(d.methode)?.map((m) => ({ titre: String(m.titre), texte: str(m.texte ?? m.description), duree: str(m.duree) })) ?? null,
+    methode: etapes(d.methode),
     engagements: nul<Brut[]>(d.engagements)?.map((m) => (typeof m === 'string' ? { titre: m, texte: null } : { titre: String(m.titre), texte: str(m.texte) })) ?? null,
     aides: nul<Brut[]>(d.aides)?.map((a) => ({ nom: String(a.nom), texte: str(a.texte), lien: str(a.lien_officiel ?? a.lien) })) ?? null,
     parcours,

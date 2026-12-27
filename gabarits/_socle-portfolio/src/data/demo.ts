@@ -33,13 +33,18 @@ export const demo: Site = {
     mention: 'Visites sur rendez-vous en dehors de ces heures.',
   },
   services: [
-    { id: 'renovation', nom: 'Rénovation intérieure', resume: "Cuisine, salle de bains, sols et murs: l'ordre des travaux est fixé avant le premier coup de marteau.", inclus: ['Démolition et évacuation', 'Maçonnerie légère', 'Finitions'], segment: null, photo: 'photos/atelier.webp', prix: null, delai: null },
-    { id: 'extension', nom: 'Extension', resume: "Un volume en plus, raccordé proprement à l'existant.", inclus: ['Fondations', 'Gros œuvre', 'Raccords de toiture'], segment: null, photo: 'photos/facade.webp', prix: null, delai: null },
-    { id: 'isolation', nom: 'Isolation', resume: 'Toiture, murs et sols, dans le bon ordre pour éviter de refaire deux fois.', inclus: null, segment: null, photo: null, prix: null, delai: null },
+    { id: 'renovation', nom: 'Rénovation intérieure', resume: "Cuisine, salle de bains, sols et murs: l'ordre des travaux est fixé avant le premier coup de marteau.", inclus: ['Démolition et évacuation', 'Maçonnerie légère', 'Finitions'], segment: null, photo: 'photos/atelier.webp', prix: null, delai: null,
+      etapes: [
+        { titre: 'Relevé des pièces', texte: 'Murs, sols et réseaux à reprendre sont notés pièce par pièce.', duree: null },
+        { titre: 'Démolition et évacuation', texte: "Les pièces sont vidées et protégées avant toute reprise.", duree: null },
+        { titre: 'Finitions', texte: 'Sols, murs et menuiseries sont posés dans cet ordre.', duree: null },
+      ] },
+    { id: 'extension', nom: 'Extension', resume: "Un volume en plus, raccordé proprement à l'existant.", inclus: ['Fondations', 'Gros œuvre', 'Raccords de toiture'], segment: null, photo: 'photos/facade.webp', prix: null, delai: null, etapes: null },
+    { id: 'isolation', nom: 'Isolation', resume: 'Toiture, murs et sols, dans le bon ordre pour éviter de refaire deux fois.', inclus: null, segment: null, photo: null, prix: null, delai: null, etapes: null },
   ],
   realisations: [
-    { slug: 'maison-de-ville', titre: 'Maison de ville rénovée', commune: null, annee: null, type: 'rénovation', texte: "Redistribution du rez-de-chaussée et ouverture vers le jardin.", photos: ['photos/facade.webp'], caracteristiques: null, illustratif: true },
-    { slug: 'atelier-sous-toiture', titre: 'Atelier sous toiture', commune: null, annee: null, type: 'isolation', texte: 'Combles isolés et aménagés en pièce de travail.', photos: ['photos/atelier.webp'], caracteristiques: null, illustratif: true },
+    { slug: 'maison-de-ville', titre: 'Maison de ville rénovée', commune: null, annee: null, type: 'rénovation', texte: "Redistribution du rez-de-chaussée et ouverture vers le jardin.", photos: ['photos/facade.webp'], caracteristiques: null, illustratif: true, service: 'extension' },
+    { slug: 'atelier-sous-toiture', titre: 'Atelier sous toiture', commune: null, annee: null, type: 'isolation', texte: 'Combles isolés et aménagés en pièce de travail.', photos: ['photos/atelier.webp'], caracteristiques: null, illustratif: true, service: 'renovation' },
   ],
   equipe: [
     { nom: 'Camille Socle', role: 'gère les chantiers', detail: null, photo: 'photos/portrait.webp', email: null },
@@ -77,9 +82,9 @@ export const demo: Site = {
     { code: 'V3', essentiel: true, libelle_court: 'Appeler', formulaire: null },
   ],
   actifs: {
-    'photos/facade.webp': { fichier: 'photos/facade.webp', sujet: 'Façade de maison après rénovation', chantier: 'maison-de-ville', services: ['extension'], phase: 'fini', cadre: 'ok', largeur_source: 2000, largeur_max: 1600, visage: false, droits: null },
-    'photos/atelier.webp': { fichier: 'photos/atelier.webp', sujet: 'Pièce sous toiture aménagée', chantier: 'atelier-sous-toiture', services: ['renovation'], phase: 'fini', cadre: 'ok', largeur_source: 1600, largeur_max: null, visage: false, droits: null },
-    'photos/portrait.webp': { fichier: 'photos/portrait.webp', sujet: 'Portrait de Camille Socle', chantier: null, services: null, phase: null, cadre: 'ok', largeur_source: 900, largeur_max: null, visage: true, droits: null },
+    'photos/facade.webp': { fichier: 'photos/facade.webp', sujet: 'Façade de maison après rénovation', chantier: 'maison-de-ville', services: ['extension'], phase: 'fini', cadre: 'ok', largeur_source: 2000, largeur_max: 1600, visage: false, droits: null, hauteur_source: null, nettete: null },
+    'photos/atelier.webp': { fichier: 'photos/atelier.webp', sujet: 'Pièce sous toiture aménagée', chantier: 'atelier-sous-toiture', services: ['renovation'], phase: 'fini', cadre: 'ok', largeur_source: 1600, largeur_max: null, visage: false, droits: null, hauteur_source: null, nettete: null },
+    'photos/portrait.webp': { fichier: 'photos/portrait.webp', sujet: 'Portrait de Camille Socle', chantier: null, services: null, phase: null, cadre: 'ok', largeur_source: 900, largeur_max: null, visage: true, droits: null, hauteur_source: null, nettete: null },
   },
   motion: 'M1',
   extras: {},

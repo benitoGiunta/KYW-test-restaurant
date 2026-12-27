@@ -1,20 +1,39 @@
 ---
-// Page introuvable : description propre, pas de canonical ni de JSON-LD (SEO.astro, type 404), sortie Astro 404.html.
+// Page introuvable PROPRE AU GABARIT (v4, G13) : aux couleurs et avec le nom de l'entreprise (en-tête, titre de la
+// page et texte), liens vers l'accueil, les services et le contact. Description propre, pas de canonical ni de JSON-LD
+// (SEO.astro, type 404), sortie Astro 404.html dans le dossier du gabarit. controle-gabarit signale `404-sans-nom`.
+// La configuration de Vercel (vercel.json) ne se touche pas : si Vercel sert la 404 du dépôt pour un sous-dossier,
+// on le signale, on ne le contourne pas.
 import Base from '../layouts/Base.astro';
-import { e, tel } from '../data/site';
+import { site, e, tel } from '../data/site';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
+const services = (site.services ?? []).slice(0, 6);
 ---
 <Base title="Page introuvable" type="404" motion="M0"
   description={fr(`Cette adresse ne mène à aucune page du site ${de(e.nom)}. Revenez à l'accueil ou appelez-nous pour votre projet.`)}>
   <section class="section">
     <div class="enveloppe pile">
+      <p class="introuvable__nom">{e.nom}</p>
       <h1>Page introuvable</h1>
-      <p class="chapeau">{fr('Cette page n\'existe pas ou a changé d\'adresse.')}</p>
+      <p class="chapeau">{fr(`Cette page n'existe pas ou a changé d'adresse sur le site ${de(e.nom)}.`)}</p>
       <div class="actions">
         <a class="bouton bouton--principal" href={u('/')}>Revenir à l’accueil</a>
         {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
       </div>
+      {services.length > 0 && (
+        <nav aria-label="Services" class="introuvable__services">
+          <h2 class="introuvable__titre">Nos services</h2>
+          <ul>{services.map((s) => <li><a class="lien" href={u(`/services/${s.id}/`)}><span class="lien__texte">{s.nom}</span><span class="fleche" aria-hidden="true">→</span></a></li>)}</ul>
+        </nav>
+      )}
     </div>
   </section>
 </Base>
+
+<style>
+  .introuvable__nom { font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); margin: 0; }
+  .introuvable__services { margin-top: calc(var(--u) * 4); }
+  .introuvable__titre { font-size: var(--t-m); margin-bottom: var(--u); }
+  .introuvable__services ul { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+</style>

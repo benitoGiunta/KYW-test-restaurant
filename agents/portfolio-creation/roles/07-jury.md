@@ -57,12 +57,16 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    service (`actifs.json`), un fait du dossier déformé (rôle, date, forfait), une offre absente mise en scène.
 5. **Fidélité au cahier** : premier écran (h1, action, téléphone), chaque type de `pages_interieures` (variante et
    contenu propre, pas une copie du héros), `composants_cles`, chaque `consignes_construction` une à une.
+   **Premier écran contre le cahier (G01, G09)** : pose côte à côte la capture 1440×900 (et 390) du haut de l'accueil
+   et la maquette du cahier (`premier_ecran`, `v3.signature.premier_ecran`, wireframe de `DESIGN.md`, `photo_ouverture`) ;
+   écris dans `planches/INDEX.md` une planche « cahier | construit ». Signature perdue, cachée derrière un geste ou
+   remplacée par une révision = F1 créativité ; disposition ou photo différente sans arbitrage écrit = F1 design.
 6. **Question de la signature** : à partir de `concept.signature` du cahier et des planches d'épinglage, la promesse
    visuelle est-elle tenue sur image fixe à 0, 50 et 100 % ? `tenue`, `partielle` ou `non_tenue` (une `non_tenue`
    donne une correction F1 design ; `partielle` une F2).
 7. **Parcours** : parcours principal trouvable en 3 s et à un clic depuis chaque page ; formulaire du contrat de la
    fiche (jouer un envoi : aucune réception simulée) ; menu mobile ouvert à 390 ; 1440, 768 et 390.
-8. **Grille v3** (`agents/portfolio-creation/REGLES-V3.md`), une ligne de preuve par critère dans `PREUVES.md`, à partir
+8. **Grille v3** (`agents/portfolio-creation/REGLES.md`), une ligne de preuve par critère dans `PREUVES.md`, à partir
    de `controle.json` (`mesures.premier_ecran`, `mesures.services_lies_accueil`, WARN et FAIL v3), de `directions.json`
    (bloc `v3` du cahier) et des planches :
    - **services visibles** (R1) : liste des services dans les deux premiers écrans à 1440×900, tous les segments
@@ -76,8 +80,16 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    - **finition pro** (R8) : fonds, relief, cadrage, qualité des schémas, sections indistinctes ;
    - **segment dominant** (R10) : segments du héros et des réalisations mises en avant ;
    - **coordonnées** (R9) : `tel-coupe` de `controle.json`.
-   Dans `planches/INDEX.md`, ajoute la planche 1366×768 du haut de l'accueil et, pour chaque interaction, la planche
-   qui la montre : le critique en a besoin pour le test de lecture en 5 s.
+   - **règles G v4** : WARN `echelle-titres`, `section-creuse`, `deroule-generique`, `image-agrandie`,
+     `photo-repetee`, `phrase-double`, `motif-repete`, `entete-mobile-deux-lignes`, `section-mobile-longue`,
+     `404-sans-nom` de `controle.json`, lus en contexte et classés.
+   **Preuve avant / après des interactions (G02)** : pour chaque interaction (bascule, survol, sélecteur, bande qui
+   s'agrandit, onglet), deux captures ciblées, avant et après, assemblées en une planche ; nomme dans `PREUVES.md`
+   l'information apparue. Rien de nouveau, ou une commande qui a l'allure d'un titre (ni état actif, ni curseur, ni
+   verbe) = F1 (nature `creativite` ou `usabilite`).
+   Dans `planches/INDEX.md`, ajoute la planche 1366×768 du haut de l'accueil, la planche « cahier | construit » et,
+   pour chaque interaction, la planche avant / après : le critique en a besoin pour le test de lecture en 5 s et pour
+   juger la beauté du premier écran.
 9. **Ce que `controle-gabarit` ne voit pas** (à vérifier à chaque passe, par grep dans `dist/` ou mesure) : méta-discours
    hors interdits (`déclaré|sur son site|publiés|vérifié|d'après les photos|N photos`) ; état de chaque photo affiché
    contre `actifs.json` (« terminé », « Après » ou « ouvrages finis » sur une photo `en_cours`, faux avant/après entre
@@ -100,10 +112,14 @@ F0, même s'il est discret ou « marqué ».
 `F0` bloquant (fait faux ou inventé, interdit affiché, méta-discours visible, page cassée, pied KYW couvert) ; `F1`
 majeur (offre absente mise en scène, photo qui contredit son sujet, consigne de construction non tenue, premier écran
 sans métier ni ville ; **tout manquement à R1, R6 ou R8**, « site cru ou amateur » étant un F1 design ; R4 non tenue
-sur la signature ; segment qui domine la page) ; `F2` notable (autres règles v3 : R2, R3, R5, R7, R10, R11) ; `F3`
+sur la signature ; segment qui domine la page ; **signature perdue ou cachée (G01), interaction sans information
+nouvelle (G02), section creuse ou déroulé générique (G04), premier écran non conforme au cahier (G09), héros laid ou
+bancal (G14, F1 design même si les règles sont tenues)**) ; `F2` notable (autres règles v3 : R2, R3, R5, R7, R10, R11) ; `F3`
 détail. Un méta-discours confirmé (`meta-discours` de `controle.json` lu en contexte) est un F0. Nature : `design`, `creativite`, `usabilite`, `contenu`,
 `technique`. Chaque FAIL de `controle.json` est au moins une correction F2 technique (le verdict exige 0 FAIL de toute
-façon). **Ne réclame jamais une donnée `null`** (durée d'un rendez-vous, délai, visite gratuite) : ajoute-la à
+façon). Une correction déjà arbitrée deux fois par la révision au nom du socle ou de la charte (envoi du formulaire par
+brouillon d'e-mail, donnée `null`, consigne R5/R7 explicite) ne se reclasse pas F0/F1 : F3 « socle ». L'envoi par
+brouillon d'e-mail est une garantie du socle pour une maquette statique : jamais F0/F1. **Ne réclame jamais une donnée `null`** (durée d'un rendez-vous, délai, visite gratuite) : ajoute-la à
 `client/a-demander-au-client.md` si elle n'y est pas, et vérifie au contraire qu'aucun bloc ne la simule.
 
 ## `PREUVES.md`

@@ -43,13 +43,19 @@ main:focus { outline: none; }
 .bouton--principal:focus-visible { outline-color: var(--focus-clair); }
 .bouton:hover { opacity: 0.85; }
 .lien { display: inline-flex; align-items: center; min-height: 24px; padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
+/* v4 (G13) : la flèche d'un lien est un élément séparé (<span class="fleche" aria-hidden="true">→</span>), jamais
+   soulignée ; un seul style par type de lien. Un titre cliquable n'est pas souligné en permanence : flèche + survol. */
+.fleche { display: inline-block; margin-inline-start: 0.4em; text-decoration: none; transition: translate 0.2s ease; }
+a:hover > .fleche, a:focus-visible > .fleche { translate: 0.2em 0; }
+.lien:has(> .fleche) { text-decoration: none; }
+.lien:has(> .fleche) > .lien__texte { text-decoration: underline; text-underline-offset: 0.2em; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-top: calc(var(--u) * 3); }
 
 /* En-tête — GARANTIE : une rangée, collant, hauteur --entete-h */
 .entete { position: sticky; top: 0; z-index: var(--z-entete); background: var(--c-fond); border-bottom: 1px solid var(--c-ligne); }
 .entete[data-fond='sombre'] { background: var(--c-fond-sombre); }
 .entete__rang { display: flex; align-items: center; gap: calc(var(--u) * 1.5); height: var(--entete-h); width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
-.entete__logo { display: flex; align-items: center; min-width: 0; min-height: 44px; margin-right: auto; text-decoration: none; font-weight: 600; }
+.entete__logo { display: flex; align-items: center; min-width: 0; min-height: 44px; margin-right: auto; text-decoration: none; font-weight: 700; font-size: max(1.25rem, 1em); font-family: var(--f-titre); }
 .entete__nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entete__nav { display: none; }
 .entete__nav ul { display: flex; gap: calc(var(--u) * 2.5); }
@@ -103,7 +109,10 @@ main:focus { outline: none; }
 .horaires__statut { margin-block: 0.25rem; font-weight: 600; }
 .horaires__statut[data-ouvert='true'] { color: var(--c-succes); }
 [data-fond='sombre'] .horaires__statut[data-ouvert='true'] { color: inherit; }
-.horaires__liste div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.horaires__liste div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.horaires__liste dt { min-width: 9rem; }
+.horaires__groupe, .horaires__heures { white-space: nowrap; }
+.horaires__heures { font-variant-numeric: tabular-nums; }
 .horaires__liste dd { font-variant-numeric: tabular-nums; }
 .horaires__mention { color: var(--c-discret); font-size: var(--t-petit); }
 [data-fond='sombre'] .horaires__mention { color: inherit; }
@@ -153,3 +162,12 @@ main { flex: 1 0 auto; }
 a[href^="tel:"] { white-space: nowrap; }
 a[href^="mailto:"], a[href^="tel:"] { overflow-wrap: anywhere; }
 .url, .courriel, a[href^="http"]:not([class]) { overflow-wrap: anywhere; }
+
+/* Finition commune des fiches réalisation et des cartes d'image (correction collection EG v3, 26/12/2026, reprise au
+   socle commun en v4). Cadre à ratio fixe, image à 100 % en cover (spécificité nulle : le cadre dessiné par le gabarit
+   l'emporte) ; galerie homogène (aucune case plafonnée à la largeur de sa photo) ; vue seule en large. La photo de tête
+   (prioritaire) garde le cadre dessiné par le gabarit. `body[data-page]` est posé par Base.astro. */
+:where(body[data-page="realisation"] main :is(li, figure) img:not([fetchpriority="high"])) {
+  display: block; inline-size: 100%; aspect-ratio: var(--ratio-vue, 4 / 3); object-fit: cover;
+}
+:where(body[data-page="realisation"] main img[fetchpriority="high"]) { object-fit: cover; }

@@ -1,6 +1,7 @@
 # Leçons · portfolio-jury (appel « preuves »)
 
 Intégré à la v3 le 25/12 : capture et contrôle jamais en même temps sur un port, capture seule en arrière-plan sous charge, disque (captures dans /dev/shm, planches JPEG/WebP), réutilisation des captures en reprise (rôle 07, point 1) ; liste de ce que controle-gabarit ne voit pas (point 9 : mots coupés, FAQ repliées, horaires, débordement à 1024, largeur_max, méta-discours d'une révision, h1 plus grand texte, portables 1366×768 et 1280×720) ; grille v3 (point 8). Les leçons de disque, en double, sont fusionnées en une ligne. (23 leçons retirées de ce fichier.)
+Intégré à la v4 le 27/12 : agrandissement mesuré sur le fichier servi (contrôle `image-agrandie`), photo répétée (`photo-repetee`), promesses de rappel, formulaire par brouillon d'e-mail jamais F0/F1, correction arbitrée deux fois → F3 socle, preuve avant / après des interactions, planche « cahier, construit » (rôle 07). Les lignes ci-dessous restent pour leurs mesures propres.
 
 Dédoublonné le 23/12/2026 pour la v2 (59 leçons → 14). Supprimées car traitées par l'outillage v2 : crawl partiel de
 shoot.mjs et 404 racine du dépôt (capture-gabarit lit toutes les routes et la 404 du gabarit), absence d'outil Agent

@@ -6,8 +6,15 @@
 // - sous 900 px, en mouvement réduit et sans JS : chaque étape montre sa propre photo dans le flux (rien de masqué) ;
 // - une seule réalisation par séquence (photos d'UN chantier, dans l'ordre du dossier) ; l'étiquette d'étape dit ce
 //   que le visiteur gagne à savoir (jamais « pignon bâché ») ; `appel` pose un bouton sur l'étape de premier échange.
-// Pas de GSAP : IntersectionObserver (compatible M1). Aucune grille 2×2 de phases.
+// - v4 (G12) : la séquence collante exige au moins 3 étapes, chacune avec sa photo et une phrase d'au moins 15 mots ;
+//   sinon le composant rend une rangée de photos légendées (aucune séquence maigre). Le cadre prend le rapport médian
+//   des photos (actifs.json), jamais la hauteur de l'écran, et occupe au moins la moitié de la largeur à 1440 px. La
+//   séquence se termine sur l'ouvrage fini (ordre des données : le gabarit le vérifie dans actifs.json `phase`).
+// - étape active calculée sur la POSITION (dernière étape dont le haut a passé 42 % de la fenêtre, rAF au défilement),
+//   jamais par une bande d'IntersectionObserver qu'un saut de défilement (ancre, clavier, capture) traverse sans la voir.
+// Pas de GSAP (compatible M1). Aucune grille 2×2 de phases.
 import Photo from './Photo.astro';
+import { site } from '../data/site';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 
@@ -20,11 +27,26 @@ interface Props {
   class?: string;
 }
 const { etapes, titre = null, appel = null, class: classe } = Astro.props;
-const avecPhotos = etapes.filter((e) => e.photo).length >= 2;
-const sizesCadre = '(min-width: 900px) 50vw, 100vw';
+const mots = (t?: string | null) => (t ?? '').trim().split(/\s+/).filter(Boolean).length;
+const digne = etapes.length >= 3 && etapes.every((e) => e.photo && mots(e.texte) >= 15);
+const avecPhotos = digne;
+const ratios = etapes.map((e) => site.actifs[e.photo ?? '']).filter((a) => a?.largeur_source && a?.hauteur_source).map((a) => a!.largeur_source! / a!.hauteur_source!).sort((a, b) => a - b);
+const ratio = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 4 / 3;
+const sizesCadre = '(min-width: 900px) 52vw, 100vw';
+const legendees = etapes.filter((e) => e.photo);
 ---
-{etapes.length > 0 && (
-  <div class:list={['sequence', { 'sequence--photos': avecPhotos }, classe]} data-sequence>
+{!digne && legendees.length > 0 && (
+  <div class:list={['sequence-rangee', classe]}>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    <ul class="sequence-rangee__liste" style={`--colonnes: ${Math.min(legendees.length, 3)}`}>
+      {legendees.map((e) => (
+        <li><figure><Photo src={e.photo} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" borne /><figcaption><strong>{e.titre}</strong>{e.texte && <> {e.texte}</>}</figcaption></figure></li>
+      ))}
+    </ul>
+  </div>
+)}
+{digne && (
+  <div class:list={['sequence', { 'sequence--photos': avecPhotos }, classe]} data-sequence style={`--ratio-seq: ${ratio.toFixed(3)}`}>
     {titre && <h2 class="section__titre">{titre}</h2>}
     <div class="sequence__corps">
       {avecPhotos && (
@@ -52,6 +74,10 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
 )}
 
 <style>
+  .sequence-rangee__liste { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .sequence-rangee__liste { grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); } }
+  .sequence-rangee__liste figure { display: grid; gap: 0.5rem; margin: 0; }
+  .sequence-rangee__liste figcaption { max-width: 45ch; }
   .sequence { display: grid; gap: calc(var(--u) * 3); }
   .sequence__corps { display: grid; gap: calc(var(--u) * 3); }
   .sequence__etapes { display: grid; gap: calc(var(--u) * 3); counter-reset: none; }
@@ -63,7 +89,7 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
   .sequence__cadre { display: none; }
   @media (min-width: 900px) {
     :global(html.motion) .sequence--photos .sequence__corps { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
-    :global(html.motion) .sequence--photos .sequence__cadre { display: grid; position: sticky; top: calc(var(--entete-h) + var(--u) * 2); height: min(70svh, calc(100svh - var(--entete-h) - var(--u) * 6)); }
+    :global(html.motion) .sequence--photos .sequence__cadre { display: grid; position: sticky; top: calc(var(--entete-h) + var(--u) * 2); aspect-ratio: var(--ratio-seq, 4 / 3); max-height: calc(100svh - var(--entete-h) - var(--u) * 6); }
     :global(html.motion) .sequence__vue { grid-area: 1 / 1; opacity: 0; transition: opacity 0.45s ease; overflow: hidden; }
     :global(html.motion) .sequence__vue.est-active { opacity: 1; }
     :global(html.motion) .sequence__vue :global(img) { width: 100%; height: 100%; object-fit: cover; }
@@ -83,9 +109,17 @@ const sizesCadre = '(min-width: 900px) 50vw, 100vw';
       vues.forEach((v) => v.classList.toggle('est-active', v === cible));
       etapes.forEach((e) => e.classList.toggle('est-active', Number(e.dataset.etape) === i));
     };
-    const io = new IntersectionObserver((entrees) => {
-      for (const en of entrees) if (en.isIntersecting) activer(Number((en.target as HTMLElement).dataset.etape));
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    etapes.forEach((e) => io.observe(e));
+    // Position, pas IntersectionObserver : la dernière étape dont le haut a passé 42 % de la fenêtre.
+    let courant = -1; let demande = 0;
+    const calculer = () => {
+      demande = 0;
+      const seuil = innerHeight * 0.42;
+      let i = 0;
+      etapes.forEach((e, k) => { if (e.getBoundingClientRect().top <= seuil) i = k; });
+      if (i !== courant) { courant = i; activer(i); }
+    };
+    addEventListener('scroll', () => { if (!demande) demande = requestAnimationFrame(calculer); }, { passive: true });
+    addEventListener('resize', calculer);
+    calculer();
   });
 </script>

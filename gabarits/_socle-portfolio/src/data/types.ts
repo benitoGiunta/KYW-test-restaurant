@@ -44,12 +44,17 @@ export interface Horaires {
 export interface Service {
   id: string; nom: string; resume: string | null; inclus: string[] | null; segment: string | null;
   photo: string | null; prix: string | null; delai: string | null;
+  /** Déroulé PROPRE au service (v4, G04) : `services[].etapes` ou `services[].deroule` des données. Jamais la méthode
+   *  générale de l'entreprise recopiée : sans étapes propres, la page service n'a pas de déroulé. */
+  etapes: Etape[] | null;
 }
 
 export interface Caracteristique { libelle: string; valeur: string }
 export interface Realisation {
   slug: string; titre: string; commune: string | null; annee: number | null; type: string | null; texte: string | null;
   photos: string[] | null; caracteristiques: Caracteristique[] | null;
+  /** Service principal (v4) : `service` des données, sinon le service que ses photos citent le plus. */
+  service: string | null;
   /** Vrai si la fiche vient d'exemples.json (texte générique du métier). Jamais rendu comme badge (G02). */
   illustratif: boolean;
 }
@@ -87,6 +92,8 @@ export interface Actif {
   fichier: string; sujet: string | null; chantier: string | null; services: string[] | null;
   phase: 'fini' | 'en_cours' | null; cadre: 'ok' | 'a_recadrer' | 'exclure_grand_format' | null;
   largeur_source: number | null; largeur_max: number | null; visage: boolean | null; droits: string | null;
+  /** v4 : gardés par le chargeur (les gabarits v3 devaient relire actifs.json brut). */
+  hauteur_source: number | null; nettete: number | 'floue' | null; // score de netteté (sharp) ou « floue » (01c)
 }
 
 export interface Site {

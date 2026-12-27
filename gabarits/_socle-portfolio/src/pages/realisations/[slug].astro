@@ -5,6 +5,9 @@
 // plus aboutie d'abord, rangées régulières, chaque photo une fois) ; 5. les réalisations liées ; 6. l'appel.
 // Aucune ligne sans donnée (commune, année, état) ; aucun compte ni état de photos dans le texte ; pas de page
 // « photos partout, presque pas de texte » : sans texte, la page reste courte et c'est assumé.
+// v4 : le SERVICE au-dessus du titre, en grand, lié à sa page (G04) ; sections maigres masquées (lib/sections.ts) ;
+// galerie dont la grille suit le nombre de vues (jamais de colonne vide, une vue seule en large) ; photo de tête jamais
+// répétée dans la galerie (G06) ; réalisations voisines = même service principal.
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
@@ -12,6 +15,7 @@ import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import type { Realisation } from '../../data/types';
 import { fr } from '../../lib/fr';
+import { assez } from '../../lib/sections';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -21,25 +25,28 @@ const { r } = Astro.props as { r: Realisation };
 const principal = parcoursPrincipal();
 const appel = principal?.libelle_court ?? fr('Demander un devis');
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
-// Service de la réalisation : le premier service qu'actifs.json cite pour ses photos.
-const idService = r.photos?.map((p) => site.actifs[p]?.services?.[0]).find(Boolean) ?? null;
-const service = site.services?.find((s) => s.id === idService) ?? null;
-const [premiere, ...galerie] = r.photos ?? [];
-const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.photos?.some((p) => site.actifs[p]?.services?.includes(idService ?? ''))).map((x) => x.slug);
+// Service principal de la réalisation (charger.ts : `service` des données, sinon le plus cité par ses photos).
+const service = site.services?.find((s) => s.id === r.service) ?? null;
+const [premiere, ...reste] = r.photos ?? [];
+const galerie = [...new Set(reste)].filter((p) => p !== premiere);
+const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && service && x.service === service.id).map((x) => x.slug);
+const projet = assez({ texte: r.texte }, { items: r.caracteristiques });
+const colonnes = Math.min(galerie.length, 3);
+const tailles = colonnes === 1 ? '(min-width: 800px) 768px, 100vw' : colonnes === 2 ? '(min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
   description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
-      <h1>{r.titre}</h1>
       {service && <p class="realisation__service"><a href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+      <h1>{r.titre}</h1>
       {[r.commune, r.annee].some(Boolean) && <p class="chapeau">{[r.commune, r.annee].filter(Boolean).join(', ')}</p>}
     </div>
-    {premiere && <div class="enveloppe cadre realisation__principale"><Photo src={premiere} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire /></div>}
+    {premiere && <div class="enveloppe cadre realisation__principale"><Photo src={premiere} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire borne /></div>}
   </section>
 
-  {(r.texte || r.caracteristiques) && (
+  {projet && (
     <section class="section">
       <div class="enveloppe realisation__grille">
         {r.texte && (
@@ -62,14 +69,14 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.pho
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr('En photos')}</h2>
-        <ul class="realisation__galerie">{galerie.map((p) => <li><Photo src={p} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></li>)}</ul>
+        <ul class="realisation__galerie" style={`--colonnes: ${colonnes}; --colonnes-m: ${Math.min(colonnes, 2)}`} data-n={galerie.length}>{galerie.map((p) => <li><Photo src={p} sizes={tailles} borne /></li>)}</ul>
       </div>
     </section>
   )}
 
   {liees.length > 0 && (
     <section class="section">
-      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Réalisations voisines')} /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Dans le même service')} exclure={r.photos ?? []} /></div>
     </section>
   )}
 
@@ -82,14 +89,19 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.pho
 </Base>
 
 <style>
-  .realisation__service { font-family: var(--f-titre); font-size: var(--t-l); }
+  .realisation__service { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; margin: 0; }
+  .realisation__service a { text-decoration: none; }
+  .realisation__service a:hover, .realisation__service a:focus-visible { text-decoration: underline; }
   .realisation__principale { margin-top: calc(var(--u) * 3); }
   .realisation__grille { display: grid; gap: calc(var(--u) * 4); }
   @media (min-width: 1024px) { .realisation__grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
   .realisation__texte { max-width: 60ch; font-size: var(--t-m); }
   .realisation__faits div { display: grid; grid-template-columns: 10rem 1fr; gap: var(--u); padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
   .realisation__faits dt { color: var(--c-discret); }
-  .realisation__galerie { display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .realisation__galerie { display: grid; gap: calc(var(--u) * 1.5); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .realisation__galerie:not([data-n='1']) { grid-template-columns: repeat(var(--colonnes-m), minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .realisation__galerie { grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); } }
+  .realisation__galerie[data-n='1'] { max-width: 48rem; }
   .realisation__galerie :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .realisation__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
 </style>

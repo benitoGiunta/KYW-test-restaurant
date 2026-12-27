@@ -42,8 +42,8 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    (`visage: true`) dans `actifs.json`. Sans portrait, les personnes sont des lignes de texte (`Personne.astro`).
 6. **Une référence prête un principe, jamais l'ouverture entière.** Dans `retenu` et `a_egaler`, écris le principe
    repris puis « Ni … » pour chaque élément de composition de l'étalon non repris (fond, place du titre, mécanique).
-7. **Règles v3** (`agents/portfolio-creation/REGLES-V3.md`, R1 à R12, issues des retours sur entreprise-generale-v2) :
-   chaque cahier les tient dans son bloc `v3` (point 7 de la méthode), vérifié par la matrice.
+7. **Règles en vigueur** (`agents/portfolio-creation/REGLES.md` : R1 à R12, retours sur EG v2 ; G01 à G14, retours sur
+   EG v3) : chaque cahier les tient dans son bloc `v3` (point 7 de la méthode), vérifié par la matrice.
    - **R1 Services d'abord** : le concept ouvre ou illustre, puis retombe sur la liste des services par catégories du
      métier dès l'écran 1 ou 2 (nom du service en grand, une ligne, lien vers sa page ; « Services » dans la
      navigation). Jamais d'entrée principale par matière, cas unique ou sous-segment. Modèle : d07 « Maison en coupe »
@@ -61,6 +61,23 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
      et 1 secondaire (contre-exemple : d03, 6 images et 3 titres) ; chaque section a son plan de fond et son relief
      (contre-exemples : d10 et d12, sites « crus » à un seul fond) ; aucun schéma qui ne puisse être dessiné
      proprement (contre-exemple : d15, schémas naïfs).
+   - **G01 Signature au premier écran** : `v3.signature.premier_ecran` dit où la signature se voit **en grand, sans
+     aucune action**, à 1440×900 (`bureau`) et à 390 (`mobile` : ce qui reste de l'idée quand la colonne se replie).
+     Une signature qui n'apparaît qu'au clic, au survol ou au défilement pose un état de repos qui la montre déjà.
+   - **G03 Échelle** : `v3.echelle` = `{h1_1440, h2_1440, h1_390, h2_390, logotype}` en px ; h1 ≥ 1,5 × h2 aux deux
+     largeurs (FAIL de matrice sinon) ; paragraphes ≥ 16 px ; police de caractère pour les petites étiquettes ; sans
+     logo fourni, `logotype` décrit le nom composé (graisse, taille ≥ 20 px). Aucune taille minimale de nom de service.
+   - **G09 et G14 Premier écran** : `premier_ecran` décrit une composition équilibrée avec le contenu réel (colonnes,
+     place du sous-titre et de la rangée d'appels, photo, panneau qui ne couvre pas ce qu'il commente, version 390 avec
+     titre, appel et début des services) ; c'est la maquette que le jury comparera à l'accueil construit. Se demander
+     si ce premier écran est **beau** : un héros bancal ou laid est un F1 design au jury, même conforme aux règles.
+   - **G06 et G07** : `photo_ouverture` d'un nouveau site = réalisation finie, nette, bien éclairée, du cœur de métier
+     (jamais chantier en cours ni abords) ; relief par plans, cadrage et superpositions propres à la direction, jamais
+     d'ornement systématique sur toutes les vignettes (aplat décalé, ombre floue, double filet) ; motif signature en
+     majeur une fois par page.
+   - **G04 Déroulé** : une page service n'a de déroulé que si les données du service portent des étapes propres
+     (`services[].etapes`) ; jamais le même « Échange · Devis · Chantier » sur toutes les pages. `pages_interieures`
+     le dit.
 
 ## Méthode
 
@@ -103,7 +120,8 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    v3 : {services: {ecran: 1|2, presentation (comment le concept retombe sur la liste), categories: [{nom, segments}]
      couvrant tous les segments démontrables}, signature: {majeure (où, une fois), echos: [forme, cadrage, couleur,
      motif]}, interactions: [{procede, information (ce que le visiteur apprend), declencheur_visuel (comment les deux
-     restent visibles ensemble)}], segments_montres: [ids, au moins 2]},
+     restent visibles ensemble)}], segments_montres: [ids, au moins 2],
+     v4 : signature.premier_ecran: {bureau, mobile}, echelle: {h1_1440, h2_1440, h1_390, h2_390, logotype}},
    matrice : chantier_ouverture, fond_percu (clair_neutre|clair_chaud|sombre|sature|evolutif), accent_hue (0-359 ou
      null si achromatique), type_heros (nom_geant|typo_seule|photo_pleine|photo_cadree|objet|schema|outil|mosaique|
      portrait), sujet_premier_ecran (realisation|chantier|personne|lieu|services|faq|outil|prix|methode|manifeste|avis),
@@ -111,8 +129,9 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    risques, cliches_evites, genericite_test
    ```
    `consignes_construction` reçoit aussi, à la reprise, chaque réserve de la critique qui concerne la direction : c'est
-   le seul canal vers le constructeur. `directions.json` porte `"version": "v3"` en tête (la matrice exige alors le bloc
-   `v3` de chaque cahier). Pages intérieures : les types service et fiche suivent la structure R6 du socle
+   le seul canal vers le constructeur. `directions.json` porte `"version": "v4"` en tête (la matrice exige alors le bloc
+   `v3` de chaque cahier avec ses champs v4 ; un `directions.json` repris d'une collection v3 garde `"v3"` jusqu'à sa
+   reprise). Pages intérieures : les types service et fiche suivent la structure R6 du socle
    (`services/[id]`, `realisations/[slug]`) ; leur `variante_signature` s'y pose sans retirer de section.
 8. Contraintes : Astro + socle commun `gabarits/_socle-portfolio/` ; GSAP (ScrollTrigger, SplitText, Flip) chargé à la
    demande selon `code_M` ; canvas ou WebGL pour 3 directions au plus ; ni vidéo tournée ni modèle 3D sur mesure.

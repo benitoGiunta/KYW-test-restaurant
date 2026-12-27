@@ -36,7 +36,8 @@ Entrées : `gabarits/_socle-portfolio/`, `data/portfolio-<slug>/fiche-metier.jso
 5. **Chargeur** : si `donnees.json` a des clés que `charger.ts` ne reconnaît pas et que des pages doivent afficher
    (elles vont dans `site.extras`), note-les dans le README avec leur usage ; si un nom diffère d'un nom reconnu
    (`horaires` / `horaires_bureau`…), complète le chargeur du socle du métier sans rien inventer.
-6. **Blocs v3 du socle commun** (`agents/portfolio-creation/REGLES-V3.md`), à brancher sur les données, pas à refaire :
+6. **Blocs v3 et v4 du socle commun** (`agents/portfolio-creation/REGLES.md`, tableau « Ce que la v4 garantit » du
+   README du socle), à brancher sur les données, pas à refaire ni à défaire :
    - `src/data/categories.ts` : les catégories de services du métier (`[{nom, services: ids}]`), calculées par script
      depuis les segments de la fiche (`libelle_court`) et `services[].segment` des données ; chaque service du client
      dans une catégorie, aucune catégorie vide. `Services.astro` (R1) les reçoit sur l'accueil du socle, dans les deux
@@ -51,6 +52,25 @@ Entrées : `gabarits/_socle-portfolio/`, `data/portfolio-<slug>/fiche-metier.jso
      `base.css` (cible `body[data-page="realisation"]`) le garantit : ne le retire pas ;
    - `RangeeRealisations.astro` (R7) sur l'accueil, `Deroule.astro` (R5) si `methode` existe, `Sequence.astro` (R5)
      disponible pour les gabarits (une réalisation à plusieurs photos d'un même chantier) ;
+   - **sections maigres masquées (G04)** : `assez()` de `src/lib/sections.ts` décide de chaque section des pages
+     service et réalisation (intertitre + deux lignes de contenu utile) ; une section ajoutée par le socle du métier
+     passe par elle ; aucune bande vide, aucune version réduite d'un composant sans titre ni appel ;
+   - **déroulé sans variante générique (G04)** : sur une fiche, `Deroule` ne rend que les étapes propres au service
+     (`services[].etapes` des données, vérifiées en 1b) ; s'il n'y en a pas, la page service n'a pas de déroulé et
+     finit sur son appel complet (titre du service, phrase, bouton, téléphone). Ne repasse jamais `site.methode` à une
+     fiche ; vérifie par grep dans `dist/` que deux pages service n'affichent pas les mêmes étapes (contrôle
+     `deroule-generique`) ;
+   - **en-tête de réalisation (G04)** : service principal (`realisation.service`, ou `service` des données s'il est
+     faux) au-dessus du titre, en grand, lié à sa page ; « Dans le même service » filtré par ce service ;
+   - **pages listes (G11)** : page Services en sommaire de cartes ; registre avec filtres au-dessus de la grille, 6
+     options au plus ; grilles au nombre d'éléments (sommaire, galerie, rangée) ; rangée : nom du service, pas le code
+     `type` ;
+   - **séquences (G12)** : `Sequence.astro` bascule seul en rangée de photos légendées sous 3 étapes illustrées de
+     15 mots ; ne force pas la version collante ;
+   - **finitions (G13, G10, G03)** : horaires sur une ligne (`Horaires.astro`, forme longue seulement avec `liste`) ;
+     flèche de lien séparée (`.fleche` + `.lien__texte`) ; 404 du gabarit avec le nom de l'entreprise ; en-tête mobile
+     sur une ligne (au plus Appeler et Menu) ; échelle h1/h2 ≥ 1,5 (`tokens.css`) ; textes générés dédoublonnés
+     (`sansRedite()`, G08) ;
    - textes affichés déjà propres : sujets d'`actifs.json` sans notes de tri, forme juridique lisible, rôle non redit
      par le nom, aucune `source` de chiffre ni phrase de déroulé absente des données (méta-discours interdit), aucune
      formule de communiqué ; grep `déclaré\|sur son site\|publiées par\|a eu le plaisir` dans `src/` avant de rendre.
@@ -61,7 +81,9 @@ Entrées : `gabarits/_socle-portfolio/`, `data/portfolio-<slug>/fiche-metier.jso
 8. **Contrôles** : `scripts/q.sh <slug>-socle node scripts/build-site.mjs gabarits/_socle-<slug>` passe (les
    avertissements de photo absente se corrigent) ; `scripts/q.sh <slug>-socle-ctl node scripts/controle-gabarit.mjs
    _socle-<slug> --port <port> --data data/portfolio-<slug>/ --json gabarits/_socle-<slug>/controle.json` : 0 FAIL
-   (un FAIL qui vient du socle commun va dans « Défauts du socle commun », avec la règle et la page). Puis
+   (un FAIL qui vient du socle commun va dans « Défauts du socle commun », avec la règle et la page) ; lis aussi les
+   WARN v4 (`section-creuse`, `deroule-generique`, `photo-repetee`, `phrase-double`, `404-sans-nom`,
+   `entete-mobile-deux-lignes`) : au socle du métier, ils se corrigent tous (ils toucheraient N gabarits). Puis
    `rm -rf dist/gabarits/_socle-<slug>` : un socle ne se publie ni ne se commite dans `dist/`.
 9. README du socle : pages produites, champs `null` et blocs qu'ils masquent, clés en `extras`, défauts du socle commun.
 

@@ -218,8 +218,10 @@ for sid, demo in seg_demo.items():
         if n < 2:
             W("taxonomie_4", "collection", f"segment démontrable {sid} couvert par {n} direction(s)")
 
-# ---------- Contrat v3 (agents/portfolio-creation/REGLES-V3.md) : exigé si directions.json porte "version": "v3" ----------
-V3 = isinstance(dirs_doc, dict) and str(dirs_doc.get("version", "")).lower() == "v3"
+# ---------- Contrat v3/v4 (agents/portfolio-creation/REGLES.md) : exigé si directions.json porte "version": "v3" ou "v4" ----------
+VERSION = str(dirs_doc.get("version", "")).lower() if isinstance(dirs_doc, dict) else ""
+V3 = VERSION in ("v3", "v4")
+V4 = VERSION == "v4"
 demontrables = [s for s, v in seg_demo.items() if v]
 if V3:
     for d in dirs:
@@ -253,6 +255,23 @@ if V3:
         for p, n in Counter(str((it or {}).get("procede") or "").lower() for it in inter).items():
             if p and n > 2:
                 F("v3_R3", i, f"procédé « {p} » utilisé {n} fois (2 au plus par page)")
+        if V4:
+            # G01 : place de la signature au premier écran, bureau et mobile, lisible sans action
+            pe = sg.get("premier_ecran") or {}
+            if not str(pe.get("bureau") or "").strip() or not str(pe.get("mobile") or "").strip():
+                F("v4_G01", i, "signature.premier_ecran {bureau, mobile} requis : où la signature se voit en grand à 1440×900 et à 390, sans action")
+            elif re.search(r"\b(clic|cliqu|survol|touch|défil|scroll|ouvr)", str(pe.get("bureau")) + " " + str(pe.get("mobile")), re.I):
+                W("v4_G01", i, "signature.premier_ecran évoque un geste (clic, survol, défilement) : l'idée doit se lire au repos")
+            # G03 : échelle typographique franche (h1 ≥ 1,5 × h2 à 1440 et à 390), logotype
+            ec = v.get("echelle") or {}
+            try:
+                r1440 = float(ec["h1_1440"]) / float(ec["h2_1440"]); r390 = float(ec["h1_390"]) / float(ec["h2_390"])
+                if min(r1440, r390) < 1.5:
+                    F("v4_G03", i, f"échelle h1/h2 = {r1440:.2f} à 1440, {r390:.2f} à 390 (1,5 au moins)")
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                F("v4_G03", i, "echelle {h1_1440, h2_1440, h1_390, h2_390, logotype} requis (px)")
+            if not str(ec.get("logotype") or "").strip():
+                F("v4_G03", i, "echelle.logotype vide (logo fourni, ou nom composé en logotype : graisse, taille ≥ 20 px)")
         sm = set(v.get("segments_montres") or [])
         if len(demontrables) >= 2 and len(sm) < 2:
             F("v3_R10", i, f"segments_montres = {sorted(sm)} : le héros et les réalisations mises en avant couvrent au moins 2 segments")
@@ -261,7 +280,7 @@ if V3:
         if s and n > math.ceil(N / 3):
             F("v3_R10", "collection", f"segment « {s} » principal de {n} directions (au plus {math.ceil(N / 3)})")
 elif any("v3" in d for d in dirs):
-    W("v3", "collection", "blocs v3 présents mais directions.json sans \"version\": \"v3\" : contrat v3 non vérifié")
+    W("v3", "collection", "blocs v3 présents mais directions.json sans \"version\": \"v3\" ou \"v4\" : contrat non vérifié")
 
 matrice = [{k: d.get(k) for k in ("id", "chantier_ouverture", "fond_percu", "accent_hue", "type_heros", "sujet_premier_ecran", "actifs_contenu", "code_M", "photo_ouverture")} for d in dirs]
 with open(os.path.join(D, "matrice-diversite.json"), "w", encoding="utf-8") as f:

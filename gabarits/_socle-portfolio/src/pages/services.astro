@@ -1,48 +1,46 @@
 ---
-// Page intérieure type : fil d'Ariane, sections par service (ancres), méthode, FAQ ; JSON-LD BreadcrumbList,
-// FAQPage et Service produits par SEO.astro.
+// Page Services = SOMMAIRE (v4, G11) : tous les services visibles en deux écrans au plus, une carte chacun (photo, nom,
+// une ligne, lien vers sa page avec flèche séparée) ; grille au nombre de services (jamais de colonne vide) ; carte à
+// deux niveaux de texte au plus. Le détail (ce que comprend le service, ses étapes) vit sur la page de chaque service.
+// Puis la méthode générale (page générale : permise ici) et la FAQ. JSON-LD BreadcrumbList, FAQPage et Service : SEO.astro.
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Faq from '../components/Faq.astro';
 import Deroule from '../components/Deroule.astro';
-import { site, e, parcoursPrincipal } from '../data/site';
-import { fr } from '../lib/fr';
+import { site, e } from '../data/site';
+import { fr, liste } from '../lib/fr';
 import { u } from '../lib/url';
-const principal = parcoursPrincipal();
 const ariane = [{ libelle: 'Services', href: u('/services/') }];
-const premier = site.services?.[0] ?? null;
+const services = site.services ?? [];
+const premier = services[0] ?? null;
+const n = services.length;
+const colonnes = n <= 2 ? n : n === 4 ? 2 : 3;
+const ligne = (t: string | null) => { const p = t?.split(/(?<=[.!?])\s/)[0] ?? null; return p && p.length <= 120 ? p : null; };
+const noms = services.slice(0, 3).map((s) => s.nom.charAt(0).toLowerCase() + s.nom.slice(1));
 ---
 <Base title="Services" type="service" ariane={ariane} faq={site.faq} image={premier?.photo}
   service={premier ? { nom: premier.nom, description: premier.resume } : null}
-  description={fr(`Rénovation intérieure, extension et isolation par ${e.nom} : ce qui est compris dans chaque service et comment se déroule le chantier.`)}>
+  description={fr(`Les services ${e.nom ? `de ${e.nom}` : ''} : ${liste(noms)}${n > 3 ? ' et plus' : ''}. Ce que comprend chacun, en une page par service.`.replace(/\s+/g, ' '))}>
   <section class="section">
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>Services</h1>
-      <p class="chapeau">{fr('Chaque service est décrit avec ce qu\'il comprend. Le devis reprend les mêmes postes.')}</p>
     </div>
+    {n > 0 && (
+      <ul class="enveloppe sommaire" style={`--colonnes: ${colonnes}; --colonnes-m: ${Math.min(colonnes, 2)}`}>
+        {services.map((s) => (
+          <li class="sommaire__carte">
+            <a class="sommaire__lien" href={u(`/services/${s.id}/`)}>
+              {s.photo && <Photo src={s.photo} sizes={`(min-width: 1024px) ${Math.round(100 / colonnes)}vw, (min-width: 640px) 50vw, 100vw`} class="sommaire__photo" />}
+              <h2 class="sommaire__nom"><span class="lien__texte">{s.nom}</span><span class="fleche" aria-hidden="true">→</span></h2>
+              {ligne(s.resume) && <p class="sommaire__ligne">{ligne(s.resume)}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
-
-  {site.services?.map((s) => (
-    <section class="section" id={s.id}>
-      <div class="enveloppe grille">
-        <div class="pile">
-          <h2 class="section__titre"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h2>
-          {s.resume && <p>{s.resume}</p>}
-          {s.inclus && (
-            <>
-              <h3>Compris</h3>
-              <ul class="pile">{s.inclus.map((i) => <li>{i}</li>)}</ul>
-            </>
-          )}
-          {s.prix && <p><strong>{s.prix}</strong></p>}
-          {principal && <p><a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a></p>}
-        </div>
-        {s.photo && <div class="cadre" data-motion="fondu"><Photo src={s.photo} sizes="(min-width: 1024px) 560px, 100vw" /></div>}
-      </div>
-    </section>
-  ))}
 
   {site.methode && (
     <section class="section">
@@ -50,5 +48,16 @@ const premier = site.services?.[0] ?? null;
     </section>
   )}
 
-  <section class="section"><div class="enveloppe"><Faq items={site.faq} /></div></section>
+  {site.faq && <section class="section"><div class="enveloppe"><Faq items={site.faq} /></div></section>}
 </Base>
+
+<style>
+  .sommaire { display: grid; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .sommaire { grid-template-columns: repeat(var(--colonnes-m), minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .sommaire { grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); } }
+  .sommaire__lien { display: grid; gap: 0.6rem; color: inherit; text-decoration: none; }
+  .sommaire__lien :global(.sommaire__photo) { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .sommaire__nom { font-size: var(--t-l); margin: 0; }
+  .sommaire__lien:hover .lien__texte, .sommaire__lien:focus-visible .lien__texte { text-decoration: underline; text-underline-offset: 0.2em; }
+  .sommaire__ligne { color: var(--c-discret); max-width: 45ch; }
+</style>

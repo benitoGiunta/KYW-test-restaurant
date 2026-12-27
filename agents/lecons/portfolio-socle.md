@@ -1,6 +1,7 @@
 # Leçons : portfolio-socle
 
 Intégré à la v3 le 25/12 : remappage original → recadrage, textes propres (notes de tri, forme juridique, rôle), formulaire replié, `telHref` et « [object Object] » corrigés dans le socle commun ; confrontation de la fiche aux données (rôle 05b, point 3). (3 leçons retirées de ce fichier.)
+Intégré à la v4 le 27/12 : défauts du socle commun relevés par EG v3 (service d'une réalisation, `type` brut, page-pauvre des fiches, déroulé en une ligne, finition des images, chargeur qui perdait `nettete`) corrigés dans `gabarits/_socle-portfolio/` (README, « Ce que la v4 garantit »).
 
 
 - 25/12 (EG v3) : le socle commun échoue au contrôle avec des données réelles (`page-pauvre` sur réalisations au texte

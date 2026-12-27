@@ -4,7 +4,10 @@
 // - seul le NOM du chantier est en texte principal ; service (`type`) et commune en petit ; aucun libellé descriptif,
 //   aucun compte de photos ; la première photo est la vue la plus aboutie (choix fait par les données du gabarit) ;
 // - défilement natif à aimantation (scroll-snap) + boutons Précédent / Suivant (désactivés aux extrémités) ; en bureau,
-//   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt.
+//   la fenêtre tient un nombre entier de cartes (aucune carte coupée au bord) ; sans JS, la rangée défile au doigt ;
+// - v4 (G11) : la rangée s'adapte au nombre de cartes (1 → une carte large, 2 → deux colonnes, jamais de colonne vide) ;
+//   la ligne secondaire donne le NOM du service principal (`realisation.service`), jamais le code brut `type` ;
+//   le lien vers l'index porte une flèche séparée (G13). `exclure` retire les photos déjà montrées sur la page (G06).
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Realisation } from '../data/types';
@@ -18,16 +21,21 @@ interface Props {
   /** Lien vers l'index complet. */
   tout?: { libelle: string; href: string } | null;
   max?: number;
+  /** Photos déjà affichées sur la page : une carte dont la couverture y figure prend sa vue suivante (G06). */
+  exclure?: string[];
   class?: string;
 }
-const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, class: classe } = Astro.props;
+const { slugs = null, base = '/realisations/', titre = 'Réalisations', tout = { libelle: 'Toutes les réalisations', href: '/realisations/' }, max = 6, exclure = [], class: classe } = Astro.props;
 const liste: Realisation[] = (slugs?.length
   ? slugs.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r)
   : site.realisations ?? []).filter((r) => r.photos?.length).slice(0, max);
 const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
+const dejaVues = new Set(exclure);
+const couverture = (r: Realisation) => { const p = r.photos!.find((x) => !dejaVues.has(x)) ?? r.photos![0]; dejaVues.add(p); return p; };
+const nomService = (r: Realisation) => site.services?.find((s) => s.id === r.service)?.nom ?? null;
 ---
 {liste.length > 0 && (
-  <div class:list={['rangee', classe]} data-rangee>
+  <div class:list={['rangee', classe]} data-rangee data-n={Math.min(liste.length, 3)}>
     <div class="rangee__tete">
       {titre && <h2 class="section__titre" id={`${id}-titre`}>{titre}</h2>}
       {liste.length > 1 && (
@@ -41,21 +49,23 @@ const id = `rangee-${Math.random().toString(36).slice(2, 8)}`;
       {liste.map((r) => (
         <li class="rangee__carte">
           <a class="rangee__lien" href={u(`${base}${r.slug}/`)}>
-            <Photo src={r.photos![0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
+            <Photo src={couverture(r)} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" class="rangee__photo" />
             <h3 class="rangee__nom">{r.titre}</h3>
-            {(r.type || r.commune) && <p class="rangee__meta">{[r.type, r.commune].filter(Boolean).join(' · ')}</p>}
+            {(nomService(r) || r.commune) && <p class="rangee__meta">{[nomService(r), r.commune].filter(Boolean).join(' · ')}</p>}
           </a>
         </li>
       ))}
     </ul>
-    {tout && <p><a class="lien" href={u(tout.href)}>{tout.libelle}</a></p>}
+    {tout && <p><a class="lien" href={u(tout.href)}><span class="lien__texte">{tout.libelle}</span><span class="fleche" aria-hidden="true">→</span></a></p>}
   </div>
 )}
 
 <style>
   .rangee { --rangee-n: 1.15; --rangee-gap: calc(var(--u) * 2); display: grid; gap: calc(var(--u) * 2); }
   @media (min-width: 640px) { .rangee { --rangee-n: 2; } }
-  @media (min-width: 1024px) { .rangee { --rangee-n: 3; } }
+  @media (min-width: 1024px) { .rangee { --rangee-n: 3; } .rangee[data-n='2'] { --rangee-n: 2; } }
+  .rangee[data-n='1'] { --rangee-n: 1; }
+  .rangee[data-n='1'] .rangee__carte { max-inline-size: 48rem; }
   .rangee__tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--u); }
   .rangee__tete .section__titre { margin-bottom: 0; }
   .rangee__commandes { display: flex; gap: 0.5rem; }

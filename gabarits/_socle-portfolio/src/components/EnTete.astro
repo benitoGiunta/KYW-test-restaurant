@@ -5,7 +5,10 @@
 // - panneau de navigation accessible : aria-expanded/aria-controls, Échap ferme, focus piégé dans l'en-tête tant
 //   que le panneau est ouvert, retour du focus sur le bouton, clic hors du panneau ferme ;
 // - au moins 1024 px : liens en ligne, bouton Menu masqué ;
-// - aucune barre basse en plus d'un en-tête collant qui porte la même action.
+// - aucune barre basse en plus d'un en-tête collant qui porte la même action ;
+// - v4 (G10) : sous 600 px, une ligne et au plus deux commandes : si « Appeler » est montré, l'action principale passe
+//   dans le panneau ; le nom ne revient jamais à la ligne (points de suspension). v4 (G03) : sans logo fourni, le nom
+//   est composé en logotype (graisse forte, 20 px au moins), jamais le texte le plus faible de l'en-tête.
 // APPARENCE (libre) : couleurs, typographie, logo (slot « logo »), disposition interne, effets de survol.
 import { e, tel, appelerEnTete } from '../data/site';
 import { u } from '../lib/url';
@@ -54,6 +57,7 @@ const montrerAppel = appeler && tel;
       <ul>
         {liens.map((l) => <li><a href={l.href} aria-current={courant(l.href)}>{l.libelle}</a></li>)}
       </ul>
+      {action && montrerAppel && <p class="entete__panneau-action"><a class="bouton bouton--principal" href={action.href}>{action.libelle}</a></p>}
       {(tel || e.email) && (
         <p class="entete__contact">
           {tel && <a href={tel.href}>{tel.texte}</a>}
@@ -100,5 +104,10 @@ const montrerAppel = appeler && tel;
   @media (max-width: 1023.98px) {
     .entete.est-ouvert .entete__appel { display: none; }
     .entete.est-ouvert .entete__panneau:not([hidden]) { min-height: calc(100dvh - var(--entete-h)); }
+  }
+  .entete__panneau-action { display: none; }
+  @media (max-width: 599.98px) {
+    .entete__rang:has(.entete__appel) .entete__action { display: none; }
+    .entete__panneau-action { display: block; margin-top: var(--u); }
   }
 </style>

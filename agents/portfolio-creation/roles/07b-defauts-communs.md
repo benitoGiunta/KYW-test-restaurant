@@ -34,7 +34,7 @@ Entrées : les trois premiers jurys (`gabarits/<slug>-<id>/jury/p1/PREUVES.md`, 
    `DEFAUTS-COMMUNS.md` (fichier, règle, correctif proposé) pour la session mère.
 5. **Défaut de méthode** (une règle de rôle produit le défaut) : rends le paragraphe à ajouter dans `defauts` et
    ajoute une ligne à `agents/lecons/portfolio-gabarit.md` (une règle, sans doublon). Un défaut qui enfreint une règle
-   v3 (`REGLES-V3.md`) sur deux gabarits ou plus (services absents, premier écran chargé, site cru) se signale comme
+   R ou G (`REGLES.md`) sur deux gabarits ou plus (services absents, premier écran chargé, site cru, déroulé générique, section creuse, horaires en grille, 404 sans nom) se signale comme
    commun même s'il vient des cahiers : nomme la règle et les gabarits, le réviseur le traite en F1.
 
 Réponds par l'objet demandé : défauts (une ligne chacun), socle_corrige, gabarits_patches.

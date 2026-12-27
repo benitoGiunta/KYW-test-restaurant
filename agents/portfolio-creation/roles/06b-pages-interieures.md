@@ -28,14 +28,22 @@ sans exception).
    avec ses données non null, la zone avec ses communes, l'équipe). Aucune phrase de plus de 40 caractères reprise de
    l'accueil. Longueur visible ≥ `mots_min` du type (fiche), en contenu réel : quand la matière manque, la page se fond
    dans son `regroupe_dans` au lieu d'être remplie.
-3. **Structure R6** (`agents/portfolio-creation/REGLES-V3.md`) : une page intérieure se lit de haut en bas en sections
+3. **Structure R6** (`agents/portfolio-creation/REGLES.md`) : une page intérieure se lit de haut en bas en sections
    distinctes (fond ou espacement marqué, intertitre explicite). La variante de signature habille ces sections, elle
    n'en retire aucune et ne les remplace pas par un dispositif.
-   - **Réalisation** : en-tête avec le nom de la réalisation ET le service en grand, lien vers la page service ;
+   - **Réalisation** : en-tête avec le service **au-dessus du titre, en grand**, lié à sa page service, puis le nom ;
      contexte en 2 à 3 phrases ; travaux réalisés ; galerie ordonnée (vue la plus aboutie d'abord, rangées régulières
-     de 3 au plus, toutes les photos visibles sans clic) ; réalisations liées ; appel.
-   - **Service** : ce que c'est ; pour qui et pour quels projets (si les données le disent) ; le déroulé ; les
-     réalisations liées ; questions fréquentes propres au service si la matière existe ; appel décliné selon le service.
+     de 3 au plus, toutes les photos visibles sans clic, grille au nombre de vues, photo de tête jamais répétée,
+     ordre des phases) ; réalisations du même service principal ; appel.
+   - **Service** : ce que c'est ; pour qui et pour quels projets (si les données le disent) ; le déroulé **propre au
+     service** (étapes tirées de ses données : ce qui se passe réellement pour ce service ; jamais la méthode générale
+     de l'entreprise ni un « Échange · Devis · Chantier » repris sur toutes les pages ; sans matière, pas de déroulé) ;
+     les réalisations liées ; questions fréquentes propres au service si la matière existe ; **appel de fin complet** :
+     titre propre au service, une phrase, un bouton, le téléphone. Deux courts paragraphes au plus en plus de la liste
+     des travaux (G08).
+   - **Sections maigres (G04)** : une section sans intertitre ou sans deux lignes de contenu utile est masquée
+     (`assez()` de `lib/sections.ts`), jamais affichée en bande vide ; aucune version réduite d'un composant sans son
+     titre et son appel. Aucune phrase ni aucun fait écrit deux fois sur la page (récit, étapes, travaux : G08).
    - Jamais deux colonnes de texte qui défilent l'une contre l'autre ; une colonne collante (≥ 900 px) ne porte que
      service, lieu et appel. Pas de page « photos partout, presque pas de texte » (contre-exemples : d03 et d09
      d'entreprise-generale-v2), ni « trop de texte » (d15) : moins de texte, mieux mis en valeur.
@@ -48,10 +56,14 @@ sans exception).
    publié » ; elle se compose sur ce qui existe (photos, sujet, services, texte).
 6. **Index** (réalisations, services, situations) : chaque entrée mène à une page qui existe ; tri et filtres en
    HTML d'abord ; un filtre qui masque des cartes les réordonne (pas de trou dans la grille). Un registre complet a
-   des colonnes nommées et un filtre par service (R7) ; seul le nom est en texte principal.
+   des colonnes nommées et un filtre par service (R7) ; seul le nom est en texte principal. **Page Services = sommaire
+   (G11)** : tous les services en deux écrans au plus, une carte chacun (photo, nom, une ligne, lien) ; registre :
+   filtres au-dessus de la grille, 6 options au plus sur une ligne, sans barre qui répète le filtre ; carte à deux
+   niveaux de texte au plus ; grille au nombre d'éléments, jamais de colonne vide.
 7. **Contact ou devis** : le `Formulaire.astro` du socle, restylé, jamais réécrit ; coordonnées complètes (pas
    d'e-mail inventé ; un e-mail `null` n'est pas affiché) ; un seul parcours si l'outil externe ne reçoit pas les champs.
-8. **404** du gabarit : titre dans le ton, lien vers l'accueil et vers l'action principale, description SEO propre.
+8. **404** du gabarit (G13) : aux couleurs et au **nom de l'entreprise**, titre dans le ton, liens vers l'accueil, les
+   services et l'action principale, description SEO propre (contrôle `404-sans-nom`).
 9. Toute la conversion reste à un clic depuis chaque page (en-tête du socle).
 
 ## Fin de phase
@@ -60,6 +72,8 @@ Build qui passe ; capture des pages intérieures (`scripts/q.sh <slug>-<id>-cap 
 <slug>-<id> --port <port> --out <dossier> --pages toutes`) et lecture des planches par type de page (accueil et page à
 côté : on doit voir la même famille, pas la même page) ; mots visibles par page relevés dans `ETAT.md` ; liste des
 sections de chaque type de page contre la structure R6 (présente, fondue faute de données, absente : pourquoi). La QA
-(phase 3) suit et exige 0 FAIL de `controle-gabarit.mjs`, dont les règles de longueur et de phrases copiées.
+(phase 3) suit et exige 0 FAIL de `controle-gabarit.mjs`, dont les règles de longueur et de phrases copiées. Avant de
+rendre, lis les WARN v4 des pages intérieures (`section-creuse`, `deroule-generique`, `phrase-double`,
+`photo-repetee`, `image-agrandie`) et corrige-les.
 
 Réponds par l'objet demandé : build_ok, et dans `reste` ce qui manque par page.

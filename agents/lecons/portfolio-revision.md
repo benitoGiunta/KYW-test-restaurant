@@ -1,6 +1,7 @@
 # Leçons · portfolio-revision
 
 Intégré à la v3 le 25/12 : forme interdite par le cahier ou donnée null (intention gardée, raison écrite), arbitrages entre corrections contradictoires, recomptage des mots après retrait d'un bloc, `:global()` pour un élément rendu par un composant enfant, objet collant ≥ 900 px et SVG ≥ 12 px (rôles 08 et 06) ; avant/après seulement sur série vérifiée (rôle 06). Le reste : pièges techniques, gardés ici. (4 leçons retirées de ce fichier.)
+Intégré à la v4 le 27/12 : amendements EG v3 (photo d'ouverture opposable et vérifiée dans actifs.json, arbitrages entre passes contradictoires, consigne retirée du cahier, signature jamais supprimée, recomptage des mots de chaque page du même type, preuves par mesure : innerText, facteur d'agrandissement, mots coupés, attribut rendu dans dist) (rôle 08 points 2 à 5). Le reste : pièges techniques, gardés ici.
 
 Dédoublonné le 23/12/2026 pour la v2 (anciennes « Leçons intégrées » du rôle 08 et entrées de ce fichier fusionnées ;
 les pièges de CSS et de GSAP communs aux constructeurs sont dans `portfolio-gabarit.md`).

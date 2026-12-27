@@ -4,6 +4,10 @@
 // largeur affichée réelle (ex. "(min-width: 1024px) 33vw, 100vw").
 // Photo absente (src null ou fichier introuvable) : le composant ne rend RIEN (G23, aucun cadre vide).
 // Les photos vivent dans src/photos/ ; `src` = chemin de donnees.json / actifs.json (« photos/x.webp »).
+// v4 (G06) : une photo n'est jamais affichée plus grande que son fichier. L'image porte `data-lmax` (largeur servie
+// maximale) et `data-floue` (actifs.json `nettete: "floue"`, jamais servie au-delà de 480 px) ; `borne` limite sa
+// largeur affichée à ce plafond. En `object-fit: cover`, le `sizes` se calcule sur la largeur PEINTE
+// (max(largeur du cadre, hauteur du cadre × ratio du fichier)) ; controle-gabarit signale `image-agrandie`.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { site } from '../data/site';
@@ -18,18 +22,22 @@ interface Props {
   /** Recadrage CSS (object-position) si l'actif le demande. */
   position?: string;
   largeurs?: number[];
+  /** Borne la largeur affichée au plafond (largeur source, largeur_max, 480 px si floue) : galeries, têtes de fiche. */
+  borne?: boolean;
 }
-const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600] } = Astro.props;
+const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600], borne = false } = Astro.props;
 if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const meta = src ? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
 const actif = src ? site.actifs[src] : undefined;
 let img: Awaited<ReturnType<typeof getImage>> | null = null;
+let plafond = 0;
+const floue = actif?.nettete === 'floue';
 if (meta) {
   // Photo floue ou mal cadrée (cadre « exclure_grand_format ») : jamais servie au-delà de 480 px.
   const exclure = actif?.cadre === 'exclure_grand_format';
-  const plafond = Math.min(meta.width, actif?.largeur_max ?? Infinity, exclure ? 480 : Infinity);
+  plafond = Math.min(meta.width, actif?.largeur_max ?? Infinity, exclure || floue ? 480 : Infinity);
   const widths = largeurs.filter((w) => w <= plafond);
   if (!widths.length || (plafond < Math.max(...largeurs) && widths[widths.length - 1] !== plafond)) widths.push(plafond);
   const repli = widths.filter((w) => w <= 800).pop() ?? widths[0];
@@ -51,6 +59,8 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}
-    style={position ? `object-position:${position}` : undefined}
+    data-lmax={plafond || undefined}
+    data-floue={floue ? '' : undefined}
+    style={[position && `object-position:${position}`, borne && plafond && `max-inline-size:min(100%, ${plafond}px)`].filter(Boolean).join(';') || undefined}
   />
 )}

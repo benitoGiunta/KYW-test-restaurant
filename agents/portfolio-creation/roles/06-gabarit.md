@@ -71,7 +71,7 @@ une fois par session, ≤ 1,5 s).
    « nos atouts ») ; on développe les données réelles déjà au dossier et on inscrit les champs manquants dans
    `client/a-demander-au-client.md`. Une ligne commune au plus par fiche.
 
-## Garanties v3 (`agents/portfolio-creation/REGLES-V3.md`), vérifiables à chaque phase
+## Garanties R et G (`agents/portfolio-creation/REGLES.md`), vérifiables à chaque phase
 
 | Règle | Seuil ou preuve |
 | --- | --- |
@@ -86,6 +86,17 @@ une fois par session, ≤ 1,5 s).
 | R9 | Téléphone sur une ligne (`white-space: nowrap`, groupes accolés, corps calé par unités de conteneur s'il est en titre), jamais en grille de groupes ; contrôle `tel-coupe` en FAIL. |
 | R10 | Héros et réalisations mises en avant couvrent les `v3.segments_montres` (≥ 2 segments) ; aucun segment ne domine la page. |
 | R11 | Aucune annotation technique sans valeur pour le client, aucune étiquette qui décrit l'image ; sinon on omet. |
+| G01 | La signature se voit en grand au repos, à 1440×900 et à 390, à la place `v3.signature.premier_ecran` ; jamais seulement après un clic, un survol ou un défilement. |
+| G02 | Chaque interaction : capture avant, capture après, information apparue nommée dans `RAPPORT.md` ; une commande a l'allure d'une commande (état actif, curseur, verbe). |
+| G03 | h1 ≥ 1,5 × h2 à 1440 et 390 (`v3.echelle`, contrôle `echelle-titres`) ; paragraphes ≥ 16 px (`paragraphe-sous-16px`) ; nom en logotype sans logo fourni ; titre cliquable signalé par une flèche séparée (`.fleche`) et le survol, pas par un soulignement permanent. |
+| G04 | Pas de section sans intertitre ni deux lignes de contenu (`section-creuse`) ; déroulé d'une page service seulement avec des étapes propres au service (`service.etapes`), jamais générique (`deroule-generique`) ; fin de page service : titre du service, une phrase, bouton, téléphone. |
+| G06 | Aucune image affichée plus grande que son fichier (`image-agrandie`, `sizes` sur la largeur peinte en cover) ; aucune photo deux fois sur une page (`photo-repetee`) ; vue floue jamais en grand ; galerie dans l'ordre des phases. |
+| G07 | Aucun ornement répété sur plus de 3 blocs (`motif-repete`) : ni aplat décalé derrière chaque photo, ni ombre floue sur des cartes au trait, ni double filet partout. |
+| G08 | Aucune phrase en double sur une page (`phrase-double`) ; registre administratif en garantie lisible, détail au pied ; page service : deux courts paragraphes au plus en plus des travaux. |
+| G09 | Premier écran = maquette du cahier (photo, disposition) ; colonnes équilibrées ; sous-titre sur sa ligne, appels sur leur rangée ; panneau hors de la zone d'image qu'il commente ; à 390, titre, appel et début des services. |
+| G10 | À 390 : en-tête sur une ligne, au plus deux commandes (`entete-mobile-deux-lignes`) ; galerie de plus de 3 éléments en ligne défilante ; section d'accueil ≤ 2 écrans (`section-mobile-longue`). |
+| G11–G13 | Grilles au nombre d'éléments ; séquence seulement à 3 étapes illustrées de 15 mots ; horaires sur une ligne ; 404 du gabarit avec le nom (`404-sans-nom`) : garanties du socle v4, à ne pas défaire. |
+| G14 | Le premier écran est beau et structuré (composition, équilibre, hiérarchie, photo, finition) : un héros bancal se recompose, il ne se retouche pas. |
 
 ## Phase 1 · Structure, contenu et voix (sonnet, high)
 
@@ -105,6 +116,8 @@ une fois par session, ≤ 1,5 s).
    textes de section, boutons, microcopie, FAQ venue d'`exemples.json`) est réécrit dans la voix du cahier (ton `C`).
    Tout texte écrit en dur dans un `.astro` ou un `.ts` du gabarit passe par `fr('…')` ; un nom dans une phrase par
    `de(nom)`, `du(nom)`, `a(nom)`, jamais `de ${nom}`. `site.ts` applique déjà `fr()` aux données.
+   **Aucune promesse absente des données** (« vous rappelle », délai de réponse, visite avant devis) ; chaque phrase
+   écrite à la main (légende, étape, FAQ, travaux) se relit contre `realisations[]` et le `sujet` de la photo.
    Les données factuelles (noms, services, adresses, horaires, prix, dates) sont reprises telles quelles de `site.ts`,
    sans retouche : elles ont été vérifiées en amont. Aucune phrase de plus de 40 caractères copiée d'un autre gabarit
    de la collection ni répétée entre l'accueil et une page intérieure.
@@ -115,6 +128,9 @@ une fois par session, ≤ 1,5 s).
    (« Devis gratuit » et consorts), dans aucune page. L'appel de fin de page se décline selon le service de la page
    (et le transmet au formulaire) ; neutre sur les pages sans service. Page entreprise : ouvre sur la personne et un
    chantier photographié, registre (BCE, TVA) en petit bloc final en langage de client.
+   **Fin de phase 1 (G09)** : capture 1440×900 et 390 du haut de l'accueil, posée à côté de la maquette du cahier
+   (`premier_ecran`, wireframe de `DESIGN.md`) : même photo, même disposition, colonnes équilibrées avec le contenu
+   réel. Un écart se corrige avant la phase 2.
 6. Toutes les pages de l'arborescence, mise en page statique fidèle aux wireframes, conversion en un clic depuis
    chaque page. Build : `scripts/q.sh <slug>-<id>-build node scripts/build-site.mjs gabarits/<slug>-<id>` puis
    `bash scripts/elaguer-dist.sh dist/gabarits/<slug>-<id>` (retire les originaux de photos qu'Astro copie dans
@@ -148,6 +164,13 @@ C'est la phase qui fait le niveau. Lis `references/engine.md`, `astro.md`, `moti
    avant de finir. Dernière passe : « retire un accessoire ».
 5. Reduced motion complet (même contenu, aucune image masquée). Build qui passe. Dernier regard R8 : chaque section
    est-elle aussi finie que le héros (fond, relief, cadrage) ? Une section « crue » se reprend avant de rendre.
+6. **Regard G14 sur le premier écran** : à 1440×900 et 390, est-il beau ? composition tenue, équilibre des masses,
+   hiérarchie franche (G03), photo finie et nette, aucun ornement générique (G07). Si la réponse hésite, recompose la
+   structure (pas des détails), en gardant palette, direction artistique et idée. Écris le verdict dans `RAPPORT.md`.
+7. **Garde-fous techniques des runs EG v3** (`REGLES.md`, « Garde-fous de méthode ») : état actif à la position, pas à
+   une bande d'IntersectionObserver ; deux objets collants côte à côte au même `top` et à la même hauteur ; `sizes`
+   calculé sur la largeur peinte ; restylage d'un composant du socle par classe doublée, prouvé par mesure ; mots
+   coupés réglés par la taille.
 
 ## Phase 2b · Pages intérieures
 
@@ -161,8 +184,10 @@ Rôle distinct : `roles/06b-pages-interieures.md` (opus, high).
 2. Corrige chaque FAIL à sa cause (règle, page, largeur, preuve dans le JSON), rebuild, relance le contrôle. **Tu ne
    rends la main qu'à 0 FAIL**, ou après le plafond avec la liste exacte des FAIL restants dans `ETAT.md` et `fails`
    rendu tel quel. Les WARN se lisent : corrige ceux qui coûtent peu, justifie les autres dans `RAPPORT.md`. Les WARN
-   v3 (`premier-ecran-*`, `h1-multiple`, `numeros-decoratifs`, `compteur-decoratif`, `accueil-liens-services`,
-   `nav-sans-services`, `meta-discours`, `formule-communique`) se corrigent toujours, sauf faux positif prouvé. Une
+   v3 et v4 (`premier-ecran-*`, `h1-multiple`, `numeros-decoratifs`, `compteur-decoratif`, `accueil-liens-services`,
+   `nav-sans-services`, `meta-discours`, `formule-communique`, `echelle-titres`, `section-creuse`, `image-agrandie`,
+   `photo-repetee`, `phrase-double`, `motif-repete`, `entete-mobile-deux-lignes`, `404-sans-nom`, `deroule-generique`)
+   se corrigent toujours, sauf faux positif prouvé. Une
    exclusion de la règle « valeurs absentes des données » (numéro d'ordre, compteur) se justifie dans `FICHE.md`.
 3. Regarde les planches de `captures.json` (une lecture par planche) pour ce que le script ne voit pas : composition
    cassée à 768 ou 1024, état de signature à mi-course, photo qui contredit sa légende.

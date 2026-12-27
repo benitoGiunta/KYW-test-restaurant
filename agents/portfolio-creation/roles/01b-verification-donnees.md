@@ -53,6 +53,12 @@ Entrées : `data/portfolio-<slug>/client/` (`donnees.json` brut, `dossier.md`, `
 9. **Null partout où rien n'est prouvé** : commune, année, surface, durée, budget d'une réalisation ; délai de réponse ;
    visite gratuite ; frais de déplacement ; e-mail ; avis ; certifications ; langues ; géolocalisation. La forme du
    champ reste (clé présente, valeur `null`) pour que le socle sache quoi masquer.
+10. **Étapes propres à chaque service (v4, G04)** : quand le site ou le dossier décrit ce qui se passe réellement pour
+   un service (une extension, une toiture, une salle de bain : relevé, démolition, gros œuvre, raccords…), écris-le dans
+   `services[].etapes` (`[{titre, texte, duree}]`, 2 étapes au moins, mots du client). Jamais la méthode générale de
+   l'entreprise recopiée dans chaque service, jamais « Échange · Devis · Chantier » : sans matière propre, `etapes:
+   null` (la page service n'aura pas de déroulé). Données administratives (BCE, TVA, capacités) : à part, jamais
+   recopiées dans un texte de présentation (G08).
 
 ## `exemples.json` (registre unique, identique pour les N gabarits)
 

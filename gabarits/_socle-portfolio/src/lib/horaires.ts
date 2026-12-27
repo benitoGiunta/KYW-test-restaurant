@@ -104,7 +104,10 @@ export function statut(r: ReglesHoraires, d: Date = new Date()): Statut {
 }
 
 /** Regroupe les jours identiques pour l'affichage : [{ jours: 'du lundi au vendredi', heures: '8 h – 19 h' }]. */
-export function grouper(semaine: Semaine): { jours: string; heures: string }[] {
+export const JOURS_COURTS = ['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'] as const;
+
+/** Horaires groupés. `court` (v4, G13) : jours abrégés pour une ligne unique (« lun.–ven. 8 h – 18 h »). */
+export function grouper(semaine: Semaine, court = false): { jours: string; heures: string }[] {
   // Seuls les jours publiés s'affichent : un jour absent des données n'est jamais « fermé ».
   const cle = (j: number) => (semaine[j as 1] ?? []).map((p) => `${p.ouvre}-${p.ferme}`).join(',');
   const groupes: { de: number; a: number; cle: string }[] = [];
@@ -114,7 +117,8 @@ export function grouper(semaine: Semaine): { jours: string; heures: string }[] {
     if (g && g.cle === cle(j) && g.a === j - 1) g.a = j; else groupes.push({ de: j, a: j, cle: cle(j) });
   }
   return groupes.map((g) => {
-    const jours = g.de === g.a ? JOURS[g.de] : g.a === g.de + 1 ? `${JOURS[g.de]} et ${JOURS[g.a]}` : `du ${JOURS[g.de]} au ${JOURS[g.a]}`;
+    const J = court ? JOURS_COURTS : JOURS;
+    const jours = g.de === g.a ? J[g.de] : court ? `${J[g.de]}${g.a === g.de + 1 ? ', ' : '\u2013'}${J[g.a]}` : g.a === g.de + 1 ? `${J[g.de]} et ${J[g.a]}` : `du ${J[g.de]} au ${J[g.a]}`;
     const plages = semaine[g.de as 1] ?? [];
     return { jours, heures: plages.length ? plages.map((p) => `${heure(p.ouvre)}\u00A0–\u00A0${heure(p.ferme)}`).join(', ') : 'fermé' };
   });

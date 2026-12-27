@@ -1,4 +1,4 @@
-# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026)
+# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026 ; v3, 25/12 ; v4, 27/12/2026)
 
 Chantier A de la v2 de `portfolio-creation` (contrat : `agents/portfolio-creation/CONTRAT-V2.md`, problèmes G01 à G23 : `data/revue-portfolios/RAPPORT.md`).
 Tout `node`/`python3` sur `scripts/` passe par `scripts/q.sh <nom> <commande>` (hook de sobriété). Navigateur : `launch()` de `.claude/skills/awwwards/scripts/browser.mjs` (jamais `playwright install`).
@@ -77,8 +77,23 @@ Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affich�
 | `nav-sans-services` | v3 R1 | 1440 (accueil) | WARN : aucun lien d'en-tête ou de nav ne nomme les services (services, travaux, métiers, expertises, prestations…) |
 | `accueil-liens-services` | v3 R1 | HTML | WARN : page `/services/<x>/` (ou `/travaux/`, `/expertises/`…) sans lien depuis l'accueil ; `mesures.services_lies_accueil` |
 | `meta-discours`, `formule-communique` | v3 (consultants-gestion) | texte | WARN (à classer F0 au jury si confirmé) : comptes de photos, « d'après les photos », « déclaré par », « sur son site », « même type) »… ; « a eu le plaisir », « est fier de »… |
+| `echelle-titres` | v4 G03 | 1440, 390 | WARN : taille du h1 visible / plus grand h2 visible du contenu < 1,5 |
+| `paragraphe-sous-16px` | v4 G03 | 1440, 390 | WARN : `<p>` du contenu de 120 caractères ou plus sous 15,5 px (légendes, formulaires, mentions, listes et libellés exclus : 14–15 px permis) |
+| `section-creuse` | v4 G04 | 1440, 390 | WARN : section feuille du `main` (≥ 85 % de la largeur, ≥ 80 px de haut) sans intertitre, sans média, < 80 caractères et < 2 éléments de liste ; ou avec intertitre mais < 40 caractères hors titres et liens, sans média, < 2 éléments de liste et < 2 liens (ex. déroulé « en une ligne ») |
+| `image-agrandie` | v4 G06 | 1440, 390 | WARN : image ≥ 200 px de large affichée à plus de 1,15 × la largeur réelle du fichier servi (`currentSrc` relu par `createImageBitmap`, cover : max des deux rapports) ; borner à `largeur_max` ou corriger `sizes` |
+| `photo-repetee` | v4 G06 | 1440 | WARN : même fichier (nom avant le premier point, variantes de taille confondues) affiché deux fois ou plus sur la page (images ≥ 120 × 80) |
+| `phrase-double` | v4 G08 | texte (1440) | WARN : phrase de 40 caractères ou plus présente dans deux blocs du `main` dont aucun ne contient l'autre (formulaires exclus) |
+| `motif-repete` | v4 G07 | 1440 | WARN : même ornement sur plus de 3 blocs ≥ 120 × 80 : ombre portée marquée (flou ou décalage ≥ 16 px), double filet, pseudo-élément décoratif absolu ≥ 40 px avec fond ou filet (aplat décalé) |
+| `entete-mobile-deux-lignes` | v4 G10 | 390 | WARN : en-tête de plus de 88 px, nom (texte du logo) sur plus d'une ligne, ou plus de deux commandes visibles hors logo (au plus Appeler et Menu) |
+| `section-mobile-longue` | v4 G10 | 390 (accueil) | WARN : section de premier niveau de l'accueil plus haute que deux hauteurs d'écran |
+| `404-sans-nom` | v4 G13 | HTML | WARN : `dist/gabarits/<id>/404.html` ne porte pas le nom de l'entreprise (`donnees.json`) dans le corps ; `mesures.page_404`. Le serveur local sert la 404 racine pour une adresse inconnue : la 404 servie par Vercel pour un sous-dossier se vérifie à part (curl), sans toucher à `vercel.json` |
+| `deroule-generique` | v4 G04 | HTML | WARN : même suite d'étapes (titres h3/h4 d'un `<ol>`, ou texte d'un bloc de classe `deroule`/`etapes`/`methode`) sur toutes les pages service (2 ou plus) |
 
 ### Non couvert ou approximé
+
+- v4 : beauté et structure du premier écran (G14), conformité au cahier (G01, G09), preuve avant / après des
+  interactions (G02) : jugement du jury (preuves et critique), pas de mesure automatique. `motif-repete` ne voit que
+  les ornements CSS (ombre, filet, pseudo-élément) : un aplat dessiné dans une image ou un SVG lui échappe.
 
 - G15 : l'opacité moyenne des textes aux positions d'un épinglage n'est pas mesurée (les états intermédiaires sont dans les planches `-epingles.png` de capture-gabarit, à juger).
 - G16 : « CTA identiques ≤ 2 par écran » et « premier écran lisible en 5 s » non mesurés (jugement : test de lecture en 5 s du critique, v3 R12).

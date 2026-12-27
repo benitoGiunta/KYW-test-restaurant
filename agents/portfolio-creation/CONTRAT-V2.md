@@ -115,7 +115,7 @@ Compatibles avec ce qui précède (ajouts de champs, aucun renommage) :
 ## Version 3 (25/12/2026)
 
 Le fichier garde son nom (cité par `README.md` et `scripts/CONTROLES.md`) ; ce qui suit s'ajoute au contrat v2 sans en
-retirer de garantie. Règles : `agents/portfolio-creation/REGLES-V3.md` (R1 à R12).
+retirer de garantie. Règles : `agents/portfolio-creation/REGLES.md` (R1 à R12).
 
 - **Cahier** : `directions.json` porte `"version": "v3"` ; chaque direction a un bloc `v3` = `{services: {ecran: 1|2,
   presentation, categories: [{nom, segments}]}, signature: {majeure, echos: []}, interactions: [{procede, information,
@@ -133,3 +133,20 @@ retirer de garantie. Règles : `agents/portfolio-creation/REGLES-V3.md` (R1 à R
   `defaut`). Le workflow ajoute un F1 par question du test de 5 s qui demande un effort et par défaut de
   `services_visibles`, `pages_structurees` ou `finition_pro` ; un F2 pour les trois autres critères.
 - **Indicateurs** : `version_agent: "v3"` et `v3: {lecture_5s_f1, grille_f1, warn_v3}` par collection.
+
+## Version 4 (27/12/2026)
+
+Règles G01 à G14 (`REGLES.md`, retours sur EG v3). Interfaces ajoutées, toutes rétrocompatibles :
+- **`directions.json`** : `"version": "v4"` ; dans le bloc `v3` de chaque cahier, `signature.premier_ecran {bureau,
+  mobile}` (G01) et `echelle {h1_1440, h2_1440, h1_390, h2_390, logotype}` (G03), assertés par `matrice-diversite.py`
+  (`v4_G01`, `v4_G03`). Un `directions.json` en `"v3"` reste valide (contrôles v3 seuls).
+- **`donnees.json`** (1b) : `services[].etapes` `[{titre, texte, duree}]` ou `null` : étapes propres au service.
+- **Socle commun** : `Service.etapes`, `Realisation.service` (service principal), `Actif.nettete` et
+  `Actif.hauteur_source` gardés par le chargeur ; `lib/sections.ts` (`assez`, `sansRedite`) ; `Deroule` sans
+  variante réduite ni méthode générale sur une fiche ; `Photo` (`data-lmax`, `data-floue`, `borne`) ;
+  `RangeeRealisations` (`exclure`, `data-n`) ; `Horaires` sur une ligne (`liste` pour la forme longue) ; `.fleche` ;
+  404 nommée ; `body[data-page]`.
+- **`controle-gabarit.mjs`** : WARN `echelle-titres`, `paragraphe-sous-16px`, `section-creuse`, `image-agrandie`,
+  `photo-repetee`, `phrase-double`, `motif-repete`, `entete-mobile-deux-lignes`, `section-mobile-longue`,
+  `404-sans-nom`, `deroule-generique` ; mesure `page_404` (`scripts/CONTROLES.md`).
+- **Critique du jury** : `grille.beaute_premier_ecran` (`ok` ou `defaut`) ; un défaut donne un F1 design calculé (G14).
