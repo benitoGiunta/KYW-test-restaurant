@@ -34,7 +34,7 @@ const norm = (s) => {
 // La première lettre d'une description passe en minuscule après la première virgule (liste d'ingrédients).
 const desc = (s) => {
   const t = norm(s);
-  const noms = /^(San|Marzano|Grana|Padano|Parme|Pecorino|Romano|Bufala|Campana|Taleggio|Campari|Martini|Aperol|Prosecco|Limoncello|Marsala|Coca|Italie|Amaretto|Whisky|Gin|Eggusto|Vénétie|Pouilles|Émilie-Romagne|Disaronno|Ricotta|Burrata|Sicilien|Belga|Italiana)$/;
+  const noms = /^(San|Marzano|Grana|Padano|Parme|Pecorino|Romano|Bufala|Campana|Taleggio|Campari|Martini|Aperol|Prosecco|Limoncello|Marsala|Coca|Italie|Amaretto|Whisky|Gin|Eggusto|Vénétie|Pouilles|Émilie-Romagne|Disaronno|Sicilien|Belga|Italiana)$/;
   const mots = (seg, i) => seg.split(' ').map((m, j) => ((i === 0 && j === 0) || noms.test(m) || /^[A-Z0-9&]{2,}/.test(m) ? m : m.charAt(0).toLowerCase() + m.slice(1))).join(' ');
   return t.split(', ').map((w, i) => mots(w, i)).join(', ');
 };
@@ -68,7 +68,7 @@ export const plat = (famille, nomPlat) => familles.find((f) => f.titre === famil
 
 // Horaires (fr-BE). Les jours diffèrent : un tableau, sur la page infos seulement.
 const h = (s) => s.replace(/^(\d\d):(\d\d)$/, (_, a, b) => `${+a}${nbsp}h${b === '00' ? '' : nbsp + b}`);
-const plage = (s) => s.split('-').map(h).join(nbsp + '–' + nbsp);
+const plage = (s) => s.split('-').map(h).join(' à ');
 export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map((j, i) => {
   const v = d.horaires[j];
   const services = v === 'fermé' ? [] : v.split(',').map((s) => s.trim()).map((s) => ({ quand: +s.slice(0, 2) < 15 ? 'Midi' : 'Soir', plage: plage(s) }));
