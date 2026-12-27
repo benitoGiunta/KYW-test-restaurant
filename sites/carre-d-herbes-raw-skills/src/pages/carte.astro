@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import Parcelle from '../components/Parcelle.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Tige from '../components/Tige.astro';
+import Appel from '../components/Appel.astro';
+import { site, lunch, menus, menuBase, desserts, ajouts, fromages, fetes } from '../data/site';
+import assiette from '../assets/photos/11-plat-assiette-noire.webp';
+import bouchees from '../assets/photos/12-mises-en-bouche.webp';
+import entrees from '../assets/photos/20-entrees-assiettes.webp';
+import sapin from '../assets/photos/18-dessert-sapin-macarons.webp';
+import traiteur from '../assets/photos/19-traiteur-emporter.webp';
+const grands = menus.filter((m) => m.assiettes >= 3);
+const ancres = [
+  { id: 'lunch', label: 'Lunch' },
+  { id: 'menus', label: 'Menus' },
+  { id: 'fromages', label: 'Fromages' },
+  ...(fetes.emporterOuvert ? [{ id: 'fetes', label: 'Fêtes' }] : []),
+];
+---
+<Base title="La carte · menus en assiettes · Carré d'herbes, Wépion" description="Lunch en 2 assiettes à 38 €, menus en 3, 4 et 5 assiettes de 55 à 85 €, accords mets et vins : la carte du Carré d'herbes à Wépion." page="carte">
+  <section class="ouverture ouverture--carte fond-creme" aria-labelledby="h1">
+    <div class="ouverture__texte">
+      <Etiquette rang="Carte">Menus en assiettes</Etiquette>
+      <h1 id="h1" class="affiche">Deux à cinq assiettes, au fil de la saison</h1>
+      <p class="chapeau">Un lunch le midi et trois menus, avec ou sans accord mets et vins.</p>
+    </div>
+    <Parcelle src={assiette} alt="Une assiette noire texturée dressée, le jardin en arrière-plan" widths={[480, 720, 1024]} sizes="(min-width: 64rem) 34vw, 100vw" pos="50% 50%" priorite classe="ouverture__parcelle" vt="tete" />
+  </section>
+
+  <nav class="sommaire" aria-label="Rubriques de la carte">
+    <ul>
+      {ancres.map((a) => <li><a class="sommaire__lien" href={`#${a.id}`}>{a.label}</a></li>)}
+    </ul>
+  </nav>
+
+  <section id="lunch" class="lunch fond-sauge" aria-labelledby="lunch-titre">
+    <Etiquette rang="Midi">Le lunch</Etiquette>
+    <h2 id="lunch-titre" class="lunch__ligne"><span>{lunch.nom}</span> <span class="prix">{lunch.prix}</span></h2>
+    <p class="lunch__texte">{lunch.texte} Avec dessert : <strong class="prix-texte">{lunch.avecDessert}</strong>.</p>
+    <p class="lunch__conditions">{lunch.conditions}</p>
+  </section>
+
+  <section id="menus" class="planche fond-creme" aria-labelledby="menus-titre">
+    <div class="planche__tete">
+      <Etiquette rang="Rang 2">Les menus</Etiquette>
+      <h2 id="menus-titre" class="titre-2">Chaque assiette de plus ajoute une entrée</h2>
+    </div>
+    <table class="planche__tarifs">
+      <caption class="sr">Prix des menus et des accords mets et vins</caption>
+      <thead><tr><th scope="col">Menu</th><th scope="col">Assiettes</th><th scope="col">Prix</th><th scope="col">Avec accord mets et vins</th></tr></thead>
+      <tbody>
+        {grands.map((m) => (
+          <tr>
+            <th scope="row">{m.nom}</th>
+            <td data-label="Assiettes"><span class="cases" style={`--n:${m.assiettes}`} aria-label={`${m.assiettes} assiettes`}>{Array.from({ length: m.assiettes }).map(() => <i />)}</span>{m.detail}</td>
+            <td data-label="Prix" class="prix">{m.prix}</td>
+            <td data-label="Accord" class="prix prix--doux">{m.accord}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <div class="planche__grille">
+      <div class="planche__bloc">
+        <h3 class="titre-3">Les assiettes du menu</h3>
+        <ol class="assiettes">
+          {menuBase.map((p, i) => (
+            <li class="assiette"><span class="assiette__case" aria-hidden="true">{i + 1}</span><div><h4 class="assiette__nom">{p.nom}</h4><p class="assiette__desc">{p.description}</p></div></li>
+          ))}
+          <li class="assiette"><span class="assiette__case" aria-hidden="true">3</span><div><h4 class="assiette__nom">Un dessert au choix</h4>
+            <ul class="desserts">
+              {desserts.map((d) => <li><strong>{d.nom}</strong>{d.description && <span> : {d.description.charAt(0).toLowerCase() + d.description.slice(1)}</span>}</li>)}
+            </ul>
+          </div></li>
+        </ol>
+      </div>
+      <div class="planche__bloc">
+        <h3 class="titre-3">Ajoutées aux menus en 4 et 5 assiettes</h3>
+        <ul class="assiettes assiettes--ajouts">
+          {ajouts.map((p) => (
+            <li class="assiette"><span class="assiette__case assiette__case--vide" aria-hidden="true">+</span><div><h4 class="assiette__nom">{p.nom} <span class="assiette__menu">{p.menu}</span></h4><p class="assiette__desc">{p.description}</p></div></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="signatures fond-creme" aria-label="En cuisine">
+    <Parcelle src={bouchees} alt="Mises en bouche alignées sur une planche en bois d'olivier" widths={[320, 480, 640]} sizes="(min-width: 64rem) 30vw, 90vw" pos="55% 50%" />
+    <Tige sens="couche" classe="signatures__tige" />
+    <Parcelle src={entrees} alt="Assiettes d'entrées dressées en série sur la table" widths={[320, 480, 640]} sizes="(min-width: 64rem) 30vw, 90vw" pos="40% 50%" />
+  </section>
+
+  <section id="fromages" class="fromages fond-creme" aria-labelledby="fromages-titre">
+    <h2 id="fromages-titre" class="titre-3">{fromages.nom}</h2>
+    <p>En supplément <span class="prix-texte">{fromages.supplement}</span> ou à la place du dessert <span class="prix-texte">{fromages.remplacement}</span>.</p>
+  </section>
+
+  {fetes.emporterOuvert && (
+    <section id="fetes" class="fetes fond-vert" aria-labelledby="fetes-titre">
+      <div class="fetes__tete">
+        <Etiquette rang="Fêtes">À emporter</Etiquette>
+        <h2 id="fetes-titre" class="titre-2">{fetes.emporter.nom}</h2>
+        <p class="fetes__formules">{fetes.emporter.formules}.</p>
+        <p>{fetes.emporter.commande}</p>
+      </div>
+      <ul class="fetes__plats">
+        {fetes.emporter.plats.map((p) => (
+          <li class="ligne"><h3 class="ligne__nom">{p.nom}</h3><p class="ligne__desc">{p.description}</p><p class="ligne__prix">{p.prix}</p></li>
+        ))}
+      </ul>
+      <div class="fetes__photos">
+        <Parcelle src={sapin} alt="Dessert de fêtes : un sapin de macarons verts sous cloche de verre" widths={[320, 480, 640]} sizes="(min-width: 64rem) 20rem, 45vw" pos="50% 45%" />
+        <Parcelle src={traiteur} alt="Plats à emporter en barquettes" widths={[240, 400]} sizes="(min-width: 64rem) 14rem, 40vw" />
+      </div>
+    </section>
+  )}
+
+  <Appel titre="Choisir son menu à table" texte={`Le nombre d'assiettes se décide sur place. ${site.reservationPhrase}`} fond="sauge" />
+</Base>

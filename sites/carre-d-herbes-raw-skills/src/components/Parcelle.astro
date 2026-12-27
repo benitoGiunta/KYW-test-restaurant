@@ -1,0 +1,37 @@
+---
+// Parcelle : masque carré (ou 3:2) d'une photo, coin du bac entaillé. Composant R1 n° 1.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  pos?: string;
+  ratio?: 'carre' | 'paysage';
+  priorite?: boolean;
+  coin?: boolean;
+  classe?: string;
+  vt?: string;
+}
+const { src, alt, widths, sizes, pos = '50% 50%', ratio = 'carre', priorite = false, coin = true, classe = '', vt } = Astro.props;
+const w = widths.filter((x) => x <= src.width);
+const wMax = Math.max(...w);
+const hMax = Math.round((src.height / src.width) * wMax);
+---
+<figure class:list={['parcelle', `parcelle--${ratio}`, { 'parcelle--coin': coin }, classe]} style={vt ? `view-transition-name:${vt}` : undefined}>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={w}
+    width={wMax}
+    height={hMax}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    loading={priorite ? 'eager' : 'lazy'}
+    fetchpriority={priorite ? 'high' : 'auto'}
+    decoding={priorite ? 'sync' : 'async'}
+    style={`object-position:${pos}`}
+  />
+</figure>
