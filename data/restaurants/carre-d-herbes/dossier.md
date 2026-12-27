@@ -26,12 +26,12 @@ Menus uniquement (pas de carte à la carte publiée) : Lunch en 2 assiettes 38 �
 ## Pratique
 - Chaussée de Dinant 780, 5100 Wépion (site). Téléphone 081 34 48 19.
 - Horaires (site, Contact) : jeudi, vendredi, samedi 12h00-16h00 et 19h00-00h00 ; dimanche 12h00-16h00 ; lundi à mercredi fermé. Dernière commande midi 13h15, soir 20h15. Le site dit aussi que le lunch est servi le jeudi soir sur réservation ; ExploreMeuse mentionne dimanche soir, lundi et mardi fermés (cohérent).
-- E-mail : inconnu. GPS : inconnu (à obtenir par Nominatim).
+- E-mail : inconnu. GPS : 50.4278025, 4.8672569 (Nominatim/OpenStreetMap, 27/12/2026).
 
 ## Réputation
 - Gault&Millau : 13,5/20 sur la page actuelle (be.gaultmillau.com), deux toques ; Trouve Ton Resto affiche 14/20 (à confirmer).
 - Tripadvisor : environ 4,6/5 sur 213 avis d'après un résumé de recherche, non vérifié sur la page (à confirmer, non repris dans donnees.json).
-- Google : inconnu. TheFork : inconnu.
+- Google : 4,6/5 sur 330 avis (https://rankeat.fr/restaurants/carre-dherbes-namur, 27/12/2026, à confirmer). TheFork : inconnu.
 - Avis : un seul extrait, affiché sur le site (Stéphane Materne). Un avis Tripadvisor trouve que l'adresse mériterait plus que 14/20 (paraphrase de recherche).
 
 ## Réseaux
@@ -41,10 +41,12 @@ Facebook : profil `100092685321462`, abonnés et dernier post inconnus. Les actu
 Gault&Millau Belgique (fiche). Passion Gastronomie (2017) : article jugeant la carte des vins en retrait des assiettes (paraphrase). Gault&Millau 2004 et bib gourmand cités par ce même article (à confirmer). Autres médias : inconnus.
 
 ## Concurrence
-Non étudiée (budget de recherche réservé). À faire si besoin : restaurants gastronomiques de Wépion, Profondeville, Namur.
+- La Cuisine d'un Gourmand, Profondeville : table créative inspirée des produits locaux et de saison (guide.michelin.com, résumé de recherche, 27/12/2026).
+- L'Eau Vive, Arbre (Profondeville) : gastronomique étoilé, menus de saison, segment supérieur (https://www.info-lux.com/?p=1591456, à confirmer).
+- Löctave, Profondeville : adresse récente, cuisine de saison (https://www.eating.be/en/restaurants/loctave-restaurant/, à confirmer).
 
 ## Ce qui manque
-Voir `manques` dans `donnees.json` : avis Google et Tripadvisor vérifiés, GPS, e-mail, Instagram, année d'ouverture, fournisseurs, concurrents, plats à la carte.
+Voir `manques` dans `donnees.json` : avis Google et Tripadvisor vérifiés, e-mail, Instagram, année d'ouverture, fournisseurs, plats à la carte.
 
 ## Matière à site
 1. Cuisine sincère et raffinée, en bord de Meuse, entre Namur et Profondeville.
@@ -58,4 +60,4 @@ Voir `manques` dans `donnees.json` : avis Google et Tripadvisor vérifiés, GPS,
 9. Le restaurant propose aussi un menu de fêtes à emporter les 24 et 31 décembre.
 10. Réservation uniquement par téléphone au 081 34 48 19, du mercredi au dimanche dès 10h.
 
-Trous à combler avec des données fictives marquées « illustratif » : avis Google, e-mail, GPS, extraits d'avis supplémentaires, concurrents, abonnés Facebook.
+Trous à combler avec des données fictives marquées « illustratif » : e-mail, extraits d'avis supplémentaires, abonnés Facebook.
