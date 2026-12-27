@@ -1,0 +1,103 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/13-mascotte-bouteille.png';
+import { u } from '../lib/url';
+import {
+  site, adresse, adresseLigne, telephone, telLien, reservation, facebook, horaires, horairesLigne, geo, email,
+} from '../data/site';
+
+interface Props { titre: string; description?: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description = site.description, page } = Astro.props;
+const canon = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(u('/og.png'), Astro.site).href;
+const nav = [
+  { id: 'carte', href: u('/carte/'), label: 'La carte' },
+  { id: 'maison', href: u('/maison/'), label: 'La maison' },
+  { id: 'infos', href: u('/infos/'), label: 'Infos' },
+];
+const ordre: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.nom,
+  servesCuisine: 'Brasserie',
+  telephone: `+32 ${telephone.replace(/^0/, '')}`,
+  email,
+  url: canon,
+  image: og,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  acceptsReservations: reservation,
+  openingHoursSpecification: horaires.filter((h) => h.plage).map((h) => {
+    const [o, c] = (h.plage as string).split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: ordre[h.jour], opens: o, closes: c };
+  }),
+  sameAs: [facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canon} />
+    <link rel="icon" type="image/png" href={u('/favicon.png')} />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#1E4B35" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={site.nom} />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canon} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Champs Elysées, brasserie avenue Albert Ier à Namur" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={u('/fonts/bricolage-grotesque-800-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('/fonts/newsreader-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <style is:global set:html={`
+      @font-face { font-family: 'Bricolage Grotesque'; src: url('${u('/fonts/bricolage-grotesque-800-normal.woff2')}') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Newsreader'; src: url('${u('/fonts/newsreader-400-normal.woff2')}') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+    `}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <a class="entete__logo" href={u('/')} aria-label={`${site.nom}, accueil`}>
+        <Image src={logo} alt="" width={150} widths={[150, 300]} sizes="150px" formats={['avif', 'webp']} loading="eager" />
+      </a>
+      <nav class="entete__nav" aria-label="Pages">
+        {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <a class="set set--petit" href={reservation} rel="noopener" target="_blank">Réserver<span class="sr"> (nouvel onglet)</span></a>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <section class="pied banquette" aria-label="Champs Elysées en bref">
+      <div class="frise" aria-hidden="true"></div>
+      <div class="pied__grille">
+        <p class="pied__nom">{site.nom}<span>{site.baseline.toLowerCase()}</span></p>
+        <p>{adresseLigne}<br />{horairesLigne}</p>
+        <p><a href={telLien}>{telephone}</a><br /><a href={`mailto:${email}`}>{email}</a></p>
+        <p>
+          <a href={reservation} rel="noopener" target="_blank">Réserver en ligne ↗</a><br />
+          <a href={facebook} rel="noopener" target="_blank">Facebook ↗</a>
+        </p>
+        <nav aria-label="Pages du pied">
+          <a href={u('/')}>Accueil</a>{nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        </nav>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

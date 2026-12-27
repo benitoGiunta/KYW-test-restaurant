@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Medaillon from '../components/Medaillon.astro';
+import plat from '../assets/photos/07-plat-frites.jpg';
+import pression from '../assets/photos/09-biere-pression.jpg';
+import lecture from '../assets/photos/11-menu-lecture.jpg';
+import { carte, signatures, prix, reservation, nbLignes } from '../data/site';
+const vedettes = signatures.slice(0, 3);
+const ouvertes = 2;
+---
+<Base titre="La carte · Champs Elysées, Namur" page="carte"
+  description="La carte des Champs Elysées à Namur : à partager, entrées, plats brasserie, viandes, poissons, desserts, bières pression et trappistes, avec tous les prix.">
+  <section class="wrap ouverture" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <p class="etiquette">{carte.length} rubriques · {nbLignes} lignes</p>
+      <h1 id="titre">La carte, de la croquette à la trappiste</h1>
+      <p class="chapeau">Cuisine de brasserie, du plat à partager à la dame blanche, et la bière à la pression.</p>
+    </div>
+    <Medaillon src={plat} alt="Assiette en sauce crémeuse aux champignons et câpres, avec des frites" largeur={440} position="45% 50%" prioritaire />
+  </section>
+
+  <section class="wrap bloc" style="padding-top:3rem" aria-labelledby="t-vedettes">
+    <h2 id="t-vedettes" class="sr">À goûter d’abord</h2>
+    <div class="vedettes">
+      {vedettes.map((p) => (
+        <div class="panneau">
+          <p class="etiquette">Maison</p>
+          <h3>{p.nom}</h3>
+          <p style="margin:0">{prix(p.prix)}</p>
+        </div>
+      ))}
+      <Medaillon src={pression} alt="Bière tirée à la pression dans un verre Chimay" largeur={240} forme="etroit" />
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Rubriques de la carte">
+    <ol>{carte.map((c) => <li><a href={`#${c.id}`}>{c.categorie}</a></li>)}</ol>
+  </nav>
+
+  <div class="wrap familles">
+    {carte.map((c, i) => (
+      <details class="famille panneau" id={c.id} open={i < ouvertes}>
+        <summary><h2>{c.categorie}</h2><span class="nb">{c.plats.length} lignes</span></summary>
+        <ul>
+          {c.plats.map((p) => (
+            <li><span>{p.nom}</span><span class="p">{prix(p.prix)}</span>{p.description && <small>{p.description}</small>}</li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="banquette bloc" aria-labelledby="t-fin">
+    <div class="wrap duo">
+      <Medaillon src={lecture} alt="Une cliente lit la carte à table" largeur={300} />
+      <div>
+        <h2 id="t-fin">Choisir à table, c’est encore mieux</h2>
+        <p style="margin:1rem 0 1.5rem;max-width:34rem">Réservez en ligne, la carte vous attend sur la table.</p>
+        <a class="set" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="sr"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

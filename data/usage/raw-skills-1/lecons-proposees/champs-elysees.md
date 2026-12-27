@@ -1,0 +1,1 @@
+- 2026-12-27 · champs-elysees · raw-skills (phase 1) : <Picture> d'astro:assets rend un <img> de repli en JPEG par défaut, ce qui fait échouer le contrôle R19 « images AVIF/WebP » : poser fallbackFormat="webp" sur chaque Picture.
