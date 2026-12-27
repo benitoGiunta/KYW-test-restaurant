@@ -1,0 +1,94 @@
+/* ---------- Mouvement signé (R10) ----------
+   Le système : on plante un carré. La parcelle s'ouvre depuis le coin du bac, les rangs germent case par case,
+   la tige se trace. Rien n'est caché sans JS : les états de départ des révélations n'existent que sous html.rv
+   (posé par le script de tête, seulement sans reduced-motion). Les entrées sont des keyframes qui finissent visibles. */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --plante: 70ms;
+}
+
+/* Survols complémentaires (forme + couleur), hors pied KYW */
+.lien-nav { position: relative; display: inline-flex; align-items: center; transition: border-color .2s, color .2s, padding-left .25s var(--ease-out); }
+.lien-nav::before {
+  content: ''; position: absolute; left: 0; top: 50%; width: .5rem; height: .5rem; margin-top: -.25rem;
+  background: var(--tige); scale: 0; transition: scale .25s var(--ease-out), rotate .25s var(--ease-out);
+}
+.lien-nav:hover, .lien-nav[aria-current='page'] { padding-left: .85rem; }
+.lien-nav:hover::before, .lien-nav[aria-current='page']::before { scale: 1; }
+.lien-nav:hover::before { rotate: 45deg; }
+.lien-nav:hover { padding-left: 1.05rem; }
+.lien-nav[aria-current='page']:hover { border-color: var(--brique); }
+.entete__marque { transition: transform .25s var(--ease-out), opacity .25s; }
+.entete__marque:hover { transform: translateY(-2px) rotate(-1.5deg); opacity: .8; }
+.bouton:active { transform: scale(.97); transition-duration: .1s; }
+.rang__carre { transition: background-color .3s var(--ease-out), color .3s, border-color .3s, scale .45s var(--ease-out), opacity .45s var(--ease-out); }
+.semis__prix { transition: transform .35s var(--ease-out), color .3s; }
+
+/* Interaction signature : « planter un rang ». Au survol ou au focus d'un menu, ses cases se remplissent
+   une à une (une case par assiette), puis le prix avance. Sur écran tactile, le rang se plante à l'entrée. */
+@media (hover: hover) and (pointer: fine) {
+  .semis__rang:hover .rang__carre, .semis__rang:focus-within .rang__carre {
+    background: var(--tige-claire); color: var(--vert); border-color: var(--tige-claire);
+    transition-delay: calc(var(--i, 0) * var(--plante));
+  }
+  .semis__rang:hover .semis__prix { transform: translateX(-.35rem); color: var(--creme); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Transition de page à élément partagé : la parcelle de tête passe d'une page à l'autre (560 ms). */
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(tete) { animation-duration: .56s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(tete), ::view-transition-new(tete) { height: 100%; object-fit: cover; animation-duration: .56s; }
+  /* Pas de superposition : l'ancienne page s'efface avant que la nouvelle n'arrive. */
+  ::view-transition-old(root) { animation: vt-sort .2s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre .34s var(--ease-out) .2s both; }
+
+  /* Séquence d'entrée (premier chargement seulement, coupée après une transition de page). */
+  html:not(.vt) .parcelle--tete { animation: coin-ouvre .95s var(--ease-out) both; }
+  html:not(.vt) .parcelle--tete img { animation: pousse 1.2s var(--ease-out) both; }
+  html:not(.vt) .scene__texte > *, html:not(.vt) .ouverture__texte > * { animation: monte .6s var(--ease-out) both; }
+  html:not(.vt) :is(.scene__texte, .ouverture__texte) > :nth-child(1) { animation-delay: .25s; }
+  html:not(.vt) :is(.scene__texte, .ouverture__texte) > :nth-child(2) { animation-delay: .33s; }
+  html:not(.vt) :is(.scene__texte, .ouverture__texte) > :nth-child(3) { animation-delay: .41s; }
+  html:not(.vt) :is(.scene__texte, .ouverture__texte) > :nth-child(n+4) { animation-delay: .49s; }
+  .scene__tige path { stroke-dasharray: 1 1.1; animation: trace 1.1s var(--ease-in-out) .7s both; }
+
+  /* Révélations au défilement : seulement sous html.rv (JS présent). */
+  html.rv .parcelle:not(.parcelle--tete) { transition: clip-path .9s var(--ease-out); }
+  html.rv .parcelle:not(.parcelle--tete):not(.vu) { clip-path: inset(0 70% 70% 0); }
+  html.rv .parcelle:not(.parcelle--tete) img { transition: scale 1.1s var(--ease-out); }
+  html.rv .parcelle:not(.parcelle--tete):not(.vu) img { scale: 1.12; }
+  html.rv .tige:not(.vu) path { stroke-dashoffset: 1.05; }
+  html.rv .tige path { stroke-dasharray: 1 1.1; transition: stroke-dashoffset 1.2s var(--ease-in-out) .15s; }
+  html.rv .scene__tige path { transition: none; }
+  html.rv .rang:not(.vu) .rang__carre { opacity: 0; scale: .55; }
+  html.rv .rang .rang__carre { transition-delay: calc(var(--i, 0) * var(--plante)); }
+  html.rv .cases:not(.vu) i { opacity: 0; scale: .3; }
+  html.rv .cases i { transition: opacity .35s var(--ease-out), scale .35s var(--ease-out); transition-delay: calc(var(--i, 0) * var(--plante)); }
+  html.rv .semainier__grille:not(.vu) .semainier__case--ouvert { opacity: 0; scale: .7; }
+  html.rv .semainier__case--ouvert { transition: opacity .4s var(--ease-out), scale .4s var(--ease-out); }
+  html.rv .semainier__grille tr:nth-child(2) .semainier__case--ouvert { transition-delay: .12s; }
+}
+
+/* Écran tactile : le rang se plante tout seul une fois entré dans l'écran (la case entière, ou le numéro en mobile). */
+@media (prefers-reduced-motion: no-preference) and (hover: none) and (min-width: 48rem) {
+  html.rv .semis__rang .rang.vu .rang__carre {
+    background: var(--tige-claire); color: var(--vert);
+    transition-delay: calc(.35s + var(--i, 0) * 120ms);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: none) and (max-width: 47.99rem) {
+  html.rv .semis__rang .rang.vu .rang__num {
+    background: var(--tige-claire); color: var(--vert);
+    transition-delay: calc(.35s + var(--i, 0) * 120ms);
+  }
+}
+
+@keyframes coin-ouvre { from { clip-path: inset(0 42% 42% 0); } to { clip-path: inset(0); } }
+@keyframes pousse { from { scale: 1.1; } to { scale: 1; } }
+@keyframes monte { from { opacity: 0; translate: 0 .9rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; translate: 0 .75rem; } }

@@ -93,6 +93,9 @@ Matière : grain papier léger (SVG feTurbulence en fond, 4 % d'opacité) rappel
 | **Étiquette de semis** (`.etiquette`) | fond de titre : petite plaque rectangulaire crème à piquet, texte en capitales espacées Jost, numéro de rang | toutes les pages |
 | **Plan en carrés** (`.plan`) | plan d'accès stylisé : la Meuse, la chaussée de Dinant, Namur au nord, la maison en carré brique | infos |
 
+## Mouvement (R10)
+Le système bouge comme on plante : la parcelle s'ouvre depuis le coin du bac, les rangs germent case par case, la tige se trace. Courbes : ease-out `cubic-bezier(.23,1,.32,1)` pour les entrées, ease-in-out `cubic-bezier(.77,0,.175,1)` pour le morph de page. Durées 200 à 950 ms, aucune boucle. Signature : « planter un rang » (survol d'un menu = ses cases se remplissent une à une). Transition de page : la parcelle de tête (`view-transition-name: tete`) passe d'une page à l'autre en 560 ms. Tout est coupé sous `prefers-reduced-motion` ; sans JS rien n'est caché. Fichier : `src/styles/motion.css`.
+
 ## Photos (R5, R6, R7) — table photo → emplacement
 Classement par qualité (inventaire par script hors dépôt, largeur native, sujet de `photos/index.json`). Affichage max = largeur source / 1,5.
 | Rang | Fichier | Source | Emplacement | Affichage max |
