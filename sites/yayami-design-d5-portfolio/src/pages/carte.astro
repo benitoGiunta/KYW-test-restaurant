@@ -1,0 +1,113 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Baran from '../components/Baran.astro';
+import Coupelle from '../components/Coupelle.astro';
+import Appel from '../components/Appel.astro';
+import chirashi from '../assets/photos/02-chirashi-bowl.jpg';
+import nigiri from '../assets/photos/23-nigiri-saumon-noir.jpg';
+import makiGrille from '../assets/photos/01-maki-grille-wasabi.jpg';
+import udon from '../assets/photos/10-udon-poulet.jpg';
+import scampis from '../assets/photos/11-udon-scampis.jpg';
+import gyoza from '../assets/photos/21-gyoza-noir.jpg';
+import tempura from '../assets/photos/14-tempura-crevettes.jpg';
+import wakame from '../assets/photos/17-salade-wakame.jpg';
+import asahi from '../assets/photos/22-biere-asahi.jpg';
+import ramune from '../assets/photos/20-ramune.jpg';
+import { rubriques, menus, trouver, nbPlats, nombreEnLettres } from '../data.js';
+
+const vedette = trouver('Chirashi bowl');
+const autresMenus = menus.filter((m) => m.nom !== vedette.nom);
+const signatures = {
+  nigiri: [{ src: nigiri, alt: 'Nigiri au saumon', plat: 'Saumon' }],
+  maki: [{ src: makiGrille, alt: 'Maki au saumon grillé, wasabi', plat: 'Saumon grillé', amateur: true }],
+  'plats-chauds': [
+    { src: udon, alt: 'Nouilles udon au poulet', plat: 'Nouilles udon au poulet', amateur: true },
+    { src: scampis, alt: 'Nouilles udon aux scampis', plat: 'Nouilles udon aux scampis', amateur: true },
+    { src: gyoza, alt: 'Raviolis grillés', plat: 'Raviolis grillés' },
+    { src: tempura, alt: 'Tempura de crevettes et sauce', plat: 'Tempura de crevettes', amateur: true },
+  ],
+  salades: [{ src: wakame, alt: 'Salade d’algues wakame', plat: "Salade d'algues" }],
+  bieres: [{ src: asahi, alt: 'Bouteille et verre de bière Asahi', plat: 'Asahi' }],
+  boissons: [{ src: ramune, alt: 'Bouteille de Ramune', plat: 'Ramune melon' }],
+};
+const larges = ['plats-chauds'];
+const ordre = ['nigiri', 'maki', 'plats-chauds', 'temaki', 'salades', 'bieres', 'boissons'];
+const rubs = [...rubriques].sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id));
+const index = [{ id: 'menus', titre: 'Menus et boîtes' }, ...rubs.map((r) => ({ id: r.id, titre: r.titre }))];
+---
+<Base titre="La carte · Yayami Sushi, Namur" description={`Nigiri, maki, temaki, menus, plats chauds, salades et boissons : ${nbPlats} plats et ${menus.length} boîtes, avec leurs prix.`} og="carte" page="carte">
+  <section class="carte-ouverture" aria-labelledby="titre-page">
+    <div class="enveloppe carte-ouverture__grille">
+      <div class="carte-ouverture__texte">
+        <h1 id="titre-page" class="titre-page">{nbPlats}&nbsp;plats et {menus.length}&nbsp;boîtes, chacun avec son prix</h1>
+        <p class="chapeau">Les prix sont ceux de la boutique en ligne. Chaque rubrique tient dans sa case, comme dans une barquette.</p>
+      </div>
+      <div class="barquette carte-ouverture__vedette">
+        <div class="case carte-ouverture__photo">
+          <Picture class="amateur" src={chirashi} alt="Chirashi bowl : riz vinaigré, saumon, thon, crevette, avocat, omelette" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1440]} sizes="(min-width: 900px) 52vw, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+        <div class="case case--riz carte-ouverture__etiquette">
+          <p class="carte-ouverture__nom">{vedette.nom}</p>
+          <p class="carte-ouverture__prix">{vedette.prix}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul role="list">
+      {index.map((r) => <li><a href={`#${r.id}`} data-rubrique={r.id}>{r.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="rubriques page-claire" aria-labelledby="carte-complete">
+    <h2 id="carte-complete" class="sr">La carte complète</h2>
+    <Baran couleur="var(--color-riz)" graine={11} />
+    <div class="enveloppe">
+      <div class="barquette rubriques__barquette">
+        <section class="case rubrique rubrique--large" id="menus" aria-labelledby="t-menus">
+          <h3 class="sous-titre" id="t-menus">Menus et boîtes</h3>
+          <ul class="menus-liste" role="list">
+            {autresMenus.map((m) => (
+              <li id={m.id}>
+                <p class="ligne"><span class="ligne__nom">{m.nom}</span><span class="ligne__prix">{m.prix}</span></p>
+                <p class="ligne__desc">{m.elements.join(' · ')}</p>
+              </li>
+            ))}
+            <li id={vedette.id}><p class="ligne"><span class="ligne__nom">{vedette.nom}</span><span class="ligne__prix">{vedette.prix}</span></p></li>
+          </ul>
+        </section>
+        {rubs.map((r) => (
+          <section class:list={['case', 'rubrique', { 'rubrique--large': larges.includes(r.id) }]} id={r.id} aria-labelledby={`t-${r.id}`}>
+            <h3 class="sous-titre" id={`t-${r.id}`}>{r.titre}</h3>
+            <div class="rubrique__corps">
+              <ul class="rubrique__liste" role="list">
+                {r.plats.map((p) => (
+                  <li class="ligne"><span class="ligne__nom">{p.nom}{p.description && <span class="ligne__desc"> · {p.description}</span>}</span><span class="ligne__prix">{p.prix}</span></li>
+                ))}
+              </ul>
+              {signatures[r.id] && (
+                <div class="rubrique__coupelles">
+                  {signatures[r.id].map((s) => <Coupelle src={s.src} alt={s.alt} taille={240} amateur={s.amateur} legende={s.plat} />)}
+                </div>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Appel titre="Votre choix est fait ?" texte="La boutique en ligne reprend toute la carte, rubrique par rubrique." graine={13} />
+  <script>
+    const liens = [...document.querySelectorAll('.index-carte a')];
+    const parId = Object.fromEntries(liens.map((a) => [a.dataset.rubrique, a]));
+    const actif = (id) => { liens.forEach((a) => a.removeAttribute('aria-current')); const a = parId[id]; if (a) { a.setAttribute('aria-current', 'true'); const ul = a.closest('ul'); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.parentElement.offsetLeft - 20 }); } };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) actif(e.target.id); }); }, { rootMargin: '-35% 0px -60% 0px' });
+      document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) actif(null); }).observe(document.querySelector('.carte-ouverture'));
+    }
+  </script>
+</Base>
