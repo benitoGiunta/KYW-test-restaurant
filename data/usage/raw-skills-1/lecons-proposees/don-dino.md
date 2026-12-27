@@ -1,0 +1,1 @@
+- 2026-12-27 · raw-skills construction-1 : la copie des skills du harnais et le téléchargement du socle D vers ~/.claude/skills/ sont refusés par le mode auto (« Undermining Oversight ») ; prévoir une copie préalable par la session mère ou autoriser la lecture des SKILL.md depuis agents/variante-raw-skills/skills/ comme voie normale.

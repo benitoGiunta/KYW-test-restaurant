@@ -1,0 +1,105 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import '../styles/site.css';
+import { d, base, lien, adresse, telHref, telAffiche, reserver, facebook, itineraire, horairesLigne, JOURS, services } from '../site';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(lien('og.png'), Astro.site).href;
+const nav = [
+  { id: 'carte', href: lien('carte/'), label: 'La carte' },
+  { id: 'maison', href: lien('maison/'), label: 'La maison' },
+  { id: 'infos', href: lien('infos/'), label: 'Infos' },
+];
+const EN: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: d.nom,
+  url: canonical,
+  image: og,
+  telephone: d.telephone,
+  servesCuisine: ['Italienne', 'Pizzeria'],
+  acceptsReservations: true,
+  menu: new URL(lien('carte/'), Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${d.adresse.rue} ${d.adresse.numero}`, postalCode: d.adresse.cp, addressLocality: 'Naninne', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: d.geo.lat, longitude: d.geo.lon },
+  sameAs: [facebook, d.site_actuel],
+  openingHoursSpecification: JOURS.flatMap((j) => services(j).map((p) => {
+    const [o, c] = p.split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/' + EN[j], opens: o, closes: c };
+  })),
+};
+const ext = '<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span>';
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={d.nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Don Dino, pizzeria à Naninne : le logo vert et rouge à côté d'une pizza au jambon cru" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1a1714" />
+  <link rel="icon" href={lien('favicon.png')} type="image/png" />
+  <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
+  <link rel="preload" href={lien('fonts/librefranklin.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={lien('fonts/yellowtail.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Libre Franklin";src:url(${base}fonts/librefranklin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+    @font-face{font-family:Yellowtail;src:url(${base}fonts/yellowtail.woff2) format("woff2");font-weight:400;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete cartouche">
+    <span class="cartouche__trait" aria-hidden="true"></span>
+    <a class="entete__logo" href={lien()} aria-current={page === 'accueil' ? 'page' : undefined}>
+      <Image src={logo} alt="Don Dino, accueil" width={190} height={31} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => <a class="lien-nav" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="bouton bouton--petit" href={reserver} rel="noopener" target="_blank">Réserver<Fragment set:html={ext} /></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied" aria-label="Don Dino">
+    <div class="pied__marque cartouche">
+      <span class="cartouche__trait" aria-hidden="true"></span>
+      <Image src={logo} alt="Don Dino" width={260} height={43} densities={[1, 2]} />
+      <span class="cartouche__filet" aria-hidden="true"></span>
+    </div>
+    <div class="pied__grille">
+      <p>{adresse}<br /><a class="lien" href={itineraire} rel="noopener" target="_blank">Itinéraire<Fragment set:html={ext} /></a></p>
+      <p>{horairesLigne}</p>
+      <p><a class="lien" href={telHref}>{telAffiche}</a><br /><a class="lien" href={reserver} rel="noopener" target="_blank">Réserver une table<Fragment set:html={ext} /></a></p>
+      <p><a class="lien" href={facebook} rel="noopener" target="_blank">Facebook<Fragment set:html={ext} /></a></p>
+      <nav aria-label="Pages du pied">
+        <a class="lien" href={lien()}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>

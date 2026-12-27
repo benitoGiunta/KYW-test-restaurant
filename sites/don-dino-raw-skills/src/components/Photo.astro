@@ -1,0 +1,9 @@
+---
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; max: number; sizes: string; classe?: string; eager?: boolean; position?: string }
+const { src, alt, max, sizes, classe = '', eager = false, position = '50% 50%' } = Astro.props;
+// R5 : srcset jusqu'à la largeur utile (largeur source réelle), jamais au-delà.
+const pas = [400, 640, 960, 1280, 1600, 2000].filter((w) => w <= max);
+const widths = pas.length ? pas : [max];
+---
+<Picture src={src} alt={alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} class:list={['photo', classe]} style={`object-position:${position}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={72} />

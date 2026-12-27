@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Ligne from '../components/Ligne.astro';
+import Photo from '../components/Photo.astro';
+import p03 from '../assets/photos/03-pizza-planche-bois.jpg';
+import p01 from '../assets/photos/01-entree-moules-gratinees.jpg';
+import p02 from '../assets/photos/02-entree-tomates-mozzarella-toast.jpg';
+import p12 from '../assets/photos/12-plat-escalope-salade.jpg';
+import { carte, GROUPES, euro, totalPlats, reserver, plat } from '../site';
+const parId = Object.fromEntries(carte.map((r) => [r.id, r]));
+const moules = plat('Moules gratinées');
+const selection = [
+  { src: p01, max: 1045, alt: 'Moules gratinées servies dans un plat blanc', titre: 'Moules gratinées', prix: euro(moules.prix), ancre: 'entrees-chaudes', rubrique: 'Entrées chaudes' },
+  { src: p02, max: 1600, alt: 'Toast garni de tomates cerises, mozzarella et roquette', titre: 'Les entrées froides', prix: `${parId['entrees-froides'].plats.length} choix`, ancre: 'entrees-froides', rubrique: 'Entrées froides' },
+  { src: p12, max: 714, alt: 'Escalope panée avec salade et citron', titre: 'Les escalopes de veau', prix: `dès ${euro(Math.min(...parId['veau'].plats.map((p: any) => p.prix)))}`, ancre: 'veau', rubrique: 'Veau' },
+];
+const ext = '<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span>';
+---
+<Base titre="La carte · Don Dino, pizzeria à Naninne" description={`Toute la carte de Don Dino : ${totalPlats} plats, pizzas, pâtes, gratinés, poissons et viandes, avec leurs prix.`} page="carte">
+  <section class="ouverture ouverture--carte">
+    <div class="ouverture__texte">
+      <Titre>La carte de Don Dino</Titre>
+      <p class="chapeau">{totalPlats} plats en {carte.length} rubriques, de la minestrone aux côtes d'agneau. Les pizzas sont dépliées, ouvrez les autres rubriques.</p>
+    </div>
+    <Photo src={p03} alt="Pizza garnie d'aubergine et de poivron sur une planche en bois" max={1600} sizes="(min-width: 900px) 40vw, 90vw" classe="ouverture__photo" eager />
+    <p class="paraphe paraphe--carte" aria-hidden="true">la carte</p>
+  </section>
+
+  <section class="selection" aria-label="Sélection illustrée">
+    {selection.map((s) => (
+      <a class="selection__carte" href={`#${s.ancre}`}>
+        <Photo src={s.src} alt={s.alt} max={s.max} sizes="(min-width: 900px) 26vw, 70vw" classe="selection__photo" />
+        <span class="ligne ligne--carte"><span class="ligne__nom">{s.titre}</span><span class="ligne__filet" aria-hidden="true"></span><span class="ligne__valeur">{s.prix}</span></span>
+        <span class="selection__rubrique">{s.rubrique}</span>
+      </a>
+    ))}
+  </section>
+
+  <div class="carte">
+    <nav class="index" aria-label="Rubriques de la carte">
+      {GROUPES.map((g) => (
+        <div class="index__groupe">
+          <p class="index__titre">{g.titre}</p>
+          <ul>{g.ids.map((id) => <li><a class="index__lien" href={`#${id}`}>{parId[id].categorie}<span class="index__nb">{parId[id].plats.length}</span></a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <div class="familles">
+      {GROUPES.map((g) => g.ids.map((id) => {
+        const r = parId[id];
+        return (
+          <details class="famille" id={id} open={id === 'pizzas'}>
+            <summary class="famille__titre"><span>{r.categorie}</span><span class="famille__nb">{r.plats.length} plats</span></summary>
+            <ul class="lignes lignes--carte">
+              {r.plats.map((p: any) => <Ligne nom={p.nom} valeur={euro(p.prix)} detail={p.description} />)}
+            </ul>
+          </details>
+        );
+      }))}
+    </div>
+  </div>
+
+  <section class="appel appel--clair" aria-labelledby="t-appel-carte">
+    <h2 id="t-appel-carte" class="appel__titre">Vins français et italiens, boissons : la carte est sur place</h2>
+    <p class="appel__actions"><a class="bouton" href={reserver} rel="noopener" target="_blank">Réserver une table<Fragment set:html={ext} /></a></p>
+    <span class="filet-rouge filet-rouge--sortie" aria-hidden="true"></span>
+  </section>
+</Base>
