@@ -1,0 +1,14 @@
+import terrasse from '../assets/photos/03-terrasse-platanes.webp';
+import meuse from '../assets/photos/02-vue-meuse.webp';
+import salle from '../assets/photos/01-salle-principale.webp';
+import facade from '../assets/photos/07-facade-pavillon.webp';
+import bar from '../assets/photos/09-bar-salle.webp';
+import biere from '../assets/photos/15-biere-pano.webp';
+import pergola from '../assets/photos/05-terrasse-pergola.webp';
+import guirlandes from '../assets/photos/06-terrasse-guirlandes.webp';
+import tableVue from '../assets/photos/12-table-verres-vue.webp';
+import tableLongue from '../assets/photos/11-table-longue-vitres.webp';
+import aerienne from '../assets/photos/08-vue-aerienne.webp';
+import four from '../assets/photos/19-cuisinier-four-bois.webp';
+import apero from '../assets/photos/16-plateau-apero.webp';
+export const photos = { terrasse, meuse, salle, facade, bar, biere, pergola, guirlandes, tableVue, tableLongue, aerienne, four, apero };

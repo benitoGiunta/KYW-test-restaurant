@@ -1,0 +1,104 @@
+---
+import KywFooter from '@kyw/footer';
+import Guirlande from '../components/Guirlande.astro';
+import '../styles/site.css';
+import * as s from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'lieu' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const nav = [
+  { href: u(), label: 'Accueil', id: 'accueil' },
+  { href: u('carte/'), label: 'La carte', id: 'carte' },
+  { href: u('lieu/'), label: 'Le lieu', id: 'lieu' },
+  { href: u('infos/'), label: 'Infos', id: 'infos' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: s.nom,
+  servesCuisine: ['Brasserie', 'Cuisine du monde'],
+  telephone: s.tel.international,
+  address: { '@type': 'PostalAddress', streetAddress: s.adresse.rue, postalCode: s.adresse.cp, addressLocality: s.adresse.ville, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lon },
+  url: new URL(base, Astro.site).href,
+  sameAs: [s.reseaux.instagram, s.reseaux.facebook],
+};
+const f = (n: string) => u(`fonts/${n}.woff2`);
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={s.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Le Panorama : la terrasse sous la treille de platanes, Citadelle de Namur" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1E2322" />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={u('favicon-32.png')} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={f('bricolage-800')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={f('newsreader-400')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Bricolage Grotesque";src:url(${f('bricolage-800')}) format("woff2");font-weight:800;font-style:normal;font-display:swap}
+    @font-face{font-family:"Newsreader";src:url(${f('newsreader-400')}) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:"Newsreader";src:url(${f('newsreader-italic')}) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body class={`p-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={u()}>Le Panorama<span class="entete__lieu">Citadelle de Namur</span></a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => (
+        <a class="lien-nav" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <a class="bouton bouton--entete" href={s.reservation} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied gravier">
+    <Guirlande ampoules={11} allumee={nav.findIndex((n) => n.id === page) * 3} />
+    <div class="pied__grille treille">
+      <div class="pied__cellule">
+        <p class="pied__nom">Le Panorama</p>
+        <address>{s.adresse.rue}<br />{s.adresse.cp} {s.adresse.ville} · {s.adresse.lieu}</address>
+      </div>
+      <div class="pied__cellule">
+        <p>{s.horairesPhrase}.</p>
+        <p><a class="lien" href={s.tel.lien}>{s.tel.affiche}</a></p>
+      </div>
+      <nav class="pied__cellule pied__nav" aria-label="Pages du restaurant">
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+      <div class="pied__cellule">
+        <a class="lien" href={s.reseaux.instagram} rel="noopener" target="_blank">Instagram<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+        <a class="lien" href={s.reseaux.facebook} rel="noopener" target="_blank">Facebook<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+        <a class="bouton bouton--pied" href={s.reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

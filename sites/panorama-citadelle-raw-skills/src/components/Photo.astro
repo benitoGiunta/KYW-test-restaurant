@@ -1,0 +1,15 @@
+---
+// Photo via astro:assets (AVIF/WebP, srcset jusqu'à la largeur native). `cime` = masque festonné (R1).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; sizes: string; max?: number; cime?: boolean; prioritaire?: boolean; position?: string; classe?: string }
+const { src, alt, sizes, max, cime = false, prioritaire = false, position = '50% 50%', classe = '' } = Astro.props;
+const plafond = Math.min(src.width, max ?? src.width);
+const widths = [640, 1024, 1365, 2048].filter((w) => w <= src.width);
+if (!widths.includes(src.width)) widths.push(src.width);
+---
+<figure class={`photo ${cime ? 'cime' : ''} ${classe}`} style={`--pos:${position};--max:${Math.round(plafond / 1.5)}px`}>
+  <Picture src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp"
+    loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
+  <slot />
+</figure>

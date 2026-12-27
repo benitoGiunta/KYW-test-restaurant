@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Guirlande from '../components/Guirlande.astro';
+import { photos } from '../data/photos';
+import * as s from '../data/site';
+const vedette = s.rubriques.find((r) => r.id === 'instant-de-folie')!;
+const autres = s.rubriques.filter((r) => r.id !== 'instant-de-folie');
+const illustrees: Record<string, { src: any; alt: string }> = {
+  'au-four-a-bois': { src: photos.four, alt: 'Un cuisinier devant le four à bois' },
+  'pour-l-apero-a-partager': { src: photos.apero, alt: 'Plateau de bouchées à partager en cuisine' },
+};
+---
+<Base title="La carte · Le Panorama, Citadelle de Namur" description={`La carte du Panorama signée ${s.chef} : tartes flambées au four à bois, poissons, grill, plats à partager et petits-déjeuners, avec leurs prix.`} page="carte">
+  <header class="tete-carte gravier">
+    <div class="tete-carte__texte">
+      <p class="surtitre">Carte signée {s.chef}</p>
+      <h1 class="affiche affiche--page">La carte de la brasserie</h1>
+      <p class="chapeau">Classiques de brasserie revus façon bistronomie, accents du monde, produits frais et locaux.</p>
+    </div>
+    <Photo src={photos.tableVue} alt="Table dressée, verres à vin, la vallée en arrière-plan" sizes="(min-width: 1440px) 900px, 100vw" cime prioritaire classe="tete-carte__photo" position="50% 55%" />
+  </header>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul>
+      {s.rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      <li><a href="#petits-dejeuners">Petits-déjeuners</a></li>
+    </ul>
+  </nav>
+
+  <section class="vedette marbre" id={vedette.id} aria-labelledby="t-vedette">
+    <p class="surtitre surtitre--clair" id="t-vedette">{vedette.titre}</p>
+    {vedette.plats.map((p) => (
+      <div class="vedette__plat">
+        <h2 class="vedette__nom">{p.nom}</h2>
+        {p.description && <p class="vedette__desc">{p.description}</p>}
+        <p class="vedette__prix">{p.prix}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="treille-carte gravier" aria-label="Rubriques">
+    <div class="treille-carte__grille treille">
+      {autres.map((r) => (
+        <section class={`rubrique ${illustrees[r.id] ? 'rubrique--illustree' : ''}`} id={r.id} aria-labelledby={`t-${r.id}`}>
+          {illustrees[r.id] && <Photo src={illustrees[r.id].src} alt={illustrees[r.id].alt} sizes="(min-width: 900px) 360px, 80vw" max={illustrees[r.id].src.width} classe="rubrique__photo" />}
+          <h2 class="rubrique__titre" id={`t-${r.id}`}>{r.titre}</h2>
+          {r.note && <p class="rubrique__note">{r.note}</p>}
+          <ul class="rubrique__plats">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="matins sauge" id="petits-dejeuners" aria-labelledby="t-matins">
+    <Guirlande ampoules={9} />
+    <h2 class="titre-section" id="t-matins">Le matin, de 8&nbsp;h à 10&nbsp;h&nbsp;30</h2>
+    <ul class="matins__liste">
+      {s.petitsDejeuners.map((m) => (
+        <li class="matin"><span class="matin__nom">{m.nom}</span><span class="matin__prix">{m.prix}</span><span class="matin__desc">{m.description}</span></li>
+      ))}
+    </ul>
+    {s.menuFetes && (
+      <div class="fetes">
+        <h3 class="fetes__nom">{s.menuFetes.nom}</h3>
+        <p class="fetes__prix">{s.menuFetes.prix}</p>
+        <p class="fetes__desc">{s.menuFetes.description}</p>
+      </div>
+    )}
+  </section>
+
+  <section class="appel appel--court gravier" aria-label="Réserver">
+    <p class="appel__texte">Le choix est fait&nbsp;? La table vous attend.</p>
+    <a class="bouton bouton--plein" href={s.reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+  </section>
+</Base>

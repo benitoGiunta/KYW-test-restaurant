@@ -1,0 +1,22 @@
+---
+// Composant « Guirlande » (R1) : fil en chaînette et ampoules, tiré des photos 06 et 20.
+interface Props { ampoules?: number; allumee?: number; ton?: 'clair' | 'sombre'; classe?: string }
+const { ampoules = 9, allumee = -1, ton = 'clair', classe = '' } = Astro.props;
+const W = 1200, H = 60;
+const pts = Array.from({ length: ampoules }, (_, i) => {
+  const x = ((i + 0.5) / ampoules) * W;
+  const t = x / W;
+  const y = 8 + 4 * 34 * t * (1 - t); // chaînette approchée par une parabole
+  return { x, y };
+});
+---
+<div class={`guirlande guirlande--${ton} ${classe}`} aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
+    <path d={`M0 8 Q ${W / 2} ${8 + 2 * 34} ${W} 8`} class="guirlande__fil" vector-effect="non-scaling-stroke" />
+  </svg>
+  <ol class="guirlande__ampoules">
+    {pts.map((p, i) => (
+      <li class={i === allumee ? 'is-on' : ''} style={`left:${(p.x / W) * 100}%;top:${(p.y / H) * 100}%`}></li>
+    ))}
+  </ol>
+</div>

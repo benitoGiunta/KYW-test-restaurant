@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Guirlande from '../components/Guirlande.astro';
+import { photos } from '../data/photos';
+import * as s from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const espaces = [
+  { id: 'terrasse', etiquette: 'La terrasse', titre: 'Sous les platanes taillés, les pieds dans le gravier', texte: `Agrandie sur plusieurs niveaux : ${s.lieu.placesTerrasse} places en plein air.`, photo: photos.pergola, alt: 'La terrasse sous la pergola de platanes, devant la façade vitrée' },
+  { id: 'bar', etiquette: 'Le bar', titre: 'Un comptoir de marbre noir', texte: 'Le bar en marbre ouvre sur la salle et sur la cuisine ouverte, où brûle le four à bois.', photo: photos.bar, alt: 'Le bar en marbre noir et ses tabourets verts' },
+];
+const faits = [
+  { valeur: String(s.lieu.annee), legende: 'rénovation et réouverture' },
+  { valeur: String(s.lieu.placesTerrasse), legende: 'places en terrasse' },
+  { valeur: String(s.lieu.placesSalle), legende: 'places à l’intérieur' },
+  { valeur: '13/20', legende: 'Gault&Millau' },
+];
+---
+<Base title="Le lieu · Le Panorama, Citadelle de Namur" description={`Rouvert en ${s.lieu.annee} au sommet de la Citadelle de Namur : terrasse sous les platanes, bar en marbre, four à bois et carte signée ${s.chef}.`} page="lieu">
+  <header class="tete-lieu">
+    <Photo src={photos.salle} alt="La salle principale : murs de pierre, plafond à lattes de bois, tables dressées" sizes="(min-width: 1440px) 1365px, 100vw" max={2048} cime prioritaire classe="tete-lieu__photo" position="50% 55%" />
+    <div class="tete-lieu__texte gravier">
+      <p class="surtitre">Le lieu</p>
+      <h1 class="affiche affiche--page">Une brasserie au sommet de la Citadelle</h1>
+      <p class="chapeau">Rénové et rouvert en {s.lieu.annee}, le Panorama sert une carte signée {s.chef}, chef doublement étoilé de La Villa Lorraine. Ses cuisiniers ont appris la tarte flambée auprès du chef alsacien {s.formateurFlam}.</p>
+    </div>
+  </header>
+
+  {espaces.map((e, i) => (
+    <>
+      <section class={`espace ${i % 2 ? 'espace--inverse' : ''} gravier`} id={e.id} aria-labelledby={`t-${e.id}`}>
+        <Photo src={e.photo} alt={e.alt} sizes="(min-width: 900px) 58vw, 100vw" classe="espace__photo" />
+        <div class="espace__texte">
+          <p class="etiquette">{e.etiquette}</p>
+          <h2 class="titre-section" id={`t-${e.id}`}>{e.titre}</h2>
+          <p>{e.texte}</p>
+        </div>
+      </section>
+      {i === 0 && (
+        <section class="frise marbre" aria-labelledby="t-frise">
+          <h2 class="titre-section titre-section--clair" id="t-frise">Le Panorama en quatre chiffres</h2>
+          <ol class="frise__noeuds">
+            {faits.map((f) => <li class="noeud"><span class="noeud__valeur">{f.valeur}</span><span class="noeud__legende">{f.legende}</span></li>)}
+          </ol>
+          <Photo src={photos.aerienne} alt="Vue aérienne du pavillon et de sa terrasse sur le rebord de la Citadelle" sizes="(min-width: 900px) 40vw, 90vw" classe="frise__photo" />
+        </section>
+      )}
+    </>
+  ))}
+
+  <section class="presse gravier" aria-labelledby="t-presse">
+    <Guirlande ampoules={9} />
+    <h2 class="titre-section" id="t-presse">On en a parlé</h2>
+    <ul class="presse__liste">
+      {s.presse.map((p) => (
+        <li class="article">
+          <span class="article__media">{p.media}{p.date && <> · {p.date}</>}</span>
+          <a class="article__titre lien" href={p.url} rel="noopener" target="_blank">{p.titre}<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="appel appel--court sauge" aria-label="Voir la carte">
+    <p class="appel__texte">Tartes flambées, grill, poissons, plats à partager.</p>
+    <a class="bouton bouton--plein" href={`${base}carte/`}>Voir la carte</a>
+  </section>
+</Base>
