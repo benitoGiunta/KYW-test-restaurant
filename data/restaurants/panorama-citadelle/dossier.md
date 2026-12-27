@@ -17,13 +17,13 @@ Recherche du 20/11/2026. Un fait non trouvé est écrit `inconnu`.
 - Chef Yves Mattagne, doublement étoilé (La Villa Lorraine), signe la carte (site, G&M). Flammeküeche formée par Patrice Bluntzer (auberge St-Martin, Kintzheim) (site). Bière blanche Pano brassée avec La Houppe, exclusive au restaurant (site).
 
 ## Offre et carte
-Carte d'automne 2026 transcrite dans donnees.json (44 plats, de 12 € à 98 €, prix en euros d'après le PDF) ; petits-déjeuners 12 à 25 € (8h-10h30) ; menu des fêtes 110 €. Prix moyen G&M : EUR 56 (JSON-LD). Pain sans gluten sur demande. Desserts : inconnu.
+Carte d'automne 2026 transcrite dans donnees.json (44 plats, de 12 € à 98 €, prix en euros d'après le PDF) ; petits-déjeuners 12 à 25 € (8h-10h30) ; menu des fêtes 110 €. Prix moyen G&M : EUR 56 (JSON-LD). Pain sans gluten sur demande. Desserts à la carte : inconnu (menu des fêtes : cheesecake poire et sorbet au vin chaud, ou chocolats Valrhona, noisettes, vanille bleue ; PDF menu fêtes). Vins au verre dès 6 € (PDF carte des vins, janvier 2026).
 
 ## Pratique
-Route Merveilleuse 82, 5000 Namur (concorde avec restaurants.json) ; GPS 50.45712, 4.85948 (OpenStreetMap/Nominatim) ; tél. 081 84 11 34 ; groupes@panoramanamur.be (groupes dès 7 personnes) ; pas de réservation pour la terrasse ; réservation Zenchef + formulaire. Horaires : 8h-23h tous les jours (accueil) ; « brasserie 11h-23h » (contact) : à confirmer. Livraison/take-away : inconnu.
+Route Merveilleuse 82, 5000 Namur (concorde avec restaurants.json) ; GPS 50.45712, 4.85948 (OpenStreetMap/Nominatim) ; tél. 081 84 11 34 ; groupes@panoramanamur.be (groupes dès 7 personnes) ; pas de réservation pour la terrasse ; réservation Zenchef + formulaire. Horaires : 8h-23h tous les jours (accueil) ; « brasserie 11h-23h » (contact) : à confirmer. Autres horaires relevés : 8h-22h (rankeat.fr), 11h-23h (Paris Match, 31/07/2024). Livraison/take-away : inconnu.
 
 ## Réputation
-Google : inconnu. Tripadvisor : instantanés contradictoires (≈3,0 sur 195 ; ≈3,6 sur 320-360), non retenus. G&M : 13/20 (JSON-LD). Synthèse WebSearch : vue et terrasse très appréciées, service et prix critiqués (paraphrase, pas de citation).
+Google : 4,2/5 sur 2 356 avis (rankeat.fr, agrégateur, 27/12/2026, à confirmer). Tripadvisor : instantanés contradictoires (≈3,0 sur 195 ; ≈3,6 sur 320-360), non retenus. G&M : 13/20 (JSON-LD). Synthèse WebSearch : vue et terrasse très appréciées, service et prix critiqués (paraphrase, pas de citation).
 
 ## Réseaux
 Facebook https://www.facebook.com/PanoramaNamur ; Instagram https://www.instagram.com/panoramanamur ; abonnés et dernière publication : inconnu.
@@ -32,7 +32,7 @@ Facebook https://www.facebook.com/PanoramaNamur ; Instagram https://www.instagra
 RTBF 13/04/2022 ; Moustique 25/09/2022 (Marise Ghyselings : carte « juste parfaite », service à la limite des capacités) ; Gault&Millau fiche 13/20.
 
 ## Concurrence
-Non recherchée en détail (budget sobriété) : inconnu.
+Le Fief de Namur, autre brasserie de la Citadelle (WebSearch, 27/12/2026). Autres concurrents panoramiques : inconnu.
 
 ## Ce qui manque
 Voir `manques` dans donnees.json.
