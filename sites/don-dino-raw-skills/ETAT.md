@@ -1,4 +1,4 @@
-# ETAT · don-dino · raw-skills · fin de phase 2 (27/12/2026)
+# ETAT · don-dino · raw-skills · fin de phase 3 (27/12/2026)
 
 ## Fait (phase 1)
 - `DIRECTION.md`, `DESIGN.md`, `PLAN-SECTIONS.md` ; direction « Le trait de l'enseigne » (logo `photos/13-logo-don-dino.png`).
@@ -20,11 +20,11 @@
 - Paraphe : `transform-origin: 0 100%` (il ne mord plus la première lettre du titre, accueil et 404).
 - Build OK (`scripts/q.sh dd-rs2-build node scripts/build-site.mjs sites/don-dino-raw-skills`) ; `node verifier-livraison.mjs ../../dist/don-dino/raw-skills` → R19 tenu (5 pages, polices 46 Ko) ; 0 erreur console ; aucun débordement horizontal à 390 et 1440.
 
-## Reste (phase 3)
-- Captures complètes (agent captures), dont la transition de page image par image : mes captures Playwright à 120 / 300 / 520 ms montrent l'ancienne page qui s'éteint puis la nouvelle en place, sans superposition, mais pas le glissement du titre (instants trop espacés).
-- R20 relecture composant par composant, `CONTROLE.md` (tableau R1 à R20), contrastes R8 (paraphe vert sur photo).
-- Page infos à 1440 : colonne de texte courte face à la photo (~150 px de vide au-dessus et au-dessous du h1) ; à juger sur capture.
-- `pnpm index` : laissé à la session mère.
+## Phase 3 (QA) : terminée
+- `CONTROLE.md` (R1 à R20) et `RAPPORT.md` écrits ; 5 corrections ; build final et R19 OK.
+
+## Reste
+- `pnpm index` et publication : session mère.
 
 ## Décisions et hypothèses
 - Skills Emil Kowalski non téléchargées (copie vers `~/.claude/skills/` refusée en phase 1) : principes appliqués de mémoire (transform/opacity, sortie forte `cubic-bezier(.23,1,.32,1)`, bascule `cubic-bezier(.77,0,.175,1)` pour ce qui se déplace, interactions ≤ 250 ms, aucune boucle).
