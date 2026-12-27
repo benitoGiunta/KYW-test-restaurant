@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Améliorations EG v3</title>
+<meta name="claude:search" content="Revue de cinq sites d'entreprise générale avec, par site, une liste d'améliorations proposées avec captures avant et après, à valider une à une par Oui ou Non. Un dernier onglet regroupe les règles générales pour l'agent qui crée les sites, avec le décompte des Oui et Non donnés aux améliorations liées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1714);--ink:light-dark(#10201c,#e8efe9);--mut:light-dark(#566661,#a3b3ad);--line:light-dark(#d8e2dd,#25352f);--g:#00463c;--lime:#e6f5c8;--co:#ff6f59;--card:light-dark(#f4f8f5,#13211d);--ok:light-dark(#0b6b4f,#5fd3a6);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+.top{background:var(--g);color:#fff;padding:32px 20px 4px}
+.w{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(28px,4vw,44px);max-width:24ch}
+.top p{color:var(--lime);max-width:70ch;margin:10px 0 18px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:600 15px Inter,sans-serif;color:#fff;background:transparent;border:0;border-radius:10px 10px 0 0;padding:12px 16px;min-height:44px;cursor:pointer;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.nav{background:var(--g);padding:0 20px;position:sticky;top:0;z-index:5}
+main{padding:24px 20px 60px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.head h2{font-size:30px}
+.head a{color:var(--ok);font-weight:600}
+.verdict{max-width:80ch;margin:6px 0 10px}
+.forces{color:var(--mut);margin:0 0 18px;max-width:80ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 18px;color:var(--mut);font-size:15px}
+.bar b{color:var(--ink)}
+.m{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;background:var(--bg)}
+.m.oui{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.m.non{border-color:var(--no);box-shadow:inset 4px 0 0 var(--no);opacity:.75}
+.mh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.mh h3{font-size:20px;max-width:60ch}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.pill.fort{color:#fff;background:var(--co);border-color:var(--co)}
+.vote{display:flex;gap:6px}
+.vote button{font:600 15px Inter,sans-serif;min-width:64px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.vote button[aria-pressed=true].o{background:var(--ok);border-color:var(--ok);color:#fff}
+.vote button[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:#fff}
+.vote button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.aa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.aa h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.aa p{margin:0 0 10px}
+.aa img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.noimg{font-size:14px;color:var(--mut);border:1px dashed var(--line);border-radius:8px;padding:14px}
+.cause{font-size:14px;color:var(--mut);margin-top:6px}
+@media(max-width:700px){.aa{grid-template-columns:1fr}}
+.r{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.r.oui{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.r.non{border-color:var(--no);box-shadow:inset 4px 0 0 var(--no)}
+.r p{margin:8px 0;max-width:85ch}
+.r .ou{color:var(--mut);font-size:15px}
+.cnt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0 6px;font-size:15px}
+.cnt .o{color:var(--ok);font-weight:700}.cnt .n{color:var(--no);font-weight:700}
+.track{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--card);width:min(320px,100%)}
+.track i{display:block;height:100%}
+.liens{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.liens button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;min-height:32px;cursor:pointer}
+.liens button.oui{border-color:var(--ok);color:var(--ok)}.liens button.non{border-color:var(--no);color:var(--no);text-decoration:line-through}
+.save{font-size:14px;color:var(--mut)}
+.copy{font:600 14px Inter,sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+dialog{border:0;padding:0;background:transparent;max-width:96vw}
+dialog img{max-width:96vw;max-height:92vh;display:block;border-radius:8px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<h1>Cinq sites EG v3 à améliorer, et ce que l'agent doit en retenir</h1>
+<p class="intro">Pour chaque site, cochez Oui ou Non sur chaque amélioration proposée. Le dernier onglet reprend les règles générales pour l'agent : il montre le décompte de vos réponses sur les améliorations liées, et vous pouvez valider chaque règle. Vos choix sont enregistrés.</p>
+</div></header>
+<nav class="nav"><div class="w tabs" role="tablist" id="tabs"></div></nav>
+<main class="w" id="main"></main>
+<dialog id="zoom"><img alt=""></dialog>
+<script id="donnees" type="application/json">__DONNEES__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('donnees').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT = {esthetique:'Esthétique',design:'Design',ux:'UX',ui:'UI',accessibilite:'Accessibilité',navigation:'Navigation',lecture:'Lecture'};
+const CAUSE = {direction:'le concept du site',socle:'un composant commun',donnees:'les données du client',execution:'la réalisation du site',jury:'un défaut que le jury n’a pas vu'};
+const votes = {};
+let db = null, statut = 'Enregistrement local';
+try { Object.assign(votes, JSON.parse(localStorage.getItem('votes-eg-v3') || '{}')); } catch (e) {}
+const tous = {}; D.sites.forEach(s => s.modifs.forEach(m => tous[m.id] = {m, s}));
+const onglets = D.sites.map(s => ({id: s.id, label: s.nom, sub: s.id})).concat([{id: 'generales', label: 'Conclusions générales', sub: 'pour l’agent'}]);
+let actif = (location.hash.slice(1)) || D.sites[0]?.id;
+if (!onglets.some(o => o.id === actif)) actif = D.sites[0]?.id;
+
+function compte(ids) { let o = 0, n = 0; ids.forEach(i => { if (votes[i] === 'oui') o++; else if (votes[i] === 'non') n++; }); return {o, n, r: ids.length - o - n}; }
+
+function tabs() {
+  document.getElementById('tabs').innerHTML = onglets.map(o => {
+    let sub = o.sub;
+    if (o.id !== 'generales') { const s = D.sites.find(x => x.id === o.id); const c = compte(s.modifs.map(m => m.id)); sub = `${c.o + c.n}/${s.modifs.length} répondues`; }
+    else { const c = compte(D.generales.regles.map(r => r.id)); sub = `${c.o + c.n}/${D.generales.regles.length} répondues`; }
+    return `<button role="tab" id="t-${o.id}" aria-selected="${o.id === actif}" data-t="${o.id}">${esc(o.label)}<small>${esc(sub)}</small></button>`;
+  }).join('');
+}
+function voteBtns(id) {
+  const v = votes[id];
+  return `<div class="vote" role="group" aria-label="Votre choix"><button class="o" data-v="oui" data-id="${id}" aria-pressed="${v === 'oui'}">Oui</button><button class="n" data-v="non" data-id="${id}" aria-pressed="${v === 'non'}">Non</button></div>`;
+}
+function img(site, f, alt) {
+  return f ? `<img loading="lazy" src="${esc(site)}/${esc(f)}" alt="${esc(alt)}">` : `<div class="noimg">Pas de maquette : l’après est décrit en texte.</div>`;
+}
+function vueSite(s) {
+  const c = compte(s.modifs.map(m => m.id));
+  return `<div class="head"><h2>${esc(s.nom)}</h2><a href="https://kyw-test-restaurant.vercel.app${esc(s.url)}" target="_blank" rel="noopener">Ouvrir le site</a></div>
+  <p class="verdict">${esc(s.verdict)}</p>
+  ${s.forces?.length ? `<p class="forces">À garder : ${s.forces.map(esc).join(' · ')}</p>` : ''}
+  <div class="bar"><span><b>${s.modifs.length}</b> améliorations</span><span style="color:var(--ok)"><b style="color:inherit">${c.o}</b> oui</span><span style="color:var(--no)"><b style="color:inherit">${c.n}</b> non</span><span><b>${c.r}</b> sans réponse</span><span class="save" data-save>${esc(statut)}</span></div>
+  ${s.modifs.map(m => `<article class="m ${votes[m.id] || ''}" id="${esc(m.id)}">
+    <div class="mh"><div><h3>${esc(m.titre)}</h3><div class="meta"><span class="pill ${m.impact === 'fort' ? 'fort' : ''}">Impact ${esc(m.impact)}</span><span class="pill">${esc(CAT[m.categorie] || m.categorie)}</span><span class="pill">Page : ${esc(m.page)}</span><span class="pill">${esc(m.id)}</span></div></div>${voteBtns(m.id)}</div>
+    <div class="aa"><div><h4>Avant</h4><p>${esc(m.avant)}</p>${img(s.id, m.image_avant, 'Avant : ' + m.titre)}</div>
+    <div><h4>Après</h4><p>${esc(m.apres)}</p>${img(s.id, m.image_apres, 'Après : ' + m.titre)}</div></div>
+    <p class="cause">Vient de ${esc(CAUSE[m.cause] || m.cause)}.</p>
+  </article>`).join('')}`;
+}
+function vueGen() {
+  const g = D.generales;
+  return `<div class="head"><h2>Conclusions générales pour l’agent</h2></div>
+  <p class="verdict">${esc(g.intro)}</p>
+  <div class="bar"><span class="save" data-save>${esc(statut)}</span><button class="copy" id="copier">Copier mes choix</button></div>
+  ${g.regles.map(r => { const c = compte(r.modifs); const t = r.modifs.length || 1;
+    return `<article class="r ${votes[r.id] || ''}" id="${esc(r.id)}">
+    <div class="mh"><div><h3>${esc(r.id)} · ${esc(r.titre)}</h3></div>${voteBtns(r.id)}</div>
+    <p>${esc(r.regle)}</p><p class="ou">Où dans l’agent : ${esc(r.ou)}</p>
+    <div class="cnt"><span class="o">${c.o} oui</span><span class="n">${c.n} non</span><span>${c.r} sans réponse</span><span>sur ${r.modifs.length} améliorations liées</span>
+    <span class="track" aria-hidden="true"><i style="width:${c.o / t * 100}%;background:var(--ok)"></i><i style="width:${c.n / t * 100}%;background:var(--no)"></i></span></div>
+    <div class="liens">${r.modifs.map(i => { const x = tous[i]; return x ? `<button data-go="${esc(i)}" class="${votes[i] || ''}" title="${esc(x.m.titre)}">${esc(i)} · ${esc(x.m.titre.slice(0, 48))}</button>` : ''; }).join('')}</div>
+  </article>`; }).join('')}`;
+}
+function rendre() {
+  tabs();
+  const main = document.getElementById('main');
+  main.innerHTML = actif === 'generales' ? vueGen() : vueSite(D.sites.find(s => s.id === actif));
+}
+function majStatut(t) { statut = t; document.querySelectorAll('[data-save]').forEach(e => e.textContent = t); }
+async function enregistrer(id) {
+  try { localStorage.setItem('votes-eg-v3', JSON.stringify(votes)); } catch (e) {}
+  if (!db) return;
+  try {
+    if (votes[id]) await db.doc('votes/' + id).set({v: votes[id], t: Date.now()});
+    else await db.doc('votes/' + id).delete();
+    majStatut('Enregistré');
+  } catch (e) { majStatut('Non enregistré en ligne (gardé sur cet appareil)'); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { actif = t.dataset.t; history.replaceState(null, '', '#' + actif); rendre(); window.scrollTo({top: 0}); return; }
+  const v = e.target.closest('[data-v]');
+  if (v) {
+    const id = v.dataset.id; votes[id] = votes[id] === v.dataset.v ? undefined : v.dataset.v; if (!votes[id]) delete votes[id];
+    const y = window.scrollY; rendre(); window.scrollTo({top: y}); document.querySelector(`[data-id="${CSS.escape(id)}"][data-v="${v.dataset.v}"]`)?.focus({preventScroll: true});
+    enregistrer(id); return;
+  }
+  const g = e.target.closest('[data-go]');
+  if (g) { const x = tous[g.dataset.go]; actif = x.s.id; history.replaceState(null, '', '#' + actif); rendre(); document.getElementById(g.dataset.go)?.scrollIntoView({block: 'start'}); return; }
+  const im = e.target.closest('.aa img');
+  if (im) { const d = document.getElementById('zoom'); d.querySelector('img').src = im.src; d.querySelector('img').alt = im.alt; d.showModal(); return; }
+  if (e.target.closest('#zoom')) { document.getElementById('zoom').close(); return; }
+  if (e.target.id === 'copier') {
+    const lignes = Object.entries(votes).map(([k, v]) => `${k}\t${v}`).join('\n');
+    navigator.clipboard?.writeText(lignes).then(() => majStatut('Choix copiés'), () => majStatut('Copie refusée'));
+  }
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (onglets.some(o => o.id === h)) { actif = h; rendre(); } });
+rendre();
+(async () => {
+  const timer = setTimeout(() => majStatut('Enregistrement local (base indisponible)'), 10000);
+  try {
+    db = await window.claude?.use?.('db');
+    if (!db) { clearTimeout(timer); majStatut('Enregistrement local (base indisponible)'); return; }
+    db.collection('votes').onSnapshot(snap => {
+      clearTimeout(timer);
+      if (snap.metadata?.fromCache && !snap.docs.length) return;
+      const distants = {}; snap.docs.forEach(d => { const v = d.data()?.v; if (v === 'oui' || v === 'non') distants[d.id] = v; });
+      Object.keys(votes).forEach(k => { if (!(k in distants)) { enregistrer(k); } });
+      Object.assign(votes, distants);
+      majStatut('Enregistré');
+      const y = window.scrollY; rendre(); window.scrollTo({top: y});
+    }, () => { clearTimeout(timer); majStatut('Enregistrement local (base indisponible)'); });
+  } catch (e) { clearTimeout(timer); majStatut('Enregistrement local (base indisponible)'); }
+})();
+}
+</script>
+</body>
+</html>
