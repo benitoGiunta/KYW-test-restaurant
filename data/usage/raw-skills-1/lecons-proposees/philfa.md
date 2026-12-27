@@ -1,0 +1,1 @@
+- 27/12/2026 recherche-client (philfa) : sur un dossier existant, comparer l'empreinte des PDF du site (curl + md5sum) ; le menu du moment change toutes les quelques semaines et un dossier « complet » peut être périmé.

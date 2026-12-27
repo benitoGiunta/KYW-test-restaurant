@@ -19,7 +19,7 @@
 
 ## Offre et carte
 - Carte PDF complète dans `donnees.json` (assiettes à partager, salades, poissons, viandes, végétarien, enfants). Fourchette : entrées/partage 11 à 27 €, plats 22,50 à 39 €, menu enfant 12,50 à 19 € (carte PDF).
-- Menu du moment à double choix, change toutes les 6 semaines : 35 € entrée-plat, 41 € entrée-plat-dessert (moment.pdf, date inconnue).
+- Menu du moment à double choix : 35 € entrée-plat, 41 € entrée-plat-dessert, libellés bilingues français/anglais (moment.pdf, relevé le 27/12/2026, dates du menu non indiquées ; « change toutes les 6 semaines », philfa.be). Menu d'automne : salade canard et mangue ou cuisses de grenouille ; râble de lièvre grand veneur ou gambas aux tagliatelles ; sorbet pamplemousse-orange meringué ou crème brûlée au Grand Marnier. Il remplace le menu relevé le 20/11/2026.
 - Bon cadeau via Barestho. Menus de fêtes, privatisation, take-away : inconnu.
 
 ## Pratique
