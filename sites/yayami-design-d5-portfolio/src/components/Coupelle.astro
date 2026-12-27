@@ -1,0 +1,16 @@
+---
+// Coupelle de papier plissé (wasabi, gingembre : photo 03) : masque circulaire à 36 plis, photo au centre.
+import { Picture } from 'astro:assets';
+const { src, alt, taille = 240, amateur = false, legende } = Astro.props;
+const n = 36, pts = [];
+for (let i = 0; i < n * 2; i++) { const a = (Math.PI * i) / n; const rr = i % 2 ? 46.5 : 50; pts.push(`${(50 + rr * Math.cos(a)).toFixed(2)},${(50 + rr * Math.sin(a)).toFixed(2)}`); }
+const masque = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='${pts.join(' ')}'/></svg>`)}")`;
+const w = src.width;
+const largeurs = [taille, taille * 2].filter((x) => x <= w);
+---
+<figure class="coupelle" style={`--taille:${taille}px;--masque:${masque}`}>
+  <div class="coupelle__papier">
+    <Picture class={amateur ? 'amateur' : ''} src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={largeurs.length ? largeurs : [w]} sizes={`${taille}px`} loading="lazy" />
+  </div>
+  {legende && <figcaption set:html={legende} />}
+</figure>

@@ -1,0 +1,101 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Baran from '../components/Baran.astro';
+import Coupelle from '../components/Coupelle.astro';
+import Appel from '../components/Appel.astro';
+import nigiri from '../assets/photos/23-nigiri-saumon-noir.jpg';
+import udon from '../assets/photos/10-udon-poulet.jpg';
+import gyoza from '../assets/photos/21-gyoza-noir.jpg';
+import wakame from '../assets/photos/17-salade-wakame.jpg';
+import ramune from '../assets/photos/20-ramune.jpg';
+import { commande, tel, telHref, menus, trouver, rubriques, seuilLivraison, remiseEmporter, prix } from '../data.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tries = [...menus].sort((a, b) => a.valeur - b.valeur);
+const rangees = [tries.slice(0, 5), tries.slice(5)];
+const min = tries[0], max = tries[tries.length - 1];
+const chauds = ['Nouilles udon au poulet', 'Nouilles udon aux scampis', 'Riz japonais au bœuf', 'Canard grillé légumes', 'Karaage'].map(trouver);
+const raviolis = trouver('Raviolis grillés');
+const algues = trouver("Salade d'algues");
+const boissons = rubriques.find((r) => r.id === 'boissons').plats;
+const parfums = boissons.map((p) => p.nom.replace(/^Ramune\s+/i, '')).join(', ').replace(/, ([^,]*)$/, ' ou $1');
+---
+<Base titre="Yayami Sushi · sushi à emporter et livrés, rue de Bruxelles à Namur" description="Sushi, maki, menus et plats chauds japonais à emporter ou livrés à Namur. Commande en ligne, livraison offerte dès 30 €." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-page">
+    <div class="barquette scene__barquette">
+      <div class="case scene__photo">
+        <Picture src={nigiri} alt="Nigiri au saumon sur fond noir" formats={['avif', 'webp']} fallbackFormat="webp" widths={[420, 640, 860, 1280]} sizes="(min-width: 900px) 58vw, 100vw" loading="eager" fetchpriority="high" />
+        <h1 id="titre-page" class="affiche scene__titre">Yayami<br />Sushi</h1>
+      </div>
+      <div class="case case--riz scene__offre">
+        <p class="scene__adresse">Rue de Bruxelles 15, Namur</p>
+        <p class="scene__phrase">Nigiri, maki, menus en barquette et plats chauds japonais, à&nbsp;emporter ou livrés.</p>
+        <div class="scene__actions">
+          <a class="bouton bouton--grand" href={commande} target="_blank" rel="noopener" data-cta-principal>Commander en ligne<span class="externe" aria-hidden="true">↗</span><span class="sr">(boutique en ligne, nouvel onglet)</span></a>
+          <a class="lien-texte" href={telHref}>ou appeler le {tel}</a>
+        </div>
+      </div>
+      <div class="case case--saumon scene__conditions">
+        <p class="scene__cond"><span>Livraison offerte</span> dès {seuilLivraison}&nbsp;€</p>
+        <p class="scene__cond"><span>−{remiseEmporter}&nbsp;%</span> en venant chercher</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="menus-plateau page-claire" aria-labelledby="menus-titre">
+    <Baran couleur="var(--color-riz)" graine={2} />
+    <div class="enveloppe">
+      <div class="menus-plateau__tete">
+        <h2 id="menus-titre" class="titre">Neuf boîtes à emporter, de {min.prix} à {max.prix}</h2>
+        <p class="menus-plateau__note">Rangées par prix : chaque case est aussi large que son prix.</p>
+      </div>
+      {rangees.map((rangee, i) => (
+        <ul class="barquette menus-plateau__rangee" role="list" aria-label={i === 0 ? 'Boîtes jusqu’à 18,90 €' : 'Boîtes à partir de 19,90 €'}>
+          {rangee.map((m) => (
+            <li class="case menus-plateau__case" style={`flex-grow:${m.valeur};--w:${Math.round(m.valeur * 4)}px`}>
+              <a href={`${base}carte/#${m.id}`} class="menus-plateau__lien">
+                <span class="menus-plateau__nom">{m.nom}</span>
+                <span class="menus-plateau__prix">{m.prix}</span>
+                {m.nbPieces > 0 && <span class="menus-plateau__pieces">{m.nbPieces} pièces</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
+      <p class="defile-indice" aria-hidden="true">Faites glisser la barquette →</p>
+    </div>
+  </section>
+
+  <section class="chaud" aria-labelledby="chaud-titre">
+    <Baran couleur="var(--color-laque)" graine={5} />
+    <div class="enveloppe chaud__grille">
+      <div class="chaud__texte">
+        <h2 id="chaud-titre" class="titre">À côté des barquettes, des udon et du karaage</h2>
+        <ul class="chaud__liste" role="list">
+          {chauds.map((p) => (
+            <li><span class="chaud__nom">{p.nom}{p.description && <span class="chaud__desc"> · {p.description}</span>}</span><span class="chaud__prix">{p.prix}</span></li>
+          ))}
+        </ul>
+        <a class="lien-texte" href={`${base}carte/#plats-chauds`}>Les quatorze plats chauds de la carte</a>
+      </div>
+      <div class="case chaud__photo">
+        <Picture class="amateur" src={udon} alt="Nouilles udon sautées au poulet, sésame" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1440]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="coupelles" aria-labelledby="coupelles-titre">
+    <Baran couleur="var(--color-saumon)" graine={7} />
+    <div class="enveloppe">
+      <h2 id="coupelles-titre" class="titre">Trois coupelles pour compléter la commande</h2>
+      <div class="coupelles__rang">
+        <Coupelle src={gyoza} alt="Raviolis grillés posés sur une feuille de salade" taille={330} legende={`<strong>${raviolis.nom}</strong> ${raviolis.description} · ${raviolis.prix}`} />
+        <Coupelle src={wakame} alt="Salade d’algues wakame au sésame dans un bol" taille={270} legende={`<strong>${algues.nom}</strong> ${algues.prix}`} />
+        <Coupelle src={ramune} alt="Bouteille de limonade japonaise Ramune" taille={240} legende={`<strong>Ramune</strong> ${parfums} · ${boissons[0].prix}`} />
+      </div>
+    </div>
+  </section>
+
+  <Appel titre="Une barquette pour ce midi ou ce soir ?" texte="Composez-la sur la boutique en ligne, puis passez la prendre rue de Bruxelles ou faites-la livrer." graine={9} conditions={false} />
+</Base>

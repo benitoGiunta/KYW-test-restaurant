@@ -1,0 +1,16 @@
+---
+// Composant R1 n° 1 : le miroir rond rétroéclairé de la salle (photos 06 et 11).
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; d: number; pos?: string; class?: string; priority?: boolean; sizes?: string; vt?: string }
+const { src, alt, d, pos = '50% 50%', class: cls = '', priority = false, sizes, vt } = Astro.props;
+// srcset du diamètre affiché jusqu'à la largeur native (R5).
+const ws = [Math.round(d * 0.6), d, Math.round(d * 1.5), d * 2].filter((w) => w <= src.width);
+if (!ws.includes(src.width) && src.width < d * 2) ws.push(src.width);
+---
+<figure class:list={['miroir', cls]} style={`--d0:${d}px;${vt ? `view-transition-name:${vt};` : ''}`}>
+  <span class="miroir__reflet">
+    <Picture src={src} alt={alt} widths={ws} sizes={sizes ?? `(max-width: 760px) 72vw, ${d}px`} formats={['avif', 'webp']} fallbackFormat="webp"
+      loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding={priority ? 'sync' : 'async'}
+      style={`object-position:${pos}`} />
+  </span>
+</figure>

@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Miroir from '../components/Miroir.astro';
+import Frise from '../components/Frise.astro';
+import Appel from '../components/Appel.astro';
+import { Picture } from 'astro:assets';
+import { R, plat, propre, reserver, adresseLigne } from '../data.js';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import salleOrange from '../assets/photos/09-tables-fauteuils-orange.jpg';
+import fondue from '../assets/photos/15-plateau-fondue.jpg';
+import service from '../assets/photos/21-service-vin-table.jpg';
+import salleMiroirs from '../assets/photos/06-salle-banquette-miroirs.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const assiettes = [
+  plat('Carbonnade à la bière'),
+  plat('Poule au riz, le vol-au-vent de Mamy et frites fraîches'),
+  plat('Os à moelle et tartare de bœuf'),
+  plat("Fondus au fromage d'abbaye (2 pièces)"),
+];
+---
+<Base titre="Les Terrasses de Crupet · brasserie au cœur du village" description="Brasserie conviviale et familiale à Crupet : cuisine de terroir, plats à partager, cocktails. Ouverte tous les jours, midi et soir. Réservation en ligne." page="accueil">
+  <section class="scene papier-peint" aria-labelledby="titre">
+    <div class="scene__mur" data-reflets>
+      <Miroir src={tartare} d={420} alt="Tartare de bœuf dressé sur une assiette bleue, roquette et copeaux." pos="50% 60%" priority sizes="(max-width: 899px) 230px, 420px" />
+      <Miroir src={salleOrange} d={420} alt="La salle : fauteuils orange et tables dressées devant le mur de pierre." pos="45% 50%" priority sizes="(max-width: 899px) 230px, 420px" />
+      <Miroir src={fondue} d={420} alt="Fondue au fromage sur la table, planche de charcuterie, pain et salade." pos="40% 40%" priority sizes="(max-width: 899px) 230px, 420px" />
+    </div>
+    <div class="scene__banquette banquette">
+      <h1 id="titre">Les Terrasses de Crupet</h1>
+      <div class="scene__texte">
+        <p class="chapeau">Brasserie conviviale et familiale au cœur du village : cuisine de terroir généreuse, plats à partager et cocktails, tous les jours, midi et soir.</p>
+        <a class="bouton" href={reserver} target="_blank" rel="noopener">Réserver une table<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>
+        <p class="scene__adresse">{adresseLigne}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc clair assiettes-bloc" aria-labelledby="assiettes">
+    <div class="cadre assiettes">
+      <Miroir src={service} d={440} alt="Service à table : un verre de vin rouge versé, des frites fraîches et une assiette." pos="50% 55%" />
+      <div>
+        <h2 id="assiettes">Le terroir dans l’assiette, et de quoi partager</h2>
+        <ul class="assiettes__liste">
+          {assiettes.map((p) => (
+            <li>
+              <span class="assiettes__nom">{propre(p.nom.replace(', le vol-au-vent de Mamy et frites fraîches', ', le vol-au-vent de Mamy').replace(' (2 pièces)', ''))}</span>
+              <span class="prix">{p.prix}</span>
+              <span class="assiettes__desc">{p.nom.includes('Mamy') ? 'Avec des frites fraîches.' : p.nom.includes('Fondus') ? 'Deux pièces, en entrée.' : p.description ? propre(p.description[0].toUpperCase() + p.description.slice(1)) + '.' : 'À partager.'}</span>
+            </li>
+          ))}
+        </ul>
+        <a class="lien-suite" href={`${base}carte/`}>Toute la carte, rubrique par rubrique <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc velours salle" aria-labelledby="salle">
+    <div class="cadre salle__grille">
+      <figure class="salle__photo">
+        <Picture src={salleMiroirs} widths={[360, 500, 752]} sizes="(max-width: 899px) 90vw, 500px" formats={['avif', 'webp']} fallbackFormat="webp" alt="La salle : trois miroirs ronds éclairés sur le papier peint vert, au-dessus de la banquette et des fauteuils orange." loading="lazy" />
+        <figcaption>La salle, ses trois miroirs et la banquette.</figcaption>
+      </figure>
+      <div class="salle__texte">
+        <Frise />
+        <h2 id="salle">Trois miroirs ronds au-dessus de la banquette</h2>
+        <p>Velours vert, fauteuils couleur cuivre, tables de chêne : c’est la salle de la brasserie, au cœur du village. On y réserve une table, et quand il fait froid, on peut aussi réserver dans le chalet d’hiver.</p>
+        <a class="lien-suite" href={`${base}maison/`}>La salle, le bar, la terrasse et le chalet <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <Appel titre="Une table sous les miroirs, ce midi ou ce soir" texte="Réservation en ligne en quelques clics. Pour suivre la brasserie au jour le jour, rendez-vous sur Instagram.">
+    <p><a class="lien-clair" href={R.reseaux.instagram} target="_blank" rel="noopener">@lesterrassesdecrupet sur Instagram<span aria-hidden="true"> ↗</span></a></p>
+  </Appel>
+
+  <script is:inline>
+    // Interaction signature : le reflet bouge dans les miroirs quand le pointeur passe devant.
+    (() => {
+      const mur = document.querySelector('[data-reflets]');
+      if (!mur || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const imgs = [...mur.querySelectorAll('img')];
+      let raf = 0;
+      window.addEventListener('pointermove', (e) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const x = (e.clientX / innerWidth - 0.5) * -20, y = (e.clientY / innerHeight - 0.5) * -14;
+          imgs.forEach((img, i) => { img.style.setProperty('--rx', `${(x * (1 + i * 0.15)).toFixed(1)}px`); img.style.setProperty('--ry', `${y.toFixed(1)}px`); });
+        });
+      }, { passive: true });
+    })();
+  </script>
+</Base>

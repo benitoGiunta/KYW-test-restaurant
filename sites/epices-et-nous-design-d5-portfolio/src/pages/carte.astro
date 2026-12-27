@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Oculus from '../components/Oculus.astro';
+import Fut from '../components/Fut.astro';
+import Appel from '../components/Appel.astro';
+import legumes from '../assets/photos/16-cuisine-legumes-cocotte.jpg';
+import ardoise from '../assets/photos/20-plat-viande-ardoise.jpg';
+import { carte, menu, prix } from '../site.js';
+
+// Le menu de donnees.json est un texte : on le découpe en services (Entrées / Plats / Desserts) sans rien y ajouter.
+const services = [...menu.description.matchAll(/(Entrées|Plats|Desserts)\s*:\s*([^]*?)(?=\s(?:Entrées|Plats|Desserts)\s*:|$)/g)].map((m) => ({
+  nom: m[1],
+  choix: m[2].replace(/\.$/, '').split(/\s*;\s*/).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
+}));
+const conditions = menu.description.split('. Entrées')[0].replace('Sans les boissons, servi par table entière', 'Sans les boissons, servi pour toute la table') + '.';
+const ancres = { Entrées: 'entrees', Plats: 'plats', Desserts: 'desserts' };
+const signature = 'Filet de biche du Pays';
+---
+<Base titre="La carte · Épices & Nous, Erpent" description="Entrées, plats et desserts d'Épices & Nous à Erpent, avec leurs prix, et le menu 3 services à 52 €." page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre-page">
+    <Fut classe="ouverture__fut">
+      <h1 id="titre-page" class="titre-page vt-titre">La carte, cuisine française aux touches d'épices</h1>
+      <p class="ouverture__chapeau">Quatre entrées, cinq plats, neuf desserts et un menu en trois services.</p>
+    </Fut>
+    <Oculus src={legumes} alt="Légumes de saison dans une cocotte noire : courgette, cèpe, oignon" sizes="(min-width: 1024px) 520px, 70vw" widths={[360, 560, 820, 1225]} prioritaire position="50% 50%" classe="ouverture__oculus vt-oculus" />
+  </section>
+
+  <section id="menu" class="menu-services totem" aria-labelledby="menu-titre">
+    <header class="menu-services__tete">
+      <h2 id="menu-titre" class="menu-services__nom">{menu.nom}</h2>
+      <p class="menu-services__prix"><span class="pastille-prix">{prix(menu.prix)}</span></p>
+      <p class="menu-services__cond">{conditions}</p>
+    </header>
+    <ol class="services">
+      {services.map((s) => (
+        <li class="service">
+          <h3 class="service__nom">{s.nom}</h3>
+          <ul class="service__choix">
+            {s.choix.map((c) => <li>{c}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <div class="carte-corps enduit">
+    <nav class="index-carte" aria-label="Rubriques de la carte">
+      {carte.map((c) => <a class="lien-index" href={`#${ancres[c.categorie]}`} data-ancre={ancres[c.categorie]}>{c.categorie}</a>)}
+    </nav>
+    {carte.map((c) => (
+      <section class="rubrique" id={ancres[c.categorie]} aria-labelledby={`t-${ancres[c.categorie]}`}>
+        <h2 class="rubrique__titre" id={`t-${ancres[c.categorie]}`}>{c.categorie}</h2>
+        {c.categorie === 'Plats' && (
+          <Oculus src={ardoise} alt="Viande rouge tranchée, carottes et mousselines dressées sur ardoise" sizes="(min-width: 1024px) 300px, 60vw" widths={[300, 460, 816, 1225]} position="50% 55%" classe="rubrique__oculus" points={5} />
+        )}
+        <ul class="plats">
+          {c.plats.map((p) => (
+            <li class={`plat${p.nom === signature ? ' plat--signature' : ''}`}>
+              <p class="plat__ligne">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{prix(p.prix)}</span>
+              </p>
+              {p.description && <p class="plat__desc">{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <Appel titre="Une table à Erpent pour goûter la carte" />
+  </div>
+</Base>

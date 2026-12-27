@@ -1,0 +1,139 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logoClair from '../assets/logo-clair.png';
+import logoSombre from '../assets/logo-sombre.png';
+import { d, adresse, tel, telHref, itineraire, reservation, instagram, instagramNom, horairesLigne, horaires } from '../lib/donnees';
+import { FLAMME, DECHIRE } from '../lib/traces';
+import { verifierLivraison } from '../lib/livraison';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'chemin' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lien = (p: string) => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+verifierLivraison();
+
+const jourSchema: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const heuresSchema = horaires.flatMap((h) =>
+  (d.horaires[h.jour] as string).split(',').filter((p) => /\d/.test(p)).map((p) => {
+    const [opens, closes] = p.trim().split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: jourSchema[h.jour], opens, closes };
+  }),
+);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: d.nom,
+  servesCuisine: 'Cuisine levantine au feu de bois',
+  url: new URL(base, Astro.site).href,
+  image: ogImage,
+  telephone: d.telephone,
+  email: d.email,
+  address: { '@type': 'PostalAddress', streetAddress: `${d.adresse.rue} ${d.adresse.numero}`, postalCode: d.adresse.cp, addressLocality: d.adresse.commune, addressCountry: 'BE' },
+  openingHoursSpecification: heuresSchema,
+  acceptsReservations: reservation,
+  sameAs: [instagram].filter(Boolean),
+};
+const nav = [
+  { href: '', label: 'Accueil', id: 'accueil' },
+  { href: 'carte/', label: 'La carte', id: 'carte' },
+  { href: 'chemin/', label: 'Notre chemin', id: 'chemin' },
+  { href: 'infos/', label: 'Venir', id: 'infos' },
+];
+const dechireUri = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'><path d='${DECHIRE}'/></svg>`)}")`;
+---
+<!doctype html>
+<html lang="fr-BE" data-page={page}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:site_name" content="Tariki" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo Tariki et braises vues à travers la flamme du logo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#14100c" />
+  <link rel="icon" href={lien('favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={lien('favicon-32.png')} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
+  <link rel="preload" href={lien('fonts/gloock.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={lien('fonts/schibsted.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Gloock";src:url(${lien('fonts/gloock.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Schibsted Grotesk";src:url(${lien('fonts/schibsted.woff2')}) format("woff2");font-weight:400 700;font-display:swap}
+    :root{--dechire:${dechireUri}}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="flamme" clipPathUnits="objectBoundingBox"><path d={FLAMME} clip-rule="evenodd" /></clipPath>
+    <symbol id="picto-flamme" viewBox="0 0 1 1" preserveAspectRatio="none"><path d={FLAMME} fill-rule="evenodd" fill="currentColor" /></symbol>
+  </svg>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={lien('')} aria-label="Tariki, accueil">
+      <Image src={logoClair} alt="" width={82} height={76} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={lien(n.href)} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="entete__actions">
+      <a class="commande" href={reservation} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+      <details class="menu">
+        <summary class="commande">Menu</summary>
+        <ul>
+          {nav.map((n) => (
+            <li><a href={lien(n.href)} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__marque">
+      <Image src={logoSombre} alt="Tariki, cuisine levantine au feu de bois" width={150} height={139} densities={[1, 2]} loading="eager" />
+    </div>
+    <div class="pied__infos">
+      <p><a href={itineraire} rel="noopener" target="_blank">{adresse}<span class="ext" aria-hidden="true">↗</span><span class="sr">(itinéraire, nouvel onglet)</span></a></p>
+      <p>{horairesLigne}</p>
+      <p><a href={telHref}>{tel}</a> · <a href={`mailto:${d.email}`}>{d.email}</a></p>
+    </div>
+    <div class="pied__liens">
+      <p><a class="pied__action" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a></p>
+      {instagram && <p><a href={instagram} rel="noopener" target="_blank">Instagram {instagramNom}<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a></p>}
+      <ul aria-label="Pages du site">
+        {nav.map((n) => <li><a href={lien(n.href)}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>
+    import '../scripts/site.ts';
+  </script>
+</body>
+</html>

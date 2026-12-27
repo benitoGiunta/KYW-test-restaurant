@@ -1,0 +1,149 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, etat, reservation, telReservation, adresseWepion, itineraireWepion } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante. Le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+const requis = ['public/og.png', 'public/favicon.svg', 'public/apple-touch-icon.png', 'public/logo-lodge.svg',
+  'public/fonts/archivo-display.woff2', 'public/fonts/archivo-ui.woff2', 'public/fonts/serif.woff2', 'src/pages/404.astro'];
+for (const f of requis) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: R.nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Brasserie',
+  address: { '@type': 'PostalAddress', streetAddress: `${R.adresse.rue} ${R.adresse.numero}`, postalCode: R.adresse.cp, addressLocality: 'Wépion', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  acceptsReservations: R.reservation.url,
+  sameAs: [R.reseaux.facebook, R.reseaux.instagram],
+  image: og,
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Nous trouver', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={R.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="L'arche de la façade du Lodge, allumée au bord de la Meuse" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0c1b57" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/archivo-display.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/serif.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/archivo-ui.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Archivo Expanded";src:url(${b}fonts/archivo-display.woff2) format("woff2");font-weight:800;font-display:swap}
+    @font-face{font-family:"Archivo";src:url(${b}fonts/archivo-ui.woff2) format("woff2");font-weight:500;font-display:swap}
+    @font-face{font-family:"Source Serif 4";src:url(${b}fonts/serif.woff2) format("woff2");font-weight:400;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete" data-entete>
+    <a class="entete__logo" href={b} aria-label={`${R.nom}, accueil`}>
+      <img src={`${b}logo-lodge.svg`} width="132" height="24" alt="Le Lodge" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <details class="menu" data-menu>
+        <summary class="commande">Menu</summary>
+        <ul>
+          {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </details>
+      <ul class="entete__liens">
+        {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="commande commande--pleine" href={reservation} target="_blank" rel="noopener">Réserver<span class="ext" aria-hidden="true">↗</span><span class="sr"> (Barestho, nouvel onglet)</span></a>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="pied imposte imposte--nuit">
+    <div class="pied__grille">
+      <div class="pied__bloc pied__bloc--marque">
+        <img src={`${b}logo-lodge.svg`} width="176" height="32" alt="Le Lodge" loading="lazy" />
+        <p>Brasserie et tea-room au bord de la Meuse.</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre"><span class="claveau" aria-hidden="true"></span>En ce moment</p>
+        <p>{etat.lieu}, {etat.commune}. {etat.rythme}.</p>
+        <p><a href={telReservation.lien}>{telReservation.affiche}</a> · <a href={reservation} target="_blank" rel="noopener">Réserver en ligne<span class="ext" aria-hidden="true">↗</span></a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre"><span class="claveau" aria-hidden="true"></span>À Wépion</p>
+        <p>{adresseWepion}, fermé depuis l'incendie de mai 2026. <a href={itineraireWepion} target="_blank" rel="noopener">Itinéraire<span class="ext" aria-hidden="true">↗</span></a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre"><span class="claveau" aria-hidden="true"></span>Suivre le Lodge</p>
+        <ul class="pied__liste">
+          <li><a href={R.reseaux.instagram} target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li>
+          <li><a href={R.reseaux.facebook} target="_blank" rel="noopener">Facebook<span class="ext" aria-hidden="true">↗</span></a></li>
+          <li><a href={`mailto:${R.email}`}>{R.email}</a></li>
+        </ul>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages du site">
+        <p class="pied__titre"><span class="claveau" aria-hidden="true"></span>Pages</p>
+        <ul class="pied__liste">
+          <li><a href={b}>Accueil</a></li>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+
+  <script>
+    // En-tête : ombre après défilement ; menu fermé au clic extérieur.
+    const e = document.querySelector('[data-entete]');
+    const maj = () => e?.classList.toggle('est-defile', scrollY > 8);
+    addEventListener('scroll', maj, { passive: true }); maj();
+    const m = document.querySelector<HTMLDetailsElement>('[data-menu]');
+    document.addEventListener('click', (ev) => { if (m?.open && !m.contains(ev.target as Node)) m.open = false; });
+
+    // Révélations au défilement (le contenu reste visible sans JS : la classe .js n'existe qu'avec JS).
+    const io = new IntersectionObserver((entrees) => {
+      for (const en of entrees) if (en.isIntersecting) { en.target.classList.add('est-vu'); io.unobserve(en.target); }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-revele]').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

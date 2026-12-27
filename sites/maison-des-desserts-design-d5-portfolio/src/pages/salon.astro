@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import chocolat from '../assets/photos/07-patisserie-entremets-chocolat.jpg';
+import dome from '../assets/photos/09-patisserie-dome-chocolat.jpg';
+import { familles, signatures, telHref, tel, automne, nbLignesSalon } from '../data.js';
+const vedette = signatures[0];
+const trilogie = signatures[1];
+const groupes = [
+  { cle: 'sale', label: 'Salé' },
+  { cle: 'sucre', label: 'Sucré' },
+  { cle: 'boissons', label: 'Boissons' },
+];
+---
+<Base titre="La carte du salon · La Maison des Desserts, Namur" description={`Petit déjeuner, cuisine de midi, crêpes, gaufres, glaces et boissons du salon de thé de la rue Haute Marcelle : ${nbLignesSalon} lignes, tous les prix.`} page="salon">
+  <section class="ouverture papier" aria-labelledby="titre-page">
+    <div class="ouverture__titre">
+      <h1 id="titre-page">La carte du salon, du petit déjeuner au goûter</h1>
+      <p class="chapeau">{['', '', '', '', '', '', '', '', '', '', 'Dix', 'Onze'][familles.length]} familles, du Wake up ! de 8 h 30 aux coupes glacées de l'après-midi. Quand un prix n'est pas indiqué ici, il est affiché au comptoir.</p>
+    </div>
+    <div class="vedette">
+      <p class="vedette__etiquette etiquette pique" style="--angle:-7deg">
+        <span class="etiquette__petit">La vedette de la carte</span>
+        <span class="vedette__nom">{vedette.nom}</span>
+        <span class="vedette__desc">{vedette.description}</span>
+        <span class="vedette__prix prix">{vedette.prix}</span>
+      </p>
+    </div>
+    <div class="selection">
+      <figure class="selection__item">
+        <Plateau src={chocolat} alt="Part d'entremets au chocolat sur fond sombre, avec la carte de la maison" largeur={300} widths={[300, 600, 900]} sizes="(max-width: 860px) 42vw, 300px" priorite />
+        <figcaption><span class="selection__nom">{trilogie.nom}</span> <span class="prix">{trilogie.prix}</span></figcaption>
+      </figure>
+      <figure class="selection__item">
+        <Plateau src={dome} alt="Dôme au chocolat posé sur sa semelle, carte de la maison piquée dessus" largeur={240} widths={[240, 426]} sizes="(max-width: 860px) 36vw, 240px" />
+        <figcaption><span class="selection__nom">Pâtisseries du comptoir, au choix</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="carte papier">
+    <nav class="index" aria-label="Familles de la carte">
+      <div class="filtre" role="group" aria-label="Filtrer la carte" hidden>
+        <button type="button" class="filtre__bouton" aria-pressed="true" data-filtre="tout">Tout</button>
+        {groupes.map((g) => <button type="button" class="filtre__bouton" aria-pressed="false" data-filtre={g.cle}>{g.label}</button>)}
+      </div>
+      <ul class="index__liste">
+        {groupes.map((g) => (
+          <li class="index__groupe" data-groupe={g.cle}>
+            <span class="index__titre">{g.label}</span>
+            <ul>
+              {familles.filter((f) => f.groupe === g.cle).map((f) => (
+                <li><a class="index__lien" href={`#${f.id}`} data-groupe={f.groupe}>{f.titre}</a></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="familles">
+      {!automne && (
+        <p class="familles__ardoise">Les suggestions de l'ardoise changent avec les saisons : elles se lisent au salon.</p>
+      )}
+      {familles.map((f, i) => (
+        <details class="famille" id={f.id} data-groupe={f.groupe} open={i === 0}>
+          <summary class="famille__tete">
+            <h2 class="famille__titre">{f.titre}</h2>
+            <span class="famille__meta">{f.service ? `${f.service} · ` : ''}{f.plats.length} {f.plats.length > 1 ? 'choix' : 'choix'}</span>
+          </summary>
+          <ul class="famille__plats">
+            {f.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                {p.prix && <span class="plat__prix prix">{p.prix}</span>}
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <section class="fin glacage section" aria-labelledby="t-fin">
+    <div class="appel">
+      <div>
+        <h2 id="t-fin">Des bulles au déjeuner, à deux ou plus ?</h2>
+        <p>Le petit déjeuner festif se prend sur réservation, de 8 h 30 à 10 h 30, à partir de deux personnes.</p>
+      </div>
+      <a class="bouton bouton--principal" href={telHref}>Réserver au {tel}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Filtre Salé / Sucré / Boissons et index actif. Sans JS : tout est visible, le filtre reste caché.
+  const filtre = document.querySelector<HTMLElement>('.filtre');
+  const familles = [...document.querySelectorAll<HTMLDetailsElement>('.famille')];
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.index__lien')];
+  if (filtre) {
+    filtre.hidden = false;
+    filtre.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      const g = b.dataset.filtre;
+      filtre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      familles.forEach((f) => { f.hidden = g !== 'tout' && f.dataset.groupe !== g; if (g !== 'tout' && !f.hidden) f.open = true; });
+      document.querySelectorAll<HTMLElement>('.index__groupe').forEach((li) => { li.hidden = g !== 'tout' && li.dataset.groupe !== g; });
+    });
+  }
+  liens.forEach((a) => a.addEventListener('click', () => {
+    const d = document.getElementById(a.hash.slice(1)) as HTMLDetailsElement | null;
+    if (d) d.open = true;
+  }));
+  const io = new IntersectionObserver((entrees) => {
+    entrees.forEach((en) => {
+      if (!en.isIntersecting) return;
+      liens.forEach((a) => a.classList.toggle('est-actif', a.hash === '#' + en.target.id));
+      const actif = liens.find((a) => a.hash === '#' + en.target.id);
+      actif?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  familles.forEach((f) => io.observe(f));
+</script>
+
+<style>
+  .ouverture { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 32px; padding: 56px var(--marge) 72px; align-items: center; }
+  .ouverture__titre { grid-column: 1 / 7; grid-row: 1 / span 2; }
+  .ouverture__titre h1 { font-size: clamp(3rem, 6.1vw, 5.5rem); margin-bottom: 24px; }
+  .ouverture__titre .chapeau { color: var(--color-encre-douce); max-width: 44ch; }
+  .vedette { grid-column: 7 / -1; grid-row: 1; justify-self: center; align-self: start; padding-top: 12px; }
+  .vedette__etiquette { --tige: 64px; padding: 1.2em 1.6em 1.3em; max-width: 30rem; }
+  .vedette__nom { display: block; font-family: var(--font-affiche), Georgia, serif; font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.05; margin: 8px 0; }
+  .vedette__desc { display: block; color: var(--color-encre-douce); font-size: 1rem; }
+  .vedette__prix { display: inline-block; margin-top: 10px; font-weight: 600; font-size: 1.125rem; color: var(--color-glacage); }
+  .selection { grid-column: 7 / -1; display: flex; gap: 40px; align-items: end; justify-content: center; }
+  .selection__item { margin: 0; display: grid; justify-items: center; gap: 14px; text-align: center; }
+  .selection__item figcaption { max-width: 20ch; font-size: 1rem; }
+  .selection__nom { font-family: var(--font-affiche), Georgia, serif; font-size: 1.25rem; display: block; }
+  .selection__item .prix { font-weight: 600; }
+
+  .carte { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; padding: 24px var(--marge) 120px; align-items: start; }
+  .index { position: sticky; top: 96px; display: grid; gap: 22px; }
+  .filtre { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filtre__bouton {
+    font: 600 0.9375rem/1 var(--font-corps), Arial, sans-serif; padding: 10px 14px; min-height: 44px; border: 0; border-radius: var(--radius-bouton); cursor: pointer;
+    background: transparent; color: var(--color-encre); box-shadow: inset 0 0 0 1px #b7ab9b;
+    transition: background-color var(--t-survol) ease, color var(--t-survol) ease, transform var(--t-survol) var(--ease-out);
+  }
+  .filtre__bouton:hover { transform: translateY(-2px); background: #ebe4d8; }
+  .filtre__bouton[aria-pressed='true'] { background: var(--color-encre); color: var(--color-papier); }
+  .index__liste { display: grid; gap: 18px; }
+  .index__titre { display: block; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-encre-douce); margin-bottom: 6px; }
+  .index__lien {
+    display: inline-block; padding: 5px 10px; margin-left: -10px; color: var(--color-encre); text-decoration: none; font-size: 1rem; border-radius: var(--radius-etiquette);
+    transition: transform var(--t-survol) var(--ease-out), background-color var(--t-survol) ease, color var(--t-survol) ease, box-shadow var(--t-survol) ease;
+  }
+  .index__lien:hover { color: var(--color-glacage); transform: translateX(4px); }
+  /* Rubrique active : l'étiquette piquée (O12). */
+  .index__lien.est-actif { background: #fff; transform: rotate(-4deg); box-shadow: var(--ombre-etiquette); outline: 1px solid var(--or-filet); outline-offset: -4px; }
+
+  .familles { display: grid; gap: 14px; }
+  .familles__ardoise { color: var(--color-encre-douce); margin: 0 0 8px; }
+  .famille { border-top: 1px solid #d9d1c4; }
+  .famille__tete { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 22px 0 26px; position: relative; }
+  .famille__tete::-webkit-details-marker { display: none; }
+  .famille__tete::before { content: "+"; order: 3; margin-left: auto; font: 500 1.75rem/1 var(--font-affiche), Georgia, serif; transition: transform var(--t-survol) var(--ease-out); }
+  .famille[open] .famille__tete::before { transform: rotate(45deg); }
+  /* Mini-semelle festonnée sous l'entête ouverte (R1). */
+  .famille[open] .famille__tete::after {
+    content: ""; position: absolute; left: 0; bottom: 2px; width: 140px; height: 10px; background: var(--color-or);
+    -webkit-mask: radial-gradient(circle at 5px 10px, #000 4.6px, transparent 5px) 0 0 / 10px 10px repeat-x;
+    mask: radial-gradient(circle at 5px 10px, #000 4.6px, transparent 5px) 0 0 / 10px 10px repeat-x;
+  }
+  .famille__titre { font-size: clamp(1.875rem, 3vw, 2.5rem); transition: color var(--t-survol) ease, transform var(--t-survol) var(--ease-out); }
+  .famille__tete:hover .famille__titre { color: var(--color-glacage); transform: translateX(4px); }
+  .famille__meta { color: var(--color-encre-douce); font-size: 0.9375rem; font-weight: 600; }
+  .famille__plats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; padding: 8px 0 36px; }
+  .plat { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding: 12px 0; border-bottom: 1px dotted #cfc5b6; break-inside: avoid; align-content: start; }
+  .plat__nom { font-weight: 600; }
+  .plat__prix { text-align: right; }
+  .plat__desc { grid-column: 1 / -1; color: var(--color-encre-douce); font-size: 0.9375rem; line-height: 1.45; margin-top: 2px; }
+
+  @media (max-width: 1023px) {
+    .famille__plats { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .ouverture { grid-template-columns: 1fr; padding-top: 32px; }
+    .ouverture__titre, .vedette, .selection { grid-column: 1; grid-row: auto; }
+    .ouverture__titre h1 { font-size: clamp(2.6rem, 11vw, 3.4rem); }
+    .vedette { justify-self: start; }
+    .selection { justify-content: flex-start; gap: 20px; }
+    .selection :global(.plateau) { width: 42vw !important; }
+    .carte { grid-template-columns: 1fr; gap: 12px; padding-top: 0; }
+    .index { top: 60px; z-index: 20; background: var(--color-papier); margin: 0 calc(-1 * var(--marge)); padding: 10px var(--marge); box-shadow: 0 8px 12px -10px rgba(0,0,0,.3); gap: 10px; }
+    .index__liste { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding: 6px 40px 8px 2px; }
+    .index__groupe { display: contents; }
+    .index__groupe > ul { display: contents; }
+    .index__titre { display: none; }
+    .index__lien { margin-left: 0; white-space: nowrap; font-size: 0.9375rem; box-shadow: inset 0 0 0 1px #d2c8b9; }
+    .filtre { flex-wrap: nowrap; }
+    .filtre__bouton { padding: 8px 12px; min-height: 40px; }
+    .carte { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

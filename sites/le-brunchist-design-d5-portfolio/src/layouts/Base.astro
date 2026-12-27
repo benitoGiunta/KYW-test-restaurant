@@ -1,0 +1,92 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import Footer from '../components/Footer.astro';
+import { nom, jsonLd, telLien } from '../data.js';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(u('og.png'), Astro.site).href;
+const liens = [
+  { href: u('carte/'), label: 'La carte', id: 'carte' },
+  { href: u('esprit/'), label: "L'esprit", id: 'esprit' },
+  { href: u('infos/'), label: 'Infos pratiques', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={nom} />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Le Brunchist, place d'Armes à Namur : une assiette de faïence bleue porte le nom du café." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1D3577" />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+    <link rel="preload" href={u('fonts/corben-700.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/instrument-sans.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="expect" href="#tete" blocking="render" />
+    <style is:inline set:html={`
+      @font-face{font-family:"Corben";src:url(${u('fonts/corben-700.woff2')}) format("woff2");font-weight:700;font-display:swap}
+      @font-face{font-family:"Instrument Sans";src:url(${u('fonts/instrument-sans.woff2')}) format("woff2");font-weight:400 600;font-display:swap}
+      :root{--bord:url(${u('assiette-bord.svg')});--grain:url(${u('grain.svg')})}
+    `} />
+    <script type="application/ld+json" set:html={JSON.stringify({ ...jsonLd, url: new URL(base, Astro.site).href, image: og })} />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <a class="entete__nom" href={u()} aria-current={page === 'accueil' ? 'page' : undefined}>{nom}</a>
+      <nav class="entete__nav" id="nav" popover="auto" aria-label="Pages">
+        <ul>
+          {liens.map((l) => <li><a class="lien-nav" href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="entete__actions">
+        <a class="commande" href={telLien}>Appeler</a>
+        <button class="commande commande--menu" type="button" popovertarget="nav" aria-label="Ouvrir le menu">Menu</button>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer base={base} />
+    <script>
+      // Interaction signature : tourner l'assiette pour amener le plat survolé en haut du marli.
+      const plat = document.querySelector('[data-tourne]');
+      if (plat) {
+        const assiette = plat.querySelector('[data-assiette]');
+        const bassin = plat.querySelector('[data-bassin-plat]');
+        plat.querySelectorAll('[data-angle]').forEach((a) => {
+          const go = () => {
+            assiette.style.setProperty('--tour', a.dataset.angle + 'deg');
+            if (bassin) bassin.textContent = a.dataset.nom;
+            plat.querySelectorAll('[data-angle]').forEach((b) => b.toggleAttribute('data-actif', b === a));
+          };
+          a.addEventListener('pointerenter', go);
+          a.addEventListener('focus', go);
+        });
+      }
+      // Jour courant (vraie valeur de donnees.json) : la soucoupe du jour s'allume.
+      const j = new Date().getDay();
+      document.querySelector(`[data-jour="${j}"]`)?.setAttribute('data-aujourdhui', '');
+    </script>
+  </body>
+</html>

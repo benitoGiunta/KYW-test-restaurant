@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Horizon from '../components/Horizon.astro';
+import { resto, saison, horaires } from '../data.js';
+---
+<Base page="infos" titre="Infos" description="Escale en Vue !, Rue de la Rêche-Terre 21, 5100 Dave (Namur) : saison, horaires, téléphone 0493 46 79 71, e-mail, accès.">
+  <section class="plan-ouv" aria-labelledby="h1">
+    <div class="plan-ouv__texte">
+      <p class="toit toit--petit"><span>Venir à l’Escale</span></p>
+      <h1 id="h1" class="plan-ouv__titre" style="view-transition-name:titre">Rue de la Rêche-Terre 21, à Dave</h1>
+      <p class="plan-ouv__chapeau">{resto.cp} {resto.commune}. Une terrasse au-dessus de la vallée, toutes les tables en extérieur.</p>
+      <a class="bouton" href={resto.itineraire} rel="noopener" target="_blank">Ouvrir l’itinéraire<span class="sr"> (Google Maps, nouvel onglet)</span><span class="externe" aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="plan" aria-label="Plan stylisé : l’Escale, au-dessus de la vallée">
+      <svg class="plan__dessin" viewBox="0 0 600 460" role="img" aria-labelledby="plan-t">
+        <title id="plan-t">Plan stylisé : l’Escale au numéro 21, la rue, la vallée en contrebas</title>
+        <g class="plan__rose" transform="translate(500 80)">
+          <circle r="34" />
+          <path d="M0 -46 L7 0 L0 46 L-7 0 Z" />
+          <text y="-54" text-anchor="middle">N</text>
+        </g>
+        <path class="plan__rue" d="M30 300 C150 270 230 250 300 230 S470 190 580 170" />
+        <path class="plan__rue plan__rue--2" d="M36 306 C156 276 236 256 306 236 S476 196 586 176" />
+        <g class="plan__repere" transform="translate(300 230)">
+          <path d="M-26 0 L-26 -44 L0 -64 L30 -52 L26 0 Z" />
+          <rect x="-12" y="-30" width="14" height="18" />
+          <text x="40" y="-30">21 · l’Escale</text>
+        </g>
+      </svg>
+      <Horizon classe="plan__horizon" fill="bas" couleur="var(--color-ciel-clair)" />
+      <figcaption class="plan__legende">La vallée s’ouvre en contrebas de la terrasse.</figcaption>
+    </figure>
+  </section>
+
+  <section class="grille-saison" aria-labelledby="t-saison">
+    <div class="grille-saison__tete">
+      <h2 id="t-saison" class="grille-saison__titre">La saison {saison.annee}, jour par jour</h2>
+      <p class="toit toit--etat"><span>{saison.enCours ? `En saison jusqu’au ${saison.finTexte}` : saison.avant ? `Ouverture le ${saison.debutTexte}` : `Terminée le ${saison.finTexte}`}</span></p>
+      <p class="grille-saison__intro">Du {saison.debutTexte} au {saison.finTexte} {saison.annee}, terrasse uniquement.</p>
+    </div>
+    <table class="grille">
+      <caption class="sr">Horaires de la saison {saison.annee}</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Ouverture</th></tr></thead>
+      <tbody>
+        {horaires.map((j) => (
+          <tr class={j.h ? 'ouvert' : 'ferme'}>
+            <th scope="row">{j.jour}</th>
+            <td>{j.h ? <span class="heures"><span>{j.h[0]}</span><span class="tiret" aria-hidden="true"></span><span class="sr"> à </span><span>{j.h[1]}</span></span> : <span class="ferme__txt">Fermé</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="contact" aria-labelledby="t-contact">
+    <h2 id="t-contact" class="contact__titre">Pour réserver, un seul numéro</h2>
+    <a class="contact__numero" href={resto.telLien}>{resto.telephone}</a>
+    <ul class="contact__liens">
+      <li><a class="lien" href={`mailto:${resto.email}`}>{resto.email}</a></li>
+      <li><a class="lien" href={resto.facebook} rel="noopener" target="_blank">Facebook<span class="externe" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a></li>
+      <li><a class="lien" href={resto.instagram} rel="noopener" target="_blank">Instagram<span class="externe" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a></li>
+    </ul>
+  </section>
+
+  <section class="bache-appel bache-appel--infos" aria-labelledby="t-appel">
+    <div class="bache">
+      <h2 id="t-appel" class="bache__titre">{saison.enCours ? 'À tout de suite sur la terrasse' : 'Soyez prévenu de la réouverture'}</h2>
+      <p>{saison.enCours ? 'Les plats du jour passent sur la page Facebook de l’Escale.' : 'Suivez la page Facebook de l’Escale pour connaître la prochaine saison.'}</p>
+      <a class="bouton" href={resto.facebook} rel="noopener" target="_blank">Suivre sur Facebook<span class="sr"> (nouvel onglet)</span><span class="externe" aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</Base>

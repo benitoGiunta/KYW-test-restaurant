@@ -1,0 +1,154 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { R, prix, texte, familles, rubrique, nomRubrique, reservation } from '../data';
+import viande from '../assets/09-plat-viande-assiette-noire.jpg';
+import panee from '../assets/13-plat-viande-panee.jpg';
+import dessert from '../assets/07-dessert-assiette.jpg';
+
+const suggestions = rubrique('Les suggestions du moment');
+const pates = rubrique("Les pâtes artisanales (Mil'pat)");
+const pxPates = pates.plats.map((p) => p.prix!);
+const pxViandes = ['Les viandes', 'Les tartares'].flatMap((r) => rubrique(r).plats.map((p) => p.prix!));
+const boissons = familles.find((f) => f.id === 'boissons')!.rubriques[0];
+const compte = (f: (typeof familles)[number]) => f.rubriques.reduce((n, r) => n + rubrique(r).plats.length, 0);
+const desc = (cat: string, d: string | null) => texte(d);
+---
+<Base title="La carte · Le Lodge Wépion" description="La carte de brasserie du Lodge : tartares, boulettes maison, vol-au-vent, pâtes artisanales Mil'pat, poissons, desserts maison et glaces Pagotini, avec tous les prix." page="carte">
+  <section class="ouverture ouverture--carte fond-nuit grain">
+    <div>
+      <h1>La carte du Lodge</h1>
+      <p class="chapeau">Cuisine de brasserie, pâtes artisanales Mil'pat, desserts maison et glaces Pagotini. Les asperges et les fraises de Wépion y entrent avec la saison. Une table, une addition.</p>
+    </div>
+    <div class="ouverture__arche arche arche--grain passage">
+      <Picture src={viande} formats={['avif', 'webp']} widths={[360, 540, 720, 1067, 1600]} sizes="(max-width: 860px) 78vw, 520px"
+        alt="Assiette noire garnie d'une viande et de légumes, verres à vin sur la table" loading="eager" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="section fond-ambre" aria-labelledby="sugg-titre">
+    <div class="serre ardoise">
+      <h2 id="sugg-titre">À l'ardoise en ce moment</h2>
+      <ul>
+        {suggestions.plats.map((p) => <li><span class="nom">{p.nom}</span><span class="px">{prix(p.prix)}</span>{p.description && <p class="desc">{texte(p.description)}</p>}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section fond-toile imposte" aria-labelledby="sel-titre">
+    <div class="serre">
+      <h2 id="sel-titre">Par où commencer la lecture</h2>
+      <div class="selection">
+        <figure>
+          <div class="arche"><Picture src={panee} formats={['avif', 'webp']} widths={[320, 480, 720, 1067]} sizes="(max-width: 860px) 72vw, 400px" alt="Viande panée dorée, petite salade et tomate cerise, sauce en ramequin" loading="lazy" /></div>
+          <figcaption><a href="#viandes">Viandes et tartares</a><p class="doux">Boulettes, vol-au-vent, quatre tartares, de {prix(Math.min(...pxViandes))} à {prix(Math.max(...pxViandes))}.</p></figcaption>
+        </figure>
+        <figure>
+          <div class="arche"><Picture src={dessert} formats={['avif', 'webp']} widths={[320, 480, 720, 1067]} sizes="(max-width: 860px) 72vw, 400px" alt="Dessert meringué et boule de glace sur une crème, assiette blanche" loading="lazy" /></div>
+          <figcaption><a href="#sucre">Desserts et glaces</a><p class="doux">Desserts maison, glaces Pagotini, crêpes et gaufres.</p></figcaption>
+        </figure>
+        <figure>
+          <div class="arche baie baie--seule"><p class="baie__texte"><span>Mil'pat</span> pâtes artisanales</p></div>
+          <figcaption><a href="#mer">Poissons et pâtes</a><p class="doux">Pâtes Mil'pat de {prix(Math.min(...pxPates))} à {prix(Math.max(...pxPates))}, truite d'Annevoie.</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-toile" aria-labelledby="carte-titre" id="carte-complete">
+    <div class="serre">
+      <h2 id="carte-titre" class="sr">Toute la carte</h2>
+      <div class="carte-complete">
+        <nav class="index" aria-label="Familles de la carte">
+          <p class="index__titre etiquette">Familles</p>
+          <ol>
+            {familles.map((f) => <li><a href={`#${f.id}`} data-index={f.id}><span class="claveau" aria-hidden="true"></span>{f.nom}</a></li>)}
+          </ol>
+        </nav>
+        <div>
+          <div class="filtre" data-filtre hidden>
+            <label for="cherche">Chercher un plat ou un ingrédient</label>
+            <input id="cherche" type="search" placeholder="burrata, tartare, fraises…" autocomplete="off" />
+            <span class="filtre__etat" aria-live="polite" data-filtre-etat></span>
+          </div>
+          {familles.map((f, i) => (
+            <details class="famille" id={f.id} open={i === 0} data-famille>
+              <summary><span class="claveau" aria-hidden="true"></span><h2>{f.nom}</h2><span class="compte">{compte(f)} lignes</span><span class="bascule" aria-hidden="true"></span></summary>
+              <div class="rubriques">
+                {f.rubriques.map((r) => (
+                  <section class="rubrique" data-rubrique>
+                    <h3>{nomRubrique(r)}</h3>
+                    {r === boissons && <p class="desc doux">Une sélection. Sur place : eaux, softs, cafés Delahaut, bières, apéritifs, cocktails, mocktails, gins, whiskies et vins.</p>}
+                    <ul>
+                      {rubrique(r).plats.map((p) => (
+                        <li class="plat" data-plat><span class="nom">{p.nom}</span><span class="px">{prix(p.prix)}</span>{p.description && <p class="desc">{desc(r, p.description)}</p>}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-toile" aria-labelledby="appel-titre">
+    <div class="serre appel">
+      <div>
+        <h2 id="appel-titre">Le tartare se commande à table, la table se réserve ici</h2>
+        <p class="doux">Réservation en ligne sur Barestho.</p>
+      </div>
+      <div class="appel__actions">
+        <a class="commande commande--pleine commande--grande" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const familles = [...document.querySelectorAll<HTMLDetailsElement>('[data-famille]')];
+  const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-index]')].map((a) => [a.dataset.index!, a]));
+  // Index : ouvrir la famille visée.
+  liens.forEach((a, id) => a.addEventListener('click', () => { const f = document.getElementById(id) as HTMLDetailsElement | null; if (f) f.open = true; }));
+  document.querySelectorAll<HTMLAnchorElement>('.selection a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
+    const f = document.getElementById(a.hash.slice(1)) as HTMLDetailsElement | null; if (f) f.open = true;
+  }));
+  // Rubrique active (IntersectionObserver) : un seul lien actif.
+  const visibles = new Map<string, number>();
+  const marque = () => {
+    let best = ''; let top = Infinity;
+    for (const f of familles) { const r = f.getBoundingClientRect(); if (r.bottom > 160 && r.top < top && !f.hidden) { top = r.top; best = f.id; } }
+    liens.forEach((a, id) => { a.classList.toggle('est-actif', id === best); if (id === best) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    const actif = liens.get(best);
+    if (actif && matchMedia('(max-width: 860px)').matches) actif.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => visibles.set(e.target.id, e.intersectionRatio)); marque(); }, { threshold: [0, 0.2, 0.6, 1] });
+  familles.forEach((f) => io.observe(f));
+  addEventListener('scroll', () => requestAnimationFrame(marque), { passive: true });
+  marque();
+
+  // Filtre (le contenu complet reste lisible sans JS : le champ n'apparaît qu'avec JS).
+  const zone = document.querySelector<HTMLElement>('[data-filtre]')!;
+  const champ = zone.querySelector('input')!;
+  const etat = zone.querySelector<HTMLElement>('[data-filtre-etat]')!;
+  zone.hidden = false;
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ouvertes = new Set(familles.filter((f) => f.open));
+  champ.addEventListener('input', () => {
+    const q = norm(champ.value.trim());
+    let n = 0;
+    for (const f of familles) {
+      let nf = 0;
+      f.querySelectorAll<HTMLElement>('[data-rubrique]').forEach((r) => {
+        let nr = 0;
+        r.querySelectorAll<HTMLElement>('[data-plat]').forEach((p) => { const ok = !q || norm(p.textContent || '').includes(q); p.hidden = !ok; if (ok) nr++; });
+        r.hidden = nr === 0; nf += nr;
+      });
+      f.hidden = nf === 0; n += nf;
+      f.open = q ? nf > 0 : ouvertes.has(f);
+    }
+    etat.textContent = q ? (n ? `${n} ligne${n > 1 ? 's' : ''}` : 'Aucun plat') : '';
+  });
+</script>
