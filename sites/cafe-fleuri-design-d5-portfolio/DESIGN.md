@@ -160,7 +160,7 @@ Fonds de section : 3 au plus (citron, rose, émail). Contrastes mesurés : encre
 
 Deux voix (R8). Affiche : Big Shoulders Display 800, capitales, pour les plaques, les noms de plats, les étiquettes. Lecture : Literata, pour tout le texte courant, les descriptions et les prix (chiffres tabulaires dans les listes). Polices auto-hébergées en woff2, sous-ensemble latin + français, 4 fichiers, 57,6 Ko au total, préchargées (affiche + lecture 400). `font-display: swap`, repli `Arial Narrow`/`Georgia` aux métriques proches.
 
-Échelle : 168 px (une seule fois par page, jamais identique d'une page à l'autre : nom sur l'accueil, « 38 » sur la maison, numéro de téléphone sur infos, « 404 »), 88 px (h1 des pages intérieures), 48 px (noms de plats, h2), 20 px (étiquettes), 18 px (lecture). Mesure 62ch au plus.
+Échelle : affiche extrême, une seule fois par page et jamais le même objet d'une page à l'autre (nom sur la plaque d'accueil à 19,6vw, soit 282 px à 1440 ; « 38 » commémoratif sur la maison, numéro de téléphone sur infos et « 404 », 168 px), 88 px (h1 des pages intérieures), 48 px (noms de plats, h2), 20 px (étiquettes), 18 px (lecture). Mesure 62ch au plus.
 
 ## Layout
 
@@ -184,7 +184,7 @@ Grille 12 colonnes fluide, gouttière 24 px, marges `clamp(20px, 5vw, 72px)`. Pa
 | Maison | Fait maison | 4 préparations | Ledger (rangées étiquette/valeur) |
 | Maison | Fin | appel | Appel propre à la page |
 | Infos | Ouverture | adresse | Plaque de rue = h1 |
-| Infos | Le plan | accès | **Plan stylisé de la rue, n° 38 marqué** (exclusive) |
+| Infos | Le plan | accès | **Plan stylisé de la rue en HTML/CSS (façades, chaussée, plaque 38)** (exclusive) |
 | Infos | Appeler | téléphone, horaires | Numéro en très grand (unique sur le site) + phrase horaires |
 | Infos | Fin | itinéraire | Appel propre à la page |
 
@@ -221,7 +221,7 @@ Système de l'objet (R1), présent sur chaque page :
 4. **Fossé** (`.fosse`) : découpe en creux du bord haut d'une section ; un changement de fond par page au moins.
 5. **Transition plaque** : élément partagé entre pages.
 
-Autres : bouton d'appel (pilule framboise, icône téléphone), ledger, pied du restaurant (adresse, horaires en une ligne, téléphone, action, pages) au-dessus du pied KYW inchangé.
+Autres : bouton d'appel (pilule framboise pleine, icône téléphone ; en-tête : même pilule au contour framboise, pour garder une seule action pleine par écran), ledger, note Google dite en phrase, pied du restaurant sur fond émail (adresse, horaires en une ligne, téléphone, action, pages) au-dessus du pied KYW inchangé.
 
 ### Photos (design-imagery-photography, R5 à R7)
 - Inventaire : `photos/index.json` = `[]`. Aucune photo à classer, aucune écartée, aucun emplacement photo. Table photo → emplacement : vide.
