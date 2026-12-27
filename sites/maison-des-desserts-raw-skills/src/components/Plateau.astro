@@ -1,0 +1,24 @@
+---
+// Plateau (R1, composant 3) : la photo posée sur une couronne festonnée dorée, comme l'entremets sur son carton.
+import { Picture } from 'astro:assets';
+interface Props { src?: any; alt?: string; largeur: number; widths?: number[]; sizes?: string; legende?: string; classe?: string; position?: string; priorite?: boolean }
+const { src, alt = '', largeur, widths, sizes, legende, classe = '', position = '50% 50%', priorite = false } = Astro.props;
+const N = 40, R0 = 50, r = 2.6;
+let d = '';
+for (let i = 0; i <= N; i++) {
+  const a = (i / N) * Math.PI * 2;
+  const x = 50 + (R0 - r) * Math.cos(a), y = 50 + (R0 - r) * Math.sin(a);
+  if (i === 0) d += `M${x.toFixed(2)} ${y.toFixed(2)}`;
+  else d += ` A${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+}
+d += 'Z';
+---
+<figure class={`plateau ${classe}`} style={`width:min(100%, ${largeur}px)`}>
+  <svg class="plateau__couronne" viewBox="0 0 100 100" aria-hidden="true"><path d={d} /></svg>
+  {src ? (
+    <Picture src={src} alt={alt} formats={['avif']} fallbackFormat="webp" widths={widths ?? [Math.round(largeur * 0.9), Math.round(largeur * 1.8)].filter((w) => w <= src.width)} sizes={sizes ?? `${largeur}px`} style={`object-position:${position}`} loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : undefined} />
+  ) : (
+    <div class="plateau__fond"><slot /></div>
+  )}
+  {legende && <figcaption class="etiquette etiquette--petite"><span class="etiquette__petit">{legende}</span></figcaption>}
+</figure>

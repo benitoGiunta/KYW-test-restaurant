@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import { Picture } from 'astro:assets';
+import entremets from '../assets/photos/08-patisserie-entremets-rouge.jpg';
+import millefeuille from '../assets/photos/06-patisserie-millefeuille.jpg';
+import salle from '../assets/photos/05-salle-fenetre.jpg';
+import { signatures, offre, boutique } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base titre="La Maison des Desserts · salon de thé et pâtisserie, Namur" description="Salon de thé, pâtisserie, boulangerie et chocolaterie rue Haute Marcelle, dans le vieux Namur. Pâtisserie artisanale depuis 1946." page="accueil">
+  <section class="vitrine ardoise semelle-bas" aria-labelledby="titre-page">
+    <div class="vitrine__photo">
+      <Picture src={entremets} alt="Entremets rond au glaçage rouge, sa carte « La Maison des Desserts » piquée dedans" formats={['avif']} fallbackFormat="webp" widths={[640, 1000, 1400, 2000]} sizes="(max-width: 860px) 100vw, 58vw" loading="eager" fetchpriority="high" />
+    </div>
+    <p class="vitrine__etiquette etiquette pique">
+      <span class="etiquette__nom">Salon de thé, pâtisserie, chocolaterie</span>
+      <span class="etiquette__petit">Rue Haute Marcelle, Namur · depuis 1946</span>
+    </p>
+    <div class="vitrine__texte">
+      <p class="chapeau">Pâtisseries, pains et pralines faits par les équipes de la maison, servis au salon ou emportés du comptoir.</p>
+      <p class="vitrine__actions">
+        <a class="bouton bouton--principal" href={boutique} rel="noopener">Commander en ligne<span aria-hidden="true"> ↗</span><span class="sr"> (boutique de la maison, retrait en magasin)</span></a>
+        <a class="lien" href={`${base}salon/`}>Lire la carte du salon</a>
+      </p>
+    </div>
+    <h1 id="titre-page" class="vitrine__titre"><span>La Maison</span> <span>des Desserts</span></h1>
+  </section>
+
+  <section class="signatures papier section" aria-labelledby="t-signatures">
+    <div class="signatures__tete">
+      <h2 id="t-signatures">Au salon, la maison signe ses assiettes</h2>
+      <p>Cinq classiques de la carte, du petit déjeuner au goûter. La carte complète en compte plus d'une centaine.</p>
+    </div>
+    <ol class="signatures__liste">
+      {signatures.map((s, i) => (
+        <li class="sig" style={`--angle:${[-9, 6, -5, 8, -7][i]}deg`}>
+          <span class="sig__nom">{s.nom}</span>
+          {s.description && <span class="sig__desc">{s.description}</span>}
+          <span class="sig__prix etiquette prix">{s.prix}</span>
+        </li>
+      ))}
+    </ol>
+    <Plateau src={millefeuille} alt="Tranche de feuilleté au chocolat, crème et caramel" largeur={460} widths={[460, 920, 1380]} sizes="(max-width: 860px) 80vw, 460px" legende="Une pâtisserie du comptoir" classe="signatures__plateau" />
+  </section>
+
+  <section class="offre glacage section" aria-labelledby="t-offre">
+    <p class="offre__etiquette etiquette pique pique-vue" style="--angle:-6deg">
+      <span class="etiquette__petit">En ce moment au comptoir</span>
+      <span class="offre__nom" id="t-offre">{offre.titre}</span>
+      {offre.plat?.prix && <span class="offre__prix prix">{offre.plat.prix}</span>}
+    </p>
+    <div class="offre__texte">
+      <p>{offre.ligne}</p>
+      <a class="bouton bouton--principal" href={boutique} rel="noopener">Commander pour le retrait<span aria-hidden="true"> ↗</span></a>
+    </div>
+  </section>
+
+  <section class="salon papier section" aria-labelledby="t-salon">
+    <div class="salon__photo">
+      <Picture src={salle} alt="Une table du salon près de la fenêtre, rideaux gris et chaises noires" formats={['avif']} fallbackFormat="webp" widths={[480, 960, 1500]} sizes="(max-width: 860px) 70vw, 420px" />
+    </div>
+    <div class="salon__texte">
+      <h2 id="t-salon">Un salon de thé dans une bâtisse du 17<sup>e</sup> siècle, quartier Saint-Loup</h2>
+      <p>Rue Haute Marcelle, le salon sert le petit déjeuner, la cuisine de midi, puis les crêpes, gaufres et glaces de l'après-midi.</p>
+      <p><a class="lien" href={`${base}maison/`}>Trois générations, une maison</a></p>
+    </div>
+  </section>
+
+  <section class="fin papier section" aria-labelledby="t-fin">
+    <div class="appel">
+      <div>
+        <h2 id="t-fin">Une boîte de pralines, un cramique, un entremets à emporter ?</h2>
+        <p>La boutique en ligne prépare la commande ; vous la retirez rue Haute Marcelle.</p>
+      </div>
+      <a class="bouton bouton--principal" href={boutique} rel="noopener">Commander en ligne<span aria-hidden="true"> ↗</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ——— Scène pleine page : la vitrine ——— */
+  .vitrine {
+    min-height: calc(100svh - 72px); display: grid;
+    grid-template-columns: repeat(12, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px;
+    padding: 0 var(--marge) clamp(48px, 6vh, 72px); overflow: clip;
+    background-color: #2a2928;
+  }
+  .vitrine__photo { grid-column: 5 / -1; grid-row: 1 / -1; margin-right: calc(-1 * var(--marge)); position: relative; z-index: 0; }
+  .vitrine__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%); mask-image: linear-gradient(90deg, transparent 0, #000 16%); }
+  .vitrine__etiquette { grid-column: 1 / 6; grid-row: 1; justify-self: start; margin-top: clamp(40px, 8vh, 88px); --angle: -8deg; --tige: 90px; z-index: 2; max-width: 22rem; }
+  .vitrine__etiquette .etiquette__nom { font-size: 1.75rem; }
+  .vitrine__texte { grid-column: 1 / 6; grid-row: 2; margin-top: 96px; z-index: 2; }
+  .vitrine__texte .chapeau { color: #ece6dc; max-width: 30ch; }
+  .vitrine__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 26px; }
+  .vitrine__titre {
+    grid-column: 1 / -1; grid-row: 4; z-index: 2; align-self: end;
+    font-size: clamp(3.5rem, 10.6vw, 9.5rem); line-height: 0.86; color: var(--color-papier);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+  }
+  .vitrine__titre span { display: block; }
+  .vitrine__titre span + span { padding-left: 0.62em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .vitrine__photo :global(img) { animation: poser 900ms var(--ease-out) both; }
+    .vitrine__etiquette { animation: piquer 640ms var(--ease-out) 220ms both; }
+    .vitrine__titre span { animation: monter 760ms var(--ease-out) both; }
+    .vitrine__titre span + span { animation-delay: 90ms; }
+  }
+  @keyframes poser { from { transform: scale(1.05); } }
+  @keyframes monter { from { transform: translateY(0.35em); } }
+
+  @media (max-width: 860px) {
+    .vitrine { min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto; padding-bottom: 44px; }
+    .vitrine__photo { grid-column: 1; grid-row: 1; margin: 0 calc(-1 * var(--marge)); height: 46svh; }
+    .vitrine__photo :global(img) { object-position: 52% 40%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+    .vitrine__titre { grid-row: 2; grid-column: 1; margin-top: -0.7em; font-size: clamp(3.4rem, 15vw, 4.5rem); }
+    .vitrine__titre span + span { padding-left: 0.4em; }
+    .vitrine__texte { grid-row: 3; grid-column: 1; margin-top: 16px; }
+    .vitrine__texte .chapeau { font-size: 1.0625rem; margin-bottom: 0; }
+    .vitrine__actions { margin-top: 18px; }
+    .vitrine__etiquette { grid-row: 4; grid-column: 1; align-self: start; margin-top: 32px; --tige: 0px; --angle: -4deg; max-width: 19rem; }
+    .vitrine__etiquette .etiquette__nom { font-size: 1.125rem; }
+  }
+
+  /* ——— Signatures ——— */
+  .signatures { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding-top: clamp(104px, 11vw, 168px); }
+  .signatures__tete { grid-column: 1 / 8; margin-bottom: 40px; }
+  .signatures__tete h2 { max-width: 16ch; margin-bottom: 18px; }
+  .signatures__tete p { color: var(--color-encre-douce); }
+  .signatures__liste { grid-column: 1 / 8; display: grid; gap: 6px; counter-reset: none; padding: 0; list-style: none; }
+  .sig {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 28px;
+    padding: 22px 0 24px; border-top: 1px solid #d9d1c4;
+  }
+  .sig__nom { font-family: var(--font-affiche), Georgia, serif; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.3; transition: transform var(--t-survol) var(--ease-out), color var(--t-survol) ease; }
+  .sig__desc { grid-column: 1; color: var(--color-encre-douce); margin-top: 6px; font-size: 1rem; }
+  .sig__prix { grid-column: 2; grid-row: 1 / span 2; font-size: 1.0625rem; font-weight: 600; padding: 0.55em 0.85em; transition: transform var(--t-survol) var(--ease-out), box-shadow var(--t-survol) ease; }
+  /* Interaction signature « piquer » : l'étiquette se redresse et s'enfonce. */
+  .sig:hover .sig__prix { transform: translateY(3px) rotate(0deg); box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+  .sig:hover .sig__nom { transform: translateX(6px); color: var(--color-glacage); }
+  :global(.signatures__plateau) { grid-column: 9 / -1; grid-row: 1 / span 2; align-self: center; justify-self: end; }
+  @media (max-width: 860px) {
+    .signatures { grid-template-columns: 1fr; }
+    .signatures__tete, .signatures__liste { grid-column: 1; }
+    :global(.signatures__plateau) { grid-column: 1; grid-row: auto; justify-self: center; width: min(78vw, 320px) !important; margin-top: 40px; }
+    .sig { column-gap: 16px; }
+  }
+
+  /* ——— Offre du moment ——— */
+  .offre { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; padding-block: clamp(88px, 9vw, 136px) clamp(120px, 11vw, 168px); }
+  .offre__etiquette { justify-self: center; --tige: 110px; padding: 1.4em 2em 1.5em; text-align: center; }
+  .offre__nom { display: block; font-family: var(--font-affiche), Georgia, serif; font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1; margin: 10px 0 12px; }
+  .offre__prix { font-size: 1.25rem; font-weight: 600; }
+  .offre__texte p { font-size: 1.25rem; max-width: 26ch; }
+  @media (max-width: 860px) { .offre { grid-template-columns: 1fr; } .offre__etiquette { --tige: 60px; } }
+
+  /* ——— Salon ——— */
+  .salon { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: end; padding-bottom: 40px; }
+  .salon__photo { grid-column: 2 / 6; }
+  .salon__photo :global(img) { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; filter: saturate(0.92) sepia(0.06); }
+  .salon__texte { grid-column: 7 / 12; padding-bottom: 24px; }
+  .salon__texte h2 { margin-bottom: 24px; }
+  @media (max-width: 860px) { .salon { grid-template-columns: 1fr; } .salon__photo, .salon__texte { grid-column: 1; } .salon__photo { width: 78%; margin-bottom: 32px; } }
+
+  .fin { padding-top: 56px; }
+</style>

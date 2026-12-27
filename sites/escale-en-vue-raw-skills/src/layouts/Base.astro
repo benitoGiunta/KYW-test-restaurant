@@ -1,0 +1,100 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { resto, saison } from '../data.js';
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canon = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+const nav = [
+  { cle: 'accueil', href: base, txt: 'Accueil' },
+  { cle: 'carte', href: `${base}la-carte/`, txt: 'La carte' },
+  { cle: 'esprit', href: `${base}l-esprit/`, txt: 'L’esprit' },
+  { cle: 'infos', href: `${base}infos/`, txt: 'Infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom,
+  description: resto.positionnement, image: ogImage, url: resto.siteActuel,
+  telephone: '+32 493 46 79 71', email: resto.email, servesCuisine: 'Petites assiettes saisonnières',
+  acceptsReservations: true,
+  address: { '@type': 'PostalAddress', streetAddress: resto.rue, postalCode: resto.cp, addressLocality: 'Dave (Namur)', addressCountry: 'BE' },
+  sameAs: [resto.facebook, resto.instagram],
+  openingHoursSpecification: [
+    { d: ['Thursday'], o: '17:30', c: '20:30' }, { d: ['Friday'], o: '17:30', c: '21:30' },
+    { d: ['Saturday'], o: '11:30', c: '21:30' }, { d: ['Sunday'], o: '11:30', c: '17:00' },
+  ].map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.d, opens: h.o, closes: h.c, validFrom: '2026-06-19', validThrough: '2026-09-06' })),
+};
+const titreComplet = page === 'accueil' ? `${resto.nom} · terrasse avec vue à Dave` : `${titre} · ${resto.nom}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canon} />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <link rel="preload" href={`${base}fonts/amatic.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/figtree.woff2`} as="font" type="font/woff2" crossorigin />
+  <meta name="theme-color" content="#A8D7F9" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={resto.nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canon} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Escale en Vue !, terrasse au parasol rouge devant la vallée, à Dave" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style is:inline set:html={`@font-face{font-family:"Amatic SC";font-weight:700;font-style:normal;font-display:swap;src:url(${base}fonts/amatic.woff2) format("woff2")}@font-face{font-family:"Figtree";font-weight:300 900;font-style:normal;font-display:swap;src:url(${base}fonts/figtree.woff2) format("woff2")}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={base} aria-label={`${resto.nom}, accueil`}>
+      <img src={`${base}logo-escale.png`} width="512" height="512" alt="" class="entete__logo" />
+      <span class="entete__nom">Escale en Vue !</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} class="lien-nav" aria-current={n.cle === page ? 'page' : undefined}>{n.txt}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="pied__haut">
+      <p class="pied__nom">Escale en Vue !</p>
+      <div class="pied__bloc">
+        <p>{resto.rue}<br />{resto.cp} {resto.commune}</p>
+        <a class="lien" href={resto.itineraire} rel="noopener" target="_blank">Itinéraire<span class="externe" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <div class="pied__bloc">
+        <p>Saison {saison.annee}, du {saison.debutTexte} au {saison.finTexte}, du jeudi soir au dimanche{saison.enCours ? '.' : ' : terminée.'}</p>
+        <a class="lien" href={resto.telLien}>{resto.telephone}</a>
+        <a class="lien" href={`mailto:${resto.email}`}>{resto.email}</a>
+      </div>
+      <div class="pied__bloc">
+        <a class="lien" href={resto.facebook} rel="noopener" target="_blank">Facebook<span class="externe" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+        <a class="lien" href={resto.instagram} rel="noopener" target="_blank">Instagram<span class="externe" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <ul class="pied__pages">
+        {nav.map((n) => <li><a class="lien" href={n.href}>{n.txt}</a></li>)}
+      </ul>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>

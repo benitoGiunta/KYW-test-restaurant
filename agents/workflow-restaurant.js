@@ -1,10 +1,10 @@
 export const meta = {
   name: 'refonte-restaurant',
-  description: 'Refonte d un restaurant en 3 variantes, version sobre (01/11) : agents courts, captures par Haiku, révision ciblée',
+  description: 'Refonte d un restaurant en 4 variantes (approche 9 : portfolio, awwwards, legacy, raw-skills), version sobre : agents courts, captures par Haiku, révision ciblée',
   whenToUse: 'Lancer avec args = { slug, phase? } pour un restaurant présent dans data/restaurants.json (mode d emploi : agents/production/)',
   phases: [
     { title: 'Recherche', detail: 'dossier client complet (site actuel, photos, faits)' },
-    { title: 'Construction', detail: '3 agents courts par variante : structure, motion, QA' },
+    { title: 'Construction', detail: '3 agents courts par variante : structure, motion, QA (raw-skills : direction du lieu, mouvement signé, contrôle R1-R20)' },
     { title: 'Captures', detail: 'shoot + audit par Haiku, résumé QA-<étape>.md' },
     { title: 'Revue', detail: 'texte + fonctionnel, par variante' },
     { title: 'Révision', detail: 'corrections ciblées puis re-revue' },
@@ -18,23 +18,26 @@ export const meta = {
 // longue ; les captures complètes sont faites par un agent Haiku avant l'agent qui les exploite.
 const slug = typeof args === 'string' ? args : args?.slug
 if (!slug) throw new Error('args.slug manquant')
-const variantes = args?.variantes || ['portfolio', 'awwwards', 'legacy']
+// Approche 9 (27/12/2026) : 4e variante raw-skills (harnais « D5 » de la R&D design du lot 2, agents/variante-raw-skills/).
+const variantes = args?.variantes || ['portfolio', 'awwwards', 'legacy', 'raw-skills']
 const passesMax = args?.passesMax || 2
 const ROOT = '/home/user/KYW-test-restaurant'
-const prompts = { portfolio: 'variante-portfolio', awwwards: 'variante-awwwards', legacy: 'variante-legacy' }
+const prompts = { portfolio: 'variante-portfolio', awwwards: 'variante-awwwards', legacy: 'variante-legacy', 'raw-skills': 'variante-raw-skills' }
 // Test D (01/11) : effort medium pour construction phases 1 et 3 et révisions ; low pour captures et publication.
 // Test C (01/11) : construction de la variante legacy sur Sonnet 5.5 ; portfolio et awwwards restent sur Opus.
 // Test H (01/11) : construction portfolio et révisions sur Sonnet 5.5 ; awwwards reste sur Opus (témoin).
-const MODELE_BUILD = { portfolio: 'sonnet', awwwards: 'opus', legacy: 'sonnet' }
+const MODELE_BUILD = { portfolio: 'sonnet', awwwards: 'opus', legacy: 'sonnet', 'raw-skills': 'opus' }
+// Raw skills (approche 9) : direction et système (1) et mouvement (2) sur Opus, comme en R&D ; contrôle et QA (3) sur Sonnet.
+const RAW_PAR_PHASE = { 1: 'opus', 2: 'opus', 3: 'sonnet' }
 // Test I (06/11) : awwwards phases 1 (structure) et 3 (QA) sur Sonnet, phase 2 (animations) sur Opus.
 // Garde-fou : si la revue 1 awwwards du restaurant 7 relève plus de F0+F1 qu'au restaurant 6 (2), ou s'il reste un F0/F1 en fin de cycle, remettre AWWWARDS_PAR_PHASE à null.
 const AWWWARDS_PAR_PHASE = { 1: 'sonnet', 2: 'opus', 3: 'sonnet' }
-const modeleBuild = (v, n) => (v === 'awwwards' && AWWWARDS_PAR_PHASE ? AWWWARDS_PAR_PHASE[n] : MODELE_BUILD[v])
+const modeleBuild = (v, n) => (v === 'awwwards' && AWWWARDS_PAR_PHASE ? AWWWARDS_PAR_PHASE[n] : v === 'raw-skills' ? RAW_PAR_PHASE[n] : MODELE_BUILD[v])
 const MODELE_REVISION = 'sonnet'
-const PORTS = { portfolio: 4501, awwwards: 4502, legacy: 4503 }
+const PORTS = { portfolio: 4501, awwwards: 4502, legacy: 4503, 'raw-skills': 4504 }
 
 // Test A (01/11) : awwwards et legacy lisent commun.md + phase-N.md au lieu du prompt complet ; portfolio garde le sien.
-const promptPhase = (v, n) => (v === 'awwwards' || v === 'legacy') ? [`agents/variante-${v}/commun.md`, `agents/variante-${v}/phase-${n}.md`] : undefined
+const promptPhase = (v, n) => (v === 'awwwards' || v === 'legacy' || v === 'raw-skills') ? [`agents/variante-${v}/commun.md`, `agents/variante-${v}/phase-${n}.md`] : undefined
 // Phase de mesure (args.phase, ex. « test ») : ajoutée à la ligne d'identification pour séparer développement et test des agents.
 const PHASE = args?.phase ? ` · Phase : ${args.phase}` : ''
 // Mode figé (args.lecons === false, phase de test) : aucun agent ne modifie agents/ ; les leçons sont seulement proposées

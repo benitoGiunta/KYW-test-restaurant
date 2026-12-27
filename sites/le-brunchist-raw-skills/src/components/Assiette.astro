@@ -1,0 +1,20 @@
+---
+/**
+ * Assiette : composant n° 1 du système (marli festonné à godrons, aile imprimée, bassin).
+ * Le marli parlant (composant n° 2) écrit un texte réel en couronne.
+ * Props : couronne (texte du marli), uid (identifiant unique du chemin), tete (élément partagé de transition), classe.
+ */
+interface Props { couronne: string; uid: string; tete?: boolean; classe?: string; tourne?: boolean; tour?: number }
+const { couronne, uid, tete = false, classe = '', tourne = true, tour: angle } = Astro.props;
+// Le texte est répété pour remplir le tour complet du marli.
+const tour = `${couronne} · `.repeat(Math.max(1, Math.min(Math.round(84 / (couronne.length + 3)), Math.floor(92 / (couronne.length + 3)))));
+---
+<div class:list={['assiette', classe, { 'assiette--tete': tete }]} data-assiette style={angle !== undefined ? `--tour:${angle}deg` : undefined}>
+  <div class="assiette__corps">
+    <svg class:list={['assiette__couronne', { 'assiette__couronne--scroll': tourne }]} viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+      <defs><path id={`marli-${uid}`} d="M500 500m-334 0a334 334 0 1 1 668 0a334 334 0 1 1-668 0" /></defs>
+      <text><textPath href={`#marli-${uid}`} textLength="2090" lengthAdjust="spacing">{tour}</textPath></text>
+    </svg>
+    <div class="assiette__bassin"><slot /></div>
+  </div>
+</div>

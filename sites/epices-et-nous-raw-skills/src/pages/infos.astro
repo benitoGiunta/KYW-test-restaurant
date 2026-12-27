@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Oculus from '../components/Oculus.astro';
+import { Picture } from 'astro:assets';
+import facade from '../assets/photos/13-facade.jpg';
+import table from '../assets/photos/04-table-verres.jpg';
+import { donnees as d, horaires, adresse, itineraire, telHref, telAffiche, reserver, facebook } from '../site.js';
+
+// Rosace : les sept jours posés sur l'anneau de la pastille.
+const rosace = horaires.map((h, i) => {
+  const a = (-90 + i * (360 / 7)) * (Math.PI / 180);
+  return { ...h, x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) };
+});
+---
+<Base titre="Infos pratiques · Épices & Nous, Erpent" description="Horaires, adresse et réservation d'Épices & Nous, chaussée de Marche 561 à Erpent (Namur)." page="infos">
+  <section class="ouverture ouverture--infos" aria-labelledby="titre-page">
+    <div class="infos-tete">
+      <span class="onglet" aria-hidden="true"></span>
+      <h1 id="titre-page" class="titre-page vt-titre">Chaussée de Marche 561, à Erpent</h1>
+      <p class="infos-tete__adresse">{d.adresse.cp} {d.adresse.commune}</p>
+      <p class="infos-tete__liens">
+        <a class="lien lien--fort" href={itineraire} rel="noopener" target="_blank">Itinéraire<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a>
+      </p>
+      <p class="infos-tete__repere">Repérez le totem brun aux pastilles orange devant la maison.</p>
+    </div>
+    <figure class="infos-facade vt-oculus">
+      <Picture src={facade} alt="Façade d'Épices & Nous : maison basse à l'œil-de-bœuf, totem brun « épices & nous Restaurant » à droite" widths={[360, 560, 853, 1280]} sizes="(min-width: 1024px) 460px, 90vw" formats={['avif', 'webp']} fallbackFormat="jpg" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="horaires enduit" aria-labelledby="horaires-titre">
+    <h2 id="horaires-titre" class="titre horaires__titre">Le midi du mardi au vendredi, le soir jusqu'au samedi</h2>
+    <div class="rosace" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <circle class="rosace__cercle" cx="50" cy="50" r="40" pathLength="100" />
+        {rosace.map((j) => (
+          <g class={`rosace__jour${j.ferme ? ' rosace__jour--ferme' : ''}`} data-jour={j.jour}>
+            <circle cx={j.x.toFixed(2)} cy={j.y.toFixed(2)} r="6.2" />
+            <text x={j.x.toFixed(2)} y={(j.y + 1.6).toFixed(2)} text-anchor="middle">{j.court}</text>
+          </g>
+        ))}
+      </svg>
+      <p class="rosace__centre">5 jours<br />sur 7</p>
+    </div>
+    <table class="semaine">
+      <caption class="sr">Horaires d'ouverture</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((h) => (
+          <tr data-jour={h.jour} class={h.ferme ? 'semaine__ferme' : ''}>
+            <th scope="row">{h.jour.charAt(0).toUpperCase() + h.jour.slice(1)}</th>
+            {h.ferme ? <td colspan="2">Fermé</td> : <><td>{h.midi ?? '—'}</td><td>{h.soir ?? '—'}</td></>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="acces" aria-labelledby="acces-titre">
+    <h2 id="acces-titre" class="titre acces__titre">Sur la chaussée de Marche, à Erpent</h2>
+    <div class="plan" role="img" aria-label="Plan stylisé : Épices & Nous au numéro 561 de la chaussée de Marche, à Erpent">
+      <svg viewBox="0 0 600 340" focusable="false" aria-hidden="true">
+        <path class="plan__route" d="M-20 300 C 160 250, 300 190, 620 60" />
+        <path class="plan__axe" d="M-20 300 C 160 250, 300 190, 620 60" />
+        <text class="plan__nom" x="70" y="250" transform="rotate(-17 70 250)">Chaussée de Marche</text>
+        <g transform="translate(318 168)">
+          <rect class="plan__fut" x="-7" y="-78" width="14" height="78" />
+          <rect class="plan__onglet" x="2" y="-78" width="5" height="7" />
+          <circle class="plan__pastille" cx="0" cy="-46" r="16" />
+          <circle class="plan__point" cx="0" cy="-46" r="4" />
+        </g>
+        <text class="plan__num" x="346" y="128">561</text>
+        <text class="plan__lieu" x="346" y="152">Épices &amp; Nous</text>
+        <text class="plan__commune" x="470" y="300">Erpent</text>
+      </svg>
+    </div>
+    <p class="acces__texte"><a class="lien" href={itineraire} rel="noopener" target="_blank">Ouvrir l'itinéraire depuis votre position<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a></p>
+  </section>
+
+  <section class="contact" aria-labelledby="contact-titre">
+    <div class="contact__texte">
+      <h2 id="contact-titre" class="titre">Une table, par téléphone ou en ligne</h2>
+      <p class="contact__tel"><a class="tel-geant" href={telHref}>{telAffiche}</a></p>
+      <p class="contact__actions">
+        <a class="bouton" href={reserver} rel="noopener" target="_blank">Réserver en ligne<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a>
+        <a class="lien" href={facebook} rel="noopener" target="_blank">Suivre la maison sur Facebook<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvelle fenêtre)</span></a>
+      </p>
+    </div>
+    <Oculus src={table} alt="Table dressée, verres et serviette pliée, dans la pénombre de la salle" sizes="(min-width: 1024px) 420px, 70vw" widths={[300, 460, 820, 1225]} position="60% 50%" classe="contact__oculus" points={7} />
+  </section>
+</Base>

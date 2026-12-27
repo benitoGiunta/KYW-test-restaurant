@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import braises from '../assets/braises.jpg';
+import { d, prix, reservation, tel, telHref, trouverPlat, formuleMidi } from '../lib/donnees';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const vedettes = [
+  { plat: trouverPlat('Tawook'), mot: 'poulet, toum' },
+  { plat: trouverPlat('Kefta'), mot: 'agneau, shakshouka' },
+  { plat: trouverPlat('Magret de canard'), mot: 'jus réduit à la grenade' },
+];
+---
+<Base page="accueil" titre="Tariki · cuisine levantine au feu de bois à Namur" description="Tariki, restaurant levantin au feu de bois à Namur : grillades au charbon, mezzés à partager, formule midi. Réservation en ligne ou au +32 492 92 18 39.">
+  <section class="scene charbon dechire vers-papier" aria-labelledby="titre-accueil">
+    <div class="scene__flamme flamme flamme--vt entree-flamme">
+      <Picture src={braises} formats={['avif', 'webp']} widths={[760, 1280, 1920]} sizes="(min-width: 900px) 1600px, 1000px" alt="Braises rougeoyantes et flammes sur le bois, vues à travers la flamme du logo Tariki" loading="eager" fetchpriority="high" />
+    </div>
+    <p class="scene__baseline entree" style="--i:0">{d.baseline}</p>
+    <h1 id="titre-accueil" class="scene__titre entree" style="--i:1">Tariki</h1>
+    <div class="scene__texte">
+      <p class="scene__chapeau entree" style="--i:2">Cuisine levantine au feu de bois, rue de l'Ouvrage à&nbsp;Namur. Grillades au charbon et mezzés à partager.</p>
+      <div class="scene__actions entree" style="--i:3">
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+        <a href={`${base}carte/`}>Lire la carte</a>
+      </div>
+    </div>
+    <span class="onglet scene__onglet" aria-hidden="true">Feu</span>
+  </section>
+
+  <section class="section papier braise-feuille dechire vers-ocre" aria-labelledby="titre-feu">
+    <div class="braise-feuille__tete">
+      <h2 id="titre-feu">Ce que la braise prépare</h2>
+      <span class="onglet">Soir</span>
+    </div>
+    <ul class="affiche">
+      {vedettes.map(({ plat, mot }) => plat && (
+        <li class="affiche__ligne">
+          <svg class="picto" aria-hidden="true"><use href="#picto-flamme" /></svg>
+          <span class="affiche__nom">{plat.nom}</span>
+          <span class="affiche__mot">{mot}</span>
+          <span class="affiche__prix num">{prix(plat.prix)}</span>
+        </li>
+      ))}
+      {formuleMidi && (
+        <li class="affiche__ligne affiche__ligne--midi">
+          <span class="onglet onglet--ligne" aria-hidden="true">Midi</span>
+          <span class="affiche__nom">Formule midi</span>
+          <span class="affiche__mot">sandwich, accompagnement, baklava</span>
+          <span class="affiche__prix num">{prix(formuleMidi.prix)}</span>
+        </li>
+      )}
+    </ul>
+    <p class="braise-feuille__lien"><a href={`${base}carte/`}>Toute la carte, du houmous au baklava</a></p>
+  </section>
+
+  <section class="section ocre route dechire vers-charbon" aria-labelledby="titre-route">
+    <h2 id="titre-route" class="route__titre">De la Syrie à la rue de l'Ouvrage</h2>
+    <ol class="route__etapes" aria-label="Le chemin de Tariki">
+      <li>Syrie</li><li>Liban</li><li>Turquie</li><li>Grèce</li><li>Belgique</li>
+    </ol>
+    <p class="route__texte">Après Bayti et Bayti le Comptoir, Tariki ouvre un nouveau chapitre autour du feu. <a href={`${base}chemin/`}>Le chemin en entier</a></p>
+  </section>
+
+  <section class="section charbon" aria-labelledby="titre-appel">
+    <div class="appel">
+      <h2 id="titre-appel">Gardez-vous une place près du feu</h2>
+      <div class="appel__actions">
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+        <p class="appel__tel">ou par téléphone au <a href={telHref}>{tel}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .scene {
+    position: relative;
+    min-height: calc(100svh - var(--entete-h));
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 24px;
+    padding: 40px var(--marge) 72px;
+    overflow: hidden;
+  }
+  .scene__flamme {
+    grid-column: 6 / 12; grid-row: 1 / -1;
+    height: min(720px, calc(100svh - var(--entete-h) - 60px));
+    width: auto; justify-self: center; align-self: center;
+  }
+  .scene__flamme :global(img) { object-position: 46% 62%; }
+  .scene__baseline { grid-column: 1 / 6; grid-row: 1; font: 400 26px/1.15 var(--font-affiche-md), serif; color: var(--color-ocre); max-width: 22ch; z-index: 1; margin: 24px 0 0; font-size: 32px; }
+  .scene__titre {
+    grid-column: 1 / -1; grid-row: 2; align-self: center; z-index: 3;
+    font: 400 clamp(110px, 17.5vw, 260px)/var(--leading-affiche-xl) var(--font-affiche-xl), serif;
+    letter-spacing: var(--tracking-affiche-xl);
+    color: var(--color-papier);
+    margin-left: -0.04em;
+    text-shadow: 0 0 60px rgba(20, 16, 12, .55);
+  }
+  .scene__texte { grid-column: 1 / 7; grid-row: 3 / 5; align-self: end; z-index: 3; }
+  .scene__chapeau { font-size: 22px; line-height: 1.45; max-width: 36ch; }
+  .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+  .scene__onglet { position: absolute; right: calc(var(--marge) / 2.4); top: 48px; }
+
+  .braise-feuille__tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 48px; }
+  .braise-feuille__tete h2 { font-size: clamp(44px, 6vw, 88px); line-height: .95; max-width: 11ch; }
+  .affiche { border-top: 1.5px solid var(--color-encre); }
+  .affiche__ligne {
+    display: grid; grid-template-columns: 56px minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: baseline; gap: 24px;
+    padding: 26px 0; border-bottom: 1px solid rgba(21, 24, 26, .35);
+  }
+  .affiche .picto { width: 30px; height: 42px; align-self: center; }
+  .affiche__nom { font: 400 clamp(36px, 4.4vw, 64px)/1 var(--font-affiche-lg), serif; }
+  .affiche__mot { font-size: 18px; color: #4a443d; }
+  .affiche__prix { font: 400 clamp(32px, 3.6vw, 52px)/1 var(--font-affiche-lg), serif; color: var(--color-braise); }
+  .onglet--ligne { font-size: 15px; color: #8a5f1f; justify-self: center; align-self: center; }
+  .braise-feuille__lien { margin-top: 40px; font-weight: 600; }
+
+  .route { padding-bottom: clamp(110px, 12vw, 170px); }
+  .route__titre { font-size: clamp(40px, 5vw, 72px); line-height: 1; max-width: 16ch; }
+  .route__etapes {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0;
+    margin: 56px 0 40px; padding: 0; list-style: none;
+    font: 400 clamp(30px, 3.6vw, 52px)/1.1 var(--font-affiche-md), serif;
+  }
+  .route__etapes li { display: flex; align-items: center; }
+  .route__etapes li + li::before { content: ""; display: inline-block; width: clamp(28px, 4.5vw, 80px); height: 2px; margin: 0 .35em; background: var(--color-encre); }
+  .route__etapes li:last-child { text-decoration: underline 4px var(--color-braise); text-underline-offset: .18em; }
+  .route__texte { font-size: 20px; max-width: 46ch; }
+
+  @media (max-width: 860px) {
+    .scene { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding: 16px var(--marge) 56px; min-height: 0; }
+    .scene__flamme { grid-column: 1; grid-row: 1; height: min(56svh, 440px); }
+    .scene__flamme :global(img) { object-position: 50% 60%; }
+    .scene__baseline { display: none; }
+    .scene__titre { grid-column: 1; grid-row: 2; margin-top: -0.55em; font-size: clamp(84px, 27vw, 140px); }
+    .scene__texte { grid-column: 1; grid-row: 3; }
+    .scene__chapeau { font-size: 18px; margin-top: 10px; margin-bottom: 0; }
+    .scene__actions { margin-top: 18px; }
+    .scene__onglet { display: none; }
+    .affiche__ligne { grid-template-columns: 28px 1fr auto; gap: 6px 14px; padding: 20px 0; }
+    .affiche .picto { width: 20px; height: 28px; grid-row: 1 / 3; }
+    .affiche__nom { grid-column: 2; }
+    .affiche__mot { grid-column: 2; grid-row: 2; font-size: 16px; }
+    .affiche__prix { grid-column: 3; grid-row: 1; }
+    .onglet--ligne { grid-row: 1 / 3; }
+    .route__etapes li + li::before { width: 20px; }
+  }
+</style>

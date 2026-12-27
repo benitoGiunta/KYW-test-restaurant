@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import { Picture } from 'astro:assets';
+import painCraquele from '../assets/photos/12-pain-rond-craquele.jpg';
+import painCroute from '../assets/photos/11-pain-rond-croute.jpg';
+import painCampagne from '../assets/photos/14-pain-campagne.jpg';
+import vitrine from '../assets/photos/01-facade-vitrine-noel.jpg';
+import entremetsDore from '../assets/photos/10-patisserie-entremets-dore.jpg';
+import { boulangerie, fetes, pains400, offre, enFetes, boutique } from '../data.js';
+
+const pain400 = boulangerie[0];
+const etal = boulangerie.slice(1);
+const f = (debut: string) => fetes.find((p) => p.nom.startsWith(debut))!;
+const parfums = (nom: string) => (nom.match(/\((.*)\)/)?.[1] ?? '').replace(/, /g, ', ');
+const mois = new Date().getMonth() + 1;
+const fetesVisibles = ({
+  buches: [f('Bûches'), f('Gâteaux glacés')],
+  an: [f("Gâteaux de l'An"), f('Gâteaux glacés'), f('Galette')],
+  galette: [f('Galette'), f('Gâteaux glacés')],
+  macarons: [],
+} as Record<string, any[]>)[offre.cle];
+const chocolaterie = [f('Macarons'), f('Boîte de pralines'), f('Pralines artisanales'), f('Baisers'), f('Biétrumés')];
+const titreCourt = (n: string) => n.replace(/\s*\(.*\)\s*/, '').replace(' / assortiment de biscuits maison', '');
+---
+<Base titre="Le comptoir à emporter · La Maison des Desserts, Namur" description="Pains, cougnous, pralines, macarons de Paris et gâteaux de fêtes à emporter, à commander en ligne et à retirer rue Haute Marcelle à Namur." page="comptoir">
+  <section class="ouverture papier" aria-labelledby="titre-page">
+    <div class="ouverture__photo">
+      <Picture src={painCraquele} alt="Pain rond à la croûte dorée et craquelée" formats={['avif']} fallbackFormat="webp" widths={[420, 840, 1260]} sizes="(max-width: 860px) 62vw, 420px" loading="eager" fetchpriority="high" />
+    </div>
+    <h1 id="titre-page" class="ouverture__h1">Au comptoir, des pains, des pralines et des gâteaux à emporter</h1>
+    <div class="ouverture__texte">
+      <p class="chapeau">Tout se choisit sur place ou se commande en ligne, pour un retrait en magasin.</p>
+      <a class="bouton bouton--principal" href={boutique} rel="noopener">Commander en ligne<span aria-hidden="true"> ↗</span></a>
+    </div>
+  </section>
+
+  <section class="etal papier section" aria-labelledby="t-etal">
+    <div class="etal__tete">
+      <h2 id="t-etal">Six pains de 400&nbsp;g, chacun son nom</h2>
+      <p class="etal__prix"><span class="prix">{pain400.prix}</span> le pain · le raisin et noix <span class="prix">3,80 €</span></p>
+    </div>
+    <ul class="etal__etiquettes" aria-label="Pains de 400 g">
+      {pains400.map((n, i) => (
+        <li class="etiquette pique-vue" style={`--angle:${[-8, 5, -4, 9, -6, 4][i]}deg`}><span class="etiquette__nom">{n}</span></li>
+      ))}
+    </ul>
+    <div class="etal__plateaux">
+      <Plateau src={painCroute} alt="Pain rond à la croûte dorée" largeur={300} widths={[300, 600, 900]} sizes="(max-width: 860px) 40vw, 300px" position="50% 60%" />
+      <Plateau src={painCampagne} alt="Pain de campagne" largeur={240} widths={[240, 480, 720]} sizes="(max-width: 860px) 34vw, 240px" position="50% 62%" />
+    </div>
+    <ul class="etal__reste">
+      {etal.map((p) => (
+        <li class="ligne">
+          <span class="ligne__nom">{p.nom}</span>
+          <span class="ligne__prix prix">{p.prix}</span>
+          {p.description && <span class="ligne__desc">{p.description}</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {enFetes ? (
+    <section class="fetes ardoise section semelle-haut" aria-labelledby="t-fetes">
+      {mois === 12 && (
+        <div class="fetes__photo">
+          <Picture src={vitrine} alt="La vitrine de la rue Haute Marcelle décorée pour Noël, de nuit" formats={['avif']} fallbackFormat="webp" widths={[640, 1060, 1600]} sizes="(max-width: 860px) 100vw, 640px" />
+        </div>
+      )}
+      <div class="fetes__texte">
+        <h2 id="t-fetes">{offre.titre}, et ce qui les accompagne</h2>
+        <ul class="fetes__liste">
+          {fetesVisibles.map((p) => (
+            <li>
+              <span class="fetes__nom">{titreCourt(p.nom)}</span>
+              {p.prix && <span class="prix fetes__prix">{p.prix}</span>}
+              <span class="fetes__desc">{parfums(p.nom) && p.nom.startsWith('Galette') === false ? parfums(p.nom).replace(/^./, (c) => c.toUpperCase()) + '. ' : ''}{p.nom.startsWith('Galette') ? 'À partir du 2 janvier. Abricots, cerise ou praliné noisettes, sur une frangipane.' : p.description}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Plateau src={entremetsDore} alt="Entremets doré noué d'un ruban, sur une table en marbre" largeur={300} widths={[300, 600, 675]} sizes="(max-width: 860px) 60vw, 300px" classe="fetes__plateau" />
+    </section>
+  ) : null}
+
+  <section class="choco papier section" aria-labelledby="t-choco">
+    <h2 id="t-choco">Des pralines au kilo, des biétrumés en boîte</h2>
+    <dl class="ledger">
+      {chocolaterie.map((p) => (
+        <div class="ledger__ligne">
+          <dt>{titreCourt(p.nom)}</dt>
+          <dd class="ledger__desc">{p.nom.startsWith('Biétrumés') ? 'Chocolats belges, la spécialité de la maison. ' : ''}{p.description}</dd>
+          <dd class="ledger__prix prix">{p.prix ?? ''}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="fin glacage section" aria-labelledby="t-fin">
+    <div class="appel">
+      <div>
+        <h2 id="t-fin">Commandez en ligne, passez rue Haute Marcelle</h2>
+        <p>La boutique en ligne accepte Bancontact, Visa et Mastercard ; la commande se retire en magasin.</p>
+      </div>
+      <a class="bouton bouton--principal" href={boutique} rel="noopener">Ouvrir la boutique<span aria-hidden="true"> ↗</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding: 48px var(--marge) 64px; align-items: start; }
+  .ouverture__photo { grid-column: 9 / -1; grid-row: 1 / span 2; }
+  .ouverture__photo :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 55%; }
+  .ouverture__h1 { grid-column: 1 / 10; grid-row: 1; margin-top: 40px; font-size: clamp(3rem, 6.4vw, 5.75rem); position: relative; z-index: 1; }
+  .ouverture__texte { grid-column: 1 / 7; grid-row: 2; margin-top: 32px; }
+  .ouverture__texte .chapeau { color: var(--color-encre-douce); max-width: 36ch; }
+
+  .etal { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 48px; padding-top: 72px; }
+  .etal__tete { grid-column: 1 / 7; }
+  .etal__tete h2 { margin-bottom: 14px; }
+  .etal__prix { font-size: 1.1875rem; }
+  .etal__plateaux { grid-column: 8 / -1; grid-row: 1 / span 2; display: flex; align-items: flex-end; justify-content: flex-end; gap: 24px; }
+  .etal__etiquettes { grid-column: 1 / 8; display: flex; flex-wrap: wrap; gap: 26px 22px; padding: 18px 0 24px; border-bottom: 6px solid #8a6a46; }
+  .etal__etiquettes .etiquette__nom { font-size: 1.5rem; }
+  .etal__reste { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 48px; }
+  .ligne { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 14px 0; border-bottom: 1px dotted #cfc5b6; break-inside: avoid; }
+  .ligne__nom { font-weight: 600; }
+  .ligne__desc { grid-column: 1 / -1; color: var(--color-encre-douce); font-size: 0.9375rem; }
+  .ligne__prix { text-align: right; white-space: normal; max-width: 13ch; }
+
+  .fetes { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 40px; align-items: center; margin-top: 28px; }
+  .fetes__photo { grid-column: 1 / 6; }
+  .fetes__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .fetes__texte { grid-column: 7 / -1; grid-row: 1 / span 2; }
+  .fetes__texte h2 { color: var(--color-papier); margin-bottom: 28px; }
+  .fetes__liste { display: grid; gap: 22px; }
+  .fetes__liste li { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(223, 188, 144, 0.35); }
+  .fetes__nom { font-family: var(--font-affiche), Georgia, serif; font-size: 1.75rem; }
+  .fetes__prix { color: var(--color-or); font-weight: 600; }
+  .fetes__desc { grid-column: 1 / -1; color: #ddd5c9; font-size: 1rem; margin-top: 6px; }
+  :global(.fetes__plateau) { grid-column: 1 / 5; grid-row: 2; justify-self: center; }
+
+  .choco h2 { max-width: 20ch; margin-bottom: 40px; }
+  .ledger { margin: 0; display: grid; }
+  .ledger__ligne { display: grid; grid-template-columns: minmax(220px, 4fr) 6fr minmax(150px, 2fr); column-gap: 32px; align-items: baseline; padding: 22px 0; border-top: 1px solid #d9d1c4; }
+  .ledger dt { font-family: var(--font-affiche), Georgia, serif; font-size: 1.75rem; line-height: 1.1; }
+  .ledger dd { margin: 0; }
+  .ledger__desc { color: var(--color-encre-douce); }
+  .ledger__prix { text-align: right; font-weight: 600; white-space: normal; }
+
+  @media (max-width: 860px) {
+    .ouverture { grid-template-columns: 1fr; padding-top: 24px; }
+    .ouverture__photo { grid-column: 1; grid-row: 1; width: 52%; justify-self: end; }
+    .ouverture__h1 { grid-column: 1; grid-row: 2; margin-top: 20px; font-size: clamp(2.3rem, 10vw, 3rem); }
+    .ouverture__texte { grid-column: 1; grid-row: 3; margin-top: 20px; }
+    .etal, .fetes { grid-template-columns: minmax(0, 1fr); }
+    .etal > *, .fetes > * { grid-column: 1 !important; grid-row: auto !important; }
+    .etal__plateaux { justify-content: flex-start; }
+    .etal__plateaux :global(.plateau:first-child) { width: 44vw !important; }
+    .etal__plateaux :global(.plateau:last-child) { width: 36vw !important; }
+    .etal__reste { grid-template-columns: 1fr; }
+    .ledger__ligne { grid-template-columns: 1fr auto; }
+    .ledger__desc { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; }
+    .ledger__prix { grid-row: 1; grid-column: 2; }
+  }
+  @media (min-width: 861px) and (max-width: 1180px) { .etal__reste { grid-template-columns: 1fr 1fr; } }
+</style>

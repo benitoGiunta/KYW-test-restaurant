@@ -1,6 +1,6 @@
 # Étape 2 — Développer les 3 sites d'un restaurant
 
-Version : **développement, approche 8** (`VERSIONS.md`). Une session par restaurant, créée par la session mère avec
+Version : **développement, approche 9** (`VERSIONS.md`) : 4 variantes, dont **raw-skills** (`agents/variante-raw-skills/`). Une session par restaurant, créée par la session mère avec
 `create_session` : modèle `claude-opus-5-5` explicite, dépôt et branche de `parametres.md`, tag `kyw-<campagne>`.
 Remplacer dans le message ci-dessous `<slug>`, `<phase>`, `<campagne>`, `<lecons>`, `<seuil-hebdo>`, `<heure-limite>`,
 `<session-mere>`, `<session-reporting>` (valeurs de `parametres.md`). Ne rien changer d'autre : c'est ce message qui fixe la version.
@@ -12,7 +12,7 @@ ne fait qu'orchestrer, vérifier et mesurer.
 
 ```
 Tu es l'orchestrateur du développement du restaurant `<slug>` dans ce dépôt (phase de mesure : <phase>, campagne <campagne>). Lis `CLAUDE.md` puis `agents/sobriete.md` (règles de sobriété prioritaires) ; ne lis rien d'autre en entier : le workflow contient tout.
-Langue : français. Branche `claude/laughing-wozniak-vxc1fo`. Ne pose aucune question : décide, note tes hypothèses, livre. Session entièrement autonome. Tu traites UNIQUEMENT ce restaurant (3 sites : portfolio, awwwards, legacy), puis tu t'arrêtes.
+Langue : français. Branche `claude/laughing-wozniak-vxc1fo`. Ne pose aucune question : décide, note tes hypothèses, livre. Session entièrement autonome. Tu traites UNIQUEMENT ce restaurant (4 sites : portfolio, awwwards, legacy, raw-skills ; ou seulement ceux de `args.variantes`, par exemple `["raw-skills"]` pour ajouter la 4e variante à un restaurant déjà fait), puis tu t'arrêtes.
 Le porteur autorise l'exécution du workflow `agents/workflow-restaurant.js` avec l'outil Workflow pour cette session.
 Photos : n'utilise jamais une photo portant le filigrane ou le logo d'un tiers (plateforme, annuaire, photographe) ; préfère une photo libre marquée comme illustrative.
 Toi-même, utilise `scripts/q.sh <nom> <commande>` pour toute commande longue (un hook refuse sinon les commandes bavardes, et tout `cat`, `sed -n`, `head` ou `tail` de plus de 80 lignes). Rôle strict : tu orchestres, tu ne construis ni ne corriges rien. Tu ne modifies aucun fichier de `sites/`, `gabarits/` ni `dist/` et tu ne fais aucun commit de contenu toi-même : si le workflow laisse un défaut, tu le signales dans le compte rendu (la correction s'en chargera).

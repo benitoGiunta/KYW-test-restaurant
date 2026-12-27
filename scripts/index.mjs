@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Génère dist/index.html : un restaurant par ligne, son site actuel et les 3 variantes publiées (portfolio, awwwards, inspi legacy),
+// Génère dist/index.html : un restaurant par ligne, son site actuel et les variantes publiées (portfolio, awwwards, inspi legacy, et raw-skills
+// depuis l'approche 9 du 27/12/2026 : affichée quand elle existe, sans compter dans « complet »),
 // plus la galerie des gabarits du portfolio. Source : data/restaurants.json et la présence de dist/<slug>/<variante>/index.html.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, cpSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -21,13 +22,15 @@ const LOTS = [
     restos: (c.file || []).map((slug) => parSlug[slug]).filter(Boolean) })),
 ];
 const variantes = [['portfolio', 'Portfolio'], ['awwwards', 'Awwwards'], ['legacy', 'Inspi legacy']];
+// 4e variante (approche 9) : lien si publiée, rien sinon (les prospects antérieurs ne l'ont pas encore).
+const variantesOption = [['raw-skills', 'Raw skills']];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const gabarits = existsSync(join(racine, 'dist/gabarits')) ? readdirSync(join(racine, 'dist/gabarits')).filter((g) => !autres.some((p) => g.startsWith(p)) && existsSync(join(racine, 'dist/gabarits', g, 'index.html')) && existsSync(join(racine, 'gabarits', g, 'RAPPORT.md'))).sort() : [];
 const metiers = await portfolio();
 const ligne = (r, i) => {
   const liens = r.selection === 'reserve' ? '<span class="v v-attente" title="Dans la file de la campagne, pas encore lancé">à venir</span>' : variantes.map(([v, label]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html'))
     ? `<a class="v v-${v}" href="/${r.slug}/${v}/">${label}</a>`
-    : `<span class="v v-attente" title="En cours">${label}</span>`).join('');
+    : `<span class="v v-attente" title="En cours">${label}</span>`).join('') + (r.selection === 'reserve' ? '' : variantesOption.filter(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html'))).map(([v, label]) => `<a class="v v-${v}" href="/${r.slug}/${v}/">${label}</a>`).join(''));
   return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || r.sous_titre || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
 };
 const complet = (r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')));
@@ -56,6 +59,7 @@ a{color:var(--lien)}a:focus-visible,span:focus-visible{outline:2px solid var(--p
 .v{display:inline-block;padding:.35rem .7rem;border-radius:999px;font-size:.85rem;text-decoration:none;border:1px solid var(--ligne);background:#fff;color:var(--ardoise);transition:background .15s,border-color .15s}
 .v:hover{border-color:var(--peche-texte);background:#FFF6F1}
 .v-attente{color:#9aa5a9;border-style:dashed;background:transparent}
+.v-raw-skills{border-color:var(--ardoise);font-weight:600}
 h2{font-size:1.25rem;margin:3rem 0 .75rem}
 .gab{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;padding:0;list-style:none;margin:0}
 .gab a{display:block;padding:.75rem .9rem;border:1px solid var(--ligne);border-radius:8px;background:#fff;text-decoration:none;color:var(--ardoise)}
@@ -74,7 +78,7 @@ footer{max-width:1100px;margin:0 auto;padding:1rem 1rem 3rem;font-size:.8rem;col
 <body>
 <header><img src="/kyw/kyw-signature-720.webp" alt="KYW, Know Your Website" width="720" height="144">
 <h1>Refontes de sites de restaurants namurois</h1>
-<p>Pour chaque restaurant : son site actuel, puis trois propositions. <strong>Portfolio</strong> adapte un gabarit de notre collection, <strong>Awwwards</strong> est une direction artistique libre au niveau des sites primés, <strong>Inspi legacy</strong> garde l'approche du site actuel et la refond entièrement. Maquettes : certaines données (plats, prix, équipe) sont illustratives.</p></header>
+<p>Pour chaque restaurant : son site actuel, puis trois propositions. <strong>Portfolio</strong> adapte un gabarit de notre collection, <strong>Awwwards</strong> est une direction artistique libre au niveau des sites primés, <strong>Inspi legacy</strong> garde l'approche du site actuel et la refond entièrement. Depuis le 27/12/2026, une quatrième, <strong>Raw skills</strong>, construit le site de zéro à partir d'un objet réel du lieu (déjà faite pour une partie des restaurants). Maquettes : certaines données (plats, prix, équipe) sont illustratives.</p></header>
 <main>
 <p class="etat">${restos.length} restaurants lancés · ${faits} avec leurs 3 variantes publiées · mis à jour le ${esc(process.env.KYW_DATE || new Date().toISOString().slice(0, 10))}</p>
 <div class="onglets" role="tablist" aria-label="Lots">${LOTS.map((l, i) => `<button role="tab" id="t-${l.id}" aria-controls="${l.id}" aria-selected="${i === 0}" class="lot-${(i % 3) + 1}"><b>${esc(l.titre)}</b><span>${esc(l.run)}</span><small>${l.restos.filter(complet).length} / ${l.restos.length} restaurants publiés</small></button>`).join('')}</div>

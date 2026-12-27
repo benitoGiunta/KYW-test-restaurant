@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import { prix, rubriques, formuleMidi, reservation, tel, telHref, SIGNATURES } from '../lib/donnees';
+
+const soir = rubriques.filter((r) => r.service === 'soir');
+const midi = rubriques.filter((r) => r.service === 'midi');
+const signature = (nom: string, service: string) => service === 'soir' && SIGNATURES.includes(nom);
+---
+<Base page="carte" titre="La carte · Tariki, Namur" description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, desserts, et la formule midi à 17 €. Tous les prix.">
+  <section class="tete papier dechire vers-ocre" aria-labelledby="titre-carte">
+    <div class="tete__texte">
+      <h1 id="titre-carte">Grillades au charbon et mezzés à partager</h1>
+      <p class="tete__chapeau">Le midi, des sandwichs au feu de bois. Le soir, des mezzés, des grillades et deux desserts.</p>
+      <div class="service" role="group" aria-label="Choisir le service">
+        <button type="button" class="service__choix" data-service="soir" aria-pressed="true">Soir</button>
+        <button type="button" class="service__choix" data-service="midi" aria-pressed="false">Midi</button>
+      </div>
+    </div>
+    <div class="tete__flamme flamme flamme--vt" aria-hidden="true">
+      <span class="tete__mot" data-mot>Soir</span>
+    </div>
+  </section>
+
+  {formuleMidi && (
+    <section class="vedette ocre dechire vers-papier" aria-labelledby="titre-formule">
+      <span class="onglet vedette__onglet" aria-hidden="true">Midi</span>
+      <h2 id="titre-formule" class="vedette__titre">Formule midi <span class="num">{prix(formuleMidi.prix)}</span></h2>
+      <ol class="vedette__compo">
+        <li><strong>Un sandwich</strong> Tawook, Tawook épicé ou Falafel</li>
+        <li><strong>Un accompagnement</strong> Houmous, Mutabal, Salade Fatoush ou Batata Harra</li>
+        <li><strong>Une pièce de baklava</strong></li>
+      </ol>
+    </section>
+  )}
+
+  <section class="lecture papier" aria-label="Carte complète">
+    <nav class="index" aria-label="Rubriques de la carte">
+      <ul class="index__liste">
+        {rubriques.map((r) => (
+          <li data-service={r.service}><a href={`#${r.id}`}>{r.titre.replace(/^Midi : s/, 'S')}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="feuilles">
+      {[{ id: 'soir', liste: soir }, { id: 'midi', liste: midi }].map(({ id, liste }) => (
+        <div class="feuille" data-feuille={id}>
+          <p class="feuille__service onglet" aria-hidden="true">{id === 'soir' ? 'Soir' : 'Midi'}</p>
+          {liste.map((r) => (
+            <section class="feuille__rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+              <h2 id={`t-${r.id}`}>{r.titre.replace(/^Midi : s/, 'S')}</h2>
+              {r.plats.map((p: any) => (
+                <div class={`plat${signature(p.nom, r.service) ? ' plat--signature' : ''}`}>
+                  <span class="plat__nom">
+                    {signature(p.nom, r.service) && <svg class="picto" aria-hidden="true"><use href="#picto-flamme" /></svg>}
+                    {p.nom}
+                    {signature(p.nom, r.service) && <span class="sr">(signature de la maison)</span>}
+                  </span>
+                  <span class="plat__desc">{p.description}</span>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section charbon" aria-labelledby="titre-appel-carte">
+    <div class="appel">
+      <h2 id="titre-appel-carte">Une allergie, une question sur un plat&#8239;? Appelez avant de venir.</h2>
+      <div class="appel__actions">
+        <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span><span class="sr">(nouvel onglet)</span></a>
+        <p class="appel__tel">Téléphone&nbsp;: <a href={telHref}>{tel}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; padding: 48px var(--marge) 96px; }
+  .tete h1 { font-size: clamp(48px, 6.2vw, 92px); line-height: .96; max-width: 13ch; }
+  .tete__chapeau { font-size: 20px; max-width: 38ch; margin-top: 24px; }
+  .service { display: inline-flex; margin-top: 16px; border: 1.5px solid var(--color-encre); }
+  .service__choix {
+    font: 600 17px/1 var(--font-etiquette), sans-serif; letter-spacing: .04em;
+    min-height: 52px; padding: 0 28px; border: 0; background: transparent; color: var(--color-encre); cursor: pointer;
+    transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .service__choix[aria-pressed="true"] { background: var(--color-encre); color: var(--color-papier); }
+  .service__choix:active { transform: scale(0.97); }
+  @media (hover: hover) { .service__choix:hover { transform: translateY(-2px); } .service__choix[aria-pressed="true"]:hover { background: var(--color-braise); } }
+  @media (hover: hover) { .service__choix[aria-pressed="false"]:hover { background: var(--color-ocre); } }
+  html:not(.js) .service { display: none; }
+  .tete__flamme { height: min(620px, 72vh); justify-self: end; display: grid; place-items: center; }
+  .tete__mot {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 400 clamp(110px, 12vw, 190px)/1 var(--font-affiche-xl), serif; color: var(--color-encre);
+    margin-top: 12%;
+  }
+
+  .vedette { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 24px 64px; padding: 72px var(--marge) 104px; }
+  .vedette__onglet { grid-row: 1 / 3; color: var(--color-encre); }
+  .vedette__titre { font-size: clamp(44px, 5vw, 76px); line-height: 1; }
+  .vedette__compo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 48px; margin: 0; padding: 0; list-style: none; font-size: 18px; }
+  .vedette__compo strong { display: block; font: 700 21px/1.3 var(--font-plat), sans-serif; margin-bottom: 4px; }
+  .vedette__compo li + li strong::before { content: "+ "; }
+
+  .lecture { display: grid; grid-template-columns: 15rem 1fr; gap: 64px; padding: 64px var(--marge) 120px; }
+  .index { position: sticky; top: calc(var(--entete-h) + 32px); align-self: start; }
+  .index__liste { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid rgba(21, 24, 26, .2); }
+  .index__liste a {
+    display: block; padding: 10px 0 10px 18px; margin-left: -2px; border-left: 2px solid transparent;
+    font-weight: 500; background: none !important;
+    transition: border-color 220ms var(--ease-out), color 220ms var(--ease-out), padding-left 220ms var(--ease-out);
+  }
+  .index__liste a[aria-current="true"] { border-left-color: var(--color-braise); color: var(--color-braise); font-weight: 700; }
+  @media (hover: hover) { .index__liste a:hover { padding-left: 24px; color: var(--color-braise); } }
+  .feuilles, .lecture > * { min-width: 0; }
+  .feuille + .feuille { margin-top: 72px; }
+  .feuille__service { grid-column: 1 / -1; writing-mode: horizontal-tb; margin: 0 0 8px; }
+  html.js[data-service="soir"] [data-feuille="midi"],
+  html.js[data-service="midi"] [data-feuille="soir"],
+  html.js[data-service="soir"] .index li[data-service="midi"],
+  html.js[data-service="midi"] .index li[data-service="soir"] { display: none; }
+  html.js .feuille + .feuille { margin-top: 0; }
+
+  @media (max-width: 860px) {
+    .tete { grid-template-columns: 1fr auto; gap: 16px; padding: 24px var(--marge) 72px; }
+    .tete__texte { grid-column: 1 / -1; grid-row: 1; }
+    .tete__flamme { display: none; }
+    .tete h1 { font-size: clamp(40px, 11vw, 54px); }
+    .tete__chapeau { font-size: 18px; margin-top: 16px; }
+    .vedette { grid-template-columns: 1fr; padding: 56px var(--marge) 80px; }
+    .vedette__onglet { display: none; }
+    .vedette__compo { grid-template-columns: 1fr; }
+    .lecture { grid-template-columns: 1fr; gap: 0; padding: 0 var(--marge) 96px; }
+    .index { top: var(--entete-h); z-index: 5; margin: 0 calc(-1 * var(--marge)); overflow: hidden; max-width: 100vw; background: var(--color-papier); border-bottom: 1px solid rgba(21, 24, 26, .2); }
+    .index__liste {
+      flex-direction: row; overflow-x: auto; gap: 22px; border-left: 0; padding: 0 var(--marge);
+      scroll-snap-type: x proximity; scrollbar-width: none;
+      -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent);
+    }
+    .index__liste li { flex: none; scroll-snap-align: start; }
+    .index__liste a { padding: 16px 0; margin: 0; border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .index__liste a[aria-current="true"] { border-bottom-color: var(--color-braise); }
+    .feuille__service { margin-top: 32px; }
+  }
+</style>

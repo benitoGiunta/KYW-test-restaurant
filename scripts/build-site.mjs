@@ -15,8 +15,8 @@ const nom = basename(dossier);
 let cible;
 if (arg.startsWith('gabarits/')) cible = join('gabarits', nom);
 else {
-  const m = nom.match(/^(.*)-(portfolio|awwwards|legacy)$/);
-  if (!m) { console.error('Le dossier doit se nommer <slug>-portfolio|awwwards|legacy'); process.exit(1); }
+  const m = nom.match(/^(.*)-(portfolio|awwwards|legacy|raw-skills)$/);
+  if (!m) { console.error('Le dossier doit se nommer <slug>-portfolio|awwwards|legacy|raw-skills'); process.exit(1); }
   cible = join(m[1], m[2]);
 }
 const base = `/${cible.replace(/\\/g, '/')}/`;

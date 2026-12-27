@@ -1,0 +1,31 @@
+---
+// Oculus : la pastille du totem et l'œil-de-bœuf de la façade, en masque rond de photo.
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; sizes: string; widths: number[]; prioritaire?: boolean; position?: string; classe?: string; anneau?: boolean; points?: number }
+const { src, alt, sizes, widths, prioritaire = false, position = '50% 50%', classe = '', anneau = true, points = 7 } = Astro.props;
+const pts = Array.from({ length: points }, (_, i) => {
+  const a = (-90 + (i * 360) / points) * (Math.PI / 180);
+  return { x: 50 + 48 * Math.cos(a), y: 50 + 48 * Math.sin(a) };
+});
+---
+<figure class={`oculus ${classe}`}>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={widths.filter((w) => w <= src.width)}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="jpg"
+    loading={prioritaire ? 'eager' : 'lazy'}
+    fetchpriority={prioritaire ? 'high' : undefined}
+    decoding={prioritaire ? 'sync' : 'async'}
+    class="oculus__img"
+    style={`object-position:${position}`}
+  />
+  {anneau && (
+    <svg class="anneau" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <circle class="anneau__trait" cx="50" cy="50" r="48" pathLength="100" />
+      {pts.map((p, i) => <circle class="anneau__point" cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r="1.3" style={`--i:${i}`} />)}
+    </svg>
+  )}
+</figure>

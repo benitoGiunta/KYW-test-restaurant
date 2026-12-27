@@ -58,7 +58,7 @@ pat=re.compile(r"(à confirmer|a confirmer|exemple|illustrati\w*|placeholder|pho
 res={}
 OUT=sys.argv[1]; sys.argv=sys.argv[1:]
 for slug in sys.argv[1:]:
-  for v in ("portfolio","awwwards","legacy"):
+  for v in ("portfolio","awwwards","legacy","raw-skills"):
     hits={}
     for f in glob.glob(f"dist/{slug}/{v}/**/*.html",recursive=True):
       t=open(f,encoding="utf-8",errors="ignore").read()
