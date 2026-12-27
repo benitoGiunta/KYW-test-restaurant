@@ -4,11 +4,11 @@ import { fr } from '../lib/fr';
 const t = (o: Record<string, string[]>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.map((x) => fr(x))]));
 export const REPERES = t({
   'construction-neuve': ['Avant la première pelle, arrêtez l’ordre des travaux ; pour le permis, interrogez le service urbanisme de votre commune.', 'Pour chiffrer, apportez les plans s’il y en a et dites ce qui compte le plus pour vous.'],
-  renovation: ['Pour chiffrer une rénovation, il faut connaître l’état des murs, l’accès au chantier et ce qui se cache derrière un doublage.', 'Décrivez ce que vous voulez changer : la liste des travaux n’en sera que plus claire.', 'Ouvrir une baie dans un mur porteur demande des poutres et des étais : cette étape se prévoit avant de toucher au mur.'],
+  renovation: ['Pour chiffrer une rénovation, il faut connaître l’état des murs, l’accès au chantier et ce qui se cache derrière un doublage.', 'Décrivez ce que vous voulez changer, la liste des travaux sera plus claire.', 'Ouvrir une baie dans un mur porteur demande des poutres et des étais : cette étape se prévoit avant de toucher au mur.'],
   extensions: ['Une annexe se monte souvent à l’extérieur avant d’ouvrir le mur existant, ce qui limite la gêne dans la maison.', 'La façon de vivre sur place pendant les travaux se règle en préparant le chantier.', 'Annexe ou garage, dites-nous où le volume se poserait contre la maison, comment on y accède et ce qu’il faudrait ouvrir dans le mur existant.'],
-  'toiture-facade': ['Toit, isolant et bardage se pensent ensemble : montrez-nous l’existant, avec quelques photos, avant de choisir.', 'Sur une toiture plate, isolant et couverture EPDM se décident ensemble ; le bardage, en bois ou en Eternit, termine la façade.', 'Dans votre demande, dites ce qui vous pousse à agir : pièce froide, infiltration ou bardage fatigué.'],
+  'toiture-facade': ['Toit, isolant et bardage se pensent ensemble. Montrez-nous l’existant, avec quelques photos, avant de choisir.', 'Sur une toiture plate, isolant et couverture EPDM se décident ensemble ; le bardage, en bois ou en Eternit, termine la façade.', 'Dans votre demande, dites ce qui vous pousse à agir : pièce froide, infiltration ou bardage fatigué.'],
   interieur: ['Pièce par pièce, on note ce que vous voulez garder, déplacer ou refaire.', 'À la fin, faites le tour des pièces et notez par écrit vos remarques.'],
-  exterieur: ['Terrasse, allée ou muret : l’accès et les niveaux du terrain décident beaucoup, décrivez-les dans votre demande.', 'Quelques photos du jardin et vos priorités suffisent pour commencer la discussion.', 'Pour un carport ou des abords de piscine, indiquez aussi l’emprise souhaitée et le trajet de l’eau de pluie.'],
+  exterieur: ['L’accès et les niveaux du terrain comptent beaucoup pour une terrasse, une allée ou un muret. Décrivez-les dans votre demande.', 'Quelques photos du jardin et vos priorités suffisent pour commencer la discussion.', 'Pour un carport ou des abords de piscine, indiquez aussi l’emprise souhaitée et le trajet de l’eau de pluie.'],
 });
 export const TRAVAUX = t({
   'annexe-bois-terrasse': ['Volume à toit plat', 'Bardage en bois et panneaux gris', 'Baies coulissantes', 'Terrasse en grands carreaux'],
@@ -36,7 +36,7 @@ export const CONTEXTE: Record<string, string> = Object.fromEntries(Object.entrie
   'abords-pierre-bleue': 'Côté rue, un muret en blocs noirs et une allée pavée ; devant l’entrée, un perron et des marches en pierre bleue.',
   'salle-de-bain-sous-toiture': 'Une salle de bain logée sous la pente du toit, carrelée de noir avec une bande de mosaïque.',
   'garage-et-piscine': 'Un garage en blocs et une piscine enterrée, du terrassement contre la maison jusqu’à la plage en grands carreaux clairs.',
-  'terrasses-et-allees': 'Plusieurs extérieurs : une terrasse sur deux niveaux, une terrasse dallée sous pergola, des allées le long des façades.',
+  'terrasses-et-allees': 'Une terrasse sur deux niveaux, une terrasse dallée sous pergola et des allées le long des façades.',
   'combles-amenages': 'Sous les fenêtres de toit et la poutre ancienne, les combles deviennent des pièces habitables, avec une salle de bain à double vasque.',
 }).map(([k, v]) => [k, fr(v)]));
 
@@ -79,7 +79,7 @@ export const rangEtat = (src: string) => ({ [ETATS.avant]: 0, [ETATS.cours]: 1, 
 type Pas = [photo: string, titre: string, texte: string];
 export const SEQUENCES: Record<string, Pas[]> = {
   'batiment-en-pierre': [
-    ['transformation-01', 'Avant : la grange', 'Une ancienne grange en pierre et brique, au milieu d’un jardin en friche.'],
+    ['transformation-01', 'La grange avant travaux', 'Une ancienne grange en pierre et brique, au milieu d’un jardin en friche.'],
     ['transformation-02', 'L’isolation', 'La façade est isolée par l’extérieur avant de recevoir son habillage.'],
     ['transformation-03', 'Le parement', 'Le parement en pierre revient, avec le pignon vitré, l’oculus et la porte en bois.'],
   ],
@@ -87,7 +87,7 @@ export const SEQUENCES: Record<string, Pas[]> = {
     ['garage-piscine-05', 'Le terrassement', 'Les fouilles s’ouvrent contre la maison, l’implantation piquetée.'],
     ['garage-piscine-06', 'La dalle', 'La dalle de béton est coulée, les évacuations attendent leur raccord.'],
     ['garage-piscine-07', 'L’élévation', 'Les murs du garage montent en blocs.'],
-    ['garage-piscine-08', 'Après : la piscine', 'La piscine enterrée reçoit sa plage en grands carreaux clairs et son muret en pierre.'],
+    ['garage-piscine-08', 'La piscine terminée', 'La piscine enterrée reçoit sa plage en grands carreaux clairs et son muret en pierre.'],
   ],
   'annexe-brique-foncee': [
     ['annexe-07', 'L’élévation', 'Les blocs montent contre la maison, autour d’une structure métallique.'],
@@ -150,10 +150,10 @@ const QR = {
  * quotidien) et ouvrages visibles sur les photos des chantiers ; aucune durée, aucun prix. */
 const PROPRES: Record<string, { q: string; r: string }> = {
   'construction-neuve': { q: 'Le gros œuvre seul, ou toute la maison ?', r: 'Les deux. Fondations, dalle et murs, ou la maison jusqu’aux finitions : toiture, menuiserie, carrelage, chauffage, sanitaire et électricité, avec un seul interlocuteur.' },
-  renovation: { q: 'Peut-on ouvrir un mur porteur ?', r: 'Oui, l’entreprise en a déjà ouvert : poutres métalliques posées sur étais avant de toucher au mur. L’ouverture de baies fait partie de ses travaux de rénovation.' },
+  renovation: { q: 'Peut-on ouvrir un mur porteur ?', r: 'Oui, l’entreprise en a déjà ouvert. Les poutres métalliques sont posées sur étais avant de toucher au mur. L’ouverture de baies fait partie de ses travaux de rénovation.' },
   extensions: { q: 'Comment l’extension rejoint-elle la maison ?', r: 'Le nouveau volume monte contre la façade existante ; l’accès du chantier et l’ouverture du mur qui reliera les pièces se décident dès le premier échange.' },
   'toiture-facade': { q: 'Toiture, isolation et façade en une fois ?', r: 'Oui : toiture plate en EPDM, isolation et bardage en bois ou en Eternit sont tous dans les travaux de l’entreprise, qui les suit comme un seul chantier.' },
-  interieur: { q: 'Qui coordonne les métiers à l’intérieur ?', r: 'Une seule entreprise coordonne carrelage, sanitaire, chauffage et électricité : vous n’avez qu’un interlocuteur pour toute la pièce.' },
+  interieur: { q: 'Qui coordonne les métiers à l’intérieur ?', r: 'Une seule entreprise coordonne carrelage, sanitaire, chauffage et électricité, avec un seul interlocuteur pour toute la pièce.' },
   exterieur: { q: 'Quels matériaux pour une allée ou une terrasse ?', r: 'Pierre bleue, pavés, grands carreaux, terrasse en bois : nos chantiers en montrent plusieurs. Le choix suit le terrain, ses niveaux et l’usage de chaque surface.' },
 };
 const choix: Record<string, (keyof typeof QR)[]> = {
@@ -178,12 +178,12 @@ export const PROJET: Record<string, string> = {
 /** d11-06 : sous le titre d'une page service, une phrase qui dit le bénéfice ou le cas d'usage, sans reprendre un mot
  * du titre ; faits du dossier (capacités, suivi), d'exemples.json et des sujets des photos, sans promesse ajoutée. */
 export const BENEFICES: Record<string, string> = {
-  'construction-neuve': 'Des fondations aux murs, ou jusqu’aux finitions : une seule entreprise suit toute la maison.',
-  renovation: 'Redonner vie à une grange ou à un bâtiment ancien, ouvrir une baie dans un mur porteur.',
-  extensions: 'Agrandir sans déménager : le volume monte contre la maison, du terrassement au raccord avec l’existant.',
-  'toiture-facade': 'Pièce froide, infiltration ou bardage fatigué : couverture EPDM, isolant et bardage se décident ensemble.',
+  'construction-neuve': 'Une seule entreprise suit la maison, des fondations aux murs ou jusqu’aux finitions.',
+  renovation: 'Rénover une grange ou un bâtiment ancien, ouvrir une baie dans un mur porteur.',
+  extensions: 'Agrandir sans déménager : le volume monte contre la maison, du terrassement au raccord avec l’existant.',
+  'toiture-facade': 'En cas de pièce froide, d’infiltration ou de bardage fatigué, couverture EPDM, isolant et bardage se décident ensemble.',
   interieur: 'De la salle de bain au grenier, pièce par pièce, avec une seule entreprise pour tous les métiers.',
-  exterieur: 'Terrasse, allée, murets ou abords de piscine : des surfaces qui suivent les niveaux de votre terrain.',
+  exterieur: 'Terrasse, allée, murets et abords de piscine suivent les niveaux de votre terrain.',
 };
 /** d11-06 : quand « Comprend » ne fait que redire le sous-titre (deux éléments au plus), la case devient
  * « Pour quels projets », avec des projets tirés des chantiers du service (TRAVAUX, sujets des photos). */
@@ -204,7 +204,7 @@ export const DEROULES: Record<string, { titre: string; texte: string }[]> = {
     { titre: 'Le raccord', texte: 'Une fois le volume monté, le mur existant s’ouvre pour relier les nouvelles pièces à la maison.' },
   ],
   renovation: [
-    { titre: 'L’existant', texte: 'État des murs, accès au chantier, ce qui se cache derrière un doublage : tout se relève avant de chiffrer.' },
+    { titre: 'L’existant', texte: 'L’état des murs, l’accès au chantier et ce qui se trouve derrière un doublage sont relevés avant de chiffrer.' },
     { titre: 'Les murs porteurs', texte: 'Pour ouvrir une baie, les poutres métalliques se posent sur étais avant de toucher au mur.' },
     { titre: 'L’enveloppe', texte: 'Sur un bâtiment ancien, la façade peut être isolée par l’extérieur avant de retrouver son parement en pierre.' },
   ],

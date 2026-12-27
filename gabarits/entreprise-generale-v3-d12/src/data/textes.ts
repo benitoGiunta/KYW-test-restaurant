@@ -10,22 +10,22 @@ export const exemple = (id: string): string | null => {
 
 export const projets: Record<string, { titre: string; texte: string[] }> = {
   'construction-neuve': { titre: fr('Partir d’un terrain'), texte: [
-    fr('Vous partez d’un terrain ou d’une dalle à couler : le chantier commence sous le niveau du sol, avec les évacuations et les fondations, avant le premier bloc.'),
+    fr('Sur un terrain nu, le chantier commence par les évacuations et les fondations, avant le premier bloc.'),
     fr('Pour préparer l’échange, rassemblez vos plans s’ils existent, des photos du terrain et la liste de ce que vous voulez confier à l’entreprise.')] },
   extensions: { titre: fr('Une pièce ou un garage en plus'), texte: [
-    fr('La cuisine est trop petite, la voiture dort dehors, il manque un bureau : une annexe répond à ce genre de manque sans quitter la maison.'),
+    fr('Une annexe ajoute à la maison la pièce ou le garage qui manque.'),
     fr('Dites-nous à quoi servira le nouveau volume et par quel côté de la maison il doit s’ouvrir. Quelques photos de la façade concernée suffisent pour commencer.')] },
-  renovation: { titre: fr('Redonner vie à l’existant'), texte: [
-    fr('Une grange à habiter, un mur à ouvrir entre deux pièces, une maison ancienne à reprendre : les travaux partent de ce qui tient déjà debout, et le gardent quand il le mérite.'),
+  renovation: { titre: fr('Rénover l’existant'), texte: [
+    fr('Qu’il s’agisse d’une grange à habiter, d’un mur à ouvrir ou d’une maison ancienne, les travaux partent de l’existant.'),
     fr('Indiquez les pièces concernées, ce que vous souhaitez garder et ce qui doit changer. Des photos des murs et des planchers aident à préparer l’échange.')] },
   'toiture-facade': { titre: fr('Au-dessus et autour de la maison'), texte: [
     fr('Un toit plat à refaire, une façade qui laisse passer le froid, un bardage à poser : ces travaux protègent tout le reste.'),
     fr('Précisez la partie concernée, sa surface approximative et les signes qui vous ont alerté : traces d’humidité, courant d’air, bardage abîmé. Une photo prise depuis le jardin et une depuis la rue sont utiles.')] },
   interieur: { titre: fr('Les pièces où l’on vit'), texte: [
-    fr('Une salle de bain à refaire, des combles à rendre habitables, un sol à remplacer : l’aménagement intérieur transforme la maison de l’intérieur.'),
+    fr('L’aménagement intérieur couvre la salle de bain à refaire, les combles à rendre habitables et les sols à remplacer.'),
     fr('Décrivez la pièce telle qu’elle est et l’usage que vous voulez en faire. La hauteur sous le toit et l’emplacement des arrivées d’eau comptent beaucoup.')] },
   exterieur: { titre: fr('Du seuil au fond du jardin'), texte: [
-    fr('Une terrasse pour la table, une allée qui reste propre, des marches à l’entrée : les abords finissent la maison et se voient chaque jour.'),
+    fr('Les abords comprennent la terrasse, l’allée et les marches de l’entrée.'),
     fr('Indiquez la surface à couvrir, la pente du terrain et la matière qui vous plaît. Une photo large du jardin permet de situer les niveaux.')] },
 };
 
@@ -57,14 +57,14 @@ export const fiches: Record<string, { contexte: string[]; travaux: string[] }> =
     travaux: [fr('Allée pavée côté rue, caniveau à grille'), fr('Muret en blocs noirs et jardinières'), fr('Perron, marches et palier en pierre bleue'), fr('Pavage en pierre bleue devant le garage')] },
   'salle-de-bain-sous-toiture': { contexte: [
     fr('Une salle de bain glissée sous la pente du toit, entre fenêtre de toit et poutres.'),
-    fr('Le carrelage noir et une bande de mosaïque relient la douche à la baignoire ; un meuble vasque en chêne, suspendu, réchauffe la pièce.')],
+    fr('Le carrelage noir et une bande de mosaïque relient la douche à la baignoire ; un meuble vasque en chêne est suspendu près de la douche.')],
     travaux: [fr('Douche carrelée de noir sur receveur blanc'), fr('Bande de mosaïque de la douche à la baignoire'), fr('Baignoire sous la pente, tablier carrelé'), fr('Meuble vasque suspendu et miroir'), fr('Fenêtre de toit et poutres gardées dans la pièce')] },
   'garage-et-piscine': { contexte: [
     fr('Un garage monté contre la maison, puis une piscine enterrée.'),
     fr('Le chantier part des fouilles et de la dalle, s’élève en blocs et en brique, et se termine par une plage en grands carreaux clairs.')],
     travaux: [fr('Terrassement et fouilles, implantation piquetée'), fr('Poutre de fondation coffrée et ferraillée'), fr('Dalle en béton avec attentes d’évacuation'), fr('Élévation du garage en blocs et brique'), fr('Plage de piscine et muret en pierre')] },
   'terrasses-et-allees': { contexte: [
-    fr('Des terrasses et des allées pour vivre dehors, d’un jardin à l’autre.'),
+    fr('Des terrasses et des allées réalisées dans plusieurs jardins.'),
     fr('Selon le terrain, la terrasse est en bois composite ou en grandes dalles ; un mur en gabions tient le niveau, les allées et les marches sont en pierre bleue.')],
     travaux: [fr('Terrasse en bois composite sur deux niveaux'), fr('Terrasse en grandes dalles grises, mur en gabions'), fr('Murets en pierre bleue dans un jardin en pente'), fr('Allées et marches en pierre bleue, caniveau à grille')] },
   'combles-amenages': { contexte: [

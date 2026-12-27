@@ -51,7 +51,7 @@ const PREPARER = c('Avant d’ouvrir le chantier', 'preparation-chantier');
 
 export const FICHES: Record<string, Fiche> = {
   'annexe-bois-terrasse': {
-    contexte: fr('Un volume à toit plat, ajouté à la maison. Le bardage en bois et les panneaux gris se répondent sur la façade, et des baies coulissantes ouvrent la pièce sur une terrasse en grands carreaux clairs. À l’angle, la sous-face en bois clair finit le toit plat.'),
+    contexte: fr('Un volume à toit plat, ajouté à la maison. La façade associe un bardage en bois et des panneaux gris. Des baies coulissantes ouvrent la pièce sur une terrasse en grands carreaux clairs. À l’angle, la sous-face en bois clair finit le toit plat.'),
     travaux: [t('Volume neuf à toit plat', 'extensions'), t('Bardage en bois et panneaux gris', 'toiture-facade'), t('Sous-face en bois clair à l’angle', 'toiture-facade'), t('Baies coulissantes vers la terrasse'), t('Terrasse en grands carreaux clairs', 'exterieur')],
     conseil: RESTER,
   },
@@ -73,7 +73,7 @@ export const FICHES: Record<string, Fiche> = {
     vignette: p('transformation-03'),
   },
   'abords-pierre-bleue': {
-    contexte: fr('Côté rue comme devant l’entrée, les abords d’une maison en moellons repris en pierre bleue. Muret, jardinières, allée pavée, perron et accès du garage forment un même ensemble. Partout, la pierre bleue fait le lien entre la rue, la porte en bois et le garage.'),
+    contexte: fr('Côté rue comme devant l’entrée, les abords d’une maison en moellons repris en pierre bleue. La pierre bleue couvre le perron et le pavage du garage ; un muret, des jardinières et une allée pavée complètent les abords.'),
     travaux: [t('Allée pavée avec caniveau à grille', 'exterieur'), t('Muret en blocs noirs et jardinières', 'exterieur'), t('Perron, marches et palier en pierre bleue', 'exterieur'), t('Pavage en pierre bleue devant le garage', 'exterieur')],
     conseil: c('Avant de chiffrer', 'visite-sur-place'),
   },
@@ -111,14 +111,14 @@ const VISITE = q('Que préciser avant le chiffrage ?', 'visite-sur-place');
 export const SERVICES: Record<string, PageService> = {
   'construction-neuve': {
     chantier: fr('Le terrain d’abord : terrassement, égouttage, puis la dalle. Les murs montent ensuite en blocs, en brique ou en pierre, jusqu’à la toiture.'),
-    intro: fr('Une maison, un garage ou un volume à monter depuis le terrain : terrassement, égouttage, dalle, puis murs en blocs, en brique ou en pierre. L’ossature en bois est l’autre voie pour la structure.'),
+    intro: fr('Une maison, un garage ou un volume à monter depuis le terrain : terrassement, égouttage, dalle, puis murs en blocs, en brique ou en pierre. La structure peut aussi être en ossature bois.'),
     capacite: 'gros œuvre',
     preuves: { 'Terrassement de petite envergure, nivellement': 'garage-et-piscine', 'Dalle en béton': 'garage-et-piscine', 'Maçonnerie en blocs, briques, pierre, pierre bleue': 'maison-brique-baie-cintree' },
     questions: [q('Que régler avant le chantier ?', 'preparation-chantier')],
   },
   renovation: {
     chantier: fr('On part de l’existant : ouvertures et reprises dans les murs d’abord, puis l’isolation, les parements et les finitions.'),
-    intro: fr('Redonner un usage à une grange ou à un bâtiment ancien, ouvrir une baie dans un mur existant, revoir l’organisation d’une maison : la transformation part de ce qui est déjà construit.'),
+    intro: fr('Redonner un usage à une grange ou à un bâtiment ancien, ouvrir une baie dans un mur existant, revoir l’organisation d’une maison existante.'),
     capacite: 'entreprise générale',
     preuves: { 'Rénovation de grange ou de bâtiments anciens': 'batiment-en-pierre', 'Transformations et aménagements': 'combles-amenages' },
     questions: [VISITE, q('Que noter avant de rénover ?', 'tva-renovation')],

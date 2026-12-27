@@ -71,17 +71,17 @@ export const conseils = (id: string | null | undefined): QR[] =>
 const ETAPES_SERVICE: Record<string, [string, string][]> = {
   'construction-neuve': [
     ['Le terrain et vos plans', 'Dites-nous où vous voulez bâtir et rassemblez les plans s’il y en a, quelques photos du terrain et vos priorités.'],
-    ['Le devis, du terrassement à l’ossature', 'Terrassement, égouttage, dalle en béton, maçonnerie ou ossature bois : le devis détaille chaque poste, d’autant plus finement que la demande est précise.'],
+    ['Le devis, du terrassement à l’ossature', 'Terrassement, égouttage, dalle en béton, maçonnerie ou ossature bois : le devis détaille chaque poste.'],
     ['Le gros œuvre, suivi sur place', 'Du nivellement à la maçonnerie en blocs, briques ou pierre bleue, Eric Depasse contrôle et valide le travail étape après étape.'],
   ],
   renovation: [
     ['Le bâtiment tel qu’il est', 'Grange, maison ancienne ou mur à ouvrir : décrivez ce que vous voulez changer et joignez quelques photos de l’existant.'],
-    ['Connaître les murs avant de chiffrer', 'Avant de chiffrer, il faut connaître le bâtiment : l’état des murs, l’accès au chantier, ce qui se trouve derrière un doublage.'],
+    ['L’état des murs', 'Avant de chiffrer, il faut connaître le bâtiment : l’état des murs, l’accès au chantier, ce qui se trouve derrière un doublage.'],
     ['Baies et transformations, étape par étape', 'Eric Depasse est présent chaque jour sur le chantier : l’ouverture d’une baie ou la transformation d’un volume est contrôlée et validée étape après étape.'],
   ],
   extensions: [
     ['L’annexe ou le garage que vous imaginez', 'Précisez l’emplacement prévu, l’usage et vos priorités, avec les plans s’il y en a et quelques photos de l’existant.'],
-    ['Un devis clair pour le nouveau volume', 'Vous recevez un devis clair, détaillé poste par poste, d’autant plus précis que votre demande l’est.'],
+    ['Un devis clair pour le nouveau volume', 'Vous recevez un devis clair, détaillé poste par poste.'],
     ['Une équipe sur le chantier', 'Eric Depasse suit chaque jour le chantier de l’annexe ou du garage, avec deux ouvriers qualifiés et un apprenti.'],
   ],
   'toiture-facade': [
@@ -92,12 +92,12 @@ const ETAPES_SERVICE: Record<string, [string, string][]> = {
   interieur: [
     ['La pièce et vos priorités', 'Salle de bain, grenier, cloisons ou carrelage : rassemblez quelques photos de la pièce, les plans s’il y en a et vos priorités.'],
     ['Le devis des finitions', 'Carrelage, cloisons et faux plafonds, isolation des murs et des sols, sanitaires ou escalier en béton : le devis détaille chaque poste.'],
-    ['Des pièces qui restent utilisables', 'Avant l’ouverture du chantier, mieux vaut avoir arrêté l’ordre des travaux et les pièces qui doivent rester utilisables.'],
+    ['L’ordre des travaux', 'Avant l’ouverture du chantier, mieux vaut avoir arrêté l’ordre des travaux et les pièces qui doivent rester utilisables.'],
   ],
   exterieur: [
     ['Les abords tels qu’ils sont', 'Terrasse, allée ou abords de piscine : décrivez la surface à aménager et joignez quelques photos des lieux.'],
     ['Un devis par ouvrage', 'Pavage ou dallage, terrasse en pierre, klinkers ou bois, murets en gabion, carport : le devis donne une ligne à chaque ouvrage.'],
-    ['Posé sous le regard du fondateur', 'Pavés, dalles et murets sont posés sous le regard d’Eric Depasse, présent chaque jour sur le chantier.'],
+    ['La pose sur place', 'Eric Depasse, présent chaque jour sur le chantier, suit la pose des pavés, des dalles et des murets.'],
   ],
 };
 export const etapesPage = (id: string): Etape[] | null => {
@@ -108,20 +108,20 @@ export const finDeChantier = (): string | null => (matiere('fin-de-chantier') ? 
 
 /** Appel décliné par service (question au visiteur, aucun fait). */
 export const RELANCE_SERVICE: Record<string, string> = {
-  'construction-neuve': 'Un terrain, une maison ou un garage à bâtir ? Dites-nous où et ce que vous imaginez.',
-  renovation: 'Une grange, une maison ancienne, une baie à ouvrir ? Décrivez le bâtiment et ce qui doit changer.',
-  extensions: 'Une annexe ou un garage contre la maison ? Dites-nous la façade concernée et l’usage prévu.',
-  'toiture-facade': 'Une toiture plate à refaire, une façade à isoler ou à barder ? Dites-nous laquelle.',
-  interieur: 'Une salle de bain, un grenier, des cloisons ? Dites-nous la pièce et ce que vous voulez y faire.',
-  exterieur: 'Une terrasse, une allée, des abords de piscine ? Dites-nous la surface et les matières qui vous plaisent.',
+  'construction-neuve': 'Dites-nous où se trouve le terrain et ce que vous voulez bâtir.',
+  renovation: 'Décrivez la grange, la maison ancienne ou la baie à ouvrir, et ce qui doit changer.',
+  extensions: 'Dites-nous contre quelle façade viendrait l’annexe ou le garage, et à quoi il servira.',
+  'toiture-facade': 'Dites-nous quelle toiture ou quelle façade refaire, isoler ou barder.',
+  interieur: 'Dites-nous la pièce concernée et ce que vous voulez y faire.',
+  exterieur: 'Indiquez la surface de la terrasse, de l’allée ou des abords de piscine, et les matières qui vous plaisent.',
 };
 
 /** Titre du déroulé, dit pour le chantier du service (la méthode reste celle du dossier). */
 export const TITRE_DEROULE: Record<string, string> = {
-  'construction-neuve': 'Votre construction, de la demande au gros œuvre fini',
-  renovation: 'Votre rénovation, du premier échange au dernier tour',
-  extensions: 'Votre annexe, de la demande à la fin du chantier',
-  'toiture-facade': 'Votre toiture ou votre façade, étape par étape',
-  interieur: 'Votre pièce, de la demande aux finitions',
-  exterieur: 'Vos abords, du premier échange aux finitions',
+  'construction-neuve': 'Les étapes de votre construction',
+  renovation: 'Les étapes de votre rénovation',
+  extensions: 'Les étapes de votre annexe',
+  'toiture-facade': 'Les étapes pour votre toiture ou façade',
+  interieur: 'Les étapes pour votre pièce',
+  exterieur: 'Les étapes pour vos abords',
 };

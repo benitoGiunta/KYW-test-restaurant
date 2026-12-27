@@ -7,11 +7,11 @@ import exemples from './client/exemples.json';
 /** Ce que c'est, par service. */
 export const SERVICE_TEXTE: Record<string, string[]> = frProfond({
   'construction-neuve': [
-    'Une construction neuve commence sous terre : le terrain est nivelé, les égouts sont posés, la dalle est coulée.',
+    'Pour une construction neuve, le terrain est d’abord nivelé, les égouts sont posés, puis la dalle est coulée.',
     'Viennent ensuite les murs, montés en blocs, en briques, en pierre ou en pierre bleue, ou une ossature en bois écologique.',
   ],
   renovation: [
-    'Rénover, c’est partir de ce qui tient déjà debout : une grange, un bâtiment ancien, une maison qui ne suit plus votre façon de vivre.',
+    'La rénovation reprend l’existant : une grange, un bâtiment ancien, une maison qui ne suit plus votre façon de vivre.',
     'On y ouvre une baie, on transforme les pièces, on réorganise les volumes.',
   ],
   extensions: [
@@ -19,7 +19,7 @@ export const SERVICE_TEXTE: Record<string, string[]> = frProfond({
     'Le gros œuvre s’élève contre l’existant, puis viennent la toiture, les menuiseries et les abords.',
   ],
   'toiture-facade': [
-    'L’enveloppe protège tout le reste : une toiture plate étanche, une isolation continue, un bardage qui habille la façade.',
+    'Toiture plate étanche, isolation et bardage de façade.',
     'Le bardage termine le travail et donne au bâtiment son aspect extérieur.',
   ],
   interieur: [
@@ -44,7 +44,7 @@ export const FICHE: Record<string, { contexte: string; travaux: string[] }> = fr
     travaux: ['Élévation en blocs', 'Structure métallique pour les grandes ouvertures', 'Parement en brique foncée', 'Toiture plate en plusieurs volumes'],
   },
   'maison-brique-baie-cintree': {
-    contexte: 'Une maison neuve en brique, dont la façade s’ouvre sur une grande baie cintrée. L’arche est coffrée et armée avant que la menuiserie ne trouve sa place.',
+    contexte: 'Une maison neuve en brique, dont la façade s’ouvre sur une grande baie cintrée. L’arche est coffrée et armée avant la pose de la menuiserie.',
     travaux: ['Maçonnerie en blocs et parement en brique', 'Coffrage et armature de la grande arche', 'Pose de la baie cintrée', 'Encadrement de porte en pierre bleue'],
   },
   'batiment-en-pierre': {
@@ -52,11 +52,11 @@ export const FICHE: Record<string, { contexte: string; travaux: string[] }> = fr
     travaux: ['Isolation de la façade', 'Parement en pierre', 'Pignon vitré et oculus', 'Porte en bois'],
   },
   'abords-pierre-bleue': {
-    contexte: 'L’entrée de la maison est refaite en pierre bleue, de la rue jusqu’à la porte. Les marches, le palier et les murets se répondent.',
+    contexte: 'L’entrée de la maison est refaite en pierre bleue, de la rue jusqu’à la porte.',
     travaux: ['Pavage en pierre bleue', 'Marches d’entrée et palier', 'Muret en blocs noirs et jardinières', 'Caniveau à grille'],
   },
   'salle-de-bain-sous-toiture': {
-    contexte: 'Sous la pente du toit, une salle de bain trouve sa place avec une douche et une baignoire. La poutre et les fenêtres de toit sont conservées à la vue.',
+    contexte: 'Sous la pente du toit, la salle de bain accueille une douche et une baignoire. La poutre et les fenêtres de toit sont conservées à la vue.',
     travaux: ['Douche carrelée et mosaïque', 'Baignoire sous pente', 'Meuble vasque en bois suspendu'],
   },
   'garage-et-piscine': {

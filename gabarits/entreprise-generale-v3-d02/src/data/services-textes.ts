@@ -16,7 +16,7 @@ export const TEXTES: Record<string, Texte> = {
     'Décrivez l’état des lieux et ce que vous voulez changer, quelques photos de l’existant aident beaucoup.',
     'Le devis détaille les ouvertures, les transformations et les aménagements prévus.',
     'On ouvre, on consolide, puis on reprend les finitions.',
-    "Prenez des photos des pièces et des façades, notez l’âge approximatif du bâtiment et ce qui vous gêne aujourd’hui. Dites-nous quels éléments vous souhaitez conserver, quelles ouvertures vous imaginez et si vous comptez habiter sur place pendant les travaux. Ces réponses évitent de repartir à zéro."),
+    "Prenez des photos des pièces et des façades, notez l’âge approximatif du bâtiment et ce qui vous gêne aujourd’hui. Dites-nous quels éléments vous souhaitez conserver, quelles ouvertures vous imaginez et si vous comptez habiter sur place pendant les travaux. "),
   extensions: t(
     'Une pièce de plus, un garage, un volume côté jardin : l’annexe se construit contre la maison, puis on ouvre le mur qui les sépare.',
     'Dites-nous ce qui vous manque dans la maison et où l’annexe pourrait s’installer.',

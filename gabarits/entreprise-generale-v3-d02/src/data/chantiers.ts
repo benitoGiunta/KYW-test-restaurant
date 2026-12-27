@@ -36,10 +36,10 @@ export const FICHES: Record<string, Fiche> = {
     ],
   }),
   'maison-brique-baie-cintree': f({
-    contexte: "Une maison aux façades en brique rouge-brun, avec une grande baie cintrée comme pièce maîtresse. L'arche a été coffrée et armée sur place avant de recevoir sa menuiserie.",
+    contexte: "Une maison aux façades en brique rouge-brun, avec une grande baie cintrée. L'arche a été coffrée et armée sur place avant de recevoir sa menuiserie.",
     travaux: ['Élévation et façades en brique', 'Arche coffrée et armée', 'Baie cintrée et baies vitrées', 'Porte d’entrée encadrée de pierre bleue'],
     principale: p('neuf-01'),
-    conseil: "Une ouverture cintrée se décide tôt : sa largeur, sa hauteur et la menuiserie qui la ferme. Si vous construisez, joignez les plans existants, le terrain et vos priorités. Plus la demande est précise, plus le chiffrage poste par poste peut l’être aussi.",
+    conseil: "La largeur, la hauteur et la menuiserie d’une ouverture cintrée se décident tôt. Si vous construisez, joignez les plans existants, le terrain et vos priorités. Plus la demande est précise, plus le chiffrage poste par poste peut l’être aussi.",
     sequence: true,
     suite: [
       v(p('neuf-04'), 'L’arche sur son coffrage', 'Le coffrage et l’armature donnent sa courbe à la future baie.'),
@@ -75,7 +75,7 @@ export const FICHES: Record<string, Fiche> = {
     contexte: "Sous la pente du toit, la salle de bain réunit une douche, une baignoire et un meuble en bois. Le carrelage noir et la mosaïque marquent les deux points d'eau.",
     travaux: ['Douche carrelée de noir avec mosaïque', 'Baignoire posée sous la pente', 'Meuble vasque en chêne suspendu', 'Miroir et finitions des murs'],
     principale: r('sanitaire-05'),
-    conseil: "Sous une pente, chaque centimètre compte : la hauteur sous poutre fixe la place de la douche et de la baignoire. Envoyez quelques photos de la pièce et vos envies de carrelage, nous en parlons avant de chiffrer. Signalez les arrivées d’eau existantes et la ventilation : elles changent souvent le plan de la pièce.",
+    conseil: "Sous une pente, la hauteur sous poutre fixe la place de la douche et de la baignoire. Envoyez quelques photos de la pièce et vos envies de carrelage, nous en parlons avant de chiffrer. Signalez les arrivées d’eau existantes et la ventilation : elles changent souvent le plan de la pièce.",
     sequence: false,
     suite: [
       v(r('sanitaire-08'), 'Le meuble en chêne', 'La vasque, le miroir et la douche partagent la même mosaïque.'),
@@ -86,12 +86,12 @@ export const FICHES: Record<string, Fiche> = {
     contexte: "Un garage et une piscine construits depuis le terrain nu : fouilles, fondations, élévation en blocs puis plage de piscine. Le chantier se suit ici dans l'ordre où il avance.",
     travaux: ['Terrassement et fondations', 'Dalle en béton', 'Élévation du garage en blocs et brique', 'Piscine et plage en grands carreaux'],
     principale: r('garage-piscine-08'),
-    conseil: "Un garage et une piscine mettent le terrain à l’épreuve : accès des engins, évacuations, place pour les terres. Décrivez-nous le jardin et les accès, en précisant ce que vous voulez garder en l’état.",
+    conseil: "Un garage et une piscine demandent de prévoir les accès des engins, les évacuations et la place pour les terres. Décrivez-nous le jardin et les accès, en précisant ce que vous voulez garder en l’état.",
     sequence: true,
     suite: [
       v(r('garage-piscine-05'), 'Les fouilles s’ouvrent', 'L’implantation fixe la place exacte du garage contre la maison avant de creuser.'),
-      v(p('garage-piscine-04'), 'Les fondations', 'Les fondations portent tout l’ouvrage : elles se règlent avant la première coulée.'),
-      v(r('garage-piscine-06'), 'La dalle coulée', 'Les évacuations sont placées avant la coulée : rien à casser plus tard.'),
+      v(p('garage-piscine-04'), 'Les fondations', 'Deux ouvriers préparent les fondations.'),
+      v(r('garage-piscine-06'), 'La dalle coulée', 'Les évacuations sont placées avant la coulée de la dalle.'),
       v(r('garage-piscine-07'), 'Les murs montent', 'Le gros œuvre monte en blocs, la base des murs du garage.'),
       v(p('garage-piscine-03'), 'Le garage', 'La brique de parement habille les blocs : le garage prend sa façade.'),
       v(r('garage-piscine-08'), 'La piscine', 'La piscine enterrée reçoit sa plage en grands carreaux clairs, fermée par un muret en pierre.'),
@@ -110,7 +110,7 @@ export const FICHES: Record<string, Fiche> = {
     ],
   }),
   'combles-amenages': f({
-    contexte: "Les combles deviennent une pièce à vivre : fenêtres de toit, parquet posé et accès à une salle de bain. La pente du toit reste lisible, avec ses poutres. Les fenêtres de toit apportent le jour sous la charpente, et la sous-pente gagne une vraie place dans la maison.",
+    contexte: "Les combles deviennent une pièce à vivre : fenêtres de toit, parquet posé et accès à une salle de bain. La pente du toit reste lisible, avec ses poutres. Les fenêtres de toit apportent le jour sous la charpente, et la sous-pente devient utilisable.",
     travaux: ['Aménagement sous fenêtres de toit', 'Sous-pente habillée de plaques de plâtre', 'Murs enduits et parquet stratifié posé', 'Poutres apparentes conservées', 'Accès à une salle de bain à double vasque'],
     principale: p('renovation-03'),
     conseil: "Un aménagement de combles demande de vérifier la hauteur disponible, l’isolation et l’accès par l’escalier. Quelques photos de la charpente et l’usage envisagé suffisent pour commencer la conversation. Signalez aussi la place du chauffage et des prises : ils se prévoient avant la pose des plaques et du parquet.",

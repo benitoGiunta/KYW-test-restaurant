@@ -45,7 +45,7 @@ export const SERIES: Record<string, { titre: string; texte: string; photo: strin
   'batiment-en-pierre': [
     { titre: 'Avant les travaux', texte: 'La grange en pierre et en brique, le jardin en friche.', photo: `${R}transformation-01.webp` },
     { titre: 'L’isolation de la façade', texte: 'La façade reçoit son isolant avant d’être habillée.', photo: `${R}transformation-02.webp` },
-    { titre: 'Le pignon vitré', texte: 'Le parement en pierre est posé, le pignon s’ouvre à la lumière.', photo: `${R}transformation-03.webp` },
+    { titre: 'Le pignon vitré', texte: 'Le parement en pierre est posé, le pignon reçoit son vitrage.', photo: `${R}transformation-03.webp` },
   ],
   'garage-et-piscine': [
     { titre: 'Le terrassement', texte: 'Les fouilles sont ouvertes et l’implantation piquetée.', photo: `${R}garage-piscine-05.webp` },

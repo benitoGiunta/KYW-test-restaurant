@@ -6,13 +6,13 @@ import type { Etape, QR } from './types';
 
 // Revue b (d14-08) : le récit ne dit que ce que la liste « Ce qui a été fait » ne dit pas (contexte, état du chantier).
 export const RECITS: Record<string, string> = {
-  'annexe-bois-terrasse': 'Le bois habille le haut du volume, les panneaux gris le bas, et la terrasse prolonge la pièce dehors. Pendant le chantier, la terre est encore nue au pied du volume ; une fois fini, les dalles claires font le lien avec le jardin.',
+  'annexe-bois-terrasse': 'Le bois habille le haut du volume, les panneaux gris le bas, et la terrasse prolonge la pièce dehors. Pendant le chantier, la terre est encore nue au pied du volume ; une fois fini, les dalles claires rejoignent le jardin.',
   'annexe-brique-foncee': 'L’extension s’accroche à la maison existante et se referme en U côté jardin. Le gros œuvre est terminé : les baies attendent encore leurs menuiseries, et la terre de fouille est nue au pied du volume.',
-  'maison-brique-baie-cintree': 'Une maison neuve dont la grande arche donne sa forme à la façade : sa courbe se décide au coffrage, avant que la brique ne prenne le relais.',
+  'maison-brique-baie-cintree': 'Une maison neuve dont la grande arche donne sa forme à la façade. Sa courbe se décide au coffrage, avant la pose de la brique.',
   'batiment-en-pierre': 'Au départ, une ancienne grange en pierre et en brique, au jardin en friche. L’isolant est posé avant le parement, qui le recouvre.',
-  'abords-pierre-bleue': 'Les abords de la maison sont refaits autour de la pierre bleue, devant une façade en moellons. Devant l’entrée, le palier répond à la porte en bois.',
-  'salle-de-bain-sous-toiture': 'Sous la pente du toit, chaque centimètre compte : la baignoire se glisse sous le rampant.',
-  'garage-et-piscine': 'Une piscine et le gros œuvre d’un garage dans le même chantier : tout commence sous terre, et la piscine vient en dernier.',
+  'abords-pierre-bleue': 'Les abords de la maison sont refaits autour de la pierre bleue, devant une façade en moellons. Devant l’entrée, le palier mène à la porte en bois.',
+  'salle-de-bain-sous-toiture': 'La baignoire se glisse sous la pente du toit.',
+  'garage-et-piscine': 'Une piscine et le gros œuvre d’un garage dans le même chantier. Le terrassement et la dalle viennent d’abord, la piscine en dernier.',
   'terrasses-et-allees': 'Des terrasses et des allées refaites dans le même chantier : deux revêtements de terrasse, la pierre bleue pour circuler.',
   'combles-amenages': 'Le grenier devient une pièce, et la poutre d’origine reste visible.',
 };
@@ -28,7 +28,7 @@ export const SITUATION_CHANTIER: Record<string, string> = {
 for (const k of Object.keys(SITUATION_CHANTIER)) SITUATION_CHANTIER[k] = fr(SITUATION_CHANTIER[k]!);
 
 export const CONSEILS: Record<string, string> = {
-  'construction-neuve': 'Avant de nous écrire, rassemblez les plans s’il y en a, quelques photos du terrain et la façon dont on y accède avec un camion. Dites-nous aussi ce qui compte le plus pour vous : la brique, la pierre ou une ossature en bois. Plus la demande est précise, plus le chiffrage peut l’être.',
+  'construction-neuve': 'Avant de nous écrire, rassemblez les plans s’il y en a, quelques photos du terrain et la façon dont on y accède avec un camion. Dites-nous aussi ce qui compte le plus pour vous : la brique, la pierre ou une ossature en bois.',
   renovation: 'Une photo du mur à percer, des deux côtés, en dit déjà beaucoup. Notez ce qui se trouve dessus et dessous, ce que vous voulez garder et ce que vous voulez voir disparaître. Dans une maison ancienne, ce qui se cache derrière un doublage se découvre souvent en ouvrant.',
   extensions: 'Dites-nous à quoi servira la pièce : cuisine, bureau, chambre ou garage. Joignez une photo de la façade concernée et du jardin. Une annexe se construit souvent à l’extérieur avant d’ouvrir le mur existant : la question de l’ouverture se règle au moment de préparer le chantier. Précisez enfin si la pièce doit rester de plain-pied avec la maison.',
   'toiture-facade': 'Signalez-nous les infiltrations, les zones froides et les murs que vous voyez noircir. Une photo du toit et de chaque façade suffit pour commencer. Si le bardage vous tente, dites-nous si vous préférez le bois, qui se patine, ou l’Eternit, qui demande peu d’entretien. Dites-nous aussi quelles pièces se trouvent sous le toit.',
@@ -47,7 +47,7 @@ for (const k of Object.keys(CONSEILS_CHANTIER)) CONSEILS_CHANTIER[k] = fr(CONSEI
  *  fin de chantier), sans le cliché « devis gratuit » (le fait reste dit), sans délai ni durée. */
 const TEXTES_ETAPES: Record<string, string> = {
   'Échange': 'Vous nous parlez de votre projet, en précisant l’état des murs, l’accès au chantier et ce qui se cache derrière un doublage, si vous le savez.',
-  Devis: 'Nous chiffrons vos travaux poste par poste et sans frais, d’autant plus précisément que votre demande l’est.',
+  Devis: 'Nous chiffrons vos travaux poste par poste et sans frais.',
 };
 export const ETAPES: Etape[] = (site.methode ?? []).map((m) => (TEXTES_ETAPES[m.titre] ? { ...m, texte: fr(TEXTES_ETAPES[m.titre]!) } : m));
 
