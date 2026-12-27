@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Miroir from '../components/Miroir.astro';
+import Appel from '../components/Appel.astro';
+import { R, plat, prix, propre, fetesOuvert, menusFetes, telHref, tel } from '../data.js';
+import pave from '../assets/photos/14-plat-viande-service-table.jpg';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import cocktails from '../assets/photos/17-cocktails-shaker.jpg';
+import vin from '../assets/photos/21-service-vin-table.jpg';
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const vedette = plat('Carbonnade à la bière');
+const signatures = [
+  { p: plat('Os à moelle et tartare de bœuf'), img: tartare, alt: 'Tartare de bœuf dressé sur une assiette bleue.', pos: '50% 60%' },
+  { p: plat('Mojito'), img: cocktails, alt: 'Au bar, trois cocktails à la menthe et au citron vert, le shaker à la main.', pos: '50% 70%', nom: 'Mojito, au bar' },
+  { p: plat("Vins maison Rouquet's (Languedoc), verre"), img: vin, alt: 'Un verre de vin rouge versé à table.', pos: '50% 35%', nom: 'Vin maison Rouquet’s, au verre' },
+];
+const rubriques = R.carte.map((c) => ({ ...c, id: slug(c.categorie) }));
+// « 37 € (plat-dessert) ou 44 € (entrée-plat) » → [{libelle:'plat-dessert', prix:'37 €'}, …]
+const formules = (p) => p.split(' ou ').map((x) => { const mm = x.match(/^([\d,]+\s?€)\s*(?:\((.*)\))?/); return { prix: mm ? mm[1] : x, libelle: mm && mm[2] ? mm[2] : null }; });
+const cap = (s) => s && propre(s[0].toUpperCase() + s.slice(1));
+---
+<Base titre="La carte · Les Terrasses de Crupet" description="La carte de la brasserie Les Terrasses de Crupet : à partager, entrées, plats, enfants, desserts, cocktails, bières, vins et boissons chaudes, avec tous les prix." page="carte">
+  <section class="ouverture-carte" aria-labelledby="titre">
+    <div>
+      <h1 id="titre">La carte de la brasserie</h1>
+      <p class="chapeau">Cuisine de terroir généreuse, plats à partager, cocktails et vins choisis. Tous les prix sont sur la ligne de leur plat.</p>
+    </div>
+    <Miroir src={pave} d={470} alt="Une assiette de viande et de pommes de terre servie à table, verres de vin autour." pos="45% 48%" priority sizes="(max-width: 899px) 280px, 470px" vt="tete" />
+  </section>
+
+  <section class="vedette velours banquette" aria-labelledby="vedette">
+    <div class="cadre vedette__grille">
+      <div class="vedette__plat">
+        <p class="etiquette">Spécialité</p>
+        <h2 id="vedette">{vedette.nom}</h2>
+        <p>{cap(vedette.description)}.</p>
+        <p class="prix">{vedette.prix}</p>
+      </div>
+      <ul class="signatures" aria-label="Trois signatures en image">
+        {signatures.map((s) => (
+          <li>
+            <Miroir src={s.img} d={220} alt={s.alt} pos={s.pos} sizes="(max-width: 899px) 190px, 220px" />
+            <span class="signatures__nom">{s.nom ?? propre(s.p.nom)}</span>
+            <span class="prix">{s.p.prix}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="carte-corps clair" aria-label="La carte complète">
+    <div class="carte-grille">
+      <nav class="index" aria-label="Rubriques de la carte">
+        <ol>
+          {rubriques.map((c) => <li><a href={`#${c.id}`} data-index={c.id}>{c.categorie}</a></li>)}
+          <li><a href="#menus-de-fetes" data-index="menus-de-fetes">Menus de fêtes</a></li>
+        </ol>
+      </nav>
+      <div class="rubriques">
+        {rubriques.map((c) => (
+          <section class:list={['rubrique', { 'rubrique--large': c.plats.length >= 7 }]} id={c.id} aria-labelledby={`h-${c.id}`}>
+            <h2 id={`h-${c.id}`}>{c.categorie}</h2>
+            <ul>
+              {c.plats.map((p) => (
+                <li>
+                  <span class="nom">{propre(p.nom)}</span>
+                  <span class="prix">{prix(p.prix)}</span>
+                  {p.description && <span class="desc">{cap(p.description)}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section class="rubrique rubrique--large" id="menus-de-fetes" aria-labelledby="h-fetes">
+          <h2 id="h-fetes">Menus de fêtes à emporter</h2>
+          {fetesOuvert
+            ? <p class="fetes"><strong>Commande ouverte.</strong> Retrait au restaurant le 24 ou le 31 décembre, de 10 h à 15 h ; commande avant le 20 décembre pour le 24, avant le 27 décembre pour le 31, au <a href={telHref}>{tel}</a>.</p>
+            : <p class="fetes"><strong>Les commandes de cette fin d’année sont closes.</strong> Les menus proposés pour les retraits des 24 et 31 décembre étaient les suivants.</p>}
+          <ul>
+            {menusFetes.map((m) => (
+              <li>
+                <span class="nom">{propre(m.nom.replace('Menu de fêtes à emporter, ', '').replace(/^./, (x) => x.toUpperCase()))}</span>
+                <span class="desc">{formules(m.prix).map((f, i) => <>{i > 0 && <>{' '}ou{' '}</>}{f.libelle && <>{i === 0 ? f.libelle[0].toUpperCase() + f.libelle.slice(1) : f.libelle}{' '}</>}<span class="prix">{f.prix}</span></>)}.{' '}{fetesOuvert || !/^Retrait/.test(m.description) ? propre(m.description.replace(/ - /g, ', ').replace('10h-15h', '10 h à 15 h')) + '.' : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <Appel id="appel-carte" titre="Vous avez choisi ? La table vous attend" texte="Réservez en ligne, ou appelez la brasserie pour une table dans la salle ou dans le chalet d’hiver." />
+
+  <script is:inline>
+    // Index de la carte : le repère rond suit la rubrique lue (contenu lisible sans JS).
+    (() => {
+      const liens = new Map([...document.querySelectorAll('[data-index]')].map((a) => [a.dataset.index, a]));
+      const vues = new Set();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => (e.isIntersecting ? vues.add(e.target.id) : vues.delete(e.target.id)));
+        const premier = [...liens.keys()].find((id) => vues.has(id));
+        if (!premier) return;
+        liens.forEach((a, id) => a.classList.toggle('est-actif', id === premier));
+        const a = liens.get(premier); const ol = a.closest('ol');
+        if (ol && ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: a.offsetLeft - 20, behavior: 'smooth' });
+      }, { rootMargin: '-25% 0px -55% 0px' });
+      liens.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    })();
+  </script>
+</Base>
