@@ -15,7 +15,7 @@ const ogImage = new URL(`${base}og.png`, Astro.site).href;
 const nav = [
   { href: u('carte/'), label: 'La carte', id: 'carte' },
   { href: u('maison/'), label: 'La maison', id: 'maison' },
-  { href: u('infos/'), label: 'Infos et accès', id: 'infos' },
+  { href: u('infos/'), label: 'Infos', suite: ' et accès', id: 'infos' },
 ];
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -62,6 +62,7 @@ const fontCss = `@font-face{font-family:'Jost';font-style:normal;font-weight:300
   <link rel="preload" href={u('fonts/jost-var.woff2')} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={u('fonts/newsreader-400.woff2')} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontCss}></style>
+  <script is:inline>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-arrivee')});</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
 <body data-page={page}>
@@ -72,7 +73,7 @@ const fontCss = `@font-face{font-family:'Jost';font-style:normal;font-weight:300
     </a>
     <nav class="entete__nav" aria-label="Pages">
       <ul>
-        {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+        {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}{n.suite && <span class="nav-long">{n.suite}</span>}</a></li>)}
         <li><a href={s.reservation.url} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a></li>
       </ul>
     </nav>
@@ -97,10 +98,11 @@ const fontCss = `@font-face{font-family:'Jost';font-style:normal;font-weight:300
     <nav class="pied__col" aria-label="Pages du site">
       <ul>
         <li><a href={u()}>Accueil</a></li>
-        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        {nav.map((n) => <li><a href={n.href}>{n.label}{n.suite}</a></li>)}
       </ul>
     </nav>
   </section>
   <KywFooter base={base} />
+  <script src="../scripts/mouvement.ts"></script>
 </body>
 </html>

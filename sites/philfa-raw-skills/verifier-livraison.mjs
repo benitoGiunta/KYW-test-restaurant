@@ -30,5 +30,10 @@ const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) {
 walk(dist); const html = pages.map((p) => existsSync(join(dist, p)) ? readFileSync(join(dist, p), 'utf8') : '').join(''); imgs.splice(0, imgs.length, ...imgs.filter((p) => html.includes(p.split('/').pop())));
 ok(imgs.length === 0, `images JPEG servies : ${imgs.join(', ')}`);
 console.log(`polices : ${fonts.length} fichiers, ${(poids / 1024).toFixed(1)} Ko`);
+// og.png réellement 1200×630 (en-tête PNG IHDR), 404 de marque (h1, nom du lieu, lien d'accueil).
+if (existsSync(join(dist, 'og.png'))) { const b = readFileSync(join(dist, 'og.png')); ok(b.readUInt32BE(16) === 1200 && b.readUInt32BE(20) === 630, `og.png ${b.readUInt32BE(16)}×${b.readUInt32BE(20)} au lieu de 1200×630`); }
+if (existsSync(join(dist, '404.html'))) { const h = readFileSync(join(dist, '404.html'), 'utf8'); ok(/<h1[^>]*>/.test(h) && /PhilFa/.test(h) && /<title>[^<]+<\/title>/.test(h), '404 sans h1, titre ou nom du lieu'); }
+// Transition de page à élément partagé (R10) : un seul nom partagé par page.
+for (const p of pages) { const f = join(dist, p); if (!existsSync(f)) continue; const h = readFileSync(f, 'utf8'); ok((h.match(/class="plaque plaque--(scene|titre)/g) || []).length === 1, `${p} : plaque de titre partagée absente ou multiple`); }
 if (echecs.length) { console.error('✗ R19 :\n- ' + echecs.join('\n- ')); process.exit(1); }
 console.log('✓ R19 : liste de livraison complète');

@@ -15,13 +15,19 @@
   --t-plat: clamp(1.2rem, 1.05rem + .5vw, 1.5rem);
   --incl: -4deg;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--creme); color: var(--anthracite); font: 400 1.125rem/1.55 var(--lecture); font-variant-numeric: lining-nums; }
 img, picture { display: block; max-width: 100%; height: auto; }
-a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-thickness .2s var(--ease-out), text-underline-offset .2s var(--ease-out), color .2s; }
+a:hover { text-decoration-thickness: 2px; text-underline-offset: .32em; }
+a .ext { transition: transform .2s var(--ease-out); }
+a:hover .ext { transform: translate(.15em, -.15em); }
 :focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
@@ -52,19 +58,24 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .coin picture, .coin img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); filter: saturate(1.05) sepia(.06); }
 
 /* ---------- Boutons et liens ---------- */
-.bouton { display: inline-flex; align-items: center; gap: .4rem; background: var(--jaune); color: var(--anthracite); font: 500 1.0625rem/1 var(--affiche); letter-spacing: .04em; padding: 1rem 1.6rem; border-radius: 999px; text-decoration: none; transition: transform .2s, border-radius .2s, background-color .2s; }
+.bouton { display: inline-flex; align-items: center; gap: .4rem; background: var(--jaune); color: var(--anthracite); font: 500 1.0625rem/1 var(--affiche); letter-spacing: .04em; padding: 1rem 1.6rem; border-radius: 999px; text-decoration: none; transition: transform .2s var(--ease-out), border-radius .2s var(--ease-out), background-color .2s; }
 .bouton:hover { transform: rotate(-2deg) translateY(-2px); border-radius: 1rem; background: #f6cb55; }
-.lien-fleche { display: inline-flex; gap: .5rem; font: 500 1.0625rem/1.2 var(--affiche); letter-spacing: .04em; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: .2rem; transition: gap .2s, border-color .2s; }
+.bouton:active { transform: rotate(-2deg) scale(.97); transition-duration: .12s; }
+.lien-fleche { display: inline-flex; gap: .5rem; font: 500 1.0625rem/1.2 var(--affiche); letter-spacing: .04em; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: .2rem; transition: gap .2s var(--ease-out), border-color .2s; }
 .lien-fleche::after { content: '→'; }
 .lien-fleche:hover { gap: 1rem; border-color: var(--olive); }
 .lien-fleche--clair:hover { border-color: var(--jaune); }
 
 /* ---------- En-tête ---------- */
 .entete { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem var(--g); background: var(--anthracite); color: var(--creme); }
-.entete__logo img { width: clamp(96px, 10vw, 132px); height: auto; }
+.entete__logo { display: inline-block; flex: none; transition: transform .25s var(--ease-out), opacity .2s; }
+.entete__logo:hover { transform: rotate(-3deg) translateY(-1px); opacity: .88; }
+.entete__logo img { width: clamp(84px, 10vw, 132px); height: auto; }
+.entete__nav { min-width: 0; }
 .entete__nav ul { display: flex; gap: clamp(.4rem, 2vw, 2rem); overflow-x: auto; }
-.entete__nav a { display: inline-block; font: 500 1rem/1 var(--affiche); letter-spacing: .06em; text-decoration: none; padding: .7rem .2rem; border-bottom: 2px solid transparent; white-space: nowrap; transition: border-color .2s, color .2s; }
+.entete__nav a { display: inline-block; font: 500 1rem/1 var(--affiche); letter-spacing: .06em; text-decoration: none; padding: .7rem .2rem; border-bottom: 2px solid transparent; white-space: nowrap; transition: border-color .2s, color .2s, transform .2s var(--ease-out); }
 .entete__nav a:hover, .entete__nav a[aria-current='page'] { border-color: var(--jaune); color: var(--jaune); }
+.entete__nav a:hover { transform: translateY(-2px); }
 
 /* ---------- Accueil : scène pleine page ---------- */
 .scene { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; min-height: calc(100svh - 4.5rem); padding: clamp(1.5rem, 3vw, 3rem) var(--g) clamp(2rem, 4vw, 4rem); background: var(--anthracite) var(--grain); color: var(--creme); overflow: hidden; }
@@ -73,9 +84,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .plaque--scene .display { max-width: 9ch; }
 .scene__adresse { font-size: 1.125rem; margin: 1.25rem 0 1.5rem; }
 .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-.distinction { font: 500 1rem/1.2 var(--affiche); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15rem; transition: color .2s, border-color .2s; }
+.distinction { font: 500 1rem/1.2 var(--affiche); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15rem; transition: color .2s, border-color .2s, transform .2s var(--ease-out); }
 .distinction strong { font-weight: 600; font-size: 1.25rem; color: var(--jaune); }
-.distinction:hover { color: var(--jaune); border-color: transparent; }
+.distinction:hover { color: var(--jaune); border-color: transparent; transform: translateY(-2px) rotate(-1.5deg); }
 
 /* ---------- Accueil : liste d'affiche à sceaux ---------- */
 .affiche { padding: clamp(4rem, 8vw, 8rem) var(--g); display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
@@ -118,6 +129,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ouverture__vignette { aspect-ratio: 3 / 4; width: min(100%, 300px); }
 @media (min-width: 900px) {
   .ouverture--carte { grid-template-columns: auto 1fr auto; align-items: end; }
+  .ouverture--carte .ouverture__vignette { width: 250px; }
   .ouverture--infos { grid-template-columns: 6fr 5fr; }
   .ouverture--infos .plaque { grid-column: 1; grid-row: 1; align-self: start; margin-top: 2rem; z-index: 2; }
   .ouverture--infos .ouverture__photo { grid-column: 2; grid-row: 1 / span 2; margin-left: -6rem; }
@@ -130,15 +142,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .plaque--vedette { --incl: -1.5deg; max-width: 1100px; }
 .vedette__prix { font: 400 1.25rem/1.4 var(--affiche); margin: 1rem 0 1.5rem; }
 .vedette__prix strong { color: var(--jaune); font-weight: 500; font-size: 1.6rem; }
-.vedette__etapes { display: grid; grid-template-columns: auto 1fr; gap: .75rem 1.5rem; margin: 0; }
+.vedette__etapes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem 1.5rem; margin: 0; }
 .vedette__etapes dt { margin: .2rem 0 0; }
 .vedette__etapes dd { margin: 0; }
-.carte { display: grid; gap: 2rem; padding: 0 var(--g) clamp(4rem, 8vw, 7rem); }
+.carte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 0 var(--g) clamp(4rem, 8vw, 7rem); }
 .carte__index { position: sticky; top: 4.4rem; z-index: 10; background: var(--creme); margin-inline: calc(-1 * var(--g)); padding: .5rem var(--g); }
 .carte__index ul { display: flex; gap: .5rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: .4rem; mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .carte__index a { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; font: 500 .95rem/1.2 var(--affiche); text-decoration: none; padding: .55rem .9rem .55rem .5rem; border-radius: 999px; background: #ebe3d1; transition: background-color .2s, transform .2s; }
 .carte__index a:hover { background: var(--olive); color: var(--creme); transform: rotate(-2deg); }
-.carte__rubriques { display: grid; gap: clamp(2.5rem, 4vw, 3.5rem) 4rem; }
+.carte__index a[aria-current] { background: var(--olive); color: var(--creme); }
+.carte__rubriques { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 4vw, 3.5rem) 4rem; }
 .rubrique { break-inside: avoid; scroll-margin-top: 9rem; }
 .rubrique__titre { font: 400 clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem)/1.05 var(--affiche); padding-bottom: .6rem; margin-bottom: .6rem; background: radial-gradient(circle, var(--olive) 1.5px, transparent 2px) bottom left / 14px 4px repeat-x; }
 .rubrique .etiquette { color: var(--gris); margin-top: .8rem; }
@@ -215,12 +228,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .pied { display: grid; gap: 2rem; padding: clamp(3rem, 6vw, 4.5rem) var(--g); background: var(--anthracite); color: var(--creme); font-size: 1.0625rem; }
 .pied .etiquette { color: var(--jaune); }
 .pied__nom { font: 400 2.4rem/1 var(--affiche); margin: 0; }
-.pied a { text-decoration: none; border-bottom: 1px solid rgb(246 240 226 / .4); transition: border-color .2s, color .2s; }
-.pied a:hover { color: var(--jaune); border-color: var(--jaune); }
+.pied a { text-decoration: none; border-bottom: 1px solid rgb(246 240 226 / .4); padding-bottom: .05em; transition: border-color .2s, color .2s, padding-bottom .2s var(--ease-out); }
+.pied a:hover { color: var(--jaune); border-color: var(--jaune); padding-bottom: .3em; }
 .pied ul li { margin-bottom: .4rem; }
 @media (min-width: 900px) { .pied { grid-template-columns: 1.2fr 1.4fr 1.2fr 1fr; } }
 
 /* ---------- Mobile : scène composée (R17) ---------- */
+@media (max-width: 599px) { .nav-long { display: none; } }
 @media (max-width: 899px) {
   .scene { grid-template-columns: 1fr; align-content: start; min-height: auto; padding-top: 1rem; }
   .scene__photo { grid-column: 1; grid-row: 1; height: 46svh; max-width: none; }
@@ -228,8 +242,65 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .plaque--scene .display { font-size: clamp(2.6rem, 11vw, 3.6rem); }
   .scene__adresse { margin: .8rem 0 1rem; font-size: 1rem; }
   .plaque__sceau { right: -.5rem; top: -2rem; width: 64px; }
+  .entete { gap: .75rem; }
   .entete__nav a { font-size: .95rem; }
+  .entete__nav ul { gap: .9rem; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 78%, transparent); }
+  .entete__nav ul.au-bout, .carte__index ul.au-bout { mask-image: none; }
   .ouverture__photo { max-width: none; }
   .plan__facade { position: static; margin-top: 1rem; }
 }
+/* ---------- Mouvement (R10) · courbes et durées d'emil-design-eng ---------- */
+/* 1. Transition de page : la plaque du titre est l'élément partagé (560 ms). Le texte sort, la plaque verte reste et se déplace, le nouveau texte entre : jamais deux textes superposés. */
+@view-transition { navigation: auto; }
+.plaque--scene, .plaque--titre { view-transition-name: plaque-titre; }
+.entete { view-transition-name: entete; }
+html::view-transition { background: var(--creme); }
+::view-transition-group(plaque-titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); background: var(--olive); border-radius: var(--rounded-plaque); }
+::view-transition-old(plaque-titre) { animation: vt-sortie 170ms var(--ease-out) both; }
+::view-transition-new(plaque-titre) { animation: vt-entree 260ms 300ms var(--ease-out) both; }
+::view-transition-old(root) { animation: vt-sortie 200ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entree 300ms 180ms var(--ease-out) both; }
+::view-transition-group(entete) { animation: none; }
+::view-transition-old(entete) { display: none; }
+::view-transition-new(entete) { animation: none; }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 2. Séquence d'entrée (chargement direct seulement) : la photo s'ouvre depuis son coin, la plaque se pose de biais, le sceau frappe en dernier. */
+  html:not(.vt-arrivee) .scene__photo { animation: photo-ouvre 950ms var(--ease-out) backwards; }
+  html:not(.vt-arrivee) .plaque--scene { animation: plaque-pose 780ms 140ms var(--ease-out) backwards; }
+  html:not(.vt-arrivee) .plaque--scene .plaque__sceau { animation: sceau-frappe 460ms 700ms var(--ease-out) backwards; }
+  html:not(.vt-arrivee) .plaque--titre { animation: plaque-pose 620ms 60ms var(--ease-out) backwards; }
+  html:not(.vt-arrivee) .plaque--titre ~ .ouverture__vignette,
+  html:not(.vt-arrivee) .plaque--titre ~ .ouverture__photo,
+  html:not(.vt-arrivee) .cote__photo { animation: photo-ouvre 900ms var(--ease-out) backwards; }
+}
+@keyframes photo-ouvre { from { clip-path: inset(0 0 0 42%); } to { clip-path: inset(0); } }
+@keyframes plaque-pose { from { opacity: 0; transform: translateY(2.5rem) rotate(calc(var(--incl) - 7deg)) scale(.96); } }
+@keyframes sceau-frappe { 0% { opacity: 0; transform: rotate(-28deg) scale(1.55); } 55% { opacity: 1; transform: rotate(12deg) scale(.9); } 100% { transform: rotate(8deg) scale(1); } }
+
+/* 3. Révélation au défilement : chaque plaque se pose quand elle entre (JS progressif ; sans JS ni sous reduced motion, tout est déjà posé). */
+html.motion [data-pose] { transition: opacity 420ms var(--ease-out), transform 780ms var(--ease-out); }
+html.motion [data-pose]:not(.pose) { opacity: 0; transform: translateY(2.5rem) rotate(calc(var(--incl, 0deg) - 6deg)); }
+html.motion .plaque--date[data-pose]:nth-child(2) { transition-delay: 110ms; }
+html.motion .plaque--date[data-pose]:nth-child(3) { transition-delay: 190ms; }
+/* Les sceaux de la liste d'affiche frappent l'un après l'autre, de plus en plus serrés. */
+html.motion [data-tampons] .sceau { transition: opacity 180ms var(--ease-out), transform 460ms var(--ease-out); }
+html.motion [data-tampons]:not(.pose) .sceau { opacity: 0; transform: rotate(-26deg) scale(1.5); }
+html.motion [data-tampons] li:nth-child(2) .sceau { transition-delay: 80ms; }
+html.motion [data-tampons] li:nth-child(3) .sceau { transition-delay: 145ms; }
+html.motion [data-tampons] li:nth-child(4) .sceau { transition-delay: 195ms; }
+html.motion [data-tampons] li:nth-child(5) .sceau { transition-delay: 235ms; }
+html.motion [data-tampons] li:nth-child(6) .sceau { transition-delay: 265ms; }
+
+/* 4. Interaction signature « le coup de tampon » : survoler (ou toucher) un classique de la maison le tamponne. */
+.affiche__liste li, .plat--signature { cursor: default; }
+.affiche__nom, .plat--signature .plat__nom { transition: transform .3s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .affiche__liste li:hover .sceau, .plat--signature:hover .sceau, html body .plaque--scene:hover .plaque__sceau { animation: tampon 520ms var(--ease-out); }
+  .affiche__liste li:hover .affiche__nom, .plat--signature:hover .plat__nom { transform: translateX(.4rem); }
+}
+@media (prefers-reduced-motion: no-preference) { .tamponne .sceau { animation: tampon 520ms var(--ease-out); } }
+@keyframes tampon { 35% { transform: translateY(-6px) rotate(-16deg) scale(1.2); } 62% { transform: rotate(5deg) scale(.88); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
