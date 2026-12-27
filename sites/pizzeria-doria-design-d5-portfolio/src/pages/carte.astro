@@ -1,0 +1,162 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import carpaccio from '../../../../data/restaurants/pizzeria-doria/photos/03-plat-carpaccio-roquette.jpg';
+import { familles, groupes, plat, prix, nbLignes, suggestions, commande, telLien, telAffiche, emporter } from '../lib/data.mjs';
+
+const pizzas = familles.find((f) => f.id === 'pizzas');
+const vedette = plat('Pizzas', 'Diego Armando Maradona');
+const signatures = [
+  { ...plat('Salades et antipasti', 'Carpaccio'), photo: true },
+  { ...plat('Viandes', 'Osso Buco Milanese') },
+  { ...plat('Viandes', 'Escalope de veau panée Milanese') },
+];
+---
+<Base titre="La carte" description={`La carte de la Pizzeria Doria à Malonne : ${pizzas.plats.length} pizzas et pains, pâtes, viandes, desserts, vins italiens et bières locales. ${nbLignes} lignes, tous les prix.`} page="carte">
+  <section class="ouverture" aria-labelledby="titre">
+    <div class="conteneur">
+      <h1 id="titre">{pizzas.plats.length} pizzas et pains, de la focaccia à la Maradona</h1>
+      <p class="intro">Toute la carte est rangée en tiroirs, famille par famille. Ouvrez celui qui vous tente, ou cherchez un plat ou un ingrédient.</p>
+    </div>
+  </section>
+
+  <div class="carte-barre sombre mur mur--sombre">
+    <div class="conteneur carte-barre__in">
+      <div class="filtre" data-filtre hidden>
+        <label class="evitement" for="filtre">Chercher dans la carte</label>
+        <input id="filtre" type="search" placeholder="Chercher : burrata, scampis…" autocomplete="off" />
+      </div>
+      <nav class="index" aria-label="Familles de la carte">
+        <ul>
+          {Object.entries(groupes).map(([g, cats]) => (
+            <>
+              <li class="index__sep" aria-hidden="true">{g}</li>
+              {familles.filter((f) => f.groupe === g).map((f) => (
+                <li><a href={`#${f.id}`} data-index={f.id}>{f.titre} <small>{f.plats.length}</small></a></li>
+              ))}
+            </>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <section class="selection" aria-labelledby="t-vedette">
+    <div class="conteneur selection__grille">
+      <article class="vedette">
+        <p class="plaque">Spécialité de la maison</p>
+        <h2 class="vedette__nom" id="t-vedette"><small>Diego Armando</small><span>Maradona</span></h2>
+        <p class="vedette__desc">{vedette.desc}</p>
+        <p class="prix">{prix(vedette.prix)}</p>
+      </article>
+      <div class="signatures">
+        <p class="plaque" style="justify-self:start">À goûter aussi</p>
+        {signatures.map((s) => (
+          <article class={`signature${s.photo ? ' signature--photo' : ''}`}>
+            {s.photo && (
+              <figure class="casier-ouvert"><div class="photo"><Picture src={carpaccio} formats={['avif', 'webp']} widths={[240, 440, 614]} sizes="(min-width: 901px) 220px, 120px" alt="Roquette, copeaux de fromage, tomates bonbon et crème de balsamique sur une assiette blanche" /></div></figure>
+            )}
+            <div>
+              <h3 class="signature__nom">{s.nom.replace('Osso Buco Milanese', 'Osso buco milanese').replace('panée Milanese', 'panée milanese')}</h3>
+              <p class="signature__desc">{s.desc}</p>
+            </div>
+            <span class="prix">{prix(s.prix)}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {suggestions.length > 0 && (
+    <section class="section bois" aria-labelledby="t-sugg">
+      <div class="conteneur">
+        <h2 id="t-sugg">Les suggestions du mois</h2>
+        <ul class="plats" style="margin-top:24px">{suggestions.map((s) => <li><span class="plats__nom">{s.nom}</span><span class="plats__desc">{s.desc}</span><span class="prix">{prix(s.prix)}</span></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="familles" aria-label="Toute la carte">
+    <div class="conteneur">
+      <p class="filtre-vide" data-vide hidden aria-live="polite"></p>
+      {Object.keys(groupes).map((g) => (
+        <>
+          <p class="familles__groupe">{g}</p>
+          {familles.filter((f) => f.groupe === g).map((f) => (
+            <details class="famille" id={f.id} data-famille name={undefined}>
+              <summary>
+                <span class="famille__boutons" aria-hidden="true"><i></i><i></i></span>
+                <h2>{f.titre}</h2>
+                <span class="famille__compte">{f.plats.length} · {prix(f.min)} à {prix(f.max)}</span>
+                <span class="famille__fleche" aria-hidden="true">↓</span>
+              </summary>
+              <div class="famille__corps">
+                {f.note && <p class="famille__note">{f.note}</p>}
+                <ul class="plats">
+                  {f.plats.map((p) => (
+                    <li data-texte={`${p.nom} ${p.desc}`.toLowerCase()}>
+                      <span class="plats__nom">{p.nom}</span>
+                      {p.desc && <span class="plats__desc">{p.desc}</span>}
+                      <span class="prix">{prix(p.prix)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))}
+        </>
+      ))}
+    </div>
+  </section>
+
+  <div class="joint mur" aria-hidden="true"></div>
+  <section class="appel" aria-labelledby="t-appel">
+    <div class="conteneur appel__grille">
+      <div>
+        <h2 id="t-appel">Toute la carte se commande aussi à emporter</h2>
+        <p>{emporter} Ou par téléphone : <a class="lien" href={telLien}>{telAffiche}</a>.</p>
+      </div>
+      <a class="bouton" href={commande} rel="noopener" target="_blank">Commander à emporter<span class="ext" aria-label=" (nouvel onglet)">↗</span></a>
+    </div>
+  </section>
+
+  <script>
+    // Grand écran : le tiroir des pizzas est ouvert d'emblée. Sans JS, tous les tiroirs s'ouvrent au clic.
+    const familles = [...document.querySelectorAll<HTMLDetailsElement>('[data-famille]')];
+    if (matchMedia('(min-width: 1024px)').matches) document.getElementById('pizzas')?.setAttribute('open', '');
+    // Un lien d'index ouvre son tiroir.
+    const ouvrir = (id: string) => { const d = document.getElementById(id) as HTMLDetailsElement | null; if (d) d.open = true; };
+    document.querySelectorAll<HTMLAnchorElement>('[data-index]').forEach((a) => a.addEventListener('click', () => ouvrir(a.dataset.index!)));
+    if (location.hash) ouvrir(location.hash.slice(1));
+    // Index : la famille en cours de lecture est marquée.
+    const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-index]')].map((a) => [a.dataset.index, a]));
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        liens.forEach((a) => a.removeAttribute('aria-current'));
+        const a = liens.get(e.target.id);
+        if (a) { a.setAttribute('aria-current', 'true'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      });
+    }, { rootMargin: '-160px 0px -60% 0px' });
+    familles.forEach((f) => io.observe(f));
+    // Filtre : affiche les plats qui contiennent le texte, ouvre leurs tiroirs.
+    const boite = document.querySelector<HTMLElement>('[data-filtre]')!;
+    const champ = document.getElementById('filtre') as HTMLInputElement;
+    const vide = document.querySelector<HTMLElement>('[data-vide]')!;
+    boite.hidden = false;
+    const sans = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    champ.addEventListener('input', () => {
+      const q = sans(champ.value.trim());
+      let total = 0;
+      familles.forEach((f) => {
+        let n = 0;
+        f.querySelectorAll<HTMLLIElement>('li[data-texte]').forEach((li) => { const ok = !q || sans(li.dataset.texte!).includes(q); li.hidden = !ok; if (ok) n++; });
+        total += n;
+        f.hidden = !!q && n === 0;
+        if (q && n) f.open = true;
+      });
+      vide.hidden = !q;
+      vide.textContent = q ? (total ? `${total} ${total > 1 ? 'lignes trouvées' : 'ligne trouvée'}.` : 'Rien à ce nom dans la carte.') : '';
+    });
+  </script>
+</Base>

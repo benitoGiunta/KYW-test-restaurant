@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import plan from '../assets/plan-malonne.png';
+import { adresse, telLien, telAffiche, email, jours, feries, cuisine, itineraire, carteOsm, commande, emporter, paiement, facebook, tripadvisor } from '../lib/data.mjs';
+---
+<Base titre="Venir" description="Pizzeria Doria, rue Fond de Malonne 66, 5020 Malonne (Namur). Téléphone 081 44 44 08. Ouvert lundi, jeudi, vendredi et samedi midi et soir, dimanche soir ; fermé mardi et mercredi." page="infos">
+  <section class="infos-ouverture" aria-labelledby="titre">
+    <div class="conteneur infos-ouverture__grille">
+      <div>
+        <h1 id="titre">Au 66, rue Fond de Malonne</h1>
+        <a class="coffre-tel" href={telLien}>
+          <span class="plaque">Réserver ou commander</span>
+          <span class="chiffres">{telAffiche}</span>
+        </a>
+      </div>
+      <div class="adresse-bloc">
+        <address>Pizzeria Doria<br />{adresse.rue}<br />{adresse.cp} {adresse.commune} (Namur)</address>
+        <p><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        <p>Paiement : {paiement}.</p>
+        <p>Suivre Doria : <a class="lien" href={facebook} rel="noopener" target="_blank">Facebook<span class="ext" aria-label=" (nouvel onglet)">↗</span></a> · <a class="lien" href={tripadvisor} rel="noopener" target="_blank">avis Tripadvisor<span class="ext" aria-label=" (nouvel onglet)">↗</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sombre mur mur--sombre" aria-labelledby="t-heures">
+    <div class="conteneur">
+      <h2 id="t-heures" style="color:#f2efe9">Les casiers ouvrent cinq jours sur sept</h2>
+      <ul class="semaine" data-semaine>
+        {jours.map((j) => (
+          <li class={`jour${j.services.length ? '' : ' jour--ferme'}`} data-jour={j.num}>
+            <h3>{j.jour}</h3>
+            <span class="jour__auj">Aujourd’hui</span>
+            {j.services.length ? (
+              <dl>{j.services.map((s) => <div><dt>{s.quand}</dt><dd class="chiffres">{s.plage}</dd></div>)}</dl>
+            ) : <p>Fermé</p>}
+          </li>
+        ))}
+      </ul>
+      <div class="semaine-notes">
+        <p>{cuisine}</p>
+        <p>{feries}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-plan">
+    <div class="conteneur plan">
+      <figure class="casier-ouvert plan__carte">
+        <span class="plaque plan__repere">Doria</span>
+        <div class="photo"><Picture src={plan} formats={['avif', 'webp']} widths={[400, 640, 960]} sizes="(min-width: 801px) 600px, 92vw" alt="Plan du quartier de Malonne : la pizzeria est sur la rue Fond de Malonne, au sud de la chaussée de Namur et de la Sambre" /></div>
+        <figcaption class="plan__osm">Plan : © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">contributeurs OpenStreetMap<span class="ext" aria-label=" (nouvel onglet)">↗</span></a></figcaption>
+      </figure>
+      <div>
+        <h2 id="t-plan">Trouver l’ancienne banque</h2>
+        <ul>
+          <li><a class="lien" href={itineraire} rel="noopener" target="_blank">Calculer l’itinéraire<span class="ext" aria-label=" (nouvel onglet)">↗</span></a></li>
+          <li><a class="lien" href={carteOsm} rel="noopener" target="_blank">Voir la carte en grand<span class="ext" aria-label=" (nouvel onglet)">↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="joint mur" aria-hidden="true"></div>
+  <section class="appel" aria-labelledby="t-appel">
+    <div class="conteneur appel__grille">
+      <div>
+        <h2 id="t-appel">Emportez la pizza chez vous</h2>
+        <p>{emporter} Commande en ligne sur pizzy.be.</p>
+      </div>
+      <a class="bouton" href={commande} rel="noopener" target="_blank">Commander à emporter<span class="ext" aria-label=" (nouvel onglet)">↗</span></a>
+    </div>
+  </section>
+
+  <script>
+    // Le jour courant est allumé (la grille reste complète et lisible sans JS). Aucun statut ouvert/fermé : jours fériés incomplets.
+    const n = new Date().getDay();
+    document.querySelector(`[data-semaine] [data-jour="${n}"]`)?.setAttribute('aria-current', 'date');
+  </script>
+</Base>
