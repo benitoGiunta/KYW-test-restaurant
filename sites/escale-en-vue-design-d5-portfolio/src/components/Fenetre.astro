@@ -1,0 +1,26 @@
+---
+// Fenêtre tremblée : masque repris des fenêtres de la maison du logo (12-logo.png) + second trait décalé.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; ratio?: '4/3' | '3/4' | '16/9';
+  max: number; sizes: string; forme?: 1 | 2 | 3; priorite?: boolean; amateur?: boolean;
+  position?: string; classe?: string; vt?: string; legende?: string;
+}
+const { src, alt, ratio = '4/3', max, sizes, forme = 1, priorite = false, amateur = false,
+  position = '50% 50%', classe = '', vt, legende } = Astro.props;
+// srcset jusqu'à la largeur native (R5)
+const natif = src.width;
+const widths = [320, 480, 640, 800, 960, 1152, 1280].filter((w) => w < natif).concat([natif]);
+const style = `--ratio:${ratio};--max:${max}px;--pos:${position};${vt ? `view-transition-name:${vt};` : ''}`;
+---
+<figure class={`fenetre fenetre--f${forme} ${amateur ? 'fenetre--amateur' : ''} ${classe}`} style={style}>
+  <div class="fenetre__vitre">
+    <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={widths} sizes={sizes}
+      loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : 'auto'} decoding={priorite ? 'sync' : 'async'} />
+  </div>
+  <svg class="fenetre__trait" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M101.5 3 C101 30 102.2 62 101.2 101.4 C70 100.6 35 102 3.5 101.2" vector-effect="non-scaling-stroke" />
+  </svg>
+  {legende && <figcaption class="fenetre__legende">{legende}</figcaption>}
+</figure>
