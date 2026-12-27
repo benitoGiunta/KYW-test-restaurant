@@ -6,6 +6,8 @@
 - Palette observée : blanc, violet foncé et ocre (logo), fond photo sombre. Police script pour le logo.
 - Points faibles : carte limitée à un menu du chef périmé (13/08 au 06/09/2026), aucune photo de plat, hero sombre et tramé, bandeau cookies, galerie vide.
 
+- Revérifié le 27/12/2026 (curl de l'accueil, /menu/, /carte/, /reservation/) : horaires et Menu du Chef inchangés, toujours daté du 13/08 au 06/09/2026 (prix et plats à confirmer auprès du client).
+
 ## Photos
 12 fichiers dans `photos/` (index.json) : 10 photos (salle, jardin, terrasse, braséro, enseigne, bar) en 2000 px, 2 logos. Aucune photo de plat ni de personnes : prévoir des photos libres placeholder pour les plats. Doublons et texture de fond écartés.
 
@@ -32,10 +34,13 @@ Facebook : lien du site (abonnés, dernier post : inconnus). Instagram, TikTok :
 Aucune trouvée.
 
 ## Concurrence
-Non étudiée (budget sobriété) : inconnu.
+Même secteur (Wépion), d'après des listings vus par WebSearch le 27/12/2026, à confirmer ; liste établie par proximité, sans étude des cartes.
+- Carré d'Herbes, chaussée de Dinant 780 : listé comme gastronomique €€€.
+- L'O à la Bouche, rue Armand de Wasseige 1 : cuisine moderne/française €€ (guide Michelin, https://guide.michelin.com/gb/en/namur/wpion/restaurant/l-o-a-la-bouche368734).
+- Le Lodge, chaussée de Dinant 931 : cuisine belge.
 
 ## Ce qui manque
-Chef et équipe, histoire, photos de plats, carte hors menu du chef, boissons, avis vérifiables, Instagram, presse, concurrents.
+Chef et équipe, histoire, photos de plats, carte hors menu du chef, boissons, avis vérifiables, Instagram, presse.
 
 ## Matière à site
 1. Un restaurant de l'Avenue de Marlagne, à Wépion, entouré d'un jardin d'arbres et de pelouse.
