@@ -168,3 +168,47 @@ export const PIECES: Record<string, string> = {
   interieur: 'La liste des pièces et quelques photos suffisent pour commencer.',
   exterieur: 'Des photos du terrain et les surfaces à couvrir suffisent pour commencer.',
 };
+/** d11-05 : appel contextualisé en tête de réalisation, par service. */
+export const PROJET: Record<string, string> = {
+  'construction-neuve': 'Un projet de construction ?', renovation: 'Une rénovation en vue ?', extensions: 'Un projet d’annexe ?',
+  'toiture-facade': 'Une toiture ou une façade à refaire ?', interieur: 'Une pièce à aménager ?', exterieur: 'Des abords à aménager ?',
+};
+/** d11-06 : sous le titre d'une page service, une phrase qui dit le bénéfice ou le cas d'usage, sans reprendre un mot
+ * du titre ; faits du dossier (capacités, suivi), d'exemples.json et des sujets des photos, sans promesse ajoutée. */
+export const BENEFICES: Record<string, string> = {
+  'construction-neuve': 'Des fondations aux murs, ou jusqu’aux finitions : une seule entreprise suit toute la maison.',
+  renovation: 'Redonner vie à une grange ou à un bâtiment ancien, ouvrir une baie dans un mur porteur.',
+  extensions: 'Agrandir sans déménager : le volume monte contre la maison, du terrassement au raccord avec l’existant.',
+  'toiture-facade': 'Pièce froide, infiltration ou bardage fatigué : couverture EPDM, isolant et bardage se décident ensemble.',
+  interieur: 'De la salle de bain au grenier, pièce par pièce, avec une seule entreprise pour tous les métiers.',
+  exterieur: 'Terrasse, allée, murets ou abords de piscine : des surfaces qui suivent les niveaux de votre terrain.',
+};
+/** d11-06 : quand « Comprend » ne fait que redire le sous-titre (deux éléments au plus), la case devient
+ * « Pour quels projets », avec des projets tirés des chantiers du service (TRAVAUX, sujets des photos). */
+export const PROJETS_TYPES: Record<string, string[]> = {
+  extensions: ['Annexe à toit plat', 'Annexe en brique', 'Grande baie vers le jardin', 'Garage'],
+};
+/** d11-04, selon le commentaire 1 de DECISIONS.md : un déroulé propre au service, tiré de ce qui se passe réellement
+ * sur ses chantiers (inclus, SEQUENCES, REPERES, PROPRES). Sans matière propre au service, pas de déroulé. */
+export const DEROULES: Record<string, { titre: string; texte: string }[]> = {
+  'construction-neuve': [
+    { titre: 'Le terrassement', texte: 'Les fouilles s’ouvrent, le terrain est nivelé et l’implantation piquetée.' },
+    { titre: 'L’égouttage et la dalle', texte: 'Les évacuations sont posées, puis la dalle de béton est coulée.' },
+    { titre: 'La maçonnerie', texte: 'Les murs montent en blocs, brique, pierre ou pierre bleue, ou en ossature bois.' },
+  ],
+  extensions: [
+    { titre: 'L’élévation', texte: 'Le volume se monte à l’extérieur, contre la maison : blocs, et structure métallique pour une grande ouverture.' },
+    { titre: 'Le volume fermé', texte: 'Le gros œuvre terminé, le parement habille le volume : brique, bardage bois ou panneaux.' },
+    { titre: 'Le raccord', texte: 'Une fois le volume monté, le mur existant s’ouvre pour relier les nouvelles pièces à la maison.' },
+  ],
+  renovation: [
+    { titre: 'L’existant', texte: 'État des murs, accès au chantier, ce qui se cache derrière un doublage : tout se relève avant de chiffrer.' },
+    { titre: 'Les murs porteurs', texte: 'Pour ouvrir une baie, les poutres métalliques se posent sur étais avant de toucher au mur.' },
+    { titre: 'L’enveloppe', texte: 'Sur un bâtiment ancien, la façade peut être isolée par l’extérieur avant de retrouver son parement en pierre.' },
+  ],
+  interieur: [
+    { titre: 'Pièce par pièce', texte: 'On note ce que vous voulez garder, déplacer ou refaire.' },
+    { titre: 'Tous les métiers', texte: 'Cloisons, carrelage, sanitaire, chauffage et électricité : chaque pièce est contrôlée avant de passer à la suivante.' },
+    { titre: 'La réception', texte: 'À la fin, vous faites le tour des pièces et notez vos remarques par écrit.' },
+  ],
+};

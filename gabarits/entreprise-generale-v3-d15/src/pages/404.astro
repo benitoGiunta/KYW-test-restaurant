@@ -1,30 +1,67 @@
 ---
+// 404 du gabarit (retours EG v3, d15-11) : le concept avec humour (« Rien sous cette dalle », la dalle fraîche du
+// garage-et-piscine à côté), les six services par catégorie, un appel et le téléphone. Le service de cette page pour
+// toute adresse inconnue du sous-dossier dépend de l'hébergeur (vercel.json, hors gabarit).
 import Base from '../layouts/Base.astro';
-import { site } from '../data/site';
+import Photo from '../components/Photo.astro';
+import { site, tel } from '../data/site';
 import { categories } from '../data/categories';
+import { photo } from '../data/chantiers';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
+const dalle = photo('garage-piscine-06');
 ---
 <Base title="Page introuvable" type="404" description={fr('Cette page n’existe pas ou a changé d’adresse : repartez d’un service ou écrivez-nous.')}>
-  <section class="section fouille">
-    <div class="enveloppe pile">
-      <h1 class="titre-trace">{fr('Rien sous cette dalle')}</h1>
-      <p class="chapeau">{fr('Cette adresse ne mène à aucune page. Repartez de la ')}<a class="lien" href={u('/services/')}>{fr('liste des services')}</a>{fr(' ou de l’un d’eux :')}</p>
-      <div class="perdu">
-        {categories.map((c) => (
-          <div>
-            <p class="rubrique">{c.nom}</p>
-            <ul>{c.services.map((id) => site.services?.find((s) => s.id === id)).filter(Boolean).map((s) => <li><a class="lien" href={u(`/services/${s!.id}/`)}>{s!.nom}</a></li>)}</ul>
-          </div>
-        ))}
+  <section class="section fouille perdu-section">
+    <div class:list={['enveloppe perdu', { 'perdu--photo': dalle }]}>
+      <div class="perdu__texte">
+        <p class="perdu__code">{fr('Erreur 404')}</p>
+        <h1 class="titre-trace">{fr('Rien sous cette dalle')}</h1>
+        <p class="chapeau">{fr('Cette adresse ne mène à aucune page. Elle a peut-être changé, ou n’a jamais existé. Repartez de l’un de nos services :')}</p>
+        <div class="perdu__services">
+          {categories.map((c) => (
+            <div>
+              <p class="rubrique">{c.nom}</p>
+              <ul>{c.services.map((id) => site.services?.find((s) => s.id === id)).filter(Boolean).map((s) => <li><a href={u(`/services/${s!.id}/`)}>{s!.nom}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div class="perdu__actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>{fr('Nous écrire')}</a>
+          <a class="bouton" href={u('/')}>{fr('Retour à l’accueil')}</a>
+          {tel && <a class="perdu__tel" href={tel.href}><span class="sr-only">{fr('Téléphone : ')}</span>{tel.texte}</a>}
+        </div>
       </div>
-      <p><a class="bouton bouton--principal" href={u('/contact/')}>{fr('Nous écrire')}</a></p>
+      {dalle && (
+        <figure class="perdu__photo">
+          <Photo src={dalle} sizes="(min-width: 900px) 40vw, 100vw" />
+          <figcaption>{fr('Une dalle fraîchement coulée, ses évacuations en attente. Ici, au moins, il y a quelque chose dessous.')}</figcaption>
+        </figure>
+      )}
     </div>
   </section>
 </Base>
 <style>
-  .perdu { display: grid; gap: calc(var(--u) * 2); max-width: 60rem; font-size: var(--t-petit); }
-  .perdu ul { margin-top: 0.4rem; display: grid; gap: 0.25rem; }
-  .perdu a { display: inline-block; min-height: 24px; }
-  @media (min-width: 640px) { .perdu { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .perdu { display: grid; gap: calc(var(--u) * 4); align-items: center; }
+  .perdu__texte { display: grid; gap: calc(var(--u) * 2); align-content: start; }
+  .perdu__code { font-size: var(--t-petit); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-discret); }
+  .perdu h1 { font-size: var(--t-xxl); line-height: 1.05; }
+  .perdu__services { display: grid; gap: calc(var(--u) * 2); margin-top: var(--u); }
+  .perdu__services ul { margin-top: 0.4rem; display: grid; gap: 0.15rem; }
+  .perdu__services a { display: inline-flex; align-items: center; min-height: 32px; font-family: var(--f-titre); font-size: 1.125rem; text-decoration: none; }
+  .perdu__services a::after { content: ' →'; margin-left: 0.35em; font-family: var(--f-texte); font-size: 0.8em; opacity: 0; transition: opacity 0.2s ease; }
+  .perdu__services a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 1px; }
+  .perdu__services a:is(:hover, :focus-visible)::after { opacity: 1; }
+  .perdu__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); margin-top: var(--u); }
+  .perdu__tel { font-size: 1.25rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .perdu__tel:hover { text-decoration: underline; }
+  .perdu__photo { margin: 0; display: grid; gap: 0.6rem; }
+  .perdu__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 70% 60%; max-width: none; box-shadow: 0 0 0 1px rgb(237 230 220 / 0.12), 0 18px 40px -18px rgb(0 0 0 / 0.75); }
+  .perdu__photo figcaption { font-size: var(--t-petit); color: var(--c-discret); max-width: 46ch; }
+  @media (min-width: 640px) { .perdu__services { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 899px) { .perdu__photo :global(img) { aspect-ratio: 16 / 10; } }
+  @media (min-width: 900px) {
+    .perdu--photo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 6); }
+    .perdu__photo :global(img) { max-height: calc(100svh - var(--entete-h) - 10rem); }
+  }
 </style>

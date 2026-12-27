@@ -12,15 +12,17 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 import { ratioPhoto } from '../lib/ratio';
 
-interface Etape { titre: string; texte?: string | null; photo?: string | null }
+interface Etape { titre: string; texte?: string | null; photo?: string | null; fin?: boolean }
 interface Props {
   etapes: Etape[];
   titre?: string | null;
   /** Bouton posé sur l'étape `etape` (index) : { libelle, href, etape }. */
   appel?: { libelle: string; href: string; etape: number } | null;
+  /** d15-08 : lien posé sous les étapes (« Voir le chantier complet »). */
+  lien?: { libelle: string; href: string } | null;
   class?: string;
 }
-const { etapes, titre = null, appel = null, class: classe } = Astro.props;
+const { etapes, titre = null, appel = null, lien = null, class: classe } = Astro.props;
 const avecPhotos = etapes.filter((e) => e.photo).length >= 2;
 // Jury final 3 : le cadre collant est en cover (hauteur ≤ 60 vh) ; la largeur affichée vaut max(colonne, hauteur × ratio).
 const sizesCadre = (src: string) => `(min-width: 900px) max(50vw, calc(60vh * ${ratioPhoto(src).toFixed(2)})), 100vw`;
@@ -41,11 +43,12 @@ const sizesFlux = '(min-width: 900px) min(45rem, 100vw), 100vw';
       )}
       <ol class="sequence__etapes">
         {etapes.map((e, i) => (
-          <li class="sequence__etape" data-etape={i}>
+          <li class:list={['sequence__etape', { 'sequence__etape--fin': e.fin }]} data-etape={i}>
             {avecPhotos && e.photo && <div class="sequence__photo-flux"><Photo src={e.photo} sizes={sizesFlux} /></div>}
             <h3 class="sequence__titre">{e.titre}</h3>
             {e.texte && <p class="sequence__texte">{e.texte}</p>}
             {appel && appel.etape === i && <p><a class="bouton bouton--principal" href={u(appel.href)}>{appel.libelle}</a></p>}
+            {lien && i === etapes.length - 1 && <p class="sequence__lien"><a class="bouton" href={u(lien.href)}>{lien.libelle}</a></p>}
           </li>
         ))}
       </ol>
@@ -62,6 +65,9 @@ const sizesFlux = '(min-width: 900px) min(45rem, 100vw), 100vw';
   .sequence__titre { font-size: var(--t-l); line-height: 1.15; margin: 0; }
   .sequence__texte { max-width: 52ch; }
   .sequence__photo-flux :global(img) { width: 100%; height: auto; }
+  /* d15-07 : l'étape finale relie le résultat à ce qu'il recouvre (annotation en serif, plus grande). */
+  .sequence__etape--fin .sequence__texte { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.4; color: var(--c-texte); }
+  .sequence__lien { margin-top: calc(var(--u) * 2); }
   .sequence__cadre { display: none; }
   @media (min-width: 900px) {
     :global(html.motion) .sequence--photos .sequence__corps { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }

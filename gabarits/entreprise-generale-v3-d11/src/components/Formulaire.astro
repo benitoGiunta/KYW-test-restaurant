@@ -33,7 +33,8 @@ const { champs, id = 'formulaire', envoyer = e.email ? 'Préparer l’e-mail de 
 // Rien ne s'envoie depuis le site : « Envoyer… » devient « Préparer l'e-mail… ».
 // Correction collection v3 : avec une adresse, libellés identiques sur tous les gabarits (aucun envoi réel n'est possible :
 // le site prépare un brouillon d'e-mail, affiche l'adresse en clair et propose « Copier le message »).
-const libelleEnvoi = e.email ? 'Préparer l’e-mail de ma demande' : /^Envoyer/.test(envoyer) ? 'Préparer ma demande' : envoyer;
+// d11-09 : le bouton dit ce qui se passe pour le visiteur ; la note dessous dit que l'envoi passe par sa messagerie.
+const libelleEnvoi = e.email ? 'Envoyer ma demande' : /^Envoyer/.test(envoyer) ? 'Préparer ma demande' : envoyer;
 const titre = e.email ? 'Votre e-mail est prêt\u00a0: il reste à l’envoyer' : titreSucces;
 if (!champs?.length) throw new Error('Formulaire.astro : prop « champs » vide (contrat de champs du parcours manquant)');
 for (const c of champs) {
@@ -100,7 +101,8 @@ const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel
       ) : blocs;
     })}
     {photosEnReponse && e.email && <p class="formulaire__note">{fr('Photos ou plans : envoyez-les à ')}<a href={`mailto:${e.email}`}>{e.email}</a>.</p>}
-    <button class="bouton bouton--principal" type="submit">{libelleEnvoi}</button>
+    <button class="bouton bouton--principal" type="submit" aria-describedby={e.email ? `${id}-messagerie` : undefined}>{libelleEnvoi}</button>
+    {e.email && <p class="formulaire__messagerie" id={`${id}-messagerie`}>{fr('S’ouvre dans votre messagerie : l’e-mail part quand vous l’envoyez.')}</p>}
   </form>
 
   <div class="formulaire__succes" role="status" hidden>
@@ -254,4 +256,5 @@ const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel
   .formulaire__adresse { overflow-wrap: anywhere; font-weight: 600; }
   .formulaire__copie:empty { display: none; }
   .formulaire__appel .tel { white-space: nowrap; }
+  .formulaire__messagerie { margin-top: calc(var(--u) * -1.75); color: var(--c-discret); font-size: var(--t-petit); }
 </style>

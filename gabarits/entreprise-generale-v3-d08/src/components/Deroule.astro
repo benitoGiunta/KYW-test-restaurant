@@ -14,23 +14,19 @@ interface Props {
   /** Bouton sur l'étape de premier échange (index, 0 par défaut). */
   appel?: { libelle: string; href: string; etape?: number } | null;
   class?: string;
+  /** Étapes posées sur une ligne reliée par un filet (dès 900 px), intertitre au-dessus. */
+  ligne?: boolean;
 }
-const { etapes = site.methode, titre = 'Comment se passe un chantier', appel = null, class: classe } = Astro.props;
+const { etapes = site.methode, titre = 'Comment se passe un chantier', appel = null, class: classe, ligne = false } = Astro.props;
 const liste = etapes ?? [];
-// Correction collection v3 (garde-fou « une ligne commune au plus ») : sur une fiche service ou réalisation, le déroulé
-// tient en une ligne (titres des étapes, dans l'ordre) avec l'appel ; le déroulé complet reste sur les pages générales.
-const fiche = /\/(services|realisations)\/[^/]+\/?$/.test(Astro.url.pathname);
+// Retours EG v3 (d08-09) : plus de variante « une ligne de quatre mots » sur les fiches ; toute section de déroulé a son
+// intertitre et une phrase par étape. Les pages service passent leurs propres étapes (pages.ts, etapesDu).
 const phrase = (t: string | null) => (t ? t.split(/(?<=[.!?])\s/)[0] : null);
 ---
-{fiche && liste.length > 0 ? (
-  <p class:list={['deroule-ligne', classe]}>
-    <span class="deroule-ligne__texte">{liste.map((e) => e.titre).join(' · ')}</span>
-    {appel && <a class="bouton bouton--principal" href={u(appel.href)}>{appel.libelle}</a>}
-  </p>
-) : liste.length > 0 && (
-  <div class:list={['deroule', classe]}>
+{liste.length > 0 && (
+  <div class:list={['deroule', ligne && 'deroule--ligne', classe]}>
     {titre && <h2 class="section__titre">{titre}</h2>}
-    <ol class="deroule__flux">
+    <ol class="deroule__flux" style={`--n:${liste.length}`}>
       {liste.map((e, i) => (
         <li class:list={['deroule__etape', { 'deroule__etape--appel': appel && (appel.etape ?? 0) === i }]}>
           <h3 class="deroule__titre">{e.titre}</h3>
@@ -67,6 +63,17 @@ const phrase = (t: string | null) => (t ? t.split(/(?<=[.!?])\s/)[0] : null);
     .deroule { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: calc(var(--u) * 3); align-items: start; }
     .deroule__etape { padding-bottom: calc(var(--u) * 2.5); }
   }
-  .deroule-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin: 0; padding-top: calc(var(--u) * 1.5); border-top: 1px solid var(--c-ligne); }
-  .deroule-ligne__texte { font-size: var(--t-petit, 0.9rem); color: inherit; font-weight: 600; }
+  /* Retours EG v3 (d08-09) : étapes sur une ligne dès 900 px, reliées par un filet ; repère carré (le premier plein),
+     nom en mono 20 px, une phrase dessous ; le bouton sous l'étape d'échange (R5). En colonne au-dessous. */
+  @media (min-width: 900px) {
+    .deroule--ligne { display: block; }
+    .deroule--ligne .deroule__flux { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); column-gap: calc(var(--u) * 2.5); }
+    .deroule--ligne .deroule__etape { padding: 2.5rem 0 0; gap: 0.6rem; }
+    .deroule--ligne .deroule__etape::before { left: 0; right: calc(var(--u) * -2.5); top: 0.6rem; bottom: auto; border-left: 0; border-top: var(--trait) solid var(--c-texte); }
+    .deroule--ligne .deroule__etape:last-child::before { display: block; right: 0; }
+    .deroule--ligne .deroule__etape::after { top: 0; width: 1.2rem; height: 1.2rem; border-width: var(--trait); }
+    .deroule--ligne .deroule__etape .deroule__titre { font-size: 1.25rem; }
+    .deroule--ligne .deroule__texte { max-width: 30ch; }
+    .deroule--ligne .deroule__etape p:has(.bouton) { margin-top: 0.4rem; }
+  }
 </style>

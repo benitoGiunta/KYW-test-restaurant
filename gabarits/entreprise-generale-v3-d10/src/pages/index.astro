@@ -10,18 +10,27 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const principal = parcoursPrincipal();
 const appel = principal?.libelle_court ?? fr('Demander un devis');
+// d10-01 : horaires publiés (donnees.json, horaires_bureau), dits tels quels (aucun nom de personne ajouté).
+const h = site.horaires?.lignes?.[0];
+const heures = h ? `Du ${h.jours}, de ${h.heures.replace(/^0?(\d+):00-0?(\d+):00$/, '$1 h à $2 h')}` : null;
 const slugs = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'terrasses-et-allees', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'combles-amenages'];
 ---
 <Base type="accueil" image="photos/neuf-03.webp" faq={site.faq}
   description={fr(`${e.nom} construit, transforme et aménage à ${e.adresse?.commune} : du gros œuvre aux abords, de la transformation à la salle de bain.`)}>
   <section class="ouverture">
     <div class="enveloppe">
-      <h1>{fr(`Entreprise générale à ${e.adresse?.commune}, pour toute la maison`)}</h1>
-      <div class="ouverture__ligne">
+      <Seuil>
+        <h1>{fr(`Entreprise générale à ${e.adresse?.commune}, pour toute la maison`)}</h1>
         <p class="chapeau">{fr('Du gros œuvre aux abords, de la transformation à la salle de bain.')}</p>
-        <p class="ouverture__actions"><a class="bouton bouton--principal" href="#devis">{fr('Demander un devis')}</a><a class="bouton" href={u('/realisations/')}>{fr('Voir les réalisations')}</a></p>
-      </div>
-      <Seuil />
+        <p class="ouverture__actions"><a class="bouton bouton--principal" href="#devis">{fr('Demander un devis')}</a></p>
+        {tel && (
+          <p class="ouverture__appel">
+            <span class="ouverture__appel-tete">{fr('Un projet, dehors ou dedans ?')}</span>
+            <a class="ouverture__tel" href={tel.href}>{tel.texte}</a>
+            {heures && <span class="ouverture__heures">{fr(heures)}</span>}
+          </p>
+        )}
+      </Seuil>
     </div>
   </section>
 
@@ -54,16 +63,17 @@ const slugs = ['annexe-bois-terrasse', 'salle-de-bain-sous-toiture', 'terrasses-
 </Base>
 
 <style>
-  /* Revue de collection (F1 R8) : bas du premier écran resserré (plus de bande vide sous la bascule). */
-  .ouverture { padding-block: clamp(1rem, 2.5vh, 2rem) calc(var(--u) * 3); }
-  .ouverture h1 { text-align: center; font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.25rem); line-height: 1.05; }
-  .ouverture__ligne { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; text-align: center; margin-block: 0.75rem clamp(1rem, 2.5vh, 1.75rem); }
-  .ouverture__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--u) calc(var(--u) * 2); }
-  @media (min-width: 1100px) { .ouverture h1 { white-space: nowrap; font-size: min(4.25rem, 4.4vw); } }
-  @media (min-width: 900px) and (max-width: 1099px) { .ouverture h1 { white-space: nowrap; font-size: 4vw; } .ouverture__ligne { margin-block: 0.4rem 0.75rem; } }
-  /* Chapeau et bouton sur une ligne en bureau : la photo agrandie garde sa place au premier écran. */
-  @media (min-width: 1200px) { .ouverture__ligne { flex-direction: row; gap: calc(var(--u) * 2.5); } }
-  @media (max-width: 899px) { .ouverture h1 { font-size: clamp(1.75rem, 8.4vw, 2.75rem); } .ouverture .chapeau, .ouverture__ligne { text-align: center; } }
+  /* Premier écran refait (commentaire 2) : titre fort sur trois lignes, une phrase, un seul appel, le téléphone en clair. */
+  .ouverture { padding-block: clamp(1.5rem, 4vh, 3rem) calc(var(--u) * 3); }
+  .ouverture h1 { font-size: clamp(2.375rem, 1.2rem + 4.4vw, min(4.75rem, 8.4vh)); line-height: 1; letter-spacing: -0.01em; max-width: 12ch; margin: 0; }
+  .ouverture .chapeau { font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem); color: var(--c-texte); max-width: 30ch; margin-block: calc(var(--u) * 1.5) 0; }
+  .ouverture__actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-block: calc(var(--u) * 2.5) 0; }
+  .ouverture__actions .bouton { min-height: 3.25rem; padding-inline: 1.6em; font-weight: 600; }
+  .ouverture__appel { display: grid; gap: 0.15rem; margin-block: calc(var(--u) * 3) 0; padding: 0.9rem 1.1rem; border-left: 2px solid var(--c-accent); background: rgb(79 72 64 / 0.08); max-width: 24rem; }
+  .ouverture__appel-tete { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-discret); }
+  .ouverture__tel { font-family: var(--f-titre); font-size: clamp(2rem, 1.6rem + 1vw, 2.5rem); line-height: 1.1; color: var(--c-texte); text-decoration: none; white-space: nowrap; }
+  .ouverture__tel:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+  .ouverture__heures { font-size: 1rem; color: var(--c-discret); }
   :global(#realisations .mosaique .rangee__piste) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); overflow: visible; }
   :global(#realisations .mosaique .rangee__commandes) { display: none; }
   :global(#realisations .mosaique .rangee__nom) { font-size: 1.5rem; }

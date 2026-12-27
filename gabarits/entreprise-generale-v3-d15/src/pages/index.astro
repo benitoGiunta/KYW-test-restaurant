@@ -1,40 +1,44 @@
 ---
 // Accueil d15 : ouverture en photo pleine et bandeau brun opaque ; panneau des services et photos de chantier
-// (signature) ; six réalisations ; déroulé ; devis.
+// (signature) ; séquence « Sous la maison finie » (retours EG v3, d15-08) ; réalisations en composition éditoriale
+// (d15-10) ; déroulé ; devis.
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import PanneauServices from '../components/PanneauServices.astro';
-import RangeeRealisations from '../components/RangeeRealisations.astro';
+import Sequence from '../components/Sequence.astro';
 import Deroule from '../components/Deroule.astro';
 import Formulaire from '../components/Formulaire.astro';
 import Prefill from '../components/Prefill.astro';
-import { e, parcoursPrincipal } from '../data/site';
-import { photo, SIX, ETAPES_ACCUEIL } from '../data/chantiers';
+import { e, site, parcoursPrincipal } from '../data/site';
+import { photo, SIX, ETAPES_ACCUEIL, SEQUENCE_ACCUEIL } from '../data/chantiers';
+import type { Realisation } from '../data/types';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
-import { ratioPhoto } from '../lib/ratio';
+import { ratioPhoto, facteurCover } from '../lib/ratio';
 const principal = parcoursPrincipal();
 const appel = principal?.libelle_court ?? fr('Demander un devis');
 // Ouverture (cahier : garage-piscine-07 ; R10). Jury final 3 (F2) : la piscine finie du même chantier suggérait un
-// pisciniste ; le mur en blocs d'un garage neuf (construction neuve) est associé à un ouvrage fini d'un autre type,
-// l'annexe bardée de bois sur sa terrasse (extension, annexe-05, phase fini). Absente du reste de l'accueil.
+// pisciniste ; le mur en blocs d'un garage neuf (construction neuve) est associé à un ouvrage fini d'un autre type.
 const ouverture = photo('garage-piscine-07');
-// Correction collection (attribution unique) : annexe-05 ouvre d08 ; l'ouvrage fini associé devient les abords en pierre
-// bleue côté rue (exterieur-01, aménagements extérieurs, phase fini, nette).
+// Correction collection (attribution unique) : l'ouvrage fini associé devient les abords en pierre bleue côté rue.
+// d15-03 : sous 900 px, seule la première photo reste (240 px de haut) pour que les services arrivent au premier écran.
 const apres = photo('exterieur-01');
-// Cadres en cover : bureau, une moitié de largeur sur la hauteur laissée par le bandeau ; mobile, deux bandes
-// superposées (23 svh chacune). La largeur affichée est le max des deux contraintes (jury final 3 : x2,07 à 768).
 const rat = (p: string | null) => ratioPhoto(p);
-const tailleOuv = (p: string | null) => `(min-width: 900px) max(50vw, calc((100vh - 17rem) * ${rat(p).toFixed(2)})), max(100vw, calc(32vh * ${rat(p).toFixed(2)}))`;
+const tailleOuv = (p: string | null) => `(min-width: 900px) max(50vw, calc((100vh - 17rem) * ${rat(p).toFixed(2)})), max(100vw, calc(240px * ${rat(p).toFixed(2)}))`;
+// d15-10 : la réalisation phare en grand, quatre plus petites en 2 × 2 (les cinq premières de SIX).
+const galerie = SIX.map((s) => site.realisations?.find((r) => r.slug === s)).filter((r): r is Realisation => !!r?.photos?.length).slice(0, 5);
+const [phare, ...autres] = galerie;
+const taille = (src: string, vw: number, mob: number) => { const k = facteurCover(src, 4 / 3); return `(min-width: 900px) ${Math.min(100, Math.ceil(vw * k))}vw, ${Math.min(100, Math.ceil(mob * k))}vw`; };
+const meta = (r: Realisation) => [r.type, r.commune].filter(Boolean).join(' · ');
 ---
 <Base type="accueil" image={ouverture}
   description={fr(`${e.nom}, entreprise générale à Malonne : gros œuvre, rénovation, extensions, toiture, aménagements. Un chantier suivi chaque jour.`)}>
   <section class="ouverture">
-    {ouverture && <div class="ouverture__photo"><Photo src={ouverture} sizes={tailleOuv(ouverture)} prioritaire />{apres && <Photo src={apres} sizes={tailleOuv(apres)} prioritaire />}</div>}
+    {ouverture && <div class="ouverture__photo"><Photo src={ouverture} sizes={tailleOuv(ouverture)} prioritaire />{apres && <Photo src={apres} sizes={`(min-width: 900px) max(50vw, calc((100vh - 17rem) * ${rat(apres).toFixed(2)})), 1px`} class="ouverture__apres" />}</div>}
     <div class="ouverture__bandeau terre">
       <div class="enveloppe ouverture__texte">
         <h1>{fr('Entreprise générale à Malonne, du terrassement à la toiture')}</h1>
-        <p class="ouverture__sous">{fr('Construction neuve, extensions, rénovation, toiture et façade, aménagements intérieurs et extérieurs : un suivi constant et rigoureux, jusqu’aux finitions.')}</p>
+        <p class="ouverture__sous"><span class="ouverture__long">{fr('Construction neuve, extensions, rénovation, toiture et façade, aménagements intérieurs et extérieurs : un suivi constant et rigoureux, jusqu’aux finitions.')}</span><span class="ouverture__court">{fr('Construction neuve, extensions, rénovation, toiture et aménagements.')}</span></p>
         <div class="ouverture__actions">
           <a class="bouton bouton--principal" href={u('/contact/')}>{appel}</a>
           <a class="bouton" href="#services">Nos services</a>
@@ -43,17 +47,52 @@ const tailleOuv = (p: string | null) => `(min-width: 900px) max(50vw, calc((100v
     </div>
   </section>
 
-  <section class="section fouille" id="services">
+  <section class="section fouille accueil-services" id="services">
     <div class="enveloppe">
       <PanneauServices />
     </div>
   </section>
 
-  <section class="section creme" id="realisations">
-    <div class="enveloppe">
-      <RangeeRealisations titre={fr('Réalisations')} slugs={SIX} class="grille-six" />
-    </div>
-  </section>
+  {SEQUENCE_ACCUEIL.length >= 3 && (
+    <section class="section terre" id="sous-la-maison">
+      <div class="enveloppe sous-maison">
+        <div class="sous-maison__tete">
+          <h2 class="section__titre">{fr('Sous la maison finie')}</h2>
+          <p class="chapeau">{fr('Garage et piscine : un garage neuf contre la maison, une piscine dans le jardin. Quatre moments du chantier, du terrain creusé à la plage finie.')}</p>
+        </div>
+        <Sequence etapes={SEQUENCE_ACCUEIL} titre={null} class="sequence--large" lien={{ libelle: fr('Voir le chantier complet'), href: '/realisations/garage-et-piscine/' }} />
+      </div>
+    </section>
+  )}
+
+  {phare && (
+    <section class="section creme" id="realisations">
+      <div class="enveloppe galerie">
+        <div class="galerie__tete">
+          <h2 class="section__titre" id="galerie-titre">{fr('Réalisations')}</h2>
+          <a class="bouton galerie__tout" href={u('/realisations/')}>{fr('Toutes les réalisations')}</a>
+        </div>
+        <ul class="galerie__grille" aria-labelledby="galerie-titre">
+          <li class="galerie__carte galerie__carte--phare">
+            <a class="galerie__lien" href={u(`/realisations/${phare.slug}/`)}>
+              <Photo src={phare.photos![0]} sizes={taille(phare.photos![0], 56, 92)} />
+              <h3 class="galerie__nom">{phare.titre}</h3>
+              {meta(phare) && <p class="galerie__meta">{meta(phare)}</p>}
+            </a>
+          </li>
+          {autres.map((r) => (
+            <li class="galerie__carte">
+              <a class="galerie__lien" href={u(`/realisations/${r.slug}/`)}>
+                <Photo src={r.photos![0]} sizes={taille(r.photos![0], 20, 46)} />
+                <h3 class="galerie__nom">{r.titre}</h3>
+                {meta(r) && <p class="galerie__meta">{meta(r)}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section terre">
     <div class="enveloppe" data-motion>
@@ -77,20 +116,58 @@ const tailleOuv = (p: string | null) => `(min-width: 900px) max(50vw, calc((100v
 
 <style>
   .ouverture { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  /* Deux moitiés pleine largeur : à 2560 px chacune reste sous 1 400 px (cover sans agrandir au-delà de largeur_max). */
-  .ouverture__photo { overflow: clip; min-height: 0; height: 46svh; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; background: #15110E; }
+  /* d15-03 : sous 900 px, une seule photo de 240 px ; le sous-titre court tient en deux lignes. */
+  .ouverture__photo { overflow: clip; min-height: 0; height: 240px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 3px; background: #15110E; }
   .ouverture__photo :global(img) { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 60%; }
-  .ouverture__photo :global(img:last-child) { object-position: 50% 50%; }
+  .ouverture__photo :global(.ouverture__apres) { display: none; object-position: 50% 50%; }
   .ouverture__texte { display: grid; gap: var(--u); padding-block: calc(var(--u) * 2.5); }
   .ouverture h1 { font-size: clamp(1.875rem, 1rem + 2.7vw, 3.25rem); }
   .ouverture__sous { color: var(--c-texte); font-size: var(--t-m); max-width: 62ch; }
+  .ouverture__long { display: none; }
   .ouverture__actions { display: flex; flex-wrap: wrap; gap: var(--u); }
   .devis { display: grid; gap: calc(var(--u) * 4); }
+  @media (max-width: 899px) {
+    .ouverture__texte { gap: 0.75rem; padding-block: 1.25rem 1.5rem; }
+    .accueil-services { padding-top: calc(var(--u) * 4); }
+  }
   @media (min-width: 900px) {
     .ouverture { height: calc(100svh - var(--entete-h)); min-height: 30rem; }
     .ouverture__photo { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+    .ouverture__photo :global(.ouverture__apres) { display: block; }
+    .ouverture__long { display: inline; }
+    .ouverture__court { display: none; }
     .ouverture__texte { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 4); align-items: center; }
     .ouverture h1 { grid-column: 1 / -1; }
     .devis { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  }
+
+  /* d15-08 : la séquence de garage-et-piscine, cadre collant à 60 % de la largeur, étapes à droite. */
+  .sous-maison { display: grid; gap: calc(var(--u) * 3); }
+  .sous-maison__tete .section__titre { margin-bottom: var(--u); }
+  .sous-maison :global(.sequence__lien) { margin-top: calc(var(--u) * 1.5); }
+  @media (min-width: 900px) {
+    :global(html.motion) .sous-maison :global(.sequence--large.sequence--photos .sequence__corps) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: calc(var(--u) * 4); }
+    :global(html.motion) .sous-maison :global(.sequence--large .sequence__cadre) { height: min(66svh, calc(100svh - var(--entete-h) - var(--u) * 6)); }
+  }
+
+  /* d15-10 : composition éditoriale ; la phare sur 2 colonnes × 2 rangées, quatre vignettes en 2 × 2. */
+  .galerie { display: grid; gap: calc(var(--u) * 3); }
+  .galerie__tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); }
+  .galerie__tete .section__titre { margin: 0; }
+  .galerie__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); }
+  .galerie__carte { min-width: 0; }
+  .galerie__carte--phare { grid-column: 1 / -1; }
+  .galerie__lien { display: grid; gap: 0.4rem; color: inherit; text-decoration: none; align-content: start; }
+  .galerie__lien :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .galerie__nom { font-size: var(--t-m); line-height: 1.2; margin: 0.25rem 0 0; }
+  .galerie__meta { font-size: var(--t-petit); color: var(--c-discret); }
+  .galerie__carte--phare .galerie__nom { font-size: var(--t-l); }
+  .galerie__lien:is(:hover, :focus-visible) .galerie__nom { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+  @media (min-width: 900px) {
+    .galerie__grille { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: calc(var(--u) * 3) calc(var(--u) * 2.5); }
+    .galerie__carte--phare { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+    .galerie__carte--phare .galerie__lien { height: 100%; grid-template-rows: minmax(0, 1fr) auto auto; }
+    .galerie__carte--phare .galerie__lien :global(img) { aspect-ratio: auto; height: 100%; min-height: 26rem; }
+    .galerie__carte--phare .galerie__nom { font-size: clamp(1.5rem, 1rem + 0.9vw, 1.75rem); }
   }
 </style>

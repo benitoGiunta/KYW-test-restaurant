@@ -9,7 +9,7 @@ import ClicheTrait from '../../components/ClicheTrait.astro';
 import { ZONES } from '../../data/trait-annexe';
 import { site, parcoursPrincipal } from '../../data/site';
 import type { Service } from '../../data/types';
-import { conseilDu, etapesDu, presentationDu } from '../../data/pages';
+import { conseilDu, etapesDu, presentationDu, travauxDe } from '../../data/pages';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import { PHOTO } from '../../data/trait-annexe';
@@ -23,7 +23,6 @@ const devis = `/contact/?service=${s.id}`;
 const ariane = [{ libelle: 'Services', href: u('/services/') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 // Révision 2 (F1) : la tête montre toujours la photo propre au service (choix.ts), bornée à sa largeur utile.
 const lmax = s.photo ? site.actifs[s.photo]?.largeur_max ?? 1600 : 1600;
-const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id))).map((r) => r.slug);
 // Deux questions générales au plus, seulement celles qui concernent le service (mots de la question).
 const MOTS: Record<string, RegExp> = { 'construction-neuve': /neuf|construction/i, extensions: /annexe|extension|garage/i, renovation: /rénov|transform/i, 'toiture-facade': /toit|isol|façade/i, interieur: /salle de bain|grenier|intérieur/i, exterieur: /terrasse|abords|extérieur/i };
 // Révision 2 : filtre sur la question seule (les réponses générales revenaient sur toutes les pages).
@@ -33,7 +32,13 @@ const presentation = presentationDu(s);
 // Final 2 (F2 créativité, variante de signature du cahier) : la partie de l'annexe que CE service a faite, en photo dans
 // le trait, avec ce qui y a été fait ; seulement pour les trois services qui ont une partie sur l'annexe.
 // Final 3 (F2) : seulement sur la page dont la photo est l'annexe (extensions) ; toiture et extérieur montrent d'autres chantiers.
-const zone = s.photo === PHOTO ? ZONES.find((z) => z.service === s.id) ?? null : null;
+// Retours EG v3 (d08-10) : la tête montre un autre chantier du service ; l'annexe bardée n'apparaît plus qu'une fois, en
+// trait (partie du service nommée dessus), et sa vignette quitte « Chantiers de ce service » (même photo).
+const zone = ZONES[0]?.service === s.id ? ZONES[0] : null;
+const phraseZone = zone ? travauxDe('annexe-bois-terrasse')?.find((t) => t.id === s.id)?.texte ?? null : null;
+const liees = (site.realisations ?? []).filter((r) => r.photos?.some((p) => site.actifs[p]?.services?.includes(s.id)) && !(zone && r.photos?.[0] === PHOTO) && r.photos?.[0] !== s.photo).map((r) => r.slug);
+// Retours EG v3 (d08-09) : déroulé propre au service (pages.ts) ; sans étapes propres, pas de déroulé.
+const etapes = etapesDu(s.id);
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les travaux compris, les étapes avec vous et des chantiers en photos.`)}>
@@ -65,8 +70,7 @@ const zone = s.photo === PHOTO ? ZONES.find((z) => z.service === s.id) ?? null :
       <div class="enveloppe service__partie-grille">
         <div class="pile">
           <h2 class="section__titre">{fr('Sur une de nos annexes')}</h2>
-          <p>{fr('Sur cette annexe bardée de bois, voici ce que nous avons fait :')}</p>
-          <ul class="service__partie-travaux">{zone.travaux.map((t) => <li>{fr(t)}</li>)}</ul>
+          <p class="service__partie-texte">{fr(`Sur cette annexe bardée de bois : ${phraseZone ? phraseZone.charAt(0).toLowerCase() + phraseZone.slice(1) : `${zone.travaux.join(', ').toLowerCase()}.`}`)}</p>
           <p><a class="bouton" href={u('/realisations/annexe-bois-terrasse/')}>{fr('Voir le chantier de l’annexe')}</a></p>
         </div>
         <ClicheTrait seule={zone.id} sizes="(min-width: 1024px) 60vw, calc(100vw - 2rem)" />
@@ -74,9 +78,11 @@ const zone = s.photo === PHOTO ? ZONES.find((z) => z.service === s.id) ?? null :
     </section>
   )}
 
-  <section class:list={['section', zone && 'section--grise']}>
-    <div class="enveloppe"><Deroule class="service__deroule" etapes={etapesDu(s.id)} titre={fr(`${s.nom} : le déroulé`)} appel={{ libelle: appel, href: devis }} /></div>
-  </section>
+  {etapes && (
+    <section class:list={['section', zone && 'section--grise']}>
+      <div class="enveloppe"><Deroule class="service__deroule" ligne etapes={etapes} titre={fr('Comment se passe le chantier')} appel={{ libelle: appel, href: devis }} /></div>
+    </section>
+  )}
 
   {liees.length > 0 && (
     <section class:list={['section', !zone && 'section--grise']}>
@@ -108,8 +114,7 @@ const zone = s.photo === PHOTO ? ZONES.find((z) => z.service === s.id) ?? null :
 <style>
   .service__partie-grille { display: grid; gap: calc(var(--u) * 3); align-items: center; }
   @media (min-width: 1024px) { .service__partie-grille { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-  .service__partie-travaux { display: grid; gap: 0.5rem; }
-  .service__partie-travaux li { padding: 0.6rem 0.9rem; background: var(--c-fond-section); border-left: 3px solid var(--c-texte); }
+  .service__partie-texte { font-size: var(--t-m); max-width: 34ch; }
   .service__grille, .service__projets { display: grid; gap: calc(var(--u) * 3); align-items: start; grid-template-columns: minmax(0, 1fr); }
   .service__visuel { min-width: 0; width: 100%; align-self: center; justify-self: end; }
   .service__visuel :global(img) { display: block; width: 100%; height: auto; }

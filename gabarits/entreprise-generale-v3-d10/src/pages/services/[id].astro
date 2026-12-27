@@ -9,13 +9,12 @@ import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import { INCLUS } from '../../data/pages';
 import FilAriane from '../../components/FilAriane.astro';
-import Deroule from '../../components/Deroule.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import { coteDe } from '../../data/categories';
 import { photoService, photoInterieure } from '../../data/photos';
 import { serviceDe, servicesDe } from '../../data/metier';
-import { etapesService, questionsService, conseilDemande } from '../../data/pages';
+import { preparationService, questionsService, conseilDemande } from '../../data/pages';
 import type { Service } from '../../data/types';
 import { fr, liste } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -36,7 +35,7 @@ const liees = propres.length ? propres : (site.realisations ?? []).filter((r) =>
 // Révision 2 (F2) : « Annexes », « Garages » ne disent pas l'ouvrage ; lignes relevées dans les réalisations du service.
 
 const inclus = (INCLUS[s.id] ?? s.inclus ?? []).map((t) => fr(t));
-const etapes = etapesService(s.id);
+const prep = preparationService(s.id);
 const cote = coteDe(s.id);
 const photo = photoService[s.id] ?? null;
 const photo2 = photoInterieure[s.id] ?? null;
@@ -68,9 +67,16 @@ const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
     </div>
   </section>
 
-  {etapes && (
-    <section class="section pierre">
-      <div class="enveloppe"><Deroule etapes={etapes} titre={fr('Comment se déroule le chantier')} appel={{ libelle: appel, href: `/contact/?type=${encodeURIComponent(s.nom)}`, etape: 0 }} /></div>
+  {prep && (
+    <section class="section pierre preparer">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Préparer votre demande : ${s.nom.toLowerCase()}`)}</h2>
+        <div class="preparer__colonnes">
+          <div class="preparer__col"><h3>{fr('Ce qu’il faut nous décrire')}</h3><p>{prep.decrire}</p></div>
+          <div class="preparer__col"><h3>{fr('Ce que suit le devis')}</h3><p>{prep.chiffrer}</p></div>
+        </div>
+        <p class="preparer__appel"><a class="bouton bouton--principal" href={devis}>{appel}</a></p>
+      </div>
     </section>
   )}
 
@@ -100,6 +106,14 @@ const devis = u('/contact/') + `?type=${encodeURIComponent(s.nom)}`;
 </Base>
 
 <style>
+  /* d10-02 : la section ardoise porte un titre et deux colonnes propres au service (filet mousse en tête). */
+  .preparer .section__titre { font-size: clamp(2rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.05; max-width: 26ch; }
+  .preparer__colonnes { display: grid; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
+  .preparer__col { border-top: 2px solid #8DBA6E; padding-top: calc(var(--u) * 1.5); }
+  .preparer__col h3 { font-family: var(--f-titre); font-weight: 400; font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2.1rem); line-height: 1.1; margin: 0 0 0.5rem; }
+  .preparer__col p { font-size: 1.0625rem; line-height: 1.55; max-width: 46ch; margin: 0; }
+  .preparer__appel { margin-top: calc(var(--u) * 3); }
+  @media (min-width: 900px) { .preparer__colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 5); } }
   @media (min-width: 900px) {
     .entree--droite { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .entree--droite .entree__texte { grid-column: 2; grid-row: 1; }

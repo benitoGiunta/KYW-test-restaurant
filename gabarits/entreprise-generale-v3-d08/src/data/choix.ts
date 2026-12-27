@@ -16,10 +16,11 @@ export const COUVERTURES: Record<string, string> = {
 export const PHOTO_SERVICE: Record<string, string> = {
   'construction-neuve': 'photos/neuf-07.webp',
   renovation: 'photos/recadrages/transformation-02.webp',
-  extensions: 'photos/recadrages/annexe-05.webp',
+  // Retours EG v3 (d08-10) : une même photo au plus une fois par page ; l'annexe bardée reste en trait plus bas.
+  extensions: 'photos/annexe-03.webp',
   'toiture-facade': 'photos/recadrages/transformation-08.webp',
   interieur: 'photos/recadrages/sanitaire-04.webp',
-  exterieur: 'photos/exterieur-04.webp',
+  exterieur: 'photos/terrasse-02.webp',
 };
 // Révision 2 : vues sous-exposées des combles, servies éclaircies (filtre CSS, même fichier, même alt).
 export const SOMBRES = ['photos/renovation-01.webp', 'photos/renovation-02.webp', 'photos/renovation-03.webp', 'photos/renovation-05.webp'];

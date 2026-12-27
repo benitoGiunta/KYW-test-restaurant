@@ -5,7 +5,6 @@ import Tete from '../../components/Tete.astro';
 import Photo from '../../components/Photo.astro';
 import Sequence from '../../components/Sequence.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
-import Deroule from '../../components/Deroule.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { teteDe, photo, enCours, floue, largeurMax } from '../../data/photos';
@@ -43,16 +42,26 @@ const etapes = (SERIES[r.slug] ?? []).map(([n, titre, texte]) => ({ titre: fr(ti
 const dansSerie = new Set(etapes.map((x) => x.photo));
 // Galerie : vue la plus aboutie d'abord (nette, puis finie) ; les petits formats en rangée à part, jamais agrandis.
 const rangPhoto = (p: string) => Number(floue(p)) * 2 + Number(enCours(p));
-const galerie = (r.photos ?? []).filter((p) => p !== tete && !dansSerie.has(p)).sort((a, b) => rangPhoto(a) - rangPhoto(b));
+// Retours EG v3 (d12-10) : une galerie de chantier se lit dans le sens du chantier, chaque vue légendée par son étape
+// (sujets d'actifs.json et travaux de la fiche). Déclarée par nom de fichier, vérifiée à l'œil.
+const CHRONO: Record<string, [string, string][]> = {
+  'annexe-brique-foncee': [
+    ['annexe-06', 'Le portique métallique reprend la grande ouverture'],
+    ['annexe-07', 'Les murs montent en blocs contre la maison'],
+    ['annexe-03', 'Le parement en brique foncée referme le volume'],
+    ['annexe-04', 'Le volume fermé, menuiseries à poser']],
+};
+const chrono = (CHRONO[r.slug] ?? []).map(([n, l]) => ({ src: photo(n), legende: fr(l) })).filter((x) => x.src !== tete && r.photos?.includes(x.src));
+const galerie = chrono.length ? chrono.map((x) => x.src) : (r.photos ?? []).filter((p) => p !== tete && !dansSerie.has(p)).sort((a, b) => rangPhoto(a) - rangPhoto(b));
 const grandes = galerie.filter((p) => largeurMax(p) >= 400);
 const petites = galerie.filter((p) => largeurMax(p) < 400);
 // Révision finale 3 (F2) : moins de trois grandes vues = une seule rangée à hauteur commune (grandes et petites
 // ensemble, chacune sous sa largeur_max), plus de tiers vide ni de vignettes minuscules à part.
-const rang = grandes.length < 3;
+const rang = !chrono.length && grandes.length < 3;
 const f = fiches[r.slug];
 // Révision 1 : légende visible = sujet d'actifs.json (donnée du dossier propre à chaque photo ; compense le retrait des blocs répétés).
 // Révision finale 2 (R11, F2) : plus de légende qui décrit l'image dans les galeries ; le sujet reste dans l'alt.
-const legende = (_p: string): string | null => null;
+const legende = (p: string): string | null => chrono.find((x) => x.src === p)?.legende ?? null;
 // « Pour un projet semblable » : le service en deux phrases, puis la matière d'exemples.json (jamais la visite).
 const ids = [service?.id === 'extensions' ? 'vivre-pendant-les-travaux' : 'preparer-sa-demande', 'fin-de-chantier', ...(etapes.length ? ['preparation-chantier'] : [])];
 // Révision 1 : les conseils généraux restent sur leur page service (blocs identiques d'une fiche à l'autre, jury p1).
@@ -102,19 +111,19 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x,
       <div class="enveloppe pile">
         <h2 class="section__titre">{pendant ? fr('Pendant les travaux') : fr('En images')}</h2>
         {rang ? <ul class="galerie-rang">{galerie.map((p) => <li style={`--max:${largeurMax(p) || 400}px`}><Photo src={p} sizes={`${Math.min(largeurMax(p) || 400, 600)}px`} /></li>)}</ul> : <>
+        {chrono.length > 0 ? <ol class="galerie galerie--chrono">{galerie.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 100vw" /><figcaption>{legende(p)}</figcaption></figure></li>)}</ol> : <>
         {grandes.length > 0 && <ul class="galerie">{grandes.map((p) => <li><figure><Photo src={p} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}
-        {petites.length > 0 && <ul class="galerie galerie--petites">{petites.map((p) => <li style={`--max:${largeurMax(p) || 200}px`}><figure><Photo src={p} sizes="200px" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}</>}
+        {petites.length > 0 && <ul class="galerie galerie--petites">{petites.map((p) => <li style={`--max:${largeurMax(p) || 200}px`}><figure><Photo src={p} sizes="200px" />{legende(p) && <figcaption>{legende(p)}</figcaption>}</figure></li>)}</ul>}</>}</>}
       </div>
     </section>
   )}
 
   <section class:list={['section', { blanc: etapes.length === 0 || galerie.length === 0 }]}>
     {/* Révision finale 3 (F2) : avec une séquence, le bloc passe en duo (titre | service), plus de bloc étroit isolé. */}
-    <div class:list={['enveloppe', etapes.length === 0 && site.methode ? 'pile' : 'duo']}>
-      {etapes.length === 0 && site.methode ? (
-        <Deroule titre={fr('Pour un projet semblable')} appel={{ libelle: appel, href: service ? `/contact/?service=${service.id}` : '/contact/', etape: 0 }} />
-      ) : <h2 class="section__titre">{fr('Pour un projet semblable')}</h2>}
-      <ul class:list={['conseils', { fiche__conseils: etapes.length === 0 }]}>
+    {/* Retours EG v3 (commentaire 1) : plus de déroulé générique « Échange · Devis · Chantier » sur les fiches. */}
+    <div class="enveloppe duo">
+      <h2 class="section__titre">{fr('Pour un projet semblable')}</h2>
+      <ul class="conseils">
         {service && projets[service.id] && (
           <li><h3><a href={u(`/services/${service.id}/`)}>{service.nom}</a></h3><p>{projets[service.id].texte[0]}</p></li>
         )}
@@ -154,4 +163,9 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug).map((x,
   @media (min-width: 900px) { .fiche__conseils { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
   @media (min-width: 640px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .galerie:not(.galerie--petites) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* d12-10 : galerie chronologique, une ligne de 4 colonnes au même format 4:5, légende de 16 px sous chaque étape. */
+  .galerie.galerie--chrono { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .galerie--chrono :global(img) { aspect-ratio: 4 / 5; }
+  .galerie--chrono figcaption { font-size: 1rem; color: var(--c-texte); max-width: 30ch; }
+  @media (min-width: 1024px) { .galerie.galerie--chrono { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

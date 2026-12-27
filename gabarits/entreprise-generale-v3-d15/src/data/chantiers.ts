@@ -17,18 +17,30 @@ export const ORDRE = ['construction-neuve', 'extensions', 'renovation', 'toiture
 export const servicesEnOrdre = (): Service[] =>
   ORDRE.map((id) => site.services?.find((s) => s.id === id)).filter((s): s is Service => !!s);
 
-/** Panneau de l'accueil : deux ou trois photos par service. `plein` = toute la colonne, `demi` = moitié. */
-export interface Vue { src: string; forme: 'plein' | 'demi' }
-const vues = (liste: [string, Vue['forme']][]): Vue[] =>
-  liste.map(([n, forme]) => ({ src: photo(n)!, forme })).filter((v) => v.src);
+/** Panneau de l'accueil : deux photos par service. `plein` = toute la colonne, `demi` = moitié. Retours EG v3 (d15-02) :
+ *  chaque photo porte une étiquette d'étape ; pour les finitions (intérieur, toiture), la photo de pendant-travaux vient
+ *  en premier. d15-08 : la séquence de garage-et-piscine passe sur l'accueil, le panneau prend donc d'autres photos pour
+ *  la construction neuve (l'arche coffrée puis la même maison, baie posée). Étiquettes tirées des sujets d'actifs.json. */
+export interface Vue { src: string; forme: 'plein' | 'demi'; etiquette: string }
+const vues = (liste: [string, Vue['forme'], string][]): Vue[] =>
+  liste.map(([n, forme, etiquette]) => ({ src: photo(n)!, forme, etiquette: fr(etiquette) })).filter((v) => v.src);
 export const PANNEAU: Record<string, Vue[]> = {
-  'construction-neuve': vues([['garage-piscine-05', 'demi'], ['garage-piscine-06', 'demi']]),
-  extensions: vues([['annexe-07', 'demi'], ['annexe-03', 'demi']]),
-  renovation: vues([['transformation-04', 'demi'], ['transformation-03', 'demi']]),
-  'toiture-facade': vues([['transformation-08', 'demi'], ['transformation-02', 'demi']]),
-  interieur: vues([['sanitaire-04', 'demi'], ['sanitaire-08', 'demi']]),
-  exterieur: vues([['exterieur-05', 'demi'], ['exterieur-01', 'demi']]),
+  'construction-neuve': vues([['neuf-04', 'demi', 'Coffrage et armature de l’arche'], ['neuf-08', 'demi', 'La même maison, menuiseries posées']]),
+  extensions: vues([['annexe-07', 'demi', 'Blocs et structure métallique contre la maison'], ['annexe-03', 'demi', 'Parement en brique foncée']]),
+  renovation: vues([['transformation-04', 'demi', 'Mur porteur ouvert, poutres sur étais'], ['transformation-03', 'demi', 'Grange rénovée : pierre et pignon vitré']]),
+  'toiture-facade': vues([['transformation-02', 'demi', 'Façade en cours d’isolation'], ['transformation-08', 'demi', 'Toiture neuve en tuiles']]),
+  interieur: vues([['sanitaire-08', 'demi', 'Meuble posé, sol encore brut'], ['sanitaire-04', 'demi', 'Douche carrelée et mosaïque']]),
+  exterieur: vues([['exterieur-05', 'demi', 'Pavage en pierre bleue'], ['exterieur-01', 'demi', 'Caniveau à grille au pied du muret']]),
 };
+/** d15-02 : légende de chaque groupe du panneau, en deux niveaux : ce qui disparaît, puis ce que le client y gagne. */
+export const CACHES: Record<string, { titre: string; gain: string }> = Object.fromEntries(Object.entries({
+  'construction-neuve': ['Dans l’arche : le coffrage et l’armature', 'Une fois la brique posée, plus personne ne les voit. Ce sont eux qui tiennent la baie.'],
+  extensions: ['Derrière la brique : les blocs et l’acier', 'Le parement referme l’annexe ; la structure qui porte les grandes ouvertures reste dedans.'],
+  renovation: ['Dans le mur : les poutres qui reprennent la charge', 'Le mur refermé, l’ouverture paraît simple. Tout se joue avant, sur les étais.'],
+  'toiture-facade': ['Sous la façade et le toit : l’isolant', 'Bardage, parement ou tuiles le recouvrent. Il protège tout ce qui se trouve derrière.'],
+  interieur: ['Derrière le carrelage : canalisations et câbles', 'Ils passent avant le carrelage et l’enduit, dans l’ordre fixé au départ.'],
+  exterieur: ['Sous les pavés : les niveaux et la pente', 'Une allée qui ne garde pas l’eau, cela se règle avant la première dalle.'],
+}).map(([k, [titre, gain]]) => [k, { titre: fr(titre), gain: fr(gain) }]));
 
 /** Pages service : deux photos, autres que celles du panneau quand le dossier le permet. */
 export const PHOTOS_SERVICE: Record<string, string[]> = {
@@ -115,25 +127,29 @@ export const TRAVAUX: Record<string, string[]> = Object.fromEntries(Object.entri
 }).map(([k, v]) => [k, v.map(fr)]));
 
 /** Progressions vérifiées à l'œil (mêmes chantiers) : galerie en Sequence.astro sur la fiche. */
-export interface Temps { titre: string; texte: string; photo: string | null }
-const temps = (liste: [string, string, string][]): Temps[] =>
-  liste.map(([titre, texte, n]) => ({ titre: fr(titre), texte: fr(texte), photo: photo(n) })).filter((t) => t.photo);
+export interface Temps { titre: string; texte: string; photo: string | null; fin?: boolean }
+// d15-07 : la dernière étape (`fin`) montre l'état le plus avancé du chantier et relie ce qu'on voit à ce qui est dessous ;
+// sa photo peut aussi être la photo de tête de la fiche. « Aujourd'hui » seulement pour une photo `fini`.
+const temps = (liste: [string, string, string, boolean?][]): Temps[] =>
+  liste.map(([titre, texte, n, fin]) => ({ titre: fr(titre), texte: fr(texte), photo: photo(n), fin: !!fin })).filter((t) => t.photo);
 export const SEQUENCES: Record<string, Temps[]> = {
   'garage-et-piscine': temps([
     ['Fouilles et implantation', 'Le terrain est creusé contre la maison et les piquets fixent la place des murs.', 'garage-piscine-05'],
     ['Dalle en béton', 'Les évacuations restent en attente dans la dalle : plus rien ne se déplace ensuite.', 'garage-piscine-06'],
     ['Murs en blocs', 'Les murs montent rang après rang, sur une base que la maison ne montrera plus.', 'garage-piscine-07'],
+    ['Aujourd’hui', 'Fouilles, dalle et blocs sont sous la plage et le muret. Rien n’a bougé.', 'garage-piscine-08', true],
   ]),
   'annexe-brique-foncee': temps([
     ['Gros œuvre et portique', 'Le portique métallique et les blocs portent l’annexe avant tout habillage.', 'annexe-06'],
     ['Élévation contre la maison', 'La nouvelle structure se raccorde à la maison existante.', 'annexe-07'],
     ['Parement en brique', 'La brique foncée referme l’ouvrage ; les menuiseries trouvent leurs ouvertures.', 'annexe-03'],
+    ['Le volume fermé', 'Le portique et les blocs sont derrière la brique. Restent les menuiseries et l’aménagement du terrain.', 'annexe-02', true],
   ]),
   // Jury final 2 : la séquence de l'annexe bois reposait sur deux photos floues (annexe-01, annexe-08) ; retirée.
   'maison-brique-baie-cintree': temps([
     ['L’arche coffrée', 'Le coffrage et l’armature de la grande arche tiennent la forme avant la brique.', 'neuf-04'],
     ['Le pignon et le garage', 'Le pignon reçoit sa brique rouge-brun et la porte de garage sectionnelle ; les abords restent en terre.', 'neuf-02'],
-    ['La baie cintrée', 'La brique a pris l’arche, les menuiseries de la baie cintrée sont en place.', 'neuf-01'],
+    ['La baie cintrée', 'Le coffrage est parti, l’armature est dans l’arche : la brique la porte sans la montrer. Les menuiseries sont en place.', 'neuf-01', true],
   ]),
 };
 
@@ -151,6 +167,15 @@ export const TETES: Record<string, string> = {
 export const EXTRAS: Record<string, string[]> = {
   'annexe-bois-terrasse': ['direct-2593', 'annexe-01'],
 };
+
+/** d15-08 : la séquence de garage-et-piscine sur l'accueil (mêmes étapes que la fiche ; les murs en blocs par une autre
+ *  vue du même chantier, garage-piscine-07 ouvrant déjà l'accueil). */
+export const SEQUENCE_ACCUEIL: Temps[] = temps([
+  ['Fouilles et implantation', 'Contre la maison, la terre est ouverte ; des piquets marquent où passeront les murs.', 'garage-piscine-05'],
+  ['Dalle en béton', 'Les attentes d’évacuation sortent du béton frais. La dalle coulée, elles ne bougent plus.', 'garage-piscine-06'],
+  ['Murs en blocs', 'Le garage monte en blocs, sur une base que la maison ne montrera plus.', 'garage-piscine-03'],
+  ['Aujourd’hui', 'La plage claire et le muret en pierre recouvrent tout ce travail. Dessous, rien n’a bougé.', 'garage-piscine-08', true],
+]);
 
 export const travauxDe = (r: Realisation) => TRAVAUX[r.slug] ?? [];
 
@@ -179,6 +204,38 @@ export const ETAPES_SERVICE: Record<string, ReturnType<typeof e3>> = {
   interieur: e3('La pièce, ses dimensions et le matériel déjà choisi ou non.', 'Canalisations, cloisons et finitions détaillées poste par poste.', 'Les réseaux passent avant le carrelage, dans l’ordre fixé au départ.'),
   exterieur: e3('La surface, la matière souhaitée et l’accès au jardin.', 'Préparation du sol, pentes, murets et revêtement chiffrés à part.', 'Niveaux et évacuations se règlent avant la première dalle.'),
 };
+
+
+/** Retours EG v3 (d15-06) : « Pour quels projets » en une phrase (tirée de REPERES). */
+export const PROJETS: Record<string, string> = Object.fromEntries(Object.entries({
+  'construction-neuve': 'Un terrain à préparer ou une maison à élever : terrassement, égouts, dalle et murs dans le même chantier.',
+  renovation: 'Une grange à transformer, un mur à ouvrir, un bâtiment ancien à remettre en usage.',
+  extensions: 'Une pièce, un bureau ou un abri pour la voiture, qui prolonge la maison avec son propre volume.',
+  'toiture-facade': 'Une toiture plate à étancher, des murs à isoler ou une façade à habiller de bois ou d’Eternit.',
+  interieur: 'Du carrelage d’une pièce à la salle de bain complète, des cloisons au grenier à aménager.',
+  exterieur: 'Une terrasse, un pavage, des marches, des murets, un carport ou les abords d’une piscine.',
+}).map(([k, v]) => [k, fr(v)]));
+
+/** d15-06 : un encadré d'une phrase (tirée du premier conseil du service), en écho au concept. */
+export const AVANT: Record<string, { titre: string; phrase: string }> = Object.fromEntries(Object.entries({
+  'construction-neuve': ['Avant le premier coup de pelle', 'Une évacuation oubliée sous la dalle coûte cher à rattraper : tout se fixe avant d’ouvrir le chantier.'],
+  renovation: ['Avant d’ouvrir un mur', 'Ce que porte le mur, l’ordre des démolitions et la pose des poutres se décident avant de toucher à la première brique.'],
+  extensions: ['Avant de construire', 'Niveau du sol, toiture, évacuations et passage vers la maison se décident avant de couler.'],
+  'toiture-facade': ['Avant d’isoler', 'L’état du support commande le reste : il se vérifie avant de poser l’isolant, puis la finition.'],
+  interieur: ['Avant les finitions', 'Canalisations, câbles et cloisons passent avant le carrelage : l’ordre se fixe avant de commencer.'],
+  exterieur: ['Avant de poser', 'Sous une terrasse ou une allée, niveaux, pente et évacuations se règlent avant la première dalle.'],
+}).map(([k, [titre, phrase]]) => [k, { titre: fr(titre), phrase: fr(phrase) }]));
+
+/** d15-05 : bloc d'appel de la page service. Titre propre au service ; `ordre` = les étapes réelles d'un chantier de ce
+ *  service (tirées de ses conseils et de ses travaux compris, jamais « Échange · Devis · Chantier », commentaire 1). */
+export const APPELS: Record<string, { titre: string; ordre: string[] }> = Object.fromEntries(Object.entries({
+  'construction-neuve': ['Un terrain, un projet de maison ?', ['Implantation', 'fouilles et égouts', 'dalle', 'murs']],
+  renovation: ['Un bâtiment à transformer ?', ['Protection des pièces voisines', 'démolitions', 'pose des poutres', 'finitions']],
+  extensions: ['Une pièce en plus, un garage ?', ['Niveaux et évacuations', 'annexe montée dehors', 'ouverture du mur existant']],
+  'toiture-facade': ['Une toiture ou une façade à reprendre ?', ['Vérification du support', 'isolant', 'couverture ou bardage']],
+  interieur: ['Une salle de bain, une pièce à refaire ?', ['Canalisations et câbles', 'cloisons', 'carrelage et enduit']],
+  exterieur: ['Une terrasse, une allée, des abords ?', ['Niveaux et pente', 'murets et évacuations', 'revêtement']],
+}).map(([k, [titre, ordre]]) => [k, { titre: fr(titre as string), ordre: (ordre as string[]).map(fr) }]));
 
 type Blocs = { titre: string; texte: string }[];
 const blocs = (o: Record<string, [string, string][]>): Record<string, Blocs> =>

@@ -27,21 +27,28 @@ for (const r of site.realisations ?? []) r.photos?.sort((a, b) => Number(floue(a
 // Correction collection (attribution unique des ouvertures, au plus 2 accueils par chantier) : neuf-01 ouvre d04 et le
 // chantier de la baie cintrée a déjà deux accueils ; ouverture sur l'entrée en pierre bleue devant la façade en moellons
 // (exterieur-04, chantier abords-pierre-bleue, ouvrage fini, nette, largeur_max 1500).
-export const ouverture = photo('exterieur-04');
-/** largeur_max de la photo d'ouverture : le cadre ne l'agrandit jamais au-delà. */
-export const ouvertureMax = 1500;
+// Retours EG v3 (d12-01, validé) : ouverture pleine page sur la plus belle réalisation, l'annexe bardée de bois et
+// sa terrasse (annexe-05, chantier annexe-bois-terrasse, ouvrage fini, nette ; recadrage 1805×984, largeur_max 1400).
+export const ouverture = photo('annexe-05');
+/** largeur_max de la photo d'ouverture. */
+export const ouvertureMax = 1400;
 /** Une photo nette par bande de service. */
+// Retours EG v3 (d12-06) : l'annexe bardée ouvre l'accueil, la bande Extensions passe sur l'annexe en brique foncée
+// (annexe-04, nette, largeur_max 1500) ; la terrasse surexposée (terrasse-03) laisse la place à la terrasse en dalles et
+// gabions (terrasse-02, même service, nette, largeur_max 1500).
 export const bande: Record<string, string> = {
   'construction-neuve': photo('neuf-07'),
-  // Révision finale (F1 contenu) : des ouvrages montés et fermés, plus de coque vide ni d'isolant nu.
-  extensions: photo('annexe-05'),
+  extensions: photo('annexe-04'),
   renovation: photo('transformation-08'),
   'toiture-facade': photo('neuf-08'),
   interieur: photo('sanitaire-05'),
-  exterieur: photo('terrasse-03'),
+  exterieur: photo('terrasse-02'),
 };
+/** d12-06 : seules les photos les plus nettes et les plus larges passent en bande pleine (photo sur toute la largeur) ;
+ *  les autres services ont une bande basse, photo dans un cadre à 58 % sous un léger voile. */
+export const bandePleine = new Set(['construction-neuve', 'renovation']);
 export const cadrage: Record<string, string> = {
-  'construction-neuve': '50% 55%', extensions: '50% 60%', renovation: '50% 45%',
+  'construction-neuve': '50% 62%', extensions: '50% 55%', renovation: '50% 45%',
   'toiture-facade': '50% 35%', interieur: '50% 68%', exterieur: '50% 60%',
 };
 /** Photo de tête d'une fiche : nette et assez large pour un bandeau, sinon aucune. */

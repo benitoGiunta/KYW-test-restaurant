@@ -9,7 +9,7 @@ import GrillePanneaux from '../../components/GrillePanneaux.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
 import { couverture, floue, f } from '../../data/photos';
-import { TRAVAUX, CONTEXTE, SEQUENCES, SOMBRES, legende, etat, rangEtat, questions } from '../../data/fiches';
+import { PROJET, TRAVAUX, CONTEXTE, SEQUENCES, SOMBRES, legende, etat, rangEtat, questions } from '../../data/fiches';
 import { categories } from '../../data/categories';
 import type { Realisation } from '../../data/types';
 import { fr } from '../../lib/fr';
@@ -60,9 +60,10 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
       <div class="panneau">
         <div class:list={['panneau__cases tete', { 'tete--bornee': bornee }]} style={`--lmax:${lmax(tete)}px`}>
           <div class="case pile tete__texte">
+            {service && <p class="faits__service"><span class="libelle">Service</span><a class="faits__pastille" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
             <h1>{r.titre}</h1>
-            {service && <p class="faits__service"><a class="lien" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
             {r.texte && <p>{r.texte}</p>}
+            <p class="tete__appel"><a class="bouton bouton--principal" href={u(devis)}>{service && PROJET[service.id] ? fr(`${PROJET[service.id]} Demander un devis`) : appel}</a></p>
           </div>
           {paire.length === 2 ? (
             <div class="tete-paire">{paire.map((p, i) => (
@@ -120,8 +121,13 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
 <style>
   .tete__texte { align-content: start; container-type: inline-size; }
   .tete__texte h1 { font-size: min(var(--t-xxl), 9.6cqi); }
-  .faits__service { font-size: var(--t-texte); max-width: none; margin-top: -0.25rem; }
-  .faits__service a { display: inline-flex; min-height: 32px; }
+  /* d11-05 : service au-dessus du titre (étiquette + pastille encadrée 18 px), appel contextualisé en pied de colonne */
+  .faits__service { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; max-width: none; }
+  .faits__pastille { display: inline-flex; align-items: center; min-height: 40px; padding: 0.25rem 0.75rem; border: 1px solid var(--c-texte); font-size: 1.125rem; font-weight: 600; line-height: 1.2; color: var(--c-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  .faits__pastille:hover, .faits__pastille:focus-visible { background: var(--c-fond-sombre); color: var(--c-texte-sombre); border-color: var(--c-fond-sombre); }
+  .tete__texte .faits__service + h1 { margin-top: calc(var(--u) * 1.5); }
+  @media (min-width: 900px) { .tete__texte { display: flex; flex-direction: column; } .tete__texte > .tete__appel { margin-top: auto; } }
+  .tete__appel { padding-top: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); max-width: none; }
   .tete-photo { background: var(--c-fond); display: flex; justify-content: center; align-items: center; }
   .tete-photo :global(img) { width: min(100%, var(--lmax)); height: auto; max-height: 70vh; object-fit: cover; }
   .tete-paire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: #1F2633; }
@@ -141,12 +147,20 @@ const liees = (site.realisations ?? []).filter((x) => x.slug !== r.slug && servi
   .vue-seule figcaption { display: grid; gap: 0.15rem; font-size: 1rem; }
   .vue-seule :global(img) { width: 100%; height: 100%; object-fit: cover; }
   :global(.seq-chantier .sequence__photo-flux) { max-width: var(--cadre-max); }
-  @media (min-width: 900px) { :global(html.motion .seq-chantier .sequence__cadre.sequence__cadre.sequence__cadre) { height: auto; aspect-ratio: 3 / 2; width: min(100%, var(--cadre-max)); }
-    :global(html.motion .seq-chantier .sequence__etape.sequence__etape.sequence__etape) { min-height: 30svh; }
-    /* Révision finale 3 : cadre collant centré dans la place sous l'en-tête (demi-hauteur = largeur de la colonne 1.1fr ÷ 3) */
-    :global(html.motion .seq-chantier .sequence__cadre.sequence__cadre.sequence__cadre.sequence__cadre) { --demi: min(calc((min(100vw, 75rem) - 2 * var(--marge, 1.5rem)) * 0.52 / 3), calc(var(--cadre-max) / 3)); top: max(calc(var(--entete-h) + 0.75rem), calc(50svh + var(--entete-h) / 2 - var(--demi))); align-self: start; }
-    :global(html.motion .seq-chantier .sequence__etape .sequence__titre) { opacity: 0.7; transition: opacity 0.3s; }
-    :global(html.motion .seq-chantier .sequence__etape.est-active .sequence__titre) { opacity: 1; color: #F1E9C6; }
+  /* d11-10 : grille 7/5, la photo collante occupe ~700 px à 1440 ; étapes en 26 / 18 px espacées de ~40 % d'écran ;
+     l'étape active en pleine opacité, les autres à 45 %, repère « 2 / 4 » sur la photo. */
+  @media (min-width: 900px) {
+    :global(html.motion .seq-chantier.sequence--photos .sequence__corps) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); }
+    :global(html.motion .seq-chantier .sequence__cadre.sequence__cadre.sequence__cadre) { position: sticky; height: auto; aspect-ratio: 3 / 2; width: min(100%, var(--cadre-max)); justify-self: end;
+      top: max(calc(var(--entete-h) + 0.75rem), calc(50svh + var(--entete-h) / 2 - min(calc((min(100vw, 75rem) - 2 * var(--marge, 1.5rem)) * 0.58 / 3), calc(var(--cadre-max) / 3)))); align-self: start; }
+    :global(html.motion .seq-chantier .sequence__compteur) { display: block; position: absolute; left: 0; bottom: 0; z-index: 2; margin: 0; padding: 0.35rem 0.7rem; background: var(--c-fond-sombre); color: var(--c-texte-sombre); font-family: var(--f-mono); font-size: 0.875rem; letter-spacing: 0.04em; }
+    /* éteinte : crème à 62 % (5,5:1 sur nuit, lisible et conforme) plutôt qu'une opacité de 45 % qui tomberait sous 4,5:1 */
+    :global(html.motion .seq-chantier .sequence__etape.sequence__etape.sequence__etape) { min-height: 40svh; color: rgb(241 233 198 / 0.62); transition: color 0.3s, border-color 0.3s; }
+    :global(html.motion .seq-chantier .sequence__etape.sequence__etape.sequence__etape :is(.sequence__titre, .sequence__texte)) { color: inherit; opacity: 1; }
+    :global(html.motion .seq-chantier .sequence__etape.sequence__etape.sequence__etape.est-active) { color: #F1E9C6; }
+    :global(html.motion .seq-chantier .sequence__etape:first-child) { padding-top: 0; }
+    :global(html.motion .seq-chantier .sequence__titre) { font-size: 1.625rem; line-height: 1.2; }
+    :global(html.motion .seq-chantier .sequence__texte) { font-size: 1.125rem; line-height: 1.5; max-width: 34ch; }
   }
   :global(.seq-chantier .sequence__titre) { justify-self: start; }
   .projet { display: grid; gap: calc(var(--u) * 4); }

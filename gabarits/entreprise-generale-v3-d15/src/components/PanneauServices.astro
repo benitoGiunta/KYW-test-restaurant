@@ -9,7 +9,7 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { categories } from '../data/categories';
-import { PANNEAU, servicesEnOrdre } from '../data/chantiers';
+import { PANNEAU, CACHES, servicesEnOrdre } from '../data/chantiers';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 import { ratioPhoto } from '../lib/ratio';
@@ -63,6 +63,7 @@ const taille = (src: string, cote: boolean) => cote
           {(PANNEAU[s.id] ?? []).map((v, i) => (
             <figure class:list={['panneau__vue', `panneau__vue--${v.forme}`]} style={`--max:${max(v.src)}px`} data-motion="decouvre" data-motion-delai={v.forme === 'demi' && i % 2 === 0 ? '0.12' : undefined}>
               <Photo src={v.src} sizes={taille(v.src, enHauteur(s.id))} />
+              {v.etiquette && <figcaption class="panneau__etiquette">{v.etiquette}</figcaption>}
             </figure>
           ))}
         </div>
@@ -71,6 +72,8 @@ const taille = (src: string, cote: boolean) => cote
         <div class="panneau__tete">
           <h3 class="panneau__legende"><a class="panneau__legende-nom" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
           {s.resume && <p class="panneau__resume-mobile">{s.resume}</p>}
+          {/* d15-02 : au bureau, la légende dit ce qui disparaît (titre) et ce que le client y gagne (ligne). */}
+          {CACHES[s.id] && <div class="panneau__cache"><p class="panneau__cache-titre">{CACHES[s.id].titre}</p><p class="panneau__cache-gain">{CACHES[s.id].gain}</p></div>}
         </div>
       </div>
     ))}
@@ -160,11 +163,18 @@ const taille = (src: string, cote: boolean) => cote
   .panneau--mobile-suivi .panneau__groupe:not(.est-vue) .panneau__legende::before { transform: scaleY(0); }
   .panneau__resume-mobile { color: var(--c-discret); }
   .panneau__vues { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); }
-  .panneau__vue { margin: 0; max-width: var(--max); }
+  .panneau__vue { position: relative; margin: 0; max-width: var(--max); }
+  /* d15-02 : étiquette d'étape sur chaque photo (14 px, pastille sombre, en haut à gauche). */
+  .panneau__etiquette { position: absolute; top: 0.75rem; left: 0.75rem; max-width: calc(100% - 1.5rem); padding: 0.3rem 0.6rem; background: rgb(21 17 14 / 0.82); color: #EDE6DC; font-size: 0.875rem; line-height: 1.3; letter-spacing: 0.01em; }
+  .panneau__cache { display: none; }
+  .panneau__cache-titre { font-family: var(--f-titre); font-size: 1.375rem; line-height: 1.2; color: var(--c-texte); }
+  .panneau__cache-gain { font-size: 1rem; line-height: 1.45; color: var(--c-discret); margin-top: 0.3rem; max-width: 62ch; }
   .panneau__vue :global(img) { width: 100%; object-fit: cover; }
   .panneau__vue--plein :global(img) { aspect-ratio: 16 / 10; }
   .panneau__vue--demi :global(img) { aspect-ratio: 4 / 3; }
   .panneau__vue :global(img[alt^='Dalle']) { object-position: 70% 60%; }
+  /* d15-02 : la salle de bain en cours montre son meuble et son sol brut (côté gauche), la finie montre la douche. */
+  .panneau__vue :global(img[alt^='Meuble vasque en chêne']) { object-position: 12% 50%; }
 
   @media (min-width: 900px) {
     .panneau { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
@@ -199,10 +209,14 @@ const taille = (src: string, cote: boolean) => cote
     .panneau__legende-nom::after { content: ' →'; font-family: var(--f-texte); font-size: 0.7em; }
     .panneau__resume-mobile { color: var(--c-texte); }
     .panneau__vue + .panneau__vue { display: none; }
+    .panneau__etiquette { display: none; }
     .panneau__vue :global(img), .panneau__vue--demi :global(img) { aspect-ratio: 1 / 1; }
   }
   /* Bureau : les noms et le lien sont dans la liste collante ; à droite, les photos seules (pas d'intertitre répété). */
-  @media (min-width: 900px) { .panneau:not(.panneau--suivi) .panneau__tete { display: none; } }
+  @media (min-width: 900px) {
+    .panneau__legende { display: none; }
+    .panneau__cache { display: block; padding-left: 1rem; border-left: 3px solid var(--c-accent); }
+  }
   /* Jury final 2 : cadre collant, une paire par service en fondu, nom du service sous la paire. */
   @media (min-width: 900px) {
     /* Jury final 3 (F1) : liste et photos ont le même haut, la même hauteur et la même fin de course : elles se libèrent
@@ -214,9 +228,9 @@ const taille = (src: string, cote: boolean) => cote
     .panneau--suivi .panneau__groupe { grid-area: 1 / 1; display: grid; gap: 0.75rem; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.45s var(--descente), visibility 0s linear 0.45s; }
     .panneau--suivi .panneau__groupe.est-montre { opacity: 1; visibility: visible; transition: opacity 0.45s var(--descente); }
     .panneau--suivi .panneau__vue { max-width: none; }
-    .panneau--suivi .panneau__vue :global(img), .panneau--suivi .panneau__vue--demi :global(img) { aspect-ratio: auto; height: calc(var(--scene-h) - 6rem); }
+    .panneau--suivi .panneau__vue :global(img), .panneau--suivi .panneau__vue--demi :global(img) { aspect-ratio: auto; height: calc(var(--scene-h) - 7.75rem); }
     .panneau--suivi .panneau__vues--pile { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-    .panneau--suivi .panneau__vues--pile .panneau__vue :global(img) { height: calc((var(--scene-h) - 6rem - 0.5rem) / 2); }
+    .panneau--suivi .panneau__vues--pile .panneau__vue :global(img) { height: calc((var(--scene-h) - 7.75rem - 0.5rem) / 2); }
     .panneau--suivi .panneau__tete { display: grid; margin: 0; }
     .panneau--suivi .panneau__legende { border-top: 0; padding: 0 0 0 1rem; border-left: 3px solid var(--c-accent); }
     .panneau--suivi .panneau__legende-nom { text-decoration: none; }

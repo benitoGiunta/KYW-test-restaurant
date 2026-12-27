@@ -2,13 +2,13 @@
 // R6 : bande du service, pour quels projets, postes compris, déroulé, réalisations, questions, appel pré-rempli.
 import Base from '../../layouts/Base.astro';
 import Tete from '../../components/Tete.astro';
-import Deroule from '../../components/Deroule.astro';
+import Photo from '../../components/Photo.astro';
 import Faq from '../../components/Faq.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { site, parcoursPrincipal } from '../../data/site';
-import { bande, cadrage } from '../../data/photos';
+import { bande, cadrage, photo } from '../../data/photos';
 import { serviceDe } from '../../data/metier';
-import { projets, conseils, titresConseils, exemple } from '../../data/textes';
+import { projets, conseils, titresConseils, exemple, fiches } from '../../data/textes';
 import type { Service } from '../../data/types';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -30,6 +30,30 @@ const question = ['construction-neuve', 'extensions', 'renovation'].includes(s.i
 const faq = (site.faq ?? []).filter((x: any) => x.q.startsWith(question) || x.q.startsWith('Où intervenez-vous'));
 const bons = (conseils[s.id] ?? []).map((id) => ({ titre: titresConseils[id], texte: exemple(id) })).filter((x) => x.texte);
 const texte = projets[s.id]?.texte ?? [];
+// Retours EG v3 (d12-09) : « Pour quels projets » montre, pour les postes du service qu'une réalisation du dossier
+// illustre, une carte photo (poste, une phrase tirée de la fiche de la réalisation, lien vers elle) ; les autres postes
+// restent en liste. [poste exact de services[].inclus, réalisation, photo de ce chantier, phrase de sa fiche (textes.ts)].
+const ILLUSTRES: Record<string, [string, string, string, string][]> = {
+  'construction-neuve': [
+    ['Maçonnerie en blocs, briques, pierre, pierre bleue', 'maison-brique-baie-cintree', 'neuf-02', fiches['maison-brique-baie-cintree'].travaux[0]],
+    ['Dalle en béton', 'garage-et-piscine', 'garage-piscine-06', fiches['garage-et-piscine'].travaux[2]]],
+  renovation: [['Rénovation de grange ou de bâtiments anciens', 'batiment-en-pierre', 'transformation-03', fiches['batiment-en-pierre'].contexte[0]]],
+  extensions: [
+    ['Annexes', 'annexe-bois-terrasse', 'annexe-05', fiches['annexe-bois-terrasse'].contexte[0]],
+    ['Garages', 'garage-et-piscine', 'garage-piscine-07', fiches['garage-et-piscine'].contexte[0]]],
+  'toiture-facade': [
+    ['Isolation', 'batiment-en-pierre', 'transformation-02', fiches['batiment-en-pierre'].travaux[0]],
+    ['Bardage bois ou Eternit', 'annexe-bois-terrasse', 'annexe-05', fiches['annexe-bois-terrasse'].travaux[1]]],
+  interieur: [
+    ['Salle de bain, douche italienne, sanitaires et WC', 'salle-de-bain-sous-toiture', 'sanitaire-04', fiches['salle-de-bain-sous-toiture'].contexte[0]],
+    ['Aménagement de grenier', 'combles-amenages', 'renovation-03', fiches['combles-amenages'].contexte[0]]],
+  exterieur: [
+    ['Terrasse en pierre, klinkers ou bois', 'terrasses-et-allees', 'terrasse-03', fiches['terrasses-et-allees'].contexte[0]],
+    ['Abords de piscine', 'garage-et-piscine', 'garage-piscine-08', fiches['garage-et-piscine'].travaux[4]]],
+};
+const cartes = (ILLUSTRES[s.id] ?? []).map(([poste, slug, n, phrase]) => ({ poste, phrase, photo: photo(n), r: site.realisations?.find((x) => x.slug === slug) }))
+  .filter((c) => c.r && s.inclus?.includes(c.poste) && site.actifs[c.photo]);
+const reste = (s.inclus ?? []).filter((i) => !cartes.some((c) => c.poste === i));
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={bande[s.id]} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} : les postes compris, le déroulé du chantier et des réalisations en photos.`)}>
@@ -40,21 +64,37 @@ const texte = projets[s.id]?.texte ?? [];
 
   {s.inclus && (
     <section class="section">
-      <div class="enveloppe duo">
-        <div class="pile">
+      <div class="enveloppe">
+        <div class="projets__tete">
           <h2 class="section__titre">{fr('Pour quels projets')}</h2>
           {projets[s.id]?.titre && <p class="sous-titre">{projets[s.id].titre}</p>}
         </div>
-        <ul class="lignes">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+        {cartes.length > 0 && (
+          <ul class="projets__cartes">
+            {cartes.map((c) => (
+              <li>
+                <a class="projet" href={u(`/realisations/${c.r!.slug}/`)}>
+                  <span class="projet__photo"><Photo src={c.photo} alt="" sizes="(min-width: 900px) min(38rem, 46vw), (min-width: 640px) 50vw, 100vw" /></span>
+                  <h3 class="projet__poste">{c.poste}</h3>
+                  <p class="projet__phrase">{c.phrase}</p>
+                  <span class="projet__lien"><span>{fr(`Voir la réalisation : ${c.r!.titre}`)}</span><span aria-hidden="true">→</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {reste.length > 0 && (
+          <div class:list={['projets__reste', { duo: cartes.length > 0 }]}>
+            {cartes.length > 0 && <h3 class="projets__sous">{fr('Également compris')}</h3>}
+            <ul class="lignes">{reste.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        )}
       </div>
     </section>
   )}
 
-  {site.methode && (
-    <section class="section blanc">
-      <div class="enveloppe"><Deroule titre={fr('De l’échange au chantier')} appel={{ libelle: appel, href: versDevis, etape: 0 }} /></div>
-    </section>
-  )}
+  {/* Retours EG v3 (commentaire 1) : plus de déroulé générique « Échange · Devis · Chantier » ; sans étapes propres au
+      service dans le dossier, le bloc d'appel de fin de page suffit. */}
 
   {(bons.length > 0 || texte[1]) && (
     <section class="section">
@@ -85,3 +125,23 @@ const texte = projets[s.id]?.texte ?? [];
     </div>
   </section>
 </Base>
+
+<style>
+  .projets__tete { display: grid; gap: 0.5rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .projets__tete .section__titre { margin-bottom: 0; }
+  .projets__cartes { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .projets__cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .projet { display: grid; gap: 0.6rem; align-content: start; color: inherit; text-decoration: none; }
+  .projet__photo { display: block; overflow: clip; background: var(--nuit); margin-bottom: 0.5rem; }
+  .projet__photo :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .projet:hover .projet__photo :global(img) { scale: 1.03; }
+  .projet__poste { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.75rem); line-height: 1.1; color: var(--nuit); }
+  .projet__phrase { max-width: 44ch; }
+  .projet__lien { display: inline-flex; gap: 0.6em; align-items: center; min-height: 44px; font-weight: 700; color: var(--bleu); }
+  .projet__lien > span:first-child { text-decoration: underline; text-decoration-color: var(--clair); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .projet__lien > span:last-child { transition: translate 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .projet:hover .projet__lien > span:last-child, .projet:focus-visible .projet__lien > span:last-child { translate: 4px 0; }
+  .projets__reste { margin-top: clamp(2rem, 4vw, 3rem); }
+  .projets__sous { font-size: var(--t-l); line-height: 1.15; }
+  @media (prefers-reduced-motion: reduce) { .projet__photo :global(img), .projet__lien > span:last-child { transition: none; } }
+</style>

@@ -9,6 +9,7 @@ import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import Carnet from '../../components/Carnet.astro';
 import { site, parcoursPrincipal } from '../../data/site';
 import { serviceDe } from '../../data/metier';
+import { categories } from '../../data/categories';
 import { SEQUENCES, CONTEXTES, COMPARABLE, DETAILS, TETES, EXTRAS, photo, travauxDe } from '../../data/chantiers';
 import type { Realisation } from '../../data/types';
 import { fr } from '../../lib/fr';
@@ -30,16 +31,24 @@ const premiere = toutes[0];
 // elle en sort (révision finale : l'annexe finie n'est plus rangée « avant les finitions ») et garde son texte en légende.
 const choisie = TETES[r.slug] ? photo(TETES[r.slug]) : null;
 const brutes = SEQUENCES[r.slug] ?? null;
-const sortie = choisie ? brutes?.find((x) => x.photo === choisie) ?? null : null;
-const restantes = brutes?.filter((x) => x.photo !== choisie) ?? null;
+// d15-07 : l'étape finale (`fin`) garde sa photo même si c'est la photo de tête (le cadre passe du chantier au résultat).
+const sortie = choisie ? brutes?.find((x) => x.photo === choisie && !x.fin) ?? null : null;
+const restantes = brutes?.filter((x) => x.photo !== choisie || x.fin) ?? null;
 const etapes = restantes && restantes.length >= 2 ? restantes : brutes;
-const dansSequence = new Set((etapes ?? []).map((x) => x.photo));
+const dansSequence = new Set((etapes ?? []).filter((x) => !x.fin).map((x) => x.photo));
 const entete = (choisie && toutes.includes(choisie) && !dansSequence.has(choisie) ? choisie : null) ?? toutes.find((p) => !dansSequence.has(p)) ?? null;
 const legende = entete && sortie?.photo === entete ? sortie : null;
 const galerie = toutes.filter((p) => p !== entete && !dansSequence.has(p));
 const travaux = travauxDe(r);
 // Même service = même service principal (serviceDe), pas une photo qui cite le service en second.
 const liees = service ? (site.realisations ?? []).filter((x) => x.slug !== r.slug && serviceDe(x)?.id === service.id).map((x) => x.slug).slice(0, 3) : [];
+// Retours EG v3 (d15-12) : toujours une rangée de 3 cartes de même format : le même service d'abord, puis des services de
+// la même catégorie, puis les autres ; sans description (R7 : nom, puis service en petit).
+const catDe = (id?: string) => categories.find((c) => id && c.services.includes(id))?.nom ?? null;
+const autresR = (site.realisations ?? []).filter((x) => x.slug !== r.slug && x.photos?.length && !liees.includes(x.slug));
+const proches = [...autresR.filter((x) => catDe(serviceDe(x)?.id) === catDe(service?.id)), ...autresR.filter((x) => catDe(serviceDe(x)?.id) !== catDe(service?.id))];
+const voisines = [...liees, ...proches.map((x) => x.slug)].slice(0, 3);
+const titreVoisines = liees.length >= 3 ? 'Dans le même service' : 'D’autres chantiers';
 // Sans réalisation du même service, la galerie porte les sujets d'actifs.json (mots visibles, aucune donnée neuve).
 const legendesGalerie = liees.length === 0;
 const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
@@ -84,7 +93,7 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
 
   {etapes && (
     <section class="section terre">
-      <div class="enveloppe"><Sequence etapes={etapes} titre={fr('Avant les finitions')} /></div>
+      <div class="enveloppe"><Sequence etapes={etapes} titre={fr('Ce que la finition recouvre')} /></div>
     </section>
   )}
 
@@ -97,9 +106,9 @@ const largeur = (p: string) => site.actifs[p]?.largeur_max ?? 1600;
     </section>
   )}
 
-  {liees.length > 0 && (
+  {voisines.length > 0 && (
     <section class="section creme">
-      <div class="enveloppe"><RangeeRealisations slugs={liees} titre={fr('Dans le même service')} max={3} class="grille-six" tout={null} textes={liees.length === 1} /></div>
+      <div class="enveloppe"><RangeeRealisations slugs={voisines} titre={fr(titreVoisines)} max={3} class="grille-six" tout={{ libelle: fr('Toutes les réalisations'), href: '/realisations/' }} /></div>
     </section>
   )}
 

@@ -47,17 +47,14 @@ const css = filtres.map((s) => `.registre:has(#f-${s.id}:checked) .cartes>li:not
           </fieldset>
         </div></div>
         <ul class="cartes">
-          {cartes.map(({ r, s, v, vs }) => (
-            <li class="panneau" data-s={s?.id} data-v={vs.join(' ')}>
-              <div class="panneau__cases cartes__cases">
-                <a class="cartes__photo" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true">
-                  <Photo src={couverture(r.slug, r.photos)} alt="" sizes="(min-width: 1000px) 480px, (min-width: 600px) 60vw, 120vw" />
-                </a>
-                <div class="case cartes__nom">
-                  {vs.length > 0 && <p class="libelle">{vs.map((i) => categories[i].nom).join(' et ')}</p>}
-                  <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
-                  {s && <p class="cartes__service"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></p>}
-                </div>
+          {cartes.map(({ r, s, vs }) => (
+            <li class="cartes__carte" data-s={s?.id} data-v={vs.join(' ')}>
+              <a class="cartes__photo" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true">
+                <Photo src={couverture(r.slug, r.photos)} alt="" sizes="(min-width: 1000px) 480px, (min-width: 600px) 60vw, 120vw" />
+              </a>
+              <div class="cartes__nom">
+                {s && <p class="cartes__service"><a href={u(`/services/${s.id}/`)}>{s.nom}</a></p>}
+                <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
               </div>
             </li>
           ))}
@@ -88,18 +85,22 @@ const css = filtres.map((s) => `.registre:has(#f-${s.id}:checked) .cartes>li:not
   .cartes { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); }
   @media (min-width: 600px) { .cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1000px) { .cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .cartes > li { display: grid; }
-  .cartes__cases { grid-template-rows: auto 1fr; }
-  .cartes__photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sable); }
+  /* d11-03 et d11-11 : cartes nues (photo 4:3 à bords nets), deux niveaux de texte : service en petit lien, puis nom. */
+  .cartes { row-gap: calc(var(--u) * 3.5); }
+  .cartes > li { display: grid; grid-template-rows: auto 1fr; align-content: start; min-width: 0; }
+  .cartes__photo { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-texte); }
   .cartes__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .cartes__nom { display: grid; gap: 0.35rem; align-content: start; }
+  .cartes__photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 var(--c-texte); }
+  .cartes__nom { display: grid; gap: 0.1rem; align-content: start; padding-top: 0.6rem; }
   .cartes__nom h2 { font-size: var(--t-l); line-height: 1.2; margin: 0; }
-  .cartes__nom h2 a { color: var(--c-texte); text-decoration: none; display: inline-flex; min-height: 32px; }
-  .cartes__service a { display: inline-flex; min-height: 28px; align-items: center; color: var(--c-accent); }
-  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__nom { background: var(--c-fond-sombre); --c-discret: #d3cba8; }
-  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__nom :is(h2 a, .libelle) { color: var(--c-texte-sombre); }
-  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__service a { color: var(--c-texte-sombre); }
-  .cartes h2 a:focus-visible { outline-color: var(--focus-sombre); }
+  .cartes__nom h2 a { color: var(--c-texte); text-decoration: none; display: inline-block; padding-block: 2px; }
+  .cartes__service { margin: 0; }
+  /* Violet foncé sur sable (5,6:1) : le violet courant n'y atteint que 4,3:1. */
+  .cartes__service a { display: inline-flex; min-height: 28px; align-items: center; font-size: var(--t-petit); color: #4a3285; text-decoration: underline; text-underline-offset: 0.2em; }
+  .cartes__service a:hover, .cartes__service a:focus-visible { text-decoration-thickness: 2px; }
+  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) h2 a { color: #4a3285; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .cartes > li:has(.cartes__photo:hover, h2 a:hover, h2 a:focus-visible) .cartes__photo::after { box-shadow: inset 0 0 0 3px var(--c-texte); }
+  @media (prefers-reduced-motion: no-preference) { .cartes__photo::after { transition: box-shadow 0.14s ease-out; } }
   .appel-registre { display: grid; gap: var(--u); justify-items: start; }
   .appel-registre p { max-width: 60ch; }
   @media (min-width: 900px) { .appel-registre { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 4); } }

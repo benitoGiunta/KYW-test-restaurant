@@ -126,3 +126,9 @@ export const questionsService = (id: string): QR[] => (brut[id] ?? []).filter((x
 export const INCLUS: Record<string, string[]> = {
   extensions: ['Annexes en blocs et parement de brique, ou bardées de bois, à toit plat', 'Grandes baies et portiques en structure métallique', 'Garages adossés à la maison, des fondations à l’élévation'],
 };
+
+/** d10-02 + commentaire 1 (27/12/2026) : plus de déroulé générique « Échange · Devis · Chantier » sur les pages service.
+ *  La section garde seulement ce qui est propre au service : ce qu'il faut décrire (ECHANGE) et les postes que suit le
+ *  chiffrage (POSTES, tirés des `inclus`). Sans matière propre : null (la page garde son bloc d'appel final). */
+export const preparationService = (id: string): { decrire: string; chiffrer: string } | null =>
+  ECHANGE[id] && POSTES[id] ? { decrire: fr(ECHANGE[id]), chiffrer: fr(POSTES[id]) } : null;

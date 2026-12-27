@@ -6,10 +6,9 @@ import Photo from '../../components/Photo.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import RangeeRealisations from '../../components/RangeeRealisations.astro';
 import { categories } from '../../data/categories';
-import { site, parcoursPrincipal } from '../../data/site';
+import { site, parcoursPrincipal, tel } from '../../data/site';
 import { serviceDe } from '../../data/metier';
-import { PHOTOS_SERVICE, REPERES, CONSEILS, ETAPES_SERVICE, legendeService } from '../../data/chantiers';
-import Deroule from '../../components/Deroule.astro';
+import { PHOTOS_SERVICE, PROJETS, AVANT, APPELS, CONSEILS, legendeService } from '../../data/chantiers';
 import type { Service } from '../../data/types';
 import { fr, liste } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -45,6 +44,8 @@ const taille = (p: string) => { const r = ratioPhoto(p, 1.33); const k = Math.ma
 const cat = categories.find((c) => c.services.includes(s.id));
 const categorie = cat?.nom ?? null;
 // L'autre service de la même catégorie (résumé du dossier) : un lien utile quand les travaux se recoupent.
+// d15-05 : le conseil « Pour votre demande » devient la phrase du bloc d'appel.
+const demande = (CONSEILS[s.id] ?? []).find((c) => /demande/i.test(c.titre)) ?? null;
 const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.includes(x.id)) ?? null;
 // Pas de FAQ propre à chaque service au dossier : la question générale répétée sur les six pages est retirée
 // (client/a-demander-au-client.md).
@@ -77,12 +78,21 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
           <ul class="service__inclus">{inclus.map((x) => <li>{x}</li>)}</ul>
         </div>
       )}
+      {/* Retours EG v3 (d15-06) : les travaux compris dominent ; « Pour quels projets » en une phrase ; le premier conseil
+          devient un encadré d'une phrase ; le conseil de fin de chantier, générique, est retiré. */}
       <div class="service__textes">
-        <div class="pile service__bloc">
-          <h2>{fr('Pour quels projets')}</h2>
-          <p>{REPERES[s.id]}</p>
-        </div>
-        {(CONSEILS[s.id] ?? []).slice(0, 2).map((c) => <div class="pile service__bloc"><h2>{c.titre}</h2><p>{c.texte}</p></div>)}
+        {PROJETS[s.id] && (
+          <div class="pile service__bloc">
+            <h2>{fr('Pour quels projets')}</h2>
+            <p>{PROJETS[s.id]}</p>
+          </div>
+        )}
+        {AVANT[s.id] && (
+          <aside class="service__avant" aria-labelledby={`avant-${s.id}`}>
+            <h2 id={`avant-${s.id}`}>{AVANT[s.id].titre}</h2>
+            <p>{AVANT[s.id].phrase}</p>
+          </aside>
+        )}
       </div>
     </div>
   </section>
@@ -95,12 +105,26 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
 
   <section class="section terre fin-devis">
     <div class="enveloppe service service--suite">
-      {/* Jury final 2 (F1, R6, R5) : déroulé propre au service, appel sur l'étape d'échange (seul appel de la section). */}
-      <Deroule class="service__deroule" titre={fr('Le chantier, étape par étape')} etapes={ETAPES_SERVICE[s.id] ?? null} appel={{ libelle: appel, href: `/contact/?travaux=${s.id}`, etape: 0 }} />
-      {/* Jury final 3 (F2) : zone, conseils et service voisin fondus en une seule rangée sous le déroulé. */}
+      {/* Retours EG v3 (d15-05) : un vrai bloc d'appel, titre propre au service, phrase utile (ce qu'il faut envoyer),
+          bouton, téléphone et l'ordre réel d'un chantier de ce service (commentaire 1 : jamais d'étapes génériques). */}
+      <div class="appel-service">
+        <div class="appel-service__texte">
+          <h2 class="appel-service__titre">{APPELS[s.id]?.titre ?? fr('Un projet de ce genre ?')}</h2>
+          {demande && <p class="appel-service__phrase">{demande.texte}</p>}
+        </div>
+        <div class="appel-service__actions">
+          <p><a class="bouton bouton--principal appel-service__bouton" href={devis}>{appel}</a></p>
+          {tel && <p class="appel-service__tel"><a href={tel.href}><span class="sr-only">{fr('Téléphone : ')}</span>{tel.texte}</a></p>}
+          {APPELS[s.id] && (
+            <div class="appel-service__ordre">
+              <p class="appel-service__ordre-titre">{fr('Sur le chantier, dans l’ordre')}</p>
+              <ol>{APPELS[s.id].ordre.map((x) => <li>{x}</li>)}</ol>
+            </div>
+          )}
+        </div>
+      </div>
       <div class="service__textes service__suite">
         {site.zone?.communes && <div class="pile service__bloc"><h2>{fr('Où nous travaillons')}</h2><p>{fr(`À ${liste(site.zone.communes)}.`)}</p></div>}
-        {(CONSEILS[s.id] ?? []).slice(2).map((c) => <div class="pile service__bloc"><h2>{c.titre}</h2><p>{c.texte}</p></div>)}
         {voisin && (
           <div class="pile service__bloc">
             <h2>{fr('À voir aussi')}</h2>
@@ -114,7 +138,6 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
 
 <style>
   .service { display: grid; gap: calc(var(--u) * 4); }
-  .service > :global(.service__deroule) { grid-column: 1 / -1; order: 3; }
   .service__colle { display: grid; gap: calc(var(--u) * 2); align-content: start; }
   .service h1 { font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem); }
   .service__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u); align-items: start; min-width: 0; }
@@ -126,13 +149,31 @@ const voisin = (site.services ?? []).find((x) => x.id !== s.id && cat?.services.
   .service__resume { font-size: var(--t-l); font-family: var(--f-titre); line-height: 1.3; }
   /* Les travaux compris : une fiche posée sur le crème (relief : fond plus clair, ombre courte). */
   .service__compris { padding: calc(var(--u) * 2.5); background-color: #F8F4EE; box-shadow: 0 1px 2px rgb(35 28 23 / 0.12), 0 8px 24px -12px rgb(35 28 23 / 0.25); align-self: start; }
-  .service__inclus li { padding-block: 0.6rem; border-top: 1px solid var(--c-ligne); }
+  /* d15-06 : la liste des travaux compris est le texte dominant (serif 21 px, entrées aérées). */
+  .service__inclus li { padding-block: 0.75rem; border-top: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: 1.3125rem; line-height: 1.3; }
+  .service__inclus li + li { margin-top: 0.25rem; }
+  .service__avant { align-self: start; padding: 0.25rem 0 0.25rem 1.25rem; border-left: 3px solid var(--c-accent); }
+  .service__avant h2 { font-size: var(--t-petit); font-family: var(--f-texte); font-weight: 600; letter-spacing: 0.04em; color: var(--c-discret); margin-bottom: 0.5rem; }
+  .service__avant p { font-family: var(--f-titre); font-size: 1.25rem; line-height: 1.4; color: var(--c-texte); max-width: 34ch; }
+  .service__bloc p { max-width: 42ch; }
+  /* d15-05 : bloc d'appel distinct, fond brun plus clair, filet d'accent de 3 px en haut. */
+  .appel-service { display: grid; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 3); background-color: #3A3029; border-top: 3px solid var(--c-accent); box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.6); }
+  .appel-service__titre { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.12; color: var(--c-texte); }
+  .appel-service__phrase { margin-top: calc(var(--u) * 1.5); max-width: 52ch; color: var(--c-texte); }
+  .appel-service__actions { display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
+  .appel-service__bouton { min-height: 52px; padding-inline: 1.6em; font-weight: 600; }
+  .appel-service__tel a { font-size: 1.625rem; font-weight: 600; letter-spacing: 0.02em; color: var(--c-texte); text-decoration: none; white-space: nowrap; }
+  .appel-service__tel a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .appel-service__ordre { padding-top: var(--u); border-top: 1px solid var(--c-ligne); }
+  .appel-service__ordre-titre { font-size: var(--t-petit); color: var(--c-discret); margin-bottom: 0.35rem; }
+  .appel-service__ordre ol { display: flex; flex-wrap: wrap; gap: 0.15rem 0; font-size: 0.9375rem; color: var(--c-texte); }
+  .appel-service__ordre li + li::before { content: '→'; margin-inline: 0.5em; color: var(--c-discret); }
   @media (min-width: 900px) {
     .service { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: calc(var(--u) * 4); }
     .service__textes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 3); }
     .service__textes > :only-child { grid-column: 1 / -1; }
     .service--suite { grid-template-columns: minmax(0, 1fr); }
-    .service--suite > :global(.service__deroule) { order: 0; }
     .service__suite { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+    .appel-service { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 5); padding: calc(var(--u) * 4.5) calc(var(--u) * 5); align-items: start; }
   }
 </style>

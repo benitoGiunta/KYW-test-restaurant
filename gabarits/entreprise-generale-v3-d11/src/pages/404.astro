@@ -1,19 +1,38 @@
 ---
+// 404 du gabarit (d11-13) : panneau de tête, trois sorties, et la liste des six travaux pour repartir d'un clic.
 import Base from '../layouts/Base.astro';
+import Services from '../components/Services.astro';
+import { categories } from '../data/categories';
+import { tel } from '../data/site';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 ---
 <Base title="Page introuvable" type="404" description={fr('Cette page n’existe pas : retrouvez les services ou demandez un devis.')}>
-  <section class="section plan-sable">
+  <section class="section plan-sable perdu">
     <div class="enveloppe panneau">
-      <div class="panneau__cases">
-        <div class="case"><h1>{fr('Aucun chantier à cette adresse')}</h1></div>
-        <div class="case pile">
+      <div class="panneau__cases perdu__cases">
+        <div class="case perdu__tete"><p class="libelle">{fr('Erreur 404')}</p><h1>{fr('Aucun chantier à cette adresse')}</h1></div>
+        <div class="case pile perdu__texte">
           <p>{fr('La page a peut-être changé de nom. Reprenez par la liste des travaux ou écrivez-nous.')}</p>
           <p>{fr('Nos chantiers en photos sont à voir dans les réalisations.')}</p>
           <p class="actions"><a class="bouton bouton--principal" href={u('/services/')}>{fr('Voir les services')}</a><a class="bouton" href={u('/realisations/')}>{fr('Voir les réalisations')}</a><a class="bouton" href={u('/contact/')}>Nous contacter</a></p>
+          {tel && <p class="perdu__tel">{fr('Ou appelez le ')}<a class="tel" href={tel.href}>{tel.texte}</a>.</p>}
+        </div>
+        <div class="case perdu__travaux">
+          <h2 class="libelle">{fr('Nos travaux')}</h2>
+          <Services categories={categories} titre={null} niveau="h3" />
         </div>
       </div>
     </div>
   </section>
 </Base>
+<style>
+  .perdu__tete { display: grid; gap: 0.35rem; }
+  .perdu__texte { align-content: start; }
+  .perdu__tel a { font-weight: 700; display: inline-flex; align-items: center; min-height: 28px; }
+  .perdu__travaux > .libelle { margin-bottom: 0.25rem; }
+  @media (min-width: 900px) {
+    .perdu__cases { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .perdu__tete { grid-column: 1 / -1; }
+  }
+</style>

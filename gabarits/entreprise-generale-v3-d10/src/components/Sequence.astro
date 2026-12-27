@@ -22,8 +22,25 @@ interface Props {
 const { etapes, titre = null, appel = null, class: classe } = Astro.props;
 const avecPhotos = etapes.filter((e) => e.photo).length >= 2;
 const sizesCadre = '(min-width: 1440px) 82rem, (min-width: 900px) 92vw, 100vw';
+// d10-11 : un chantier peu documenté (moins de 4 étapes, ou moins de 3 phrases d'au moins 15 mots) devient une rangée
+// de photos de même hauteur, intitulé et phrase dessous ; le cadre collant reste pour les chantiers de 4 étapes ou plus.
+const mots = (t?: string | null) => (t ?? '').trim().split(/\s+/).filter(Boolean).length;
+const enRangee = avecPhotos && (etapes.length < 4 || etapes.filter((e) => mots(e.texte) >= 15).length < 3);
 ---
-{etapes.length > 0 && (
+{enRangee ? (
+  <div class:list={['sequence-rangee', classe]}>
+    {titre && <h2 class="section__titre">{titre}</h2>}
+    <ol class="sequence-rangee__etapes" style={`--n: ${Math.min(etapes.length, 3)}`}>
+      {etapes.map((e) => (
+        <li>
+          {e.photo && <div class="sequence-rangee__photo"><Photo src={e.photo} sizes="(min-width: 900px) 27rem, 100vw" /></div>}
+          <h3 class="sequence__titre">{e.titre}</h3>
+          {e.texte && <p class="sequence-rangee__texte">{e.texte}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+) : etapes.length > 0 && (
   <div class:list={['sequence', { 'sequence--photos': avecPhotos }, classe]} data-sequence>
     {titre && <h2 class="section__titre">{titre}</h2>}
     <div class="sequence__corps">
@@ -51,6 +68,12 @@ const sizesCadre = '(min-width: 1440px) 82rem, (min-width: 900px) 92vw, 100vw';
 )}
 
 <style>
+  .sequence-rangee__etapes { display: grid; gap: calc(var(--u) * 3); margin: calc(var(--u) * 2) 0 0; padding: 0; list-style: none; }
+  .sequence-rangee__photo { aspect-ratio: 4 / 3; overflow: clip; box-shadow: 0.6rem 0.6rem 0 rgb(63 90 45 / 0.22); margin-bottom: calc(var(--u) * 1.5); }
+  .sequence-rangee__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .sequence-rangee .sequence__titre { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.9rem); line-height: 1.1; margin: 0 0 0.35rem; }
+  .sequence-rangee__texte { font-size: 1.0625rem; line-height: 1.5; margin: 0; max-width: 40ch; }
+  @media (min-width: 900px) { .sequence-rangee__etapes { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
   .sequence { display: grid; gap: calc(var(--u) * 3); }
   .sequence__corps { display: grid; gap: calc(var(--u) * 3); }
   .sequence__etapes { display: grid; gap: calc(var(--u) * 3); counter-reset: none; }

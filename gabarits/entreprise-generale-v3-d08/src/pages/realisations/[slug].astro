@@ -42,7 +42,9 @@ const travauxAuto = servicesDe(r, idService).map((id) => ({ s: site.services!.fi
 // Final 3 (F0, F1) : la table TRAVAUX (pages.ts) donne une phrase propre par service ; sinon l'ancien calcul.
 const travaux = travauxDe(r.slug)?.map((t) => ({ s: site.services!.find((x) => x.id === t.id)!, lignes: [t.texte] })).filter((t) => t.s) ?? travauxAuto;
 const projet = projetDe(r.slug);
-const temps = projet ? [[fr('Au départ'), projet[0]], [fr('Les travaux'), projet[1]], [fr('Le résultat'), projet[2]]] : [];
+// Retours EG v3 (d08-11) : chaque fait écrit une fois. « Le projet » dit le point de départ et le résultat en deux
+// phrases, sans cartes ; le détail des travaux reste dans « Les travaux réalisés » (une ligne par service).
+const recit = projet ? `${projet[0]} ${projet[2]}` : r.texte;
 // Galerie : séquence si au moins trois vues nettes de chantier en cours (dans l'ordre du dossier), sinon grille.
 // Révision 1 : seules les photos de la table ETAPES (vérifiées une à une) forment la suite, dans l'ordre des phases.
 const phases = galerie.filter((p) => etapeDe(p) && !floue(p)).sort((a, b) => etapeDe(a)!.rang - etapeDe(b)!.rang);
@@ -68,7 +70,7 @@ const memeService = liees.every((sl) => serviceDe(autres.find((x) => x.slug === 
 const largeurTete = tete.reduce((t, p) => t + Math.min(lmax(p), 640 * formatDe(p)), 0) + (tete.length - 1) * 24;
 // Vues bornées à 300 px ou moins (combles) : chaque vue posée à côté de sa légende, pour remplir la rangée.
 const petites = grille.length > 1 && grille.every((p) => lmax(p) <= 300);
-const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
+const cote = largeurTete < 0.75 * 1280 && !!(r.texte || projet || travaux.length);
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
   description={fr(`${r.titre}${service ? `, ${service.nom.toLowerCase()}` : ''} : le chantier en photos, les travaux réalisés et des réalisations voisines.`)}>
@@ -91,9 +93,8 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
         </div>
         {cote && (
           <aside class="realisation__cote pile" aria-label={fr('Le projet')}>
-            {r.texte && <h2 class="realisation__cote-titre">{fr('Le projet')}</h2>}
-            {r.texte && <p class="realisation__texte">{r.texte}</p>}
-            {temps.length > 0 && <dl class="realisation__temps">{temps.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>}
+            {recit && <h2 class="realisation__cote-titre">{fr('Le projet')}</h2>}
+            {recit && <p class="realisation__texte realisation__recit">{recit}</p>}
             {travaux.length > 0 && <h2 class="realisation__cote-titre">{fr('Les travaux réalisés')}</h2>}
             {travaux.length > 0 && (
               <ul class="realisation__travaux">
@@ -112,14 +113,13 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
     )}
   </section>
 
-  {!cote && (r.texte || travaux.length > 0) && (
+  {!cote && (recit || travaux.length > 0) && (
     <section class="section section--grise">
       <div class="enveloppe realisation__grille">
-        {r.texte && (
+        {recit && (
           <div class="pile">
             <h2 class="section__titre">{fr('Le projet')}</h2>
-            <p class="realisation__texte">{r.texte}</p>
-            {temps.length > 0 && <dl class="realisation__temps">{temps.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>}
+            <p class="realisation__texte realisation__recit">{recit}</p>
           </div>
         )}
         {travaux.length > 0 && (
@@ -231,8 +231,6 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
   /* Révision finale (R8) : autant de colonnes que de photos (3 au plus) ; jamais une rangée à moitié vide. */
   @media (min-width: 640px) { .realisation__galerie { grid-template-columns: repeat(min(var(--n, 2), 2), minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .realisation__galerie { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } }
-  .realisation__galerie :global(img) { box-shadow: 0.75rem 0.75rem 0 0 var(--c-fond-section); }
-  .section--grise .realisation__galerie :global(img) { box-shadow: 0.75rem 0.75rem 0 0 var(--c-fond); }
   @media (min-width: 640px) {
     .realisation__galerie--petites figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: calc(var(--u) * 1.5); padding: var(--u); background: var(--c-fond-section); }
     .section--grise .realisation__galerie--petites figure { background: var(--c-fond); }
@@ -262,4 +260,5 @@ const cote = largeurTete < 0.75 * 1280 && !!(r.texte || travaux.length);
   .realisation__galerie--une :global(img) { aspect-ratio: auto; height: auto; }
   .realisation__fin { background: var(--c-fond-sombre); color: var(--c-texte-sombre); }
   .realisation__appel { background: var(--c-texte-sombre); color: var(--c-fond-sombre); border-color: var(--c-texte-sombre); }
+  .realisation__recit { font-size: 1.25rem; line-height: 1.5; max-width: 40ch; }
 </style>
