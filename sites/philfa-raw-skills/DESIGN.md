@@ -161,3 +161,9 @@ R7 : aucune photo de plat ; les plats sont traités en **système typographique 
 - website-art-direction, design-imagery-photography, section-layout-systems : lus et appliqués (DIRECTION.md, table photo, PLAN-SECTIONS.md).
 - DESIGN.md (google-labs-code) : format tenu ; lint/export tentés par npx (voir ETAT.md).
 - web-typography, Refero, Modern Web Guidance, Emil Kowalski : non téléchargés en phase 1 (budget de réponses) ; principes typographiques appliqués de mémoire, à rattraper en phase 2.
+
+## Révision 1 (27/12/2026)
+- Sous 390 px, l'en-tête passe sur deux lignes (logo, puis les quatre liens entiers) ; l'index collant de la carte se cale dessous.
+- Plan d'accès : une seule rue et un seul repère (le sceau), mention visible « Plan schématique » ; aucune rue non sourcée.
+- Transition de page : plaque partagée en 380 ms (au lieu de 560), nouveau texte à 120 ms.
+- Sceau : « spécialités de la maison, gibier en saison » (sept assiettes).

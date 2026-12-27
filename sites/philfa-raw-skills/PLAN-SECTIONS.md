@@ -6,7 +6,7 @@ Forme choisie selon la forme du contenu ; aucun motif trois fois de suite ; une 
 | # | Section | Forme du contenu | Motif | Fond |
 |---|---|---|---|---|
 | 1 | Scène « La plaque sur la salle » | nom + quoi/où, adresse, distinction G&M 12/20, 1 CTA Réserver | **Scène pleine page** (exclusive) : photo 03 en coin de plaque à droite (≤ 800 px), grande plaque olive inclinée qui chevauche la photo et porte le h1 ; sceau posé sur l'angle | anthracite |
-| 2 | « Six plats qui font la maison » | 6 plats réels avec prix (R13, O7) | **Liste d'affiche à sceaux** (exclusive) : une ligne par plat, nom en grand Jost, prix à droite en plus petit | crème |
+| 2 | « Sept assiettes qui font la maison » | 7 plats réels avec prix (R13, O7) | **Liste d'affiche à sceaux** (exclusive) : une ligne par plat, nom en grand Jost, prix à droite en plus petit | crème |
 | 3 | « Le menu du moment » | une formule, deux prix, choix entrée/plat/dessert | Plaque olive large posée de biais, trois colonnes de choix | olive |
 | 4 | « Une salle en longueur, une terrasse à l'avant » | 2 photos + capacité 55/20 | Duo de photos décalées (07 + 01 n'est pas utilisée ici : 07 seule + texte) → photo/texte n°1 | crème |
 | 5 | Fin de page | appel propre : voir la carte | bande courte + bouton | anthracite (pied) |

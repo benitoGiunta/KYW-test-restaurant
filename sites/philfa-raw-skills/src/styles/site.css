@@ -196,7 +196,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .espace__photo { aspect-ratio: 3 / 4; width: 100%; }
 .espace__texte { max-width: 34rem; }
 .espace__texte .headline { margin-bottom: 1.25rem; }
-.presse { margin-top: 1.5rem; font: 500 1rem/1.6 var(--affiche); }
+.frise__lien a { display: inline-block; font: 500 1rem/1.4 var(--affiche); padding-block: .2rem; }
 @media (min-width: 900px) { .espace { grid-template-columns: 5fr 6fr; gap: 5rem; } .espace--inverse .espace__photo { order: 2; } }
 .equipe { background: var(--olive); color: var(--creme); padding: clamp(4rem, 7vw, 6rem) var(--g); }
 .equipe__liste { display: grid; gap: 1.5rem 3rem; margin-top: 2.5rem; }
@@ -213,8 +213,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .plaque--plan { --incl: -2deg; align-self: start; }
 .plaque--plan .headline { margin-bottom: 1rem; }
 .plan { position: relative; margin: 0; }
+.plan__carte { position: relative; }
+.plan__carte svg { display: block; }
 .plan svg { width: 100%; height: auto; border-radius: var(--rounded-coin) .6rem; }
-.plan__sceau { position: absolute; left: 49%; top: 40%; width: clamp(56px, 7vw, 88px); height: auto; transform: translate(-50%, -100%) rotate(6deg); }
+.plan__sceau { position: absolute; left: 57%; top: 54%; width: clamp(56px, 7vw, 88px); height: auto; transform: translate(-50%, -50%) rotate(6deg); }
+.plan__mention { position: absolute; left: 1rem; top: .9rem; margin: 0; color: var(--creme); font-size: .9375rem; letter-spacing: .12em; }
+.appel__cadeau { justify-self: start; }
 .plan__facade { position: absolute; right: -.5rem; bottom: -2rem; width: clamp(150px, 18vw, 220px); display: grid; gap: .4rem; }
 .plan__facade .coin { aspect-ratio: 4 / 5; }
 .plan__facade .etiquette { font-size: .9375rem; letter-spacing: .12em; margin: 0; }
@@ -257,16 +261,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .plan__facade { position: static; margin-top: 1rem; }
 }
 /* ---------- Mouvement (R10) · courbes et durées d'emil-design-eng ---------- */
-/* 1. Transition de page : la plaque du titre est l'élément partagé (560 ms). Le texte sort, la plaque verte reste et se déplace, le nouveau texte entre : jamais deux textes superposés. */
+/* 1. Transition de page : la plaque du titre est l'élément partagé (380 ms). Le texte sort, la plaque verte reste et se déplace, le nouveau texte entre : jamais deux textes superposés. */
 @view-transition { navigation: auto; }
 .plaque--scene, .plaque--titre { view-transition-name: plaque-titre; }
 .entete { view-transition-name: entete; }
 html::view-transition { background: var(--creme); }
-::view-transition-group(plaque-titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); background: var(--olive); border-radius: var(--rounded-plaque); }
-::view-transition-old(plaque-titre) { animation: vt-sortie 170ms var(--ease-out) both; }
-::view-transition-new(plaque-titre) { animation: vt-entree 260ms 300ms var(--ease-out) both; }
+::view-transition-group(plaque-titre) { animation-duration: 380ms; animation-timing-function: var(--ease-in-out); background: var(--olive); border-radius: var(--rounded-plaque); }
+::view-transition-old(plaque-titre) { animation: vt-sortie 120ms var(--ease-out) both; }
+::view-transition-new(plaque-titre) { animation: vt-entree 240ms 120ms var(--ease-out) both; }
 ::view-transition-old(root) { animation: vt-sortie 200ms var(--ease-out) both; }
-::view-transition-new(root) { animation: vt-entree 300ms 180ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entree 260ms 120ms var(--ease-out) both; }
 ::view-transition-group(entete) { animation: none; }
 ::view-transition-old(entete) { display: none; }
 ::view-transition-new(entete) { animation: none; }
@@ -300,8 +304,9 @@ html.motion [data-tampons] li:nth-child(3) .sceau { transition-delay: 145ms; }
 html.motion [data-tampons] li:nth-child(4) .sceau { transition-delay: 195ms; }
 html.motion [data-tampons] li:nth-child(5) .sceau { transition-delay: 235ms; }
 html.motion [data-tampons] li:nth-child(6) .sceau { transition-delay: 265ms; }
+html.motion [data-tampons] li:nth-child(7) .sceau { transition-delay: 290ms; }
 
-/* 4. Interaction signature « le coup de tampon » : survoler (ou toucher) un classique de la maison le tamponne. */
+/* 4. Interaction signature « le coup de tampon » : survoler (ou toucher) une spécialité de la maison la tamponne. */
 .affiche__liste li, .plat--signature { cursor: default; }
 .affiche__nom, .plat--signature .plat__nom { transition: transform .3s var(--ease-out); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -328,3 +333,16 @@ html.motion [data-tampons] li:nth-child(6) .sceau { transition-delay: 265ms; }
   .entete__nav ul { gap: .6rem; }
   .entete__nav a { font-size: .9375rem; letter-spacing: .01em; }
 }
+/* Sous 390 px, les quatre liens ne tiennent pas à côté du logo : ils passent sur leur propre ligne, entiers. */
+@media (max-width: 389px) {
+  .entete { flex-wrap: wrap; row-gap: 0; padding-block: .4rem 0; }
+  .entete__nav { flex: 1 0 100%; }
+  .entete__nav ul { justify-content: space-between; mask-image: none; }
+}
+/* En-tête sur deux lignes : l'index collant de la carte se cale dessous. */
+@media (max-width: 389px) {
+  .carte__index { top: 6rem; }
+  .rubrique { scroll-margin-top: 10.5rem; }
+}
+/* Téléphone : le sceau quitte le nom de la rue, toujours posé sur elle. */
+@media (max-width: 599px) { .plan__sceau { left: 75%; top: 48.7%; } }

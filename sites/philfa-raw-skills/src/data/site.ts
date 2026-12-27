@@ -47,31 +47,25 @@ export const telephone = {
   international: d.telephone,
 };
 export const reservation = { url: d.reservation.url, outil: d.reservation.outil };
+// Bon cadeau : boutique Barestho reprise du site actuel (site-actuel/infos.json).
+export const bonCadeau = new URL('shopping/', d.reservation.url).href;
 export const reseaux = [
   d.reseaux.instagram && { nom: 'Instagram', url: d.reseaux.instagram, compte: '@' + d.reseaux.instagram.split('/').filter(Boolean).pop() },
   d.reseaux.facebook && { nom: 'Facebook', url: d.reseaux.facebook, compte: d.reseaux.facebook.split('/').filter(Boolean).pop() },
 ].filter(Boolean) as { nom: string; url: string; compte: string }[];
 export const typeCuisine = d.type_cuisine;
-export const positionnement = t(d.positionnement.replace(/\s*\([^)]*\)\s*$/, ''));
-export const valeurs = d.valeurs.map(t);
 
 /* ---------- Distinction et histoire ---------- */
 const gm = d.presse.find((p) => /gault/i.test(p.media));
 export const gaultMillau = gm
   ? { note: gm.titre.match(/(\d+\/20)/)?.[1] ?? '', annee: gm.date.slice(0, 4), url: gm.url, media: gm.media }
   : null;
-export const presse = d.presse.map((p) => ({
-  media: t(p.media),
-  titre: t(p.titre.replace(/\s*\([^)]*\)\s*$/, '')),
-  date: p.date.length > 4 ? new Date(p.date).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }) : p.date,
-  url: p.url,
-}));
 const annees = [...d.histoire.matchAll(/\b(20\d\d)\b/g)].map((m) => m[1]);
 export const frise = [
-  { annee: annees[0], titre: 'Ouverture', texte: `${d.nom} ouvre ses portes.` },
-  { annee: annees[1], titre: 'Rénové et repensé', texte: 'La maison est rénovée et repensée avec son concept actuel.' },
-  gaultMillau && { annee: gaultMillau.annee, titre: `Gault&Millau ${gaultMillau.note}`, texte: `Le guide Gault&Millau note la maison ${gaultMillau.note.replace('/', ' sur ')}.` },
-].filter(Boolean) as { annee: string; titre: string; texte: string }[];
+  { annee: annees[0], titre: 'Ouverture' },
+  { annee: annees[1], titre: 'Rénové et repensé' },
+  gaultMillau && { annee: gaultMillau.annee, titre: `Gault&Millau ${gaultMillau.note}`, url: gaultMillau.url },
+].filter(Boolean) as { annee: string; titre: string; url?: string }[];
 
 const cap = d.manques.join(' ').match(/(\d+) places intérieur, (\d+) en terrasse/);
 export const capacite = cap ? { salle: Number(cap[1]), terrasse: Number(cap[2]) } : null;
@@ -110,6 +104,7 @@ export const horaires = {
 /* ---------- Carte ---------- */
 const SIGNATURES = [
   'Croquettes aux crevettes',
+  'Croquettes au fromage',
   'Foie gras et ses toasts briochés',
   'Cuisses de grenouille beurre à l\'ail et fines herbes',
   'Tartare de bœuf coupé au couteau, salade et frites',
