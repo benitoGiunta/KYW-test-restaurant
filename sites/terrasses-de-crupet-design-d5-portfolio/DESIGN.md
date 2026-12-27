@@ -150,10 +150,10 @@ Aucune ombre de carte. La profondeur vient de deux choses : le halo des miroirs 
 Le cercle (miroir, médaillon, repère) et le rectangle droit (photos d'espaces). Pas de coins arrondis intermédiaires, pas de cartes. Boutons en pilule.
 
 ## Motion & Micro-interaction
-- Entrée : les trois miroirs s'allument l'un après l'autre (halo 0 → 1, image 1,06 → 1, décalage 120 ms), puis le titre monte de 16 px. 700 ms, `cubic-bezier(0.23, 1, 0.32, 1)`. CSS seul, état final par défaut.
-- Révélation au défilement : chaque image ronde s'ouvre du centre (`clip-path: circle()` de 38 % à 72 %) avec `animation-timeline: view()`, sous `@supports`, jamais à partir d'une image invisible.
+- Entrée : les trois miroirs s'allument l'un après l'autre (halo 0 → 1, image 1,18 → 1,08, décalage 140 ms), puis le titre monte de 16 px. 700 ms, `cubic-bezier(0.23, 1, 0.32, 1)`. CSS seul, état final par défaut.
+- Révélation au défilement : le reflet de chaque miroir s'éclaire et se resserre (échelle 1,22 → 1,08, luminosité 0,6 → 1) avec `animation-timeline: view()`, sous `@supports`, jamais à partir d'une image invisible.
 - Interaction signature : sur l'accueil, le reflet bouge dans les miroirs quand le pointeur se déplace (décalage inverse de 10 px au plus), comme un vrai miroir quand on passe devant. Pointeur fin seulement.
-- Transition de page : `@view-transition { navigation: auto }`, élément partagé `titre` (h1) et `medaillon` (logo d'en-tête), 520 ms.
+- Transition de page : `@view-transition { navigation: auto }`, éléments partagés `titre` (h1), `tete` (miroir de la carte ↔ photo de la maison) et `medaillon` ; en-tête fixe pendant la transition ; groupes 520 ms, fondus séquencés (sortie 180–200 ms, entrée ensuite) pour éviter toute superposition illisible.
 - Survols : liens → couleur + épaisseur et décalage du soulignement ; boutons → fond + translation ; navigation → couleur + repère rond qui s'allume (scale).
 - `prefers-reduced-motion: reduce` : plus d'entrée, plus de reflet mobile, plus de révélation, transition de page en fondu court.
 
@@ -165,7 +165,8 @@ Composants du système de l'objet (R1) :
 1. **Miroir** (`Miroir.astro`) : image ronde dans un anneau de halo chaud, posée sur papier peint ou velours. Accueil (3 miroirs du héros + miroir du plat), carte (miroir d'ouverture et miroirs des signatures), maison (miroir du bar), infos (miroir de la vue du village), 404 (miroir vide).
 2. **Frise des trois miroirs** (`Frise.astro`) : trois cercles alignés, le premier allumé ; sert de séparateur entre sections et d'indice de défilement du carrousel des espaces. Toutes les pages.
 3. **Papier peint** (classe `.papier-peint`) : fond vert à motif de feuilles (SVG) + grain. Scène d'accueil, bandeaux d'appel de fin de page sur toutes les pages, 404.
-4. **Banquette** (classe `.banquette`) : bande velours à bord supérieur arrondi qui passe devant les images (chevauchement de 40 à 80 px). Héros de l'accueil, ouverture de la carte, pied du restaurant sur toutes les pages.
+4. **Banquette** (classe `.banquette`) : bande velours à bord supérieur arrondi qui passe devant les images (chevauchement de 40 à 150 px). Héros de l'accueil, ouverture de la carte, pied du restaurant sur toutes les pages.
+6. **Halo** : lumière chaude des LED derrière les miroirs, dessinée en dégradé radial (pas d'ombre portée), anneau de 2 px au bord du miroir.
 5. **Repère rond** : petit cercle cuivre qui s'allume pour l'élément courant (navigation, index de la carte).
 
 ## Do's and Don'ts
@@ -218,9 +219,9 @@ Composants du système de l'objet (R1) :
 | 11 | 20-chalet-hiver-table | 800 | 533 | Maison, carrousel « le chalet d'hiver » |
 | 12 | 21-service-vin-table | 675 | 450 | Accueil, miroir du plat (service à table) |
 | 13 | 07-salle-banquette-fenetres | 1200 | 800 | Maison, carrousel « la salle » |
-| 14 | 18-cocktail-orange-table | 1200 | 800 | 404 (reflet absent : non utilisé) → écartée, doublon d'ambiance avec 17 |
+| 14 | 18-cocktail-orange-table | 1200 | 800 | Écartée : cocktail non identifiable sur la carte, doublon d'ambiance avec 17 |
 | 15 | 01-facade-ete | 798 | 532 | Écartée : grand-angle déformé, ciel saturé |
-| 16 | 16-fondue-table | 675 | 450 | Écartée : sombre, doublon de 15 |
+| 16 | 16-fondue-table | 675 | 450 | Photo amateur sombre : petit format (miroir de 260 px) sur la page maison, registre des noms |
 | — | 05, 08, 12, 19, 22, 03 | — | — | Écartées : doublons de salle (05, 08), photo de nuit bruitée (12), burger dont la recette n'est pas sûre (19), menu fermé (22), enseigne en contre-plongée (03) |
 
 ### Stratégie sans photo (R7)

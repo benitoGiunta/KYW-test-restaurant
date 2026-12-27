@@ -15,7 +15,7 @@ export const horairesIdentiques = valeurs.every((v) => v === valeurs[0]);
 export const plages = valeurs[0].split(',').map(plage);
 // Phrase horaires (R15) : identiques tous les jours → une phrase.
 export const horairesPhrase = horairesIdentiques ? `Tous les jours, de ${plages.join(' et de ')}.` : null;
-export const horairesLigne = horairesIdentiques ? 'Tous les jours · ' + valeurs[0].split(',').map((p) => { const [a, b] = p.trim().split('-'); return `${h(a)}–${h(b)}`; }).join(', ') : null;
+export const horairesLigne = horairesIdentiques ? 'Tous les jours · ' + valeurs[0].split(',').map((p) => { const [a, b] = p.trim().split('-'); return `${h(a)} à ${h(b)}`; }).join(' et ') : null;
 
 export const tel = d.telephone;
 export const telHref = 'tel:+32' + d.telephone.replace(/\s/g, '').replace(/^0/, '');
