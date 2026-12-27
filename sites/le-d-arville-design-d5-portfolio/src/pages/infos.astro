@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import Photo from '../components/Photo.astro';
+import Lien from '../components/Lien.astro';
+import { resto, semaine, congesAVenir, congeEnCours } from '../data/resto.js';
+import terrasse from '../assets/photos/05-terrasse-voile-rouge.jpg';
+---
+<Base titre="Venir et réserver · Le D'Arville, Rue d'Arville 94, Wierde" description="Jours de service, fermetures 2027, adresse et accès du D'Arville à Wierde (Namur). Réservation en ligne, au 081 46 23 65 ou par e-mail." page="infos">
+  <section class="ouverture" aria-labelledby="titre-infos">
+    <div class="infos-ouverture">
+      <h1 id="titre-infos">Venir à Wierde, réserver sa table</h1>
+      <p class="chapo">Le D'Arville sert quatre jours par semaine, dans une ferme de la rue d'Arville.</p>
+      <div class="infos-ouverture__appel">
+        <a class="telephone-geant num" href={resto.telHref} aria-label={`Appeler le ${resto.telAffiche}`}>{resto.telAffiche}</a>
+        <p>Les heures de service se donnent au téléphone. Au-delà de six convives, la réservation se fait par téléphone ou par e-mail.</p>
+      </div>
+    </div>
+  </section>
+  <Vague couleur="var(--color-nuit)" classe="vague--sous" vt />
+
+  <section class="service mur" aria-labelledby="titre-service">
+    <div class="service__intro">
+      <h2 id="titre-service" class="titre-section">Quatre jours de service par semaine</h2>
+      <p>Le restaurant ouvre le jeudi soir et ferme après le déjeuner du dimanche. Les cases sombres sont les services ouverts.</p>
+      {congeEnCours && <p><strong>Le restaurant est en congé {congeEnCours.texte}.</strong></p>}
+      <p><Lien href={resto.reservation} classe="lien">Voir les tables libres sur Zenchef</Lien></p>
+    </div>
+    <table class="grille-service">
+      <caption class="visually-hidden">Services ouverts par jour</caption>
+      <thead><tr><td></td><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {semaine.map((j) => (
+          <tr data-jour={j.jour}>
+            <th scope="row">{j.jour}<span class="jour__auj" hidden>· aujourd'hui</span></th>
+            <td class={j.midi ? 'ouvert' : 'ferme'}>{j.midi ? 'Ouvert' : 'Fermé'}</td>
+            <td class={j.soir ? 'ouvert' : 'ferme'}>{j.soir ? 'Ouvert' : 'Fermé'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  {congesAVenir.length > 0 && (
+    <section class="fermetures mur" aria-labelledby="titre-fermetures">
+      <h2 id="titre-fermetures" class="sous-titre">Les congés de 2027</h2>
+      <ul>
+        {congesAVenir.map((c) => <li>Fermé {c.texte}.</li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="acces lambris" aria-labelledby="titre-acces">
+    <Vague couleur="var(--color-nuit)" classe="vague--entree" />
+    <div class="plan">
+      <svg viewBox="0 0 720 460" role="img" aria-labelledby="plan-titre plan-desc">
+        <title id="plan-titre">Plan schématique du domaine</title>
+        <desc id="plan-desc">Le restaurant Le D'Arville, au 94 rue d'Arville, avec son étang et sa terrasse ; la villa Barabas à 200 mètres, au-delà de la prairie.</desc>
+        <rect x="0" y="0" width="720" height="460" fill="#0b2340" />
+        <path d="M0 370 C 180 350 360 392 540 366 S 700 350 720 356" fill="none" stroke="#f3e2c2" stroke-width="26" stroke-linecap="round" opacity=".9" />
+        <text x="24" y="412" fill="#f3e2c2" font-family="Instrument Sans, sans-serif" font-size="17" font-weight="600">Rue d'Arville</text>
+        <rect x="70" y="150" width="210" height="150" fill="#f3e2c2" opacity=".08" />
+        <rect x="96" y="176" width="120" height="64" fill="#e3722f" />
+        <text x="96" y="160" fill="#f3e2c2" font-family="Marcellus, serif" font-size="24">Le D'Arville</text>
+        <text x="96" y="264" fill="#e6d6b6" font-family="Instrument Sans, sans-serif" font-size="16">n° 94 · ferme en briques</text>
+        <ellipse cx="262" cy="200" rx="34" ry="24" fill="#1f5c7a" />
+        <text x="304" y="205" fill="#e6d6b6" font-family="Instrument Sans, sans-serif" font-size="15">étang</text>
+        <path d="M352 214 C 410 170 480 160 540 196" fill="none" stroke="#f4e27c" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round" />
+        <text x="380" y="150" fill="#f4e27c" font-family="Instrument Sans, sans-serif" font-size="16">200 m par la prairie</text>
+        <rect x="540" y="196" width="104" height="52" fill="#f3e2c2" />
+        <text x="540" y="282" fill="#f3e2c2" font-family="Marcellus, serif" font-size="22">Villa Barabas</text>
+        <path d="M156 240 L156 350" stroke="#f3e2c2" stroke-width="3" />
+      </svg>
+    </div>
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre-section">La ferme au bord de la rue d'Arville</h2>
+      <address>
+        Le D'Arville<br />
+        {resto.rue}<br />
+        {resto.cp} {resto.commune}
+      </address>
+      <p><Lien href={resto.itineraire} classe="lien lien--clair">Ouvrir l'itinéraire</Lien></p>
+      <p><a class="lien lien--clair" href={`mailto:${resto.email}`}>{resto.email}</a></p>
+      <p>Les nouvelles de la maison passent par <Lien href={resto.facebook} classe="lien lien--clair">la page Facebook du D'Arville</Lien>.</p>
+      <figure class="acces__photo fenetre-ondulee">
+        <Photo src={terrasse} alt="La terrasse sous la voile rouge, le jardin et une pierre sculptée" sizes="(max-width: 900px) 90vw, 36vw" widths={[480, 800, 1200]} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="appel braise" aria-labelledby="titre-appel-infos">
+    <Vague couleur="var(--color-orange)" lueur={false} />
+    <div class="appel__corps">
+      <h2 id="titre-appel-infos">Choisissez le jour et l'heure : les tables libres s'affichent en ligne.</h2>
+      <div class="appel__actions">
+        <a class="commande commande--nuit" href={resto.reservation} rel="noopener" target="_blank">Réserver en ligne<span class="visually-hidden"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

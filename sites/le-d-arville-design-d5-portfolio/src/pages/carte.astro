@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import Photo from '../components/Photo.astro';
+import { resto, carte, menus, menuEnfant, bonPlan, vedette } from '../data/resto.js';
+import noire from '../assets/photos/02-plat-assiette-noire.jpg';
+import bouche from '../assets/photos/15-plat-bois-mise-en-bouche.jpg';
+import dessert from '../assets/photos/04-dessert-assiette-blanche.jpg';
+const photos = {
+  entrees: { src: noire, alt: "Assiette noire vue du dessus, légumes et fleurs" },
+  desserts: { src: dessert, alt: 'Dessert dressé sur une assiette blanche posée sur un rondin' },
+};
+const lignes = [
+  { cle: 'bouche', label: 'Mises en bouche' },
+  { cle: 'entrees', label: 'Entrées' },
+  { cle: 'plat', label: 'Plat' },
+  { cle: 'dessert', label: 'Dessert' },
+];
+---
+<Base titre="La carte et les menus · Le D'Arville, Wierde" description="Menus Balade (90 €) et Tendance de saison (73 €), entrées à 30 €, homard du vivier, sole meunière, lièvre en deux préparations, chariot de fromages." page="carte">
+  <section class="ouverture" aria-labelledby="titre-carte">
+    <div class="carte-ouverture">
+      <h1 id="titre-carte">Deux menus, une carte courte</h1>
+      <p class="chapo">Cinq entrées, quatre plats, le homard du vivier, le chariot de fromages et quatre desserts. Les menus suivent la même cuisine.</p>
+    </div>
+  </section>
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <div class="rubriques__piste">
+      <a href="#menus">Menus</a>
+      <a href="#homard">Le homard</a>
+      {carte.map((r) => <a href={`#${r.id}`}>{r.titre}</a>)}
+    </div>
+    <Vague couleur="var(--color-nuit)" classe="vague--sous" vt />
+  </nav>
+
+  <section id="menus" class="menus mur" aria-labelledby="titre-menus">
+    <div class="menus__tete">
+      <h2 id="titre-menus" class="titre-section">Se laisser guider, en quatre ou cinq temps</h2>
+      <p>Les deux menus commencent par quatre mises en bouche et finissent sur un dessert de la carte. L'accord mets, vins et café s'ajoute par personne.</p>
+    </div>
+    <table class="matrice">
+      <caption class="visually-hidden">Comparaison des menus Tendance de saison et Balade</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {menus.map((m) => (
+            <th scope="col"><span class="sous-titre">Menu « {m.nom} »</span><span class="prix">{m.prix}</span></th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {lignes.map((l) => (
+          <tr>
+            <th scope="row">{l.label}</th>
+            {menus.map((m) => <td>{m.services[l.cle]}</td>)}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">Accord mets, vins et café</th>
+          {menus.map((m) => <td><span class="prix">{m.accord}</span> par personne</td>)}
+        </tr>
+        <tr>
+          <th scope="row"><span class="visually-hidden">À savoir</span></th>
+          {menus.map((m) => <td class="note">{m.note}</td>)}
+        </tr>
+      </tbody>
+    </table>
+    <div class="menus__autres">
+      <dl>
+        <div>
+          <dt>{menuEnfant.nom} <span class="prix">{menuEnfant.prix}</span></dt>
+          <dd>{menuEnfant.texte}</dd>
+        </div>
+        <div>
+          <dt>{bonPlan.nom}</dt>
+          <dd>{bonPlan.texte}</dd>
+        </div>
+      </dl>
+      <figure>
+        <Photo src={bouche} alt="Deux mises en bouche servies sur une planche de bois" sizes="(max-width: 900px) 90vw, 36vw" widths={[480, 800, 1200]} />
+        <figcaption>Les mises en bouche ouvrent chaque menu.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="homard" class="vedette mur" aria-labelledby="titre-homard">
+    <Vague couleur="var(--color-nuit)" />
+    <div class="vedette__plaque lambris">
+      <div>
+        <p class="etiquette">Du vivier à l'assiette</p>
+        <h2 id="titre-homard">{vedette.nom}</h2>
+        <p>{vedette.desc}.</p>
+      </div>
+      <span class="prix">{vedette.prix}</span>
+    </div>
+  </section>
+
+  {carte.map((r) => (
+    <section id={r.id} class="rubrique mur" aria-labelledby={`titre-${r.id}`}>
+      <div class="rubrique__tete">
+        <h2 id={`titre-${r.id}`} class="sous-titre">{r.titre}</h2>
+        <p>{r.phrase}</p>
+        {photos[r.id] && <Photo src={photos[r.id].src} alt={photos[r.id].alt} sizes="(max-width: 900px) 0px, 24vw" widths={[400, 700]} fenetre />}
+      </div>
+      <ul class="rubrique__plats">
+        {r.plats.map((p) => (
+          <li class="plat">
+            <div class="plat__ligne">
+              <h3>{p.nom}</h3>
+              {p.prix && <span class="prix">{p.prix}</span>}
+            </div>
+            <p>{p.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="appel braise" aria-labelledby="titre-appel-carte">
+    <Vague couleur="var(--color-orange)" lueur={false} />
+    <div class="appel__corps">
+      <h2 id="titre-appel-carte">Le homard, le lièvre ou la Balade : dites-le en réservant.</h2>
+      <div class="appel__actions">
+        <a class="commande commande--nuit" href={resto.reservation} rel="noopener" target="_blank">Réserver une table<span class="visually-hidden"> (nouvel onglet)</span></a>
+        <p>Une allergie, un menu enfant : précisez-le au <a class="lien" href={resto.telHref}>{resto.telAffiche}</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
