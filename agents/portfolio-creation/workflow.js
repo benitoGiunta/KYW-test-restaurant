@@ -1,6 +1,6 @@
 export const meta = {
   name: 'portfolio-creation',
-  description: 'v5 (règles R1-R12, G01-G14 et H01-H11 des retours sur entreprise-generale-v2, -v3 et de la revue complète EG v3, REGLES.md ; décisions du propriétaire dans DECISIONS.md ; contrôle strict et propagation du socle) : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, revue de collection, clôture sans publication',
+  description: 'v5.1 (règles R1-R12, G01-G14 et H01-H11 des retours sur entreprise-generale-v2, -v3 et de la revue complète EG v3, REGLES.md ; décisions du propriétaire dans DECISIONS.md ; contrôle strict et propagation du socle ; anti-slop par gabarit et garde-fou Impeccable des révisions) : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, anti-slop, revue de collection, clôture sans publication',
   whenToUse: 'Lancer avec args = { metier, slug, client: { nom, site, ville } | prospects: { depot, ids } | source_donnees, nb_directions?, phase?, jusqua?, ids?, seuil_strict? } (mode d emploi : agents/portfolio-creation/README.md)',
   phases: [
     { title: 'Préparation', detail: 'DECISIONS.md créé vide s il manque ; copie des données d une autre collection (source_donnees) et inventaire du dossier pour une reprise (haiku low)' },
@@ -16,6 +16,7 @@ export const meta = {
     { title: 'Intérieures', detail: 'pages intérieures (opus high), QA à 0 FAIL de controle-gabarit strict (sonnet medium, 2 essais), propager-socle en lecture' },
     { title: 'Heros', detail: 'planche des heros (script + opus high), corrections des paires trop proches avant tout jury' },
     { title: 'Jury', detail: 'preuves (cahier contre construit, avant/après des interactions) et grille (sonnet medium), critique neuf avec test de lecture en 5 s et beauté du premier écran (sonnet high) et étalon aveugle (sonnet medium), verdict calculé (F1 automatiques R1/R6/R8/R12/G14) ; défauts communs après 3 jurys ; révision ; finition F2' },
+    { title: 'Anti-slop', detail: 'par gabarit, après la dernière révision : tics d IA visuels et rédactionnels retirés sans changer la DA, faits vérifiés, Impeccable avant/après en défauts distincts, ANTISLOP.md (sonnet medium), puis contrôle strict à 0 FAIL' },
     { title: 'Collection', detail: 'revue (opus xhigh), révisions finales, rejury jusqu à 0 F0/F1, contrôle final (sonnet medium)' },
     { title: 'Clôture', detail: 'controle-gabarit strict et propager-socle (lecture) sur toute la collection, aperçus, index, BILAN, indicateurs (sonnet medium) ; rend pret_a_publier, ne publie jamais' },
   ],
@@ -45,7 +46,7 @@ const P = {
 if (A.seuil_jury) log(`args.seuil_jury (${A.seuil_jury}) est ignoré depuis la v2 : le verdict se calcule sur la note stricte (seuil_strict ${P.seuil_strict})`)
 if (P.publier) log('args.publier est ignoré depuis la v2 : la clôture rend pret_a_publier, la session mère lance scripts/publier.sh')
 
-const ORDRE = ['cadrage', 'client', 'verification', 'imagerie', 'collecte', 'evaluation', 'directions', 'socle', 'construction', 'interieures', 'heros', 'jury', 'collection', 'cloture']
+const ORDRE = ['cadrage', 'client', 'verification', 'imagerie', 'collecte', 'evaluation', 'directions', 'socle', 'construction', 'interieures', 'heros', 'jury', 'antislop', 'collection', 'cloture']
 const DEPART = ORDRE.indexOf(A.phase || 'cadrage')
 if (DEPART < 0) throw new Error(`phase inconnue : ${A.phase} (phases : ${ORDRE.join(', ')})`)
 const FIN = ORDRE.indexOf(A.jusqua || 'cloture')
@@ -67,7 +68,7 @@ const LECON = {
   '01b-verification-donnees': 'verification', '01c-imagerie': 'imagerie', '02-collecte': 'collecte',
   '03-evaluation': 'evaluation', '04-directions': 'directions', '05-critique-directions': 'critique-directions',
   '05b-socle': 'socle', '06-gabarit': 'gabarit', '06b-pages-interieures': 'gabarit', '07-jury': 'jury',
-  '07b-defauts-communs': 'socle', '08-revision': 'revision', '09-revue-collection': 'revue-collection',
+  '07b-defauts-communs': 'socle', '08-revision': 'revision', '06c-anti-slop': 'anti-slop', '09-revue-collection': 'revue-collection',
   '09b-planche-heros': 'revue-collection', '10-cloture': 'cloture',
 }
 
@@ -117,6 +118,9 @@ const GRILLE = OBJ({ services_visibles: OK_DEFAUT, hierarchie: OK_DEFAUT, intera
 const SCH_CRITIQUE = OBJ({ idee: STR, lecture_5s: LECTURE_5S, grille: GRILLE, notes: NOTES, corrections: CORR })
 const SCH_ETALON = OBJ({ site_1: OBJ({ design: NUM, creativite: NUM }), site_2: OBJ({ design: NUM, creativite: NUM }) })
 const SCH_REVISION = OBJ({ build_ok: BOOL, faites: INT, non_faites: INT, controle_fail: INT, amendements: ARR(STR) })
+// v5.1 : mesure Impeccable en défauts distincts (scripts/impeccable-distincts.mjs), avant et après la passe anti-slop.
+const MESURE_IMP = OBJ({ total: INT, slop: INT, distincts: INT })
+const SCH_ANTISLOP = OBJ({ avant: MESURE_IMP, apres: MESURE_IMP, textes_reecrits: INT, controle_fail: INT, resume: STR })
 const SCH_DEFAUTS = OBJ({ defauts: ARR(STR), socle_corrige: BOOL, gabarits_patches: ARR(STR), resume: STR })
 const SCH_HEROS = OBJ({ paires: ARR(OBJ({ a: STR, b: STR, bouge: STR, quoi: STR })), resume: STR })
 const SCH_COLLECTION = OBJ({ verdict: { type: 'string', enum: ['PRETE', 'A_REVISER'] }, cibles: ARR(OBJ({ id: STR, corrections: CORR })), defauts_communs: ARR(STR) })
@@ -296,10 +300,10 @@ if (faire('socle')) {
 }
 
 // ---------- 6. Construction et 6b pages intérieures (pipeline par gabarit, sans barrière) ----------
-const qa = async (id, phaseName, etape) => {
+const qa = async (id, phaseName, etape, extra = '') => {
   let r = null
   for (let essai = 1; essai <= 2; essai++) {
-    r = await ag(socle('06-gabarit', `PHASE 3 (QA) du gabarit ${id} (${G(id)}), essai ${essai}/2, étape ${etape}. Port : ${PORT(id)}. Lis ETAT.md. capture-gabarit puis controle-gabarit (--json ${G(id)}qa/controle-${etape}.json) ; corrige jusqu'à 0 FAIL en mode strict (jamais --souple), chaque correction prouvée (mesure ou capture du build). Écris ou mets à jour FICHE.md, RAPPORT.md et apercu.png.`),
+    r = await ag(socle('06-gabarit', `PHASE 3 (QA) du gabarit ${id} (${G(id)}), essai ${essai}/2, étape ${etape}. Port : ${PORT(id)}. Lis ETAT.md. capture-gabarit puis controle-gabarit (--json ${G(id)}qa/controle-${etape}.json) ; corrige jusqu'à 0 FAIL en mode strict (jamais --souple), chaque correction prouvée (mesure ou capture du build). Écris ou mets à jour FICHE.md, RAPPORT.md et apercu.png.${extra ? ` ${extra}` : ''}`),
       { label: `qa-${etape}${essai > 1 ? '-bis' : ''}:${id}`, phase: phaseName, schema: SCH_QA, model: 'sonnet', effort: 'medium' })
     if (r && r.build_ok && r.fails === 0) break
   }
@@ -413,7 +417,7 @@ const jugement = async (id, tag, phaseName, extra = '') => {
 }
 const resumeJury = (j) => ({ passe: j?.tag, verdict: j?.verdict, note: j?.note_stricte, f01: j?.f01, v3_f1: j?.v3_f1 ?? 0, fails: j?.controle_fail, etalon: j?.etalon?.lecture ?? null })
 const verdictTexte = (j) => JSON.stringify({ verdict: j.verdict, motifs: j.motifs, note_stricte: j.note_stricte, notes: j.notes, lecture_5s: j.lecture_5s, grille: j.grille, etalon: j.etalon, signature_image_fixe: j.signature_image_fixe, corrections: j.corrections })
-const reviser = (id, j, phaseName, fichier) => ag(socle('08-revision', `Gabarit ${G(id)} ; port ${PORT(id)}. Commence par écrire ${G(id)}${fichier.replace('REVISION', 'JURY')} avec ce verdict CALCULÉ par le workflow (ne le discute pas) : ${verdictTexte(j)}. Preuves et carte du critique : ${j.dossier}PREUVES.md et ${j.dossier}CRITIQUE.md. Traite les corrections (en respectant ${DATA}/DECISIONS.md) ; planche avant / après du premier écran contre le cahier et DECISIONS.md avant de conclure (une correction qui perd la signature ou défait une décision est reprise) ; ramène controle-gabarit à 0 FAIL en mode strict. Écris ${fichier} avec une preuve (mesure ou capture du build) par correction.`),
+const reviser = (id, j, phaseName, fichier) => ag(socle('08-revision', `Gabarit ${G(id)} ; port ${PORT(id)}. Commence par écrire ${G(id)}${fichier.replace('REVISION', 'JURY')} avec ce verdict CALCULÉ par le workflow (ne le discute pas) : ${verdictTexte(j)}. Preuves et carte du critique : ${j.dossier}PREUVES.md et ${j.dossier}CRITIQUE.md. Traite les corrections (en respectant ${DATA}/DECISIONS.md) ; planche avant / après du premier écran contre le cahier et DECISIONS.md avant de conclure (une correction qui perd la signature ou défait une décision est reprise) ; applique le garde-fou anti-slop du rôle (3c : Impeccable avant / après par scripts/impeccable-distincts.mjs, défauts distincts non en hausse, rien de ce que ANTISLOP.md déclare retiré n'est remis) ; ramène controle-gabarit à 0 FAIL en mode strict. Écris ${fichier} avec une preuve (mesure ou capture du build) par correction.`),
   { label: `${fichier.replace('.md', '').toLowerCase()}:${id}`, phase: phaseName, schema: SCH_REVISION, ...modeleRevision(j.corrections) })
 
 const boucleJury = async (id, initial) => {
@@ -423,7 +427,7 @@ const boucleJury = async (id, initial) => {
     j = p === 1 && initial ? initial : await jugement(id, `p${p}`, 'Jury')
     passes.push(resumeJury(j))
     if (j.verdict === 'ACCEPTE') {
-      const fin = await ag(socle('08-revision', `FINITION F2 du gabarit ${G(id)} (accepté). Commence par écrire ${G(id)}JURY-${p}.md avec ce verdict CALCULÉ : ${verdictTexte(j)}. Traite les F2 restants puis les F3 qui coûtent une ligne, sans toucher à la signature ni défaire ${DATA}/DECISIONS.md ; ramène controle-gabarit à 0 FAIL en mode strict (port ${PORT(id)}). Écris FINITION.md avec une preuve (mesure ou capture du build) par correction.`),
+      const fin = await ag(socle('08-revision', `FINITION F2 du gabarit ${G(id)} (accepté). Commence par écrire ${G(id)}JURY-${p}.md avec ce verdict CALCULÉ : ${verdictTexte(j)}. Traite les F2 restants puis les F3 qui coûtent une ligne, sans toucher à la signature ni défaire ${DATA}/DECISIONS.md ; applique le garde-fou anti-slop du rôle (3c : Impeccable avant / après par scripts/impeccable-distincts.mjs, défauts distincts non en hausse, rien de ce que ANTISLOP.md déclare retiré n'est remis) ; ramène controle-gabarit à 0 FAIL en mode strict (port ${PORT(id)}). Écris FINITION.md avec une preuve (mesure ou capture du build) par correction.`),
         { label: `finition:${id}`, phase: 'Jury', schema: SCH_REVISION, model: 'sonnet', effort: 'medium' })
       if (fin?.controle_fail) log(`${id} : la finition laisse ${fin.controle_fail} FAIL de controle-gabarit (repris à la clôture)`)
       break
@@ -456,6 +460,26 @@ if (faire('jury')) {
   log(`Jury : ${gabarits.filter((g) => g.statut === 'accepte').length}/${gabarits.length} acceptés (note stricte ≥ ${P.seuil_strict}, 0 F0/F1, ≤ ${P.f2_max} F2 design/usabilité, 0 FAIL)`)
 }
 
+// ---------- 7g. Anti-slop (v5.1) : par gabarit, après la dernière révision, avant la revue de collection ----------
+// Retire les tics d'IA sans changer la DA (roles/06c-anti-slop.md) ; contrôle strict ensuite (0 FAIL), sans commit.
+if (faire('antislop')) {
+  phase('Anti-slop')
+  const passe = async (_, id) => {
+    const r = await ag(socle('06c-anti-slop', `Gabarit ${G(id)} ; port ${PORT(id)} ; cahier : direction ${id} de ${DATA}/directions.json. Mesure Impeccable avant / après par scripts/impeccable-distincts.mjs (jamais --fix), retire les tics d'IA visuels et rédactionnels sans changer la DA protégée (cahier, DESIGN.md, ${DATA}/DECISIONS.md), réécris selon avoid-ai-writing-fr en vérifiant chaque fait dans ${DATA}/client/donnees.json, puis rebuild et controle-gabarit strict (--json ${G(id)}qa/controle-antislop.json) à 0 FAIL. Écris ${G(id)}ANTISLOP.md (30 lignes au plus). Ne commite pas.`),
+      { label: `antislop:${id}`, phase: 'Anti-slop', schema: SCH_ANTISLOP, model: 'sonnet', effort: 'medium' })
+    let fails = r ? r.controle_fail : null
+    if (fails !== 0) {
+      log(`${id} : anti-slop ${r ? `à ${fails} FAIL` : 'sans réponse'} ; QA stricte`)
+      const q = await qa(id, 'Anti-slop', 'antislop', `Garde-fou : ne remets aucun élément que ${G(id)}ANTISLOP.md déclare retiré (ligne « Retirés »), n'ajoute aucun tic d'IA.`)
+      fails = q?.fails ?? null
+    }
+    return { id, avant: r?.avant ?? null, apres: r?.apres ?? null, textes_reecrits: r?.textes_reecrits ?? null, fails, resume: r?.resume ?? null }
+  }
+  bilan.antislop = (await pipeline(ids, passe)).filter(Boolean)
+  const somme = (k, c) => bilan.antislop.reduce((s, a) => s + (a[k]?.[c] || 0), 0)
+  log(`Anti-slop : défauts distincts Impeccable ${somme('avant', 'distincts')} → ${somme('apres', 'distincts')} ; ${bilan.antislop.reduce((s, a) => s + (a.textes_reecrits || 0), 0)} textes réécrits ; FAIL restants : ${bilan.antislop.filter((a) => a.fails !== 0).map((a) => a.id).join(', ') || 'aucun'}`)
+}
+
 // ---------- 8. Revue de la collection, révisions, rejury jusqu'à 0 F0/F1 ----------
 let bloque = []
 if (faire('collection')) {
@@ -469,7 +493,7 @@ if (faire('collection')) {
   if (cibles.length) {
     log(`Revue de collection : ${revue.verdict}, ${cibles.length} gabarits à réviser (${cibles.map((c) => c.id).join(', ')})`)
     const finales = await pipeline(cibles, async (_, c) => {
-      await ag(socle('08-revision', `RÉVISION FINALE du gabarit ${G(c.id)} : corrections de la section « ${c.id} » de ${DATA}/REVUE-COLLECTION.md (et défauts communs qui le concernent) : ${JSON.stringify(c.corrections)}. Port : ${PORT(c.id)}. Planche avant / après du premier écran contre le cahier et ${DATA}/DECISIONS.md ; ramène controle-gabarit à 0 FAIL en mode strict. Écris REVISION-collection.md avec une preuve par correction.`),
+      await ag(socle('08-revision', `RÉVISION FINALE du gabarit ${G(c.id)} : corrections de la section « ${c.id} » de ${DATA}/REVUE-COLLECTION.md (et défauts communs qui le concernent) : ${JSON.stringify(c.corrections)}. Port : ${PORT(c.id)}. Planche avant / après du premier écran contre le cahier et ${DATA}/DECISIONS.md ; applique le garde-fou anti-slop du rôle (3c : Impeccable avant / après par scripts/impeccable-distincts.mjs, défauts distincts non en hausse, rien de ce que ANTISLOP.md déclare retiré n'est remis) ; ramène controle-gabarit à 0 FAIL en mode strict. Écris REVISION-collection.md avec une preuve par correction.`),
         { label: `revision-finale:${c.id}`, phase: 'Collection', schema: SCH_REVISION, ...modeleRevision(c.corrections) })
       let j = await jugement(c.id, 'final', 'Collection', `Vérifie aussi, une par une, les corrections demandées pour ${c.id} dans ${DATA}/REVUE-COLLECTION.md (non faite = correction F1).`)
       const tours = [resumeJury(j)]
@@ -516,7 +540,7 @@ Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')
   let enFail = (ctl?.resultats || []).filter((r) => r.fails > 0).map((r) => norm(r.id)).filter(Boolean)
   if (enFail.length) {
     log(`Clôture : controle-gabarit en FAIL sur ${enFail.join(', ')} ; reprise QA`)
-    await pipeline(enFail, (_, id) => qa(id, 'Clôture', 'cloture'))
+    await pipeline(enFail, (_, id) => qa(id, 'Clôture', 'cloture', `Garde-fou anti-slop : ne remets aucun élément que ${G(id)}ANTISLOP.md déclare retiré (s'il existe), n'ajoute aucun tic d'IA.`))
     ctl = await ctlCollection()
     enFail = (ctl?.resultats || []).filter((r) => r.fails > 0).map((r) => norm(r.id) || r.id)
   }
@@ -526,7 +550,7 @@ Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')
   bilan.propagation_cloture = propCloture?.resume ?? null
   const resultats = {
     gabarits: (bilan.gabarits || []).map((g) => ({ id: g.id, statut: g.statut, passes: g.passes, dernier: g.dernier })),
-    jury_final: bilan.jury_final, controle: bilan.controle, controle_cloture: bilan.controle_cloture, heros: bilan.heros,
+    jury_final: bilan.jury_final, antislop: bilan.antislop || [], controle: bilan.controle, controle_cloture: bilan.controle_cloture, heros: bilan.heros,
     defauts_communs: bilan.defauts_communs?.defauts, amendements: bilan.amendements || [],
     propagation: { construction: bilan.propagation_construction ?? null, revision: bilan.propagation_revision ?? null, cloture: bilan.propagation_cloture ?? null },
     v3: { f1_regles_dernier_jury: (bilan.gabarits || []).reduce((t, g) => t + (g.dernier?.v3_f1 || 0), 0), grilles: (bilan.gabarits || []).map((g) => ({ id: g.id, grille: g.dernier?.grille || null })) },

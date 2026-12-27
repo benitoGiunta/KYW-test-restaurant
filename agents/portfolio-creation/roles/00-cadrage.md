@@ -49,6 +49,12 @@ avec sa date et sa source officielle, jamais un blog de plateforme).
 7. **Clichés** du secteur à éviter : 6 à 10, précis, écrits comme des chaînes ou motifs repérables dans un texte
    (`controle-gabarit.mjs` les cherche dans les pages : « Devis gratuit », « Votre satisfaction est notre priorité »),
    plus les clichés visuels en phrases.
+7b. **Vocabulaire creux du secteur (v5.1, anti-slop)** : `vocabulaire_creux`, 8 à 15 expressions de 2 mots ou plus que
+   le secteur et les textes d'IA emploient sans rien apprendre au visiteur, écrites telles qu'elles apparaîtraient
+   (avocats et consultants : « accompagnement sur mesure », « expertise reconnue », « solutions innovantes » ; artisans :
+   « savoir-faire artisanal », « travail soigné », « à votre écoute », « passion du métier »). Un mot seul seulement s'il
+   n'a aucun emploi factuel dans le métier (jamais « devis », « garantie », « rénovation »). La vérification (1b) verse
+   la liste dans `client/interdits.txt` (contrôlée en FAIL par `controle-gabarit.mjs`) ; l'anti-slop (06c) s'en sert.
 8. **Plan de collecte** pour les 4 angles de `02-collecte.md` : sources par angle, mots-clés en français, anglais et 2
    autres langues, secteurs voisins transposables, quota d'indépendants. Si Awwwards ne liste presque aucun acteur du
    métier, étends l'angle A aux équipements et services voisins et dis-le.
@@ -62,7 +68,7 @@ avec sa date et sa source officielle, jamais un blog de plateforme).
   parcours: [{code, libelle_court, essentiel, segments, preuves, formulaire: {obligatoires, facultatifs, apres_envoi} | null, outil_externe?}],
   options_champs: {<champ>: [options]}, contenus: [{nom, forme, obligatoire}], modele_donnees: {…}, arborescence: [...],
   schema_org, horaires_publics: bool,
-  cliches: [], cliches_visuels: [], collecte: {A: {sources, mots_cles}, B: {…}, C: {secteurs_voisins, sources}, D: {sources, filtres}},
+  cliches: [], cliches_visuels: [], vocabulaire_creux: [], collecte: {A: {sources, mots_cles}, B: {…}, C: {secteurs_voisins, sources}, D: {sources, filtres}},
   pieges: [] }
 ```
 

@@ -10,6 +10,8 @@
 //   (tel-coupe l'était déjà) ; nouveaux : filtres-multiligne (H08, FAIL), filtres-options (> 6, WARN),
 //   appel-sans-action (H11, FAIL) ; 404-sans-nom teste une vraie adresse inexistante du gabarit (serveur fidèle).
 //   Option --souple : remet ces contrôles en WARN pour une collection ancienne (tel-coupe reste FAIL).
+// v5.1 (27/12/2026) : passe anti-slop par grep (data/retours-antislop/REPONSE-KYWG.md), en WARN : fleche-texte,
+//   titre-point-final, titre-deux-points, boucle-infinie, easing-rebond, curseur-decoratif (voir CONTROLES.md).
 // Mesure le rendu réel de toutes les routes de dist/gabarits/<id>/ (+ 404) et confronte le texte visible aux données du
 // client. Règles et seuils : scripts/CONTROLES.md ; problèmes G-xx : data/revue-portfolios/RAPPORT.md.
 // Usage : scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id-gabarit> --port <p> --data <data/portfolio-<slug>/>
@@ -1111,6 +1113,64 @@ for (const r of routes) {
     if (meta.length) ajoute('WARN', 'meta-discours', r.route, null, `${meta.length} textes qui parlent des photos, des chiffres ou de leur source (jamais de méta-discours : à classer F0 au jury si confirmé)`, ex(meta.map((t) => t.match(RX_META) ? t.slice(Math.max(0, t.search(RX_META) - 30), t.search(RX_META) + 50) : t), 3));
     if (com.length) ajoute('WARN', 'formule-communique', r.route, null, `${com.length} formules de communiqué (« a eu le plaisir », « est fier de ») : raconter le cas sans elles`, ex(com, 3));
   }
+}
+
+// v5.1 (27/12/2026) : passe anti-slop par grep (chantier anti-slop des restaurants, data/retours-antislop/REPONSE-KYWG.md),
+// tics qu'Impeccable et les règles précédentes ne voient pas, tous en WARN : fleche-texte (« → » dans le texte visible,
+// hors flèche seule en élément séparé `.fleche`, G13), titre-point-final, titre-deux-points (chute à deux-points dans
+// un titre), boucle-infinie (repeat: -1, gsap.ticker, setInterval sans arrêt en mouvement réduit), easing-rebond
+// (bounce, back.out, elastic, cubic-bezier qui dépasse 1), curseur-decoratif (data-cursor).
+{
+  const SP = '[\\s\\u00a0\\u202f]';
+  const RX_FLECHE = /→/;
+  for (const r of routes) {
+    const pg = parPage[r.route]; if (!pg) continue;
+    const fl = [...new Set(pg.visible)].filter((t) => RX_FLECHE.test(t) && t.replace(/[→\s]/g, '') !== '');
+    if (fl.length) ajoute('WARN', 'fleche-texte', r.route, null, `${fl.length} textes visibles avec « → » (flèche décorative : verbe clair, ou flèche seule en élément .fleche, G13)`, ex(fl, 3));
+  }
+  const texteHtml = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, '\u00a0').replace(/&#8239;|&#x202f;/gi, '\u202f').replace(/&#39;|&rsquo;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const RX_POINT = /[^.]\.$/;
+  const RX_DEUX_POINTS = new RegExp(`[^\\d\\s]${SP}*:${SP}+\\S`);
+  const tous = routesGabarit(id);
+  const curseurs = [];
+  const scriptsInline = [];
+  for (const r of tous) {
+    let h; try { h = fs.readFileSync(path.join(distG, r.fichier), 'utf8'); } catch { continue; }
+    const corps = h.replace(/<head[\s\S]*?<\/head>/, ' ');
+    const titres = [...corps.matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi)]
+      .filter((m) => !/sr-only|visually-hidden/.test(m[2])).map((m) => ({ n: m[1], t: texteHtml(m[3]) })).filter((x) => x.t);
+    const points = titres.filter((x) => RX_POINT.test(x.t));
+    const dp = titres.filter((x) => RX_DEUX_POINTS.test(x.t));
+    if (points.length) ajoute('WARN', 'titre-point-final', r.route, null, `${points.length} titres terminés par un point (titre-slogan : retirer le point ou réécrire)`, ex(points.map((x) => `h${x.n} « ${x.t} »`), 3));
+    if (dp.length) ajoute('WARN', 'titre-deux-points', r.route, null, `${dp.length} titres en chute à deux-points (« X : Y ») : dire la chose directement`, ex(dp.map((x) => `h${x.n} « ${x.t} »`), 3));
+    const nc = (corps.match(/\sdata-cursor\b/g) || []).length;
+    if (nc) curseurs.push(`${r.route} (${nc})`);
+    for (const m of h.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) if (m[1].trim() && !/application\/(ld\+)?json/.test(m[0].slice(0, 80))) scriptsInline.push({ nom: `${r.route} (script en ligne)`, code: m[1] });
+  }
+  if (curseurs.length) ajoute('WARN', 'curseur-decoratif', null, null, `data-cursor sur ${curseurs.length} pages (curseur personnalisé : à retirer sauf signature déclarée au cahier)`, ex(curseurs, 4));
+  // code d'animation propre au gabarit (bibliothèques GSAP et Lenis exclues)
+  const dossierAstro = path.join(distG, '_astro');
+  const fichiers = fs.existsSync(dossierAstro) ? fs.readdirSync(dossierAstro).filter((f) => /\.(m?js|css)$/.test(f)) : [];
+  const lus = new Map(fichiers.map((f) => [f, fs.readFileSync(path.join(dossierAstro, f), 'utf8')]));
+  const VENDOR = /GreenSockGlobals|gsap\.com|greensock|lenisVersion/i;
+  const RM = /prefers-reduced-motion/;
+  const gardeImport = (code) => [...code.matchAll(/from\s*["']\.\/([^"']+)["']|import\s*["']\.\/([^"']+)["']/g)].some((m) => { const c = lus.get(m[1] || m[2]); return c && !VENDOR.test(c) && RM.test(c); });
+  const sources = [...[...lus].filter(([f, c]) => !VENDOR.test(c)).map(([f, c]) => ({ nom: f, code: c, css: f.endsWith('.css') })), ...scriptsInline];
+  const boucles = []; const gardees = []; const rebonds = [];
+  for (const s of sources) {
+    if (!s.css) {
+      const motifs = [/repeat\s*:\s*-1\b/.test(s.code) && 'repeat: -1', /\.ticker\.add\s*\(/.test(s.code) && 'gsap.ticker', /\bsetInterval\s*\(/.test(s.code) && 'setInterval'].filter(Boolean);
+      if (motifs.length) (RM.test(s.code) || gardeImport(s.code) ? gardees : boucles).push(`${s.nom} : ${motifs.join(', ')}`);
+      const e = [...new Set([...s.code.matchAll(/["'`]((?:bounce|back|elastic)(?:\.(?:in|out|inOut))?)(?:\(|["'`])/g)].map((m) => m[1]))];
+      if (e.length) rebonds.push(`${s.nom} : ${e.join(', ')}`);
+    }
+    const cb = [...s.code.matchAll(/cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/g)].filter((m) => [m[2], m[4]].some((y) => Number(y) > 1 || Number(y) < 0)).map((m) => m[0].replace(/\s+/g, ''));
+    if (cb.length) rebonds.push(`${s.nom} : ${[...new Set(cb)].join(', ')}`);
+  }
+  R.mesures.antislop_grep = { boucles_sans_arret: boucles.length, boucles_avec_arret_mouvement_reduit: gardees.length, rebonds: rebonds.length, pages_data_cursor: curseurs.length };
+  if (boucles.length) ajoute('WARN', 'boucle-infinie', null, null, `${boucles.length} scripts avec une boucle sans fin (repeat: -1, gsap.ticker, setInterval) sans arrêt en mouvement réduit : arrêter, borner (< 5 s), piloter par le défilement ou ajouter une pause`, ex(boucles, 4));
+  if (rebonds.length) ajoute('WARN', 'easing-rebond', null, null, `${rebonds.length} fichiers avec un easing à rebond (bounce, back.out, elastic, cubic-bezier qui dépasse 1) : sauf rebond déclaré au DESIGN.md`, ex(rebonds, 4));
 }
 
 // règles v4-v5 sur le HTML (deroule-generique et appel-sans-action bloquants en v5) : G13 404 sans le nom ; G04 déroulé générique (G08 phrase-double : dans controlerV4)

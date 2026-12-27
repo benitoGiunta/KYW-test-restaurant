@@ -58,6 +58,18 @@ jamais apparaître une donnée inventée, une mention « exemple » ou une versi
    disparu, a perdu sa place ou sa taille au premier écran, ou si une décision du propriétaire est défaite, la
    correction est **refusée et reprise** (on recompose ; on ne supprime pas l'idée pour régler un défaut). Écris le
    verdict de la planche (« signature gardée : oui / non », « décisions respectées : oui / non ») en tête de `REVISION`.
+3c. **Garde-fou anti-slop (v5.1, révision, finition et révision finale)** : avant toute modification, mesure
+   Impeccable : `DO_NOT_TRACK=1 scripts/q.sh <slug>-<id>-imp-avant node scripts/impeccable-distincts.mjs
+   dist/gabarits/<slug>-<id> --json <ton sous-dossier>/imp-avant.json` (ajoute `--faux-positifs
+   gabarits/<slug>-<id>/qa/impeccable-faux-positifs.json` s'il existe) ; après le rebuild, la même commande vers
+   `imp-apres.json`. **Les défauts distincts après ne dépassent pas ceux d'avant** : sinon corrige les nouveaux défauts
+   ou déclare le faux positif vérifié au navigateur dans ce fichier, puis remesure **une fois** (code 3 = npx ou réseau
+   en échec : écris « mesure impossible », n'invente rien). Si `gabarits/<slug>-<id>/ANTISLOP.md` existe, un élément
+   de sa ligne « Retirés (ne jamais remettre) » **n'est jamais remis**, même à la demande d'un jury : recompose
+   autrement et écris-le dans les arbitrages. Tout texte ajouté ou réécrit reste sans tic d'IA (triade, « pas X mais
+   Y », chute à deux-points, question rhétorique, CTA vague, incise au tiret cadratin, `vocabulaire_creux` de la fiche ;
+   `roles/06c-anti-slop.md`). Ligne en tête de `REVISION` / `FINITION` : « Anti-slop : avant <total>/<distincts> →
+   après <total>/<distincts> (Impeccable 4.13.20) ».
 4. **Correction de diversité** (planche des heros) : change ce que la planche désigne (fond perçu, accent, photo ou
    chantier d'ouverture, type de héros) en restant dans la matrice : si un champ de la matrice change, mets à jour
    le cahier dans `directions.json` et relance `agents/portfolio-creation/outils/matrice-diversite.py <slug>` (0 FAIL).

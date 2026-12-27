@@ -39,6 +39,11 @@ défait jamais une décision du propriétaire). Sortie : `data/portfolio-<slug>/
    (0 FAIL) et, pour chaque gabarit, une **planche avant / après du premier écran** (H03) : une correction commune qui
    fait perdre la signature d'un gabarit ou défait une décision de `DECISIONS.md` y est annulée (`git checkout` du
    fichier, marque `habillage local`) et signalée. Chaque correction se prouve sur le build (mesure ou capture, H01).
+   **Garde-fou anti-slop (v5.1)** : mesure Impeccable de chaque gabarit touché avant la propagation et après son
+   rebuild (`DO_NOT_TRACK=1 scripts/q.sh <slug>-dc-imp-<id> node scripts/impeccable-distincts.mjs dist/gabarits/<slug>-<id>
+   --json <ton sous-dossier>/imp-<id>-avant.json`, puis `-apres`) : les défauts distincts après ne dépassent pas ceux
+   d'avant, sinon corrige ou déclare le faux positif (`qa/impeccable-faux-positifs.json`) et remesure une fois ; un
+   élément que `ANTISLOP.md` d'un gabarit déclare retiré n'y est jamais remis par la correction commune.
    Un défaut de données commun aux gabarits (source d'un chiffre affichée, formule de communiqué, légende trop
    longue, état de photo) se corrige une fois au chargement du socle du métier (`charger.ts` ou un module qu'il
    appelle), puis se propage. Cherche d'abord dans `_socle-<slug>/src` le texte en dur qui produit le défaut (grep

@@ -1,4 +1,4 @@
-# Règles de lecture en vigueur (v5, 27/12/2026) : R1 à R12, H01 à H11 (avec les G qu'elles absorbent), opposables à chaque étape
+# Règles de lecture en vigueur (v5.1, 27/12/2026) : R1 à R12, H01 à H11 (avec les G qu'elles absorbent), opposables à chaque étape
 
 Fichier unique des règles de l'agent. Trois sources, fusionnées sans empiler :
 - **R1 à R12** : retours de Benito sur les 15 gabarits d'`entreprise-generale-v2` (`data/retours-eg-v2/RETOURS.md`,
@@ -11,6 +11,8 @@ Fichier unique des règles de l'agent. Trois sources, fusionnées sans empiler :
   composants communs (**H02**), des corrections ont détruit la signature ou une demande du propriétaire (**H03**).
   H04 à H11 durcissent les exigences et **remplacent** les G qui disaient la même chose (G01, G02, G03, G06, G08, G09,
   G10, G11, G12 ; la colonne « absorbe » le dit). G04, G07, G13 et G14 restent telles quelles.
+- **v5.1** : acquis du chantier anti-slop des restaurants (`data/retours-antislop/REPONSE-KYWG.md`) : passe anti-slop
+  par gabarit (`roles/06c-anti-slop.md`), garde-fou Impeccable des révisions, pièges ci-dessous (« Garde-fous de méthode »).
 
 Une direction, un gabarit ou une révision qui enfreint une règle est en défaut, quelle que soit sa note. Chaque règle a
 un **seuil mesurable** et un **lieu de vérification** : **cahier** (04, 05, matrice), **socle** (05b,
@@ -126,3 +128,23 @@ Tirés des runs EG v3 (leçons `agents/lecons/portfolio-*.md`, amendements des j
   (`scripts/serve-gabarit.sh`) sert la 404 du dossier pour une adresse inconnue, comme l'hébergement.
 - **Formulaire** : l'envoi par brouillon d'e-mail (Préparer l'e-mail, Copier ma demande) est une garantie du socle pour
   une maquette statique ; jamais F0/F1, au plus F3 sur la clarté du message de succès.
+
+Tirés du chantier anti-slop des restaurants (v5.1, `data/retours-antislop/REPONSE-KYWG.md`, `agents/lecons/anti-slop.md`) :
+- **Nettoyer n'est pas refaire** : la passe anti-slop (06c) et toute révision gardent la DA protégée (palette du cahier,
+  polices, mise en page, signature, `DECISIONS.md`) ; un élément que `ANTISLOP.md` déclare retiré n'est jamais remis ;
+  les défauts distincts Impeccable (`scripts/impeccable-distincts.mjs`) ne remontent pas après une révision (08, 07b,
+  finition). Impeccable à 0 n'exclut rien : il ne voit ni les boucles JS, ni les formulaires qui n'envoient rien, ni les
+  tailles sous clamp() ; la passe par grep de `controle-gabarit.mjs` et les captures complètent.
+- **Espaces insécables** : les textes portent des U+00A0 et U+202F (ou `&nbsp;`) avant « : ; ? ! » et entre nombre et
+  unité ; un remplacement exact échoue en silence. Grep la ligne avant de la remplacer ; motifs en `[ \u00a0\u202f]` ;
+  un script de remplacement s'arrête si le texte exact est absent.
+- **Titre allongé par une réécriture** : il peut être rogné à 390 px sans débordement visible (overflow masqué,
+  `scrollWidth` muet) ; le vérifier sur la capture 390 (ou mesurer le texte avec un Range) après chaque titre changé.
+- **Règles de lien locales** (`.contact a`, `p a:hover`, `.entete a { color: inherit }`) écrasent `.btn` : les limiter à
+  `a:not(.btn)`, puis mesurer hauteur et contraste des `a.btn`, survol compris.
+- **SplitText** (masque par ligne en `overflow: hidden`) rogne les accents des capitales : vérifier chaque titre
+  accentué en capture, padding-top sur la ligne.
+- **Jamais « à confirmer » visible par le visiteur** (ni « à vérifier », « exemple », « illustratif » hors mention KYW) :
+  une formulation neutre, ou le retrait ; la donnée manquante va dans `client/a-demander-au-client.md`.
+- **En parallèle** : chaque agent travaille dans son propre dossier temporaire (`<scratchpad>/<slug>-<étiquette>/`) et sur
+  son port (`PORT(id)`), suffixe ses captures et journaux par `<slug>-<id>`, et ne lance aucune commande git qui écrit.

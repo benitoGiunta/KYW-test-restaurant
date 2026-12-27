@@ -1,14 +1,15 @@
-# agent-portfolio-creation (v5, 27/12/2026)
+# agent-portfolio-creation (v5.1, 27/12/2026)
 
 **Ce que fait l'agent, en 5 lignes**
 1. Il produit, pour un corps de métier (CDM), une **collection de N gabarits de site originaux** (15 par défaut).
 2. Il part d'un client de référence réel (choisi parmi des prospects), dont il vérifie mot à mot les données et les photos.
 3. Il collecte et note ~140 sites du métier, en tire N directions vraiment différentes, critiquées puis assertées par script.
-4. Il construit chaque gabarit sur un socle commun éprouvé dont il ne modifie pas les composants communs, le contrôle par script en mode strict (0 FAIL, toute correction prouvée) et le fait juger par un critique indépendant (verdict calculé, révisions qui ne défont ni la signature ni les décisions du propriétaire).
+4. Il construit chaque gabarit sur un socle commun éprouvé dont il ne modifie pas les composants communs, le contrôle par script en mode strict (0 FAIL, toute correction prouvée) et le fait juger par un critique indépendant (verdict calculé, révisions qui ne défont ni la signature ni les décisions du propriétaire), puis en retire les tics d'IA sans changer sa direction artistique (anti-slop, v5.1).
 5. Il revoit la collection entière, la clôt (bilan, indicateurs, index) et rend `pret_a_publier` ; il ne publie jamais.
 
 Règles opposables à chaque étape : `REGLES.md` (R1 à R12 tirées des retours sur EG v2, G01 à G14 tirées des retours sur
-EG v3 avec G05 refusée, H01 à H11 tirées de la revue complète des 15 sites EG v3, qui absorbent les G équivalentes).
+EG v3 avec G05 refusée, H01 à H11 tirées de la revue complète des 15 sites EG v3, qui absorbent les G équivalentes ;
+v5.1 : garde-fous du chantier anti-slop des restaurants, `data/retours-antislop/REPONSE-KYWG.md`).
 Décisions du propriétaire sur la collection : `data/portfolio-<slug>/DECISIONS.md` (créé vide par le workflow, lu par
 la construction, la révision et le jury ; une révision ne le défait jamais). Interfaces partagées avec les scripts, le socle et la galerie : `CONTRAT-V2.md` (§ « Version 3 »
 et « Version 4 »). Vocabulaire : `taxonomie.md`. Un rôle par fichier dans `roles/`, orchestration dans `workflow.js`.
@@ -41,7 +42,7 @@ et « Version 4 »). Vocabulaire : `taxonomie.md`. Un rôle par fichier dans `ro
 | `categorie_id` | `49` | id de la table `categorie` de la base de prospection, écrit dans la fiche et lu par la galerie |
 | `nb_directions` | `15` | nombre de gabarits |
 | `seuil_strict` | `7.2` | note stricte du critique exigée pour ACCEPTE (0,4 D + 0,3 U + 0,2 C + 0,1 Ct) |
-| `phase` | `"cadrage"` | phase de départ (reprise) : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` |
+| `phase` | `"cadrage"` | phase de départ (reprise) : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, antislop, collection, cloture` |
 | `jusqua` | `"directions"` | dernière phase exécutée (valider les cahiers avant de construire, puis relancer avec `phase: "socle"`) |
 
 Tous les paramètres : section « Paramètres (`args` du workflow) » plus bas.
@@ -68,6 +69,14 @@ chaque rôle, exige 0 FAIL du contrôle **strict** à chaque QA, révision et fi
 lecture en fin de construction, en fin de révisions de collection et à la clôture (rapports
 `data/portfolio-<slug>/propagation-<étape>.json`).
 
+Depuis la v5.1, une **phase Anti-slop** suit le jury, gabarit par gabarit, avant la revue de collection
+(`roles/06c-anti-slop.md`, sonnet medium) : tics d'IA visuels et rédactionnels retirés sans changer la DA, faits
+vérifiés contre `client/donnees.json`, mesure Impeccable avant / après en défauts distincts
+(`DO_NOT_TRACK=1 scripts/q.sh imp-<id> node scripts/impeccable-distincts.mjs dist/gabarits/<slug>-<id> --json …`),
+`gabarits/<slug>-<id>/ANTISLOP.md`, puis contrôle strict à 0 FAIL ; aucun commit. Repasser une collection déjà jugée :
+mêmes `args` avec `phase: "antislop"` (puis revue de collection et clôture). Les révisions qui suivent (revue de
+collection, clôture) appliquent le garde-fou : distincts non en hausse, rien de ce qu'`ANTISLOP.md` déclare retiré.
+
 ### 4. Durée et coût indicatifs (runs réels)
 
 | Run | Départ | Agents | Durée | Jetons de sortie | Lus en cache |
@@ -84,7 +93,8 @@ rejury après la revue de collection). Mesures tirées des journaux de workflow 
 
 0. **Décisions du propriétaire** : recopier chaque vote, refus ou demande explicite de Benito sur la collection dans
    `data/portfolio-<slug>/DECISIONS.md` (une puce datée par décision, gabarit visé) avant toute correction ou relance.
-1. **Défauts communs** : lire `DEFAUTS-COMMUNS.md`, `REVUE-COLLECTION.md` et le `BILAN.md` ; un défaut présent sur
+1. **Défauts communs** : lire `DEFAUTS-COMMUNS.md`, `REVUE-COLLECTION.md`, le `BILAN.md` et la section « Tics communs »
+   des `ANTISLOP.md` (v5.1 : tics venus des données du client ou du socle, que la passe par gabarit ne touche pas) ; un défaut présent sur
    deux gabarits ou plus se corrige une fois au socle du métier (ou au socle commun), puis se **propage par script**
    (jamais 15 corrections à la main) :
    `scripts/q.sh <slug>-propager node scripts/propager-socle.mjs <slug>` (lecture : copies identiques, anciennes,
@@ -118,6 +128,26 @@ rejury après la revue de collection). Mesures tirées des journaux de workflow 
 8. **Purger** : `scripts/q.sh purge bash scripts/purger-deploiements.sh` quand la nouvelle version répond (il ne doit
    rester qu'un déploiement READY), puis `git worktree remove /tmp/pub-<slug>`. Prévenir la super-orchestratrice pour
    l'artefact « Couverture des CDM ».
+
+## Chantier anti-slop (restaurants) → changement v5.1
+
+Source : `data/retours-antislop/REPONSE-KYWG.md` (session « KYWG - nouvelles skills », 92 restaurants, 276 sites :
+défauts distincts Impeccable 2 332 → 1 359, 3 621 textes réécrits, 137 faits corrigés), `agents/anti-slop.md`,
+`agents/anti-slop/skills/`, `agents/lecons/anti-slop.md`, commits 04957d062 (agent) et ae2c44361 (garde-fou).
+
+| Acquis du chantier anti-slop | Changement v5.1 |
+| --- | --- |
+| Rôle « retirer les tics d'IA sans changer la DA », DA protégée déclarée | Nouveau rôle `roles/06c-anti-slop.md` (sonnet medium) : DA protégée lue dans le cahier (`directions.json`), `DESIGN.md` et `DECISIONS.md` ; composants communs et données du client jamais modifiés (tics communs signalés) ; rapport `ANTISLOP.md` de 30 lignes au plus avec la ligne « Retirés (ne jamais remettre) » |
+| Tics de texte, réécriture Avoid AI Writing (FR) qui fait remonter des erreurs de faits | 06c : formules creuses, triades, « pas X mais Y », chutes à deux-points, questions rhétoriques, CTA vagues, incises au tiret cadratin ; chaque fait vérifié dans `donnees.json` / `exemples.json` |
+| Tics d'UI et boucles infinies | 06c : surtitres en capitales espacées, 01/02, flèches, dégradés de texte, lueurs, ombres dures, rebonds, boucles, badges, rangées de 3 cartes ou chiffres identiques (sauf signature déclarée) |
+| Faux contenu | 06c : avis inventés, statistiques sans source, formulaire qui n'envoie rien (l'envoi par brouillon d'e-mail du socle reste permis) |
+| Vocabulaire creux propre au secteur (« à adapter ») | Cadrage (00) : `vocabulaire_creux` dans `fiche-metier.json` ; vérification (1b) : versé dans `client/interdits.txt` (`phrase-interdite`, FAIL) |
+| Mesure Impeccable en défauts distincts, faux positifs connus | `scripts/impeccable-distincts.mjs` : paires (antipattern, snippet), comptes nets des faux positifs connus et déclarés (`qa/impeccable-faux-positifs.json`), code 3 si npx ou le réseau échoue |
+| Passe manuelle par grep, même à 0 Impeccable | `controle-gabarit.mjs` (WARN) : `fleche-texte`, `titre-point-final`, `titre-deux-points`, `boucle-infinie`, `easing-rebond`, `curseur-decoratif` (`scripts/CONTROLES.md`) |
+| Phase Anti-slop après la dernière revue | `workflow.js` : phase « Anti-slop » par gabarit après le jury et avant la revue de collection (schéma avant / après {total, slop, distincts}, textes réécrits, FAIL du contrôle), puis contrôle strict à 0 FAIL, sans commit |
+| Garde-fou dans l'agent de correction | 08 (révision, finition, révision finale) et 07b : Impeccable avant / après, distincts non en hausse (sinon correction ou faux positif déclaré, une remesure), rien de ce qu'`ANTISLOP.md` déclare retiré n'est remis |
+| Pièges (insécables, titre rogné à 390, liens qui écrasent `.btn`, SplitText, « à confirmer », parallèle) | `REGLES.md` § Garde-fous de méthode ; rôle 06c |
+| **Écarté** : « crème + serif + terracotta » de frontend-design, `cream-palette` sur palette protégée, Delivery Gate R-01 à R-40, règles propres aux restaurants (horaires, cartes, menus datés, réservation par un tiers) | Uniformisent les gabarits ou gonflent les rapports ; `cream-palette` écartée d'office par `impeccable-distincts.mjs` |
 
 ## Revue complète EG v3 → changement v5
 
@@ -167,6 +197,7 @@ détail dans `data/retours-eg-v3-b/d*/modifs.json`). Constat : la plupart des d�
 | v3 | 25/12/2026 (443959920) | Règles R1 à R12 (retours sur EG v2) : services d'abord, hiérarchie, credo suggéré, interactions utiles, séquences, pages structurées, finition ; test de lecture en 5 s → F1 calculés | entreprise-generale-v3 |
 | v4 | 27/12/2026 (b73c7ed28) | Règles G01 à G14 (retours sur EG v3, G05 refusée) : signature au premier écran, échelle, sections maigres, déroulé propre au service, photos, pages listes, finitions, beauté du premier écran au jury ; socle commun et contrôles étendus ; mode d'emploi réutilisable | corrections de 5 gabarits EG v3 (d08, d10, d11, d12, d15) selon les décisions de Benito |
 | v5 | 27/12/2026 | Règles H01 à H11 (revue complète des 15 sites EG v3, 173 problèmes) fusionnées avec les G : contrôles des règles validées bloquants (`--souple` pour l'ancien), preuve exigée, serveur local fidèle (404 par dossier), composants communs non recopiés et `propager-socle.mjs`, `DECISIONS.md` et correction gardienne, `AppelFinal`, filtres sur une ligne, échelle sur chaque type de page | corrections des 15 gabarits EG v3 ; prochaines collections |
+| v5.1 | 27/12/2026 | Acquis du chantier anti-slop des restaurants (`data/retours-antislop/REPONSE-KYWG.md`) : rôle 06c et phase Anti-slop par gabarit (DA protégée, réécriture Avoid AI Writing FR, faits vérifiés, `ANTISLOP.md`), `vocabulaire_creux` du cadrage versé dans `interdits.txt`, `scripts/impeccable-distincts.mjs` (défauts distincts, faux positifs), passe par grep dans `controle-gabarit.mjs` (6 WARN), garde-fou Impeccable des révisions (08, 07b, finition), pièges dans `REGLES.md` | prochaines collections |
 
 Les tableaux détaillés des changements v2 (réponse à la revue des 60 gabarits v1) et v3 (réponse aux retours sur EG v2)
 sont dans l'historique git de ce fichier (commits eea9473e7 et 443959920) ; toutes leurs garanties restent en vigueur.
@@ -189,7 +220,7 @@ sont dans l'historique git de ce fichier (commits eea9473e7 et 443959920) ; tout
 | `passes_max` | 3 | passes jury → révision par gabarit avant escalade |
 | `tours_directions` | 3 | tours de critique des directions |
 | `modele_critique` | `sonnet` | modèle du critique (différent du constructeur de la signature, opus) |
-| `phase` | `cadrage` | reprise : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` ; avec `source_donnees`, les sorties de vérification et d'imagerie de la source sont copiées seulement si ces phases ne tournent pas (départ à `directions` : tout est repris) |
+| `phase` | `cadrage` | reprise : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, antislop, collection, cloture` ; avec `source_donnees`, les sorties de vérification et d'imagerie de la source sont copiées seulement si ces phases ne tournent pas (départ à `directions` : tout est repris) |
 | `jusqua` | `cloture` | dernière phase exécutée (ex. `directions` pour valider les cahiers avant de construire) |
 | `ids` | tous | sous-ensemble de directions à (re)construire ou à juger ; sinon lu dans `directions.json` |
 | `reprendre` | — | avec `phase: "directions"` : reprend seulement ces directions puis relance la critique (tour `tour_depart`, 2 par défaut) |
@@ -211,7 +242,8 @@ de départ. `phase: "verification"` (ou `"directions"`) repart donc de la fiche,
 1c Imagerie ─► 2 Collecte A ║ B ║ C ║ D ─► fusion ─► 3 Évaluation (lots en pipeline) ─► familles ─► 4 Directions ⟲
 critique (3 tours, matrice par script) ─► 5 Socle ─► 6 Construction ─► 6b Intérieures ─► QA 0 FAIL (pipeline par
 gabarit, contrôle strict) ─► propager-socle (lecture) ─► 6c Planche des heros ─► corrections ─► 7 Jury : 3 premiers ─► défauts communs ─► tous en pipeline
-(preuves ─► critique ║ étalon ─► verdict calculé ─► révision ⟲ │ finition F2) ─► 8 Revue de collection ─►
+(preuves ─► critique ║ étalon ─► verdict calculé ─► révision ⟲ │ finition F2) ─► 7g Anti-slop (pipeline par gabarit,
+Impeccable avant / après, contrôle strict) ─► 8 Revue de collection ─►
 révisions ─► rejury tant que F0/F1 ou note en baisse ─► contrôle ─► propager-socle (lecture) ─► 9 Clôture
 (controle-gabarit strict et propager-socle sur tout, aperçus, index, BILAN, indicateurs) ─► pret_a_publier
 ```
@@ -255,6 +287,7 @@ qualité (cadrage, vérification des données, imagerie, directions, signature, 
 | — | Décisions, propagation (lecture) | haiku · low | 1 + 3 | Créer `DECISIONS.md` vide ; lancer `propager-socle.mjs` en lecture en fin de construction, de révision et à la clôture |
 | 7e | Révision (`08-revision.md`) | opus · high si design ou créativité F0-F2, sinon sonnet · medium | 1 par passe ║ | Le modèle suit la nature des corrections |
 | 7f | Finition F2 | sonnet · medium | 1 par gabarit accepté ║ | Les F2 ne restent plus ouverts après ACCEPTE |
+| 7g | Anti-slop (`06c-anti-slop.md`, v5.1) | sonnet · medium | 1 par gabarit ║ (+ QA si FAIL) | Méthode définie (skills figées, DA protégée) ; mesure Impeccable en défauts distincts ; le jugement « tic ou identité » penche vers garder |
 | 8a | Revue de collection (`09-revue-collection.md`) | opus · xhigh | 1 | Seul agent qui voit les N gabarits ensemble |
 | 8b | Révision finale et rejury | opus high ou sonnet medium, puis jury 7a-7c | 1 par cible ║ | Jusqu'à 0 F0/F1, note non en baisse (2 tours de plus au plus) |
 | 8c | Contrôle final | sonnet · medium | 1 | Vérifie chaque paire et correction annoncée |
@@ -274,7 +307,8 @@ Concurrence : 8 agents à la fois au plus (moteur de workflow).
 - `gabarits/_socle-<slug>/` : socle du métier dérivé de `gabarits/_socle-portfolio/`.
 - `gabarits/<slug>-<id>/` : le gabarit, `DESIGN.md`, `ETAT.md`, `FICHE.md`, `RAPPORT.md`, `apercu.png`, `qa/`
   (captures et `controle-*.json`), `jury/<passe>/` (`PREUVES.md`, `controle.json`, `planches/`, `CRITIQUE.md`,
-  `aveugle/`), `JURY-<p>.md` (verdict calculé), `REVISION-*.md`, `FINITION.md`.
+  `aveugle/`), `JURY-<p>.md` (verdict calculé), `REVISION-*.md`, `FINITION.md`, `ANTISLOP.md` (v5.1) avec
+  `qa/impeccable-avant.json`, `qa/impeccable-apres.json`, `qa/impeccable-faux-positifs.json`, `qa/controle-antislop.json`.
 - `data/portfolio-indicateurs.json` : une entrée par collection (note stricte, F0/F1/F2 ouverts, FAIL, poids, passes,
   coût en agents et jetons de sortie) pour comparer les versions de l'agent.
 
@@ -283,9 +317,12 @@ Concurrence : 8 agents à la fois au plus (moteur de workflow).
 - Skills `awwwards` et `jury` dans `.claude/skills/` (`hallmark` en option).
 - Scripts : `capture-site.mjs`, `planche.py`, `build-site.mjs`, `q.sh`, et ceux du contrat v2 : `serve-gabarit.sh`,
   `capture-gabarit.mjs`, `controle-gabarit.mjs` (mode strict, `--souple`), `planche-heros.mjs`, `scan-brouillon.py --gabarit`,
-  `portfolio.mjs`, `propager-socle.mjs` (v5) ; serveur local `.claude/skills/jury/scripts/serve.mjs` (copie dans
+  `portfolio.mjs`, `propager-socle.mjs` (v5), `impeccable-distincts.mjs` (v5.1 : `npx` et le registre npm pour
+  `impeccable@4.13.20`) ; serveur local `.claude/skills/jury/scripts/serve.mjs` (copie dans
   `awwwards`), qui sert la 404 du dossier pour une adresse inconnue.
 - Socle commun `gabarits/_socle-portfolio/` et pied de marque `packages/kyw-footer`.
+- Skills anti-slop figées `agents/anti-slop/skills/` (v5.1 : avoid-ai-writing-fr, antislop, antislop-ui,
+  antislop-copywriting, antislop-human avec `contrast-check.py`).
 - `agents/portfolio-creation/outils/matrice-diversite.py` (Python 3, sans dépendance ; contrats v3 et v4 selon le
   `"version"` de `directions.json`) ; `scripts/elaguer-dist.sh` ; `sharp` (Node) et PIL (Python).
 - Règles de sobriété `agents/sobriete.md` (sinon les prompts gardent leurs plafonds).

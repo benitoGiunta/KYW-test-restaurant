@@ -50,6 +50,10 @@ Entrées : `data/portfolio-<slug>/client/` (`donnees.json` brut, `dossier.md`, `
    fausse, slogan contesté) sort de `donnees.json` et sa phrase entre dans `interdits.txt`. Ajoute aussi à
    `interdits.txt` les formules méta (« à confirmer », « à compléter », « à préciser », « non publié », « texte de
    maquette », « photo à fournir ») et les noms de lieux ou faits que `dossier.md` signale comme faux.
+   **Vocabulaire creux (v5.1)** : verse aussi `fiche-metier.json` → `vocabulaire_creux` dans `interdits.txt`, sous une
+   ligne `# vocabulaire creux (cadrage)` ; une expression employée par le client dans un texte repris (`donnees.json`,
+   `exemples.json`) se réécrit dans la donnée (fait gardé, formule retirée) avant d'entrer dans la liste, et une
+   expression qui y porte un fait réel (nom d'un label, intitulé exact d'un service) n'y entre pas (noté dans VERIFICATION.md).
 9. **Null partout où rien n'est prouvé** : commune, année, surface, durée, budget d'une réalisation ; délai de réponse ;
    visite gratuite ; frais de déplacement ; e-mail ; avis ; certifications ; langues ; géolocalisation. La forme du
    champ reste (clé présente, valeur `null`) pour que le socle sache quoi masquer.

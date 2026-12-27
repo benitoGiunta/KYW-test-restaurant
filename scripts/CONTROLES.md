@@ -1,4 +1,4 @@
-# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026 ; v3, 25/12 ; v4 et v5, 27/12/2026)
+# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026 ; v3, 25/12 ; v4, v5 et v5.1, 27/12/2026)
 
 Chantier A de la v2 de `portfolio-creation` (contrat : `agents/portfolio-creation/CONTRAT-V2.md`, problèmes G01 à G23 : `data/revue-portfolios/RAPPORT.md`).
 Tout `node`/`python3` sur `scripts/` passe par `scripts/q.sh <nom> <commande>` (hook de sobriété). Navigateur : `launch()` de `.claude/skills/awwwards/scripts/browser.mjs` (jamais `playwright install`).
@@ -12,6 +12,7 @@ Les gabarits doivent être construits dans `dist/gabarits/<id>/`. Les pages sont
 | `scripts/capture-gabarit.mjs` | `scripts/q.sh cap-<id> node scripts/capture-gabarit.mjs <id> --port <p> --out <dossier> [--pages toutes\|accueil] [--positions 3] [--largeurs 1440,1024,768,390,360] [--etats normal,reduit] [--paralleles 4]` | captures JPEG par page (`<page>/<largeur>-<état>-p<pct>.jpg`, `-pleine.jpg`, `-pin<n>-<pct>.jpg`), planches PNG (`planche-<page>-<état>.png`, `-epingles.png`, `-pleine.png`), `captures.json` |
 | `scripts/controle-gabarit.mjs` | `scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id> --port <p> --data data/portfolio-<slug>/ --json <fichier.json> [--pages toutes\|accueil\|/a/,/b/] [--paralleles 3] [--souple]` | JSON ci-dessous (`mesures.mode` : `strict` ou `souple`) ; code 1 s'il y a un FAIL ; imprime les totaux par règle et les 10 premiers FAIL |
 | `scripts/planche-heros.mjs` | `scripts/q.sh heros-<slug> node scripts/planche-heros.mjs <slug> --port <p> --out <dossier> [--attente 2500]` | `planche-heros-bureau.png` (1440×900), `planche-heros-mobile.png` (390×844), `heros.json` |
+| `scripts/impeccable-distincts.mjs` (v5.1) | `DO_NOT_TRACK=1 scripts/q.sh imp-<id>-<étape> node scripts/impeccable-distincts.mjs dist/gabarits/<id> --json <fichier.json> [--faux-positifs f.json] [--garder-cream] [--entree sortie.json]` | lance `npx -y -p impeccable@4.13.20 impeccable detect --json --no-config` (code 2 = défauts signalés, pas une erreur ; jamais `--fix`) ; JSON `{total, slop, quality, distincts, distincts_slop, distincts_quality, brut, ecartes, a_verifier, par_antipattern, defauts}` : un défaut **distinct** = une paire (antipattern, snippet) ; comptes nets des faux positifs connus (cream-palette, cramped-padding d'un filet horizontal) et déclarés (`--faux-positifs` : `[{antipattern, snippet, raison}]`) ; `low-contrast` au survol et `undersized-ui-text` listés « à vérifier » ; code 3 si npx ou le réseau échoue (aucun chiffre écrit) |
 | `scripts/scan-brouillon.py` | `python3 scripts/scan-brouillon.py --gabarit <id> [--json f.json]` (mode ajouté ; l'ancien `scan-brouillon.py <sortie.json> <slug>…` est inchangé) | `{gabarit, fichiers, hits: [{texte, motif, severite, pages}]}` |
 
 Les scripts servent eux-mêmes `dist/` (dans le processus) si rien n'écoute sur le port. Restaurants : `--data data/portfolio/` (pas de `donnees.json` ni de fiche : règles de données sautées) ; `planche-heros.mjs restaurants`.
@@ -103,8 +104,20 @@ la clôture (rôle 10) et le workflow lancent le mode strict. Le mode figure dan
 | `deroule-generique` | v4 G04, v5 H04 | HTML | **FAIL** (v5 ; WARN en `--souple`) : même suite d'étapes (titres h3/h4 d'un `<ol>`, ou texte d'un bloc de classe `deroule`/`etapes`/`methode`) sur toutes les pages service (2 ou plus) |
 | `filtres-multiligne` / `filtres-options` | v5 H08 (G11) | 1440, 390 | **FAIL** (WARN en `--souple`) : groupe de filtres hors formulaire (`fieldset`, `[role=group\|tablist\|toolbar]`, classe `filtre`/`filter`, le plus intérieur) d'au moins 3 options (étiquette de radio ou case, bouton, onglet) dont les options occupent plus d'une ligne (sommets à plus de 8 px) ; une ligne défilante sur mobile passe. WARN `filtres-options` : plus de 6 options à 1440 |
 | `appel-sans-action` | v5 H11 | 1440 (accueil) + HTML | **FAIL** (WARN en `--souple`) : le bouton principal du premier écran (classe principal/primary d'abord, puis bouton hors téléphone, puis téléphone ; contenu d'abord, en-tête sinon) mène à une page dont le `<main>` n'a ni `<form>` ni lien `tel:` (ou à une ancre sans l'un ni l'autre) ; `tel:` et `mailto:` passent ; WARN si la cible est introuvable dans `dist/` ou si aucun bouton n'est repéré ; `mesures.appel_principal` |
+| `fleche-texte` | v5.1 anti-slop | texte | WARN : texte visible qui contient « → » (« Voir le service → ») ; la flèche seule en élément séparé (`<span class="fleche">`, G13) n'est pas comptée |
+| `titre-point-final` | v5.1 anti-slop | HTML | WARN : titre h1-h6 (hors `sr-only`) terminé par un point (titre-slogan) ; les points de suspension ne comptent pas |
+| `titre-deux-points` | v5.1 anti-slop | HTML | WARN : titre en chute à deux-points (« X : Y », espaces insécables U+00A0 / U+202F compris ; heures « 8:30 » exclues). Distinct de `deux-points-sans-suite` (phrase finie par « : ») |
+| `boucle-infinie` | v5.1 anti-slop | JS | WARN : script propre au gabarit (`_astro/*.js` hors GSAP et Lenis, scripts en ligne) avec `repeat: -1`, `gsap.ticker.add` ou `setInterval` **sans** `prefers-reduced-motion` dans le fichier ni dans un module local qu'il importe ; les boucles gardées sont comptées dans `mesures.antislop_grep` (une boucle gardée reste un tic à juger au-delà de 5 s, sauf sélecteur à avance automatique de R4/H07) |
+| `easing-rebond` | v5.1 anti-slop | JS, CSS | WARN : easing `bounce`, `back`, `elastic` (GSAP) ou `cubic-bezier` dont une ordonnée sort de [0, 1] (ex. 1,56) ; à garder seulement si le DESIGN.md le déclare |
+| `curseur-decoratif` | v5.1 anti-slop | HTML | WARN : attribut `data-cursor` (curseur personnalisé, souvent sur des éléments non cliquables) |
 
 ### Non couvert ou approximé
+
+- v5.1 : la passe par grep ne juge pas les tics de texte hors titres (triades, « pas X mais Y », questions rhétoriques,
+  CTA vagues, vocabulaire creux hors `interdits.txt`) ni les surtitres en capitales espacées et les rangées de cartes
+  identiques : c'est le rôle `06c-anti-slop.md` (Avoid AI Writing FR, captures) et la mesure Impeccable
+  (`impeccable-distincts.mjs`), qui elle ne voit ni les boucles JS, ni les formulaires qui n'envoient rien, ni les
+  tailles sous clamp().
 
 - v5 : la preuve d'une correction (H01), la signature gardée (H03), la grille et l'équilibre des colonnes (H06), les
   interactions ouvertes au repos (H07) et la netteté des photos (H05) restent du jugement sur captures (rôles 06, 07,
