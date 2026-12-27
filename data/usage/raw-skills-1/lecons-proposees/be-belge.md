@@ -1,0 +1,1 @@
+- 2026-12-27 · be-belge · raw-skills phase 1 : `npx @google/design.md lint` refuse les unités % dans `rounded` et ne reconnaît pas `fontStyle` en typographie ; exiger une couleur `primary` (sinon avertissement). Le prompt (40 réponses) ne laisse pas la place au téléchargement du socle D (Refero, web-typography, Emil) en phase 1 : le prévoir en phase 2 ou préinstaller ces skills.

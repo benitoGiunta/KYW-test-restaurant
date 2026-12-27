@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Plaque from '../components/Plaque.astro';
+import table from '../assets/03-salle-tableaux.jpg';
+import { reservation, menus, menuChapeau, carte, signatures } from '../data';
+---
+<Base page="carte" title="La carte · Menu du Chef · Be Belge… et d’ailleurs, Wépion"
+  description="Menu du Chef en 3 services (57 €) ou 4 services (72 €), accords de vins en option : Saint-Jacques, langoustines, carré de veau de lait, filet de canette à la Kriek Boon, Dame blanche.">
+  <section class="ouv-carte fond-creme" aria-labelledby="titre-carte">
+    <div class="ouv-carte__in">
+      <figure class="ouv-carte__photo">
+        <Image class="photo" src={table} widths={[640, 960, 1320]} sizes="(max-width: 760px) 100vw, 50vw"
+          alt="Une table dressée devant le triptyque rouge et le mur de pierre" loading="eager" fetchpriority="high" format="avif" />
+      </figure>
+      <Plaque vt="titre-page">
+        <p class="surtitre">La carte</p>
+        <h1 id="titre-carte">Le Menu du Chef, au fil des saisons</h1>
+        <p class="chapeau">Une entrée, un plat, un dessert, à choisir dans chaque rubrique ; ou deux entrées pour le menu en quatre services.</p>
+      </Plaque>
+    </div>
+  </section>
+
+  <section class="ardoise tole" aria-label="Ardoise du Menu du Chef">
+    <Plaque>
+      <div class="ardoise__vedette">
+        <h2>Menus</h2>
+        <p class="ardoise__periode">{menuChapeau}</p>
+        {menus.map((m) => (
+          <div>
+            <div class="ligne"><span class="ligne__nom">{m.services} services</span><span class="suite" aria-hidden="true"></span><span class="ligne__prix">{m.prix}</span></div>
+            <p class="ligne__desc">{m.detail}</p>
+            {m.vins && <div class="ligne" style="margin-top:12px"><span class="ligne__desc" style="margin:0">Sélection de vins</span><span class="suite" aria-hidden="true"></span><span class="ligne__prix">{m.vins}</span></div>}
+          </div>
+        ))}
+      </div>
+      <div class="ardoise__signatures">
+        <h3>Les signatures de la maison</h3>
+        <ul>{signatures.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div class="ardoise__rubriques">
+        {carte.map((c) => (
+          <div class="rubrique">
+            <h3>{c.categorie}{c.auChoix && ', au choix'}</h3>
+            <ul>
+              {c.plats.map((p) => (
+                <li>
+                  <div class="ligne">
+                    <span class="ligne__nom">{p.nom}</span>
+                    {p.prix && <><span class="suite" aria-hidden="true"></span><span class="ligne__prix">{p.supplement ? 'suppl. ' : ''}{p.prix}</span></>}
+                  </div>
+                  {p.description && <p class="ligne__desc">{p.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="ardoise__note">Les plats sont compris dans le prix du menu, sauf mention d’un supplément.</p>
+    </Plaque>
+  </section>
+
+  <section class="appel fond-pierre" aria-labelledby="titre-appel-carte">
+    <Plaque ton="creme">
+      <div>
+        <h2 id="titre-appel-carte">Choisir son menu à table</h2>
+        <p>Réservez, le choix des plats se fait sur place.</p>
+      </div>
+      <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a>
+    </Plaque>
+  </section>
+</Base>
