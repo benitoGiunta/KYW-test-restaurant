@@ -12,7 +12,7 @@ Recherche du 20/11/2026. Données structurées : `donnees.json`. Photos : `photo
 - Pages internes capturées en HTML : `site-actuel/pages/` (la-carte, contact, fetes-patronales).
 
 ## Photos
-14 fichiers dans `photos/` (12 photos du site datées 09 et 11/2025, 800×1200 sauf une en 2560×2214, et 2 mascottes PNG). Qualité 3 à 5. Pas de photo de chef ni d'équipe. Logo vectoriel non récupéré.
+14 fichiers dans `photos/` (12 photos du site datées 09 et 11/2025, 800×1200 sauf une en 2560×2214, le logo PNG `13-mascotte-bouteille.png` et la mascotte `14-mascotte-orange.png`). Qualité 3 à 5. Pas de photo de chef ni d'équipe. Logo vectoriel non récupéré (PNG transparent disponible). La photo `08-casserole-vapeur.jpg` montre des moules.
 
 ## Identité
 - Nom public : « Champs Elysées » (site), « Les Champs Élysées » (restaurants.json), façade : « Champs-Elysées ». Dénomination BCE : « Les Terrasses de l'Elysée » (n° 1023277447, restaurants.json).
@@ -27,7 +27,7 @@ Menu des fêtes patronales : 3 services, 50 € sans boissons, 65 € avec (apé
 Le PDF contient un mot de passe wifi : non repris.
 
 ## Pratique
-- Adresse : Avenue Albert Ier 149, Namur (Jambes). GPS 50,4670366 ; 4,8852896 (Rankeat, lien Google Maps du site).
+- Adresse : Avenue Albert Ier 149, 5000 Namur (site, Rankeat ; « Jambes » / 5100 dans restaurants.json et une mention du site, à confirmer). GPS 50,4670366 ; 4,8852896 (Rankeat, lien Google Maps du site).
 - Tél. 081 23 14 26, resto@champselysees.be (site).
 - Horaires du site : lundi au samedi 11 h-22 h, dimanche 11 h-16 h, 7 j/7. Rankeat : 10 h-23 h 30 en semaine, 11 h-23 h 30 le dimanche (à confirmer, privilégier le site).
 - Privatisation, take-away, parking, transports : inconnus.
@@ -38,11 +38,17 @@ Google 4/5 sur 796 avis selon Rankeat (tiers, à confirmer ; non repris dans don
 ## Réseaux
 Facebook : page « Brasserie Les Champs Élysées » (lien du site). Instagram : @champselysees.namur (mention sur la carte PDF, non vérifié). Abonnés et dernier post : inconnus.
 
+## Note de fraîcheur
+Vérification du 27/12/2026 : le menu des fêtes patronales (novembre 2026) est passé. Avis Google et TripAdvisor toujours non repris.
+
 ## Presse
 La DH, 04/08/2024, « Teresa et Maurice chauffent la brasserie des Champs Élysées depuis 40 ans ».
 
 ## Concurrence
-Non recherchée faute de budget de recherche : inconnu.
+Établissements proches ou de même segment (complété le 27/12/2026, comparabilité à confirmer) :
+- Brasserie de l'Hôtel de Ville, avenue Bourgmestre Jean Materne, Jambes : brasserie avec plats à emporter (petitfute.com).
+- Les Terrasses de l'Écluse, Jambes : brasserie au bord de la Meuse (parismatch.be, 31/07/2021).
+- Brasserie du Quai, Namur : brasserie référencée par le Guide Michelin (guide.michelin.com).
 
 ## Ce qui manque
 Voir `manques` de `donnees.json`.
