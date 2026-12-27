@@ -1,0 +1,116 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { cafe } from '../data/cafe.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const nav = [
+  { href: u('carte/'), label: 'Carte', id: 'carte' },
+  { href: u('maison/'), label: 'Maison', id: 'maison' },
+  { href: u('infos/'), label: 'Infos', id: 'infos' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: cafe.nom,
+  servesCuisine: ['Brunch', 'Café', 'Pâtisserie'],
+  address: { '@type': 'PostalAddress', streetAddress: `${cafe.rue} ${cafe.numero}`, postalCode: cafe.cp, addressLocality: cafe.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cafe.geo.lat, longitude: cafe.geo.lon },
+  url: new URL(base, Astro.site).href,
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={cafe.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Plaque émaillée bleue : Café Fleuri, rue des Fossés Fleuris 38, Namur" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1B3A6B" />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={u('favicon-32.png')} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={u('fonts/bs800.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/lit400.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Big Shoulders Display";src:url(${u('fonts/bs800.woff2')}) format("woff2");font-weight:800;font-style:normal;font-display:swap}
+    @font-face{font-family:"Literata";src:url(${u('fonts/lit400.woff2')}) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:"Literata";src:url(${u('fonts/lit600.woff2')}) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+    @font-face{font-family:"Literata";src:url(${u('fonts/liti400.woff2')}) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body class={`p-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={u()} aria-label="Café Fleuri, accueil">
+      <span class="entete__plaque">Café Fleuri</span>
+      <span class="entete__numero" aria-hidden="true">38</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => (
+        <a class="lien-nav" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <a class="bouton bouton--entete" href={cafe.telLien} aria-label={`Appeler le café au ${cafe.telAffiche}`}>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+      <span class="bouton__texte">Appeler</span>
+    </a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__plaque">
+      <p class="pied__nom">Café Fleuri</p>
+      <address class="pied__adresse">{cafe.rue} {cafe.numero}<br />{cafe.cp} {cafe.commune}</address>
+    </div>
+    <div class="pied__infos">
+      <p>{cafe.horairesPhrase} : <a class="lien" href={cafe.telLien}>{cafe.telAffiche}</a></p>
+      <p><a class="lien" href={cafe.itineraire} rel="noopener" target="_blank">Itinéraire<span class="ext" aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></p>
+    </div>
+    <nav class="pied__nav" aria-label="Pages du café">
+      <a class="lien" href={u()}>Accueil</a>
+      {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+    </nav>
+    <a class="bouton bouton--pied" href={cafe.telLien}>Appeler le café</a>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    // Balancement de la plaque (interaction signature) : appareils à survol, sans reduced-motion.
+    const plaque = document.querySelector<HTMLElement>('[data-balance]');
+    const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (plaque && ok) {
+      let raf = 0;
+      plaque.addEventListener('pointermove', (e) => {
+        const r = plaque.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width; // 0 → 1
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => { plaque.style.transform = `rotate(${(x - 0.15) * 2.4}deg)`; });
+      });
+      plaque.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); plaque.style.transform = ''; });
+    }
+  </script>
+</body>
+</html>
