@@ -33,12 +33,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.15
   corps:
-    fontFamily: Instrument Sans
+    fontFamily: Schibsted Grotesk
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.55
   etiquette:
-    fontFamily: Instrument Sans
+    fontFamily: Schibsted Grotesk
     fontSize: 15px
     fontWeight: 600
     lineHeight: 1.3
@@ -107,7 +107,7 @@ components:
 **Références d'exécution (Refero, craft embarqué, pas de MCP disponible).** Pages de grandes maisons d'hôtes et d'hôtels de campagne où un seul matériau signe toutes les pages ; principes repris : une couleur de surface forte tenue sur toute la page plutôt que des cartes, titres d'affiche composés dans la photo, carte en colonnes régulières sur fond clair. Rien n'est copié d'une référence.
 
 ### Implementation principles
-- Typographie : Marcellus (capitale évasée proche de l'enseigne réelle) pour les titres et le nom ; Instrument Sans pour la lecture. Aucune italique colorée.
+- Typographie : Marcellus (capitale évasée proche de l'enseigne réelle) pour les titres et le nom ; Schibsted Grotesk pour la lecture. Aucune italique colorée.
 - Couleur : bleu nuit du lambris, ocre clair du mur éclairé, orange de l'arc de l'enseigne pour l'action seulement, jaune de la lueur seulement pour la ligne lumineuse.
 - Espacement : sections de 96 à 160 px, la vague (44 px) sert de joint entre deux fonds.
 - Imagerie : photos chaudes, nettes, contrastées ; deux ratios (3:2, 2:3) plus le héros large ; jamais de filet autour.
@@ -126,7 +126,7 @@ Relevé sur `photos/10-salle-bleue.jpg` (lambris #011e3d à #024067, mur ocre #d
 
 ## Typography
 
-Deux voix (R8) : Marcellus, capitale à empattements évasés comme l'enseigne murale, et Instrument Sans, grotesque de lecture. Échelle à 5 niveaux : affiche (une fois par page, de 96 à 168 px, taille différente par page), titre 56, sous-titre 30, corps 18, étiquette 15. Aucun texte de contenu sous 15 px. Chiffres tabulaires pour prix et jours. Polices auto-hébergées (woff2 latin, 46 Ko au total), préchargées.
+Deux voix (R8) : Marcellus, capitale à empattements évasés comme l'enseigne murale, et Schibsted Grotesk, grotesque de lecture (sous-ensemble latin). Échelle à 5 niveaux : affiche (une fois par page, de 96 à 168 px, taille différente par page), titre 56, sous-titre 30, corps 18, étiquette 15. Aucun texte de contenu sous 15 px. Chiffres tabulaires pour prix et jours. Polices auto-hébergées (woff2 latin, 52 Ko au total), préchargées.
 
 ## Layout
 
@@ -161,7 +161,7 @@ Composants tirés de l'objet (R1), présents sur chaque page :
 
 ## Images (design-imagery-photography)
 
-**DA photo** : sujets = le lieu (salles, terrasses, étang, façade) et des assiettes vues en plongée ; température chaude ; contraste fort, noirs denses ; profondeur moyenne ; composition décentrée ; présence humaine rare (le chef, des mains). Traitement commun : léger réchauffement (`saturate(1.05) contrast(1.04)`) et grain 4 % sur fond nuit ; pas de duotone. Ratios : héros large 16:10 (accueil), 3:2 (emplacements), 2:3 (portraits). Un héros par page.
+**DA photo** : sujets = le lieu (salles, terrasses, étang, façade) et des assiettes vues en plongée ; température chaude ; contraste fort, noirs denses ; profondeur moyenne ; composition décentrée ; présence humaine rare (le chef, des mains). Traitement commun : léger réchauffement (`saturate(1.05) contrast(1.04)`) ; le grain de plâtre reste sur les fonds ocre, jamais sur les photos ; pas de duotone. Ratios : héros large (accueil, fond perdu), 3:2 (emplacements), 4:5 (portrait du chef). Un héros par page.
 
 **Classement (R5) et affectation.** Affichage maximal = largeur source / 1,5 (1 333 à 1 365 px pour les 2000-2048 px, 683 px pour la 1024 px).
 
@@ -197,7 +197,7 @@ Composants tirés de l'objet (R1), présents sur chaque page :
 - R5 Do : photos classées (table ci-dessus), affichage ≤ largeur source / 1,5, srcset jusqu'à la largeur native. Don't : filet autour d'une photo, même photo en héros sur deux pages.
 - R6 Do : le héros montre le lieu signature (09-batiment-etang) et une assiette en couleur. Don't : salle vide ou photo floue en grand.
 - R7 Do : stratégie sans photo sans objet ici. Don't : icône SVG agrandie en héros, plus de 6 pictos.
-- R8 Do : Marcellus + Instrument Sans, corps ≥ 15 px, AA, 5 niveaux, un seul effet > 100 px par page et jamais la même taille sur deux pages. Don't : prix plus grand que le nom du plat.
+- R8 Do : Marcellus + Schibsted Grotesk, corps ≥ 15 px, AA, 5 niveaux, un seul effet > 100 px par page et jamais la même taille sur deux pages. Don't : prix plus grand que le nom du plat.
 - R9 Do : accent et fonds tirés de 10-salle-bleue et 16-chef-facade, 3 fonds au plus (nuit, ocre, orange), alternance, grain de plâtre, changements de section dessinés par la vague. Don't : filet systématique entre sections.
 - R10 Do : entrée, révélation de la lueur, interaction signature (crête et soulignement ondulés), transition à élément partagé 520 ms, survols à 2 propriétés, tout coupé en reduced-motion.
 - R11 Do : la carte compte 15 plats + 4 menus (entre 15 et 60 lignes) : grille régulière, navigation collante qui suit la lecture, 3 niveaux (vedette : le homard ; signatures avec photo ; reste), rubriques insécables, « prix affichés sur place » une seule fois. Don't : column-count sur la carte entière.
@@ -208,7 +208,7 @@ Composants tirés de l'objet (R1), présents sur chaque page :
 - R16 Do : un bouton principal « Réserver une table » (lien Zenchef réel) par écran ; téléphone en très grand une seule fois (page infos) ; une fin d'appel propre à chaque page ; en-tête sticky avec le nom en texte HTML (pas de logo vectoriel) ; liens externes signalés (↗) ; plan stylisé sur la page infos ; Facebook mis en avant ; pied du restaurant complet au-dessus du pied KYW inchangé.
 - R17 Do : héros mobile composé à part (object-position explicite), marque + image + CTA dans 390×844, rien de coupé ; barre de rubriques de la carte avec indice de défilement ; commandes d'en-tête au même style.
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
-- R19 Do : og:* + og:image 1200×630 composée, favicon + apple-touch-icon, canonical, JSON-LD Restaurant (champs sûrs), 404 de marque, polices woff2 ≤ 60 Ko préchargées, AVIF/WebP ; contrôle bloquant au build (`livraison.mjs`).
+- R19 Do : og:* + og:image 1200×630 composée, favicon + apple-touch-icon, canonical, JSON-LD Restaurant (champs sûrs), 404 de marque, polices woff2 ≤ 60 Ko préchargées, images WebP (l'AVIF de sharp sortait plus lourd ici) ; contrôle bloquant au build (`livraison.mjs`).
 - R20 Do : relecture visuelle composant par composant à 1440 et 390 après build, deux tours au plus.
 
 ## Outils D5
