@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Parcelle from '../components/Parcelle.astro';
 import Etiquette from '../components/Etiquette.astro';
 import Appel from '../components/Appel.astro';
-import { site, semaine, derniereCommande, bonCadeau } from '../data/site';
+import { site, semaine, derniereCommande, bonCadeau, conditionsTable } from '../data/site';
 import terrasse from '../assets/photos/07-terrasse-table.webp';
 ---
 <Base title="Horaires, réservation et accès · Carré d’herbes, Wépion" description="Horaires, réservation par téléphone au 081 34 48 19, adresse chaussée de Dinant 780 à Wépion, bon cadeau : les infos pratiques du Carré d’herbes." page="infos">
@@ -17,7 +17,7 @@ import terrasse from '../assets/photos/07-terrasse-table.webp';
   </section>
 
   <section class="semainier fond-creme" aria-labelledby="horaires-titre">
-    <Etiquette rang="Rang 1">Horaires</Etiquette>
+    <Etiquette>Horaires</Etiquette>
     <h2 id="horaires-titre" class="titre-2">Quatre jours de table, le dimanche à midi</h2>
     <table class="semainier__grille">
       <caption class="sr">Horaires d’ouverture par jour et par service</caption>
@@ -33,22 +33,32 @@ import terrasse from '../assets/photos/07-terrasse-table.webp';
         ))}
       </tbody>
     </table>
+    <dl class="semainier__jours">
+      {semaine.map((j) => (
+        <div class:list={['semainier__jour', { 'semainier__jour--ouvert': j.s.midi || j.s.soir }]}>
+          <dt>{j.jour}</dt>
+          {j.s.midi || j.s.soir ? <><dd>Midi : {j.s.midi ?? 'fermé'}</dd><dd>Soir : {j.s.soir ?? 'fermé'}</dd></> : <dd>Fermé</dd>}
+        </div>
+      ))}
+    </dl>
     <p class="semainier__note">{derniereCommande}</p>
   </section>
 
   <section class="reserver fond-vert" aria-labelledby="reserver-titre">
-    <Etiquette rang="Rang 2">Réserver</Etiquette>
+    <Etiquette>Réserver</Etiquette>
     <h2 id="reserver-titre" class="titre-3">Les tables se réservent au téléphone</h2>
     <p class="reserver__numero"><a href={site.telLien}>{site.telAffiche}</a></p>
     <p class="reserver__texte">Du mercredi au dimanche, à partir de 10 h. Les jours de fermeture, le formulaire de contact de la page réservation du restaurant prend le relais.</p>
+    <p class="reserver__texte">{conditionsTable}</p>
     <a class="lien lien--clair" href={site.reservationUrl} rel="noopener" target="_blank">Page réservation du restaurant<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>
   </section>
 
   <section class="venir fond-sauge" aria-labelledby="venir-titre">
     <div class="venir__texte">
-      <Etiquette rang="Rang 3">Venir</Etiquette>
+      <Etiquette>Venir</Etiquette>
       <h2 id="venir-titre" class="titre-2">Sur la chaussée de Dinant, côté Meuse</h2>
       <address class="venir__adresse">{site.rue} {site.numero}<br />{site.cp} {site.communeLong}</address>
+      <p>Parking privé de 10 voitures, accès par la Route de Saint-Gérard.</p>
       <a class="bouton bouton--clair" href={site.itineraire} rel="noopener" target="_blank">Itinéraire<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="venir__suivre">Les nouvelles du restaurant passent par sa page <a class="lien" href={site.facebook} rel="noopener" target="_blank">Facebook<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>.</p>
     </div>

@@ -154,3 +154,8 @@ Retenus (5) :
 - O9 Contraste d'échelle des titres : ferait doublon avec l'affiche unique par page (R8).
 - O11 Une section par espace : terrasses en 768 px seulement.
 - O12 Index de carte enrichi : carte de ~30 lignes, une navigation collante suffit.
+
+## Révision 1 (27/12)
+- Hero bureau : photo en colonnes 8 à 12 (plus aucun texte sur l'image), sans halo de titre.
+- Mobile : seule la rangée pages + Réserver reste collée ; horaires en liste d'un jour par ligne.
+- Étiquettes sans numéro de rang ; section « Fêtes à emporter » retirée (offre close).

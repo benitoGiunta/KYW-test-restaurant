@@ -24,10 +24,10 @@ export const semaine: { jour: string; court: string; s: Service }[] = [
   { jour: 'Lundi', court: 'Lun', s: { midi: null, soir: null } },
   { jour: 'Mardi', court: 'Mar', s: { midi: null, soir: null } },
   { jour: 'Mercredi', court: 'Mer', s: { midi: null, soir: null } },
-  { jour: 'Jeudi', court: 'Jeu', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
-  { jour: 'Vendredi', court: 'Ven', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
-  { jour: 'Samedi', court: 'Sam', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
-  { jour: 'Dimanche', court: 'Dim', s: { midi: '12 h – 16 h', soir: null } },
+  { jour: 'Jeudi', court: 'Jeu', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
+  { jour: 'Vendredi', court: 'Ven', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
+  { jour: 'Samedi', court: 'Sam', s: { midi: '12 h – 16 h', soir: '19 h – minuit' } },
+  { jour: 'Dimanche', court: 'Dim', s: { midi: '12 h – 16 h', soir: null } },
 ];
 export const derniereCommande = 'Dernière prise de commande : 13 h 15 à midi, 20 h 15 le soir.';
 
@@ -36,15 +36,20 @@ export const lunch = {
   prix: '38 €',
   avecDessert: '48 €',
   texte: "Entrée et plat annoncés de vive voix, selon l’inspiration du chef.",
-  conditions: 'Dessert à commander en début de repas. Midis et jeudi soir, sur réservation, sauf dimanche et jours fériés.',
+  conditions: 'Dessert à commander en début de repas. Midis et jeudi soir, sur réservation, sauf dimanche et jours fériés. Formule non modifiable, servie pour l’ensemble des convives d’une même table.',
 };
 
 export const menus = [
   { assiettes: 2, nom: 'Lunch', prix: '38 €', accord: null, detail: 'Entrée, plat', plats: ['Entrée', 'Plat'] },
-  { assiettes: 3, nom: 'Menu en 3 assiettes', prix: '55 €', accord: '69 €', detail: 'Entrée, plat, dessert', plats: ['Foie gras', 'Biche', 'Poire'] },
+  { assiettes: 3, nom: 'Menu en 3 assiettes', prix: '55 €', accord: '69 €', detail: 'Entrée, plat, dessert', plats: ['Foie gras', 'Biche', 'Dessert'] },
   { assiettes: 4, nom: 'Menu en 4 assiettes', prix: '68 €', accord: '89 €', detail: 'Deux entrées, plat, dessert', plats: ['Foie gras', 'Saint-Jacques', 'Plat', 'Dessert'] },
   { assiettes: 5, nom: 'Menu en 5 assiettes', prix: '85 €', accord: '113 €', detail: 'Trois entrées, plat, dessert', plats: ['Foie gras', 'Saint-Jacques', 'Ris de veau', 'Plat', 'Dessert'] },
 ];
+
+// Poisson : plat au choix à la place de la biche, menus en 4 et 5 assiettes (source : site du restaurant).
+export const poisson = { nom: 'Poisson', menu: 'menus en 4 et 5 assiettes', description: 'Pêche du jour, farce fine aux herbes, trompettes de la mort, lard confit, céleri-rave, beurre nantais' };
+
+export const conditionsTable = 'Allergies, intolérances et régimes (végétarien, etc.) sont à signaler à la réservation. Les régimes vegan et sans lactose ne peuvent pas être suivis. Selon arrivage et produits du marché, la composition des plats peut être modifiée.';
 
 export type Plat = { nom: string; description: string; prix?: string };
 export const menuBase: Plat[] = [
@@ -60,31 +65,10 @@ export const desserts: Plat[] = [
 export const ajouts: (Plat & { menu: string })[] = [
   { menu: '4 et 5 assiettes', nom: 'Saint-Jacques', description: 'Os à moelle gratiné, noix de Saint-Jacques snackée, bœuf Aubrac fumé, huile verte au poireau, espuma tartufata' },
   { menu: '5 assiettes', nom: 'Ris de veau', description: "Ris de veau croustillant, coque d’oignon, girolles, guanciale, crème d’Isigny, persil, parmesan" },
-  { menu: '4 et 5 assiettes', nom: 'Poisson', description: 'Pêche du jour, farce fine aux herbes, trompettes de la mort, lard confit, céleri-rave, beurre nantais' },
 ];
 export const fromages = { nom: 'Assiette de fromages affinés', supplement: '15 €', remplacement: '7 €' };
 
-// Fêtes 2026 : deux états selon la date de build (R14).
-const build = new Date();
-const avant = (iso: string) => build.getTime() <= new Date(`${iso}T23:59:59+01:00`).getTime();
-export const fetes = {
-  emporterOuvert: avant('2026-12-27'),
-  emporter: {
-    nom: 'Menu de Noël et Nouvel An à emporter',
-    formules: '1, 2 ou 3 entrées, plat et dessert : 50 €, 60 € ou 70 €',
-    commande: 'Commande par téléphone au plus tard le 27 décembre, enlèvement le 31 décembre.',
-    plats: [
-      { nom: 'Foie gras', description: 'Foie gras de canard cuit au torchon, pomme Royal Gala, pain brioché au charbon végétal', prix: '22 €' },
-      { nom: 'Tartelette de Saint-Jacques', description: "Noix de Saint-Jacques, cubes de saumon fumé, marmelade d’échalotes confites, crème double aux caviars de poisson", prix: '22 €' },
-      { nom: 'Ris de veau', description: "Noix rôtie, coque d’oignon, crémeux à la moutarde, guanciale, croûtons et parmesan", prix: '22 € / 32 €' },
-      { nom: 'Pêche du jour en papillote', description: 'Crevettes grises, moules, fondue de poireaux, céleri, grenailles, bisque de crevettes', prix: '28 €' },
-      { nom: 'Biche ou canette', description: 'Noisette de biche grillée ou filet de canette grillé, purée de potimarrons aux lardons confits, pecorino, pakchoï, poire aux 4 épices, sauce vigneronne', prix: '28 €' },
-      { nom: 'Sablé « Petit Bateau »', description: 'Groseilles, vanille bourbon', prix: '10 €' },
-    ] as Plat[],
-  },
-};
-
-export const bonCadeau = 'Un chèque de valeur définie ou deux menus au choix, valable 6 mois sauf le samedi soir, à retirer au restaurant.';
+export const bonCadeau = 'Un chèque de valeur définie ou deux menus au choix, valable 6 mois sauf le samedi soir, à retirer au restaurant, paiement en espèces.';
 
 export const avis = {
   texte: 'Un cadre très agréable, un service au top et des plats succulents. Merci pour cette jolie découverte et à bientôt.',

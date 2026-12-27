@@ -4,18 +4,15 @@ import Parcelle from '../components/Parcelle.astro';
 import Etiquette from '../components/Etiquette.astro';
 import Tige from '../components/Tige.astro';
 import Appel from '../components/Appel.astro';
-import { site, lunch, menus, menuBase, desserts, ajouts, fromages, fetes } from '../data/site';
+import { site, lunch, menus, menuBase, desserts, ajouts, fromages, poisson, conditionsTable } from '../data/site';
 import assiette from '../assets/photos/11-plat-assiette-noire.webp';
 import bouchees from '../assets/photos/12-mises-en-bouche.webp';
 import entrees from '../assets/photos/20-entrees-assiettes.webp';
-import sapin from '../assets/photos/18-dessert-sapin-macarons.webp';
-import traiteur from '../assets/photos/19-traiteur-emporter.webp';
 const grands = menus.filter((m) => m.assiettes >= 3);
 const ancres = [
   { id: 'lunch', label: 'Lunch' },
   { id: 'menus', label: 'Menus' },
   { id: 'fromages', label: 'Fromages' },
-  ...(fetes.emporterOuvert ? [{ id: 'fetes', label: 'Fêtes' }] : []),
 ];
 ---
 <Base title="La carte · menus en assiettes · Carré d’herbes, Wépion" description="Lunch en 2 assiettes à 38&#160;€, menus en 3, 4 et 5 assiettes de 55 à 85&#160;€, accords mets et vins : la carte du Carré d’herbes à Wépion." page="carte">
@@ -43,7 +40,7 @@ const ancres = [
 
   <section id="menus" class="planche fond-creme" aria-labelledby="menus-titre">
     <div class="planche__tete">
-      <Etiquette rang="Rang 2">Les menus</Etiquette>
+      <Etiquette>Les menus</Etiquette>
       <h2 id="menus-titre" class="titre-2">Chaque assiette de plus ajoute une entrée</h2>
     </div>
     <table class="planche__tarifs">
@@ -65,9 +62,13 @@ const ancres = [
       <div class="planche__bloc">
         <h3 class="titre-3">Les assiettes du menu</h3>
         <ol class="assiettes">
-          {menuBase.map((p, i) => (
-            <li class="assiette"><span class="assiette__case" aria-hidden="true">{i + 1}</span><div><h4 class="assiette__nom">{p.nom}</h4><p class="assiette__desc">{p.description}</p></div></li>
-          ))}
+          <li class="assiette"><span class="assiette__case" aria-hidden="true">1</span><div><h4 class="assiette__nom">{menuBase[0].nom}</h4><p class="assiette__desc">{menuBase[0].description}</p></div></li>
+          <li class="assiette"><span class="assiette__case" aria-hidden="true">2</span><div><h4 class="assiette__nom">Plat au choix : {menuBase[1].nom} ou {poisson.nom}</h4>
+            <ul class="desserts">
+              <li><strong>{menuBase[1].nom}</strong> : {menuBase[1].description.charAt(0).toLowerCase() + menuBase[1].description.slice(1)}</li>
+              <li><strong>{poisson.nom}</strong> ({poisson.menu}) : {poisson.description.charAt(0).toLowerCase() + poisson.description.slice(1)}</li>
+            </ul>
+          </div></li>
           <li class="assiette"><span class="assiette__case" aria-hidden="true">3</span><div><h4 class="assiette__nom">Un dessert au choix</h4>
             <ul class="desserts">
               {desserts.map((d) => <li><strong>{d.nom}</strong>{d.description && <span> : {d.description.charAt(0).toLowerCase() + d.description.slice(1)}</span>}</li>)}
@@ -84,6 +85,7 @@ const ancres = [
         </ul>
       </div>
     </div>
+    <p class="planche__conditions">{conditionsTable}</p>
   </section>
 
   <section class="signatures fond-creme" aria-label="En cuisine">
@@ -96,26 +98,6 @@ const ancres = [
     <h2 id="fromages-titre" class="titre-3">{fromages.nom}</h2>
     <p>En supplément <span class="prix-texte">{fromages.supplement}</span> ou à la place du dessert <span class="prix-texte">{fromages.remplacement}</span>.</p>
   </section>
-
-  {fetes.emporterOuvert && (
-    <section id="fetes" class="fetes fond-vert" aria-labelledby="fetes-titre">
-      <div class="fetes__tete">
-        <Etiquette rang="Fêtes">À emporter</Etiquette>
-        <h2 id="fetes-titre" class="titre-2">{fetes.emporter.nom}</h2>
-        <p class="fetes__formules">{fetes.emporter.formules}.</p>
-        <p>{fetes.emporter.commande}</p>
-      </div>
-      <ul class="fetes__plats">
-        {fetes.emporter.plats.map((p) => (
-          <li class="ligne"><h3 class="ligne__nom">{p.nom}</h3><p class="ligne__desc">{p.description}</p><p class="ligne__prix">{p.prix}</p></li>
-        ))}
-      </ul>
-      <div class="fetes__photos">
-        <Parcelle src={sapin} alt="Dessert de fêtes : un sapin de macarons verts sous cloche de verre" widths={[320, 480, 640]} sizes="(min-width: 64rem) 20rem, 45vw" pos="50% 45%" />
-        <Parcelle src={traiteur} alt="Plats à emporter en barquettes" widths={[240, 400]} sizes="(min-width: 64rem) 14rem, 40vw" />
-      </div>
-    </section>
-  )}
 
   <Appel titre="Choisir son menu à table" texte={`Le nombre d’assiettes se décide sur place. ${site.reservationPhrase}`} fond="sauge" />
 </Base>
