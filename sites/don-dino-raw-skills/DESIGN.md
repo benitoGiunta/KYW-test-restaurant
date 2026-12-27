@@ -98,7 +98,7 @@ R7 sans objet : photos de plats et du lieu disponibles. Aucune icône SVG agrand
 - R7 Don't : picto primitif agrandi.
 - R8 Do : Yellowtail + Libre Franklin, 5 niveaux, ≥ 15 px, une seule échelle > 100 px par page.
 - R9 Do : encre / crème / bois, accent rouge, grain de bois, changements de section dessinés par le filet qui déborde.
-- R10 Do (phase 2) : entrée du trait, révélation du filet au défilement, interaction signature (le filet suit la ligne survolée de la carte), transition de page avec `view-transition-name` sur le h1, survols à 2 propriétés, tout coupé en reduced-motion.
+- R10 Do (fait en phase 2, voir ETAT.md ; transition `@view-transition` native) : entrée du trait, révélation du filet au défilement, interaction signature (le filet suit la ligne survolée de la carte), transition de page avec `view-transition-name` sur le h1, survols à 2 propriétés, tout coupé en reduced-motion.
 - R11 Do : 115 lignes → familles repliables (`details`), filtre par rubrique, sélection illustrée en tête, index collant en mobile, < 6 000 px mobile à l'ouverture.
 - R12 Do : chacun des 115 prix sur la ligne de son plat.
 - R13 Do : au moins 3 plats nommés avec prix sur l'accueil.

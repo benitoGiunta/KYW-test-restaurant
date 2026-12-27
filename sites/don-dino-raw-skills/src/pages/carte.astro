@@ -47,19 +47,42 @@ const ext = '<span class="ext" aria-hidden="true">↗</span><span class="sr">(no
       ))}
     </nav>
     <div class="familles">
+      <div class="filtre" data-filtre hidden>
+        <label class="filtre__label" for="filtre-plat">Chercher un plat ou un ingrédient</label>
+        <input class="filtre__champ" id="filtre-plat" type="search" autocomplete="off" spellcheck="false" />
+        <p class="filtre__etat" aria-live="polite"></p>
+      </div>
       {GROUPES.map((g) => g.ids.map((id) => {
         const r = parId[id];
         return (
           <details class="famille" id={id} open={id === 'pizzas'}>
             <summary class="famille__titre"><span>{r.categorie}</span><span class="famille__nb">{r.plats.length} plats</span></summary>
             <ul class="lignes lignes--carte">
-              {r.plats.map((p: any) => <Ligne nom={p.nom} valeur={euro(p.prix)} detail={p.description} />)}
+              {r.plats.map((p: any, i: number) => <Ligne nom={p.nom} valeur={euro(p.prix)} detail={p.description} i={i} />)}
             </ul>
           </details>
         );
       }))}
     </div>
   </div>
+
+  <script is:inline>
+    // Filtre de la carte (R11) : sans JS, le champ reste masqué et la carte complète s'affiche.
+    (function(){var box=document.querySelector('[data-filtre]');if(!box)return;box.hidden=false;
+    var champ=box.querySelector('input'),etat=box.querySelector('.filtre__etat'),fams=[].slice.call(document.querySelectorAll('.famille'));
+    var init=fams.map(function(f){return f.open;});
+    var norm=function(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
+    fams.forEach(function(f){[].forEach.call(f.querySelectorAll('.ligne'),function(l){l.dataset.t=norm(l.textContent);});});
+    champ.addEventListener('input',function(){var q=norm(champ.value.trim()),n=0;
+      fams.forEach(function(f,k){var m=0;[].forEach.call(f.querySelectorAll('.ligne'),function(l){var ok=!q||l.dataset.t.indexOf(q)>-1;l.hidden=!ok;if(ok)m++;});
+        f.hidden=q&&!m;f.open=q?m>0:init[k];n+=m;
+        var lien=document.querySelector('.index__lien[href="#'+f.id+'"]');if(lien)lien.classList.toggle('index__lien--vide',!!q&&!m);});
+      etat.textContent=!q?'':n?n+(n>1?' plats trouvés':' plat trouvé'):'Aucun plat ne correspond à « '+champ.value.trim()+' ». Essayez un autre mot.';
+      box.classList.toggle('filtre--vide',!!q&&!n);});
+    // Une ancre d'index ouvre sa rubrique.
+    var ouvre=function(){var f=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(f&&f.tagName==='DETAILS')f.open=true;};
+    addEventListener('hashchange',ouvre);ouvre();})();
+  </script>
 
   <section class="appel appel--clair" aria-labelledby="t-appel-carte">
     <h2 id="t-appel-carte" class="appel__titre">Vins français et italiens, boissons : la carte est sur place</h2>
