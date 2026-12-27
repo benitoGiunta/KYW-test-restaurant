@@ -1,0 +1,106 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import logo from '../assets/logo.png';
+import * as s from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const nav = [
+  { href: u('carte/'), label: 'La carte', id: 'carte' },
+  { href: u('maison/'), label: 'La maison', id: 'maison' },
+  { href: u('infos/'), label: 'Infos et accès', id: 'infos' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: s.nom,
+  servesCuisine: 'Brasserie',
+  telephone: s.telephone.international,
+  address: { '@type': 'PostalAddress', streetAddress: s.adresse.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: s.adresse.geo.lat, longitude: s.adresse.geo.lon },
+  acceptsReservations: s.reservation.url,
+  openingHoursSpecification: s.horaires.jsonLd,
+  sameAs: s.reseaux.map((r) => r.url),
+  url: new URL(base, Astro.site).href,
+};
+const fontCss = `@font-face{font-family:'Jost';font-style:normal;font-weight:300 600;font-display:swap;src:url(${base}fonts/jost-var.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url(${base}fonts/newsreader-400.woff2) format('woff2')}
+@font-face{font-family:'Jost Fallback';src:local('Arial'),local('Liberation Sans');size-adjust:95.7%;ascent-override:111.8%;descent-override:39.2%}
+@font-face{font-family:'Newsreader Fallback';src:local('Georgia'),local('Times New Roman');size-adjust:96%}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={s.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`Plaque ${s.nom} et salle de la brasserie`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#24221f" />
+  <link rel="icon" href={u('favicon.ico')} sizes="48x48" />
+  <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={u('fonts/jost-var.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/newsreader-400.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontCss}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={u()} aria-label={`${s.nom}, accueil`}>
+      <Image src={logo} alt="" width={132} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+        <li><a href={s.reservation.url} rel="noopener" target="_blank">Réserver<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span></a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label={`${s.nom} en bref`}>
+    <div class="pied__marque">
+      <p class="etiquette">Brasserie · {s.adresse.ville}</p>
+      <p class="pied__nom">{s.nom}</p>
+    </div>
+    <div class="pied__col">
+      <p><a href={s.adresse.carte} rel="noopener" target="_blank">{s.adresse.rue}<br />{s.adresse.ville}<span class="ext" aria-hidden="true">↗</span></a></p>
+      <p>{s.horaires.ligne}. Fermé {s.horaires.fermes}.</p>
+    </div>
+    <div class="pied__col">
+      <p><a href={s.telephone.lien}>{s.telephone.affiche}</a></p>
+      <p><a href={s.reservation.url} rel="noopener" target="_blank">Réserver en ligne<span class="ext" aria-hidden="true">↗</span></a></p>
+      <p>{s.reseaux.map((r, i) => <>{i > 0 && ' · '}<a href={r.url} rel="noopener" target="_blank">{r.nom}<span class="ext" aria-hidden="true">↗</span></a></>)}</p>
+    </div>
+    <nav class="pied__col" aria-label="Pages du site">
+      <ul>
+        <li><a href={u()}>Accueil</a></li>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>

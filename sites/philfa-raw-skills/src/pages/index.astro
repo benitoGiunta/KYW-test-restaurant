@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Sceau from '../components/Sceau.astro';
+import salle from '../assets/photos/03-salle-table-longue.jpg';
+import niches from '../assets/photos/07-table-niches-colorees.jpg';
+import * as s from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base page="accueil" title={`${s.nom} · brasserie rue de Marchovelette, Namur`} description={`${s.nom}, brasserie du centre de Namur : menu du moment, croquettes, tartare au couteau, gibier de saison. Réservation en ligne.`}>
+  <section class="scene" aria-labelledby="titre">
+    <Photo class="scene__photo" src={salle} alt="La salle en longueur de PhilFa : longue table claire, chaises ocre et suspensions cuivrées" sizes="(min-width: 900px) 56vw, 100vw" max={800} position="50% 60%" priority coin="gauche" />
+    <div class="plaque plaque--scene">
+      <p class="etiquette">Brasserie · depuis {s.frise[0].annee}</p>
+      <h1 id="titre" class="display">{s.nom}, brasserie rue de Marchovelette</h1>
+      <p class="scene__adresse">{s.adresse.rue}, {s.adresse.ville}</p>
+      <div class="scene__actions">
+        <a class="bouton" href={s.reservation.url} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span></a>
+        {s.gaultMillau && <a class="distinction" href={s.gaultMillau.url} rel="noopener" target="_blank"><strong>{s.gaultMillau.note}</strong> {s.gaultMillau.media} {s.gaultMillau.annee}<span class="ext" aria-hidden="true">↗</span></a>}
+      </div>
+      <Sceau taille={112} class="plaque__sceau" eager />
+    </div>
+  </section>
+
+  <section class="affiche" aria-labelledby="sig">
+    <div class="affiche__tete">
+      <p class="etiquette">À la carte</p>
+      <h2 id="sig" class="headline">Six assiettes qui font la maison</h2>
+      <p class="chapeau">{s.positionnement}.</p>
+    </div>
+    <ol class="affiche__liste">
+      {s.signatures.map((p) => (
+        <li>
+          <Sceau taille={40} />
+          <span class="affiche__nom">{p.nom}</span>
+          <span class="affiche__prix">{p.prix.map((x) => <span>{x.prix}{x.note && <small> {x.note}</small>}</span>)}</span>
+        </li>
+      ))}
+    </ol>
+    <a class="lien-fleche" href={`${base}carte/`}>Toute la carte, {s.nombreLignes} plats</a>
+  </section>
+
+  <section class="moment" aria-labelledby="moment">
+    <div class="plaque plaque--moment">
+      <div class="moment__tete">
+        <p class="etiquette">{s.menuDuMoment.rythme}</p>
+        <h2 id="moment" class="headline">{s.menuDuMoment.nom}</h2>
+        <ul class="moment__formules">
+          {s.menuDuMoment.formules.map((f) => <li><span class="moment__prix">{f.prix}</span> {f.note}</li>)}
+        </ul>
+      </div>
+      <div class="moment__etapes">
+        {s.menuDuMoment.etapes.map((e) => (
+          <div>
+            <h3 class="etiquette">{e.etape}</h3>
+            <ul>{e.choix.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="salle" aria-labelledby="salle">
+    <Photo class="salle__photo" src={niches} alt="Table pour deux sous quatre niches éclairées en bleu, magenta, rouge et vert" sizes="(min-width: 900px) 40vw, 90vw" max={720} />
+    <div class="salle__texte">
+      <p class="etiquette">Rue de Marchovelette</p>
+      <h2 class="headline">Une salle feutrée, une terrasse à l’avant</h2>
+      {s.capacite && <p class="chapeau">{s.capacite.salle} places en salle, {s.capacite.terrasse} en terrasse, au cœur de {s.adresse.ville.replace(/^\d+ /, '')}.</p>}
+      <p>{s.valeurs.map((v, i) => <>{i > 0 && ' · '}{v.charAt(0).toUpperCase() + v.slice(1)}</>)}</p>
+      <a class="lien-fleche" href={`${base}maison/`}>Entrer dans la maison</a>
+    </div>
+  </section>
+
+  <section class="fin" aria-label="Suite">
+    <p class="fin__texte">Avant de réserver, lisez la carte.</p>
+    <a class="bouton" href={`${base}carte/`}>Voir la carte</a>
+  </section>
+</Base>

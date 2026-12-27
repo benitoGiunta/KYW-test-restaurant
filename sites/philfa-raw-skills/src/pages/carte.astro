@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Sceau from '../components/Sceau.astro';
+import lampe from '../assets/photos/04-salle-lampe-table.jpg';
+import * as s from '../data/site';
+---
+<Base page="carte" title={`La carte · ${s.nom}, Namur`} description={`Carte de ${s.nom} : assiettes à partager, salades, poissons, viandes, plat végétarien, menu enfant et menu du moment, avec les prix.`}>
+  <section class="ouverture ouverture--carte" aria-labelledby="titre">
+    <div class="plaque plaque--titre">
+      <p class="etiquette">{s.nombreLignes} plats · 6 rubriques</p>
+      <h1 id="titre" class="display display--page">La carte</h1>
+    </div>
+    <p class="chapeau ouverture__chapeau">{s.positionnement}. Les plats marqués du sceau sont les classiques de la maison.</p>
+    <Photo class="ouverture__vignette" src={lampe} alt="Table dressée sous une lampe, la salle en arrière-plan" sizes="(min-width: 900px) 22vw, 40vw" max={360} position="50% 40%" />
+  </section>
+
+  <section class="vedette" aria-labelledby="moment">
+    <div class="plaque plaque--vedette">
+      <p class="etiquette">{s.menuDuMoment.rythme}</p>
+      <h2 id="moment" class="headline">{s.menuDuMoment.nom}</h2>
+      <p class="vedette__prix">{s.menuDuMoment.formules.map((f, i) => <>{i > 0 && ' · '}<strong>{f.prix}</strong> {f.note.toLowerCase()}</>)}</p>
+      <dl class="vedette__etapes">
+        {s.menuDuMoment.etapes.map((e) => <><dt class="etiquette">{e.etape}</dt><dd>{e.choix.join(' — ou — ')}</dd></>)}
+      </dl>
+    </div>
+  </section>
+
+  <div class="carte">
+    <nav class="carte__index" aria-label="Rubriques de la carte">
+      <ul>
+        {s.carte.map((r) => <li><a href={`#${r.id}`}><Sceau taille={24} />{r.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__rubriques">
+      {s.carte.map((r) => (
+        <section class="rubrique" id={r.id} aria-labelledby={`h-${r.id}`}>
+          <h2 id={`h-${r.id}`} class="rubrique__titre">{r.titre}</h2>
+          {r.sousTitre && <p class="etiquette">{r.sousTitre}</p>}
+          <ul class="plats">
+            {r.plats.map((p) => (
+              <li class:list={['plat', { 'plat--signature': p.signature }]}>
+                <p class="plat__nom">{p.signature && <Sceau taille={28} />}{p.nom}{p.signature && <span class="visually-hidden"> (classique de la maison)</span>}</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+                <p class="plat__prix">{p.prix.map((x) => <span>{x.prix}{x.note && <small> {x.note}</small>}</span>)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="fin" aria-label="Réserver">
+    <p class="fin__texte">Une table {s.horaires.jours}, midi ou soir.</p>
+    <a class="bouton" href={s.reservation.url} rel="noopener" target="_blank">Réserver une table<span class="ext" aria-hidden="true">↗</span></a>
+  </section>
+</Base>
