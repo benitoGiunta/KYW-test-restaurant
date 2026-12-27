@@ -1,6 +1,6 @@
 # Brasserie Edgard (« Mr Edgard ») — dossier client
 
-Recherche du 20/11/2026. Un fait non trouvé est écrit `inconnu`.
+Recherche du 20/11/2026, complétée le 27/12/2026 (avis, concurrence, réseaux). Un fait non trouvé est écrit `inconnu`.
 
 ## Site actuel
 - https://www.brasserieedgard.be : WordPress + Elementor, agence Link-Eat (pied de page). Titre : « Mr Edgard - Brasserie Restaurant à Saint-Servais (Namur) » (site, capture 20/11).
@@ -16,7 +16,7 @@ Recherche du 20/11/2026. Un fait non trouvé est écrit `inconnu`.
 
 ## Identité
 - Nom public : « Mr Edgard » / « Brasserie Edgard » ; baseline du site : « Votre Brasserie Restaurant à Namur ». BCE 0809.946.832, dénomination DAVST (restaurants.json).
-- Histoire, année d’ouverture, fondateurs : inconnu. Le site parle d’un « nouveau cadre contemporain ». Chef cité : « Titi » (cassolet) (à confirmer).
+- Histoire, année d’ouverture, fondateurs : inconnu (société DAVST constituée le 20/02/2009, busibee.be : ne pas en faire une année d’ouverture). Le site parle d’un « nouveau cadre contemporain ». Chef cité : « Titi » (cassolet) (à confirmer).
 - Cuisine : brasserie belge et française, carpaccios, croquettes, moules de Zélande, brochettes géantes, pâtes fraîches, burgers, crêperie et glacier.
 - Ambiance : salle en bois sculpté, banquettes cuir, baies cintrées, terrasse couverte, d’après les photos. Couverts : inconnu.
 
@@ -30,16 +30,21 @@ Recherche du 20/11/2026. Un fait non trouvé est écrit `inconnu`.
 - Réservation : Barestho (brasserieedgard.reservation.barestho.com). Groupes : formulaire. Emporter : supplément emballage 0,60 € (carte). Livraison : inconnu. Langues : français.
 
 ## Réputation
-Google : non vérifié. TripAligner relaie 4,3/5 sur 461 avis sans citer la source (à confirmer). Tripadvisor, Facebook inaccessibles. Extraits d’avis : aucun (aucun invention).
+Aucune note n’est affichée par le site client : `avis` reste `null` dans `donnees.json`.
+- Google : 4,2/5 sur 1 358 avis, relayé par Rankeat (https://rankeat.fr/restaurants/brasserie-mr-edgard-namur, consulté le 27/12/2026) (à confirmer).
+- TripAligner : 4,3/5 sur 461 avis, source de la note non indiquée (tripaligner.com, 27/12/2026) (à confirmer).
+- Tripadvisor, Facebook : inaccessibles. Extraits d’avis : aucun texte accessible, aucun inventé. Schlouk Map : aucun avis.
 
 ## Réseaux
 Facebook : https://www.facebook.com/brasserieedgardnamur/ (abonnés, dernier post : inconnu). Instagram, TikTok : aucun lien. Tripadvisor : lien sur le site.
 
 ## Presse
-Aucune mention ni distinction trouvée.
+Aucune mention ni distinction trouvée (recherches des 20/11 et 27/12/2026).
 
 ## Concurrence
-Non documentée (non recherchée, budget de réponses).
+- Brasserie Entre nous, Passage de la Gare, Namur : cuisine de pub sans prétention, Google 4,4/5 sur 302 avis (wanderlog.com, 27/12/2026).
+- Brasserie du Quai, rue du Quai 9 : cuisine traditionnelle et produits de la mer, grande terrasse au bord de la Meuse (guide.michelin.com, via WebSearch 27/12/2026).
+- Brasserie François, Namur : brasserie à décor parisien avec terrasse ; adresse contradictoire selon les fiches (place Saint-Aubain 3 ou rue du Président 42) (à confirmer, mapstr.com et exploremeuse.be).
 
 ## Ce qui manque
 Histoire, avis, abonnés, presse, boissons, couverts, parking : voir `manques` de `donnees.json`.

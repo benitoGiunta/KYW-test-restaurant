@@ -1,4 +1,4 @@
-# ETAT recherche-client brasserie-edgard (20/11/2026)
-Fait : site-actuel/ (capture, 6 pages HTML), photos/ (30 photos + 2 logos, index.json), donnees.json (71 plats, menus, lunch, groupes), dossier.md.
-Reste : avis Google/Tripadvisor, histoire, Instagram, boissons, concurrence (non recherchés). Hypothèses : adresse restaurants.json confirmée par le site ; e-mail restaurants.json repris avec réserve.
-Pièges : proxy instable (reprises), galerie 15 et 17 en 404.
+# ETAT recherche-client brasserie-edgard (27/12/2026)
+Fait : site-actuel/ (capture, pages HTML), photos/ (30 photos + 2 logos, index.json vérifié : fichiers et dimensions conformes), donnees.json (71 plats, menus, horaires), dossier.md complété (avis relayés, concurrence).
+Introuvable : histoire, extraits d'avis, Instagram, carte de boissons, presse, couverts, parking (voir `manques`).
+Pièges : proxy instable, galerie 15 et 17 en 404 ; avis Google tiers seulement (ne pas afficher) ; suggestions du 20/11 saisonnières.
