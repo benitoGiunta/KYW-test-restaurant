@@ -64,7 +64,7 @@ Matière : grain de bois léger (dégradés répétés) sur les fonds « bois »
 |---|---|---|
 | `trait-entree` | trait vert de 5 px qui part du bord gauche de l'écran et se relève en crosse sous la première lettre du h1 (tracé SVG repris du logo) | accueil, carte, maison, infos, 404 |
 | `filet-rouge` | filet rouge de 3 px qui part de la fin d'un titre ou d'un bloc et sort par le bord droit ; sert de changement de section (dépassement au lieu d'un trait plein largeur) | toutes |
-| `ligne-de-carte` | nom · filet rouge étiré · prix, en grille ; décliné pour les horaires et la fiche d'identité | accueil (plats nommés), carte, maison (fiche), infos (horaires) |
+| `ligne-de-carte` | nom · filet rouge étiré · prix, en grille ; décliné pour les horaires | accueil (plats nommés), carte, infos (horaires) |
 | `paraphe` | un mot manuscrit vert (« chez Dino », « la carte », « Dino », « à table », « perdu ? ») posé à cheval sur une photo ou un titre | une fois par page |
 | `cartouche` | le logo entier sur bande d'encre, trait vert à gauche et filet rouge à droite | en-tête de chaque page, pied |
 
@@ -125,3 +125,7 @@ Retenus (4) :
 - O9 Contraste d'échelle des titres : l'échelle extrême est réservée au h1 d'accueil.
 - O10 Côte à côte intérieur : le pizzaïolo (07) mérite une scène, pas une demi-colonne.
 - O11 Une section par espace : salle (640 px) trop petite, pas de terrasse photographiée.
+
+## Révision 1
+- La fiche « cinq lignes » de la page maison devient un court texte (revue F2-3).
+- Sous 700 px, l'en-tête se réduit au logo et au bouton après défilement ; de 700 à 899 px il tient sur une ligne (F1-1, F2-6).
