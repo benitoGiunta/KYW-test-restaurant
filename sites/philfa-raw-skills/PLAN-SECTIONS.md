@@ -33,7 +33,7 @@ Forme choisie selon la forme du contenu ; aucun motif trois fois de suite ; une 
 | # | Section | Forme | Motif | Fond |
 |---|---|---|---|---|
 | 1 | Ouverture | h1 sur plaque + photo terrasse 08 | plaque chevauchante | crème |
-| 2 | Horaires | jours ouverts identiques → **une phrase** (R15) + jours fermés ; pas de statut calculé (O8 écarté) | phrase en grand | crème |
+| 2 | Horaires | jours ouverts identiques → **une phrase** (R15) + jours fermés ; pas de statut calculé (O8 écarté) | phrase en grand | crème, placé dans l’ouverture sous la plaque (QA phase 3, R3) |
 | 3 | Accès | adresse, **plan stylisé** (R16) : rue de Marchovelette en SVG schématique, sceau à l'emplacement, façade 09 en petit | **Plan à sceau** (exclusive) | olive |
 | 4 | Réserver / contact | téléphone en très grand (**unique apparition du site**, R16), lien Barestho, réseaux | bloc d'appel | anthracite |
 

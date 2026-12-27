@@ -1,4 +1,4 @@
-# PhilFa · raw-skills · ETAT (fin de phase 2 sur 3, 27/12/2026)
+# PhilFa · raw-skills · ETAT (terminé, phase 3 sur 3, 27/12/2026)
 
 ## Fait
 - Direction (`DIRECTION.md`) : audit observations / hypothèses, 3 directions sur objets réels (plaque-enseigne et sceau ; quatre niches lumineuses ; guéridon à spiritueux), choix motivé : **« La plaque et le sceau »** (objet : `photos/13-logo-restaurant.png`, enseigne sur `09-facade.jpg`).
@@ -24,18 +24,11 @@
 - Corrections : débordement horizontal de la carte à 390 (989 px : grille `minmax(0, 1fr)` sur `.carte`, `.carte__rubriques`, `dl` du menu), `overflow-x: clip` sur html/body (plaques inclinées), vignette de la carte à 250 px (R18 : h1 à 468 px à 1440, maison 498, infos 361, 404 398). R4 : h1 accueil 120 px à 1440.
 - **R19** : `verifier-livraison.mjs` contrôle en plus la taille réelle d'og.png (1200×630), la 404 de marque et la présence d'une seule plaque de titre partagée par page ; build + vérification verts.
 
-## Reste (phase 3)
-- Shoot complet (agent captures), puis CONTROLE.md (tableau R1 à R20 avec preuves) et relecture R20.
-- À regarder sur captures : premier écran 1440×900 (R3, vides), transition image par image (les captures Playwright de la transition sont peu fiables en headless : les images 90/200/330/480 ms ne montrent pas de superposition), état « posé » des plaques sur les captures pleine page (le shoot doit défiler à la molette pour déclencher l'IntersectionObserver).
-- Skills Refero, web-typography, Modern Web Guidance non téléchargées (budget) : non appliquées.
+## Fait en phase 3 (QA)
+- Contrôle R1 à R20 (`CONTROLE.md`), rapport (`RAPPORT.md`), corrections listées en R20, build et R19 verts.
 
-## Reste de la phase 1 (historique)
-- **Aucune capture ni QA navigateur faite** : vérifier R3 (premier écran 1440×900 : scène plaque + photo, vides), R4 (h1 accueil ≥ 88 px : `--t-display` vaut ~7,5 rem à 1440, à mesurer), R17 (390×844 : photo 46svh + plaque remontée ; vérifier que le bouton Réserver tient dans le premier écran), R18, débordements à 390 (nom de plat long + prix, liste d'affiche).
-- R10 mouvement : séquence d'entrée (plaque qui se pose en rotation), révélation au défilement des plaques, interaction signature (sceau), transition de page avec `view-transition-name` sur la plaque du h1, survols (déjà 2 propriétés sur boutons, liens, nav, pied : à mesurer), reduced-motion.
-- Index de carte : suivi de lecture (rubrique active) en JS progressif.
-- Skills non téléchargées en phase 1 (budget de réponses) : Refero, web-typography, Modern Web Guidance, Emil Kowalski ; à appliquer en phase 2.
-- CONTROLE.md (tableau R1 à R20) et relecture R20 : phase 3.
-- Relire l'en-tête mobile : 4 liens dans la nav défilante + logo (vérifier l'indice de défilement R17).
+## Reste
+- Transition de page à revoir image par image sur un vrai navigateur ; arbitrer la 4e valeur de fond (olive sombre).
 
 ## Décisions et hypothèses
 - Concept : « PhilFa signe sa façade d'une plaque verte posée de biais et d'un sceau de couverts ; le site est fait de ces plaques. »
