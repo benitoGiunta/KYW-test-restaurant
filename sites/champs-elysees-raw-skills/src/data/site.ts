@@ -15,7 +15,7 @@ const heure = (h: string) => {
   const [hh, mm] = h.split(':');
   return `${Number(hh)}${nbsp}h${mm && mm !== '00' ? ' ' + mm : ''}`;
 };
-export const plage = (p: string) => p.split('-').map(heure).join(' – ');
+export const plage = (p: string) => p.split('-').map(heure).join(' – ').replace(/ /g, '\u00a0');
 
 export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 export const horaires = jours.map((j) => ({ jour: j, plage: (d.horaires as Record<string, string | null>)[j] }));

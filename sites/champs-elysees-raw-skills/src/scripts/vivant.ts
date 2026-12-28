@@ -70,7 +70,7 @@ if (filtre) {
   const champ = filtre.querySelector('input') as HTMLInputElement;
   const sortie = filtre.querySelector('output') as HTMLOutputElement;
   const vide = document.querySelector<HTMLElement>('.familles .vide');
-  const norm = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const norm = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
   const fams = [...document.querySelectorAll<HTMLDetailsElement>('.famille')];
   const ouvertes = fams.map((f) => f.open);
   const titres = fams.map((f) => norm(f.querySelector('h2')?.textContent || ''));
