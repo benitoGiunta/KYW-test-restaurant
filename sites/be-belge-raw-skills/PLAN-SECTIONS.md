@@ -23,7 +23,7 @@ Composants de l'objet : **Plaque** (cartouche acier à 4 vis), **Tôle** (champ 
 |---|---|---|---|---|
 | 1 | Ouverture | h1 + citation du site | Photo `07` enseigne **entière**, h1 en surimpression basse | Acier sombre |
 | 2 | Grande citation (forme exclusive) | phrase d'accueil du site, unique | Citation géante entre points de suite | Crème |
-| 3 | Les espaces | salle, cheminée, terrasse, bar (4 photos) | **Une section par espace** (O11), photos en alternance, étiquettes Vis | Pierre / crème |
+| 3 | Les espaces | salle, banquette, buffet (3 photos) | **Galerie de trois plaques-étiquettes** en colonnes décalées (une seule section, repères vissés 1 à 3) ; une colonne sous 900 px | Pierre |
 | 4 | Fin de page | Privatiser : appeler / écrire | Plaque CTA | Acier |
 
 ## Infos (`/infos/`)

@@ -1,4 +1,4 @@
-# ETAT · be-belge · raw-skills · fin de phase 2 (28/12/2026)
+# ETAT · be-belge · raw-skills · fin de phase 3 (28/12/2026)
 
 ## Fait en phase 1 (rappel)
 - Direction « La plaque et la tôle » (enseigne `07-enseigne.jpg`), DESIGN.md, PLAN-SECTIONS.md, 4 pages + 404, données depuis `src/data.ts`, R19 complet.
@@ -20,11 +20,12 @@
 - Emil Kowalski (emilkowalski/skills @ 3ee2f06) téléchargé dans `~/.claude/skills/` et appliqué : courbes `--sortie` (0.23, 1, 0.32, 1) et `--glisse` (0.77, 0, 0.175, 1), propriétés nommées dans chaque transition, pas de `scale(0)` ni de `ease-in`, pas de stagger sur l'UI répétée.
 - Build OK (`scripts/q.sh be-belge-raw-skills-build node scripts/build-site.mjs sites/be-belge-raw-skills`) ; `verifier-livraison.mjs` : R19 complet, polices 41,6 Ko.
 
-## Reste (phase 3)
-- Shoot complet (agent captures), puis QA de la section C : R3 (vide du premier écran à 1440×900), R5, contrastes, axe, clavier, et R20 avec la relecture composant par composant. Écrire CONTROLE.md.
-- Sur l'accueil, la lampe ne se voit que sur les bords de tôle visibles autour de la fenêtre photo, c'est-à-dire sur une bande étroite. Elle se voit bien sur les bandes « dehors », « heures », « ardoise » et sur l'ouverture de Maison. À juger en phase 3 : élargir la tôle visible du héros ou laisser tel quel.
-- Vérifier visuellement la transition de page dans un vrai navigateur. La navigation a été testée sans erreur, mais la morphose n'a pas été vue image par image.
-- `pnpm index` non lancé (`dist/index.html` partagé, laissé à la session mère).
+## Fait en phase 3
+- QA et corrections : voir `RAPPORT.md` et `CONTROLE.md`. Build final OK.
+
+## Reste
+- R8 : consolider l'échelle typographique (5 niveaux).
+- `pnpm index` non lancé (`dist/index.html` partagé, laissé à la session mère) ; aucune publication.
 
 ## Décisions et hypothèses
 - Phase 1, toujours valables : Menu du Chef présenté en deux états selon la date de build, pas de statut ouvert/fermé (R14), aucune photo de plat (R7, système typographique), pied du restaurant en `<section>`.
