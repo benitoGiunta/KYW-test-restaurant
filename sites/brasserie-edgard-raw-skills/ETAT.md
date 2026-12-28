@@ -1,4 +1,4 @@
-# ETAT · brasserie-edgard-raw-skills · fin de phase 2 (28/12/2026)
+# ETAT · brasserie-edgard-raw-skills · fin de phase 3 (28/12/2026)
 
 ## Fait en phase 1 (rappel)
 DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; pages accueil, carte, maison, infos, 404 ; données depuis donnees.json ; livraison R19 (og 1200×630, favicons, canonical, JSON-LD, polices 41,3 Ko, AVIF/WebP) ; `verifier-livraison.mjs`.
@@ -17,11 +17,12 @@ DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; pages accueil, carte, maison, infos,
 - 404 : « son chemin. » (deux-points orphelin retiré).
 - Build `scripts/q.sh brasserie-edgard-raw-skills-build node scripts/build-site.mjs sites/brasserie-edgard-raw-skills` : OK ; `verifier-livraison.mjs` : OK.
 
-## Reste (phase 3)
-- QA complète par l'agent « captures » (non lancée ici) : relire en particulier la transition de page image par image, la scène d'accueil à 1440 (le panneau de texte en bois forme maintenant un bloc plus court au-dessus de la façade : juger s'il faut l'allonger ou le fondre), et la carte en 390 (hauteur, index collant sous l'en-tête).
-- CONTROLE.md : tableau R1 à R20 avec preuves, relecture R20.
-- `DESIGN.md` : lint / export `@google/design.md` non lancés.
-- `pnpm index` laissé à la session mère.
+## Fait en phase 3
+- QA, contrôle R1 à R20 (`CONTROLE.md`), corrections (`RAPPORT.md`), build et `verifier-livraison.mjs` OK.
+
+## Reste
+- `pnpm index` et publication : session mère.
+- Export CSS `@google/design.md` non lancé (lint seulement).
 
 ## Décisions et hypothèses
 - Transitions entre documents natives plutôt qu'Astro ClientRouter : aucun JS, et les entrées CSS rejouent à chaque page. Navigateurs sans support : navigation normale.

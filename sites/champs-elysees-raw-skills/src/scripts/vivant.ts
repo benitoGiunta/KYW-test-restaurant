@@ -27,7 +27,9 @@ if (index) {
   const ol = index.querySelector('ol') as HTMLOListElement;
   const liens = [...index.querySelectorAll<HTMLAnchorElement>('a')];
   const familles = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))) as HTMLDetailsElement | null);
-  liens.forEach((a, i) => a.addEventListener('click', () => { const f = familles[i]; if (f) { f.hidden = false; f.open = true; } }));
+  // En deux colonnes, deux rubriques partagent le même haut : la première l'emporte, sauf celle qu'on a cliquée.
+  let choisi = -1;
+  liens.forEach((a, i) => a.addEventListener('click', () => { const f = familles[i]; choisi = i; if (f) { f.hidden = false; f.open = true; } }));
   // Vedettes : le lien vers la famille l'ouvre.
   document.querySelectorAll<HTMLAnchorElement>('.vedettes a').forEach((a) => a.addEventListener('click', () => {
     const f = familles.find((x) => x && `#${x.id}` === a.hash); if (f) { f.hidden = false; f.open = true; }
@@ -38,7 +40,14 @@ if (index) {
     attente = false;
     const ligne = index.getBoundingClientRect().bottom + 32;
     let k = -1;
-    familles.forEach((f, i) => { if (f && !f.hidden && f.getBoundingClientRect().top <= ligne) k = i; });
+    let haut = -Infinity;
+    familles.forEach((f, i) => {
+      if (!f || f.hidden) return;
+      const top = f.getBoundingClientRect().top;
+      if (top <= ligne && top > haut + 1) { k = i; haut = top; }
+    });
+    const clic = familles[choisi];
+    if (clic && !clic.hidden && Math.abs(clic.getBoundingClientRect().top - haut) <= 1) k = choisi;
     if (k === courant) return;
     courant = k;
     liens.forEach((a, i) => {
@@ -79,6 +88,6 @@ if (filtre) {
       if (q) n += m;
     });
     if (vide) vide.hidden = !q || n > 0;
-    sortie.textContent = q ? (n ? `${n} ligne${n > 1 ? 's' : ''} sur la carte` : '') : '';
+    sortie.textContent = q ? (n ? `${n} résultat${n > 1 ? 's' : ''} sur la carte` : '') : '';
   });
 }

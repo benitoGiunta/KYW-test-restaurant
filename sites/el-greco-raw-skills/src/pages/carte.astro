@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { familles, vedette, signatures, prix, telLien, telAffiche } from '../data';
+const cuisine = familles.filter((f) => f.groupe === 'cuisine'); // R11 : 3 familles ouvertes, < 6 000 px en mobile
 const nbLignes = familles.reduce((s, f) => s + f.plats.length, 0);
 ---
 <Base title="La carte · El Greco, restaurant grec à Bouge" description="La carte d’El Greco : crèmes grecques, mezze, spécialités, grillades d’Angus et d’agneau, cocktails, apéritifs et vins grecs, avec tous les prix." page="carte">
@@ -31,12 +32,13 @@ const nbLignes = familles.reduce((s, f) => s + f.plats.length, 0);
     <div class="carte__corps">
       <nav class="index" aria-label="Familles de la carte">
         <ul>
+          <li class="index__touche" aria-hidden="true"></li>
           {familles.map((f) => <li data-groupe={f.groupe}><a href={`#${f.id}`}><span class="touche touche--petite" aria-hidden="true"></span>{f.titre}</a></li>)}
         </ul>
       </nav>
       <div class="familles">
         {familles.map((f) => (
-          <details class="famille" id={f.id} data-groupe={f.groupe} open={f.groupe === 'cuisine' ? true : undefined}>
+          <details class="famille" id={f.id} data-groupe={f.groupe} open={cuisine.indexOf(f) > -1 && cuisine.indexOf(f) < 3 ? true : undefined}>
             <summary><span class="famille__titre">{f.titre}</span><span class="famille__nb">{f.plats.length} {f.plats.length > 1 ? 'choix' : 'choix'}</span></summary>
             <ul class="lignes">
               {f.plats.map((p) => (

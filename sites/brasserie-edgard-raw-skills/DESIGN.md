@@ -8,7 +8,7 @@ colors:
   encre: "#233d4d"
   framboise: "#a8123f"
 typography:
-  affiche: { fontFamily: Jost, fontWeight: 500-600, note: "capitales géométriques du logo" }
+  affiche: { fontFamily: Jost, fontWeight: 600, note: "capitales géométriques du logo" }
   lecture: { fontFamily: Newsreader, fontWeight: 400 }
 ---
 # DESIGN.md · Brasserie Edgard · raw-skills
