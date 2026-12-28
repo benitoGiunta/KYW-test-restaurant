@@ -64,7 +64,7 @@ Restaurant grec familial de Bouge (rue de Sardanson 22), « depuis 1986 » selon
 - Typographie : voix d'affiche Instrument Serif italique (écho de l'italique manuscrite du logo, `site-actuel/desktop-haut.png`) pour les titres et noms de plats vedettes ; voix de lecture Figtree (linéale humaniste) pour la carte et le texte. 5 niveaux : affiche, titre, sous-titre, lecture, étiquette.
 - Couleur : chaux (fond clair), marine (fond sombre), eau (fond lavé) ; accent unique bleu lavis pour les boutons et les marques.
 - Espacement : sections à 8rem / 4rem, gouttière `clamp(1.25rem, 5vw, 5rem)`.
-- Imagerie : aucune photo (R7) ; le lavis réel est la seule image, à sa taille native ou agrandi en masque (texture d'eau assumée).
+- Imagerie : aucune photo (R7) ; le lavis du logo est la seule image. Depuis la révision 1 : matière refaite à 2425 px (1400 px sous 60rem) par `outils/lavis.py` à partir de la silhouette et des tons d'origine (`outils/lavis-source.webp`), bords en poils et grain synthétisés ; le petit fichier (`lavis-logo.webp`, 485 px) ne sert qu'aux marques d'en-tête et de pied.
 - Hiérarchie : un geste de lavis fort par écran, jamais deux scènes extrêmes sur la même page.
 
 ## Colors
@@ -138,3 +138,9 @@ Retenus (4) :
 - O6 grille des tarifs : pas de formule ni prix fixe (menus vides).
 - O8 horaires en image : horaires contradictoires (R14).
 - O9 contraste d'échelle des titres : ferait concurrence au Fond de lavis, déjà porteur des titres.
+
+## Révision 1 (décisions)
+- Accueil : plus de touche de lavis au-dessus des cinq plats (lue comme une image manquante) ; grille 2 + 3 à filets marine, sans décalage.
+- Venir : plus de plan dessiné (rue et direction non attestées) ; adresse en affiche et lien OpenStreetMap.
+- Carte : R11 ouvre aussi Grillades et Poissons (environ 6 000 px à 390 px, seuil dépassé de peu) ; accompagnements sous quatre familles.
+- Mobile : la rangée des pages défile avec la page, seule la barre marque + Réserver reste collée (54 px).

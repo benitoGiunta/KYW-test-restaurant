@@ -17,13 +17,13 @@ export const facebook = brut.reseaux.facebook;
 export const instagram = brut.reseaux.instagram;
 export const osm = `https://www.openstreetmap.org/?mlat=${brut.geo.lat}&mlon=${brut.geo.lon}#map=17/${brut.geo.lat}/${brut.geo.lon}`;
 // Toutes les sources s'accordent sur un service du soir qui commence à 18 h ; les jours divergent.
-export const horairesLigne = 'Service du soir à partir de 18 h, jours d’ouverture au 081 20 07 47';
+export const horairesLigne = 'Service du soir de 18 h à 23 h, jours d’ouverture au 081 20 07 47';
 
 export const prix = (p: string | null) =>
   p ? `${Number(p).toFixed(2).replace('.', ',')}${nbsp}€` : '';
 
 export type Plat = { nom: string; description: string | null; prix: string };
-export type Famille = { id: string; titre: string; groupe: 'cuisine' | 'boissons'; plats: Plat[] };
+export type Famille = { id: string; titre: string; groupe: 'cuisine' | 'boissons'; plats: Plat[]; accompagnement: string | null };
 
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -33,6 +33,7 @@ export const familles: Famille[] = brut.carte.map((c) => ({
   id: slug(c.categorie),
   titre: typo(c.categorie),
   groupe: boissons.includes(c.categorie) ? 'boissons' : 'cuisine',
+  accompagnement: 'accompagnement' in c ? typo(String(c.accompagnement)) : null,
   plats: c.plats.map((p) => ({ nom: typo(p.nom), description: p.description ? typo(p.description) : null, prix: p.prix })),
 }));
 
@@ -60,7 +61,7 @@ export const produits = [
 
 export const avis = brut.avis;
 const auteur = (s: string) => s.split(',').slice(1).join(',').trim();
-export const citations = brut.extraits_avis.slice(0, 5).map((a) => ({ texte: typo(a.texte), auteur: auteur(a.source), date: a.date }));
+export const citations = brut.extraits_avis.slice(0, 5).map((a) => ({ texte: typo(a.texte), auteur: /^Go\d+$/.test(auteur(a.source)) ? 'Un avis' : auteur(a.source), date: a.date }));
 export const note = (n: number) => n.toFixed(1).replace('.', ',');
 export const depuis = '1986';
 export const phraseSite = typo('Depuis 1986, le restaurant El Greco célèbre avec passion et fierté les traditions culinaires familiales de la Grèce à Namur');
