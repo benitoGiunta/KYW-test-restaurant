@@ -105,8 +105,8 @@ Affichage maximal = largeur source / 1,5 : 533 px pour les 800 px, 1706 px pour 
 
 | Photo | Qualité | Emplacement | Taille max affichée |
 |---|---|---|---|
-| 08-casserole-vapeur | 5 | **héros accueil**, grand médaillon | 520 px |
-| 07-plat-frites | 5 | **héros carte**, médaillon | 440 px |
+| 08-casserole-vapeur | 5 | non affichée (révision 1 : moules absentes de la carte) | — |
+| 07-plat-frites | 5 | **héros accueil** (520 px) et héros carte (440 px) | 520 px |
 | 01-facade | 5 | **héros infos**, médaillon (adresse lisible à côté) | 480 px |
 | 02-salle-fenetre | 5 | **héros maison**, médaillon | 480 px |
 | 09-biere-pression | 5 | carte, tête de la famille bières (médaillon étroit) ; accueil, médaillon latéral | 300 px |
@@ -128,7 +128,7 @@ Aucune photo n'est héros sur deux pages. R7 sans objet (photos de plats et de l
 - **R3** Do : premier écran 1440 × 900 rempli, h1 en surimpression sur le médaillon. Don't : demi-écran vide.
 - **R4** Do : h1 ≥ 88 px, phrase « quoi + où », plus gros élément du premier écran.
 - **R5** Do : meilleures photos en grand, srcset jusqu'à la largeur native, affichage ≤ source / 1,5. Don't : filet autour d'une photo, même héros sur deux pages.
-- **R6** Do : le produit (casserole fumante) en couleur dans le premier écran de l'accueil.
+- **R6** Do : le produit (assiette en sauce, 07) en couleur dans le premier écran de l'accueil.
 - **R7** Don't : icône SVG primitive agrandie ; au plus 6 pictos.
 - **R8** Do : Bricolage 800 + Newsreader 400, ≥ 15 px, AA, 5 niveaux, un seul effet > 100 px par page. Don't : prix plus grand que le nom du plat.
 - **R9** Do : 3 fonds, 1 accent cognac, ≥ 2 changements de fond sur l'accueil, matière banquette. Don't : filet systématique entre sections (la frise dessine les changements).
