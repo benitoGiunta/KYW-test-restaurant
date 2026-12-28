@@ -7,7 +7,7 @@ const nbsp = '\u00a0';
 export const prix = (p: string | null | undefined): string => {
   if (!p) return '';
   if (!/\d/.test(p)) return p; // « Prix du jour »
-  return p.replace(/(\d+,\d{2})/g, `$1${nbsp}€`);
+  return p.replace(/(\d+,\d{2})/g, `$1${nbsp}€`).replace(/(\d+) (pcs?) /g, `$1${nbsp}$2${nbsp}`);
 };
 
 /** « 11:00-22:00 » → « 11 h – 22 h ». */

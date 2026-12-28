@@ -28,6 +28,10 @@ if (index) {
   const liens = [...index.querySelectorAll<HTMLAnchorElement>('a')];
   const familles = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))) as HTMLDetailsElement | null);
   liens.forEach((a, i) => a.addEventListener('click', () => { const f = familles[i]; if (f) { f.hidden = false; f.open = true; } }));
+  // Vedettes : le lien vers la famille l'ouvre.
+  document.querySelectorAll<HTMLAnchorElement>('.vedettes a').forEach((a) => a.addEventListener('click', () => {
+    const f = familles.find((x) => x && `#${x.id}` === a.hash); if (f) { f.hidden = false; f.open = true; }
+  }));
   let courant = -2;
   let attente = false;
   const maj = () => {
@@ -44,7 +48,7 @@ if (index) {
     if (k >= 0) {
       const a = liens[k];
       ol.scrollTo({ left: a.offsetLeft - (ol.clientWidth - a.offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
-    }
+    } else ol.scrollTo({ left: 0 });
   };
   addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
   maj();

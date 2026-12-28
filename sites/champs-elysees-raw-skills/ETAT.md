@@ -1,4 +1,4 @@
-# ETAT · champs-elysees-raw-skills · fin de phase 2 (27/12/2026)
+# ETAT · champs-elysees-raw-skills · fin de phase 3 (28/12/2026)
 
 ## Fait (phase 1)
 - Skills du harnais et socle D installés au niveau utilisateur ; `DIRECTION.md`, `DESIGN.md`, `PLAN-SECTIONS.md`.
@@ -19,12 +19,10 @@
 - Build OK (`scripts/q.sh champs-elysees-raw-skills-build node scripts/build-site.mjs sites/champs-elysees-raw-skills`) ; `verifier-livraison.mjs` : 5 pages, polices 43 Ko, 0 écart.
 - Contrôle ciblé Playwright (script hors dépôt) : 390 et 1440, aucun débordement ; à 390 logo, médaillon et bouton dans le premier écran de chaque page (h1 accueil 403-580 px) ; h1 intérieurs à 162-195 px du haut à 1440 ; 97 liens survolés, 95 à ≥ 2 propriétés, les 2 restants changent d'une passe à l'autre (survol forcé sous l'en-tête collant, vérifié à la main sur le bouton de fin de carte : translate + fond) ; filtre « croquette » 5 lignes / 3 rubriques ; reduced motion : aucun clip, pas de view-transition-name ; 0 erreur console.
 
-## Reste (phase 3)
-- Captures image par image de la transition de page (R10) et relecture R20 composant par composant à 1440 et 390.
-- Captures pleine page : défiler à la molette avant capture, sinon les médaillons sous le pli restent fermés (état `html.motion` sans `.vu`).
-- Carte : re-mesurer la hauteur mobile à l'ouverture (< 6 000 px) ; R15 (vedettes reprises dans leur famille).
-- Accueil : R3 (vides > 200 px dans les colonnes latérales à 1440), lisibilité du h1 sur la photo.
-- `CONTROLE.md` (tableau R1 à R20 avec preuves).
+## Phase 3 (QA) : terminée
+- `CONTROLE.md` et `RAPPORT.md` écrits ; corrections listées dans CONTROLE (R20). Carte : une seule famille ouverte, vedettes sans prix.
+- Reste possible : R15 (adresse sur Infos, « 1984 » sur Maison), entrée de l'accueil non revue image par image.
+- Piège : l'en-tête fait 98 px (1440) et 106 px (390) ; `.index { top }` doit le suivre.
 
 ## Décisions et hypothèses
 - View transitions entre documents plutôt que ClientRouter d'Astro : aucune dépendance, pas de script de routage, repli natif (navigation normale) hors Chromium.

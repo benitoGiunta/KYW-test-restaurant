@@ -86,7 +86,7 @@ Logos `11`, `12` : en-tête (logo long crème sur acier), icônes. Ratios : 4:3 
 - **R7** Do : système typographique pour les plats. Don't : icône SVG primitive agrandie.
 - **R8** Do : Fraunces italique + Jost, corps ≥ 15 px, un seul effet > 100 px par page.
 - **R9** Do : 3 fonds (crème, pierre, tôle) + 1 accent violet, matière perforée. Don't : filet systématique entre sections.
-- **R10** (phase 2) : entrée, révélation liée à la tôle, interaction signature (les trous s'allument), transition à élément partagé sur la plaque du h1 ; survols à 2 propriétés ; reduced-motion.
+- **R10** Do (fait en phase 2) : entrée = photo qui se pose (scale 1,07 → 1), plaque du h1 qui monte (32 px), puis ses 4 vis qui se serrent (rotation −220°, décalées de 80 ms) ; révélation = la lumière balaie une fois les trous de chaque tôle à son entrée (masque en dégradé, 1,5 s) ; signature = la lampe derrière la tôle (le pointeur allume les trous dans un rayon de 150 px, pointeur fin seulement) ; transition de page = `@view-transition` avec la plaque du h1 en élément partagé (`titre-page`, 560 ms, ancien contenu effacé en 180 ms avant l'arrivée du nouveau : jamais deux titres superposés) ; survols à 2 propriétés au moins sur tous les liens (forme + couleur, flèche ↗ qui se décale, vis d'un quart de tour sur les plaques d'appel). Tout est coupé sous `prefers-reduced-motion`, aucune boucle. Don't : `scale(0)`, `ease-in`, `transition: all`, contenu caché avant animation.
 - **R11** Do : carte < 15 lignes → une seule ardoise, 3 niveaux, rubriques insécables, sans sous-navigation.
 - **R12** Do : 57 €, 72 €, 28 €, 35 €, +7 €, +4 € sur la ligne de leur plat.
 - **R13** Do : l'accueil nomme 3 plats et les 2 menus.

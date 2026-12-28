@@ -1,23 +1,32 @@
-# ETAT · be-belge · raw-skills · fin de phase 1 (27/12/2026)
+# ETAT · be-belge · raw-skills · fin de phase 2 (28/12/2026)
 
-## Fait
-- Direction « La plaque et la tôle » : l'enseigne d'acier vissée sur tôle perforée (`07-enseigne.jpg`) devient le système (DIRECTION.md : audit, 3 directions, choix motivé).
-- DESIGN.md : principes, palette du lieu avec fichiers (R9), deux voix (Fraunces 600 italique + Jost 400/500, R8), composants R1 (Plaque, Tôle, Suite, Vis) et leurs pages, table photo → emplacement (R5–R7), R1–R20 en Do's and Don'ts, « Outils raw-skills » (retenus : O2 adapté, O6, O7, O8, O11). Lint `@google/design.md` : 0 erreur, 1 avertissement (`fontStyle` non reconnu, gardé volontairement). Export en variables CSS : `src/styles/design-tokens.css` (référence ; `site.css` porte les mêmes valeurs).
-- PLAN-SECTIONS.md : motifs par page, forme exclusive par page, R11 (carte < 15 lignes → ardoise unique sans sous-navigation), R13, R15, R16.
-- Pages : accueil (scène pleine page tôle + photo `01` + plaque du h1), carte (ardoise d'acier, 3 niveaux), maison (enseigne entière, grande citation, une section par espace), infos (grille des heures perforée, plan stylisé SVG, numéro en très grand une seule fois), 404 de marque.
-- Données : `src/data.ts` importe `data/restaurants/be-belge/donnees.json` ; tous les prix présents sur la carte (57, 72, 28, 35, +7, +4 €).
+## Fait en phase 1 (rappel)
+- Direction « La plaque et la tôle » (enseigne `07-enseigne.jpg`), DESIGN.md, PLAN-SECTIONS.md, 4 pages + 404, données depuis `src/data.ts`, R19 complet.
+
+## Fait en phase 2
+- **R10, mouvement** (`src/styles/site.css`, bloc « MOUVEMENT » ; `src/scripts/mouvement.ts`) :
+  - entrée en CSS, transform seul : photo de tête 1,07 → 1, plaque du h1 qui monte, puis ses 4 vis qui se serrent. Le h1 n'est jamais caché (LCP).
+  - révélation : `.tole.allumee::before`, la lumière balaie une fois les trous en laiton. Posé par IntersectionObserver sur chaque `.tole` et sur `.pied__tole`.
+  - signature : « la lampe derrière la tôle ». `--mx`/`--my` sont écrits sur la tôle survolée (jamais sur `<html>`), throttlés par rAF, pour `hover: hover` et `pointer: fine` seulement.
+  - transition de page : `@view-transition` avec `titre-page` en élément partagé (la Plaque du h1, classe `plaque--tete`), 560 ms. L'ancien contenu sort en 180 ms, le nouveau entre après 240 ms. L'en-tête reste fixe (`view-transition-name: entete`). Quand on arrive par une view transition, l'entrée est coupée (`pagereveal` → `html.vt-arrivee`, script inline en tête).
+  - survols : au moins 2 propriétés sur tous les liens. Mesuré sur 86 liens des 5 pages à 1440 : 0 insuffisant (le lien de nav courant gagne la couleur). Flèche ↗ décalée sur les boutons, `:active` à 0,97, vis d'un quart de tour au survol des plaques d'appel. Pied KYW non touché.
+  - reduced motion : animations et transitions à `none`, calque lumière `display: none`, script inactif. Mesuré : plaque sans animation ni transform.
+- **R16** : le « Réserver » de l'en-tête s'efface (visibility + opacité, place gardée) tant qu'un appel principal `[data-cta]` est à l'écran (héros de l'accueil, plaques d'appel). Mesuré : un seul bouton plein à l'écran, en haut comme en bas de chaque page, aux 4 tailles. Numéro en très grand une seule fois (Infos). En-tête sticky avec le logo réel. Restaurant à table : pas de CTA collant mobile.
+- **R17, R18**, mesurés par script Playwright à 1440×900, 1280×720, 390×844 et 360×740 :
+  - aucun débordement horizontal ; aucun h1 coupé au pli ;
+  - accueil à 390 : logo en bas à 40 px, h1 de 500 à 627, CTA en bas à 693 (< 844) ;
+  - h1 des pages intérieures à 1440 entre 209 et 218 px (R18) ;
+  - h1 de l'accueil : 121 px à 1440.
+- Emil Kowalski (emilkowalski/skills @ 3ee2f06) téléchargé dans `~/.claude/skills/` et appliqué : courbes `--sortie` (0.23, 1, 0.32, 1) et `--glisse` (0.77, 0, 0.175, 1), propriétés nommées dans chaque transition, pas de `scale(0)` ni de `ease-in`, pas de stagger sur l'UI répétée.
 - Build OK (`scripts/q.sh be-belge-raw-skills-build node scripts/build-site.mjs sites/be-belge-raw-skills`) ; `verifier-livraison.mjs` : R19 complet, polices 41,6 Ko.
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée, révélation au défilement de la tôle (les trous s'allument), interaction signature, transition de page (`view-transition-name: titre-page` déjà posé sur la Plaque du h1 de chaque page, à activer avec `@view-transition`), survols à vérifier sur tous les liens.
-- QA navigateur (contrôle section C) : R3 (vide du premier écran, la fenêtre photo de la scène est en `position:absolute` jusqu'à `bottom: 120–180px`, à vérifier à 1440×900), R4 (h1 accueil ≈ 121 px à 1440), R5 (largeurs affichées ≤ 1320 px), R17 (390×844 : logo + photo 46svh + plaque + CTA — à mesurer), R18, contrastes, R20, CONTROLE.md.
-- `pnpm index` non lancé (fichier partagé `dist/index.html`, laissé à la session mère).
+## Reste (phase 3)
+- Shoot complet (agent captures), puis QA de la section C : R3 (vide du premier écran à 1440×900), R5, contrastes, axe, clavier, et R20 avec la relecture composant par composant. Écrire CONTROLE.md.
+- Sur l'accueil, la lampe ne se voit que sur les bords de tôle visibles autour de la fenêtre photo, c'est-à-dire sur une bande étroite. Elle se voit bien sur les bandes « dehors », « heures », « ardoise » et sur l'ouverture de Maison. À juger en phase 3 : élargir la tôle visible du héros ou laisser tel quel.
+- Vérifier visuellement la transition de page dans un vrai navigateur. La navigation a été testée sans erreur, mais la morphose n'a pas été vue image par image.
+- `pnpm index` non lancé (`dist/index.html` partagé, laissé à la session mère).
 
 ## Décisions et hypothèses
-- Menu du Chef daté du 13/08 au 06/09/2026 : deux états selon la date de build (`menuEnCours` dans data.ts) ; au build du 27/12/2026, il est présenté comme « dernier Menu du Chef publié », avec « menu du moment et prix affichés sur place ».
-- Pas de pastille « aujourd'hui » ni de statut ouvert/fermé (R14, site statique).
-- La phrase d'accueil complète du site et les avis tiers ne sont que dans dossier.md : non repris ; seule « nouveau petit nid » (champ `histoire`) est citée.
-- Photo `09-applique-murale` écartée ; `10` recadrée de sa bande blanche (1651 × 2560).
-- Aucune photo de plat : stratégie R7 « système typographique ».
-- Pied du restaurant en `<section aria-label>` (pas de second `<footer>`), pied KYW non surchargé.
-- Socle D (Refero, web-typography, Modern Web Guidance, Emil) non téléchargé en phase 1 faute de budget de réponses ; skills du harnais copiées dans `~/.claude/skills/` et appliquées.
+- Phase 1, toujours valables : Menu du Chef présenté en deux états selon la date de build, pas de statut ouvert/fermé (R14), aucune photo de plat (R7, système typographique), pied du restaurant en `<section>`.
+- Classe `cta-cache` posée côté serveur sur l'accueil, effective seulement avec `html.js`. Sans JS, le CTA de l'en-tête reste visible partout.
+- Socle D hors Emil (Refero, web-typography, Modern Web Guidance) non téléchargé : budget de réponses.
