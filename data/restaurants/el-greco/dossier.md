@@ -25,7 +25,12 @@ Facebook elgrecobouge, Instagram elgreconamur : abonnés et dernier post inconnu
 Aucune trouvée.
 
 ## Concurrence
-Non recherchée (budget sobriété) : inconnu.
+Restaurants grecs du Namurois (recherche du 28/12/2026) :
+- Mykonos (Namur) : adresse grecque la plus citée, 4,3/5 sur 1 467 avis Google selon Rankeat (https://rankeat.fr/trouver-le-meilleur-restaurant-de/belgique/namur/pour/grecque, à confirmer).
+- Le Zorba (Jambes) : listé comme restaurant grec par Resto.be (https://en.resto.be/restaurant/namur/jambes-centre, activité à confirmer).
+- La Cité d'Athènes (Profondeville, chaussée de Namur) : cité par le classement Rankeat (même URL, à confirmer).
+
+Vérification du 28/12/2026 : accueil et page contact du site affichent toujours « Open 18:00 - 23:00 » sans jours (accueil modifié le 05/09/2026).
 
 ## Ce qui manque
 Voir `manques` de `donnees.json`.
