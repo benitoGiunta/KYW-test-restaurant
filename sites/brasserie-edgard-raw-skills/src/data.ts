@@ -25,7 +25,7 @@ export function prix(p: string | null | undefined): string | null {
     .join(' · ');
 }
 
-const typo = (s: string | null) => (s ? s.replace(/\s*…$/, ' et plus encore').replace(/ « /g, ' « ').replace(/ »/g, ' »') : s);
+const typo = (s: string | null) => (s ? s.replace(/\s*…$/, ' et plus encore').replace(/«[ \u00a0]/g, '«\u00a0').replace(/[ \u00a0]»/g, '\u00a0»') : s);
 
 export type Plat = { nom: string; description: string | null; prix: string | null };
 export const carte = d.carte.map((r: any) => ({
