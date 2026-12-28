@@ -42,7 +42,7 @@ export const menuEnCours = maintenant >= debutMenu && maintenant <= finMenu;
 export const menuPeriode = 'du 13 août au 6 septembre 2026';
 export const menuChapeau = menuEnCours
   ? `Menu du Chef proposé ${menuPeriode}.`
-  : `Dernier Menu du Chef publié, proposé ${menuPeriode}. Prix à confirmer au ${telAffiche}.`;
+  : `Menu du Chef proposé ${menuPeriode}. Pour le menu du moment, appelez le ${telAffiche}.`;
 export const menus = brut.menus.map((m) => {
   const vins = m.description.match(/(\d+) €/);
   const services = m.nom.match(/(\d) services/)?.[1] ?? '';
