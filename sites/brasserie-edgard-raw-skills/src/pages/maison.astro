@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PassePlat from '../components/PassePlat.astro';
+import Veine from '../components/Veine.astro';
+import Noeud from '../components/Noeud.astro';
+import mur from '../assets/photos/08-mur-bois-passe-plat.jpg';
+import salle from '../assets/photos/06-salle-tables-dressees.jpg';
+import bar from '../assets/photos/03-salle-bar.jpg';
+import terrasse from '../assets/photos/17-terrasse-tables.jpg';
+import horloge from '../assets/photos/19-horloge-mosaique.jpg';
+import lampes from '../assets/photos/20-lampes.jpg';
+import verres from '../assets/photos/14-verres-table.jpg';
+import coupelles from '../assets/photos/21-coupelles-aperitif.jpg';
+import { surnom, specialites } from '../data';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// O11 : une étape par espace photographié, en une seule section défilante (R2 : pas de photo/texte en série).
+const espaces = [
+  { img: salle, alt: 'La salle, tables dressées, banquettes de cuir et baies cintrées', titre: 'La salle', texte: 'Tables dressées le long des baies cintrées, fauteuils et banquettes de cuir.' },
+  { img: bar, alt: 'Le comptoir-bar en bois sculpté, verres suspendus', titre: 'Le bar', texte: 'Un long comptoir de bois sculpté, verres suspendus au-dessus.' },
+  { img: terrasse, alt: 'La terrasse, tables sous les parasols', titre: 'La terrasse', texte: 'Couverte, sous les parasols : la terrasse ouvre en été.' },
+];
+const details = [
+  { img: horloge, alt: 'Horloge murale en mosaïque' },
+  { img: lampes, alt: 'Petites lampes sur le rebord d’une baie' },
+  { img: verres, alt: 'Verres sur une table dressée, mur de bois en fond' },
+  { img: coupelles, alt: 'Coupelles d’olives et de grignotages' },
+];
+---
+<Base titre={`La maison · ${surnom}, Saint-Servais`} description={`${surnom} : une salle en bois sculpté, un bar, une terrasse couverte, Chaussée de Waterloo à Saint-Servais.`} page="maison">
+  <!-- Ouverture : l'objet directeur photographié en entier, le mur sculpté et son passe-plat (R1). -->
+  <section class="ouverture ouverture--maison" aria-labelledby="titre-maison">
+    <div class="maison__mur">
+      <Picture src={mur} alt="Le mur de bois sculpté de la salle, percé d’une ouverture sur la salle et la terrasse" widths={[480, 667, 1000]} sizes="(min-width: 64rem) 46vw, 100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="ouverture__texte">
+      <p class="surtitre">La maison</p>
+      <h1 id="titre-maison" class="titre-page" style="view-transition-name: titre">Un mur de bois sculpté, ouvert sur la salle</h1>
+      <p>Chez Mr Edgard, le bois est taillé en cernes, comme un tronc coupé, du comptoir jusqu’à l’ouverture sur la salle et la terrasse.</p>
+    </div>
+  </section>
+
+  <Veine class="separateur" graine={6} />
+
+  <!-- Forme exclusive : le parcours des espaces, en bande défilante horizontale. -->
+  <section class="espaces" aria-labelledby="titre-espaces">
+    <h2 id="titre-espaces" class="titre-section">De la salle à la terrasse</h2>
+    <ol class="espaces__liste" tabindex="0" aria-label="Les espaces de la maison, faire défiler">
+      {espaces.map((e, i) => (
+        <li class="espace">
+          <PassePlat src={e.img} alt={e.alt} widths={[400, 667]} sizes="(min-width: 64rem) 30vw, 80vw" graine={i + 10} />
+          <h3><span class="espace__num">0{i + 1}</span> {e.titre}</h3>
+          <p>{e.texte}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Détails : mosaïque serrée, traitement commun (photos moyennes en petit format, R5). -->
+  <section class="details" aria-labelledby="titre-details">
+    <h2 id="titre-details" class="titre-section">Les petites choses de la salle</h2>
+    <ul class="details__grille">
+      {details.map((d) => <li><Picture src={d.img} alt={d.alt} widths={[320, 480]} sizes="(min-width: 64rem) 20vw, 45vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" /></li>)}
+    </ul>
+  </section>
+
+  <!-- Ce qu'on y sert : les spécialités en ronde, chacune ponctuée d'un nœud. -->
+  <section class="specialites" aria-labelledby="titre-specialites">
+    <h2 id="titre-specialites" class="titre-section">Une brasserie belge, avec ses classiques</h2>
+    <ul class="specialites__liste">
+      {specialites.map((s) => <li><Noeud taille={16} /> {s.charAt(0).toUpperCase() + s.slice(1)}</li>)}
+    </ul>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel-maison">
+    <h2 id="titre-appel-maison" class="titre-section">Venir voir le mur de près</h2>
+    <p class="appel__actions"><a class="bouton bouton--plein" href={`${base}infos/`}>Adresse et horaires</a></p>
+  </section>
+</Base>

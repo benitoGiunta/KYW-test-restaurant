@@ -1,0 +1,92 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cernes from '../components/Cernes.astro';
+import PassePlat from '../components/PassePlat.astro';
+import Noeud from '../components/Noeud.astro';
+import Veine from '../components/Veine.astro';
+import facade from '../assets/photos/01-facade.jpg';
+import comptoir from '../assets/photos/05-comptoir-bois-sculpte.jpg';
+import { surnom, adresse, reservation, trouve, lunch, horairesPhrase, cuisinePhrase, nbPlats } from '../data';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R13 : plats réels nommés sur l'accueil, en affiche (O7), avec leur prix de donnees.json.
+const affiche = [
+  { p: trouve(/^Carpaccio de bœuf à l’Italienne/), rubrique: 'Entrée' },
+  { p: trouve(/^Croquette Maison/), rubrique: 'Entrée' },
+  { p: trouve(/^Brochette géante bœuf/), rubrique: 'Le coin du boucher' },
+  { p: trouve(/Porketto/), rubrique: 'À partager à deux' },
+  { p: trouve(/^Del Mare/), rubrique: 'Pâtes fraîches' },
+  { p: trouve(/^Dame blanche/), rubrique: 'Dessert' },
+];
+const platDuJour = lunch.find((m) => /Plat du jour/.test(m.nom));
+---
+<Base titre={`${surnom} · Brasserie à Saint-Servais, Namur`} description={`${surnom}, brasserie de la Chaussée de Waterloo à Saint-Servais : carpaccios, croquettes Maison, brochettes géantes, pâtes fraîches. ${horairesPhrase}.`} page="accueil">
+  <!-- Scène pleine page : le mur sculpté, percé d'un passe-plat qui montre la façade (R1, R2, R3, R6). -->
+  <section class="scene" aria-labelledby="titre-accueil">
+    <Cernes class="scene__cernes" n={22} cx={180} cy={860} graine={3} />
+    <div class="scene__ouverture">
+      <Picture src={facade} alt="La façade de Mr Edgard, Chaussée de Waterloo : enseigne lumineuse au-dessus des baies vitrées" widths={[640, 960, 1280, 1580, 2368]}
+        sizes="(min-width: 64rem) 72vw, 100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" class="scene__photo" />
+    </div>
+    <div class="scene__texte">
+      <p class="surtitre">Chaussée de Waterloo {adresse.numero} · Saint-Servais</p>
+      <h1 id="titre-accueil" class="titre-scene" style="view-transition-name: titre">La brasserie de Mr&nbsp;Edgard, à&nbsp;Namur</h1>
+      <p class="scene__chapeau">Carpaccios, croquettes Maison, brochettes géantes et pâtes fraîches. {horairesPhrase}.</p>
+      <p class="scene__actions">
+        <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr"> (nouvel onglet)</span> <span aria-hidden="true">↗</span></a>
+        <a class="lien-fleche" href={`${base}carte/`}>Lire la carte</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Section propre à l'accueil : la carte en affiche, chaque plat sur une veine du bois (O7). -->
+  <section class="affiche" aria-labelledby="titre-affiche">
+    <div class="affiche__tete">
+      <h2 id="titre-affiche" class="titre-section">Ce qu’on vient chercher chez Edgard</h2>
+      <p>Six plats parmi les {nbPlats} de la carte, du carpaccio à la Dame blanche.</p>
+    </div>
+    <ol class="affiche__liste">
+      {affiche.map(({ p, rubrique }, i) => (
+        <li class="affiche__ligne">
+          <span class="affiche__rubrique"><Noeud taille={18} /> {rubrique}</span>
+          <span class="affiche__nom">{p.nom}</span>
+          <span class="affiche__prix">{p.prix}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="affiche__suite"><a class="lien-fleche" href={`${base}carte/`}>Toute la carte, rubrique par rubrique</a></p>
+  </section>
+
+  <Veine class="bord bord--vers-bois" plein graine={2} />
+  <!-- Le midi en semaine : bande bois, le prix d'appel réel (lunch développé sur la carte, R15). -->
+  <section class="midi" aria-labelledby="titre-midi">
+    <Cernes class="midi__cernes" n={14} cx={860} cy={200} graine={5} />
+    <div class="midi__texte">
+      <h2 id="titre-midi" class="titre-section">Le midi, du lundi au vendredi</h2>
+      <p>Le plat du jour à <strong class="midi__prix">{platDuJour?.prix}</strong>, ou plat et dessert pour {lunch.find((m) => /dessert/.test(m.nom))?.prix}.</p>
+      <p class="midi__note">{cuisinePhrase}.</p>
+    </div>
+  </section>
+  <Veine class="bord bord--depuis-bois" plein graine={4} />
+
+  <!-- La salle : une photo/texte, le comptoir vu à travers le passe-plat. -->
+  <section class="salle" aria-labelledby="titre-salle">
+    <PassePlat src={comptoir} alt="Le comptoir en bois sculpté et la salle aux baies cintrées" widths={[480, 667, 1000]} sizes="(min-width: 64rem) 44vw, 92vw" class="salle__photo" graine={6} />
+    <div class="salle__texte">
+      <h2 id="titre-salle" class="titre-section">Un comptoir taillé dans le bois</h2>
+      <p>Le bois sculpté court du comptoir jusqu’aux murs de la salle, sous les baies cintrées. Banquettes de cuir, tables dressées, et une terrasse couverte pour les beaux jours.</p>
+      <a class="lien-fleche" href={`${base}maison/`}>Entrer dans la maison</a>
+    </div>
+  </section>
+
+  <!-- Appel de fin d'accueil. -->
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre-section">Une table ce soir ?</h2>
+    <p>Réservation en ligne ou par téléphone.</p>
+    <p class="appel__actions">
+      <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver en ligne<span class="sr"> (nouvel onglet)</span> <span aria-hidden="true">↗</span></a>
+      <a class="lien-fleche" href={`${base}infos/`}>Horaires, accès, téléphone</a>
+    </p>
+  </section>
+</Base>

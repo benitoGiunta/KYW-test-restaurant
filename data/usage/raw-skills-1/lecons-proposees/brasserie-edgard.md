@@ -1,0 +1,1 @@
+- 28/12/2026 (variante-raw-skills, phase 1) : <Picture> d'astro:assets sort un repli JPEG par défaut, refusé par verifier-livraison.mjs (« images JPEG servies ») : ajouter fallbackFormat="webp" à chaque <Picture> dès la phase 1.

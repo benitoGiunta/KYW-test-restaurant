@@ -1,0 +1,113 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PassePlat from '../components/PassePlat.astro';
+import Noeud from '../components/Noeud.astro';
+import Cernes from '../components/Cernes.astro';
+import viande from '../assets/photos/27-plat-viande-croquette.jpg';
+import tartare from '../assets/photos/23-plat-tartare.jpg';
+import burger from '../assets/photos/26-plat-burger.jpg';
+import pates from '../assets/photos/24-plat-volaille-pates.jpg';
+import { surnom, carte, nbPlats, trouve, lunch, groupes, groupesCondition, suggestions, reservation, cuisinePhrase } from '../data';
+
+// Plus de 60 lignes (R11) : sélection illustrée, index collant, rubriques repliables, filtre sans JS (:has).
+const selection = [
+  { p: trouve(/^Le traditionnel tartare de bœuf/), img: tartare, alt: 'Tartare de bœuf, frites en seau, sur plat rectangulaire' },
+  { p: trouve(/^Burger du chef/), img: burger, alt: 'Burger et seau de frites' },
+  { p: trouve(/^Al Giuseppe/), img: pates, alt: 'Volaille grillée et pâtes fraîches au parmesan' },
+];
+const familles = [
+  { id: 'toutes', label: 'Tout' },
+  { id: 'terre', label: 'Viandes', rubriques: ['le-coin-du-boucher'] },
+  { id: 'mer', label: 'Poissons', rubriques: ['le-coin-du-poissonnier'] },
+  { id: 'sucre', label: 'Desserts', rubriques: ['desserts'] },
+];
+---
+<Base titre={`La carte · ${surnom}, Saint-Servais`} description={`La carte de ${surnom} : ${nbPlats} plats, entrées, coin du boucher, coin du poissonnier, pâtes fraîches, salades, enfants et desserts, avec leurs prix.`} page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <p class="surtitre">{nbPlats} plats · 7 rubriques</p>
+      <h1 id="titre-carte" class="titre-page" style="view-transition-name: titre">La carte de Mr&nbsp;Edgard</h1>
+      <p>Du coin du boucher au coin du poissonnier, des pâtes fraîches aux crêpes flambées. Les prix sont ceux de la salle.</p>
+    </div>
+    <PassePlat src={viande} alt="Assiette de viande, croquette et jus dressé" widths={[480, 667, 1000]} sizes="(min-width: 64rem) 40vw, 92vw" priorite class="ouverture__photo" graine={7} />
+  </section>
+
+  <!-- Forme exclusive de la carte : trois signatures en planche, photo dans une découpe du bois. -->
+  <section class="planche" aria-labelledby="titre-planche">
+    <h2 id="titre-planche" class="titre-section">Trois assiettes pour commencer</h2>
+    <ul class="planche__liste">
+      {selection.map(({ p, img, alt }) => (
+        <li class="planche__plat">
+          <div class="planche__photo"><Picture src={img} alt={alt} widths={[320, 480, 667]} sizes="(min-width: 64rem) 28vw, 80vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" /></div>
+          <h3>{p.nom}</h3>
+          {p.description && <p>{p.description}</p>}
+          <p class="prix">{p.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="carte" id="rubriques">
+    <!-- Filtre sans JS : les boutons radio masquent les autres rubriques via :has(). -->
+    <fieldset class="filtre">
+      <legend>Afficher</legend>
+      {familles.map((f, i) => (
+        <label class="filtre__choix"><input type="radio" name="famille" value={f.id} checked={i === 0} /> <span>{f.label}</span></label>
+      ))}
+    </fieldset>
+    <nav class="index" aria-label="Rubriques de la carte">
+      <ul>
+        {carte.map((r) => <li><a href={`#${r.id}`}><Noeud taille={16} /> {r.categorie}</a></li>)}
+        <li><a href="#formules"><Noeud taille={16} /> Formules</a></li>
+      </ul>
+    </nav>
+    <div class="carte__rubriques">
+      {carte.map((r) => (
+        <details class="rubrique" id={r.id} data-famille={familles.find((f) => f.rubriques?.includes(r.id))?.id ?? 'autre'}>
+          <summary><h2 class="rubrique__titre">{r.categorie}</h2><span class="rubrique__nb">{r.plats.length} plats</span></summary>
+          <ul class="rubrique__plats">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <p class="plat__nom">{p.nom}</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+                <p class="plat__prix">{p.prix}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <!-- Formules : le midi en semaine et les groupes, sur un fond de cernes. -->
+  <section class="formules" id="formules" aria-labelledby="titre-formules">
+    <Cernes class="formules__cernes" n={16} cx={900} cy={900} graine={8} />
+    <h2 id="titre-formules" class="titre-section">Le midi en semaine, et les grandes tablées</h2>
+    <div class="formules__grille">
+      <div class="formules__bloc">
+        <h3>Lunch, du lundi au vendredi midi</h3>
+        <ul>{lunch.map((m) => <li><span>{m.nom}</span><span class="prix">{m.prix}</span></li>)}</ul>
+        <p class="formules__note">{cuisinePhrase}.</p>
+      </div>
+      <div class="formules__bloc">
+        <h3>Menu groupe</h3>
+        <ul>{groupes.map((m) => <li><span>{m.nom}</span><span class="prix">{m.prix}</span></li>)}</ul>
+        <p class="formules__note">{groupesCondition}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ardoise de saison : suggestions présentées sans date. -->
+  <section class="ardoise" aria-labelledby="titre-ardoise">
+    <h2 id="titre-ardoise" class="titre-section">À l’ardoise, selon la saison</h2>
+    <ul class="ardoise__liste">
+      {suggestions.map((s) => <li><span>{s.nom}</span><span class="prix">{s.prix}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-section">Votre plat est choisi ?</h2>
+    <p class="appel__actions"><a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr"> (nouvel onglet)</span> <span aria-hidden="true">↗</span></a></p>
+  </section>
+</Base>
