@@ -1,0 +1,1 @@
+- 28/12/2026 · el-greco · raw-skills phase 1 : `npx @google/design.md export` refuse `--format css` (formats : css-vars, css-tailwind, tailwind, dtcg, json-tailwind) et le lint refuse un `rounded` non dimensionnel (« 40% 10% … ») ; les couleurs non référencées par un composant donnent un avertissement : ajouter des composants section-claire / bandeau.
