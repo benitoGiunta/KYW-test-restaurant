@@ -32,6 +32,12 @@ const jsonld = {
   acceptsReservations: true,
   sameAs: [facebook].filter(Boolean),
   image: og,
+  openingHoursSpecification: Object.entries(R.horaires).flatMap(([jour, v]) =>
+    v === 'fermé' ? [] : v.split(',').map((p) => {
+      const [opens, closes] = p.trim().split('-');
+      const dayOfWeek = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' }[jour];
+      return { '@type': 'OpeningHoursSpecification', dayOfWeek, opens, closes };
+    })),
 };
 const nav = [
   { href: `${b}carte/`, label: 'La carte', id: 'carte' },

@@ -113,3 +113,10 @@ Logos `11`, `12` : en-tête (logo long crème sur acier), icônes. Ratios : 4:3 
 | O10 Pages intérieures côte à côte | écarté | chaque page intérieure a son ouverture propre (R2) |
 | O11 Une section par espace | **retenu** | salle, cheminée, terrasse, bar photographiés : page Maison |
 | O12 Index de carte enrichi | écarté | carte courte (R11) |
+
+## Révision 1 (28/12/2026)
+Ces points priment sur le texte plus haut.
+- En-tête mobile (760 px et moins) : la rangée de navigation passe au-dessus et défile (`top: -48px`), seule la rangée logo + Réserver reste collée (59 px). L'ordre visuel diffère alors de l'ordre DOM (logo puis navigation).
+- H1 de l'accueil : `clamp(3rem, 5.2vw, 4.75rem)`, deux lignes sur bureau, pour laisser voir la salle et le miroir soleil.
+- Titres informatifs (« La maison, à Wépion », « Venir à Wépion », « Heures d'ouverture ») : la métaphore de la tôle reste dans le visuel.
+- Bloc « signatures » de la carte retiré (non sourcé).

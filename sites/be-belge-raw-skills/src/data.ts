@@ -42,7 +42,7 @@ export const menuEnCours = maintenant >= debutMenu && maintenant <= finMenu;
 export const menuPeriode = 'du 13 août au 6 septembre 2026';
 export const menuChapeau = menuEnCours
   ? `Menu du Chef proposé ${menuPeriode}.`
-  : `Dernier Menu du Chef publié, proposé ${menuPeriode}. Le menu du moment et ses prix sont affichés sur place.`;
+  : `Dernier Menu du Chef publié, proposé ${menuPeriode}. Prix à confirmer au ${telAffiche}.`;
 export const menus = brut.menus.map((m) => {
   const vins = m.description.match(/(\d+) €/);
   const services = m.nom.match(/(\d) services/)?.[1] ?? '';
@@ -60,7 +60,6 @@ export const carte = brut.carte.map((c) => ({
     supplement: p.description === 'Supplément',
   })),
 }));
-export const signatures = brut.specialites.map(typo);
 // Trois plats nommés pour l'accueil (R13)
 export const platsAccueil = [
   { nom: 'Saint-Jacques en deux préparations', desc: 'taillées à cru aux agrumes, ou poêlées au beurre blanc' },
@@ -73,4 +72,4 @@ export const privatisation = {
   walking: { de: 20, a: 40 },
 };
 // Seule phrase d'accueil connue par donnees.json (champ histoire)
-export const nid = 'nouveau petit nid';
+export const nid = 'Nous avons le plaisir de vous accueillir dans notre nouveau petit nid\u00a0!';
