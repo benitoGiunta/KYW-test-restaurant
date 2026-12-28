@@ -36,3 +36,8 @@
 - Avis : citations attribuées (prénom ou pseudo), notes Tripadvisor 4,0 (121) et Trustindex 4,2 (700) avec leur source ; l'avis négatif et le pseudo illisible ne sont pas cités. Le changement de propriétaire (à confirmer) est omis.
 - Carte 62 lignes (> 60) → familles `details` (cuisine ouverte, boissons fermées), filtre CSS `:has()` sans JS, index collant (horizontal en mobile).
 - « Trois produits venus de Grèce » : plats calculés par expression régulière sur les descriptions de la carte (feta AOP 7, huile de Crète 6, fèves de Santorin 2).
+
+## Phase 3 (QA, 28/12/2026) : terminée
+- Fait : contrôle R1 à R20 (`CONTROLE.md`), corrections (`RAPPORT.md`), build final ✓, `verifier-livraison.mjs` ✓.
+- Reste : `pnpm index` et publication par la session mère.
+- Pièges : le lavis s'effiloche sur son quart droit, un texte blanc doit rester sur la partie opaque ; l'index de la carte garde la dernière famille après un `scrollTo` instantané (artefact de capture).
