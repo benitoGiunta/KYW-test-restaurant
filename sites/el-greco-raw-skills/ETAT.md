@@ -1,4 +1,4 @@
-# El Greco · raw-skills · ETAT (fin de phase 1, 28/12/2026)
+# El Greco · raw-skills · ETAT (fin de phase 2, 28/12/2026)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions (lavis du logo, bouteille à la ficelle, coupole des Cyclades), choix écrit : **le lavis bleu du logo** (`photos/05-logo.png`, copié en `public/lavis.webp`, 485 × 159).
@@ -9,13 +9,24 @@
 - Build : `scripts/q.sh el-greco-raw-skills-build node scripts/build-site.mjs sites/el-greco-raw-skills` ✓ → `dist/el-greco/raw-skills/`.
 - Relecture texte rendu : aucun « à confirmer / source / inconnu / placeholder » visible.
 
-## Reste (phases 2 et 3)
-- R10 mouvement : entrée du Badigeon peint de gauche à droite (clip-path sur le calque, h1 jamais caché), Traits qui se tracent au défilement, Touche de l'index qui suit la famille lue (signature), `view-transition-name` sur le h1 (400–700 ms), reduced-motion.
-- QA navigateur (aucune capture faite en phase 1, consigne) : R3 (vide > 200 px à droite du titre dans la scène ?), R4 (h1 ≈ 216 px à 1440), R17 (390×844 : en-tête sur 2 lignes car la nav passe dessous ; vérifier CTA dans le premier écran), R11 hauteur mobile de la carte (cuisine ouverte, boissons fermées), contraste du texte blanc sur les zones claires effilochées du lavis (titre posé sur le cœur du pinceau, à mesurer), lisibilité du bouton au bord effiloché (masque).
-- R16 : sur l'accueil, deux « Réserver » dans le premier écran (en-tête + scène) ; décider en phase 2 (masquer le CTA d'en-tête tant que la scène est visible, ou le passer en lien).
-- `CONTROLE.md` (tableau R1–R20) et relecture R20 : phase 3.
-- Socle D non téléchargé (Refero, web-typography, Modern Web Guidance, Emil Kowalski) faute de budget de réponses ; seul `@google/design.md` a servi (lint + export). Emil Kowalski à charger en phase 2 pour le mouvement.
-- `pnpm index` non lancé (laissé à la session mère pour éviter les conflits sur `dist/index.html` entre agents frères).
+## Fait en phase 2 (mouvement, interactions, mobile)
+- Skills Emil Kowalski chargées (`~/.claude/skills/` : emil-design-eng, improve-animations, choreograph, fix-layout-shift) ; courbes reprises telles quelles : `--e-sortie` (.23,1,.32,1), `--e-pinceau` « draw » (.645,.045,.355,1), `--e-trajet` (.77,0,.175,1) ; stagger 70 ms ; survols 200–250 ms ; pression `scale(.97)` sur `.bouton-lavis`.
+- `html.js` / `html.motion` posés par un script inline du `<head>` (motion absent en reduced motion, retiré au bout de 2,5 s si le module ne s'exécute pas) ; états de départ uniquement sous `html.motion` : sans JS ni animation, tout est visible.
+- **Entrée** : le badigeon de l'accueil (et de la 404) se peint de gauche à droite (`clip-path`, 950 ms), surtitre / h1 / lieu / actions montent ensuite (300 ms + 70 ms par élément) ; pages intérieures : le fond de lavis du h1 se peint, le texte et le chapeau suivent ; « 1986 » monte.
+- **Révélation au défilement liée à l'objet** (`src/scripts/mouvement.ts`, IntersectionObserver une fois) : traits, touches de la palette (texte qui suit, retard par colonne), touche du prix vedette, rue et repère du plan, trait des familles de la carte se peignent.
+- **Signature** : sur la carte, une touche de lavis unique glisse sous la famille en cours de lecture dans l'index (vertical en bureau, horizontal en mobile avec défilement de l'index vers l'entrée active), `aria-current="location"`, suit le filtre (repart sur la première famille visible) ; clic sur l'index = ouvre la famille repliée.
+- **Transition de page à élément partagé** : `@view-transition { navigation: auto }` (MPA, sans ClientRouter) sous `prefers-reduced-motion: no-preference` ; `view-transition-name: titre` sur le h1 de chaque page (groupe 600 ms, in-out), ancien titre effacé en 220 ms, nouveau qui n'apparaît qu'à 280 ms → jamais deux titres superposés (images à 120 / 330 / 520 ms vérifiées) ; en-tête nommé `entete` (immobile).
+- **Survols** : mesurés (getComputedStyle) ≥ 2 propriétés sur liens de contenu, boutons, nav, pied ; marque = translate + rotation + interlettrage du nom ; touches de la palette s'étirent et pivotent au survol. Pied KYW intact.
+- **R16** : sur l'accueil, le « Réserver » d'en-tête est caché tant que la scène est visible (un seul CTA par écran), puis apparaît (mesuré : hidden en haut, visible après défilement). Sans JS : les deux restent (repli accepté).
+- **R11** : seules les 3 premières familles de cuisine sont ouvertes → carte mobile 5 256 px (6 395 avant).
+- **Mesures 390×844** : accueil h1 bas 450 px, CTA bas 603 px ; carte/maison/infos h1 bas 223/297/259 px ; aucun débordement horizontal (scrollWidth 390). 1440 : h1 216 px. Reduced motion : pas de `motion`, h1 opacité 1, aucun clip ni animation.
+- Build ✓, `verifier-livraison.mjs` ✓ (polices 41,3 Ko).
+
+## Reste (phase 3)
+- Shoot complet par l'agent « captures », puis `CONTROLE.md` (tableau R1–R20 avec preuves) et relecture R20.
+- À regarder sur captures : contraste du texte blanc sur les zones effilochées du lavis (accueil, bouton clair au bord du pinceau), R3 à 1440 (vide à droite du titre dans la scène), en-tête mobile sur 2 lignes (112 px).
+- Socle D non chargé hors Emil (Refero, web-typography, Modern Web Guidance) : à justifier dans CONTROLE.md ou à passer.
+- `pnpm index` laissé à la session mère.
 
 ## Décisions et hypothèses
 - **Aucune photo affichée** : les 3 photos du dossier sont des photos de stock (Santorin, Cyclades) qui ne montrent pas le restaurant (R6) ; stratégie R7 = système typographique + matière réelle (le lavis).
