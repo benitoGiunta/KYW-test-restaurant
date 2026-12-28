@@ -1,0 +1,104 @@
+/* Brasserie Edgard · raw-skills · mouvement signé (R10), phase 2.
+   Courbes et durées : skill emil-design-eng (ease-out fort pour ce qui entre, ease-in-out fort pour ce qui se déplace à l'écran).
+   Tout le mouvement vit sous prefers-reduced-motion: no-preference ; sans JS ni animation, tout est peint (état final = état statique).
+   1. Entrée : le passe-plat de la scène s'ouvre (deux volets de bois), les cernes se tracent du cœur vers l'extérieur, le texte monte.
+   2. Révélation au défilement : les cernes et les veines se tracent quand on les fait entrer (scroll-driven, @supports).
+   3. Signature : survoler un passe-plat l'ouvre (l'ouverture s'élargit dans le bois, la photo recule, le bois tourne autour du nœud).
+   4. Transition de page : le titre (view-transition-name: titre) passe d'une page à l'autre, 560 ms, sans superposition des deux textes. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+@property --trace { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+/* Tracé d'un cerne : --trace 1 = rien de tracé, 0 = tout tracé. Chaque cerne a son retard --r (Cernes.astro). */
+.cernes path, .separateur path {
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: calc(1.05 * (1 - clamp(0, (1 - var(--trace) - var(--r, 0) * 0.55) / 0.45, 1)));
+}
+
+/* Accueil : en-tête secondaire quand la scène porte déjà le bouton plein (une action principale par écran, R16). */
+body:has(.scene) .entete__cta { background: transparent; color: var(--framboise); box-shadow: inset 0 0 0 1.5px var(--framboise); }
+body:has(.scene) .entete__cta:hover { background: var(--framboise); color: #fff; }
+
+/* Pages intérieures et 404 : quand le bouton plein de la page entre à l'écran, celui de l'en-tête passe en contour
+   (scroll-driven, sans JS ; repli : en-tête plein). Ce n'est pas un mouvement : la règle reste active en reduced motion. */
+@supports (animation-timeline: view()) {
+  body:not(:has(.scene)) { timeline-scope: --cta-page; }
+  body:not(:has(.scene)) main .bouton--plein { view-timeline-name: --cta-page; }
+  body:not(:has(.scene)) .entete__cta { animation: cta-contour linear both !important; animation-timeline: --cta-page !important; animation-range: entry 0% exit 100% !important; }
+}
+@keyframes cta-contour {
+  0%, 100% { background-color: var(--framboise); color: #fff; box-shadow: none; }
+  0.01%, 99.99% { background-color: transparent; color: var(--framboise); box-shadow: inset 0 0 0 1.5px var(--framboise); }
+}
+
+/* Survols : au moins deux propriétés, dont une de forme (R10). */
+main a:not([class]) { text-underline-offset: .2em; transition: text-underline-offset .2s var(--ease-out), color .2s var(--ease-out), text-decoration-thickness .2s; }
+main a:not([class]):hover { text-underline-offset: .38em; text-decoration-thickness: 2px; color: var(--framboise); }
+.bouton:active { transform: scale(.97); transition-duration: .12s; }
+.pied a:hover .noeud, .entete__logo:hover .noeud { rotate: 90deg; }
+.affiche__ligne .noeud { transition: rotate .35s var(--ease-out); }
+.affiche__ligne:hover .noeud { rotate: 90deg; }
+.affiche__nom { transition: translate .3s var(--ease-out); }
+.affiche__ligne:hover .affiche__nom { translate: .35rem 0; }
+
+/* 3. Signature : le passe-plat s'ouvre au survol (ou au focus d'un lien qu'il contient). */
+.passe-plat__ouverture { transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
+.passe-plat__ouverture img { transform: scale(1.06); transition: transform .7s var(--ease-out); }
+.passe-plat__bois { transform-origin: 12% 88%; transition: transform .8s var(--ease-out), opacity .45s; }
+.passe-plat:hover .passe-plat__ouverture, .passe-plat:focus-within .passe-plat__ouverture { transform: scale(1.035); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 .6rem rgba(30,18,12,.55); }
+.passe-plat:hover .passe-plat__ouverture img, .passe-plat:focus-within .passe-plat__ouverture img { transform: scale(1); }
+.passe-plat:hover .passe-plat__bois, .passe-plat:focus-within .passe-plat__bois { transform: rotate(-4deg) scale(1.06); opacity: .75; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 4. Transition de page entre documents (Astro statique, sans routeur client). */
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entre 320ms var(--ease-out) 240ms both; }
+  ::view-transition-old(root) { animation: vt-sort 220ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre 340ms var(--ease-out) 160ms both; }
+  ::view-transition-group(entete) { animation-duration: 0s; }
+
+  /* 1. Entrée de l'accueil (et de la 404) : volets, cernes, texte. Retards non uniformes (choreograph). */
+  .scene__ouverture::before, .scene__ouverture::after,
+  .ouverture .passe-plat__ouverture::before, .ouverture .passe-plat__ouverture::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 1; pointer-events: none;
+    background: var(--bois) linear-gradient(90deg, rgba(0,0,0,.18), transparent 12%, transparent 88%, rgba(0,0,0,.18));
+    animation: volet-g 950ms var(--ease-in-out) 140ms both;
+  }
+  .scene__ouverture::before, .ouverture .passe-plat__ouverture::before { left: 0; }
+  .scene__ouverture::after, .ouverture .passe-plat__ouverture::after { right: 0; animation-name: volet-d; animation-delay: 210ms; }
+  .scene__cernes, .perdu__cernes { animation: trace-entree 1700ms var(--ease-out) 60ms both; }
+  .scene__texte .surtitre { animation: monte 600ms var(--ease-out) 300ms both; }
+  .scene__texte h1 { animation: devoile 820ms var(--ease-out) 380ms both; }
+  .scene__chapeau { animation: monte 600ms var(--ease-out) 620ms both; }
+  .scene__actions { animation: monte 560ms var(--ease-out) 760ms both; }
+  .ouverture__texte > :not(h1) { animation: monte 560ms var(--ease-out) both; }
+  .ouverture__texte > :nth-child(1) { animation-delay: 120ms; }
+  .ouverture__texte > :nth-child(3) { animation-delay: 300ms; }
+  .ouverture__texte > :nth-child(n + 4) { animation-delay: 420ms; }
+
+  /* 2. Révélation au défilement : les cernes se tracent à mesure qu'on les fait entrer. */
+  @supports (animation-timeline: view()) {
+    .midi__cernes, .formules__cernes, .acces__cernes, .passe-plat__bois, .separateur {
+      animation: trace-defile linear both; animation-timeline: view(); animation-range: entry 5% entry 100%;
+    }
+    .ouverture .passe-plat__bois { animation: trace-entree 1500ms var(--ease-out) 200ms both; animation-timeline: auto; }
+    .salle .passe-plat__ouverture, .espace .passe-plat__ouverture {
+      animation: ouvre linear both; animation-timeline: view(); animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes volet-g { to { transform: translateX(-101%); } }
+@keyframes volet-d { to { transform: translateX(101%); } }
+@keyframes trace-entree { from { --trace: 1; } to { --trace: 0; } }
+@keyframes trace-defile { from { --trace: 1; } to { --trace: 0; } }
+@keyframes monte { from { opacity: 0; translate: 0 1.1rem; } }
+@keyframes devoile { from { translate: 0 .35em; clip-path: inset(-.25em -.25em 100% -.25em); } to { clip-path: inset(-.25em); } }
+@keyframes ouvre { from { clip-path: inset(9% 13%); } to { clip-path: inset(0); } }

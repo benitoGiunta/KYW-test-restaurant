@@ -31,7 +31,7 @@ Fonds de section : creme, papier, bois (+ encre pour l'ardoise et le pied). Cont
 ## Typographie (R8)
 - Voix d'affiche : **Jost** 500–600, capitales, approche large, reprend les capitales géométriques « EDGARD » du logo.
 - Voix de lecture : **Newsreader** 400, serif de texte, noms de plats et paragraphes.
-- Échelle à 5 niveaux : 18 px (corps) · 24 px (h3) · 34–56 px (h2) · 44–96 px (h1 intérieur) · 50–132 px (h1 d'accueil, seul effet > 100 px de l'accueil ; sur Infos, seul le numéro dépasse 100 px).
+- Échelle à 5 niveaux : 18 px (corps) · 24 px (h3) · 34–56 px (h2) · 44–96 px (h1 intérieur) · 40–112 px (h1 d’accueil, seul effet > 100 px de l’accueil ; sur Infos, seul le numéro dépasse 100 px).
 - Polices auto-hébergées woff2 : 41,3 Ko au total.
 
 ## Composants du système de l'objet (R1)
@@ -64,7 +64,7 @@ Ratios : 3:2 (passe-plat), 4:3 (planche, scène mobile), 4:5 (détails). Un hér
 - R6 : façade en couleur au premier écran. R7 : sans objet (photos disponibles).
 - R8 : Jost + Newsreader, ≥ 15 px, 5 niveaux, prix jamais plus grand que le plat.
 - R9 : fonds creme / papier / bois, accent framboise unique, bords dessinés par `Veine`.
-- R10 (phase 2) : entrée, révélation des cernes au défilement, passe-plat qui s'ouvre au survol, transition `view-transition-name: titre`.
+- R10 (fait en phase 2, `src/styles/mouvement.css`) : entrée (volets du passe-plat, cernes tracés du cœur, texte qui monte), cernes et veines tracés au défilement (scroll-driven), passe-plat qui s’ouvre au survol, transition entre documents `view-transition-name: titre` 560 ms (sortie 200 ms puis entrée), en-tête stable (`entete`). Courbes emil-design-eng : ease-out (0.23, 1, 0.32, 1), ease-in-out (0.77, 0, 0.175, 1).
 - R11 : 71 lignes → sélection illustrée, index collant (aussi en mobile), rubriques repliables, filtre sans JS.
 - R12 : tous les prix sur la ligne du plat. R13 : 6 plats nommés sur l'accueil.
 - R14 : aucune note, avis, année ni équipe affichés (null ou non sûrs) ; suggestions sans date.
