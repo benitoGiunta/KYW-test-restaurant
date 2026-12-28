@@ -16,7 +16,7 @@ if (scene) {
 }
 
 // 2. Révélation au défilement : les traits et touches de lavis se peignent une fois, de gauche à droite.
-const cibles = document.querySelectorAll<HTMLElement>('.trait, .touche-plat, .vedette__prix, .plan__dessin, .famille');
+const cibles = document.querySelectorAll<HTMLElement>('.trait, .touche-plat, .vedette__prix, .famille');
 if (motion && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entrees) => {
     for (const e of entrees) if (e.isIntersecting) { e.target.classList.add('peint'); io.unobserve(e.target); }
