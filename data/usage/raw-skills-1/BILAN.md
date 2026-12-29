@@ -17,7 +17,7 @@ Suivi des items : https://claude.ai/artifact/PQsxoimFuFe9wZZRRgSFzp.
 | brasserie-edgard | 11,39 $ | BLOQUANT F0=1 → A_CORRIGER F0=0 F1=0 | 0,58 $ | 3/3 | **non** (ad2c3b5f1) |
 | el-greco | 10,48 $ | A_CORRIGER F1=4 → PUBLIABLE | 0,45 $ | 1/1 | **non** (5d2f75866) |
 
-8/8 développés et corrigés, 5/8 publiés. Les 3 derniers sont corrigés sur la branche de travail mais pas en ligne :
+8/8 développés et corrigés ; **8/8 publiés** (mise à jour du 29/12, voir § Publication finale). Situation au 28/12 01:22 : Les 3 derniers sont corrigés sur la branche de travail mais pas en ligne :
 `scripts/publier.sh` a été refusé par le classifieur d'auto mode dans leurs sessions de correction (à partir de 00:58),
 puis dans la session mère (« Undermining Oversight ») pour la publication finale du lot. Rien n'a été contourné.
 Une seule publication (`scripts/publier.sh "fin de campagne raw-skills-1"`) mettra les 3 en ligne, après accord du porteur.
@@ -81,3 +81,18 @@ hebdo_fin manquant dans les résumés de correction de champs-elysees et be-belg
   d'une purge. Publication finale : **non faite** (refus du classifieur ; seuil de stockage atteint).
 - `dist/` approche à lui seul le seuil (3,1 Go pour 3,5 Go) : toute publication fait coexister 2 copies jusqu'à la
   purge. Le budget de 5 Go ou la taille de `dist/` sont à revoir par le porteur.
+
+## Publication finale (29/12/2026, accord du porteur)
+
+- champs-elysees était en fait déjà en ligne : la publication de be-belge (2c243aae7, 01:01) avait emporté sa correction.
+- Contrôles demandés par la Super-orchestratrice avant `publier.sh` : diff `dist/` avec `origin/publication` limité à
+  `brasserie-edgard/raw-skills`, `el-greco/raw-skills` et `dist/suivi` ; 0 fichier qa/jury ; ni `cdm.json` ni `pnpm-lock.yaml`.
+- `scripts/publier.sh "fin de campagne raw-skills-1 (brasserie-edgard et el-greco)"` → publication 11a2e3b46 (essai 1) ;
+  purge : don-dino supprimé ; après READY, `scripts/purger-deploiements.sh` : be-belge supprimé. **1 déploiement READY**
+  (dpl_B2onNdm6), 3 155 Mo, 61 % du budget de 5 Go (code 0).
+- Vérification en ligne : brasserie-edgard, el-greco et champs-elysees raw-skills servis (pied KYW, noindex, 0 « à
+  confirmer ») ; l'accueil de brasserie-edgard et d'el-greco en ligne est identique octet pour octet à `dist/`.
+- Publications de la campagne : 6 (5 corrections + 1 publication finale de la mère).
+- Doublons (analyse Super-orchestratrice) : aucun `cdm.json` en double ; servis inutilement : 120 dossiers R&D
+  `*-design-*` (1 383 Mo, 42 % de `dist/`) et gabarits entreprise générale v1 et v2 (~240 Mo, `cdm.json` ne pointe que
+  sur la v3). Retrait à décider par le porteur : il conditionne l'ajout des 72 restaurants restants en raw-skills.
