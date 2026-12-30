@@ -1,0 +1,1 @@
+- 2026-12-30 recherche : extraire aussi les uploads des pages internes (page restaurant), pas seulement l'accueil (royal-snail : emblème de la table et photo de salle en 2000 px manquants) ; le hook refuse un heredoc qui cite curl.

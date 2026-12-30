@@ -8,7 +8,7 @@
 - Wellness et séminaire (forfaits sur demande) ; établissements frères cités : Cavo (cuisine italienne), Wine&More (site, séminaire).
 
 ## Photos
-13 fichiers dans `photos/` (index.json) : terrasse, bar, table dressée, façade, chambres, wellness, salle de séminaire. **Aucune photo de plat ni de salle de restaurant certaine** : prévoir des photos libres marquées illustratives pour la cuisine. Logo 222 px seulement.
+14 fichiers dans `photos/` (index.json) : terrasse, bar, table dressée, façade, chambres, wellness, salle de séminaire. **Aucune photo de plat ni de salle de restaurant certaine** : prévoir des photos libres marquées illustratives pour la cuisine. Logo 222 px seulement.
 
 ## Identité
 - Nom : The Royal Snail (hôtel), La Table du Royal Snail (restaurant, « By Carl Gillain », site). Dénomination BCE : AGATHOPEDE (0500883551). Ancien nom : L'Agathopède (Visit Namur, URL).
@@ -17,7 +17,7 @@
 - Téléphone : +32 81 57 00 23 (site). restaurants.json : +3281548250 (non repris). E-mail : info@theroyalsnail.com (site).
 
 ## Offre et carte
-Carte complète en `donnees.json` (4 mises en bouche, 6 entrées, 6 plats, 4 desserts ; de 12 à 44 €, site, FR et EN). Menu 4 services 62 € (table entière), menu lunch 30 € (mer-ven). Vins au verre, carte étendue. Fromages de la fromagerie « Kaas ». Plats de saison (biche, truffe d'hiver) : la carte change, daté du 30/11/2026. Budget moyen 65 € hors boisson (Trouve Ton Resto).
+Carte complète en `donnees.json` (3 mises en bouche, 6 entrées, 6 plats, 4 desserts ; de 12 à 44 €, site, FR et EN). Menu 4 services 62 € (table entière), menu lunch 30 € (mer-ven). Vins au verre, carte étendue. Fromages de la fromagerie « Kaas ». Plats de saison (biche, truffe d'hiver) : la carte change, daté du 30/11/2026. Budget moyen 65 € hors boisson (Trouve Ton Resto).
 
 ## Pratique
 Horaires (Trouve Ton Resto) : lun et mar 19:00-21:00 ; mer à ven 12:00-14:00 et 19:00-21:00 ; sam 19:00-21:00. Michelin : déjeuner mer-ven, dîner lun-sam, fermé dimanche (résumé WebSearch). TheFork indiquerait aussi le dimanche midi (à confirmer). Paiement : espèces, cartes, Bancontact, Edenred (TTR). Réservation : bouton sur la page, téléphone, TheFork.
@@ -29,10 +29,12 @@ Trouve Ton Resto 4,375/5 (16 avis). Restaurant Guru 4,5/5 (197 avis, résumé We
 Facebook /theroyalsnail, Instagram /theroyalsnail (liens du site). Abonnés, fréquence : inconnu.
 
 ## Presse
-Fiches Michelin (distinction : inconnu) et Visit Namur. Aucune récompense confirmée.
+Guide Michelin : restaurant listé (€€€, cuisine moderne), sans étoile ni Bib affiché ; « vision bistronomique de Carl Gillain », plats à l'ardoise, vins à prix doux, plats faciles à partager (fiche FR, 30/12/2026). Fiches Visit Namur et Explore Meuse. Aucune récompense confirmée (une mention « 2 toques » Gault&Millau vue dans un résumé de recherche n'est pas vérifiée : ne pas l'utiliser).
 
 ## Concurrence
-Non recherchée faute de budget de tour ; à compléter.
+- Les Potes au Feu, avenue de la Plante 4 : cuisine française moderne, €€, approche bistronomique (guide Michelin, 30/12/2026).
+- Partage, Namur : cuisine moderne, €€, proposé « à proximité » par le guide Michelin (30/12/2026).
+- Attablez-Vous, Namur : cuisine française créative, €€€ (guide Michelin, 30/12/2026).
 
 ## Ce qui manque
 Voir `donnees.json` → `manques`.
@@ -49,3 +51,9 @@ Voir `donnees.json` → `manques`.
 9. La terrasse en bois donne sur la piscine de l'hôtel.
 10. L'hôtel compte aussi un wellness et une salle de séminaire.
 Trous à combler en données fictives marquées : photos de plats, avis, histoire, couverts, privatisation.
+
+## Vérification du 30/12/2026
+- Carte, menus et prix du site inchangés depuis le 30/11 (seuls écarts : « 23 » au lieu de « 22 » Avenue de la Plante, libellé anglais de la Dame blanche). Aucune carte des boissons en ligne.
+- Horaires retenus : Visit Namur et Explore Meuse concordent (mer-ven 12:00-14:00, lun-sam 19:00-21:00, dimanche fermé). Michelin : 12:00-15:00 et 18:30-22:00 (à confirmer).
+- Carl Gillain : candidat Top Chef 2012 selon wallonia.be (résumé de recherche, à confirmer).
+- Photos ajoutées ou améliorées : emblème blanc de la table (13), mur végétal en 2000 px (12). La photo 05 vient du fichier `carl-3.jpg` de la page restaurant : probablement le chef, à confirmer avant toute légende nominative.

@@ -1,3 +1,3 @@
-# ETAT
-Fait : site-actuel (capture + 5 pages), photos (13), donnees.json, dossier.md.
-Reste : avis Google/TripAdvisor, horaires officiels, concurrence, photos de plats.
+# ETAT (30/12/2026)
+Fait : site-actuel, photos (14), donnees.json, dossier.md (horaires recoupés, presse Michelin, concurrence).
+Reste (inaccessible) : avis Google/TripAdvisor, extraits d'avis, photos de plats (aucune sur le site), boissons.
