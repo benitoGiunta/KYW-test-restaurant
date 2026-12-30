@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Flottaison from '../components/Flottaison.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import RepereDePont from '../components/RepereDePont.astro';
+import { horaires, adresseLigne, acces, telAffiche, telHref, email, reseaux, geo } from '../data.js';
+const carteUrl = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=17/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Infos et accès · Côté Meuse, Namur" description="Jours de service, adresse, accès, parking et réservation de Côté Meuse, à bord du BelRive à Namur." og="infos" page="infos">
+  <section class="infos-tete" aria-labelledby="titre-infos">
+    <div class="cadre">
+      <p class="etiquette">Infos &amp; accès</p>
+      <h1 id="titre-infos">Monter à bord du BelRive</h1>
+      <p class="chapeau">Le bateau est amarré quai des Chasseurs Ardennais, {acces.repere.toLowerCase()}.</p>
+    </div>
+  </section>
+
+  <section class="service-semaine" aria-labelledby="titre-semaine">
+    <div class="cadre">
+      <RepereDePont niveau={2} libelle="Jours de service" />
+      <h2 id="titre-semaine" class="sr">Jours de service</h2>
+      <ol class="semaine bastingage">
+        {horaires.map((h) => (
+          <li class:list={['semaine__jour', { 'semaine__jour--ferme': h.ferme }]}>
+            <h3>{h.jour}</h3>
+            {h.ferme ? <p>Fermé</p> : (
+              <ul>
+                <li class:list={{ non: !h.midi }}>{h.midi ? 'Midi' : <><span aria-hidden="true">Midi</span><span class="sr">Pas de service le midi</span></>}</li>
+                <li class:list={{ non: !h.soir }}>{h.soir ? 'Soir' : <><span aria-hidden="true">Soir</span><span class="sr">Pas de service le soir</span></>}</li>
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Flottaison haut="var(--creme)" bas="var(--meuse)" />
+  <section class="acces sombre" aria-labelledby="titre-acces">
+    <div class="cadre acces__grille">
+      <div>
+        <p class="etiquette">Accès</p>
+        <h2 id="titre-acces">Au pied de l'Enjambée</h2>
+        <dl>
+          <div><dt>Adresse</dt><dd>{adresseLigne}</dd></div>
+          <div><dt>En voiture</dt><dd>{acces.parking}</dd></div>
+        </dl>
+        <LienExterne href={carteUrl} class="lien">Ouvrir le plan</LienExterne>
+      </div>
+      <svg class="acces__plan" viewBox="0 0 600 420" role="img" aria-labelledby="plan-titre">
+        <title id="plan-titre">Plan stylisé : le BelRive amarré sur la Meuse, au pied de la passerelle de l'Enjambée, près du parking Confluence</title>
+        <rect width="600" height="420" fill="#E7DFD2" />
+        <path d="M-10 300 C 120 280 220 250 300 255 S 480 300 610 270 V 430 H -10Z" fill="#3B4E4A" />
+        <path d="M150 -10 C 170 80 200 170 240 262" stroke="#3B4E4A" stroke-width="34" fill="none" />
+        <text x="470" y="360" font-family="Switzer, sans-serif" font-size="18" fill="#F5F1E8" letter-spacing="3">MEUSE</text>
+        <text x="120" y="90" font-family="Switzer, sans-serif" font-size="15" fill="#2E2118" letter-spacing="3" transform="rotate(68 120 90)">SAMBRE</text>
+        <path d="M365 245 L 395 400" stroke="#F5F1E8" stroke-width="7" stroke-dasharray="2 9" stroke-linecap="round" />
+        <text x="404" y="392" font-family="Switzer, sans-serif" font-size="15" fill="#F5F1E8">L'Enjambée</text>
+        <rect x="270" y="190" width="110" height="38" rx="4" fill="#2E2118" />
+        <text x="325" y="214" text-anchor="middle" font-family="Switzer, sans-serif" font-size="14" fill="#F5F1E8">Confluence</text>
+        <g transform="translate(300 262)">
+          <rect x="0" y="0" width="60" height="16" rx="3" fill="#F5F1E8" />
+          <circle cx="12" cy="11" r="2.5" fill="#2E2118" /><circle cx="24" cy="11" r="2.5" fill="#2E2118" /><circle cx="36" cy="11" r="2.5" fill="#2E2118" /><circle cx="48" cy="11" r="2.5" fill="#2E2118" />
+        </g>
+        <text x="300" y="300" font-family="Zodiak, serif" font-size="20" fill="#F5F1E8">BelRive</text>
+        <text x="40" y="405" font-family="Switzer, sans-serif" font-size="12" fill="#E7DFD2">Plan schématique, sans échelle</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="contact" aria-labelledby="titre-contact">
+    <div class="cadre">
+      <p class="etiquette">Réserver ou poser une question</p>
+      <h2 id="titre-contact" class="sr">Contact</h2>
+      <a class="contact__tel" href={telHref}>{telAffiche}</a>
+      <div><Reserver libelle="Réserver en ligne" /></div>
+      <div class="contact__autres">
+        <a class="lien" href={`mailto:${email}`}>{email}</a>
+        <LienExterne href={reseaux.instagram} class="lien">Instagram</LienExterne>
+        <LienExterne href={reseaux.facebook} class="lien">Facebook</LienExterne>
+      </div>
+    </div>
+  </section>
+</Base>

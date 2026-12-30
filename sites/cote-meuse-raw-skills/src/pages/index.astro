@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hublot from '../components/Hublot.astro';
+import Flottaison from '../components/Flottaison.astro';
+import RepereDePont from '../components/RepereDePont.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import coque from '../assets/photos/bateau-belrive-quai.jpg';
+import terrasse from '../assets/photos/terrasse-parasols-clients.jpg';
+import pontSup from '../assets/photos/pont-superieur-terrasse.jpg';
+import salle from '../assets/photos/salle-restaurant-pont-intermediaire.jpg';
+import reunion from '../assets/photos/salle-reunion-pont-inferieur.jpg';
+import { adresseLigne, carte, prixMenu3, ponts, acces } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const photosPonts = { superieur: pontSup, intermediaire: salle, inferieur: reunion };
+const altPonts = {
+  superieur: 'Le pont supérieur sous sa toile tendue, tables hautes face à la Meuse',
+  intermediaire: 'La salle du restaurant, tables dressées devant les baies vitrées',
+  inferieur: 'La salle du pont inférieur, longue table et hublots',
+};
+---
+<Base titre="Côté Meuse · restaurant à bord du BelRive, Namur" description="Côté Meuse reçoit à bord du bateau BelRive, quai des Chasseurs Ardennais à Namur : cuisine de saison, menu 3 services à 48 €, terrasse sur la Meuse." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__haut">
+      <div>
+        <p class="etiquette">Restaurant · bateau terrasse BelRive</p>
+        <h1 id="titre-accueil" class="scene__titre">Une table à bord du BelRive, à Namur</h1>
+        <div class="scene__meta">
+          <Reserver />
+          <p class="scene__adresse">{adresseLigne}<br /><span class="etiquette">{acces.repere}</span></p>
+        </div>
+      </div>
+      <Hublot class="scene__hublot" src={terrasse} alt="La terrasse du bateau sous les parasols, avec la passerelle de l'Enjambée" taille="clamp(12rem, 24vw, 22rem)" position="40% 50%" sizes="(max-width: 760px) 40vw, 24vw" />
+    </div>
+    <div class="scene__coque">
+      <Picture src={coque} alt="Le bateau BelRive amarré quai des Chasseurs Ardennais, la rangée de hublots au ras de l'eau" widths={[640, 960, 1440, 2000]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </div>
+    <Flottaison haut="transparent" bas="var(--meuse)" />
+  </section>
+
+  <section class="menu-hublots sombre" aria-labelledby="titre-menu">
+    <div class="cadre">
+      <div class="menu-hublots__tete">
+        <div>
+          <p class="etiquette">Cuisine de saison</p>
+          <h2 id="titre-menu">Entrée, plat, dessert : le menu du bord</h2>
+        </div>
+        <p class="menu-hublots__prix">Menu 3 services · {prixMenu3}</p>
+      </div>
+      <ol class="menu-hublots__rangee">
+        {carte.map((r) => (
+          <li class="service">
+            <h3>{r.categorie}</h3>
+            <ul>{r.plats.map((p) => <li>{p.nom}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <a class="lien" href={`${base}carte/`}>Lire la carte et ses accompagnements<Fleche /></a>
+    </div>
+  </section>
+
+  <section class="coupe sable" aria-labelledby="titre-coupe">
+    <div class="cadre">
+      <p class="etiquette">Le BelRive en coupe</p>
+      <h2 id="titre-coupe" class="coupe__titre">Trois ponts, de la terrasse au ras de l'eau</h2>
+      <ol class="coupe__ponts bastingage">
+        {ponts.map((p, i) => (
+          <li class="coupe__pont">
+            <div>
+              <RepereDePont niveau={(3 - i) as 1 | 2 | 3} libelle={p.nom} />
+              <h3>{p.usage}</h3>
+            </div>
+            <Hublot src={photosPonts[p.cle]} alt={altPonts[p.cle]} taille="clamp(6.5rem, 11vw, 10rem)" sizes="(max-width: 760px) 30vw, 11vw" />
+          </li>
+        ))}
+      </ol>
+      <a class="lien coupe__lien" href={`${base}le-bateau/`}>Visiter le bateau<Fleche /></a>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <div class="cadre">
+      <h2 id="titre-appel">Votre table vous attend sur la Meuse</h2>
+      <Reserver />
+    </div>
+  </section>
+</Base>

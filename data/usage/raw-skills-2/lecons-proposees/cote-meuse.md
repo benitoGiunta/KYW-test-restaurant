@@ -1,0 +1,1 @@
+- 30/12/2026 · cote-meuse · raw-skills phase 1 : un composant qui lit une propriété d'ImageMetadata (src.width) reçue en prop fait émettre l'original JPEG dans dist (échec R19) ; ne pas lire src.* dans le composant, passer les largeurs en dur ou en prop, et poser fallbackFormat="webp" sur <Picture>.
