@@ -135,7 +135,7 @@ Tout l'état animé vit sous `html.motion` (posée par un script inline seulemen
 | Mouvement | Forme | Fichier |
 |---|---|---|
 | Entrée (accueil) | la photo de façade se pose (translate + rotate −4° → 0, 0,9 s), surtitre / adresse / CTA montent en cascade (0,25 → 0,55 s), h1 monte sans fondu (LCP) | `site.css` (keyframes `poser-photo`, `monter`, `monter-net`) |
-| Entrée (pages intérieures, 404) | la photo ou l'assiette d'ouverture tombe sur la table (de 9° à son angle, courbe à rebond `--atterrit`) | `tomber` |
+| Entrée (pages intérieures, 404) | la photo ou l'assiette d'ouverture tombe sur la table (de 9° à son angle, courbe `--atterrit`, sans rebond depuis la passe anti-slop) | `tomber` |
 | Révélation au défilement | chaque feuille, assiette, coupure, plan, photo, rubrique sous le pli arrive droite et se pose de biais (rotate 0 → angle du composant) ; double filet du titre de rubrique tracé | `src/scripts/mouvement.ts` (`data-pose` → `.posee`, IntersectionObserver) |
 | Signature « prendre la feuille » | souris : la feuille se redresse, se soulève (ombre longue) et suit la main (--rx/--ry ±2,5°) ; l'assiette tourne de 28° ; les lignes de plat glissent ; clavier : `:focus-within` redresse la feuille | `mouvement.ts`, `site.css` |
 | Transition de page | View Transitions entre documents ; élément partagé = h1 (`view-transition-name: titre`), en-tête fixe (`entete`) ; ancien titre s'efface en 0,2 s, nouveau apparaît de 0,25 à 0,55 s (aucune superposition) ; racine : sortie 0,25 s, entrée 0,2 → 0,55 s | `site.css` |
