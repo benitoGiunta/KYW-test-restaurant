@@ -125,5 +125,30 @@ const nav = [
     </div>
   </section>
   <KywFooter base={b} />
+  <script is:inline>
+    (function () {
+      // R10 · révélation au défilement : les taches s'ouvrent, les plaques des h2 se posent (une seule fois).
+      var cibles = document.querySelectorAll('.tache:not(.tache--prio), main .plaques:not(h1)');
+      var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calme || !('IntersectionObserver' in window)) { cibles.forEach(function (c) { c.classList.add('vu'); }); }
+      else {
+        var io = new IntersectionObserver(function (entrees) {
+          entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+        cibles.forEach(function (c) { io.observe(c); });
+      }
+      // R10 · interaction signature : les plaques du totem se balancent vers le pointeur (souris seulement).
+      var scene = document.querySelector('.scene');
+      if (!scene || calme || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      var cadre = null, prevu = 0, vent = 0;
+      scene.addEventListener('pointerenter', function () { cadre = scene.getBoundingClientRect(); });
+      scene.addEventListener('pointermove', function (e) {
+        if (!cadre) cadre = scene.getBoundingClientRect();
+        vent = Math.max(-0.5, Math.min(0.5, (e.clientX - cadre.left) / cadre.width - 0.5));
+        if (!prevu) prevu = requestAnimationFrame(function () { scene.style.setProperty('--vent', vent.toFixed(3)); prevu = 0; });
+      });
+      scene.addEventListener('pointerleave', function () { cadre = null; scene.style.setProperty('--vent', '0'); });
+    })();
+  </script>
 </body>
 </html>

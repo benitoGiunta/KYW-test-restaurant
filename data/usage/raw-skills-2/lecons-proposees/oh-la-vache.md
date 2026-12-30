@@ -1,1 +1,1 @@
-- 30/12/2026 · raw-skills phase 1 : lire src.width d'un ImageMetadata dans un composant (filtre de widths) fait émettre le JPEG original dans dist/_astro (R19 « images non AVIF/WebP ») ; passer les widths sans lire src.width.
+- 2026-12-30 · variante-raw-skills (phase 2) : une grille de 5 panneaux de formules empilée à 390 coûte ~1 000 px et fait dépasser la carte des 6 000 px mobiles (R11) ; prévoir le carrousel des formules et la densité des lignes mobiles dès la phase 1, et contrôler R8 (prix ≤ nom) sur les panneaux de formules aussi.

@@ -87,7 +87,7 @@ Ratios : 4/5 (héros), 1/1 (vignettes), 3/4 (secondaires). Un héros par page, j
 - R7 Sans objet : photos de plats et de lieu disponibles. Don't : picto agrandi.
 - R8 Do : Barlow Condensed / Source Serif 4, texte ≥ 15 px. Don't : prix plus grand que le nom du plat.
 - R9 Do : 3 fonds, 1 accent, motif de taches. Don't : filet systématique entre sections.
-- R10 (phase 2) : entrée des plaques qui se posent, taches qui s'ouvrent au défilement, poteau qui défile, transition de page sur les plaques du h1. Phase 1 : survols à 2 propriétés partout.
+- R10 Do (phase 2, fait) : entrée = les plaques du h1 se posent (rotation −9° → inclinaison propre, 110 ms d'écart, 620 ms, ease-out fort) et la tache de l'entrecôte s'ouvre (mask-size 62 % → 100 %) ; révélation au défilement = chaque tache s'ouvre sur sa photo, les plaques des h2 se posent (IntersectionObserver, une fois) ; interaction signature = les plaques du totem se balancent vers le pointeur (`--vent`, propriété `rotate`, souris seulement) ; le poteau défile avec la page (scroll-timeline, sans boucle) ; transition de page à élément partagé = `view-transition-name: titre` sur le h1 en plaques, 540 ms, ancien titre effacé en 180 ms avant l'apparition du nouveau (fond noir du panneau). Survols : ≥ 2 propriétés mesurées sur tous les liens (0 écart). Tout coupé sous reduced-motion. Don't : boucle infinie, ease-in, scale(0).
 - R11 Do : 226 lignes → 5 familles repliables, filtre, sélection illustrée en tête, index collant (barre horizontale en mobile), une seule famille ouverte à l'arrivée. Don't : column-count sur la carte.
 - R12 Do : chaque prix sur la ligne de son plat (`prix()`), « Prix du jour » tel quel.
 - R13 Do : 5 lignes nommées avec prix sur l'accueil (plaques des signatures).

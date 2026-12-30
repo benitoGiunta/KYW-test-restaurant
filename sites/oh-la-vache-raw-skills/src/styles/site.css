@@ -178,11 +178,15 @@ section { position: relative; }
 .formules { padding-block: clamp(3rem, 6vw, 5rem); }
 .formules__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.2rem; margin-top: 2rem; }
 .formule { display: flex; flex-direction: column; gap: .8rem; }
-.formule h3 { font-size: 1.6rem; line-height: 1.05; }
-.formule__prix { font: 800 clamp(2.4rem, 4vw, 3.2rem)/1 var(--affiche); color: var(--fuchsia-clair); }
+.formule h3 { font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1.05; }
+.formule__prix { font: 800 clamp(1.5rem, 2.2vw, 1.9rem)/1 var(--affiche); letter-spacing: .02em; color: var(--fuchsia-clair); }
 .formule p { margin: 0; font-size: 1.0625rem; }
 .formule--vedette { grid-column: span 2; }
-@media (max-width: 48rem) { .formule--vedette { grid-column: auto; } }
+@media (max-width: 48rem) {
+  /* Mobile : formules en carrousel (R17, R11 < 6 000 px), indice de défilement par fondu. */
+  .formules__grille { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .8rem; padding-bottom: .5rem; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .formule { flex: 0 0 82%; scroll-snap-align: start; }
+}
 
 .carte-corps { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 clamp(1.5rem, 4vw, 4rem); padding-bottom: clamp(3rem, 6vw, 6rem); }
 .index { position: sticky; top: 5.2rem; align-self: start; color: var(--lait); border-radius: .8rem; padding: 1.4rem 1.1rem; }
@@ -210,9 +214,10 @@ section { position: relative; }
 .plat__prix { font-family: var(--lecture); white-space: nowrap; text-align: right; }
 .plat__desc { grid-column: 1 / -1; font-size: 1rem; color: #4a4a4a; margin: 0; }
 .plat[hidden] { display: none; }
+@media (max-width: 48rem) { .plat { padding-block: .42rem; } .famille__corps { gap: 1.4rem; padding-bottom: 1.8rem; } .formules { padding-block: 2.5rem; } }
 @media (max-width: 60rem) {
   .carte-corps { grid-template-columns: minmax(0, 1fr); }
-  .index { top: 6.3rem; z-index: 5; border-radius: 0; margin-inline: calc(-1 * var(--gouttiere)); padding: .5rem var(--gouttiere); background: var(--noir); }
+  .index { top: calc(6.125rem - 1px); z-index: 5; border-radius: 0; margin-inline: calc(-1 * var(--gouttiere)); padding: .5rem var(--gouttiere); background: var(--noir); }
   .index__titre { display: none; }
   .index ul { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 2rem; }
   .index a { white-space: nowrap; margin: 0; background: #262626; }
@@ -286,3 +291,55 @@ section { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ===== Mouvement signé (R10, phase 2) =====
+   Courbes : emil-design-eng (ease-out fort pour les entrées, jamais ease-in).
+   Chorégraphie (choreograph) : entrée de l'accueil = les plaques se posent l'une après l'autre (110 ms),
+   la tache s'ouvre avec la première, le texte et les actions suivent ; rien d'autre ne bouge.
+   Tout est coupé sous prefers-reduced-motion ; aucune boucle infinie. Sans JS, rien n'est masqué. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+.bouton:active { transform: scale(.97); transition-duration: .1s; }
+.pied .lien:hover { color: var(--fuchsia-clair); }
+.entete { view-transition-name: entete; }
+main h1.plaques { view-transition-name: titre; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1 · Séquence d'entrée : les plaques du h1 se posent sur le totem comme des panneaux accrochés. */
+  .scene .plaque { animation: plaque-pose .62s var(--ease-out) both; animation-delay: calc(80ms + var(--i, 0) * 110ms); }
+  .scene__photo img { animation: tache-ouvre .9s var(--ease-out) both; }
+  .scene__base { animation: monte .5s var(--ease-out) .42s both; }
+  .scene__actions { animation: monte .5s var(--ease-out) .52s both; }
+
+  /* 2 · Révélation au défilement liée à l'objet : chaque tache du poteau s'ouvre sur sa photo,
+     les plaques des h2 se posent (classe .vu posée par IntersectionObserver, voir Base.astro). */
+  .js .tache:not(.tache--prio) img { transition: -webkit-mask-size .9s var(--ease-out), mask-size .9s var(--ease-out), opacity .5s var(--ease-out); }
+  .js .tache:not(.tache--prio):not(.vu) img { -webkit-mask-size: 22% 22%; mask-size: 22% 22%; opacity: .4; }
+  .js main .plaques:not(h1) .plaque { transition: opacity .45s var(--ease-out), transform .6s var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js main .plaques:not(h1):not(.vu) .plaque { opacity: 0; transform: translateY(-.35em) rotate(-7deg); }
+
+  /* 3 · Interaction signature : au passage du pointeur, les plaques du totem se balancent vers lui
+     (--vent, de -0,5 à 0,5, posé par Base.astro ; propriété rotate indépendante de l'entrée). */
+  .scene .plaque { rotate: calc(var(--vent, 0) * (3.2deg - var(--i, 0) * 1.1deg)); translate: calc(var(--vent, 0) * (.18em - var(--i, 0) * .06em)) 0; transition: rotate .7s var(--ease-out), translate .7s var(--ease-out); }
+
+  /* Le poteau défile avec la page, comme vu depuis la chaussée (lié au défilement, pas de boucle). */
+  @supports (animation-timeline: scroll()) {
+    .poteau, .pied__poteau { animation: poteau-defile linear both; animation-timeline: scroll(root); }
+  }
+
+  /* 4 · Transition de page à élément partagé : les plaques du h1 glissent d'une page à l'autre (540 ms),
+     l'ancien titre s'efface avant que le nouveau n'apparaisse (aucune superposition lisible). */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(titre) { animation-duration: .54s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-sort .18s var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entre .32s var(--ease-out) .22s both; }
+  ::view-transition-old(root) { animation: vt-sort .2s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre .34s var(--ease-out) .18s both; }
+  ::view-transition { background: var(--noir); }
+  ::view-transition-group(entete) { animation-duration: .3s; }
+}
+@keyframes plaque-pose { from { opacity: 0; transform: translateY(-.45em) rotate(-9deg); } }
+@keyframes tache-ouvre { from { -webkit-mask-size: 62% 62%; mask-size: 62% 62%; } }
+@keyframes monte { from { opacity: 0; transform: translateY(.6rem); } }
+@keyframes poteau-defile { to { background-position: center -720px; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; transform: translateY(.5rem); } }

@@ -29,6 +29,15 @@ const imgs = [];
 const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(jpe?g)$/i.test(e.name) && !p.includes('/kyw/')) imgs.push(p); } };
 walk(dist);
 ok(imgs.length === 0, `images non AVIF/WebP : ${imgs.join(', ')}`);
+// og:image composée 1200×630 (en-tête PNG IHDR).
+const og = readFileSync(join(dist, 'og.png'));
+ok(og.readUInt32BE(16) === 1200 && og.readUInt32BE(20) === 630, `og.png ${og.readUInt32BE(16)}×${og.readUInt32BE(20)} au lieu de 1200×630`);
+// R21 : aucun glyphe d'icône Unicode dans le HTML ni le CSS livrés.
+const glyphes = /[\u2190-\u21FF\u2700-\u27BF\u2605\u260E\u2709]|content:\s*["']\\(21|27|260|2605|2709)/;
+const textes = [];
+const walkT = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walkT(p); else if (/\.(html|css)$/.test(e.name)) textes.push(p); } };
+walkT(dist);
+for (const t of textes) ok(!glyphes.test(readFileSync(t, 'utf8')), `glyphe d'icône Unicode (R21) dans ${t}`);
 console.log(`polices : ${fonts.length} fichiers, ${(poids / 1024).toFixed(1)} Ko`);
 if (echecs.length) { console.error('✗ R19 :\n- ' + echecs.join('\n- ')); process.exit(1); }
 console.log('✓ R19 : liste de livraison complète');
