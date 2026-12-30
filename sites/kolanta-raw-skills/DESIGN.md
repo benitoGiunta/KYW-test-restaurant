@@ -158,3 +158,13 @@ Ratios : 5:6 (arche-masque), 4:5 (petites arches), 3:4 (photos libres). Un héro
 | O10 Pages intérieures côte à côte | **retenu** | Maison et infos : h1 à gauche, arche-photo à droite. |
 | O11 Une section par espace | écarté | Une seule salle (banquette, baie, table ronde) : traitée en arcade. |
 | O12 Index de carte enrichi | **retenu** | 9 rubriques : index collant, marqueur pointe d'arche. |
+
+## Motion (R10, phase 2)
+Courbes : `--sortie` cubic-bezier(.22, 1, .36, 1) pour ce qui arrive, `--tirer` cubic-bezier(.65, 0, .35, 1) pour les tracés. Aucune boucle. Tout dépend de `html.motion` (script inline, posé seulement sans reduced motion) ; sans JS ou en reduced motion, tout est visible et immobile.
+| Mouvement | Composant de l'objet | Réglage |
+|---|---|---|
+| Entrée | Arche-masque de tête | l'arche se pose (translate + scale, 1 s), le liseré d'or se trace de la base à la pointe (clip-path, 1,5 s), le texte monte ligne à ligne (90 ms d'écart). Sautée si la page arrive par transition (`pagereveal` → `html.vt`). |
+| Révélation au défilement | Arche-masque, Pointe, Plaque, Semaine d'arches | la photo monte dans son arche (clip-path depuis la base), le liseré se trace, la pointe se dessine du centre vers les bords, plaques, numéros et jours se lèvent en cascade (70 ms). IntersectionObserver, une seule fois (`src/scripts/mouvement.ts`, `html.io`). |
+| Signature « Passer sous l'arche » | Arche-masque | au défilement, la photo de la scène s'agrandit dans l'arche (scale 1,28) et le liseré s'ouvre : on franchit la porte (CSS `animation-timeline: view()`). À la souris, la photo glisse dans sa fenêtre et le liseré part à l'opposé. |
+| Transition de page | Arche-masque de tête | `@view-transition` natif ; `view-transition-name: arche-tete` sur l'arche de tête de chaque page (550 ms) ; la page sortante s'efface (200 ms) avant l'entrée (350 ms, +200 ms) : aucun texte superposé ; en-tête fixe pendant la transition. |
+| Survols | tous les liens | 2 propriétés au moins (forme + couleur) : bouton (rayon en arche + montée + fond), nav (montée + filet + couleur), marque (arche remplie + chasse), liens fléchés (écart + soulignement), index (pointe agrandie + couleur), pied (décalage + filet), numéro (chasse + montée), jours et plaques (forme). |
