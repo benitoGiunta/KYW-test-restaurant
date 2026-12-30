@@ -1,6 +1,6 @@
 # Révision 1 · Les Coulisses (raw-skills) · 30/12/2026
 
-14 findings F0 à F2 : 14 corrigés, 0 refusé, 0 impossible. F3 hors périmètre.
+17 findings F0 à F2 : 17 corrigés, 0 refusé, 0 impossible. F3 hors périmètre.
 
 | id | décision | changement (fichier) | preuve |
 |---|---|---|---|
