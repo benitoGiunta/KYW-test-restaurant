@@ -104,7 +104,7 @@ Affichage maximal = largeur source / 1,5 : photos 1280 px → 853 px ; photos 24
 | 05-four-flammes (2400) | 5 | photo pleine largeur à mi-accueil (O3) | 1440 px |
 | 06-four-flammes-large (2400) | 5 | héros four et moulin (fond de scène) | 1440 px |
 | 16-pains-ronds | 4 | carte : pain vedette dans la bouche | 640 px |
-| 17-pains-rustiques, 14-pains-graines, 18-pains-chocolat, 12-gaufres, 13-baguette-ficelle, 15-pain-seigle | 4 | carte : signatures avec photo, 1:1 sur suie | 420 px |
+| 17-pains-rustiques, 14-pains-graines, 18-pains-chocolat, 13-baguette-ficelle, 15-pain-seigle | 4 | carte : signatures avec photo, 1:1 sur suie | 420 px |
 | 09-petits-pains-raisins | 4 | accueil : viennoiserie (trois pains) | 420 px |
 | 20-petrissage, 03-faconnage, 24-enfournement | 4 | four et moulin : la fournée en trois gestes | 560 px |
 | 22-boulanger-four | 4 | four et moulin : bouche portrait (identité non nommée, alt neutre) | 560 px |
@@ -157,3 +157,9 @@ Retenus (5) :
 - Une entrée par conteneur (choreograph) : la bouche s'ouvre, le texte monte en décalages variés par importance ; le bouton est cliquable dès qu'il est visible.
 - Garde : `html.motion` posé par un script en tête seulement hors reduced motion ; sans JS tout est visible. Arrivée par transition (`pagereveal` + `viewTransition`) : classe `vt`, l'entrée cède la place à l'élément partagé.
 - États : `aria-current` sur la page (en-tête) et sur la famille lue (index de la carte, petite bouche pleine + filet braise, défilement horizontal de l'index qui suit) ; `:focus-visible` = survol ; `:active` à `scale(.97)`.
+
+## Révision 1 (30/12/2026)
+- En-tête sous 40rem : les trois liens passent sur une seconde ligne (pas de menu caché) ; `.index` de la carte se colle à 6,35rem.
+- Héros entre 60 et 110rem : le titre reste dans la colonne de gauche, il ne passe plus sur la photo.
+- Les quatre farines sont une liste compacte à filets, plus des « sacs » en arc.
+- La photo 12-gaufres n'est plus utilisée (elle se lisait comme liée au sans gluten).

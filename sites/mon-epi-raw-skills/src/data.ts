@@ -34,7 +34,7 @@ function produit(p: { nom: string; description: string; prix: string }): Produit
 export interface Famille { id: string; titre: string; phrase: string; produits: Produit[] }
 const phrases: Record<string, string> = {
   'Pains au levain': 'Le levain bio, la farine, le sel marin, l’eau. Rien d’autre.',
-  'Pains à la levure': 'Les mêmes farines, levées à la levure.',
+  'Pains à la levure': 'Les pains levés à la levure.',
   'Viennoiseries': 'Pâtes à l’épeautre blanc et au beurre.',
   'Petite boulangerie': 'Baguettes, pistolets, ficelles et faluches.',
   'Sans gluten': 'Châtaigne ou quinoa, au levain ou à la levure.',
