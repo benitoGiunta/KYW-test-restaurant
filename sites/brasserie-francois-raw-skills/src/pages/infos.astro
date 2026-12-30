@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Ruban from '../components/Ruban.astro';
+import Fleche from '../components/Fleche.astro';
+import { Picture } from 'astro:assets';
+import terrasse from '../assets/photos/10-terrasse.jpg';
+import { nom, tel, telBrunch, reservation, horaires, adresseLigne, itineraire, facebook } from '../data';
+---
+<Base titre={`Infos et accès · ${nom}, place Saint-Aubain, Namur`} description={`Horaires, adresse et réservation de la ${nom} : place Saint-Aubain 3, 5000 Namur, ouverte 7 jours sur 7.`} page="infos">
+  <section class="ouverture ouverture--infos" aria-labelledby="titre-infos">
+    <div class="conteneur infos__tete">
+      <div>
+        <Ruban>Infos & accès</Ruban>
+        <h1 id="titre-infos" class="titre-page">Place Saint-Aubain, 3</h1>
+        <p class="chapeau">5000 Namur. Ouvert tous les jours, de 10 h au soir.</p>
+      </div>
+      <Picture class="photo infos__photo" src={terrasse} alt="La terrasse : mur de pierre, tables en bois, parasols" formats={['avif', 'webp']} fallbackFormat="webp" widths={[450, 600, 900]} sizes="(max-width: 700px) 100vw, 600px" loading="eager" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="section section--creme horaires" aria-labelledby="titre-horaires">
+    <div class="conteneur">
+      <div class="sous-main horaires__panneau">
+        <h2 id="titre-horaires" class="titre-section">Sept jours sur sept</h2>
+        <table class="horaires__table">
+          <caption class="sr-only">Heures d’ouverture et de cuisine</caption>
+          <thead><tr><th scope="col">Jour</th><th scope="col">Ouvert</th><th scope="col">Cuisine</th></tr></thead>
+          <tbody>
+            {horaires.map((h) => (
+              <tr><th scope="row">{h.jour}</th><td>{h.ouvert}</td><td>{h.cuisine}{h.extra && <span class="horaires__extra">{h.extra}</span>}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="horaires__note">Pas de service en cuisine entre 15 h et 18 h.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="venir" class="section section--creme venir" aria-labelledby="titre-venir">
+    <div class="conteneur venir__grille">
+      <div class="plan" role="img" aria-label="Plan stylisé : la brasserie sur la place Saint-Aubain, au centre de Namur">
+        <svg class="plan__rues" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <path d="M0 250 L400 210" /><path d="M120 0 L170 400" /><path d="M260 0 L300 400" /><path d="M0 80 L400 120" />
+        </svg>
+        <Anneau taille={220} class="plan__anneau"><span class="plan__bf">BF</span></Anneau>
+        <span class="plan__etiquette">Place Saint-Aubain</span>
+      </div>
+      <div class="venir__texte">
+        <h2 id="titre-venir" class="titre-section">Au centre de Namur</h2>
+        <address>{nom}<br />{adresseLigne}</address>
+        <p><a class="lien lien--sombre" href={itineraire} target="_blank" rel="noopener">Ouvrir le plan<Fleche externe /></a></p>
+        <p><a class="lien lien--sombre" href={facebook} target="_blank" rel="noopener">Suivre la brasserie sur Facebook<Fleche externe /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel appel--numero" aria-labelledby="titre-reserver">
+    <div class="conteneur appel__in">
+      <h2 id="titre-reserver" class="appel__titre">Réserver une table</h2>
+      <a class="numero" href={tel.href}>{tel.affiche}</a>
+      <p>En ligne jusqu’à {reservation.limite} personnes ; au-delà, par téléphone. Brunchs du dimanche&nbsp;: <a href={telBrunch.href}>{telBrunch.affiche}</a>.</p>
+      <a class="bouton" href={reservation.url} target="_blank" rel="noopener">Réserver en ligne<Fleche externe /></a>
+    </div>
+  </section>
+</Base>

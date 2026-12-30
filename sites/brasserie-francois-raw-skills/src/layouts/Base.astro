@@ -1,0 +1,104 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import logo from '../assets/photos/11-logo.png';
+import Fleche from '../components/Fleche.astro';
+import Ruban from '../components/Ruban.astro';
+import { nom, baseline, tel, adresse, adresseLigne, geo, reservation, facebook, horairesLigne, horairesSchema } from '../data';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'etage' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og.png`, Astro.site).href;
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'etage', href: `${base}etage/`, label: 'L’étage' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & accès' },
+];
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, description: baseline,
+  url: new URL(base, Astro.site).href, telephone: tel.inter.replace(/\s/g, ''),
+  servesCuisine: ['Brasserie française', 'Cuisine belge', 'Fruits de mer'],
+  hasMenu: new URL(`${base}carte/`, Astro.site).href, acceptsReservations: reservation.url,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesSchema,
+  sameAs: [facebook],
+};
+const fontes = `@font-face{font-family:'Oswald';src:url('${base}fonts/oswald.woff2') format('woff2');font-weight:200 700;font-display:swap}
+@font-face{font-family:'Libre Caslon Text';src:url('${base}fonts/caslon.woff2') format('woff2');font-weight:400;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#14120e" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom}, place Saint-Aubain à Namur`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/oswald.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/caslon.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in">
+      <a class="entete__logo" href={base} aria-label={`${nom}, accueil`}>
+        <Image src={logo} alt="" width={90} height={72} densities={[1, 2, 4]} loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {liens.map((l) => <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="bouton bouton--entete" href={reservation.url} target="_blank" rel="noopener">Réserver<Fleche externe /></a>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label={`${nom}, coordonnées`}>
+    <div class="pied__in sous-main">
+      <div class="pied__marque">
+        <Image src={logo} alt={nom} width={150} height={120} densities={[1, 2]} />
+      </div>
+      <div class="pied__col">
+        <Ruban>Namur</Ruban>
+        <p><a href={`${base}infos/#venir`}>{adresseLigne}</a></p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div class="pied__col">
+        <p><a href={tel.href}>{tel.affiche}</a></p>
+        <p><a href={reservation.url} target="_blank" rel="noopener">Réserver en ligne<Fleche externe /></a></p>
+        <p><a href={facebook} target="_blank" rel="noopener">Facebook<Fleche externe /></a></p>
+      </div>
+      <ul class="pied__pages">
+        {liens.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>

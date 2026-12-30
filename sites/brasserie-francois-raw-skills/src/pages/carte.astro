@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Ruban from '../components/Ruban.astro';
+import Fleche from '../components/Fleche.astro';
+import { Picture } from 'astro:assets';
+import gambas from '../assets/photos/03-gambas.jpg';
+import boeuf from '../assets/photos/05-viande-boeuf.jpg';
+import passe from '../assets/photos/04-cuisine-passe.jpg';
+import { nom, familles, famille, reservation, nbLignes } from '../data';
+const vedette = famille('les-moules');
+const signatures = [
+  { f: famille('les-poissons-et-crustaces'), img: gambas, alt: 'Gambas sur une assiette sombre, vue du dessus', pos: '50% 50%' },
+  { f: famille('le-coin-du-boucher'), img: boeuf, alt: 'Pièces de bœuf crues sur une plaque', pos: '40% 50%' },
+];
+const dejaVus = new Set([vedette.id, ...signatures.map((s) => s.f.id)]);
+const reste = familles.filter((f) => !dejaVus.has(f.id));
+const ordreIndex = [vedette, ...signatures.map((s) => s.f), ...reste];
+---
+<Base titre={`La carte · ${nom}, Namur`} description={`La carte de la ${nom} : moules, huîtres, entrées de brasserie, poissons, gibier, coin du boucher, boissons ; ${nbLignes} lignes, tous les prix.`} page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre-carte">
+    <div class="conteneur ouverture__in">
+      <Ruban>La carte · renouvelée tous les six mois</Ruban>
+      <h1 id="titre-carte" class="titre-page">La carte de la place Saint-Aubain</h1>
+      <p class="chapeau">Des huîtres sur glace pilée au filet pur flambé au cognac&nbsp;: la cuisine est faite sur place, avec des suggestions toutes les trois semaines.</p>
+    </div>
+  </section>
+
+  <nav class="index-carte" aria-label="Familles de la carte">
+    <ul class="index-carte__liste">
+      {ordreIndex.map((f) => <li><a class="ruban ruban--creux" href={`#${f.id}`}><span class="ruban__txt">{f.titre}</span></a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte section--creme">
+    <section id={vedette.id} class="conteneur vedette" aria-labelledby="titre-vedette">
+      <div class="sous-main vedette__panneau">
+        <Ruban>En saison</Ruban>
+        <h2 id="titre-vedette" class="vedette__titre">Les moules de Zélande</h2>
+        <p class="vedette__intro">Cinq préparations, de la marinière à la façon thaï.</p>
+        <ul class="plats plats--vedette">
+          {vedette.plats.map((p) => (
+            <li class="plat"><span class="plat__nom">{p.nom}{p.description && <span class="plat__desc">{p.description}</span>}</span><span class="plat__prix">{p.prix}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <div class="conteneur signatures">
+      {signatures.map((s, i) => (
+        <section id={s.f.id} class:list={['signature', i % 2 && 'signature--inverse']} aria-labelledby={`t-${s.f.id}`}>
+          <Anneau src={s.img} alt={s.alt} taille={320} position={s.pos} sizes="(max-width: 700px) 70vw, 320px" />
+          <div class="signature__texte">
+            <h2 id={`t-${s.f.id}`} class="famille__titre">{s.f.titre}</h2>
+            <ul class="plats">
+              {s.f.plats.map((p) => (
+                <li class="plat"><span class="plat__nom">{p.nom}{p.description && <span class="plat__desc">{p.description}</span>}</span><span class="plat__prix">{p.prix}</span></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="conteneur familles">
+      {reste.map((f) => (
+        <details id={f.id} class="famille">
+          <summary class="famille__resume">
+            <span class="famille__titre">{f.titre}</span>
+            {f.note && <span class="famille__note">{f.note}</span>}
+            <span class="famille__compte">{f.plats.length} lignes</span>
+          </summary>
+          <ul class="plats">
+            {f.plats.map((p) => (
+              <li class="plat"><span class="plat__nom">{p.nom}{p.description && <span class="plat__desc">{p.description}</span>}</span><span class="plat__prix">{p.prix}</span></li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+
+    <div class="conteneur fait-maison">
+      <Picture class="photo fait-maison__photo" src={passe} alt="Passe en cuisine, un plat en feuilleté, un cuisinier en arrière-plan" formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 680, 1024]} sizes="(max-width: 700px) 100vw, 520px" />
+      <p class="fait-maison__texte">La passe, en cuisine, place Saint-Aubain.</p>
+    </div>
+  </div>
+
+  <section class="appel" aria-labelledby="titre-appel-carte">
+    <div class="conteneur appel__in">
+      <h2 id="titre-appel-carte" class="appel__titre">Choisi&nbsp;? Gardez-vous une table.</h2>
+      <a class="bouton" href={reservation.url} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+    </div>
+  </section>
+</Base>
