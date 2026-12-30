@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client : un dossier de recherche de plus de quelques semaines se vérifie contre le site en direct (ne5t : page restaurant refaite et menu du mois changé) ; les uploads en URL « //domaine » échappent à une regex « https:// ».

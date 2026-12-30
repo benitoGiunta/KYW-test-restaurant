@@ -12,7 +12,7 @@ Recherche du 27/11/2026. Sources : site ne5t.com capturé et lu (pages accueil, 
 - Palette observée : bleu nuit, pierre et ambre chaud de la photo, texte blanc ; logo doré « Intuition » sur la page restaurant.
 
 ## Photos
-- 24 photos exploitables + logo dans `photos/` (index.json), toutes issues de ne5t.com : façade, spa, suites, plats, service. Plusieurs plats et ambiances restaurant en 800 px de large, deux vignettes de 440 px (qualité 2 à 3).
+- 27 photos + logo (3 ajoutées le 30/12 : bandeau de table, deux vignettes spa) dans `photos/` (index.json), toutes issues de ne5t.com : façade, spa, suites, plats, service. Plusieurs plats et ambiances restaurant en 800 px de large, deux vignettes de 440 px (qualité 2 à 3).
 - Écartées : logos de tiers, scans de presse, photo de chantier, montage avant/après, visuels à bandes noires.
 - Facebook, Instagram, TripAdvisor non consultés (une tentative non faite : sources connues pour être bloquées, voir leçons).
 
@@ -24,15 +24,15 @@ Recherche du 27/11/2026. Sources : site ne5t.com capturé et lu (pages accueil, 
 - Privatisation du restaurant : 45 couverts (ne5t.com).
 
 ## Offre et carte
-Menu du mois, renouvelé chaque mois (relevé le 27/11/2026) :
-- Pour éveiller vos sens : bouchées apéritives.
-- Première impression : œuf bio à 63°, crevettes grises, mousseline, épinards ; et/ou Saint-Jacques, purée de topinambours, chips de légumes, salicornes, écume de corail, bœuf épicé.
-- Deuxième impression : pêche du jour, siphon de pomme de terre, épinards, pata negra, coquillages, beurre blanc ; ou biche, pommes dauphine, jus corsé aux airelles, écume au foie gras, tombée de chou au lard de Belgasconne.
-- Pause affinée : fromage affiné de la Petite Ferme, 14 € (+9 € à la place du dessert).
-- Dessert : brioche façon pain perdu, glace vanille, caramel, siphon à la noisette du Piémont ; ou Dame Blanche.
+Menu du mois de décembre 2026, relevé le 30/12/2026 (ne5t.com/restaurant-intuition/) ; remplace celui du 27/11 :
+- Pour éveiller vos sens : Bouchées apéritives.
+- Première impression : Saint-Jacques crue et canard fumé maison (Bouillon au miso blanc, pointe de yuzu, nouilles udon, épinards, pak choy, oignons cébettes ciselés, champignons en textures) ; ou Foie gras poêlé (Pain d’épices, pickles de fenouil, gel de figue, citron confit).
+- Deuxième impression : Bar de ligne (Couteau de mer, bar en chaud-froid décliné en tartare et cuit sur peau, écume façon marinière, chou-fleur graffiti, lentilles vertes du Puy à l’échalote et au vin blanc, vinaigrette autour des coquillages. Caviar osciètre d’Aquitaine Sturia en option : 40 € les 10 g) ; ou Volaille fermière et ris de veau (Sauce au vin jaune, réduction de carcasses de volaille, fricassée de chicon, choux de Bruxelles effeuillés, pommes dauphine à la truffe. Truffe noire d’Alba en option selon arrivage : 15 € par personne).
+- Pause affinée : Fromage affiné de la Petite Ferme (+9 € à la place du dessert) 14 €.
+- Dessert : Boule de neige (Autour de la pomme, verveine et chartreuse) ; ou Brioche façon pain perdu.
 - Formules par personne : 3 services 60 € (vins 40 €) ; 4 services 75 € (vins 50 €) ; lunch carte blanche jeudi, vendredi, samedi midi 50 € (2 verres, eau, café : 15 €).
 - Repas en suite : à réserver 24 h avant, supplément 15 %.
-- Menu Éphémère du 15/07/26 au 02/08/26 annoncé en bandeau (contenu non relevé, période passée).
+- Menu traiteur des fêtes 2026 : 55 € par personne (entrée et plat), commandes clôturées le 19/12 (fenêtre modale sur la page restaurant ; PDF dans `site-actuel/menu-traiteur-fetes-2026.pdf`).
 - Spa : 3 h à 35 € (résidents) ou 70 € (non-résidents), formules 90 à 195 €, massages 95 à 145 €, soins 50 à 95 € (ne5t.com/spa/). Petit-déjeuner 26 € (résident) / 30 € ; chambres de 260 € à 400 € « à titre indicatif » (ne5t.com/infos-et-tarifs/).
 
 ## Pratique
@@ -45,7 +45,8 @@ Menu du mois, renouvelé chaque mois (relevé le 27/11/2026) :
 
 ## Réputation
 - Google, TripAdvisor, TheFork : `null` (non affichés par le site). Un listing tiers repéré par recherche annonce 4,8 sur 333 avis pour l'hôtel (non vérifié, à confirmer). Le site affiche « 9.5 Excellent » via HotelsCombined (module tiers, hôtel et non restaurant).
-- Extraits d'avis : aucun récupéré.
+- Extraits d'avis : un seul, sur les chambres (guide.michelin.com). Mapstr : aucun avis noté exploitable.
+- Booking.com : environ 9,1/10 sur 95 avis pour l'hôtel (résumé WebSearch, à confirmer, ne pas afficher).
 
 ## Réseaux
 - Facebook : facebook.com/ne5t.hotel.spa ; Instagram : instagram.com/maisongersdorff ; TripAdvisor : fiche Hotel_Review-g188663-d3592392. Abonnés, fréquence, dernier post : inconnu.
@@ -54,10 +55,19 @@ Menu du mois, renouvelé chaque mois (relevé le 27/11/2026) :
 - Page « revue-de-presse » : logos de DH, L'Avenir, La Meuse, RTL, 7Dimanche, KMO, Déco, Namur Congress. Titres et dates : inconnu. Distinctions Gault&Millau ou Michelin : non trouvées.
 
 ## Concurrence
-- Non recherchée (hors budget de la phase de test).
+- Attablez-vous (Namur, table étoilée ; resto.be, mapstr.com).
+- La Table du Royal Snail (Avenue de la Plante 23, gastronomique de saison ; guide.michelin.com).
+- Les Potes au Feu (Avenue de la Plante 4, bistronomie, menus 45 à 60 € ; mapstr.com).
+Notes et distinctions à vérifier avant tout usage.
+
+## Complément du 30/12/2026
+- Le site a été remanié : nouvelle page restaurant, menu de décembre ; captures refaites (accueil) et ajoutées (`site-actuel/pages/{restaurant,histoire,spa,contact}/`). La page restaurant ouvre une fenêtre modale « Menus traiteur des fêtes » (commandes closes).
+- Reprise du « Nest Hôtel et Spa » par Nico Renard et Manu Vanderzwalmen (DH, 09/10/2025, mention brève). La page Notre histoire cite encore Benoît Gersdorff comme propriétaire : ne pas affirmer qui exploite sans confirmation.
+- Guide Michelin (hôtel) : six suites dont quatre en duplex, salle à manger privée de 8 à 16 personnes, « pas de restaurant en soi » (fiche vraisemblablement antérieure à Intuition). Le site dit quatre suites et deux duplex : retenir le site.
+- GPS : 50.4551927, 4.8476814 (mapstr.com). Mapstr indique un parking et une fondation en 2020 (à confirmer).
 
 ## Ce qui manque
-Voir `donnees.json` > `manques` : adresse à trancher, GPS, heures exactes, avis, presse détaillée, distinctions, année d'ouverture, noms complets de l'équipe, concurrents.
+Voir `donnees.json` > `manques` : adresse à confirmer face à la BCE, heures exactes, avis, presse détaillée, distinctions, année d'ouverture, confirmation des noms de l'équipe.
 
 ## Matière à site
 1. Une ancienne ferme en carré, surplombant la Meuse à deux pas de la citadelle de Namur, devenue hôtel et spa.
@@ -71,4 +81,4 @@ Voir `donnees.json` > `manques` : adresse à trancher, GPS, heures exactes, avis
 9. WellNE5T : 250 m² de spa, piscine intérieure chauffée à 33°, hammam, sauna infrarouge, tisanerie, ouvert 7j/7 de 9h30 à 20h30.
 10. Privatisation du restaurant pour 45 couverts, proposition sur mesure.
 
-Trous à combler avec des données fictives marquées « illustratif » : avis clients, notes, presse, distinctions, GPS, heures précises du service, plats à la carte hors menu du mois.
+Trous à combler avec des données fictives marquées « illustratif » : avis clients sur le restaurant, notes, distinctions, heures précises du service, plats à la carte hors menu du mois.
