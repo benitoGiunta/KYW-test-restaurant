@@ -1,1 +1,3 @@
 - 2026-12-30 · variante-raw-skills (phase 2) : une grille de 5 panneaux de formules empilée à 390 coûte ~1 000 px et fait dépasser la carte des 6 000 px mobiles (R11) ; prévoir le carrousel des formules et la densité des lignes mobiles dès la phase 1, et contrôler R8 (prix ≤ nom) sur les panneaux de formules aussi.
+- 2026-12-30 raw-skills phase 3 : les captures « captures » (--crawl) n'ont couvert que l'accueil, la carte et la 404 ; maison et infos ont dû être capturées en phase 3 (lister les pages une à une).
+- 2026-12-30 raw-skills phase 3 : un bouton en `display:flex` avale l'espace entre le texte et un `<span>` (« RÉSERVERAU ») ; envelopper le libellé dans un seul span.
