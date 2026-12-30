@@ -14,10 +14,11 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim());
   <section class="roue" aria-labelledby="titre">
     <div class="roue__texte">
       <p class="etiquette">Carte sur place · {nbPlats} lignes</p>
-      <h1 id="titre" class="affiche affiche--carte">La carte, part par part</h1>
+      <h1 id="titre" class="affiche affiche--carte vt-titre">La carte, part par part</h1>
       <p class="chapeau">Dix familles, des pizzas au feu de bois jusqu’aux bières. Ouvrez celle qui vous tente.</p>
     </div>
     <Medaillon taille={420} class="roue__med" transition="medaillon">
+      <span class="roue__aiguille" aria-hidden="true"></span>
       <ol class="roue__parts">
         {familles.slice(0, 8).map((f, i) => (
           <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{f.titre}</span></a></li>
@@ -43,6 +44,7 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim());
   </section>
 
   <nav class="index" aria-label="Familles de la carte">
+    <span class="index__roue" aria-hidden="true"><span class="index__part"></span></span>
     <ol class="index__liste">
       {familles.map((f, i) => <li><a href={`#${f.id}`} class="index__lien"><span class="index__num">{romains[i]}</span>{f.titre}</a></li>)}
     </ol>
@@ -111,6 +113,46 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim());
         });
         if (vide) vide.hidden = total > 0;
       });
+    }
+
+    // Signature : la roue tourne vers la famille visée (survol, focus) ou lue (défilement).
+    const roue = document.querySelector<HTMLElement>('.roue__med');
+    roue?.querySelectorAll<HTMLElement>('.roue__parts li').forEach((li) => {
+      const viser = () => roue.style.setProperty('--vise', li.style.getPropertyValue('--i'));
+      li.addEventListener('pointerenter', viser);
+      li.addEventListener('focusin', viser);
+    });
+
+    // Ouvrir la famille visée par une ancre (roue, index, adresse directe).
+    const ouvrir = (hash: string) => {
+      const cible = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      if (cible instanceof HTMLDetailsElement) cible.open = true;
+    };
+    ouvrir(location.hash);
+    addEventListener('hashchange', () => ouvrir(location.hash));
+    document.querySelectorAll<HTMLAnchorElement>('.roue__parts a, .index__lien').forEach((a) => a.addEventListener('click', () => ouvrir(a.hash)));
+
+    // Index collant : la part de la mini-roue avance d'un cran (45°) par famille lue.
+    const index = document.querySelector<HTMLElement>('.index');
+    const liste = document.querySelector<HTMLElement>('.index__liste');
+    const liens = [...document.querySelectorAll<HTMLAnchorElement>('.index__lien')];
+    const familles = [...document.querySelectorAll<HTMLElement>('.famille')];
+    if (index && liste && 'IntersectionObserver' in window) {
+      let active = -1;
+      const activer = (n: number) => {
+        if (n === active) return;
+        active = n;
+        index.style.setProperty('--tour', String(n));
+        liens.forEach((l, i) => (i === n ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+        const lien = liens[n];
+        if (lien) liste.scrollTo({ left: lien.offsetLeft - liste.offsetLeft - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      const visibles = new Set<number>();
+      const io = new IntersectionObserver((entrees) => {
+        entrees.forEach((e) => { const i = familles.indexOf(e.target as HTMLElement); if (e.isIntersecting) visibles.add(i); else visibles.delete(i); });
+        if (visibles.size) activer(Math.min(...visibles));
+      }, { rootMargin: '-160px 0px -55% 0px' });
+      familles.forEach((f) => io.observe(f));
     }
   </script>
 </Base>

@@ -21,6 +21,7 @@ for (const p of pages) {
   ok((h.match(/rel="preload"[^>]+as="font"/g) || []).length >= 1, `${p} : polices préchargées`);
   ok((h.match(/Maquette KYW, certaines données sont illustratives/g) || []).length === 1, `${p} : mention KYW unique`);
 }
+if (existsSync(join(dist, 'og.png'))) { const png = readFileSync(join(dist, 'og.png')); ok(png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630, `og.png ${png.readUInt32BE(16)}×${png.readUInt32BE(20)} ≠ 1200×630`); }
 for (const f of ['og.png', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', '404.html']) ok(existsSync(join(dist, f)), `${f} absent`);
 const fonts = readdirSync(join(dist, 'fonts')).filter((f) => f.endsWith('.woff2'));
 const poids = fonts.reduce((s, f) => s + statSync(join(dist, 'fonts', f)).size, 0);

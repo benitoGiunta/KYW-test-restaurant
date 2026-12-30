@@ -118,13 +118,21 @@ Composants nommés du système de l'objet (R1) :
 | **Bord festonné** | Haut de section en arcs successifs (masque radial), comme le bord d'une pâte, pour passer du noir à la farine. | accueil, carte, maison |
 
 ## Motion & Micro-interaction
-Phase 1 : survols seulement (couleur + soulignement ou forme). Phase 2 : entrée du médaillon (rotation de 45° = une part), révélation des parts au défilement, interaction signature (la roue de l'index de carte tourne vers la famille lue), transition de page avec `view-transition-name: medaillon`. Tout coupé sous `prefers-reduced-motion`.
+Règle unique : « on tourne la pizza d'une part » (rotation de 45°). Courbes Emil Kowalski : `--ease-out` cubic-bezier(0.23, 1, 0.32, 1), `--ease-in-out` cubic-bezier(0.77, 0, 0.175, 1) ; survols 200 ms `ease`. Fichier : `src/styles/mouvement.css`.
+- **Entrée (accueil)** : la photo et les huit coupes du médaillon tournent de −45° à 0 (900 ms), l'anneau reste immobile (repère) ; les rinceaux se déploient vers l'extérieur (+250 ms) ; les trois segments du h1 montent avec des écarts décroissants (320/440/530 ms) ; adresse et CTA à 620 ms. Pages intérieures en chargement direct : le titre monte, les coupes du médaillon de tête tournent d'une part. Rien ne bloque le clic.
+- **Révélation au défilement (CSS scroll-driven, sans JS)** : chaque Part se pose en tournant de 45° (accueil, sélection, familles) ; sur la maison, les huit valeurs se posent l'une après l'autre autour du médaillon (timeline nommée `--huit`, décalage 9 % par part) et les coupes du médaillon pivotent avec le défilement. Navigateurs sans `animation-timeline` : contenu statique.
+- **Signature (carte)** : une part tomate dans la roue vise la famille survolée ou focalisée (rotation 360 ms) ; dans l'index collant, une mini-roue avance d'un cran de 45° par famille lue (IntersectionObserver), la puce active passe en or et défile dans la barre. Les ancres ouvrent la famille visée ; les `<details>` s'ouvrent en 260 ms (`::details-content`).
+- **Transition de page** : `@view-transition` (cross-document), élément partagé `titre` (h1 de chaque page) et `medaillon` (accueil ↔ carte), en-tête immobile (`entete`). Groupe 520 ms ; l'ancien titre s'efface en 160 ms, le nouveau apparaît de 330 à 530 ms : jamais deux titres lisibles superposés. Le médaillon d'arrivée tourne d'une part.
+- **Survols** : 2 propriétés au moins sur tous les liens (contrôle Playwright : 101 liens, 0 écart), pression `scale(0.97)` sur les boutons, flèche qui avance de 4 px.
+- **Reduced motion** : animations, transitions et transition de page coupées (`@view-transition` seulement sous `no-preference`).
+- Pas de boucle infinie.
 
 ## Voice & Content Strategy
 Tutoiement absent, ton familial et direct, phrases courtes. Formats fr-BE : 12 h – 14 h, 11,50 €. Aucun avis, aucune année, aucun nom de personne (absents des données).
 
 ## Components
 - `bouton-principal` : pilule or, texte noir, « Réserver au 081 21 11 13 ». Un seul par écran.
+- `bouton-fantome` : pilule cerclée d'or (en-tête « Appeler », pied « Réserver une table ») ; se remplit au survol. Garde un seul bouton plein par écran.
 - `medaillon`, `carte-famille`, `bandeau-braise` : voir tokens.
 
 ## Direction photo
@@ -146,7 +154,7 @@ Stratégie R7 (manque de photos) : **système typographique fort** (didone + par
 - **R7** Do : stratégie typographique écrite. Don't : icône SVG primitive agrandie en héros ; plus de 6 pictos.
 - **R8** Do : Bodoni Moda + Figtree ; effet > 100 px une fois par page. Don't : prix plus grand que le plat ; texte < 15 px.
 - **R9** Do : 3 fonds (noir, farine, braise), 1 accent (or), grain et lueur. Don't : filet systématique entre sections.
-- **R10** Do (phase 2) : entrée, révélation, signature, transition à élément partagé ; survols à 2 propriétés.
+- **R10** Do : entrée (médaillon qui tourne d'une part), révélation des parts au défilement, signature de la roue, transition à élément partagé `titre`/`medaillon` ; survols à 2 propriétés.
 - **R11** Do : 86 lignes → familles repliables, filtre, sélection illustrée en tête, index collant en mobile, < 6 000 px mobile à l'ouverture, 3 niveaux. Don't : column-count sur la carte.
 - **R12** Do : chaque prix de donnees.json sur la ligne de son plat.
 - **R13** Do : 3 plats réels avec prix sur l'accueil (forme : parts du médaillon).

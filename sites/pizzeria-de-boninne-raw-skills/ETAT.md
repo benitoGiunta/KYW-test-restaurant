@@ -1,23 +1,33 @@
-# ETAT — pizzeria-de-boninne · raw-skills · construction phase 1 (30/12/2026)
+# ETAT — pizzeria-de-boninne · raw-skills · construction phase 2 (30/12/2026)
 
-## Fait
-- Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules) + Refero (89174b8), web-typography (5702729), DESIGN.md (326ec86, via npx).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (médaillon du logo, bouche du four, planche à l'écorce), 2 éliminées, choix motivé : **« Le médaillon aux huit parts »** (objet : médaillon central de `photos/05-logo.png`).
-- `DESIGN.md` : tokens (lint 0 erreur, 0 avertissement ; export css-vars → `src/styles/tokens.css`), principes, palette du lieu avec fichiers, deux voix (Bodoni Moda + Figtree, 45 Ko woff2), 5 composants nommés (Médaillon, Rinceau, Part, Cartouche, Bord festonné), table photo → emplacement, R1–R22 en Do's and Don'ts, « Outils raw-skills » (O6, O7, O9, O12 retenus).
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page, R11/R13/R15/R16 logées.
-- Pages : accueil, carte (86 lignes, 10 familles `<details>`, index collant, filtre JS progressif, sélection 3 niveaux, grille « Crée ta pizza »), maison, infos (numéro géant unique, horaires en phrase, plan stylisé, emporter/livraison), 404 de marque.
-- Ornements = découpes réelles du logo (alpha par luminance) : `src/assets/rinceau-*.png`. og.png 1200×630 composé, favicons tirés du médaillon.
-- Build OK (`scripts/q.sh pizzeria-de-boninne-raw-skills-build node scripts/build-site.mjs sites/pizzeria-de-boninne-raw-skills`), `verifier-livraison.mjs` OK (R19 + R21 glyphes), 86/86 prix trouvés sur la carte (R12).
+## Fait (phase 1)
+- Skills du harnais + Refero, web-typography, DESIGN.md (lint 0/0, export CSS).
+- `DIRECTION.md` (objet directeur : médaillon central de `photos/05-logo.png`), `DESIGN.md`, `PLAN-SECTIONS.md`.
+- Pages : accueil, carte (86 lignes, 10 familles `<details>`, index collant, filtre), maison, infos (numéro géant unique), 404 de marque. Ornements = découpes réelles du logo, og.png 1200×630, favicons.
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement R10 (entrée du médaillon = rotation d'une part, révélation des parts, roue de l'index qui suit la famille lue, view-transition `medaillon` déjà nommée sur les titres/médaillons de tête), survols restants.
-- Phase 3 : QA navigateur complète (R3 premier écran 1440 sans vide > 200 px, R4 taille du h1, R17 premier écran 390×844 — vérifier que le CTA tient au pli, R11 hauteur mobile de la carte < 6 000 px, R22 débordements 390/768/1280, position des 8 libellés de la roue et des 8 parts de la maison), `CONTROLE.md`, relecture R20.
-- Points à surveiller : `.roue__parts` et `.huit__liste` positionnés en absolu (risque de chevauchement à 900–1100 px) ; nav mobile en barre fixe basse (vérifier qu'elle ne masque pas le pied KYW) ; `.scene__titre` en marge négative sur le médaillon (lisibilité).
+## Fait (phase 2)
+- Skills Emil Kowalski (emilkowalski/skills @ 3ee2f06 : emil-design-eng, improve-animations, choreograph, fix-layout-shift) copiées dans `~/.claude/skills/`.
+- **R10, mouvement** dans `src/styles/mouvement.css` (détail dans DESIGN.md › Motion) :
+  - entrée de l'accueil : médaillon qui tourne d'une part (−45° → 0), rinceaux qui se déploient, h1 en trois segments ;
+  - révélation au défilement des Parts (CSS scroll-driven), huit valeurs de la maison posées l'une après l'autre (timeline `--huit`) ;
+  - signature de la carte : part tomate de la roue qui vise la famille survolée ou focalisée, mini-roue de l'index collant qui avance de 45° par famille lue, puce active en or ; les ancres ouvrent la famille ; `<details>` animés (`::details-content`) ;
+  - transition de page cross-document, éléments partagés `titre` (h1 de toutes les pages) et `medaillon` (accueil ↔ carte), en-tête fixe, 520 ms, titres successifs, jamais superposés (vérifié image par image).
+  - Le script `pagereveal` (en tête) pose `html.vt` : pas de séquence d'entrée pendant une transition.
+  - Tout est coupé sous `prefers-reduced-motion` (règle globale de site.css + `@view-transition` sous `no-preference`). Aucune boucle infinie.
+- **Survols** : 101 liens testés à 1440 (Playwright, getComputedStyle), 0 à moins de 2 propriétés (logo, puces d'index, lien de la page courante corrigés). Pression `scale(0.97)` sur les boutons.
+- **R16** : CTA d'en-tête et du pied en bouton cerclé (`bouton--fantome`, « Appeler » / « Réserver une table ») : un seul bouton plein par écran. En-tête sticky avec le logo réel, donc CTA collant en mobile aussi. Numéro géant seulement sur infos.
+- **R17** : à 390×844, la marque, la photo et le CTA sont dans le premier écran de l'accueil (CTA bas 524 px, pli 795 px au-dessus de la barre basse). Aucun h1 n'est coupé, sur aucune page.
+- **R22, correction** : le composant Médaillon écrivait `--d` en style en ligne, ce qui écrasait les tailles responsives (débordements 390 : carte 465, infos 402, 404 432). Il écrit maintenant `--d-defaut`. La grille « Crée ta pizza » passe en `minmax(0, 1fr)` en mobile. Résultat : 0 débordement à 390, 768 et 1280 sur les 5 pages. Le bureau 1440 n'a pas changé (tailles identiques).
+- **R19** : `verifier-livraison.mjs` contrôle aussi les dimensions réelles d'og.png (1200×630). OK, polices 45 Ko.
+- Build OK : `scripts/q.sh pizzeria-de-boninne-raw-skills-build node scripts/build-site.mjs sites/pizzeria-de-boninne-raw-skills`.
+
+## Reste (phase 3)
+- QA navigateur complète (agent captures), `CONTROLE.md` R1–R22 avec preuves, relecture R20.
+- À regarder : à 1440, le h1 de l'accueil chevauche les rinceaux (choix de la phase 1, marge négative) ; lisible, à juger en R20. Hauteur de la carte en mobile < 6 000 px (R11) : CTA final mesuré à 7 067 px (première famille ouverte, à mesurer avec les familles fermées). LCP de l'accueil avec l'entrée animée (le h1 démarre à opacité 0 pendant 320 ms).
+- Les révélations au défilement démarrent à opacité 0,2 ou 0,35, jamais 0 : une capture pleine page les montre posées.
 
 ## Décisions et hypothèses
-- Carte publiée = carte sur place (`carte`), conformément à `manques` ; les tarifs à emporter ne sont pas affichés (« ont leurs propres tarifs »).
-- Aucune photo libre ajoutée (consigne « celles du dossier, et seulement celles-là ») : stratégie R7 = système typographique fort + ornement réel du logo ; la seule photo de pizza n'apparaît qu'au héros de l'accueil, dans le médaillon (340 px, ≤ 534/1,5). La sélection de la carte est typographique : la photo ne montre pas la pizza « La Dolce Vita ».
-- « Depuis 12 ans » gardé en constante `ANS` (data.ts) ; aucun avis, aucune note, aucun statut ouvert/fermé (R14).
-- Horaires mardi–samedi identiques → phrase (R15). Réservation : téléphone + lien vers le formulaire du site actuel (signalé externe).
-- Mobile : navigation en barre fixe basse (4 liens), CTA « Réserver » dans l'en-tête.
-- Pas de `pnpm index` ni de push dans cette phase (laissés à la session de correction / mère).
+- Carte publiée = carte sur place ; les tarifs à emporter ne sont pas affichés.
+- Aucune photo libre ajoutée. « Depuis 12 ans » en constante `ANS`. Aucun avis, aucune note, aucun statut ouvert/fermé.
+- Le CTA d'en-tête dit « Appeler » (réserver ou commander par téléphone : restaurant de commande), avec un texte accessible complet.
+- Pas de `pnpm index`, pas de push ni de publication dans cette phase.
