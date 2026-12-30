@@ -1,23 +1,32 @@
-# ETAT : toque-chez-vous · raw-skills · phase 1 sur 3 (30/12/2026)
+# ETAT : toque-chez-vous · raw-skills · phase 2 sur 3 (30/12/2026)
 
-## Fait
-- Direction (`DIRECTION.md`) : 3 directions sur objets réels ; retenue **le liseré rose de la veste du chef** (`photos/02-chef-fleur.jpg`).
-- `DESIGN.md` (lint `@google/design.md` : 0 erreur, 2 avertissements : `fontStyle` non reconnu, pas de couleur `primary`), palette tirée des photos, 2 voix (Cormorant Garamond 600 italique + Jost variable, 49,2 Ko auto-hébergés), composants R1 (Liseré, Col, Pression, Broderie), table photo → emplacement, R1 à R22, outils retenus O2, O3, O7, O10, O12.
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page.
-- Pages statiques : accueil (scène pleine page photo 01 + liseré), menus (Menu Toque en vedette, index collant à pressions, grilles assis / walking dinner / buffets + accompagnements), cadeaux (étiquettes suspendues au liseré), chef (côte à côte, frise 2011 / 2022 / 2025, grande citation L'Avenir, valeurs), devis (numéro en très grand, seule fois du site ; plan stylisé SVG ; liens externes), 404 de marque.
-- Données : `src/data.js` importe `data/restaurants/toque-chez-vous/donnees.json` directement (aucun fait recopié à la main sauf la liste des maisons du champ `histoire`).
-- Build OK (`scripts/q.sh toque-chez-vous-raw-skills-build node scripts/build-site.mjs sites/toque-chez-vous-raw-skills`) ; `verifier-livraison.mjs` : OK R19 (og 1200×630 composées par PIL, favicon, apple-touch-icon, canonical, JSON-LD, noindex, mention KYW unique, aucun glyphe R21, images WebP/AVIF seulement).
+## Fait (phase 1)
+- Direction (`DIRECTION.md`) : **le liseré rose de la veste du chef** (`photos/02-chef-fleur.jpg`) ; `DESIGN.md` (palette, 2 voix, composants Liseré, Col, Pression, Broderie, table photos, R1 à R22, outils O2, O3, O7, O10, O12) ; `PLAN-SECTIONS.md`.
+- Pages : accueil, menus, cadeaux, chef, devis (numéro en très grand, seule fois du site), 404 de marque. Données lues depuis `data/restaurants/toque-chez-vous/donnees.json` (`src/data.js`).
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée (liseré qui se coud), révélation au défilement, interaction signature (pression qui s'enclenche), transition de page à élément partagé ; reduced motion.
-- QA navigateur (section C) : R3 vides du premier écran, R4 taille du h1 (clamp à 8,6vw ≈ 124 px à 1440 ; 3,5 rem à 390), R5 naturalWidth, R8 contrastes (rose #f0407c sur encre, rose-fonce sur nappe/bois), R11 hauteur mobile de /menus/, R17 premier écran 390×844 (en-tête sur deux lignes en mobile : vérifier que CTA + h1 tiennent), R22 largeurs.
-- `CONTROLE.md` (tableau R1 à R22) et relecture R20.
-- `pnpm index` non lancé (fichier partagé `dist/index.html`) : à faire par la session de correction ou la session mère.
+## Fait (phase 2)
+- **R10 mouvement** (Emil Kowalski : emil-design-eng, choreograph ; courbes `--ease-out` / `--ease-io`, détail dans DESIGN.md § Mouvement) :
+  - entrée : photo qui se pose, liseré qui se coud (descend puis tourne), texte en écarts décroissants ; même couture sur l'ouverture des pages intérieures ;
+  - défilement (`src/scripts/mouvement.js`, IntersectionObserver une fois, `[data-coud]` → `.cousu`) : liseré tracé le long de chaque Col, frise du chef cousue et pressions fermées une à une, portant des cadeaux tendu et étiquettes accrochées, liseré du pied ;
+  - signature : index collant des menus qui suit la lecture, pression de la famille lue enclenchée (`aria-current="location"`) ; pression qui se ferme au survol des liens qui en portent une ;
+  - transition de page native `@view-transition`, h1 partagé (`view-transition-name: titre`), 160 + 440 ms, en-tête fixe ; `html.vt` (posé sur `pagereveal`) coupe l'entrée pendant la transition ;
+  - reduced motion : `@view-transition { navigation: none }` et animations/transitions coupées ; sans JS, rien de caché (états cachés seulement sous `html.motion`). Aucune boucle infinie.
+- **Survols** : 121 liens mesurés sur 6 pages, 0 sous 2 propriétés (logo, nav, boutons, liens soulignés + flèche, numéro, pied du restaurant). Pied KYW intact.
+- **R16** : bouton d'en-tête passé en contour (le bouton plein rose reste seul par écran) ; en-tête sticky avec logo réel = CTA collant en mobile ; index des menus calé sous l'en-tête (76 px bureau, 104 px mobile).
+- **R17** (390×844, mesuré) : accueil h1 483-583, CTA bas à 749, image et logo au premier écran ; mobile du héros composé à part (object-position 34 % 40 %, dégradé vertical, liseré sous les actions). Aucun h1 coupé au pli sur les 6 pages.
+- **R18** : h1 des pages intérieures à 199-252 px du haut (chef : 495 px, sous la limite de 500).
+- **R22** : 390, 768, 1280 puis 390 → 800 → 390 : 0 débordement sur les 6 pages.
+- Finitions : broderie du héros passée en rose clair (le rose foncé était illisible sur la photo sombre) ; survol du numéro sans `letter-spacing` (pas de décalage de mise en page).
+- **R19** : build OK, `verifier-livraison.mjs` OK (og 1200×630, favicon, apple-touch-icon, canonical, JSON-LD, 404, polices 49,2 Ko, WebP/AVIF, aucun glyphe R21).
+
+## Reste (phase 3)
+- `CONTROLE.md` (tableau R1 à R22 avec preuves) et relecture R20 composant par composant sur les captures de l'agent « captures ».
+- Vérifier sur captures : planche mobile de chaque page, état reduced motion de l'accueil, étiquettes du portant après défilement.
+- `pnpm index` non lancé (fichier partagé `dist/index.html`) : session de correction ou session mère.
 
 ## Décisions et hypothèses
-- Pas de prix sur les menus : « sur devis » dit une seule fois (chapô de /menus/), le pied dit « chaque prestation se fixe sur devis » à la place des horaires.
-- R14 : menu des fêtes affiché seulement si la date de build ≤ 31/12/2026 (`fetesActives`), sinon l'accueil montre la Toque Box ; atelier Future Maman : la session du 8 décembre est passée à la date de build, seule « fin janvier, date à annoncer » est affichée (calcul dans data.js).
-- Adresse affichée : celle de `donnees.json` (Spontin). La devise du chef et les étapes « comment ça se passe » (dossier seulement) ne sont pas reprises.
-- Photo 11 (asperges) écartée ; 06, 07, 10 non placées en phase 1 (réserve pour phase 2 si une section le demande).
-- Refero, web-typography, Emil Kowalski et Modern Web Guidance non téléchargés (budget de la phase de test) ; à voir en phase 2 pour le mouvement (Emil).
-- Mobile sans JS : navigation en rangée défilante sous le logo (indice de défilement par masque), pas de burger.
+- Pas de prix sur les menus : « sur devis » une seule fois ; pas d'horaires (le pied le dit).
+- R14 : menu des fêtes affiché seulement si la date de build ≤ 31/12/2026 ; atelier Future Maman : seule la session de fin janvier.
+- Transition de page sans `ClientRouter` d'Astro (aucun JS de routeur) : navigateurs sans `@view-transition` naviguent sans effet.
+- Restaurant de service à domicile (traiteur) : le CTA collant mobile est le bouton « Devis » de l'en-tête sticky, pas une barre basse en plus.
+- Photo 11 écartée ; 06, 07, 10 déjà placées selon la table DESIGN.md.

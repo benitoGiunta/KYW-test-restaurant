@@ -3,6 +3,7 @@
   --encre: #171c26; --nappe: #f5f0e8; --bois: #e8dccb; --rose: #f0407c; --rose-fonce: #b0164f; --gris: #4f5563;
   --affiche: 'Cormorant Garamond', 'Georgia', serif; --lecture: 'Jost', 'Avenir Next', system-ui, sans-serif;
   --g: clamp(20px, 4.5vw, 72px); --max: 1360px; --rayon: 28px; --trait: 3px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   --sergé: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -61,8 +62,9 @@ section { position: relative; }
 .entete__logo img { width: 72px; height: auto; }
 .entete__nav { margin-left: auto; }
 .entete__nav ul { display: flex; gap: clamp(14px, 2.2vw, 32px); }
-.entete__nav a { display: inline-block; padding: 10px 0; text-decoration: none; font-weight: 500; letter-spacing: .02em; border-bottom: 2px solid transparent; transition: border-color .2s, transform .2s; }
-.entete__nav a:hover, .entete__nav a[aria-current='page'] { border-color: var(--rose); transform: translateY(-2px); }
+.entete__nav a { display: inline-block; padding: 10px 0; text-decoration: none; font-weight: 500; letter-spacing: .02em; border-bottom: 2px solid transparent; transition: border-color .2s, transform .2s, color .2s; }
+.entete__nav a[aria-current='page'] { border-color: var(--rose); }
+.entete__nav a:hover { border-color: var(--rose); color: var(--rose); transform: translateY(-2px); }
 .entete__cta { min-height: 44px; padding: 10px 18px; }
 @media (max-width: 760px) {
   .entete { flex-wrap: wrap; gap: 4px 12px; padding-block: 6px; }
@@ -91,6 +93,7 @@ section { position: relative; }
 .scene__texte { position: relative; z-index: 1; padding: 0 var(--g) clamp(40px, 7vh, 88px) calc(var(--g) + 40px); max-width: 980px; }
 .scene .lisere { left: var(--g); top: 0; bottom: clamp(28px, 5vh, 64px); width: min(70vw, 900px); z-index: 1; }
 .scene h1 { font-size: clamp(3.5rem, 8.6vw, 8.5rem); line-height: .92; margin-bottom: 24px; }
+.scene .broderie { color: var(--rose); }
 .scene h1 em { font-style: normal; color: var(--rose); }
 .scene__chapo { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); max-width: 40ch; margin-bottom: 28px; }
 .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
@@ -135,7 +138,7 @@ section { position: relative; }
 .ouverture p { font-size: 1.125rem; }
 
 /* ===== Menus ===== */
-.index-menus { position: sticky; top: 74px; z-index: 10; background: var(--nappe); border-bottom: 1px solid rgb(23 28 38 / .12); }
+.index-menus { position: sticky; top: 76px; z-index: 10; background: var(--nappe); border-bottom: 1px solid rgb(23 28 38 / .12); }
 .index-menus ul { display: flex; gap: clamp(16px, 4vw, 48px); overflow-x: auto; scrollbar-width: none; padding: 14px 0; }
 .index-menus a { display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; text-decoration: none; font-weight: 500; transition: color .2s, transform .2s; }
 .index-menus a:hover { color: var(--rose-fonce); transform: translateY(-2px); }
@@ -190,8 +193,8 @@ section { position: relative; }
 .valeurs li { display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgb(23 28 38 / .16); font-size: 1.1875rem; }
 
 /* ===== Devis ===== */
-.numero { display: block; font: italic 600 clamp(3rem, 9vw, 8rem)/1 var(--affiche); text-decoration: none; color: var(--nappe); margin: 12px 0 32px; transition: color .2s, letter-spacing .3s; }
-.numero:hover { color: var(--rose); letter-spacing: .01em; }
+.numero { display: block; width: fit-content; font: italic 600 clamp(3rem, 9vw, 8rem)/1 var(--affiche); text-decoration: none; color: var(--nappe); margin: 12px 0 32px; transition: color .2s, transform .3s var(--ease-out); }
+.f-encre .numero:hover { color: var(--rose); transform: translateX(8px); }
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .contact dl { margin: 0; display: grid; gap: 22px; }
 .contact dt { margin-bottom: 4px; }
@@ -204,4 +207,93 @@ section { position: relative; }
 /* 404 */
 .perdu { min-height: 70vh; display: grid; align-content: center; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+
+/* ===== Phase 2 : finitions d'interaction ===== */
+/* En-tête : le bouton y est secondaire (contour), le bouton plein reste unique par écran (R16). */
+.entete .entete__cta { background: transparent; color: var(--nappe); box-shadow: inset 0 0 0 2px var(--rose); transition: border-radius .25s var(--ease-out), transform .25s var(--ease-out), background-color .2s, color .2s; }
+.entete .entete__cta:hover { background: var(--rose); color: var(--encre); }
+.entete__logo { display: inline-block; transition: transform .25s var(--ease-out), opacity .25s; }
+.entete__logo:hover { transform: rotate(-4deg) scale(1.05); opacity: .88; }
+.bouton:active { transform: scale(.97); transition-duration: .12s; }
+.fleche { transition: transform .2s var(--ease-out); }
+a:hover > .fleche { transform: translate(3px, -1px); }
+/* Pression : au survol d'un lien, elle se ferme (cœur rose, anneau resserré). */
+.pression { transition: scale .16s var(--ease-out), background-color .16s, box-shadow .16s; }
+a:hover > .pression, .liens li:hover > .pression { scale: .82; background: var(--rose); }
+/* Interaction signature : la famille lue a sa pression enclenchée dans l'index collant. */
+.index-menus a[aria-current] { color: var(--rose-fonce); }
+.index-menus a[aria-current] .pression { background: var(--rose); box-shadow: inset 0 0 0 3px var(--nappe); }
+@media (max-width: 760px) {
+  .scene { min-height: calc(100svh - 112px); }
+  .scene__photo img { object-position: 34% 40%; }
+  .scene::after { background: linear-gradient(0deg, rgb(23 28 38 / .94) 0%, rgb(23 28 38 / .7) 42%, transparent 72%); }
+  .scene__texte { padding-left: calc(var(--g) + 20px); padding-bottom: 44px; }
+  .scene .lisere { bottom: 18px; }
+  .scene h1 { font-size: clamp(3.25rem, 14vw, 4rem); margin-bottom: 16px; }
+  .scene__chapo { margin-bottom: 20px; }
+}
+
+/* ===== Mouvement (R10) : tout est coupé sous prefers-reduced-motion ===== */
+h1 { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+@keyframes coud { 0% { clip-path: inset(0 calc(100% - 8px) 100% 0); } 55% { clip-path: inset(0 calc(100% - 8px) 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes monte { from { opacity: 0; transform: translateY(var(--d, 18px)); } }
+@keyframes photo { from { opacity: .35; transform: scale(1.06); } }
+@keyframes fondu { from { opacity: 0; } }
+@keyframes pend { from { opacity: 0; transform: rotate(-5deg) translateY(-16px); } }
+@keyframes enclenche { 0% { scale: 1; } 45% { scale: .68; } 100% { scale: 1; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  /* Transition de page : la page sort, puis entre ; le titre (élément partagé) glisse vers sa place. */
+  ::view-transition-old(root) { animation: 160ms var(--ease-out) both vt-sort; }
+  ::view-transition-new(root) { animation: 320ms var(--ease-out) 200ms both vt-entre; }
+  ::view-transition-group(titre) { animation-duration: 440ms; animation-timing-function: var(--ease-io); }
+  ::view-transition-old(titre), ::view-transition-new(titre) { block-size: 100%; inline-size: auto; object-fit: none; object-position: 0 0; }
+  ::view-transition-old(titre) { animation: 160ms var(--ease-out) both vt-sort; }
+  ::view-transition-new(titre) { animation: 260ms var(--ease-out) 200ms both fondu; }
+  ::view-transition-group(entete) { animation: none; }
+
+  /* Séquence d'entrée : la photo se pose, le liseré se coud (descend puis tourne), le texte suit. */
+  html:not(.vt) .scene__photo img { animation: photo 1100ms var(--ease-out) both; }
+  html:not(.vt) .scene .lisere, html:not(.vt) .ouverture .lisere { animation: coud 950ms var(--ease-io) 120ms both; }
+  html:not(.vt) .scene__texte > * { animation: monte 640ms var(--ease-out) both; }
+  html:not(.vt) .scene__texte > :nth-child(1) { animation-name: fondu; animation-delay: 260ms; }
+  html:not(.vt) .scene__texte > :nth-child(2) { --d: 28px; animation-delay: 380ms; }
+  html:not(.vt) .scene__texte > :nth-child(3) { --d: 14px; animation-delay: 560ms; }
+  html:not(.vt) .scene__texte > :nth-child(4) { --d: 10px; animation-delay: 660ms; }
+  html:not(.vt) .ouverture .broderie { animation: fondu 500ms var(--ease-out) 200ms both; }
+  html:not(.vt) .ouverture h1 { animation: monte 620ms var(--ease-out) 300ms both; --d: 24px; }
+  html:not(.vt) .ouverture h1 ~ p { animation: monte 560ms var(--ease-out) 460ms both; --d: 12px; }
+  html:not(.vt) .ouverture .duo__photo { animation: fondu 800ms var(--ease-out) 100ms both; }
+
+  /* Révélation au défilement : le liseré se coud le long des cols, de la frise, du portant et du pied. */
+  html.motion .col__lisere { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset 1200ms var(--ease-io); }
+  html.motion .col.cousu .col__lisere { stroke-dashoffset: 0; }
+  html.motion .frise::before { transform: scaleY(0); transform-origin: top; transition: transform 1300ms var(--ease-io); }
+  html.motion .frise.cousu::before { transform: none; }
+  html.motion .frise .pression { scale: .6; opacity: 0; transition: scale 320ms var(--ease-out), opacity 200ms; }
+  html.motion .frise.cousu .pression { scale: 1; opacity: 1; }
+  html.motion .frise.cousu li:nth-child(1) .pression { transition-delay: 80ms; }
+  html.motion .frise.cousu li:nth-child(2) .pression { transition-delay: 540ms; }
+  html.motion .frise.cousu li:nth-child(3) .pression { transition-delay: 940ms; }
+  html.motion .portant::before { transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-io); }
+  html.motion .portant.cousu::before { transform: none; }
+  html.motion .portant:not(.cousu) .tag { opacity: 0; }
+  html.motion .portant.cousu .tag { transform-origin: 50% -40px; animation: pend 720ms var(--ease-out) both; }
+  html.motion .portant.cousu .tag:nth-child(1) { animation-delay: 260ms; }
+  html.motion .portant.cousu .tag:nth-child(2) { animation-delay: 400ms; }
+  html.motion .portant.cousu .tag:nth-child(3) { animation-delay: 510ms; }
+  html.motion .portant.cousu .tag:nth-child(4) { animation-delay: 590ms; }
+  html.motion .pied__lisere:not(.cousu) { clip-path: inset(0 100% 100% 0); }
+  html.motion .pied__lisere.cousu { animation: coud 900ms var(--ease-io) both; }
+  .index-menus a[aria-current] .pression { animation: enclenche 280ms var(--ease-out); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

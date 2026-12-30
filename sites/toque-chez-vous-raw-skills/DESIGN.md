@@ -81,13 +81,13 @@ Un héros par page, jamais le même.
 - R7 Sans objet (photos disponibles). Don't : pictos agrandis.
 - R8 Do : deux voix, corps ≥ 15 px, AA. Don't : prix plus grand que le nom.
 - R9 Do : 3 fonds, 1 accent, grain sergé. Don't : filets systématiques.
-- R10 Do (phase 2) : entrée, révélation du liseré, interaction signature, transition à élément partagé ; reduced motion.
+- R10 Do : entrée (le liseré se coud), couture au défilement, pression qui s'enclenche, transition de page à titre partagé ; survols à 2 propriétés au moins ; tout coupé en reduced motion. Don't : boucle infinie, `transition: all`, `ease-in`.
 - R11 Do : 25 lignes, grille régulière + index collant ; 3 niveaux (Menu Toque, signatures illustrées, reste). « Sur devis » une fois.
 - R12 Do : chaque prix connu sur sa ligne (fêtes, atelier, paniers, Toque Box).
 - R13 Do : 3 plats réels nommés sur l'accueil.
 - R14 Do : menu des fêtes affiché seulement si la date de build ≤ 31/12/2026 ; atelier : seule la session de fin janvier. Don't : horaires.
 - R15 Do : un fait à un seul endroit ; frise 2011, 2022, 2025 ; une grande citation (titre L'Avenir).
-- R16 Do : bouton plein rose « Demander un devis » ; numéro en très grand une seule fois (page Devis) ; logo réel en en-tête sticky ; liens externes signalés.
+- R16 Do : bouton plein rose « Demander un devis » (celui de l'en-tête est en contour, pour rester seul plein à l'écran) ; numéro en très grand une seule fois (page Devis) ; logo réel en en-tête sticky ; liens externes signalés.
 - R17 Do : héros mobile composé (object-position explicite), CTA au premier écran.
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : og, favicon, canonical, JSON-LD, 404, polices ≤ 60 Ko.
@@ -110,3 +110,14 @@ Retenus :
 - O8 Horaires en image : pas d'horaires.
 - O9 Contraste d'échelle des titres : déjà porté par le h1 et le col ; un second effet d'échelle saturerait.
 - O11 Une section par espace : pas de salle propre (service chez le client).
+
+## Mouvement (phase 2, R10)
+Courbes et durées d'Emil Kowalski (emil-design-eng, choreograph) : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` pour entrer, `--ease-io: cubic-bezier(0.77, 0, 0.175, 1)` pour ce qui se déplace à l'écran ; survols 160 à 250 ms ; appui de bouton `scale(.97)` en 120 ms.
+| Moment | Ce qui bouge | Rôle |
+|---|---|---|
+| Entrée (accueil) | photo 01 se pose (scale 1,06 → 1, 1,1 s) ; **le liseré se coud** : descend puis tourne à l'angle (`clip-path`, 950 ms) ; broderie, h1, chapô, actions montent avec des écarts décroissants (260, 380, 560, 660 ms) | séquence d'entrée |
+| Entrée (pages intérieures) | même couture du liseré d'ouverture, h1 et chapô montent, photo en fondu | séquence d'entrée |
+| Défilement | le liseré court le long de chaque **Col** (tracé `pathLength`) ; la frise du chef se coud de haut en bas et ses pressions se ferment une à une ; le portant des cadeaux se tend et les étiquettes s'y accrochent (balancement unique) ; le liseré du pied se coud | révélation liée à l'objet (IntersectionObserver, une seule fois) |
+| Signature | l'index collant des menus suit la lecture : la **pression** de la famille lue s'enclenche (cœur rose, rebond 280 ms) ; au survol d'un lien à pression, elle se ferme | interaction tirée de la veste |
+| Navigation | transition de page native (`@view-transition`), **h1 partagé** (`view-transition-name: titre`) : l'ancien titre sort en 160 ms, le groupe glisse en 440 ms, le nouveau entre à 200 ms (aucun chevauchement des deux textes) ; l'en-tête ne bouge pas | transition à élément partagé |
+Sans JS : `html.motion` absent, tout est cousu et visible. Reduced motion : `@view-transition { navigation: none }` et toute animation coupée.
