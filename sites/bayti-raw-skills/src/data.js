@@ -2,7 +2,9 @@
 // Ce module ne fait que normaliser (casse, œ, prix fr-BE) et regrouper.
 import d from '../../../data/restaurants/bayti/donnees.json';
 
-const oe = (s) => (s || '').replace(/\bboeuf\b/g, 'bœuf').replace(/\bBoeuf\b/g, 'Bœuf');
+const oe = (s) => (s || '').replace(/\bboeuf\b/g, 'bœuf').replace(/\bBoeuf\b/g, 'Bœuf')
+  // Corrections de casse et d'accord des libellés sources (noms et prix inchangés).
+  .replace('de Houmous,', 'de houmous,').replace(', Crème de', ', crème de').replace(/d'alep\b/g, "d'Alep").replace('au pistache', 'à la pistache');
 const majuscule = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** « 7,5 € » → « 7,50 € » ; « 8 € » reste « 8 € » ; null → null. */
@@ -66,7 +68,7 @@ export const services8 = d.carte[0].plats.map((p) => {
 const titreFamille = (c) => c.split('·').pop().trim();
 const idFamille = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const familles = d.carte.slice(1).map((c) => {
-  const titre = majuscule(titreFamille(c.categorie).toLowerCase());
+  const titre = majuscule(titreFamille(c.categorie).toLowerCase().replace('mezzes', 'mezzés'));
   return {
     titre,
     id: idFamille(titre),
