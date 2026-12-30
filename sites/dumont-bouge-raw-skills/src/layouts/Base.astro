@@ -78,7 +78,16 @@ const ext = `${FLECHE}<span class="sr">(nouvel onglet)</span>`;
     :root{--pinceau:url(${b}pinceau.webp)}
   `} />
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
-  <script is:inline>document.documentElement.classList.add('js');</script>
+  <script is:inline>
+    (function () {
+      var h = document.documentElement;
+      h.classList.add('js');
+      // Mouvement seulement si l'utilisateur l'accepte et si le navigateur sait observer : sinon tout reste peint.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) h.classList.add('mouvement');
+      // Arrivée par transition de page : le titre partagé ne rejoue pas son entrée (il est déjà en vol).
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) h.classList.add('vt'); });
+    })();
+  </script>
   <slot name="head" />
 </head>
 <body class={`page-${page}`}>
@@ -94,7 +103,7 @@ const ext = `${FLECHE}<span class="sr">(nouvel onglet)</span>`;
         ))}
       </ul>
     </nav>
-    <a class="bouton bouton--plein entete__cta" href={telLien}>Appeler<span class="entete__num"> le {telAffiche}</span></a>
+    <a class="bouton bouton--plein entete__cta" href={telLien} data-cta-entete>Appeler<span class="entete__num"> le {telAffiche}</span></a>
   </header>
 
   <main id="contenu">
@@ -129,5 +138,9 @@ const ext = `${FLECHE}<span class="sr">(nouvel onglet)</span>`;
     </div>
   </section>
   <KywFooter base={b} />
+  <script>
+    import { lancerMouvement } from '../lib/mouvement';
+    lancerMouvement();
+  </script>
 </body>
 </html>
