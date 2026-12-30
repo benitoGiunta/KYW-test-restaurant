@@ -20,7 +20,7 @@ export const resto = {
   facebook: d.reseaux.facebook,
   geo: d.geo,
   itineraire: `https://www.google.com/maps/dir/?api=1&destination=${d.geo.lat},${d.geo.lon}`,
-  famille: d.equipe[0].nom,
+  famille: d.equipe[0].nom.replace(/^Famille/, 'famille'),
 };
 
 // Horaires : 7 jours, du lundi au dimanche (getDay : lundi = 1 … dimanche = 0).
@@ -34,7 +34,13 @@ export const horairesLigne = `${jours[0].creneaux.join(' et ')} (jusqu’à ${he
 
 // Carte : 12 familles, 104 plats.
 const ancre = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const familles = d.carte.map((c) => ({ nom: c.categorie, id: ancre(c.categorie), plats: c.plats }));
+// La description ne répète pas le nom : on ne garde que le complément.
+const complement = (p) => {
+  if (!p.description?.startsWith(p.nom)) return p.description;
+  const reste = p.description.slice(p.nom.length).replace(/^[\s,.]+/, '');
+  return reste && reste[0].toUpperCase() + reste.slice(1);
+};
+export const familles = d.carte.map((c) => ({ nom: c.categorie, id: ancre(c.categorie), plats: c.plats.map((p) => ({ ...p, description: complement(p) })) }));
 export const nbPlats = familles.reduce((s, f) => s + f.plats.length, 0);
 const tous = familles.flatMap((f) => f.plats);
 export const plat = (numero) => tous.find((p) => p.numero === String(numero));

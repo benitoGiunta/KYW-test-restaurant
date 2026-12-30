@@ -11,7 +11,7 @@ const selection = [
   { p: plat(74), img: canardOrange, alt: 'Canard laqué à l’orange nappé de sauce, tranches d’orange' },
   { p: plat(75), img: canardCrepes, alt: 'Canard laqué, crêpes et sauce dans une assiette bleue et blanche' },
   { p: plat(86), img: scampis, alt: 'Scampis à l’ananas servis dans un demi-ananas' },
-  { p: plat(105), img: nid, alt: 'Nid croquant garni de légumes et de champignons' },
+  { p: plat(93), img: nid, alt: 'Nid croquant garni, servi dans son panier' },
 ];
 // Cadran : l'index suit le bord de la table (arc), décalage calculé au build.
 const n = familles.length, R = 26;
@@ -23,7 +23,7 @@ const nomMenu = (m) => (m.nom === 'Menu' ? `Menu à ${prix(m.prix)}` : m.nom);
     <p class="etiquette">La carte</p>
     <h1 id="titre-carte" class="titre">{nbPlats} plats numérotés, des potages aux vermicelles</h1>
     <p class="chapeau">Cuisine chinoise traditionnelle et spécialités du Sichuan, prix par plat.</p>
-    <ul class="selection" aria-label="Sélection de la maison">
+    <ul class="selection" aria-label="Sélection de la maison" tabindex="0">
       {selection.map(({ p, img, alt }, i) => (
         <li>
           <Plateau src={img} alt={alt} sizes="(max-width: 30rem) 80vw, (max-width: 60rem) 40vw, 15rem" widths={[320, 480, 720]} prioritaire={i < 2} />
@@ -46,14 +46,15 @@ const nomMenu = (m) => (m.nom === 'Menu' ? `Menu à ${prix(m.prix)}` : m.nom);
       <div class="familles">
         <div class="filtre" hidden>
           <label class="etiquette" for="filtre-carte">Chercher un plat ou un numéro</label>
-          <input id="filtre-carte" type="search" autocomplete="off" placeholder="canard, crevettes, 74…" />
+          <input id="filtre-carte" type="search" autocomplete="off" placeholder="canard, scampis, 74…" />
           <p class="filtre__etat" aria-live="polite"></p>
         </div>
+        <p class="legende"><span class="piment"><span aria-hidden="true">●</span> Piquant</span> : plat ou choix de menu relevé, comme sur la carte du restaurant.</p>
         {familles.map((f, i) => (
           <details class="famille-carte" id={f.id} open={i === 0}>
             <summary><h2>{f.nom}</h2><span class="compte">{f.plats.length} plats, n° {f.plats[0].numero} à {f.plats.at(-1).numero}</span><span class="plus" aria-hidden="true"></span></summary>
             <ol class="plats">
-              {f.plats.map((p) => <li><Jeton n={p.numero} label={`Numéro ${p.numero}`} /><span>{p.nom}{p.description && <span class="desc">{p.description}</span>}</span><span class="prix">{prix(p.prix)}</span></li>)}
+              {f.plats.map((p) => <li data-n={p.numero}><Jeton n={p.numero} label={`Numéro ${p.numero}`} /><span>{p.nom}{p.piquant && <span class="piment"> <span aria-hidden="true">●</span> Piquant</span>}{p.description && <span class="desc">{p.description}</span>}</span><span class="prix">{prix(p.prix)}</span></li>)}
             </ol>
           </details>
         ))}
@@ -65,12 +66,12 @@ const nomMenu = (m) => (m.nom === 'Menu' ? `Menu à ${prix(m.prix)}` : m.nom);
     <div class="wrap">
       <p class="etiquette">Les menus</p>
       <h2 id="titre-menus" class="titre">{menus.length} menus, du potage au dessert</h2>
-      <ol class="menus">
+      <ol class="menus" aria-label="Les menus de la maison" tabindex="0">
         {menus.map((m, i) => (
           <li class="menu-carte">
             <div class="menu-carte__tete"><Jeton n={i + 1} clair label={`Menu ${i + 1}`} /><span class="prix">{prix(m.prix)}</span></div>
             <h3>{nomMenu(m)}</h3>
-            <p>{m.description}</p>
+            <p set:html={(m.description || '').replaceAll(' ●', '\u00a0<span class="piment"><span aria-hidden="true">●</span> piquant</span>')} />
           </li>
         ))}
       </ol>

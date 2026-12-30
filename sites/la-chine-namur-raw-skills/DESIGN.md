@@ -142,7 +142,7 @@ Classement (qualité de `photos/index.json`, puis netteté et largeur) et emplac
 | 9 | 12-plat-nid-croquant | 1200 | carte, sélection (n° 105) | 600 px |
 | 10 | 13-plat-plaque-chauffante | 1080 | 404, Plateau (sans nom de plat) | 540 px |
 | — | 04, 14, 15 (assiettes compartimentées) | 1080–1200 | écartées : plats non identifiables (« ne pas nommer un plat »), redondantes avec la sélection | — |
-| — | 06, 07 (logos, 376 px) | 376 | en-tête (07, 48 px) et favicon | 56 px |
+| — | 06, 07 (logos, 376 px) | 376 | en-tête (14, dragon seul recadré de 07, 48 px, révision 1 : le nom n’est plus écrit deux fois) et favicon | 56 px |
 Ratios : 1:1 (Plateau), 4:3 (Rebord des salles), 3:2 (façade). Un héros par page, jamais le même.
 
 ## Outils raw-skills

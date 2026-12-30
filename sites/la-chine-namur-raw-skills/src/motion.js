@@ -56,25 +56,35 @@ if (familles.length) {
   const etat = boite?.querySelector('.filtre__etat');
   if (boite && champ) {
     boite.hidden = false;
-    const norme = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const norme = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').trim();
     const ouvertes = new Map(familles.map((f) => [f, f.open]));
-    const lignes = familles.map((f) => [f, [...f.querySelectorAll('.plats li')].map((li) => [li, norme(li.textContent)])]);
+    const lignes = familles.map((f) => [f, [...f.querySelectorAll('.plats li')].map((li) => [li, norme(li.textContent), li.dataset.n])]);
     let minuterie;
-    champ.addEventListener('input', () => {
-      clearTimeout(minuterie);
-      minuterie = setTimeout(() => {
-        const q = norme(champ.value);
+    const appliquer = () => {
+        const q = norme(champ.value).replace(/crevettes?/g, 'scampi');
+        const numero = /^\d+$/.test(q) ? String(Number(q)) : null;
         let total = 0;
         for (const [f, ls] of lignes) {
           let n = 0;
-          for (const [li, t] of ls) { const ok = !q || t.includes(q); li.hidden = !ok; if (ok) n++; }
+          for (const [li, t, num] of ls) { const ok = !q || (numero ? num === numero : t.includes(q)); li.hidden = !ok; if (ok) n++; }
           f.hidden = Boolean(q) && n === 0;
           f.open = q ? n > 0 : ouvertes.get(f);
           total += n;
         }
         etat.textContent = !q ? '' : total === 0 ? 'Aucun plat ne correspond.' : `${total} plat${total > 1 ? 's' : ''} trouvé${total > 1 ? 's' : ''}.`;
-      }, 120);
+    };
+    champ.addEventListener('input', () => {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(appliquer, 120);
     });
+    // Un clic sur l'index vide le filtre, sinon la famille visée peut être masquée.
+    liens.forEach((a, id) => a.addEventListener('click', () => {
+      if (!champ.value) return;
+      clearTimeout(minuterie);
+      champ.value = '';
+      appliquer();
+      ouvrir(id);
+    }));
   }
 }
 
