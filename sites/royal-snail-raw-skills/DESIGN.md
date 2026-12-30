@@ -101,7 +101,13 @@ Aucune ombre portée. La profondeur vient de l'embrasure : un anneau sombre (bor
 Le cercle (oculus) et l'arc (bord de section découpé en demi-cercle). Pas de coins arrondis ailleurs ; boutons en pilule (le cercle étiré).
 
 ## Motion & Micro-interaction
-Phase 1 : aucun mouvement. Phases suivantes : ouverture de l'oculus (iris) en entrée, révélation de l'arc au défilement, survol des lunettes, transition de page qui partage l'oculus (`view-transition-name: oculus`). Tout coupé sous `prefers-reduced-motion`.
+Phase 2 (`src/styles/motion.css`, script en fin de `Base.astro`), courbes emil-design-eng (`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`) :
+- **Entrée** : l'oculus de tête s'ouvre en iris (`clip-path: circle(18%→50%)`, 1 s), la photo recule (`scale 1.26→1.1`), puis surtitre, h1, chapeau, actions montent (14 px, décalage 70 ms). Arche des infos : ouverture par le bas. 404 : le trou s'ouvre.
+- **Révélation au défilement liée à l'objet** : `[data-iris]` (terrasse, bar, mur percé de la citation, plan d'accès) s'ouvre en iris ; l'Arc d'embrasure s'élargit (`scale .4→1`) ; `[data-monte]` (menus, signatures, vedettes, accords) monte et les lunettes s'allument. Une fois (IntersectionObserver).
+- **Signature** : « regarder par l'ouverture » — la photo glisse dans chaque oculus selon le pointeur (±3,5 %) et le défilement (±3 %), lissage 0,12 par image, comme quand on bouge la tête devant un hublot.
+- **Transition de page** cross-document (`@view-transition { navigation: auto }`, sans JS) : l'ouverture de tête (`view-transition-name: oculus`) passe d'une page à l'autre en 600 ms ease-in-out (cercle → arche sur Infos) ; l'ancienne page sort en 220 ms, la nouvelle entre dès 200 ms (pas de texte superposé) ; en-tête fixe (`entete`).
+- **Survols** : 2 propriétés au moins dont une de forme (rayon du bouton + flèche, soulignement qui se trace + décalage, emblème qui tourne, lunette d'index qui grossit, numéro qui penche).
+- Sans JS rien n'est caché (états masqués sous `html.motion`) ; sous `prefers-reduced-motion: reduce`, aucune animation ni transition de page.
 
 ## Voice & Content Strategy
 Français de Belgique, phrases courtes, aucune formule de méthode. Formats fr-BE : 19 h, 62 €, 7,50 €. Titres de section propres au lieu (« Par l'ouverture ronde », « Ce qui passe à table »).

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, tel, adresse, geo, email, reservationUrl, reseaux } from '../site';
@@ -68,6 +69,11 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/instrument-sans-var.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+  <script is:inline>
+    // Mouvement (R10) : états masqués seulement si JS et mouvement autorisé ; sans JS tout reste visible.
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');
+    addEventListener('pagereveal', (e) => { if (e.viewTransition) document.documentElement.classList.add('vt-arrivee'); });
+  </script>
 </head>
 <body data-page={page}>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -77,5 +83,40 @@ const fontes = `
   </main>
   <Pied />
   <KywFooter base={base} />
+  <script is:inline>
+    (() => {
+      const html = document.documentElement;
+      if (!html.classList.contains('motion')) return;
+      // Révélation au défilement, une seule fois.
+      const io = new IntersectionObserver((entrees) => {
+        for (const e of entrees) if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      document.querySelectorAll('[data-iris], [data-monte], .arc-haut').forEach((el) => io.observe(el));
+      // Signature : regarder par l'ouverture. L'image glisse dans le cercle selon le pointeur et le défilement.
+      const oculi = [...document.querySelectorAll('.oculus')].map((o) => ({ o, img: o.querySelector('img'), x: 0, y: 0, tx: 0, ty: 0 }));
+      if (!oculi.length) return;
+      const fin = matchMedia('(hover: hover) and (pointer: fine)').matches;
+      let px = 0, py = 0, rafId = 0;
+      const boucle = () => {
+        rafId = 0;
+        let encore = false;
+        for (const c of oculi) {
+          const r = c.o.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) continue;
+          const defile = ((r.top + r.height / 2) / innerHeight - 0.5) * -2; // -1 en bas, 1 en haut
+          c.tx = px * -3.5; c.ty = py * -3.5 + defile * 3;
+          c.x += (c.tx - c.x) * 0.12; c.y += (c.ty - c.y) * 0.12;
+          if (Math.abs(c.tx - c.x) > 0.02 || Math.abs(c.ty - c.y) > 0.02) encore = true;
+          if (!c.img.getAnimations().some((a) => a.playState === 'running')) c.img.style.transform = `scale(1.1) translate(${c.x.toFixed(2)}%, ${c.y.toFixed(2)}%)`;
+          else encore = true;
+        }
+        if (encore) rafId = requestAnimationFrame(boucle);
+      };
+      const relance = () => { if (!rafId) rafId = requestAnimationFrame(boucle); };
+      if (fin) addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; relance(); }, { passive: true });
+      addEventListener('scroll', relance, { passive: true });
+      relance();
+    })();
+  </script>
 </body>
 </html>

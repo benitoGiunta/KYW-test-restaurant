@@ -1,0 +1,80 @@
+/* Mouvement signé R10 — système « L'Oculus » (phase 2).
+   Courbes (emil-design-eng) : sortie forte pour entrer/révéler, ease-in-out fort pour ce qui se déplace à l'écran.
+   Tout est sous prefers-reduced-motion: no-preference ; sans JS, rien n'est caché (états masqués sous html.motion). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Séquence d'entrée : l'ouverture ronde s'ouvre comme un iris, puis le texte monte (décalage 70 ms). */
+  @keyframes iris { from { clip-path: circle(18% at 50% 50%); } to { clip-path: circle(50% at 50% 50%); } }
+  @keyframes recul { from { transform: scale(1.26); } to { transform: scale(1.1); } }
+  @keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .scene__oculus, .ouverture__oculus { animation: iris 1s var(--ease-out) both; }
+  html.motion :is(.scene__oculus, .ouverture__oculus) img { animation: recul 1.3s var(--ease-out) backwards; }
+  .ouverture__arc { animation: arche 1s var(--ease-out) both; }
+  @keyframes arche { from { clip-path: inset(45% 30% 0 30% round 9999px 9999px 0 0); } to { clip-path: inset(0 0 0 0 round 9999px 9999px 0 0); } }
+  .scene__texte > *, .ouverture > div:not([class]) > *, .ouverture__texte > *, .perdu > :not(.perdu__trou) { animation: monte .6s var(--ease-out) both; }
+  :is(.scene__texte, .ouverture > div:not([class]), .ouverture__texte, .perdu) > :nth-child(1) { animation-delay: .25s; }
+  :is(.scene__texte, .ouverture > div:not([class]), .ouverture__texte, .perdu) > :nth-child(2) { animation-delay: .32s; }
+  :is(.scene__texte, .ouverture > div:not([class]), .ouverture__texte, .perdu) > :nth-child(3) { animation-delay: .39s; }
+  :is(.scene__texte, .ouverture > div:not([class]), .ouverture__texte, .perdu) > :nth-child(4) { animation-delay: .46s; }
+  .perdu__trou { animation: iris-trou 1s var(--ease-out) both; }
+  @keyframes iris-trou { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(50% at 50% 50%); } }
+  /* Arrivée par transition de page : l'oculus est déjà en train de se déplacer, pas d'iris en plus. */
+  html.vt-arrivee :is(.scene__oculus, .ouverture__oculus, .ouverture__arc, .perdu__trou),
+  html.vt-arrivee :is(.scene__oculus, .ouverture__oculus) img,
+  html.vt-arrivee :is(.scene__texte, .ouverture > div:not([class]), .ouverture__texte, .perdu) > * { animation: none; }
+
+  /* 2. Révélation au défilement liée à l'objet : chaque embrasure s'ouvre en iris, l'arc s'élargit,
+     les lunettes s'allument. Une seule fois (IntersectionObserver), état masqué seulement sous html.motion. */
+  html.motion [data-iris] { clip-path: circle(10% at 50% 50%); transition: clip-path 1.1s var(--ease-out); }
+  html.motion [data-iris].vu { clip-path: circle(75% at 50% 50%); }
+  html.motion .arc-haut::before { scale: .4 1; transition: scale 1.2s var(--ease-out); }
+  html.motion .arc-haut.vu::before { scale: 1 1; }
+  html.motion [data-monte] > * { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+  html.motion [data-monte].vu > * { opacity: 1; transform: none; }
+  html.motion [data-monte].vu > :nth-child(2) { transition-delay: .07s; }
+  html.motion [data-monte].vu > :nth-child(3) { transition-delay: .14s; }
+  html.motion [data-monte].vu > :nth-child(4) { transition-delay: .21s; }
+  html.motion [data-monte].vu > :nth-child(5) { transition-delay: .28s; }
+  html.motion [data-monte].vu > :nth-child(n+6) { transition-delay: .35s; }
+  html.motion [data-monte] .lunette { scale: .9; transition: scale .7s var(--ease-out) .2s, box-shadow .7s var(--ease-out) .2s; }
+  html.motion [data-monte].vu .lunette { scale: 1; }
+
+  /* 3. Interaction signature : on regarde par l'ouverture. L'image bouge dans le cercle selon le pointeur
+     (et le défilement) comme quand on déplace la tête devant un oculus. Transform posée par JS sur l'img. */
+  html.motion .oculus img { transform: scale(1.1); will-change: transform; }
+
+  /* 4. Transition de page cross-document, élément partagé : l'ouverture de tête (oculus ou arche) passe d'une page à l'autre. */
+  @view-transition { navigation: auto; }
+  .scene__oculus, .ouverture__oculus, .ouverture__arc, .perdu__trou { view-transition-name: oculus; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(oculus) { animation-duration: .6s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(oculus), ::view-transition-new(oculus) { height: 100%; object-fit: cover; }
+  /* Les deux photos ne se superposent pas : l'ancienne s'efface vite, la nouvelle apparaît ensuite. */
+  ::view-transition-old(oculus) { animation: vt-fondu-sortie .25s var(--ease-out) both; }
+  ::view-transition-new(oculus) { animation: vt-fondu-entree .3s var(--ease-out) .1s both; }
+  @keyframes vt-fondu-sortie { to { opacity: 0; } }
+  @keyframes vt-fondu-entree { from { opacity: 0; } }
+  ::view-transition-group(entete) { animation-duration: .01s; }
+  /* Pas de superposition illisible : l'ancienne page sort (220 ms), la nouvelle entre après (dès 200 ms). */
+  ::view-transition-old(root) { animation: vt-sortie .22s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entree .4s var(--ease-out) .2s both; }
+  @keyframes vt-sortie { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes vt-entree { from { opacity: 0; transform: translateY(10px); } }
+}
+
+/* Survols : au moins deux propriétés dont une de forme. Mouvements de pointeur fin seulement. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bouton .fleche, .lien .fleche, .lien-externe .fleche { transition: transform .2s var(--ease-out); }
+  .bouton:hover .fleche, .lien-externe:hover .fleche { transform: translate(2px, -2px); }
+  .lien:hover .fleche { transform: translateX(3px); }
+  .entete__embleme { transition: transform .25s var(--ease-out), background-color .2s; }
+  .entete__marque:hover .entete__embleme { transform: scale(1.08) rotate(-6deg); background: var(--color-snail); }
+  .carte__index .lunette { transition: background-color .2s, color .2s, transform .2s var(--ease-out); }
+  .carte__index a:hover .lunette { background: var(--color-snail); color: #fff; transform: scale(1.12); }
+}
+.bouton:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .bouton:active { transform: none; } }
