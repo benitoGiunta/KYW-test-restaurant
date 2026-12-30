@@ -24,7 +24,7 @@ Prix en € ; détail complet dans `donnees.json` (carte). Pains au levain 800 g
 ## Pratique
 - Rue Es Fays 43, 5101 Loyers (Namur) ; GPS 50.4527485 / 4.956183 (Nominatim, bâtiment confirmé).
 - Tél. +32 491 18 29 35 (site). Ancien numéro 081 58 92 35 (L'Avenir 2016).
-- Horaires : vendredi 9h00-18h00 (monepi.be/contact). Autres jours inconnus ; un guide ancien cité par la recherche web mentionne vendredi et dimanche matin (à confirmer).
+- Horaires : vendredi 9h00-18h00 (monepi.be/contact). Autres jours inconnus ; article ancien Le Vif Weekend (date inconnue, lu via extrait de recherche) : vendredi 10h30-18h, dimanche 7h30-12h (à confirmer). Page contact revérifiée le 30/12/2026 : « Vend. 9h00 – 18h00 » pour le magasin de Loyers.
 - Autres points de vente listés : Biomanie (Wanze), Ferme de Graux (Fernelmont), Bio&Co (Andenne), L'épicerie d'Ernest (Thon).
 - E-mail : inconnu. Take-away/livraison : inconnu.
 
@@ -38,10 +38,12 @@ Facebook : https://www.facebook.com/Monepi.boulangerie (abonnés et dernier post
 L'Avenir, 28/03/2016, « Des pains cuits au feu de bois » (citations : « rien ne vaut un pain artisanal cuit à l'authentique feu de bois », « chaque pain est garanti du producteur au consommateur »). Le Vif Weekend, « Dirk Longin, boulanger à Loyers » (page 403, contenu non lu).
 
 ## Concurrence
-Non recherchée (hors budget, segment boulangerie bio différent des restaurants) : inconnu.
+- Boulangerie Legrand, rue Émile Cuvelier 18, Namur : boulangerie familiale ancienne, fabrication à l'ancienne (Le Fooding, AFAR ; recherche web du 30/12/2026).
+- Carrément Bon, Bouge : levain quotidien, primée en province de Namur en 2024 (Apaq-W).
+- La Petite Boulangerie, Namur : citée par la presse, offre non vérifiée (à confirmer).
 
 ## Ce qui manque
-Horaires complets, avis Google, e-mail, page Quiches, Instagram, concurrents, confirmation que l'activité est ouverte au public à Loyers.
+Horaires complets, avis Google, e-mail, page Quiches, Instagram, confirmation que l'activité est ouverte au public à Loyers.
 
 ## Matière à site
 1. Monepi fait son pain au levain, bio, cuit au four à bois.
@@ -55,4 +57,4 @@ Horaires complets, avis Google, e-mail, page Quiches, Instagram, concurrents, co
 9. Pain au chocolat 1,35 €, gaufre 2,30 €, pain pur épeautre 4,30 €.
 10. Boutique à Loyers, rue Es Fays 43, ouverte le vendredi de 9h à 18h.
 
-Trous à combler en données fictives marquées : horaires hors vendredi, avis Google, e-mail, quiches, concurrents.
+Trous à combler en données fictives marquées : horaires hors vendredi, avis Google, e-mail, quiches.
