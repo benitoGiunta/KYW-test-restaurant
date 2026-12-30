@@ -1,0 +1,1 @@
+- 30/12/2026 · raw-skills phase 1 : lire src.width d'un ImageMetadata dans un composant (filtre de widths) fait émettre le JPEG original dans dist/_astro (R19 « images non AVIF/WebP ») ; passer les widths sans lire src.width.

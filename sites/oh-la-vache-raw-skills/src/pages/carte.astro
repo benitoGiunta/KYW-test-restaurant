@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Plaque from '../components/Plaque.astro';
+import Tache from '../components/Tache.astro';
+import Fleche from '../components/Fleche.astro';
+import { typo, prix, desc, carteFamilles, nbLignes, menus, telAffiche, telLien } from '../data';
+import grill from '../assets/15-entrecote-frites.jpg';
+import entrees from '../assets/13-planche-charcuterie.jpg';
+import cuisine from '../assets/03-assiette-caprese-jambon.jpg';
+import douceurs from '../assets/06-dessert-fondant.jpg';
+import bar from '../assets/12-plateau-boissons-gin.jpg';
+const photos: Record<string, { src: ImageMetadata; alt: string; pos: string }> = {
+  grill: { src: grill, alt: 'Entrecôte grillée, frites et sauce', pos: '45% 45%' },
+  entrees: { src: entrees, alt: 'Planche de charcuterie et verre de rosé', pos: '50% 50%' },
+  cuisine: { src: cuisine, alt: 'Assiette de tomate-mozzarella, jambon cru et salade', pos: '50% 50%' },
+  douceurs: { src: douceurs, alt: 'Dessert au chocolat avec boule glacée', pos: '40% 60%' },
+  bar: { src: bar, alt: 'Plateau de boissons, gin tonic', pos: '50% 60%' },
+};
+const formes = ['a', 'b', 'c', 'b', 'a'] as const;
+const [vedette, ...autres] = menus;
+const nbPlats = (f: (typeof carteFamilles)[number]) => f.rubriques.reduce((s, r) => s + r.plats.length, 0);
+---
+<Base title="La carte · Oh la Vache ! à Erpent" description={`La carte complète d’Oh la Vache ! : grill, fondues, pierrades, raclettes, cuisine française et italienne, desserts et bar, ${nbLignes} lignes avec leurs prix.`} page="carte">
+  <section class="carte-tete" aria-labelledby="titre">
+    <div class="wrap">
+      <div class="carte-tete__grille">
+        <div>
+          <Plaque tag="h1" id="titre" taille="l" lignes={['La carte', 'du grill']} />
+        </div>
+        <p class="chapeau">{nbLignes} propositions en cinq familles, du grill au bar. Ouvrez une famille ou cherchez un plat ; les formules sont juste en dessous.</p>
+      </div>
+      <ul class="selection" aria-label="Les cinq familles de la carte">
+        {carteFamilles.map((f, i) => (
+          <li>
+            <a href={`#${f.id}`} data-ouvre={f.id}>
+              <Tache src={photos[f.id].src} alt={photos[f.id].alt} forme={formes[i]} widths={[320, 480, 640]} sizes="(max-width: 60rem) 62vw, 18vw" pos={photos[f.id].pos} ratio="1 / 1" />
+              <span class="meta">{f.plaque}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="formules" aria-labelledby="t-formules">
+    <div class="wrap">
+      <Plaque tag="h2" id="t-formules" taille="m" lignes={['Les formules']} class="sur-lait" />
+      <div class="formules__grille">
+        <article class="panneau formule formule--vedette">
+          <h3>{typo(vedette.nom)}</h3>
+          <span class="formule__prix">{prix(vedette.prix)}</span>
+          <p>{desc(vedette.description)}</p>
+        </article>
+        {autres.map((m) => (
+          <article class="panneau formule">
+            <h3>{typo(m.nom)}</h3>
+            <span class="formule__prix">{prix(m.prix)}</span>
+            {m.description && m.description !== 'Suggestion' && <p>{desc(m.description)}</p>}
+            {m.description === 'Suggestion' && <p>Suggestion de la maison.</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap carte-corps">
+    <nav class="index poteau" aria-label="Familles de la carte">
+      <p class="index__titre meta">Familles</p>
+      <ul>
+        {carteFamilles.map((f) => <li><a href={`#${f.id}`} data-ouvre={f.id}>{f.plaque}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <div class="filtre">
+        <label for="filtre">Chercher un plat</label>
+        <input id="filtre" type="search" placeholder="entrecôte, fondue, gin…" autocomplete="off" />
+        <p class="filtre__etat" aria-live="polite" id="filtre-etat"></p>
+      </div>
+      {carteFamilles.map((f, i) => (
+        <details class="famille" id={f.id} open={i === 0}>
+          <summary>
+            <h2>{f.titre}</h2>
+            <span class="famille__compte">{nbPlats(f)} lignes</span>
+            <span class="famille__signe" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+          </summary>
+          <div class="famille__corps">
+            {f.rubriques.map((r) => (
+              <section class="rubrique" aria-labelledby={`r-${r.id}`}>
+                <h3 id={`r-${r.id}`}>{r.titre}</h3>
+                {r.note && <p class="rubrique__note">{r.note}</p>}
+                <ul>
+                  {r.plats.map((p) => (
+                    <li class="plat">
+                      <span class="plat__nom">{typo(p.nom)}</span>
+                      <span class="plat__prix">{prix(p.prix)}</span>
+                      {p.description && <p class="plat__desc">{desc(p.description)}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </details>
+      ))}
+      <div class="panneau appel__panneau" style="margin-top:3rem">
+        <div>
+          <h2 style="font-size:var(--t-3)">Fondue ou pierrade à plusieurs ?</h2>
+          <p>Elles se partagent : réservez votre table par téléphone.</p>
+        </div>
+        <a class="bouton bouton--plein" href={telLien}>Réserver au {telAffiche}</a>
+      </div>
+    </div>
+  </div>
+  <script is:inline>
+    (function () {
+      var champ = document.getElementById('filtre'), etat = document.getElementById('filtre-etat');
+      var familles = Array.prototype.slice.call(document.querySelectorAll('.famille'));
+      var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+      document.querySelectorAll('[data-ouvre]').forEach(function (a) { a.addEventListener('click', function () { var d = document.getElementById(a.getAttribute('data-ouvre')); if (d) d.open = true; }); });
+      if (!champ) return;
+      champ.addEventListener('input', function () {
+        var q = norm(champ.value.trim()), n = 0;
+        familles.forEach(function (f) {
+          var vus = 0;
+          f.querySelectorAll('.plat').forEach(function (p) { var ok = !q || norm(p.textContent).indexOf(q) > -1; p.hidden = !ok; if (ok) vus++; });
+          f.querySelectorAll('.rubrique').forEach(function (r) { r.hidden = !!q && !r.querySelector('.plat:not([hidden])'); });
+          if (q) f.open = vus > 0;
+          n += vus;
+        });
+        etat.textContent = q ? (n ? n + (n > 1 ? ' lignes trouvées' : ' ligne trouvée') : 'Aucune ligne ne correspond.') : '';
+      });
+    })();
+  </script>
+</Base>

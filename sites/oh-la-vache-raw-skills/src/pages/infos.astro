@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Plaque from '../components/Plaque.astro';
+import Fleche from '../components/Fleche.astro';
+import { Image } from 'astro:assets';
+import { R, typo, adresse, commune, horaires, telAffiche, telLien, facebook, instagram, itineraire } from '../data';
+import facade from '../assets/14-facade.jpg';
+const longs = new Set(horaires.filter((h) => h.valeur && h.valeur !== horaires[0].valeur).map((h) => h.jour));
+---
+<Base title="Infos et accès · Oh la Vache ! à Erpent" description={typo(`Horaires, adresse et réservation d’Oh la Vache ! : ${adresse}, ${commune}. Réservations au ${telAffiche}.`)} page="infos">
+  <section class="infos-tete" aria-labelledby="titre">
+    <div class="wrap infos-tete__grille">
+      <div>
+        <Plaque tag="h1" id="titre" taille="l" lignes={['Chaussée', 'de Marche 581,', 'Erpent']} class="sur-lait" />
+        <p class="chapeau">Repérez le totem noir à tête de vache au bord de la chaussée : le restaurant est juste derrière.</p>
+      </div>
+      <figure class="panneau">
+        <Image src={facade} alt="Façade du restaurant et son totem « Oh la Vache ! » au bord de la chaussée" widths={[640, 960, 1365]} sizes="(max-width: 48rem) 92vw, 56vw" format="webp" loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="horaires" aria-labelledby="t-horaires">
+    <div class="wrap horaires__grille">
+      <div>
+        <Plaque tag="h2" id="t-horaires" taille="m" lignes={['Ouvert', '7 jours sur 7']} />
+        <p style="margin-top:1.4rem">Service à partir de 11 h tous les jours ; plus tard le vendredi, le samedi et le dimanche.</p>
+      </div>
+      <table>
+        <caption class="sr">Horaires d’ouverture</caption>
+        <tbody>
+          {horaires.map((h) => (
+            <tr class:list={[longs.has(h.jour) && 'long']}>
+              <th scope="row">{h.jour}</th>
+              <td>{h.valeur ?? 'Fermé'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="acces" aria-labelledby="t-acces">
+    <div class="wrap acces__grille">
+      <div class="plan" role="img" aria-label={`Plan stylisé : le restaurant au ${R.adresse.numero} de la chaussée de Marche, à Erpent`}>
+        <svg viewBox="0 0 700 420" aria-hidden="true">
+          <rect width="700" height="420" fill="#e8e3d8" />
+          <path d="M-20 300 C150 270 300 250 420 210 S620 120 720 90" fill="none" stroke="#121212" stroke-width="46" stroke-linecap="round" />
+          <path d="M-20 300 C150 270 300 250 420 210 S620 120 720 90" fill="none" stroke="#f6f4ef" stroke-width="3" stroke-dasharray="18 16" />
+          <text x="60" y="345" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="28" fill="#121212" letter-spacing="2">CHAUSSÉE DE MARCHE</text>
+          <g transform="translate(395 70)">
+            <rect x="-8" y="60" width="16" height="70" fill="#121212" />
+            <rect x="-62" y="0" width="124" height="70" rx="10" fill="#121212" />
+            <path d="M-4 75c6-3 9 2 8 8s-6 8-8 6z" fill="#f6f4ef" />
+            <text x="0" y="44" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="26" fill="#f6f4ef">N° {R.adresse.numero}</text>
+          </g>
+          <circle cx="395" cy="222" r="12" fill="#c8186e" stroke="#f6f4ef" stroke-width="4" />
+        </svg>
+      </div>
+      <div>
+        <Plaque tag="h2" id="t-acces" taille="m" lignes={['Venir', 'jusqu’au totem']} class="sur-lait" />
+        <address style="margin-top:1.4rem">{adresse}<br />{commune}</address>
+        <a class="bouton bouton--plein" href={itineraire} rel="noopener" target="_blank">Itinéraire<Fleche externe /><span class="sr">(nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="reserver" aria-labelledby="t-reserver">
+    <div class="wrap">
+      <Plaque tag="h2" id="t-reserver" taille="m" lignes={['Réserver,', 'c’est par téléphone']} />
+      <a class="reserver__numero" href={telLien}>{telAffiche}</a>
+      <p>Appelez aux heures d’ouverture pour une table, une fondue ou une pierrade à plusieurs.</p>
+      <ul class="reseaux">
+        {instagram && <li><a class="bouton bouton--lait" href={instagram} rel="noopener" target="_blank">Instagram<Fleche externe /><span class="sr">(nouvel onglet)</span></a></li>}
+        {facebook && <li><a class="bouton bouton--trait" href={facebook} rel="noopener" target="_blank">Facebook<Fleche externe /><span class="sr">(nouvel onglet)</span></a></li>}
+      </ul>
+    </div>
+  </section>
+</Base>
