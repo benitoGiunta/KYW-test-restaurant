@@ -1,1 +1,2 @@
 - 30/12/2026 (raw-skills phase 2) : une révélation qui cache les prix sous html.motion rend une capture pleine page sans défilement trompeuse ; et un test Playwright de hash (goto même URL + #ancre) ne recharge pas la page : ouvrir un nouvel onglet pour tester le code de chargement.
+- 30/12/2026 · napoli-jambes · raw-skills : une règle de base déclarée après un @media l'emporte (préfixer par le parent), et masquer « .scene__actions .bouton » en mobile vide aussi la 404 ; figer la transition de page via pagereveal + animation.currentTime pour voir les superpositions.
