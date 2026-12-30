@@ -1,4 +1,4 @@
-# ETAT · loco-lunch raw-skills · phase 2 (construction-2) · 30/12/2026
+# ETAT · loco-lunch raw-skills · phase 3 (construction-3) · 30/12/2026
 
 ## Fait en phase 1 (rappel)
 Direction « le mur de carreaux », DESIGN.md, PLAN-SECTIONS.md, 4 pages + 404, données depuis donnees.json, build et verifier-livraison.mjs (R19) OK. Détail : DIRECTION.md et DESIGN.md.
@@ -19,11 +19,9 @@ Direction « le mur de carreaux », DESIGN.md, PLAN-SECTIONS.md, 4 pages + 404, 
 - R19 : verifier-livraison.mjs OK (polices 38,9 Ko) ; R21 : 0 glyphe interdit dans dist.
 - Build OK (`scripts/q.sh loco-lunch-raw-skills-build node scripts/build-site.mjs sites/loco-lunch-raw-skills`).
 
-## Reste (phase 3)
-- Captures complètes (agent captures) : vérifier en particulier la pose des carreaux dans les pleines pages, le mur des tarifs révélé, la frise (cases hors champ révélées au défilement horizontal).
-- CONTROLE.md (tableau R1 à R22 avec preuves) et relecture R20 ; mesure R5 (naturalWidth en DPR 2) et R8.
-- Vérifier sous reduced motion et sans JS (construits pour : tout visible, rien d'animé).
-- Plan stylisé de la page infos (positions absolues) à relire à 768.
+## Phase 3 (QA) : terminée
+- Corrections, contrôle R1 à R22 et relecture R20 : CONTROLE.md et RAPPORT.md. Build final OK.
+- Reste : rien de bloquant. Réserves R8 (nombre de tailles) et R15 (heures répétées sur l'accueil) ; publication non faite par cette passe.
 
 ## Décisions et hypothèses
 - Loco = restaurant de commande (réservation par téléphone avant 11 h) : CTA collant mobile justifié.
