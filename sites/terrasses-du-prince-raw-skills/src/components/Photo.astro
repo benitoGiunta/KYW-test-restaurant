@@ -1,0 +1,19 @@
+---
+// Photo du dossier en AVIF/WebP (R19). R5 : largeur affichée ≤ largeur source / 1,5, srcset jusqu'à la largeur native.
+// <picture> bâti à la main par getImage : le composant Picture d'Astro copiait aussi l'original JPEG dans dist/.
+import { getImage } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; class?: string; sizes: string; pos?: string; prioritaire?: boolean; ratio?: string }
+const { src, alt, class: cls, sizes, pos = '50% 50%', prioritaire = false, ratio } = Astro.props;
+// Lire les dimensions sur .clone : lire src.width marquerait l'original JPEG comme utilisé (copié dans dist/).
+const dims = (src as ImageMetadata & { clone?: ImageMetadata }).clone ?? src;
+const larg = [400, 640, 900, 1200, 1600, 2400].filter((w) => w < dims.width);
+larg.push(dims.width);
+const avif = await getImage({ src, widths: larg, format: 'avif', quality: 60 });
+const webp = await getImage({ src, widths: larg, format: 'webp', quality: 72 });
+---
+<picture>
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+  <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes} alt={alt} width={dims.width} height={dims.height}
+    class:list={['photo', cls]} style={`object-position:${pos};${ratio ? `aspect-ratio:${ratio};` : ''}`}
+    loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding={prioritaire ? 'sync' : 'async'} />
+</picture>

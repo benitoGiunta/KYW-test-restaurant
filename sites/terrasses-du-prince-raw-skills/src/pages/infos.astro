@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Le from '../components/Le.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { horaires, tel, telHref, email, adresse, adresseLigne, osm, reseaux } from '../data.js';
+import banquettes from '../assets/photos/02-salle-banquettes.jpg';
+import fenetre from '../assets/photos/03-salle-fenetre.jpg';
+const initiales = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', vendredi: 'Ven', samedi: 'Sam', dimanche: 'Dim' };
+---
+<Base titre="Venir et réserver · Les Terrasses du Prince, Gembloux" description="Horaires de la cuisine, adresse avenue des Combattants à Gembloux, téléphone et réservation en ligne." og="infos" page="infos">
+  <section class="infos-tete" aria-labelledby="titre-infos">
+    <div class="infos-tete__photo">
+      <Photo src={banquettes} alt="Banquettes cognac et chaises en velours le long des fenêtres" sizes="(max-width: 767px) 100vw, 42vw" pos="45% 60%" prioritaire />
+    </div>
+    <div class="infos-tete__texte">
+      <p class="surtitre">{adresse.commune}, avenue des Combattants</p>
+      <h1 id="titre-infos" class="titre-page">Venir, réserver</h1>
+      <p class="chapeau">Réservez en ligne, ou appelez la salle.</p>
+      <a class="telephone" href={telHref}><span class="sr">Téléphone : </span>{tel}</a>
+      <Reserver />
+      <p class="infos-tete__mail">Par écrit : <a href={`mailto:${email}`}>{email}</a></p>
+    </div>
+  </section>
+
+  <section class="horaires section-claire" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre-section">Quand la cuisine est ouverte</h2>
+    <table class="horaires__grille">
+      <caption class="sr">Horaires de la cuisine, par jour et par service</caption>
+      <thead><tr><th scope="col"><span class="sr">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((j) => (
+          <tr>
+            <th scope="row"><abbr title={j.jour}>{initiales[j.jour]}</abbr><span class="horaires__jour">{j.jour}</span></th>
+            <td class:list={[{ ferme: !j.midi }]}>{j.midi ?? 'Fermé'}</td>
+            <td class:list={[{ ferme: !j.soir }]}>{j.soir ?? 'Fermé'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="horaires__note">Le midi en semaine, plat du jour et formules lunch.</p>
+  </section>
+
+  <section class="acces section-sombre" aria-labelledby="titre-acces">
+    <div class="acces__plan">
+      <svg viewBox="0 0 400 300" role="img" aria-labelledby="plan-titre">
+        <title id="plan-titre">Plan stylisé : la brasserie sur l'avenue des Combattants, à l'entrée de Gembloux</title>
+        <path class="plan__route" d="M-10 230 C 120 210, 220 150, 410 70" />
+        <text class="plan__nom-route" x="40" y="250">Avenue des Combattants</text>
+        <text class="plan__vers" x="300" y="56">Centre de Gembloux</text>
+        <rect class="plan__maison" x="190" y="122" width="34" height="34" rx="3" />
+        <text class="plan__num" x="207" y="145" text-anchor="middle">95</text>
+      </svg>
+    </div>
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre-section">À l’entrée de la ville, sur l’avenue des Combattants</h2>
+      <address>{adresseLigne}</address>
+      <p><LienExterne href={osm} class="lien-fleche">Ouvrir le plan</LienExterne></p>
+    </div>
+    <Le class="acces__le" decale="-60%" />
+  </section>
+
+  <section class="suivre section-claire" aria-labelledby="titre-suivre">
+    <div class="suivre__photo">
+      <Photo src={fenetre} alt="Coin de salle près d'une fenêtre, banquette en velours" sizes="(max-width: 767px) 50vw, 300px" pos="50% 55%" ratio="9 / 14" />
+    </div>
+    <div>
+      <h2 id="titre-suivre" class="titre-section">Les nouvelles de la salle</h2>
+      <ul class="suivre__liens">
+        <li><LienExterne href={reseaux.instagram} class="lien-fleche">Instagram</LienExterne></li>
+        <li><LienExterne href={reseaux.facebook} class="lien-fleche">Facebook</LienExterne></li>
+      </ul>
+      <Reserver libelle="Réserver en ligne" />
+    </div>
+  </section>
+</Base>

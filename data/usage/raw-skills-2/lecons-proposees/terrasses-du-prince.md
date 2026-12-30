@@ -1,1 +1,2 @@
 - 2026-12-30 recherche-client : scripts/planche.py prend les valeurs de --colonnes/--largeur pour des images (messages « ignoré », sans effet sur la planche) ; le hook de sobriété impose aussi q.sh à curl -sL/-o et à planche.py.
+- 30/12/2026 (construction raw-skills, terrasses-du-prince) : <Picture> d'Astro, et toute lecture de `img.width` sur un import d'image, copie le JPEG original dans dist/ (échec R19 « images non AVIF/WebP ») ; bâtir le <picture> par getImage (avif + webp) et lire les dimensions sur `(img).clone ?? img`.

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Le from '../components/Le.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { carte, nbLignes, vedette, signatures } from '../data.js';
+import assiettes from '../assets/photos/12-fetes-39.jpg';
+import cave from '../assets/photos/04-cave-vins.jpg';
+import cocktail from '../assets/photos/08-cocktail-nachos.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// R11 : plus de 60 lignes → familles repliables, index collant, sélection en tête. Ouvertes au chargement : les deux premières.
+const ouvertes = new Set(['pour-debuter', 'entrees', 'plats-de-brasserie']);
+---
+<Base titre="La carte · Les Terrasses du Prince, Gembloux" description={`La carte de la brasserie : ${nbLignes} lignes, des entrées aux desserts faits maison, avec tous les prix.`} og="carte" page="carte">
+  <section class="carte-tete" aria-labelledby="titre-carte">
+    <div class="carte-tete__texte">
+      <p class="surtitre">{carte.length} rubriques, {nbLignes} lignes, tous les prix</p>
+      <h1 id="titre-carte" class="titre-page">La carte</h1>
+      <p class="chapeau">Les classiques de brasserie, quelques détours par l'Asie et l'Italie, des desserts tous faits maison.</p>
+    </div>
+    <div class="carte-tete__photo">
+      <Photo src={assiettes} alt="Trois assiettes servies sur une table en bois, devant le papier peint" sizes="(max-width: 767px) 100vw, 50vw" pos="50% 50%" prioritaire ratio="1 / 1" />
+    </div>
+  </section>
+
+  <section class="vedette section-claire" aria-labelledby="titre-vedette">
+    <Le class="vedette__le" decale="-20%" />
+    <div class="vedette__corps">
+      <h2 id="titre-vedette" class="surtitre">La recette qui porte le nom de la maison</h2>
+      <p class="vedette__nom">{vedette.nom}</p>
+      <p class="vedette__desc">{vedette.description}</p>
+      <p class="vedette__prix">{vedette.prix}</p>
+    </div>
+    <ul class="vedette__signatures" aria-label="Autres spécialités">
+      {signatures.map((p) => <li><span>{p.nom}</span><span class="prix">{p.prix}</span></li>)}
+    </ul>
+  </section>
+
+  <div class="carte-corps">
+    <nav class="carte-index" aria-label="Rubriques de la carte">
+      <ol>
+        {carte.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      </ol>
+    </nav>
+    <div class="carte-rubriques">
+      {carte.map((r) => (
+        <details class="rubrique" id={r.id} open={ouvertes.has(r.id)}>
+          <summary>
+            <span class="rubrique__titre">{r.titre}</span>
+            {r.precision && <span class="rubrique__precision">{r.precision}</span>}
+            <span class="rubrique__compte">{r.plats.length} lignes</span>
+          </summary>
+          {r.id === 'a-boire' && (
+            <div class="rubrique__photos">
+              <Photo src={cave} alt="Bouteilles de vin couchées dans le casier de la salle" sizes="(max-width: 767px) 45vw, 260px" pos="50% 40%" ratio="3 / 4" />
+              <Photo src={cocktail} alt="Cocktail orangé servi à table" sizes="(max-width: 767px) 45vw, 260px" pos="50% 70%" ratio="3 / 4" />
+            </div>
+          )}
+          <ul class="rubrique__plats">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <p class="carte-note">Le midi en semaine, plat du jour et lunch : voir <a href={`${base}#titre-lunch`}>l'accueil</a>. Menus de fêtes patronales pour les entreprises, sur réservation.</p>
+    </div>
+  </div>
+
+  <section class="appel section-sombre" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-section">Le tartare vous attend, la table aussi</h2>
+    <Reserver />
+    <a class="lien-fleche" href={`${base}infos/`}>Horaires de la cuisine <Fleche /></a>
+  </section>
+</Base>

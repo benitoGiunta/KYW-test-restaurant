@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Le from '../components/Le.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { vedette, signatures, lunch, avis, extraits, adresseLigne } from '../data.js';
+import salle from '../assets/photos/01-salle-longue.jpg';
+import plat from '../assets/photos/05-plat-pates-vin.jpg';
+import tableFleurs from '../assets/photos/09-table-fleurs-jaune.jpg';
+import friseSrc from '../assets/photos/frise-papier-peint.jpg';
+import { getImage } from 'astro:assets';
+const frise = await getImage({ src: friseSrc, width: 1000, format: 'webp', quality: 72 });
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const accroches = [vedette, ...signatures];
+---
+<Base titre="Les Terrasses du Prince · brasserie à Gembloux" description="Brasserie contemporaine à l'entrée de Gembloux : salle au papier peint floral, cuisine de brasserie belge et touches du monde, lunch en semaine. Réservation en ligne." og="accueil" page="accueil">
+
+  <section class="mur" aria-labelledby="titre-accueil">
+    <Le class="mur__le mur__le--a" decale="0%" />
+    <div class="mur__lephoto mur__salle">
+      <Photo src={salle} alt="La longue salle : papier peint floral sombre, tables en bois, luminaires dorés au plafond" sizes="(max-width: 767px) 100vw, 46vw" pos="50% 55%" prioritaire />
+    </div>
+    <div class="mur__lephoto mur__plat">
+      <Photo src={plat} alt="Assiette de pâtes à la burrata et verre de vin rouge devant le papier peint" sizes="(max-width: 767px) 40vw, 24vw" pos="50% 45%" prioritaire />
+    </div>
+    <div class="mur__texte">
+      <p class="surtitre">Brasserie contemporaine · Gembloux</p>
+      <h1 id="titre-accueil" class="mur__titre"><span>Les Terrasses</span> <span>du Prince</span></h1>
+      <p class="mur__adresse">{adresseLigne}</p>
+      <Reserver />
+    </div>
+  </section>
+
+  <section class="accroche section-claire" aria-labelledby="titre-accroche">
+    <div class="accroche__tete">
+      <h2 id="titre-accroche" class="titre-section">Ce que la brasserie sert sous ses fleurs</h2>
+      <p class="chapeau">Cuisine de brasserie belge, touches du monde, bœuf «&nbsp;en direct de mon élevage&nbsp;» et desserts faits maison.</p>
+    </div>
+    <ol class="accroche__les">
+      {accroches.map((p, i) => (
+        <li class="etiquette" style={`--rang:${i}`}>
+          <span class="etiquette__nom">{p.nom}</span>
+          {p.description && <span class="etiquette__desc">{p.description}</span>}
+          <span class="etiquette__prix">{p.prix}</span>
+        </li>
+      ))}
+    </ol>
+    <a class="lien-fleche" href={`${base}carte/`}>Toute la carte <Fleche /></a>
+  </section>
+
+  <section class="lunch section-vert" aria-labelledby="titre-lunch">
+    <div class="rampe" aria-hidden="true"></div>
+    <h2 id="titre-lunch" class="titre-section">Le midi en semaine, trois façons de déjeuner</h2>
+    <ul class="lunch__grille">
+      {lunch.map((m) => (
+        <li><span class="lunch__prix">{m.prix}</span><span class="lunch__nom">{m.nom}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="table-mur section-sombre" aria-labelledby="titre-table">
+    <div class="table-mur__photo">
+      <Photo src={tableFleurs} alt="Table ronde dressée, chaises jaunes, devant le papier peint aux fleurs et aux oiseaux" sizes="(max-width: 767px) 100vw, 640px" pos="50% 40%" ratio="16 / 10" />
+    </div>
+    <div class="table-mur__texte">
+      <h2 id="titre-table" class="titre-section">Un mur de fleurs et d'oiseaux, d'un bout à l'autre de la salle</h2>
+      <p>Le papier peint sombre court sur tous les murs, entre banquettes en velours, tables en bois et chaises couleur moutarde. C'est lui qui habille chaque page de ce site.</p>
+      <a class="lien-fleche" href={`${base}maison/`}>L'histoire de la maison <Fleche /></a>
+    </div>
+  </section>
+
+  <section class="avis section-claire" aria-labelledby="titre-avis">
+    <img class="avis__frise" src={frise.src} width={1000} height={190} alt="" loading="lazy" decoding="async" />
+    <h2 id="titre-avis" class="titre-section">Ce qu'en disent ceux qui s'y sont attablés</h2>
+    <p class="avis__note"><strong>{avis.note}</strong> <span>sur resto.be, {avis.nombre.toLocaleString('fr-BE')} avis</span></p>
+    <ul class="avis__liste">
+      {extraits.map((e) => <li><blockquote>«&nbsp;{e.texte}&nbsp;»</blockquote><p class="avis__date">Avis resto.be, {e.date}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="appel section-sombre" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre-section">Une table sous les fleurs, ce midi ou ce soir</h2>
+    <Reserver />
+    <a class="lien-fleche" href={`${base}infos/`}>Horaires et accès <Fleche /></a>
+  </section>
+</Base>
