@@ -13,6 +13,8 @@
   --texte: 'Figtree', system-ui, sans-serif;
   --gouttiere: clamp(1.25rem, 4vw, 4rem);
   --max: 82rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --poussiere: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,8 +71,9 @@ a { color: inherit; }
 .chevalet__pieds span:last-child { rotate: -9deg; }
 
 /* ---------- Boutons et liens (survol : forme + couleur) ---------- */
-.bouton { display: inline-flex; align-items: center; gap: .5em; min-height: 3rem; padding: .75rem 1.35rem; background: var(--bordeaux); color: var(--craie); border-radius: 3px; font: 600 1.0625rem/1.2 var(--texte); text-decoration: none; transition: background-color .2s, border-radius .2s, translate .2s; }
+.bouton { display: inline-flex; align-items: center; gap: .5em; min-height: 3rem; padding: .75rem 1.35rem; background: var(--bordeaux); color: var(--craie); border-radius: 3px; font: 600 1.0625rem/1.2 var(--texte); text-decoration: none; transition: background-color .2s var(--ease-out), border-radius .2s var(--ease-out), translate .2s var(--ease-out), scale .16s var(--ease-out); }
 .bouton:hover { background: #7a0000; border-radius: 1.5rem; translate: 0 -2px; }
+.bouton:active { scale: .97; transition-duration: .16s; }
 .bouton--clair { background: var(--craie); color: var(--ardoise); }
 .bouton--clair:hover { background: #fff; }
 .lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; transition: text-decoration-thickness .2s, text-underline-offset .2s, color .2s; }
@@ -82,9 +85,16 @@ a { color: inherit; }
 .entete__nav { margin-left: auto; }
 .entete__nav ul { display: flex; gap: clamp(.75rem, 2vw, 2rem); }
 .entete__nav a { display: inline-block; padding: .4rem 0; text-decoration: none; font-weight: 600; border-bottom: 2px solid transparent; transition: border-color .2s, translate .2s; }
-.entete__nav a:hover { border-color: var(--bordeaux); translate: 0 -1px; }
+.entete__nav a:hover { border-color: var(--bordeaux); color: var(--bordeaux); translate: 0 -1px; }
 .entete__nav a[aria-current='page'] { border-color: var(--bordeaux); }
+/* Bouton d'en-tête secondaire (R16 : un seul appel principal plein par écran) */
 .bouton--entete { min-height: 2.75rem; padding: .55rem 1.1rem; }
+/* Pages dont l'ouverture porte déjà le bouton plein : celui de l'en-tête passe au contour */
+:is([data-page='accueil'], [data-page='infos'], [data-page='404']) .bouton--entete { background: transparent; color: var(--bordeaux); box-shadow: inset 0 0 0 2px var(--bordeaux); }
+:is([data-page='accueil'], [data-page='infos'], [data-page='404']) .bouton--entete:hover { background: var(--bordeaux); color: var(--craie); }
+.entete__logo { display: block; }
+.entete__logo img { transition: rotate .25s var(--ease-out), translate .25s var(--ease-out); }
+.entete__logo:hover img { rotate: -1.5deg; translate: 0 -1px; }
 @media (max-width: 760px) {
   .entete { flex-wrap: wrap; gap: .5rem 1rem; padding-block: .55rem .4rem; }
   .entete__nav { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
@@ -114,7 +124,7 @@ a { color: inherit; }
   .scene__photo { order: -1; aspect-ratio: 4 / 3; }
   .scene__photo img { object-position: 22% 70%; }
   .scene__photo::after { background: linear-gradient(0deg, var(--ardoise) 0%, transparent 45%); }
-  .scene__texte { margin-top: -5rem; padding-top: 0; }
+  .scene__texte { margin-top: -5rem; padding-top: 0; gap: 1.1rem; }
   .scene__texte h1 { margin-right: 0; font-size: clamp(2.6rem, 11vw, 3.4rem); }
 }
 
@@ -155,7 +165,7 @@ a { color: inherit; }
 .index a:hover { border-color: var(--bordeaux); padding-left: 1.1rem; }
 .index .etiquette { color: var(--taupe); margin: 1rem 0 .25rem .75rem; }
 @media (max-width: 860px) {
-  .carte-corps { grid-template-columns: 1fr; }
+  .carte-corps { grid-template-columns: 1fr; overflow-x: clip; }
   .index { top: 6.4rem; z-index: 10; background: var(--lin); margin-inline: calc(-1 * var(--gouttiere)); padding: .4rem var(--gouttiere); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .index ol { display: flex; gap: 1rem; white-space: nowrap; padding-right: 2.5rem; }
   .index .etiquette { display: none; }
@@ -177,6 +187,7 @@ a { color: inherit; }
 .plats .prix { grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 760px) { .rubriques { grid-template-columns: 1fr; } }
 .boissons { margin-top: clamp(3rem, 6vw, 5rem); scroll-margin-top: 7rem; }
+.boissons > h2 { margin-bottom: 1rem; }
 .boissons__note { color: var(--taupe); }
 .famille { border-top: 2px solid var(--ardoise); }
 .famille:last-of-type { border-bottom: 2px solid var(--ardoise); }
@@ -217,10 +228,10 @@ a { color: inherit; }
 @media (max-width: 860px) { .infos-tete { grid-template-columns: 1fr; } }
 .pratique { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
 .pratique h2 { margin-bottom: .75rem; }
-.telephone { display: inline-block; font: 400 clamp(2.6rem, 7vw, 6.5rem)/1.2 var(--affiche); color: var(--craie); text-decoration: none; border-bottom: 3px solid transparent; transition: border-color .2s, letter-spacing .2s; }
-.telephone:hover { border-color: var(--craie); letter-spacing: .01em; }
+.telephone { display: inline-block; font: 400 clamp(2.6rem, 7vw, 6.5rem)/1.2 var(--affiche); color: var(--craie); text-decoration: none; border-bottom: 3px solid transparent; transition: border-color .2s var(--ease-out), translate .2s var(--ease-out); }
+.telephone:hover { border-color: var(--craie); translate: .2rem 0; }
 .contact { display: grid; gap: 1.5rem; }
-.contact__liens { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+.contact__liens { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
 @media (max-width: 760px) { .pratique { grid-template-columns: 1fr; } }
 
 /* ================= 404 ================= */
@@ -236,6 +247,71 @@ a { color: inherit; }
 .pied__liens ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 @media (max-width: 860px) { .pied { grid-template-columns: 1fr; } }
 
+/* ================= MOUVEMENT (R10, phase 2) =================
+   Courbes d'Emil Kowalski (emil-design-eng) : --ease-out pour entrer, --ease-in-out pour déplacer.
+   Les états de départ n'existent que sous html.motion (posé en tête si reduced-motion = no-preference) :
+   sans JS ou en reduced motion, tout est peint et immobile. Aucun contenu n'est caché avant révélation. */
+
+/* Liens : la flèche avance au survol (2e propriété en plus du trait ou du fond) */
+.fleche { transition: translate .2s var(--ease-out); }
+a:hover .fleche { translate: .18em 0; }
+a:hover .fleche--externe { translate: .12em -.12em; }
+.index a, .entete__nav a { transition: border-color .2s var(--ease-out), translate .2s var(--ease-out), padding-left .2s var(--ease-out), color .2s var(--ease-out); }
+
+/* 1. Séquence d'entrée : le titre s'écrit à la craie, le trait se trace, puis le reste se pose */
+@keyframes ecrire { from { clip-path: inset(-25% 100% -25% -4%); } to { clip-path: inset(-25% -4% -25% -4%); } }
+@keyframes tracer { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes poser { from { opacity: 0; translate: 0 .9rem; } }
+@keyframes approcher { from { scale: 1.06; } }
+.motion main h1.affiche { animation: ecrire 1s var(--ease-out) .15s both; }
+.motion main h1 + .craie-trait path { stroke-dasharray: 1 1.1; animation: tracer .6s var(--ease-out) .85s both; }
+.motion main h1 + .craie-trait ~ :is(p, div, figure) { animation: poser .5s var(--ease-out) both; animation-delay: 1s; }
+.motion main h1 + .craie-trait ~ :is(p, div, figure) + :is(p, div, figure) { animation-delay: 1.07s; }
+.motion main h1 ~ .etiquette, .motion main .etiquette:has(+ h1) { animation: poser .45s var(--ease-out) both; }
+.scene__photo { overflow: clip; }
+.motion .scene__photo img { animation: approcher 1.6s var(--ease-out) both; }
+/* À l'arrivée par transition de page, pas de seconde entrée : l'élément partagé suffit */
+.arrivee-vt main :is(h1, .etiquette, h1 + .craie-trait ~ *, .scene__photo img), .arrivee-vt main h1 + .craie-trait path { animation: none !important; }
+
+/* 2. Révélation au défilement liée à l'objet : chaque trait de craie se trace à son entrée,
+   les pieds du chevalet se déplient, les affichettes se punaisent de biais */
+.motion main .craie-trait:not(h1 + .craie-trait) path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset .8s var(--ease-out) .1s; }
+.motion main .craie-trait.vu path { stroke-dashoffset: 0; }
+.chevalet__pieds span { transition: rotate .7s var(--ease-out) .15s; }
+.motion .chevalet:not(.vu) .chevalet__pieds span { rotate: 0deg; }
+.affichette { transition: rotate .6s var(--ease-out), translate .6s var(--ease-out); }
+.motion .affichettes:not(.vu) .affichette { rotate: 0deg; translate: 0 -.6rem; }
+.affichettes .affichette:nth-child(2) { transition-delay: .06s; }
+.affichettes .affichette:nth-child(3) { transition-delay: .12s; }
+.affichettes .affichette:nth-child(n+4) { transition-delay: .18s; }
+
+/* 3. Interaction signature « l'éponge et la craie » : au survol, l'éponge passe sur la famille ;
+   à l'ouverture, la craie écrit la liste ligne à ligne (30 à 40 ms d'écart, plafonné) */
+.famille summary { background: linear-gradient(90deg, rgba(21, 22, 29, .07), rgba(21, 22, 29, .02)) no-repeat 0 0 / 0% 100%; transition: padding-left .2s var(--ease-out), color .2s var(--ease-out), background-size .35s var(--ease-out); }
+.famille summary:hover, .famille summary:focus-visible { background-size: 100% 100%; }
+@keyframes ligne { from { clip-path: inset(0 100% 0 0); opacity: .25; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+.motion .famille[open] .plats li { animation: ligne .42s var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 14) * 35ms); }
+.ce-soir__nom { background: linear-gradient(var(--bordeaux), var(--bordeaux)) no-repeat 0 100% / 0% 2px; transition: background-size .3s var(--ease-out); }
+.ce-soir__liste li:hover .ce-soir__nom { background-size: 100% 2px; }
+.ce-soir__prix { transition: translate .3s var(--ease-out); }
+.ce-soir__liste li:hover .ce-soir__prix { translate: -.35rem 0; }
+
+/* 4. Transition de page à élément partagé : le titre à la craie passe d'une page à l'autre (560 ms),
+   l'ancien s'efface avant que le nouveau s'écrive (aucune superposition) ; l'en-tête ne bouge pas */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+main h1.affiche { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+@keyframes vt-sortir { to { opacity: 0; } }
+@keyframes vt-entrer { from { opacity: 0; } }
+::view-transition-group(titre) { animation-duration: .56s; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(titre) { animation: vt-sortir .2s var(--ease-out) both; }
+::view-transition-new(titre) { animation: vt-entrer .3s var(--ease-out) .26s both; }
+::view-transition-old(root) { animation: vt-sortir .22s var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entrer .32s var(--ease-out) .14s both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
