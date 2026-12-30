@@ -1,0 +1,67 @@
+/* Mouvement signé (R10), phase 2. Tout est enfermé dans prefers-reduced-motion: no-preference ;
+   la règle reduce de global.css coupe aussi transitions et animations. Le contenu reste peint sans JS :
+   les états cachés ne s'appliquent que sous html.motion (posé par scripts/mouvement.js). */
+
+/* ---------- survols et états : au moins 2 propriétés, toutes les pages ---------- */
+a:not([class]) { transition: text-decoration-thickness 0.2s var(--ease-out), text-underline-offset 0.2s var(--ease-out), color 0.2s var(--ease-out), background-size 0.3s var(--ease-out); }
+a:not([class]):hover { text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.lien-fleche { transition: text-decoration-thickness 0.2s var(--ease-out), text-underline-offset 0.2s var(--ease-out); }
+.lien-fleche:hover { text-underline-offset: 0.35em; }
+.entete__logo { display: block; transition: opacity 0.2s var(--ease-out), transform 0.25s var(--ease-out); }
+.entete__logo:hover { opacity: 0.8; transform: translateY(-1px) rotate(-1deg); }
+.bouton:active { transform: scale(0.97); transition-duration: 0.12s; }
+.rubrique__titre { transition: color 0.2s var(--ease-out), translate 0.25s var(--ease-out); }
+.rubrique summary:hover .rubrique__titre { color: var(--cognac); translate: 0.35rem 0; }
+
+/* Étiquette en lé : au survol, une bande du papier peint descend sur l'étiquette (le plat « prend le mur »). */
+.etiquette { position: relative; transition: translate 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+.etiquette::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 0; background: var(--nuit) var(--papier, none) 50% 100% / 100% auto; transition: height 0.35s var(--ease-out); }
+@media (hover: hover) {
+  .etiquette:hover { translate: 0 -0.35rem; box-shadow: 0 1.25rem 2rem -1.5rem rgb(26 22 19 / 0.45); }
+  .etiquette:hover::before { height: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- transition de page avec éléments partagés (titre, photo de tête) ---------- */
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  .mur__titre, .titre-page { view-transition-name: titre; }
+  .mur__salle, .carte-tete__photo, .maison-tete__photo, .infos-tete__photo { view-transition-name: tete; }
+  ::view-transition-group(titre), ::view-transition-group(tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  /* sortie puis entrée, jamais les deux textes lisibles en même temps */
+  ::view-transition-old(root), ::view-transition-old(titre) { animation: 180ms var(--ease-out) both vt-sort; }
+  ::view-transition-new(root), ::view-transition-new(titre) { animation: 340ms var(--ease-out) 200ms both vt-entre; }
+  ::view-transition-old(tete) { animation: 260ms var(--ease-out) both vt-sort; }
+  ::view-transition-new(tete) { animation: 420ms var(--ease-out) 140ms both vt-pose; }
+  ::view-transition-old(tete), ::view-transition-new(tete) { height: 100%; object-fit: cover; overflow: clip; }
+  @keyframes vt-sort { to { opacity: 0; } }
+  @keyframes vt-entre { from { opacity: 0; translate: 0 0.5rem; } }
+  @keyframes vt-pose { from { clip-path: inset(0 0 100% 0); } }
+
+  /* ---------- séquence d'entrée de l'accueil : les lés se posent de haut en bas ---------- */
+  .mur__le--a, .mur__salle, .mur__plat { animation: pose-le 0.95s var(--ease-out) both; }
+  .mur__salle { animation-delay: 80ms; }
+  .mur__plat { animation-delay: 180ms; }
+  .mur__salle .photo { animation: recule 1.4s var(--ease-out) 80ms both; }
+  .mur__texte .surtitre, .mur__titre span, .mur__adresse, .mur__texte .bouton { animation: monte 0.6s var(--ease-out) both; }
+  .mur__texte .surtitre { animation-delay: 380ms; }
+  .mur__titre span:first-child { animation-delay: 440ms; }
+  .mur__titre span + span { animation-delay: 500ms; }
+  .mur__adresse { animation-delay: 560ms; }
+  .mur__texte .bouton { animation-delay: 620ms; }
+  @keyframes pose-le { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes recule { from { scale: 1.06; } }
+  @keyframes monte { from { opacity: 0; translate: 0 0.6rem; } }
+
+  /* ---------- révélation au défilement : chaque lé se déroule, les étiquettes se posent lé après lé ---------- */
+  html.motion .revele { clip-path: inset(0 0 100% 0); transition: clip-path 0.9s var(--ease-out) calc(var(--rang, 0) * 70ms); }
+  html.motion .etiquette.revele, html.motion .frise__le.revele { translate: 0 1.25rem; opacity: 0; transition: clip-path 0.8s var(--ease-out) calc(var(--rang, 0) * 70ms), translate 0.8s var(--ease-out) calc(var(--rang, 0) * 70ms), opacity 0.5s var(--ease-out) calc(var(--rang, 0) * 70ms), box-shadow 0.3s var(--ease-out); }
+  html.motion .revele.est-pose { clip-path: inset(-3rem -2rem -3rem -2rem); translate: none; opacity: 1; }
+  @media (hover: hover) { html.motion .etiquette.revele.est-pose:hover { translate: 0 -0.35rem; } }
+
+  /* ---------- signature « le raccord » : chaque lé fait glisser son motif à sa vitesse au défilement,
+     les lés voisins se décalent puis se raccordent ; sur la scène d'accueil, le pointeur tire le lé ---------- */
+  html.motion .le { background-position: 50% calc(var(--raccord, 0%) + var(--defile, 0) * var(--vitesse, -0.12) * 1px); }
+  html.motion .pied__le, html.motion .citation__le, html.motion .acces__le { --vitesse: 0.1; }
+  html.motion .mur__le--a { --vitesse: -0.3; background-position: 50% calc(var(--raccord, 0%) + (var(--defile, 0) * var(--vitesse) + var(--tire, 0) * -160) * 1px); transition: background-position 0.7s var(--ease-out); }
+}
