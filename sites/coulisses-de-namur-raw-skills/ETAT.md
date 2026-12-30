@@ -40,3 +40,7 @@
 - Droit de bouchon développé une seule fois (appel de fin de la carte), retiré des valeurs de la page coulisses (R15).
 - `verifier-livraison.mjs` repris de bayti et adapté (pages, og.jpg à la racine et favicon-32.png exclus du contrôle AVIF/WebP).
 - `pnpm-lock.yaml` non commité.
+
+## Fait en phase 3 (30/12/2026) — terminé
+QA et corrections : voir RAPPORT.md et CONTROLE.md (remplacent « Reste (phase 3) »). Build et verifier-livraison OK.
+Piège : Playwrite BE WAL demande un interligne d'au moins 1,5 (boucles des f et l).
