@@ -1,0 +1,75 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Noeud from '../components/Noeud.astro';
+import Ailes from '../components/Ailes.astro';
+import Pli from '../components/Pli.astro';
+import Fleche from '../components/Fleche.astro';
+import photo from '../assets/pizzas-illustration.jpg';
+import { R, commande, rue, note, signatures, prix, pizzaDes, nbReferences } from '../data';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ancre: Record<string, string> = {
+  'Pizzas 30cm': 'pizzas', 'Pizzas 50cm': 'pizzas', 'Pizzas spéciales 30cm': 'speciales', 'Pizzas spéciales 50cm': 'speciales',
+  'Pâtes': 'pates', 'Pains': 'pains', 'Salades': 'salades', 'Desserts maison': 'desserts', 'Boissons': 'boissons',
+};
+const libelle = (c: string) => c.replace(/(\d+)cm/, '$1 cm').replace('pains', 'Pains');
+---
+<Base page="accueil" title="Pizzeria Napoli Jambes · pizzas en 30 et 50 cm, avenue Jean Materne"
+  description={`Pizzeria Napoli à Jambes : ${nbReferences} références, pizzas en 30 et 50 cm, pâtes, desserts maison. Commande en ligne, ${rue}.`}>
+  <section class="scene" aria-labelledby="titre">
+    <div class="scene__noeud">
+      <Noeud variante="photo">
+        <Picture src={photo} alt="Pizzas sorties du four, vues du dessus" widths={[640, 960, 1420, 2130]}
+          sizes="(max-width: 767px) 100vw, 90vw" formats={['avif', 'webp']} fallbackFormat="webp"
+          loading="eager" fetchpriority="high" class="scene__photo" />
+      </Noeud>
+      <p class="scene__legende">Photo d’illustration</p>
+    </div>
+    <div class="scene__texte">
+      <p class="surtitre">Pizzeria Napoli · {rue}</p>
+      <h1 id="titre" class="scene__titre">Pizzas à Jambes, <em>en 30 et 50&nbsp;cm</em></h1>
+      <p class="scene__chapeau">Pizzas, pâtes, pains, salades et desserts maison, à emporter ou livrés. Dès {prix(pizzaDes)} la pizza de 30&nbsp;cm.</p>
+      <p class="scene__actions">
+        <a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="sr"> (nouvel onglet)</span><Fleche /></a>
+        <a class="lien-fort" href={`${b}carte/`}>Lire la carte</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="signatures bord-aile" aria-labelledby="t-sign">
+    <div class="enveloppe">
+      <p class="surtitre surtitre--clair">Les spéciales de la carte</p>
+      <h2 id="t-sign" class="titre-section">Chaque spéciale se noue en deux tailles</h2>
+      <Ailes lignes={signatures} affiche />
+      <p class="signatures__suite"><a class="lien-fort lien-fort--clair" href={`${b}carte/#speciales`}>Les autres spéciales</a></p>
+    </div>
+  </section>
+
+  <section class="familles" aria-labelledby="t-fam">
+    <div class="enveloppe">
+      <h2 id="t-fam" class="titre-section">{nbReferences} références, neuf familles</h2>
+      <ol class="familles__ruban" role="list">
+        {R.carte.map((c) => (
+          <li><a href={`${b}carte/#${ancre[c.categorie]}`}><span class="familles__nb">{c.plats.length}</span><span class="familles__nom">{libelle(c.categorie)}</span></a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="note-clients" aria-labelledby="t-note">
+    <div class="enveloppe note-clients__grille">
+      <p class="note-clients__chiffre"><span class="note-clients__valeur">{String(note.valeur).replace('.', ',')}</span><span class="note-clients__sur">/&nbsp;5</span></p>
+      <div>
+        <h2 id="t-note" class="titre-section titre-section--moyen">La note des clients qui ont commandé</h2>
+        <p>{note.valeur.toLocaleString('fr-BE')} sur 5, sur {note.nombre} avis laissés sur Takeaway.com par des clients après leur commande.</p>
+        <p class="etiquette">Avis Takeaway.com, novembre 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="t-appel">
+    <Pli />
+    <h2 id="t-appel" class="appel__titre">Trente ou cinquante centimètres ce soir&nbsp;?</h2>
+    <p><a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="sr"> (nouvel onglet)</span><Fleche /></a></p>
+  </section>
+</Base>

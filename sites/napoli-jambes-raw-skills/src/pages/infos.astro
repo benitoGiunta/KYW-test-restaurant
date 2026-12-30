@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Fleche from '../components/Fleche.astro';
+import { horaires, plage, heure, telAffiche, telLien, commande, rue, localite, itineraire } from '../data';
+// Échelle de la grille horaire : de 11 h à 24 h.
+const pos = (h: string) => { const [a, m] = h.split(':').map(Number); return ((a + m / 60 - 11) / 13) * 100; };
+const barre = (c: { de: string; a: string } | null) => (c ? `left:${pos(c.de).toFixed(2)}%;width:${(pos(c.a) - pos(c.de)).toFixed(2)}%` : '');
+const repères = ['11:00', '14:00', '18:00', '21:00', '24:00'];
+---
+<Base page="infos" title="Infos pratiques · Pizzeria Napoli Jambes"
+  description={`Horaires, adresse et téléphone de la Pizzeria Napoli : ${rue}, ${localite}. ${telAffiche}. Commande en ligne.`}>
+  <header class="ouverture ouverture--infos bord-aile">
+    <p class="surtitre">Infos pratiques</p>
+    <h1 class="ouverture__titre">Commander, venir, <em>appeler</em></h1>
+    <p class="ouverture__chapeau"><a href="#acces">{rue}, {localite}</a></p>
+  </header>
+
+  <section class="horaires" aria-labelledby="t-h">
+    <div class="enveloppe">
+      <h2 id="t-h" class="titre-section titre-section--moyen">Deux services en semaine, le soir le week-end</h2>
+      <table class="horaires__table">
+        <caption class="sr">Horaires d’ouverture, midi et soir</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th><th scope="col" class="horaires__frise-tete"><span class="sr">Frise</span>{repères.map((r) => <span style={`left:${pos(r)}%`}>{heure(r === '24:00' ? '24:00' : r).replace('24\u00a0h\u00a000', 'minuit')}</span>)}</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr>
+              <th scope="row">{h.jour.charAt(0).toUpperCase() + h.jour.slice(1)}</th>
+              <td data-label="Midi">{h.midi ? plage(h.midi) : 'fermé'}</td>
+              <td data-label="Soir">{h.soir ? plage(h.soir) : 'fermé'}</td>
+              <td class="horaires__frise" aria-hidden="true">{h.midi && <span class="barre barre--midi" style={barre(h.midi)}></span>}{h.soir && <span class="barre barre--soir" style={barre(h.soir)}></span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="telephone" aria-labelledby="t-tel">
+    <div class="enveloppe">
+      <h2 id="t-tel" class="surtitre surtitre--clair">Par téléphone</h2>
+      <p class="telephone__numero"><a href={telLien}>{telAffiche}</a></p>
+      <p class="telephone__ou">Ou sur le site de commande de la pizzeria, avec livraison ou à emporter.</p>
+      <p><a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="sr"> (nouvel onglet)</span><Fleche /></a></p>
+    </div>
+  </section>
+
+  <section class="acces" id="acces" aria-labelledby="t-acces">
+    <div class="enveloppe acces__grille">
+      <div>
+        <h2 id="t-acces" class="titre-section titre-section--moyen">Au 55, avenue du Bourgmestre Jean Materne</h2>
+        <p>{rue}<br />{localite}</p>
+        <p><a class="lien-fort lien-fort--clair" href={itineraire} target="_blank" rel="noopener">Itinéraire<span class="sr"> (nouvel onglet)</span><Fleche /></a></p>
+      </div>
+      <div class="plan" role="img" aria-label="Plan stylisé : la pizzeria au numéro 55 de l’avenue du Bourgmestre Jean Materne, à Jambes">
+        <span class="plan__avenue"><span>Avenue du Bourgmestre Jean Materne</span></span>
+        <span class="plan__repere"><span class="plan__noeud"></span><span class="plan__num">55</span></span>
+        <span class="plan__lieu">Jambes</span>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,26 @@
+---
+// Composant « Ailes » : une ligne = aile gauche 30 cm, nom au nœud, aile droite 50 cm.
+import { prix, type Aile } from '../data';
+interface Props { lignes: Aile[]; jumelle?: boolean; affiche?: boolean; titre?: string }
+const { lignes, jumelle = true, affiche = false } = Astro.props;
+---
+<ul class:list={['ailes', jumelle ? 'ailes--jumelle' : 'ailes--simple', affiche && 'ailes--affiche']} role="list">
+  {lignes.map((l) => (
+    <li class="ailes__ligne">
+      {jumelle && (
+        <p class="ailes__prix ailes__prix--30">
+          {l.p30 != null ? <><span class="ailes__taille">30 cm</span> {prix(l.p30)}</> : <span class="ailes__vide">en 50 cm seulement</span>}
+        </p>
+      )}
+      <div class="ailes__noeud">
+        <h3 class="ailes__nom">{l.nom}</h3>
+        {l.description && <p class="ailes__desc">{l.description}</p>}
+      </div>
+      <p class="ailes__prix ailes__prix--50">
+        {jumelle
+          ? (l.p50 != null ? <><span class="ailes__taille">50 cm</span> {prix(l.p50)}</> : <span class="ailes__vide">en 30 cm seulement</span>)
+          : prix(l.p30)}
+      </p>
+    </li>
+  ))}
+</ul>

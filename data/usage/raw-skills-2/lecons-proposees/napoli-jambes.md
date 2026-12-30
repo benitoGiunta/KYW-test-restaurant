@@ -1,0 +1,1 @@
+- 2026-12-30 · variante-raw-skills phase 1 : `npx @google/design.md export … > fichier` est refusé hors q.sh par le hook ; l'envelopper : `scripts/q.sh <nom> bash -c 'npx -y @google/design.md export DESIGN.md --format css-vars > src/styles/design-tokens.css'`. Un `grep -o '[↗→…]'` sans locale UTF-8 compte à tort les octets de ’ et œ comme glyphes (R21) : compter en Python.
