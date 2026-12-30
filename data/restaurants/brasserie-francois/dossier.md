@@ -36,6 +36,9 @@ Recherche du 30/11/2026. Source principale : https://www.brasseriefrancois.be (c
 - Paiements : Maestro, Mastercard, Visa, Mister Cash, tickets-restaurant (logos du site).
 - E-mail : `info@brasseriefrancois.be` vient de restaurants.json (le site le masque) (à confirmer).
 
+- GPS : 50.463896, 4.860470 (OpenStreetMap/Nominatim, 30/12/2026).
+- Vins : maison 6 €/verre, 20 € les 75 cl ; bulles de 10 € la coupe à 12,50 € ; sélection dans `donnees.json` (pages vins du site).
+
 ## Réputation
 - Petit Futé : 4,5/5 sur 26 avis (extrait WebSearch, à confirmer). Google 4,2/5 via Sluurpy (à confirmer, nombre inconnu). Tripadvisor : inaccessible, note inconnue.
 - Thèmes relevés par WebSearch (paraphrase, non citée) : décor parisien et service salués ; salle bruyante, prix jugés élevés, quelques critiques d'accueil et de cuisson ; choucroute maison et moules appréciées. Aucun extrait cité tel quel.
@@ -50,7 +53,7 @@ Recherche du 30/11/2026. Source principale : https://www.brasseriefrancois.be (c
 - Non investiguée faute de source solide : à renseigner si nécessaire (`inconnu`).
 
 ## Ce qui manque
-Voir `donnees.json` → `manques` : année d'ouverture, chef, avis chiffrés, réseaux, menu du jour, traiteur, GPS, carte des vins non transcrite.
+Voir `donnees.json` → `manques` : année d'ouverture, chef, avis chiffrés, réseaux, menu du jour, traiteur, carte des vins transcrite en extraits seulement.
 
 ## Matière à site
 1. La Brasserie François est installée Place Saint-Aubain 3, au cœur de Namur.
