@@ -4,3 +4,4 @@
 - 30/12/2026 · revision : une animation d'entrée par `clip-path` avec `animation-fill-mode: both` garde la découpe après la fin et tronque un titre qui dépasse sa boîte ; utiliser `backwards`.
 - 2026-12-30 relecteur-site (passe 2) : quand une révision corrige un élément qui ne s'affichait pas (trait de craie jamais tracé), recapturer son voisinage sur chaque page : il peut alors barrer les jambages d'une cursive, invisible aux mesures de débordement et à axe.
 - 2026-12-30 publication (coulisses-de-namur, test) : publier.sh non lancé : agents/publication.md interdit le push sur « publication » hors session de correction ; variante raw-skills construite, indexée et poussée sur la branche de travail seulement.
+- (30/12/2026) Les planches et le scan ne montrent pas og.jpg : quand les photos datent d'un ancien local, ouvrir aussi l'image de partage et y porter la mention.
