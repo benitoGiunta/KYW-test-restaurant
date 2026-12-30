@@ -49,7 +49,10 @@ const cle = (s: string) => s.toLowerCase().replace('di polo', 'di pollo');
 type Plat = { nom: string; description: string | null; prix: number | null };
 // Artefact de la capture du panier (« Votre commande » à 0,00 €) : écarté avant tous les comptes.
 const estPlat = (p: Plat) => p.nom !== 'Votre commande' && p.prix !== 0;
-const carte = R.carte.map((c) => ({ categorie: c.categorie, plats: (c.plats as Plat[]).filter(estPlat) }));
+const brute = R.carte.map((c) => ({ categorie: c.categorie, plats: (c.plats as Plat[]).filter(estPlat) }));
+// Doublon de la plateforme : une « spéciale 30 cm » déjà listée dans « Pizzas 30cm » au même prix (fior di latte) est écartée.
+const simples30 = new Set((brute.find((c) => c.categorie === 'Pizzas 30cm')?.plats ?? []).map((p) => `${p.nom}|${p.prix}`));
+const carte = brute.map((c) => (c.categorie === 'Pizzas spéciales 30cm' ? { ...c, plats: c.plats.filter((p) => !simples30.has(`${p.nom}|${p.prix}`)) } : c));
 const cat = (n: string): Plat[] => carte.find((c) => c.categorie === n)?.plats ?? [];
 
 export type Aile = { nom: string; description: string; p30: number | null; p50: number | null };
@@ -107,7 +110,7 @@ export const familles: Famille[] = [
   { id: 'desserts', titre: 'Desserts maison', nb: cat('Desserts maison').length, jumelle: false, lignes: simple('Desserts maison'), ouverte: false },
   { id: 'boissons', titre: 'Boissons', nb: cat('Boissons').length, jumelle: false, lignes: boissons(), ouverte: false },
 ];
-export const nbReferences = carte.reduce((s, c) => s + c.plats.length, 0); // 143
+export const nbReferences = carte.reduce((s, c) => s + c.plats.length, 0); // 142, doublon écarté
 export const nbPrix = carte.reduce((s, c) => s + c.plats.filter((p) => p.prix != null).length, 0);
 
 // Signatures citées par la carte et par donnees.json (specialites) : tartiflette, parma, carpaccio, hamburger cheese.
