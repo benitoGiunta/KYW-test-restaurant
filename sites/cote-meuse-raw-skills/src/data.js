@@ -21,7 +21,7 @@ export const carte = d.carte.map((r) => ({ categorie: r.categorie, plats: r.plat
 export const menu3 = d.menus.find((m) => m.nom === 'Menu 3 services'); // 48 €
 export const prixMenu3 = menu3.prix.replace(' €', '\u00a0€');
 
-// Menu de fête : exemple tiré du dernier réveillon, sans date (donnees.json > alerte_dates :
+// Menu de réveillon, présenté sans date (donnees.json > alerte_dates :
 // dist/ est servi sans rebuild, une offre datée resterait en ligne après le 31/12/2026).
 const rev = d.menus.find((m) => m.nom.startsWith('Menu Réveillon'));
 const parties = rev.description.split(' : ').slice(1).join(' : ').replace(/\. Sélection.*$/, '');
@@ -47,7 +47,7 @@ export const ponts = [
   { cle: 'inferieur', nom: 'Pont inférieur', usage: 'La salle de réunion', capacite: 'Jusqu\u2019à 24 personnes' },
 ];
 export const capaciteEvenement = 'De 100 à 150 personnes en événement, sur tout le bateau';
-export const carteSaison = 'Carte de l\u2019été 2026 (dernier menu publié)';
+export const carteSaison = 'Carte de l\u2019été 2026';
 export const acces = {
   repere: 'Au pied de l\u2019Enjambée',
   parking: 'Parking Interparking Confluence (670 places), sortie niveau -1 «\u00a0sortir Meuse\u00a0»',
