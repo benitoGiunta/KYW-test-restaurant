@@ -1,0 +1,1 @@
+- 2026-12-30 recherche : dans un arbre de travail partagé entre agents, « git pull --rebase --autostash » peut laisser en conflit les fichiers non commités des autres (dist/portfolio/cdm.json) ; restaurer leur version depuis le stash, ne rien commiter d'autre que ses propres chemins.
