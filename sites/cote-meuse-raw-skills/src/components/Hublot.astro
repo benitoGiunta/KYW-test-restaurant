@@ -4,9 +4,15 @@ import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 interface Props { src: ImageMetadata; alt: string; taille?: string; position?: string; sizes?: string; class?: string; prioritaire?: boolean }
 const { src, alt, taille = 'clamp(12rem, 30vw, 26rem)', position = '50% 50%', sizes = '(max-width: 700px) 70vw, 30vw', class: classe = '', prioritaire = false } = Astro.props;
-const larg = [320, 480, 640, 800]; // toutes les sources font au moins 1080 px de large
+// Cadre carré rempli en cover : une photo paysage doit être servie plus large que la boîte,
+// dans le rapport largeur/hauteur de la source.
+// clone : lire les dimensions sans que Astro copie l’original dans dist/.
+const dim = (src as ImageMetadata & { clone?: ImageMetadata }).clone ?? src;
+const ratio = Math.max(1, dim.width / dim.height);
+const tailles = sizes.split(',').map((s) => s.trim().replace(/(\d+(?:\.\d+)?(?:vw|px|rem))$/, `calc($1 * ${ratio.toFixed(2)})`)).join(', ');
+const larg = [320, 480, 640, 800, 960, 1280, 1600].filter((l) => l <= dim.width);
 ---
 <figure class={`hublot ${classe}`} style={`--taille:${taille};--pos:${position}`}>
-  <Picture src={src} alt={alt} widths={larg} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp" loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} />
+  <Picture src={src} alt={alt} widths={larg} sizes={tailles} formats={['avif', 'webp']} fallbackFormat="webp" loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} />
   <span class="hublot__cerclage" aria-hidden="true"></span>
 </figure>

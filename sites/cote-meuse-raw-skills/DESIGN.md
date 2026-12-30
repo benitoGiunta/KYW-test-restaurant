@@ -81,9 +81,9 @@ Recadrage à l'import (tampons logo et adresse web retirés). Ratios : bande pan
 - R11 Do : 6 plats → une composition, sans sous-navigation, « prix » une fois (48 €).
 - R12 Do : le seul prix connu par plat est celui du menu (48 €) ; réveillon 68 €.
 - R13 Do : 6 plats nommés sur l'accueil.
-- R14 Don't : heures (inconnues), statut ouvert/fermé, notes non vérifiées, menu 2024 ancien. Do : réveillon à deux états selon la date de build.
+- R14 Don't : heures (inconnues), statut ouvert/fermé, notes non vérifiées, menu 2024 ancien. Do : menu de fête montré comme exemple, sans date ni JSON-LD Event (révision 1 : dist/ n'est pas rebuildé après le 31/12) ; carte nommée « Carte de l'été 2026 (dernier menu publié) ».
 - R15 Do : horaires en grille sur infos, une ligne au pied ; conditions du menu sur la carte seulement ; citation presse unique en grand.
-- R16 Do : Réserver (module existant) plein roux ; numéro géant une seule fois (infos) ; en-tête sticky avec logo réel ; pied complet.
+- R16 Do : Réserver (module existant) plein roux ; numéro géant une seule fois (infos) ; en-tête avec logo réel, sticky au-dessus de 760 px seulement et opaque sur mobile (révision 1 : 106 px collés en permanence) ; pied complet.
 - R17 Do : héros mobile recadré à part (2:1, object-position 40 % 72 %, srcset 190vw), adresse rétrécie pour laisser la place au hublot ; mesuré en phase 2 (marque, h1, CTA et coque dans 390×844).
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : `verifier-livraison.mjs` (OK au build du 30/12).
