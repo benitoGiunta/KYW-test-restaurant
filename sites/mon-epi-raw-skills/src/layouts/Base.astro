@@ -66,6 +66,13 @@ const nav = [
   <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
   <meta name="theme-color" content="#1a130e" />
+  <script is:inline>
+    (function () { var d = document.documentElement;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+      // Arrivée par transition de page : la séquence d'entrée cède la place à l'élément partagé.
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('vt'); });
+    })();
+  </script>
   <link rel="preload" href={`${b}fonts/bodoni-moda-latin-500-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${b}fonts/figtree-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={`
@@ -114,5 +121,45 @@ const nav = [
     </div>
   </section>
   <KywFooter base={b} />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement;
+      // Carte : l'index marque d'une petite bouche la famille en cours de lecture (état, sans mouvement).
+      var liens = document.querySelectorAll('.index a');
+      if (liens.length && 'IntersectionObserver' in window) {
+        var ul = document.querySelector('.index ul');
+        var ioc = new IntersectionObserver(function (es) { es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          liens.forEach(function (a) {
+            var on = a.getAttribute('href') === '#' + e.target.id;
+            if (on) { a.setAttribute('aria-current', 'true'); ul.scrollTo({ left: Math.max(0, a.parentNode.offsetLeft - 24), behavior: d.classList.contains('motion') ? 'smooth' : 'auto' }); }
+            else a.removeAttribute('aria-current');
+          });
+        }); }, { rootMargin: '-35% 0px -60% 0px' });
+        document.querySelectorAll('.famille').forEach(function (f) { ioc.observe(f); });
+      }
+      if (!d.classList.contains('motion')) return;
+      // Révélation au défilement : chaque bouche sous le pli « chauffe » en entrant (une fois).
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('vue'); io.unobserve(e.target); }
+        }); }, { rootMargin: '0px 0px -12% 0px' });
+        var h = innerHeight;
+        document.querySelectorAll('.bouche:not(.scene__bouche):not(.ouverture__bouche):not(.perdu__bouche), .famille__photo, .carte__gaufres, .frise__arc').forEach(function (el) {
+          if (el.getBoundingClientRect().top > h * 0.92) { el.classList.add('chauffe'); io.observe(el); }
+        });
+      }
+      // Interaction signature : la braise suit la main dans la bouche du four (souris seulement).
+      var sc = document.querySelector('.scene'), lu = sc && sc.querySelector('.lueur');
+      if (sc && lu && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var raf = 0, x = 0.5;
+        sc.addEventListener('pointermove', function (e) {
+          var r = sc.getBoundingClientRect(); x = (e.clientX - r.left) / r.width; sc.classList.add('attise');
+          if (!raf) raf = requestAnimationFrame(function () { raf = 0; lu.style.transform = 'translateX(' + ((x - 0.5) * 36).toFixed(1) + '%) scaleY(1.15)'; });
+        });
+        sc.addEventListener('pointerleave', function () { sc.classList.remove('attise'); lu.style.transform = ''; });
+      }
+    })();
+  </script>
 </body>
 </html>

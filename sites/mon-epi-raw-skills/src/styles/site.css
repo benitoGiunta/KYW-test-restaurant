@@ -274,10 +274,10 @@ em { font-style: italic; }
   .entete__marque img { width: 44px; }
   .scene { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 1.25rem var(--g) 2.5rem; min-height: auto; }
   .scene__bouche { grid-column: 1; width: 86%; max-height: none; aspect-ratio: 4 / 4.2; }
-  .scene__texte { grid-column: 1; grid-row: 2; margin-top: -5.5rem; }
+  .scene__texte { grid-column: 1; grid-row: 2; margin-top: -3.75rem; }
   .scene .affiche { font-size: clamp(2.9rem, 13vw, 4.4rem); }
   .scene__chapeau { font-size: 1.0625rem; margin: 1rem 0 1.25rem; }
-  .scene__lieu { margin-bottom: .75rem; }
+  .scene__lieu { margin-bottom: .75rem; width: fit-content; position: relative; padding: .45rem 1rem .45rem var(--g); margin-inline-start: calc(-1 * var(--g)); background: var(--suie); border-radius: 0 999px 999px 0; }
   .pelles, .moulin, .ouverture, .famille, .cote, .entre, .parle, .acces, .perdu { grid-template-columns: minmax(0, 1fr); }
   .pelles__tete, .pelles__liste, .pelles__douceur, .pelles > .lien, .moulin__sacs, .moulin__mie, .famille__tete, .famille__photo, .produits, .perdu__bouche { grid-column: 1; grid-row: auto; }
   .pelle-ligne { margin-inline-start: calc(var(--rang) * 1rem); }
@@ -294,6 +294,82 @@ em { font-style: italic; }
   .pied__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .perdu__bouche { width: 70%; }
 }
+/* ============ PHASE 2 · MOUVEMENT (R10), courbes d'Emil Kowalski ============ */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+
+/* Survols : au moins 2 propriétés, dont une de forme */
+.entete__nav a { transition: border-color .2s ease, color .2s ease, transform .2s var(--ease-out), border-radius .2s ease; border-radius: 0; }
+.entete__nav a:hover, .entete__nav a:focus-visible { transform: translateY(-2px); border-radius: 0 0 4px 4px; }
+.entete__marque img { transition: transform .3s var(--ease-out), filter .3s ease; transform-origin: 50% 80%; }
+.entete__marque:hover img, .entete__marque:focus-visible img { transform: rotate(-4deg) scale(1.05); filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--brique) 35%, transparent)); }
+.entete__appel { transition: background .2s ease, transform .2s var(--ease-out), border-radius .25s var(--ease-out); }
+.entete__appel:hover, .entete__appel:focus-visible { border-radius: 6px; }
+.index a { transition: background .2s ease, color .2s ease, border-radius .25s var(--ease-out), transform .2s var(--ease-out); }
+.index a:hover, .index a:focus-visible { border-radius: 4px 4px 999px 999px; transform: translateY(-1px); }
+.index__arc { transition: transform .25s var(--ease-out), background .2s ease; transform-origin: 50% 100%; transform: scaleY(.45); background: color-mix(in srgb, var(--braise) 55%, transparent); }
+.index a[aria-current='true'] .index__arc, .index a:hover .index__arc { transform: none; background: var(--braise); }
+.index a[aria-current='true'] { box-shadow: inset 0 -3px 0 var(--braise); }
+.bouton:focus-visible { border-radius: 6px; background: var(--mie); }
+.bouton:active, .entete__appel:active { transform: scale(.97); transition-duration: .12s; }
+.lien:focus-visible { text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.numero__grand { display: inline-block; transition: color .25s ease, letter-spacing .25s var(--ease-out), transform .25s var(--ease-out); }
+.numero__grand:hover, .numero__grand:focus-visible { color: var(--braise); letter-spacing: 0; transform: translateY(-3px); }
+
+/* Interaction signature « enfourner » : au survol d'un pain, la pelle avance sous lui (manche qui s'allonge, palette braise) */
+.pelle__palette { transition: transform .3s var(--ease-out), background .25s ease, color .25s ease; }
+.pelle::after { transition: transform .3s var(--ease-out), opacity .25s ease; transform-origin: 0 50%; }
+.produit__prix::after { transform-origin: 100% 50%; }
+.pelle-ligne:hover .pelle__palette, .produit:hover .pelle__palette, .pelles__douceur p:hover .pelle__palette { transform: translateX(-.6rem); background: var(--braise); color: var(--suie); }
+.produit:hover .produit__prix .pelle__palette { transform: translateX(.6rem); }
+.pelle-ligne:hover .pelle::after, .produit:hover .pelle::after, .pelles__douceur p:hover .pelle::after { transform: scaleX(1.7); opacity: .9; }
+.famille--encart .produit:hover .pelle__palette { background: var(--farine); }
+
+/* Interaction signature (accueil) : la braise suit la main dans la bouche du four */
+.scene .lueur { transition: opacity .4s ease, transform .6s var(--ease-out); transform-origin: 50% 100%; }
+html.motion .scene .lueur { opacity: .8; }
+.scene.attise .lueur { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { html.motion { scroll-behavior: smooth; } }
+
+/* Transition de page : la bouche et le titre passent d'une page à l'autre (élément partagé) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.entete { view-transition-name: entete; }
+main h1 { view-transition-name: titre; }
+.scene__bouche, .ouverture__bouche, .cote__photo, .perdu__bouche { view-transition-name: bouche; }
+::view-transition-group(*) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(root) { animation: 200ms ease-out both vt-sort; }
+::view-transition-new(root) { animation: 320ms 220ms var(--ease-out) both vt-entre; }
+::view-transition-old(titre) { animation: 180ms ease-out both vt-sort; }
+::view-transition-new(titre) { animation: 300ms 260ms var(--ease-out) both vt-entre; }
+::view-transition-old(bouche), ::view-transition-new(bouche) { height: 100%; width: 100%; object-fit: cover; }
+::view-transition-old(bouche) { animation: 240ms ease-out both vt-sort; }
+::view-transition-new(bouche) { animation: 360ms 160ms var(--ease-out) both vt-entre; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* Séquence d'entrée : la bouche s'ouvre par le bas, la voûte s'allume, le texte monte (une fois, au chargement direct) */
+@keyframes ouvre-bouche { from { clip-path: inset(38% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ouvre-img { from { transform: scale(1.08); filter: brightness(.5); } }
+@keyframes allume { from { opacity: 0; transform: scale(.96); } }
+@keyframes monte { from { opacity: 0; transform: translateY(1.25rem); } }
+@keyframes rougeoie { from { opacity: 0; } }
+html.motion:not(.vt) .scene__bouche, html.motion:not(.vt) .ouverture__bouche, html.motion:not(.vt) .perdu__bouche, html.motion:not(.vt) .cote__photo { animation: ouvre-bouche 900ms var(--ease-out) both; }
+html.motion:not(.vt) .scene__bouche img, html.motion:not(.vt) .ouverture__bouche img, html.motion:not(.vt) .perdu__bouche img, html.motion:not(.vt) .cote__photo img { animation: ouvre-img 1200ms var(--ease-out) both; }
+html.motion:not(.vt) .scene .voute, html.motion:not(.vt) .ouverture .voute, html.motion:not(.vt) .perdu .voute { animation: allume 1100ms 200ms var(--ease-out) both; }
+html.motion:not(.vt) .scene .lueur, html.motion:not(.vt) .cote .lueur, html.motion:not(.vt) .perdu .lueur { animation: rougeoie 1400ms 300ms ease-out both; }
+html.motion:not(.vt) .scene__lieu, html.motion:not(.vt) .ouverture__texte > .etiquette, html.motion:not(.vt) .cote__texte > .etiquette { animation: monte 500ms 80ms var(--ease-out) both; }
+html.motion:not(.vt) :is(.scene__texte, .ouverture__texte, .cote__texte, .perdu__texte) > h1 { animation: monte 600ms 180ms var(--ease-out) both; }
+html.motion:not(.vt) :is(.scene__chapeau, .ouverture__texte > .chapeau, .cote__texte > p:not(.etiquette)) { animation: monte 550ms 330ms var(--ease-out) both; }
+html.motion:not(.vt) .scene__texte > .bouton { animation: monte 500ms 400ms var(--ease-out) both; }
+
+/* Révélation au défilement : chaque bouche « chauffe » en entrant (la photo passe de la braise sombre à la pleine lumière) */
+html.motion .chauffe :is(img) { transition: filter 900ms var(--ease-out), transform 1200ms var(--ease-out); }
+html.motion .chauffe:not(.vue) img { filter: brightness(.42) saturate(.6); transform: scale(1.08); }
+html.motion .chauffe.bouche, html.motion .chauffe.famille__photo, html.motion .chauffe.carte__gaufres { transition: border-radius 900ms var(--ease-out); }
+html.motion .chauffe.bouche:not(.vue), html.motion .chauffe.famille__photo:not(.vue), html.motion .chauffe.carte__gaufres:not(.vue) { border-radius: 999px 999px 0 0 / 80% 80% 0 0; }
+html.motion .frise__arc li { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); transition-delay: calc(var(--i) * 110ms); }
+html.motion .frise__arc.chauffe:not(.vue) li { opacity: 0; transform: translateY(1.5rem); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

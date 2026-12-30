@@ -1,25 +1,28 @@
-# ETAT · mon-epi · raw-skills · phase 1 (construction-1), 30/12/2026
+# ETAT · mon-epi · raw-skills · phase 2 (construction-2), 30/12/2026
 
-## Fait
-- Harnais : skills `website-art-direction`, `section-layout-systems`, `design-imagery-photography` copiées dans `~/.claude/skills/` ; socle D téléchargé (Refero @ 89174b8, design.md @ 326ec86, web-typography @ 5702729 installés). Emil Kowalski non installé (collision de dossier au téléchargement ; à reprendre en phase 2, il sert au mouvement).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (bouche du four, claie, grigne), choix « La bouche du four » (08-four-facade, 07-voute-four, dôme du logo).
-- `DESIGN.md` : front matter design.md (lint : 0 erreur, 7 avertissements « couleur non référencée par un composant »), export `css-vars` → `src/styles/design-tokens.css`. Palette relevée sur photos, deux voix (Bodoni Moda 500 + italique / Figtree 400-600, 53,5 Ko woff2 auto-hébergés), 5 composants de l'objet (bouche, rang de briques, voûte, pelle, lueur), table photo → emplacement, R1-R20 en Do's and Don'ts, « Outils raw-skills » (O2, O3, O7, O10, O12 retenus, les autres écartés avec raison).
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page.
-- Pages : accueil (scène bouche pleine page), `/carte/` (29 produits, index collant, 5 familles, Quiches vide omise), `/four-et-moulin/` (frise 1980-1990-1992-1996, trois gestes, valeurs, presse, avis), `/infos/` (vendredi 9 h-18 h, numéro géant unique, plan stylisé, Facebook), 404 de marque.
-- `src/data.ts` lit `data/restaurants/mon-epi/donnees.json` directement (prix formatés fr-BE, compositions normalisées, avis corrigés en typographie).
-- Build : `scripts/q.sh mon-epi-raw-skills-build node scripts/build-site.mjs sites/mon-epi-raw-skills` passe (5 pages). Les 29 prix sont rendus sur la carte.
-- `verifier-livraison.mjs` (R19) : og, canonical, favicon, JSON-LD, noindex, polices ≤ 60 Ko, mention unique.
+## Fait en phase 2
+- **R19 réparé** : `Bouche.astro` lisait `src.width`, ce qui marquait l'original comme référencé, et Astro émettait les 9 JPG sources dans `_astro/`. Il lit maintenant `src.clone.width`. Résultat : 0 JPG dans `dist/mon-epi/raw-skills/`, et `verifier-livraison.mjs` passe (« liste de livraison complète », polices 52,3 Ko).
+- **Skills Emil Kowalski** installées dans `~/.claude/skills/` (emil-design-eng, improve-animations, choreograph, fix-layout-shift) depuis `emilkowalski/skills` @ 3ee2f06. Courbes et règles appliquées : voir la section « Mouvement » de DESIGN.md.
+- **R10 mouvement** (`src/styles/site.css`, bloc « PHASE 2 », et 2 scripts inline dans `Base.astro`) :
+  - entrée : la bouche s'ouvre par le bas (clip-path 900 ms), la voûte s'allume, la lueur rougeoie, le texte monte (80, 180, 330 puis 400 ms). Elle joue sur l'accueil, les ouvertures intérieures et la 404 ;
+  - révélation au défilement « chauffe » : chaque bouche, photo de famille et gaufre sous le pli passe d'une braise sombre (brightness .42, scale 1,08, arc plus haut) à la pleine lumière, une seule fois (IntersectionObserver). La frise des années monte aussi en décalé ;
+  - interaction signature « enfourner » : au survol d'un pain (accueil et carte), la pelle avance, la palette passe en braise et le manche s'allonge. Sur la scène d'accueil, la braise suit la souris (pointeur fin seulement) ;
+  - transition de page entre documents (`@view-transition { navigation: auto }`) avec des éléments partagés `titre` (h1) et `bouche` (image de tête) en 560 ms. L'ancien contenu sort, puis le nouveau entre, sans superposition (vérifié sur 3 images accueil → carte). L'en-tête reste fixe ;
+  - survols : 77 liens contrôlés sur les 5 pages, **0 sous 2 propriétés** (forme + couleur). Le pied KYW n'est pas touché ;
+  - reduced motion : la classe `motion` n'est pas posée, `@view-transition` est dans `no-preference`, toutes les animations et transitions sont coupées. Aucune boucle infinie.
+- **États** : `aria-current` sur la famille lue dans l'index de la carte (petite bouche pleine, filet braise, l'index défile vers la famille). `:focus-visible` = survol, `:active` à scale .97.
+- **R17 mobile** (390×844, mesure Playwright) : sur l'accueil, logo + image (86-402) + h1 (407-550) + CTA (640-688) tiennent dans le premier écran. Sur mobile, l'étiquette « Boulangerie artisanale · Loyers, Namur » passe en bandeau suie, posé comme un linteau sous la bouche, au lieu de couvrir la photo. Aucun h1 n'est coupé, aucun débordement horizontal sur les 5 pages.
+- **R16** : l'en-tête sticky porte le logo réel et le bouton « Appeler », qui fait office de CTA collant en mobile. Le numéro en grand n'apparaît qu'une fois (infos).
+- Build `scripts/q.sh mon-epi-raw-skills-build node scripts/build-site.mjs sites/mon-epi-raw-skills` OK (5 pages), puis `verifier-livraison.mjs` OK.
 
-## Reste
-- **R19 en échec sur un point** : Astro émet dans `dist/…/_astro/` les JPG originaux (9) des images passées au composant `Bouche.astro` (les `<Picture>` posés directement dans une page n'en émettent pas). Ils ne sont référencés par aucune page. Pistes : poser `<Picture>` directement dans les pages au lieu du composant, ou passer `src` en `import.meta.glob` ; vérifier ensuite `ls dist/mon-epi/raw-skills/_astro/*.jpg`.
-- Phase 2 : mouvement R10 (entrée, révélation liée à la bouche, interaction signature, transition avec `view-transition-name`), survols relus sur tous les liens.
-- Phase 3 : QA navigateur (R3, R4, R5, R17, R18 mesurés), CONTROLE.md, relecture R20, `pnpm index`.
-- Non vérifié en navigateur : mise en page à 390 et 1440 (aucune capture dans cette phase).
+## Reste (phase 3)
+- QA navigateur complète (agent captures), R3, R4, R5, R18 mesurés, CONTROLE.md (tableau R1-R20), relecture R20, `pnpm index`.
+- À regarder sur les captures :
+  - la scène d'accueil à 1440 : « four » du h1 chevauche la photo, ce qui est voulu, mais il faut vérifier sa lisibilité ;
+  - les pages intérieures en mobile : le CTA de fin est bas, le bouton « Appeler » de l'en-tête sert d'action du premier écran.
+- La braise qui suit la souris est discrète : on peut l'accentuer si le jury ne la voit pas.
 
 ## Décisions et hypothèses
-- Boulangerie, pas restaurant : action principale « Appeler pour commander » ; JSON-LD `["Restaurant","Bakery"]`, `acceptsReservations: false`, seul le vendredi publié.
-- Horaires : seul le vendredi est affirmé ; pour les autres jours, « appelez avant de passer » (R14). Année du four (2000 / 2002) jamais affichée.
-- Avis : auteurs abrégés (prénom + initiale) ; fautes de frappe des avis corrigées.
-- Photos écartées : 04, 10, 11, 15, 19, 21, 23 (raisons dans DESIGN.md).
-- Points de vente tiers (Biomanie, etc.) non affichés : activité « à confirmer » dans donnees.json.
-- `pnpm index` non lancé en phase 1 (à faire à la fin de la construction).
+- Transition entre documents native (sans ClientRouter d'Astro) : elle n'ajoute pas de JS, et les navigateurs sans support naviguent normalement.
+- La révélation ne masque jamais le contenu des photos : elle part d'un état assombri, pas invisible. Seule la frise part d'une opacité 0, et sans JS ou en reduced motion elle est visible.
+- Décisions de la phase 1 inchangées : boulangerie, vendredi seul jour affirmé, JSON-LD `["Restaurant","Bakery"]`, photos écartées listées dans DESIGN.md.

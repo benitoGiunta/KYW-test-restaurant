@@ -124,7 +124,7 @@ R7 : sans objet, les photos du lieu et des produits existent.
 - R7 Do : stratégie photo (sans objet ici). Don't : pictos SVG primitifs agrandis.
 - R8 Do : Bodoni + Figtree, 5 niveaux, un seul effet > 100 px par page. Don't : prix plus grand que le nom du plat.
 - R9 Do : suie / farine / brique + braise, alternance, grain de farine. Don't : filet systématique entre sections.
-- R10 Do (phase 2) : entrée, révélation liée à la bouche, interaction signature, transition avec élément partagé, survols à 2 propriétés, reduced motion. Phase 1 : survols de base seulement.
+- R10 Do : entrée « la bouche s'ouvre » (clip-path par le bas 900 ms, voûte qui s'allume, texte qui monte en 80/180/330/400 ms), révélation « chauffe » au défilement (chaque bouche sous le pli passe de la braise sombre à la pleine lumière, une fois), interaction signature « enfourner » (au survol d'un pain la pelle avance : palette braise, manche allongé) + braise qui suit la souris dans la scène d'accueil, transition entre documents (`@view-transition`) avec éléments partagés `titre` (h1) et `bouche` (image de tête) 560 ms, sortie puis entrée sans superposition ; survols à 2 propriétés dont une de forme sur les 77 liens. Don't : boucle infinie, `ease-in`, `scale(0)`. Tout coupé sous reduced motion (classe `motion` absente, `@view-transition` dans `no-preference`).
 - R11 Do : 29 produits → grille régulière + navigation collante, 3 niveaux (vedette, signatures avec photo, reste), rubriques insécables. Don't : column-count sur la carte.
 - R12 Do : tous les prix de donnees.json sur la ligne de leur produit.
 - R13 Do : l'accueil nomme au moins 3 pains réels avec prix.
@@ -151,3 +151,9 @@ Retenus (5) :
 - O8 Horaires en image : un seul jour connu, une phrase suffit (R14, R15).
 - O9 Contraste d'échelle des titres de section : déjà porté par la voûte et le h1, éviterait la règle « un effet extrême par page ».
 - O11 Une section par espace : aucun espace photographié hors fournil (pas de boutique, pas de salle).
+
+## Mouvement (phase 2, skills Emil Kowalski)
+- Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées, survols de forme), `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` (morph de la transition) ; survols de couleur en `ease` ; aucune courbe inventée.
+- Une entrée par conteneur (choreograph) : la bouche s'ouvre, le texte monte en décalages variés par importance ; le bouton est cliquable dès qu'il est visible.
+- Garde : `html.motion` posé par un script en tête seulement hors reduced motion ; sans JS tout est visible. Arrivée par transition (`pagereveal` + `viewTransition`) : classe `vt`, l'entrée cède la place à l'élément partagé.
+- États : `aria-current` sur la page (en-tête) et sur la famille lue (index de la carte, petite bouche pleine + filet braise, défilement horizontal de l'index qui suit) ; `:focus-visible` = survol ; `:active` à `scale(.97)`.
