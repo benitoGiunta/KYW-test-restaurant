@@ -1,4 +1,4 @@
-# ETAT : terrasses-du-prince-raw-skills, fin de phase 2 (30/12/2026)
+# ETAT : terrasses-du-prince-raw-skills, fin de phase 3 (30/12/2026)
 
 ## Fait
 - Direction (`DIRECTION.md`) : 3 directions, retenue « le mur tapissé » (objet : papier peint floral, `11-gembloux-2.jpg` / `09-table-fleurs-jaune.jpg`).
@@ -17,11 +17,11 @@
 - Contrôle ciblé (script `tdp-rs-controle.mjs` du scratchpad, Playwright) : scrollWidth = largeur à 390, 768, 1280 sur les 5 pages, aucun élément au-delà du bord ; h1 intérieurs < 500 px à 1280 ; révélation 6/6 ; `pagereveal.viewTransition` présent ; en reduced motion ni `html.motion`, ni animation, ni clip-path.
 - Build OK, `verifier-livraison.mjs` OK (polices 49,7 Ko).
 
-## Reste (phase 3)
-- Captures complètes par l'agent « captures » puis CONTROLE.md (tableau R1–R22) et relecture R20.
-- À vérifier sur captures : LCP de l'accueil (la photo de tête se déroule en 0,95 s, clip-path depuis 100 % : si le LCP en souffre, partir d'un inset partiel) ; image par image de la transition de page (à 260 ms, la photo de tête traverse la colonne de texte de la carte : lisible, mais à juger) ; R3 premier écran 1440, R5 ratios, R8 contrastes, R11 hauteur mobile de la carte.
-- Points de phase 1 encore ouverts : bordure de titre nuit sur la photo du héros à 1440, h1 140 px sur 2 spans.
-- Socle D non téléchargé hormis Emil Kowalski (Refero, web-typography, Modern Web Guidance) : non nécessaire au mouvement.
+## Fait en phase 3
+- QA et contrôle R1–R22 : voir `CONTROLE.md` et `RAPPORT.md`. Corrections R3/R4, R5, R8, R11, R18. Build final OK.
+
+## Reste
+- Rien de bloquant. Réserves dans `RAPPORT.md`.
 
 ## Décisions et hypothèses
 - Menus des fêtes à emporter écartés (millésime non établi, R14). Fêtes patronales : une phrase « sur réservation ».

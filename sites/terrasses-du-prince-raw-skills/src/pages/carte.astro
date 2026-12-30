@@ -4,18 +4,18 @@ import Photo from '../components/Photo.astro';
 import Le from '../components/Le.astro';
 import Reserver from '../components/Reserver.astro';
 import Fleche from '../components/Fleche.astro';
-import { carte, nbLignes, vedette, signatures } from '../data.js';
+import { carte, vedette, signatures } from '../data.js';
 import assiettes from '../assets/photos/12-fetes-39.jpg';
 import cave from '../assets/photos/04-cave-vins.jpg';
 import cocktail from '../assets/photos/08-cocktail-nachos.jpg';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-// R11 : plus de 60 lignes → familles repliables, index collant, sélection en tête. Ouvertes au chargement : les deux premières.
-const ouvertes = new Set(['pour-debuter', 'entrees', 'plats-de-brasserie']);
+// R11 : plus de 60 lignes → familles repliables, index collant, sélection en tête. Ouvertes au chargement : la première et les plats (hauteur mobile < 6000 px).
+const ouvertes = new Set(['pour-debuter', 'plats-de-brasserie']);
 ---
-<Base titre="La carte · Les Terrasses du Prince, Gembloux" description={`La carte de la brasserie : ${nbLignes} lignes, des entrées aux desserts faits maison, avec tous les prix.`} og="carte" page="carte">
+<Base titre="La carte · Les Terrasses du Prince, Gembloux" description={`La carte de la brasserie, des entrées aux desserts faits maison, avec tous les prix.`} og="carte" page="carte">
   <section class="carte-tete" aria-labelledby="titre-carte">
     <div class="carte-tete__texte">
-      <p class="surtitre">{carte.length} rubriques, {nbLignes} lignes, tous les prix</p>
+      <p class="surtitre">{carte.length} rubriques, tous les prix</p>
       <h1 id="titre-carte" class="titre-page">La carte</h1>
       <p class="chapeau">Les classiques de brasserie, quelques détours par l'Asie et l'Italie, des desserts tous faits maison.</p>
     </div>
@@ -44,12 +44,17 @@ const ouvertes = new Set(['pour-debuter', 'entrees', 'plats-de-brasserie']);
       </ol>
     </nav>
     <div class="carte-rubriques">
+      <div class="carte-filtre" hidden>
+        <label for="filtre">Chercher un plat ou un ingrédient</label>
+        <input id="filtre" type="search" autocomplete="off" placeholder="Tartare, crevettes, chocolat…" />
+        <p class="carte-filtre__vide" role="status"></p>
+      </div>
       {carte.map((r) => (
         <details class="rubrique" id={r.id} open={ouvertes.has(r.id)}>
           <summary>
             <span class="rubrique__titre">{r.titre}</span>
             {r.precision && <span class="rubrique__precision">{r.precision}</span>}
-            <span class="rubrique__compte">{r.plats.length} lignes</span>
+            <span class="rubrique__compte">{r.plats.length} choix</span>
           </summary>
           {r.id === 'a-boire' && (
             <div class="rubrique__photos">
@@ -77,4 +82,29 @@ const ouvertes = new Set(['pour-debuter', 'entrees', 'plats-de-brasserie']);
     <Reserver />
     <a class="lien-fleche" href={`${base}infos/`}>Horaires de la cuisine <Fleche /></a>
   </section>
+
+  <script>
+    const boite = document.querySelector('.carte-filtre');
+    const champ = boite.querySelector('input');
+    const vide = boite.querySelector('[role=status]');
+    const rubriques = [...document.querySelectorAll('.rubrique')];
+    const initial = rubriques.map((r) => r.open);
+    const norme = (t) => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
+    boite.hidden = false;
+    champ.addEventListener('input', () => {
+      const q = norme(champ.value.trim());
+      let total = 0;
+      rubriques.forEach((r, i) => {
+        let n = 0;
+        for (const plat of r.querySelectorAll('.plat')) {
+          plat.hidden = q !== '' && !norme(plat.textContent).includes(q);
+          if (!plat.hidden) n++;
+        }
+        total += n;
+        r.hidden = q !== '' && n === 0;
+        r.open = q === '' ? initial[i] : n > 0;
+      });
+      vide.textContent = q !== '' && total === 0 ? 'Rien de ce nom à la carte.' : '';
+    });
+  </script>
 </Base>
