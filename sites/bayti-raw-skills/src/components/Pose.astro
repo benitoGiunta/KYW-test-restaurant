@@ -39,8 +39,11 @@ interface Props { photo: string; alt: string; ratio?: string; position?: string;
 const { photo, alt, ratio = '1 / 1', position = '50% 50%', sizes, prioritaire = false, class: classe } = Astro.props;
 const img: ImageMetadata = photos[photo];
 if (!img) throw new Error('Photo absente : ' + photo);
-const widths = [480, 960, 1440, 2048].filter((w) => w < img.width);
-widths.push(img.width); // srcset jusqu'à la largeur native (R5)
+// Lire les dimensions sur un clone : au build, l'accès direct à une propriété de l'import marque le JPEG
+// original comme « référencé » et Astro l'émet dans _astro/ (15 Mo inutiles, R19).
+const dims = (img as ImageMetadata & { clone?: ImageMetadata }).clone ?? img;
+const widths = [480, 960, 1440, 2048].filter((w) => w < dims.width);
+widths.push(dims.width); // srcset jusqu'à la largeur native (R5)
 ---
 <Image
   src={img}

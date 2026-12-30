@@ -165,3 +165,11 @@ Retenus (6) :
 - O9 Contraste d'échelle des titres : redondant avec l'affiche Anton déjà limitée à un effet par page.
 - O10 Pages intérieures côte à côte : pas de photo de lieu ; la maison s'ouvre sur un Mur partiel.
 - O11 Une section par espace : aucun espace photographié.
+
+## Mouvement (R10, phase 2)
+Une seule courbe, la pose d'un carreau (`cubic-bezier(0.2, 0.7, 0.2, 1)`), aucune boucle infinie, tout coupé sous `prefers-reduced-motion` ; contenu visible sans JS (`src/styles/mouvement.css`, `src/scripts/mouvement.js`).
+- **Entrée** : le Mur se carrelle (photo qui se pose, joints tracés, carreau du titre qui monte, lignes en cascade).
+- **Révélation** : dans chaque calepinage, le joint d'abord, puis les carreaux se posent un à un.
+- **Signature** : la lumière glisse sur l'émail (reflet radial qui suit le pointeur, inclinaison ± 2,5°).
+- **Transition de page** : le h1 est l'élément partagé (`titre-tete`, 560 ms), l'ancien titre sort avant que le nouveau entre.
+- **Survols** : bouton cerné d'un joint et soulevé ; liens au soulignement creusé et épaissi ; petit carreau d'index qui pivote en losange.
