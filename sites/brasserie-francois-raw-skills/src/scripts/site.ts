@@ -42,6 +42,7 @@ if (index) {
   liens.forEach((a) => a.addEventListener('click', () => ouvrir(a.hash.slice(1))));
   // Index qui suit la lecture : la famille lue est marquée et ramenée dans la bande.
   const parId = new Map(liens.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const premiere = document.getElementById([...parId.keys()][0]);
   const suivi = new IntersectionObserver((entrees) => {
     for (const e of entrees) {
       if (!e.isIntersecting) continue;
@@ -52,6 +53,14 @@ if (index) {
       index.scrollTo({ left: li.offsetLeft - 16, behavior: motion ? 'smooth' : 'auto' });
     }
   }, { rootMargin: '-30% 0px -60% 0px' });
+  // Revenu au-dessus de la première famille : aucune n'est lue, la bande repart du début.
+  // Au défilement, car un saut vers le haut ne réveille pas toujours l'observateur.
+  addEventListener('scroll', () => {
+    if (!premiere || premiere.getBoundingClientRect().top <= innerHeight * 0.4) return;
+    if (!index.querySelector('.est-actif')) return;
+    liens.forEach((l) => l.classList.remove('est-actif'));
+    index.scrollTo({ left: 0, behavior: motion ? 'smooth' : 'auto' });
+  }, { passive: true });
   parId.forEach((_, id) => { const s = document.getElementById(id); if (s) suivi.observe(s); });
 }
 
