@@ -8,7 +8,7 @@ Vérification : build OK ; contrôle Playwright sur 5 pages à 1920, 1440, 1024,
 | F1-1 | corrigé | légende posée sur l'angle de la photo ; alt réécrit (`site.css`, `index.astro`) | `elementFromPoint` rend la légende aux 7 largeurs |
 | F1-2 | corrigé | largeur du nœud au facteur 1 (`site.css`) | bas des actions à 871 px pour 900 (était 977) |
 | F1-3 | corrigé | « Les spéciales, en 30 et en 50 cm » ; même généralisation retirée sur Maison | `grep` : 0 « Chaque spéciale » |
-| F1-4 | corrigé | titres « Horaires, adresse, téléphone » et « Téléphone », « numéro à confirmer » (`infos.astro`) | `grep` : 0 « Par téléphone », « appeler », « Ou sur le site » |
+| F1-4 | corrigé | titres « Horaires, adresse, téléphone » et « Téléphone » (`infos.astro`). Partie refusée : « numéro à confirmer » (interdit par `agents/variante-raw-skills/commun.md`, Règles, et `regles.md` R14 : « Rien de visible ne parle de « à confirmer » ») ; le numéro est le champ `telephone` de `donnees.json` | `grep` : 0 « Par téléphone », « appeler », « Ou sur le site » |
 | F1-5 | corrigé | table de 20 libellés français, tri par type puis format (`data.ts`) | liste relue dans `dist/.../carte/` (Oasis et Red Bull sans format : absent des données) |
 | F2-1 | corrigé | horaires autorisés à passer à la ligne ; titres de famille de la carte aussi sous 22 rem (`site.css`) | 0 débordement à 320 px sur les 5 pages |
 | F2-2 | corrigé | barres pleines et repères alignés (`site.css`) | capture Infos 1440 |
