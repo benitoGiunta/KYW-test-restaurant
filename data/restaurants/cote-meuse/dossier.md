@@ -31,10 +31,18 @@ Facebook CoteMeuseduBelrive, Instagram cote_meuse_restaurant (et @cotemeuse), Li
 Paris Match Belgique, 31/07/2024 : « Que vous vous installiez sur la terrasse ou dans le restaurant intérieur, vous y ressentirez une ambiance unique. » ; « des saveurs traditionnelles sublimées par une petite touche de modernité ». Le Vif Weekend a aussi un article « 6 terrasses où profiter de l'été à Namur » (non lu).
 
 ## Concurrence
-Non recherchée (budget sobriété) : inconnu. La Cuisine du BelRive (même quai) est une fiche distincte, sans doute l'ancien nom.
+- Brasserie du Quai : Rue du Quai 9, Namur : cuisine traditionnelle et fruits de mer, terrasse avec vue sur la Meuse. (https://guide.michelin.com/be/fr/namur/namur/restaurant/brasserie-du-quai)
+- La Plage d'Amée : Rue des Peupliers 2, Jambes : cuisine moderne, baies vitrées et terrasse en bord de Meuse. (https://guide.michelin.com/en/namur/jambes/restaurant/la-plage-d-amee)
+- Les Terrasses de l'Écluse : Jambes, rive droite : table bistronomique en bord de Meuse (article de 2021, activité à confirmer). (https://www.parismatch.be/lifestyle/food/2021/07/31/escapade-bistronomique-a-jambes-les-terrasses-de-lecluse-PFM65LPFU5CJZAEJ5LZIMZ5J2U/)
 
 ## Ce qui manque
 Voir `manques` de donnees.json.
+
+## Complément du 30/12/2026
+- GPS approximatif (quai) : 50.46173, 4.86892 (Nominatim/OpenStreetMap).
+- Agrégateur Wanderlog (consulté le 30/12/2026, fiche non datée, à confirmer) : jeudi-samedi 18:30-23:00, dimanche 12:00-14:30, lundi-mercredi fermé.
+- Wanderlog (30/12/2026, fiche « Côté Meuse - Brasserie Le Ponton ») : Google 4,1/5 (558 avis), TripAdvisor 4,5/5 (168 avis), non vérifié ; les avis cités datent de 2017-2021, avant l'installation annoncée sur le BelRive (2023) : non repris.
+- Recherche du 30/12/2026 : le réveillon du 31/12/2026 est passé dès le 01/01/2027 ; ne pas le présenter comme une offre à venir sur les maquettes (au plus comme exemple de menu de fête, sans date).
 
 ## Matière à site
 1. Côté Meuse reçoit à bord du bateau BelRive, à Namur, au pied de l'Enjambée.
@@ -47,4 +55,4 @@ Voir `manques` de donnees.json.
 8. Le parking Interparking Confluence (670 places) est tout proche.
 9. Le réveillon du 31 décembre 2026 propose 4 services à 68 € par personne.
 10. Le Traiteur Côté Meuse prépare des repas depuis sa cuisine de Sclayn.
-Trous à combler en données fictives marquées : avis, heures d'ouverture, prix à la carte, GPS.
+Trous à combler en données fictives marquées : avis, heures d'ouverture, prix à la carte.
