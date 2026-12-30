@@ -1,1 +1,1 @@
-- 2026-12-30 (recherche-client, mon-epi) : scripts/planche.py traite les valeurs de --colonnes/--largeur comme des images (messages « ignoré 5 », sans effet sur la planche) ; corriger le filtrage des arguments.
+- 30/12/2026 · mon-epi · raw-skills phase 1 : une image `astro:assets` passée en prop à un composant maison qui pose `<Picture>` fait émettre le JPG original dans `_astro/` (non référencé, fait échouer R19) ; un `<Picture>` posé directement dans la page n'en émet pas. Renommer la prop `src` ne change rien.

@@ -1,0 +1,118 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/design-tokens.css';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, telAffiche, telLien, facebook, adresse, commune, horairesLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'four' | 'infos' | '404'; ogAlt?: string }
+const { title, description, page, ogAlt = 'Pains ronds au levain sortis du four à bois, dans la bouche du four, et le logo Monepi Boulangerie' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-monepi.webp',
+  'public/fonts/bodoni-moda-latin-500-normal.woff2', 'public/fonts/bodoni-moda-latin-500-italic.woff2',
+  'public/fonts/figtree-latin-400-normal.woff2', 'public/fonts/figtree-latin-600-normal.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+// JSON-LD : champs sûrs seulement (vendredi seul jour d'ouverture connu).
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': ['Restaurant', 'Bakery'],
+  name: nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Boulangerie artisanale',
+  telephone: R.telephone,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: 'Loyers (Namur)', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  acceptsReservations: false,
+  sameAs: [facebook].filter(Boolean),
+  image: og,
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'Friday', opens: '09:00', closes: '18:00' }],
+};
+const nav = [
+  { href: `${b}carte/`, label: 'Les pains', id: 'carte' },
+  { href: `${b}four-et-moulin/`, label: 'Le four et le moulin', id: 'four' },
+  { href: `${b}infos/`, label: 'Venir', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#1a130e" />
+  <link rel="preload" href={`${b}fonts/bodoni-moda-latin-500-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/figtree-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:500;font-display:swap;src:url(${b}fonts/bodoni-moda-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:500;font-display:swap;src:url(${b}fonts/bodoni-moda-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400;font-display:swap;src:url(${b}fonts/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:600;font-display:swap;src:url(${b}fonts/figtree-latin-600-normal.woff2) format('woff2')}
+`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={b} aria-label="Monepi Boulangerie, accueil">
+      <img src={`${b}logo-monepi.webp`} width="427" height="440" alt="" />
+      <span>Monepi</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="entete__appel" href={telLien}>Appeler</a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <div class="briques briques--pied" aria-hidden="true"></div>
+  <section class="pied" aria-label="Monepi Boulangerie en bref">
+    <div class="pied__grille">
+      <div>
+        <p class="pied__nom">Monepi Boulangerie</p>
+        <p>{adresse}<br />{commune}</p>
+      </div>
+      <div>
+        <p class="etiquette">Ouverture connue</p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div>
+        <p class="etiquette">Commandes</p>
+        <p><a class="lien" href={telLien}>{telAffiche}</a></p>
+        <p><a class="lien" href={facebook} rel="noopener" target="_blank">Facebook<span class="ext" aria-label=" (nouvel onglet)">↗</span></a></p>
+      </div>
+      <nav aria-label="Pages du pied">
+        <a class="lien" href={b}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+</body>
+</html>

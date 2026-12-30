@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Bouche from '../components/Bouche.astro';
+import { Picture } from 'astro:assets';
+import { telLien, trouve, avis, farines, familles } from '../data';
+import pains from '../assets/01-pains-ronds-sortie-four.jpg';
+import flammes from '../assets/05-four-flammes.jpg';
+import mie from '../assets/02-mie-croute.jpg';
+import raisins from '../assets/09-petits-pains-raisins.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const trois = [
+  { p: trouve('Pains au levain', 'Blé complet'), note: 'au levain' },
+  { p: trouve('Pains au levain', 'Pur épeautre demi-gris'), note: 'au levain' },
+  { p: trouve('Pains au levain', 'Petit épeautre'), note: 'au levain' },
+];
+const cramique = trouve('Pains à la levure', 'Cramique');
+const citation = avis[1];
+const total = familles.reduce((n, f) => n + f.produits.length, 0);
+---
+<Base title="Monepi Boulangerie · pain au levain cuit au four à bois, Loyers (Namur)"
+  description="Boulangerie artisanale bio à Loyers : pains au levain cuits au four à bois breton, farines moulues sur pierre à l’atelier. Commandes par téléphone."
+  page="accueil">
+
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="voute voute--scene" aria-hidden="true"></div>
+    <Bouche class="scene__bouche" image={pains} alt="Pains ronds au levain, striés de farine, sur la pelle devant le four"
+      widths={[480, 760, 1140]} sizes="(max-width: 767px) 88vw, 760px" position="50% 62%" prioritaire />
+    <div class="scene__texte">
+      <p class="etiquette scene__lieu">Boulangerie artisanale · Loyers, Namur</p>
+      <h1 id="titre-accueil" class="affiche">Le pain du four <em>à bois</em>, à Loyers</h1>
+      <p class="scene__chapeau">{'Pains au levain bio, farines moulues sur pierre à l’atelier, cuisson au feu de bois.'}</p>
+      <a class="bouton" href={telLien}>Appeler pour commander</a>
+    </div>
+    <div class="lueur" aria-hidden="true"></div>
+  </section>
+  <div class="briques briques--suie-farine" aria-hidden="true"></div>
+
+  <section class="pelles fond-farine" aria-labelledby="titre-pelles">
+    <div class="pelles__tete">
+      <h2 id="titre-pelles" class="titre">Trois pains <em>sur la pelle</em></h2>
+      <p>Le levain, la farine, le sel marin, l’eau : la carte complète compte {total} pains, petits pains et viennoiseries.</p>
+    </div>
+    <ol class="pelles__liste">
+      {trois.map(({ p }, i) => (
+        <li class="pelle-ligne" style={`--rang:${i}`}>
+          <h3 class="intertitre">{p.nom}</h3>
+          <p class="pelle-ligne__compo">{p.poids && <span>{p.poids}</span>} {p.composition}</p>
+          <p class="pelle"><span class="pelle__palette">{p.prix}</span></p>
+        </li>
+      ))}
+    </ol>
+    <div class="pelles__douceur">
+      <Picture src={raisins} alt="Trois petits pains aux raisins sur fond noir" widths={[420, 640, 840]} sizes="(max-width: 767px) 60vw, 420px"
+        formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" />
+      <p><span class="intertitre">{cramique.nom}</span> <span class="pelle"><span class="pelle__palette">{cramique.prix}</span></span></p>
+    </div>
+    <a class="lien lien--fort" href={`${b}carte/`}>Toute la carte des pains</a>
+  </section>
+
+  <figure class="plein">
+    <Picture src={flammes} alt="Flammes dans le four à bois, sous la voûte de briques" widths={[800, 1200, 1600]} sizes="100vw"
+      formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" />
+    <figcaption>Cuisson au four à bois, avec des fagots séchés deux ans au plus.</figcaption>
+  </figure>
+
+  <section class="moulin fond-brique" aria-labelledby="titre-moulin">
+    <div class="moulin__texte">
+      <p class="etiquette">Meunerie à meules de granit</p>
+      <h2 id="titre-moulin" class="titre">La farine est moulue <em>sur place</em></h2>
+      <p>Des céréales bio certifiées, moulues sur pierre à l’atelier : quatre farines pour toute la carte.</p>
+    </div>
+    <ul class="moulin__sacs">
+      {farines.map((f) => <li><span>{f}</span></li>)}
+    </ul>
+    <Bouche class="moulin__mie" image={mie} alt="Gros plan sur la croûte et la mie d’un pain" widths={[480, 760, 1140]} sizes="(max-width: 767px) 70vw, 460px" position="50% 50%" />
+  </section>
+  <div class="briques briques--brique-farine" aria-hidden="true"></div>
+
+  <section class="voix fond-farine" aria-label="Un avis">
+    <div class="voute voute--petite" aria-hidden="true"></div>
+    <blockquote>
+      <p>« {citation.texte} »</p>
+      <footer>{citation.auteur}</footer>
+    </blockquote>
+  </section>
+
+  <section class="fin fond-suie" aria-labelledby="titre-fin">
+    <h2 id="titre-fin" class="titre">Une fournée <em>à réserver</em>&#8239;?</h2>
+    <p>Les commandes et réservations de pains se prennent par téléphone.</p>
+    <div class="fin__actions">
+      <a class="bouton" href={telLien}>Appeler pour commander</a>
+      <a class="lien lien--clair" href={`${b}infos/`}>Venir au fournil</a>
+    </div>
+  </section>
+</Base>
