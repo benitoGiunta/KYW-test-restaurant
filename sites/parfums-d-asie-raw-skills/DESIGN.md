@@ -125,7 +125,7 @@ Ratios : 3:2 (scène), 3:4 (cadre-lanterne portrait), 1:1 (petites lanternes de 
 | 02-salle-banquettes | 750 | Carte, sélection en tête, 3:4 | 440 px |
 | 06-bar | 750 | Salle, espace « comptoir », 1:1 | 480 px |
 | 07-salle-banquette | 750 | Salle, espace « banquette », 1:1 | 480 px |
-| 03-salle-comptoir | 750 | Salle, frise | 420 px |
+| 03-salle-comptoir | 750 | Infos, ouverture (4:3, 420 px) et Salle, frise | 420 px |
 | 04-salle-mur | 750 | Infos, accès, 4:3 | 480 px |
 | 08-groupe-convives | — | Écartée : visages reconnaissables | — |
 | 10-cachet | — | Écarté : 100 px | — |
@@ -139,7 +139,7 @@ Retenus (5) :
 - **O7 Plats signatures en affiche** : 4 spécialités nommées dans donnees.json (canard laqué pékinois 15 €, bœuf teppan 14 €…).
 - **O8 Horaires en image** : les horaires diffèrent le mardi midi ; grille jours × services sur infos, sans statut ouvert/fermé (jours fériés non datés, R14).
 - **O12 Index de carte enrichi** : 9 familles, 122 lignes ; index collant avec médaillon comme marqueur.
-- **O11 Une section par espace** : salle aux lanternes, banquette, comptoir bleu photographiés.
+- **O11 Diptyque des espaces** : banquette et comptoir bleu photographiés, une seule section.
 Écartés :
 - O1 nom en affiche bord à bord : le nom est long (14 signes) et le logo pinceau existe ; l'affiche serif chevauche la lanterne à la place.
 - O2 héros à fond perdu : la photo de 1920 px ne tient pas 1440 px pleine largeur en DPR 2 ; elle va dans un cadre-lanterne ≤ 1240 px.

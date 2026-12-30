@@ -17,14 +17,14 @@ Forme choisie selon la forme du contenu ; aucun motif trois fois de suite ; une 
 
 ## La salle
 1. **Ouverture côte à côte** (O10) : h1 « Une lanterne au-dessus de chaque table » à gauche, photo 01 en cadre-lanterne à droite.
-2. **Une section par espace** (O11) : salle aux lanternes, banquette, comptoir bleu : photo carrée + médaillon numéroté + texte descriptif (visuel seulement), alterné.
+2. **Diptyque des espaces** (O11, une seule section) : banquette et comptoir bleu côte à côte, photo en arche puis médaillon et légende, le second décalé vers le bas ; empilés en mobile.
 3. **Frise suspendue** (exclusive) : 3 photos (03, 02, 07) suspendues à des cordons de longueurs différentes ; carrousel horizontal en mobile.
 4. **Appel de page** : venir en groupe → menu D pour deux, réserver.
 
 ## Infos
 1. **Ouverture** : h1 « Rue Patenier 11, Salzinnes » + **numéro en très grand** (seule apparition du site, R16) + e-mail.
 2. **Horaires en image** (exclusive, O8) : grille 7 jours × 2 services, mardi midi fermé en sombre.
-3. **Accès** : plan stylisé (SVG : repère médaillon, quartier, coordonnées) + photo 04 en cadre-lanterne ; lien Google Maps signalé.
+3. **Accès** : plan stylisé (SVG : repère médaillon, quartier, coordonnées) ; lien Google Maps signalé. La photo du comptoir en cadre-lanterne est dans l'ouverture (R17).
 4. **Avis et réseaux** : Google 3,8/5 (197 avis), Tripadvisor 4,3/5 (14 avis), Facebook.
 5. **Appel de page** : réserver par téléphone ou par e-mail.
 
@@ -32,4 +32,4 @@ Forme choisie selon la forme du contenu ; aucun motif trois fois de suite ; une 
 Adresse, horaires en une ligne, téléphone, action, Facebook, pages ; puis pied KYW inchangé.
 
 ## Vérification des motifs
-Accueil : scène / rangée / photo-texte / bandeau. Carte : ouverture typographique / index / liste à médaillons / composition / bandeau. Salle : côte à côte / espaces alternés / frise / bandeau. Infos : ouverture-numéro / grille / plan / avis / bandeau. Aucune forme d'ouverture partagée ; R11, R13, R15, R16 logés ci-dessus.
+Accueil : scène / rangée / photo-texte / bandeau. Carte : ouverture typographique / index / liste à médaillons / composition / bandeau. Salle : côte à côte / diptyque / frise / bandeau. Infos : ouverture-numéro / grille / plan / avis / bandeau. Aucune forme d'ouverture partagée ; R11, R13, R15, R16 logés ci-dessus.

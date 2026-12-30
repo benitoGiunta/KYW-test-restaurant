@@ -1,4 +1,4 @@
-# ETAT · parfums-d-asie-raw-skills · phase 2 sur 3 (30/12/2026)
+# ETAT · parfums-d-asie-raw-skills · phase 3 sur 3 (30/12/2026)
 
 ## Fait en phase 1 (non refait)
 - DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; objet directeur : **la lanterne carrée suspendue** (photos 00, 01, 02, 05) ; composants cadre-lanterne, médaillon, cordon, halo.
@@ -13,12 +13,11 @@
 - R4 : h1 accueil 120 px à 1440 ; R18 : h1 intérieurs à 200-220 px du haut. R22 : aucun débordement à 390, 768, 1280, 390 → 800 → 390 (4 pages).
 - Build OK, `verifier-livraison.mjs` : OK R19 (polices 55,1 Ko).
 
-## Reste (phase 3)
-- Captures complètes (agent « captures ») puis CONTROLE.md (R1-R22 avec preuves) et relecture R20.
-- R17 infos : pas de photo dans le premier écran mobile (le numéro en très grand y tient le rôle visuel, le plan stylisé est plus bas) ; à trancher en phase 3 (remonter le plan, ou cadre-lanterne réduit de la photo 04, déjà en frise sur « La salle »).
-- R8 contrastes calculés et R5 (naturalWidth en DPR 2) non mesurés par script.
-- Socle D non téléchargé (Refero, design.md lint, web-typography, Modern Web Guidance) ; seules les skills Emil Kowalski l'ont été (phase 2).
-- `pnpm index` laissé à la session mère.
+## Fait en phase 3
+- Contrôle R1 à R22 et relecture R20 (CONTROLE.md), corrections et rapport (RAPPORT.md) ; build et R19 OK.
+
+## Reste
+- Réserves de RAPPORT.md (pied KYW sur la 404) ; `pnpm index` et publication laissés à la session mère.
 
 ## Décisions et hypothèses
 - Phase 1 : voir DESIGN.md (pas de photo de plat ; 00 en cadre ≤ 1240 px ; commande et livraison non affichées ; réservation par `tel:` ; logo recoloré rouge-lanterne ; Lanterne.astro ne lit pas `src.width`).
