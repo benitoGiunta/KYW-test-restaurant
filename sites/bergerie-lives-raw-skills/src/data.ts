@@ -20,7 +20,7 @@ export const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${
 
 // Horaires : tous null dans donnees.json → aucun tableau, une phrase client (R14, R15).
 export const horairesConnus = Object.values(R.horaires).some((v) => v);
-export const horairesLigne = 'Accueil et visites sur demande, par téléphone ou par e-mail';
+export const horairesLigne = 'Pour les horaires, contactez le domaine par téléphone ou par e-mail';
 
 // Offre : tirée de « positionnement », « baseline », « valeurs » et « reservation.outil ».
 export const offres = [

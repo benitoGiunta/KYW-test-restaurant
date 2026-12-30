@@ -1,4 +1,4 @@
-# ETAT · bergerie-lives · raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · bergerie-lives · raw-skills · phase 3 terminée (30/12/2026)
 
 ## Fait en phase 1
 - DIRECTION.md (direction **la verrière**, objet `05-veranda-salon.jpg`), DESIGN.md, PLAN-SECTIONS.md.
@@ -20,11 +20,12 @@
 - Photos inutilisées `18-table-fleurs.jpg` et `20-plan-de-table-roues.jpg` retirées de `src/assets`.
 - Build : `scripts/q.sh bergerie-lives-raw-skills-build node scripts/build-site.mjs sites/bergerie-lives-raw-skills` OK. Aucune erreur console.
 
-## Reste (phase 3)
-- Shoot complet par l'agent captures, puis QA : contrastes, R3, R4, R5 (rapport naturalWidth / affichage), clavier.
-- CONTROLE.md (tableau R1–R20 avec preuves, relecture R20).
-- DESIGN.md : `npx @google/design.md lint` / `export` non lancés (socle D non installé, refusé en mode auto en phase 1) ; y ajouter la section mouvement ci-dessus.
-- og.png pèse 638 Ko (PNG photo) : envisager une quantification si un contrôle le demande.
+## Fait en phase 3
+- QA et corrections : voir RAPPORT.md et CONTROLE.md. Build final OK.
+
+## Reste
+- Lint / export DESIGN.md et section mouvement dans DESIGN.md ; og.png à 638 Ko.
+- `pnpm index` non lancé (fichier partagé du lot).
 
 ## Décisions et hypothèses
 - Lieu requalifié : pas un restaurant. Pas de page carte ; deux pages d'offre (Séjourner, Recevoir). R11/R12 sans objet.
