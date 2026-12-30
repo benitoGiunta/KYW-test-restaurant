@@ -1,4 +1,4 @@
-# ETAT · napoli-jambes · raw-skills · phase 2 sur 3 faite (30/12/2026)
+# ETAT · napoli-jambes · raw-skills · phase 3 sur 3 faite (30/12/2026)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (nœud papillon tricolore, lettrage « Napoli », carré blanc Takeaway), critères écrits, choix : **le nœud papillon tricolore du logo** (`photos/05-logo.png`).
@@ -19,13 +19,11 @@
 - R11 : carte mobile 5 870 px (< 6 000) : spéciales repliées par défaut (s'ouvrent par l'index, `#speciales` ou hashchange), taille et prix sur une ligne en mobile.
 - R22 : scrollWidth = largeur à 390 / 768 / 1280 / 390→800→390 sur les 5 pages. R19 : `verifier-livraison.mjs` OK. R21 : 0 glyphe. Reduced motion : pas de `motion`, aucune animation, prix opaques.
 
-## Reste (phase 3)
-- CONTROLE.md (tableau R1–R22 avec preuves) et relecture visuelle R20 composant par composant sur les captures de l'agent « captures ».
-- Capture image par image de la transition de page dans un vrai Chromium avec rendu (headless : seule l'image intermédiaire quasi vide a été vue, pas de superposition).
-- Index mobile de la carte : la bascule prend ~60 % de la barre, une seule famille visible avant le fondu (indice de défilement présent) ; à juger sur capture.
-- R5 : naturalWidth / largeur affichée du héros non mesuré.
-- `pnpm index` non lancé (fichier commun du dépôt, laissé à la session mère).
-- Pièges : les révélations cachent les prix hors écran tant qu'on n'a pas défilé (capture pleine page sans molette = prix absents, pas un défaut) ; `.ailes__prix` a ses transitions redéfinies sous `html.motion` (retard `--retard` retiré après 1 s).
+## Fait en phase 3
+- QA et corrections : voir `CONTROLE.md` et `RAPPORT.md`. Build final OK, R19 OK.
+
+## Reste
+- `pnpm index` (session mère). Réserve R2 : ouvertures des pages intérieures proches. Pas de capture iPhone 13 pour R21.
 
 ## Décisions et hypothèses
 - Socle D (Refero, web-typography, Modern Web Guidance, Emil Kowalski) non téléchargé en phase 1 (sobriété) ; seul design.md (lint + export) a été utilisé. Skills du harnais copiées dans `~/.claude/skills/` et lues en SKILL.md.

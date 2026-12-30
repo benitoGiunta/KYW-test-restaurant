@@ -36,6 +36,7 @@ const propre = (s: string | null | undefined) => {
   if (!s) return '';
   let t = s.replace(/\s+,/g, ',').replace(/,(?=\S)/g, ', ').replace(/\s{2,}/g, ' ').trim()
     .replace(/\boeufs\b/g, 'œufs').replace(/\bboeufs\b/g, 'bœufs').replace(/\bboeuf\b/g, 'bœuf')
+    .replace(/carpaccio de bœufs/g, 'carpaccio de bœuf').replace(/(lardons|4 fromages) oignons/g, '$1, oignons')
     .replace(/(\p{L})'/gu, '$1’');
   t = t.charAt(0).toUpperCase() + t.slice(1).replace(/\bMozzarella\b/g, 'mozzarella');
   if (!/[.!?]$/.test(t)) t += '.';

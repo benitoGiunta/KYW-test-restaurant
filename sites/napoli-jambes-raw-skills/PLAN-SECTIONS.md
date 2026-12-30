@@ -25,7 +25,7 @@ Forme du contenu → motif. Aucun motif trois fois de suite ; chaque page a une 
 |---|---|---|---|---|
 | 1 | h1 « Une pizzeria de quartier, avenue Jean Materne » + ce que fait la maison (livraison, emporter, commande en ligne, mention halal) | ouverture texte + nœud en filigrane | `Bord-aile` | crème |
 | 2 | Grande citation client (une) | ★ grande citation | guillemets didone | encre |
-| 3 | Note 4,5 et extraits datés courts (3) | rangée de trois | ★ trois avis datés | crème |
+| 3 | Ce que fait la maison (4 faits) | grille 2×2 | ★ quatre plis | crème |
 | 4 | Appel : voir la carte | appel | `Pli` | vert |
 
 ## Infos
