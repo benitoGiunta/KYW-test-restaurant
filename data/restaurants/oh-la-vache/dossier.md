@@ -31,6 +31,9 @@ Transcrite en intégralité (226 lignes, prix oct. 2024) dans `donnees.json`. Me
 - Google : 4,1 (Rankeat : 1 421 avis ; Restaurant Guru : 2 072 avis, contradictoire, à confirmer). Non repris dans donnees.json (`null`).
 - Extraits (paraphrases d'une description Rankeat générée par IA, non validée) : fromage de qualité, accueil souriant, bonnes quantités ; un avis Wanderlog juge l'addition un peu élevée. Pas de citation reprise.
 
+- Complément 30/12 (wanderlog.com/place/details/2001488) : Google 4,1 (1 472 avis), Tripadvisor 3,3 (149 avis), à confirmer ; la note Google 4,1 concorde entre sources, le nombre non (1 421 / 1 472 / 2 072). Synthèse d'avis (paraphrase, pas une citation) : osso bucco et filet pur d'Irlande salués ; cuisson d'un steak et suppléments sur l'addition critiqués. Aucun avis individuel citable.
+- Horaires, autres sources (30/12) : Wanderlog 11:30-22:30, vendredi/samedi 11:30-00:00 ; une autre fiche tierce indique une fermeture le mardi. Terrasse couverte chauffée et parking gratuit mentionnés par une fiche tierce (à confirmer). Les horaires retenus restent ceux du site.
+
 ## Réseaux
 Facebook https://www.facebook.com/restoohlavache/ ; Instagram https://www.instagram.com/resto_oh_la_vache/ (liens du site). Abonnés et dates de posts : inconnu (non accessible).
 
@@ -38,10 +41,13 @@ Facebook https://www.facebook.com/restoohlavache/ ; Instagram https://www.instag
 Aucune trouvée. Récompenses : aucune.
 
 ## Concurrence
-Non étudiée (budget de recherche réduit).
+Même segment grill/viande autour de Namur (rankeat.fr, namurtourisme.be, via WebSearch 30/12 ; statut et prix non vérifiés) :
+- La Charbonnade d'Angus (Namur) : steakhouse, bœuf Angus, Google 4,0 sur 742 avis selon Rankeat (à confirmer).
+- Le Grill des Tanneurs (rue des Tanneries 13b, Namur) : viandes au gril et au feu de bois.
+- Coeur de Bœuf (Profondeville, environ 7 km) : steakhouse, viandes maturées.
 
 ## Ce qui manque
-Voir `manques` de `donnees.json` : histoire, avis exacts, horaires fiables, privatisation, vins, presse.
+Voir `manques` de `donnees.json` : histoire et année d'ouverture (recherche du 30/12 sans résultat), nombre d'avis, horaires fiables, privatisation, vins, presse, abonnés.
 
 ## Matière à site
 1. Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent.
