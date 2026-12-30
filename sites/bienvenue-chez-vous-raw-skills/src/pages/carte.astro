@@ -1,0 +1,113 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Potence from '../components/Potence.astro';
+import Volute from '../components/Volute.astro';
+import Invitation from '../components/Invitation.astro';
+import { telLien, telAffiche, saveurs, saveursTitre, saveursMois, formules, accords, accordsListe, mercredi, boxes, traiteur } from '../data';
+import carpaccio from '../assets/03-carpaccio-saint-jacques.jpg';
+import foie from '../assets/22-foie-gras-truffe.jpg';
+import asperges from '../assets/12-asperges-sauce-verte.jpg';
+import poisson from '../assets/15-poisson-fleurs-jaunes.jpg';
+import saumon from '../assets/04-saumon-vert.jpg';
+import boites from '../assets/20-boites-lapins-jaunes.jpg';
+const photos = [
+  { src: foie, alt: 'Assiette gris perle, truffe noire et sauce brune' },
+  { src: asperges, alt: 'Asperges, sauce verte et algues' },
+  { src: poisson, alt: 'Poisson, févettes, asperges et capucines' },
+  { src: saumon, alt: 'Saumon, jus vert et perles, assiette blanche' },
+];
+const mercrediTitre = mercredi.nom.replace(/,.*$/, '');
+const mercrediDesc = mercredi.description;
+const hebdo = traiteur.categorie.replace(/^Traiteur\s*:\s*/, '').replace(/\s*\(.*$/, '');
+---
+<Base title="La carte · Bienvenue chez vous, Namur" description="Le Repas en escales, de 49 € à 94 €, les accords A, B et C, les mercredis à prix réduit et les box à emporter de Bienvenue chez vous, rue Pépin à Namur." page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <h1 id="titre" class="cartouche cartouche--rouge h1-page">La carte en escales</h1>
+      <p class="chapeau">Un repas en plusieurs escales, entre intemporels et créations de saison, servi midi et soir sur réservation.</p>
+    </div>
+    <figure class="ouverture__photo">
+      <Picture src={carpaccio} alt="Carpaccio de noix de Saint-Jacques, crème verte et salicorne" widths={[640, 960, 1280, 1600]} sizes="(max-width: 767px) 100vw, 58vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <nav class="sousnav" aria-label="Rubriques de la carte">
+    <Potence class="sousnav__potence" />
+    <ul>
+      <li><a href="#repas">Le Repas</a></li>
+      <li><a href="#formules">Les formules</a></li>
+      <li><a href="#accords">Les accords</a></li>
+      <li><a href="#mercredi">Le mercredi</a></li>
+      <li><a href="#emporter">À emporter</a></li>
+    </ul>
+  </nav>
+
+  <section id="repas" class="repas wrap" aria-labelledby="repas-titre">
+    <p class="surtitre">{saveursTitre}, {saveursMois}</p>
+    <h2 id="repas-titre" class="h2">Le voyage de ce mois-ci</h2>
+    <ol class="repas__liste">
+      {saveurs.plats.map((p, i) => (
+        <li><Volute n={i + 1} /><div><h3 class="repas__nom">{p.nom}</h3><p>{p.description}</p></div></li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="formules" class="formules fond-rouge" aria-labelledby="formules-titre">
+    <div class="wrap">
+      <h2 id="formules-titre" class="h2">Quatre façons de faire le voyage</h2>
+      <Potence class="formules__potence" />
+      <ul class="formules__plaques">
+        {formules.map((f, i) => (
+          <li class="formule pendu">
+            <div class="cartouche cartouche--creme formule__plaque">
+              <h3 class="formule__titre">{f.titre}</h3>
+              {f.detail && <p class="formule__detail">{f.detail}</p>}
+              <p class="formule__prix">{f.prix}</p>
+              <p class="formule__quand">{f.quand}</p>
+              {f.accords && <p class="formule__accords">Accords : {f.accords.replace(/^accords\s*/i, '')}</p>}
+            </div>
+            <Picture class="formule__photo" src={photos[i].src} alt={photos[i].alt} widths={[420, 640]} sizes="(max-width: 767px) 80vw, 20vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="accords" class="accords wrap" aria-labelledby="accords-titre">
+    <h2 id="accords-titre" class="h2">Les accords, en trois lettres</h2>
+    <dl class="accords__grille">
+      {accordsListe.map((a) => (<div><dt class="cartouche cartouche--rouge">{a.lettre}</dt><dd>{a.texte}</dd></div>))}
+    </dl>
+    <p class="accords__note">{accords.description}.</p>
+  </section>
+
+  <section id="mercredi" class="mercredi wrap" aria-labelledby="mercredi-titre">
+    <div class="cartouche cartouche--rouge mercredi__plaque">
+      <h2 id="mercredi-titre" class="h3">{mercrediTitre}</h2>
+      <p>{mercrediDesc}. Prix communiqué à la réservation.</p>
+      <a class="bouton bouton--creme" href={telLien}>Réserver un mercredi<span class="sr"> au {telAffiche}</span></a>
+    </div>
+  </section>
+
+  <section id="emporter" class="emporter fond-nuit" aria-labelledby="emporter-titre">
+    <div class="wrap emporter__grille">
+      <div>
+        <h2 id="emporter-titre" class="h2">La maison s’emporte aussi</h2>
+        <ul class="emporter__boxes">
+          {boxes.map((x) => (<li><span class="emporter__nom">{x.nom}</span><span class="emporter__prix">{x.prix}</span><span class="emporter__note">{x.pour}, {x.note.toLowerCase()}</span></li>))}
+        </ul>
+        <h3 class="h3 emporter__hebdo">{hebdo}</h3>
+        <p class="emporter__regle">Sur commande, 24 h à l’avance. Exemple d’une semaine :</p>
+        <ul class="emporter__plats">
+          {traiteur.plats.map((p) => (<li><b>{p.nom}</b> · {p.description}</li>))}
+        </ul>
+      </div>
+      <figure class="emporter__photo">
+        <Picture src={boites} alt="Barquettes à emporter, lapins jaunes et lard" widths={[420, 630]} sizes="(max-width: 767px) 80vw, 30vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </figure>
+    </div>
+  </section>
+
+  <Invitation titre="Une table, quelques bougies" texte="Toutes les formules se réservent : le chef prépare votre venue." href={telLien} libelle="Appeler pour réserver" />
+</Base>

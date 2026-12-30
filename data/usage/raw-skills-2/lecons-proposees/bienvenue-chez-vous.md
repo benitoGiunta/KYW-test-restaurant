@@ -1,0 +1,1 @@
+- 30/12/2026 (raw-skills phase 1) : la copie des skills du harnais dans ~/.claude/skills et le téléchargement du socle D (curl codeload) sont refusés par le mode auto ; prévoir leur installation hors agent (environnement) ou autoriser la lecture directe de agents/variante-raw-skills/skills/ dans commun.md.

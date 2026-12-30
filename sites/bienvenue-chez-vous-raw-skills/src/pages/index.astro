@@ -1,0 +1,71 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Potence from '../components/Potence.astro';
+import Volute from '../components/Volute.astro';
+import Invitation from '../components/Invitation.astro';
+import { telLien, telAffiche, saveurs, saveursTitre, saveursMois, formules, citation, chef } from '../data';
+import stJacques from '../assets/19-saint-jacques-sauce-verte.jpg';
+import canard from '../assets/14-canard-betterave.jpg';
+import smiley from '../assets/18-dessert-smiley-fraise.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const auteur = citation.source.replace(/^Trouve Ton Resto,\s*/, '').replace(/,.*$/, '');
+---
+<Base title="Bienvenue chez vous · Table de chef, rue Pépin à Namur" description="Une table de chef à l’étage d’une maison de maître, rue Pépin à Namur : un repas en escales, sur réservation. Fine cuisine et créativité depuis 2002." page="accueil">
+  <section class="scene" aria-labelledby="titre">
+    <Potence class="scene__potence" />
+    <div class="scene__enseigne pendu">
+      <span class="cartouche cartouche--rouge scene__plaque"><span class="logo" role="img" aria-label="Bienvenue chez vous… fine cuisine et créativité"></span></span>
+    </div>
+    <figure class="scene__photo pendu">
+      <Picture src={stJacques} alt="Saint-Jacques snackées posées sur une sauce verte" widths={[640, 960, 1280, 1600]} sizes="(max-width: 767px) 92vw, 54vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </figure>
+    <div class="scene__texte">
+      <h1 id="titre" class="h1">Une table de chef, <span>rue Pépin à Namur</span></h1>
+      <p class="chapeau">À l’étage d’une maison de maître, quelques tables aux bougies et un repas en escales, sur réservation.</p>
+      <a class="bouton bouton--plein bouton--grand" href={telLien}>Réserver au téléphone<span class="sr"> ({telAffiche})</span></a>
+    </div>
+  </section>
+
+  <section class="escales fond-rouge" aria-labelledby="escales-titre">
+    <div class="wrap">
+      <p class="surtitre">Le Repas · {saveursTitre}, {saveursMois}</p>
+      <h2 id="escales-titre" class="h2">Six escales, midi et soir</h2>
+      <ol class="escales__liste">
+        {saveurs.plats.map((p, i) => (
+          <li><Volute n={i + 1} /><span class="escales__nom">{p.nom}</span><span class="escales__desc">{p.description.split(' ; ')[0]}</span></li>
+        ))}
+      </ol>
+      <ul class="plaques" aria-label="Les formules">
+        {formules.map((f) => (
+          <li class="plaque pendu"><span class="cartouche cartouche--creme"><span class="plaque__titre">{f.titre}</span><span class="plaque__prix">{f.prix}</span><span class="plaque__quand">{f.quand}</span></span></li>
+        ))}
+      </ul>
+      <p class="escales__suite"><a class="lien" href={`${b}carte/`}>Lire toute la carte et les accords</a></p>
+    </div>
+  </section>
+
+  <figure class="large">
+    <Picture src={canard} alt="Magret en tranches, betterave rose et framboise" widths={[800, 1200, 1600]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+    <figcaption>Magret, betterave rose et framboise : la cuisine française à base classique, vue par le chef.</figcaption>
+  </figure>
+
+  <section class="seul fond-nuit" aria-labelledby="seul-titre">
+    <div class="wrap seul__grille">
+      <blockquote class="citation">
+        <p>« {citation.texte} »</p>
+        <footer>{auteur}, sur Trouve Ton Resto</footer>
+      </blockquote>
+      <div class="seul__texte">
+        <h2 id="seul-titre" class="h3">{chef}, en cuisine, en salle et en cave</h2>
+        <p>Le chef-patron reçoit lui-même chaque table. Les desserts graphiques font partie de la signature de la maison.</p>
+        <a class="lien lien--clair" href={`${b}maison/`}>L’histoire de la maison</a>
+      </div>
+      <figure class="seul__photo">
+        <Picture src={smiley} alt="Dessert smiley rose aux fraises" widths={[400, 780]} sizes="(max-width: 767px) 70vw, 26vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </figure>
+    </div>
+  </section>
+
+  <Invitation titre="Le menu n’est pas dévoilé" texte="Réservez votre table : le chef compose le voyage du jour." href={`${b}carte/`} libelle="Voir les formules" />
+</Base>

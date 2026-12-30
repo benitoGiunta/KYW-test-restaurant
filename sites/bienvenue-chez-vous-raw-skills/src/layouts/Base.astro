@@ -1,0 +1,131 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, baseline, telAffiche, telLien, instagram, facebook, tiktok, adresse, commune, horairesLigne, horaires } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; ogAlt?: string }
+const { title, description, page, ogAlt = 'L’enseigne rouge Bienvenue chez vous et des Saint-Jacques sur sauce verte' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-bienvenue.webp',
+  'public/fonts/instrument-serif-400-italic.woff2', 'public/fonts/figtree-var.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const dayOfWeek: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  slogan: baseline,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Cuisine française créative',
+  telephone: telLien.replace('tel:', ''),
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: R.adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  acceptsReservations: true,
+  foundingDate: '2002',
+  sameAs: [instagram, facebook, tiktok].filter(Boolean),
+  image: og,
+  openingHoursSpecification: horaires.flatMap((j) => j.services.map((s) => {
+    const [opens, closes] = s.brut.split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: dayOfWeek[j.jour], opens, closes };
+  })),
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta name="theme-color" content="#b83024" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/instrument-serif-400-italic.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/figtree-var.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={`
+    @font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(${b}fonts/instrument-serif-400-italic.woff2) format('woff2')}
+    @font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:swap;src:url(${b}fonts/figtree-var.woff2) format('woff2')}
+    :root{--logo:url(${b}logo-bienvenue.webp)}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <slot name="head" />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo cartouche" href={b} aria-label={`${nom}, accueil`}><span class="logo" aria-hidden="true"></span></a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telLien}>Réserver<span class="sr"> au téléphone, {telAffiche}</span></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied" aria-label="Coordonnées du restaurant">
+    <div class="pied__grille">
+      <div class="pied__bloc">
+        <span class="logo pied__logo" role="img" aria-label={nom}></span>
+        <p>{baseline}</p>
+        <p>{adresse}<br />{commune}</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Heures</p>
+        <p>{horairesLigne}. <a href={`${b}infos/`}>Horaires détaillés</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Réserver</p>
+        <p><a class="nowrap" href={telLien}>{telAffiche}</a></p>
+        <ul class="pied__reseaux">
+          {instagram && <li><a href={instagram} rel="noopener" target="_blank">Instagram<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+          {facebook && <li><a href={facebook} rel="noopener" target="_blank">Facebook<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+          {tiktok && <li><a href={tiktok} rel="noopener" target="_blank">TikTok<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+        </ul>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages du site">
+        <p class="pied__titre">Pages</p>
+        <ul>
+          <li><a href={b}>Accueil</a></li>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+</body>
+</html>

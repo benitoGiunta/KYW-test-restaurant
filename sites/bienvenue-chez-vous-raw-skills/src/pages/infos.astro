@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Potence from '../components/Potence.astro';
+import Invitation from '../components/Invitation.astro';
+import { adresse, commune, telAffiche, telLien, horaires, instagram, facebook, tiktok, R } from '../data';
+import facade from '../assets/07-facade.jpg';
+import enseigne from '../assets/17-enseigne.jpg';
+const carto = `https://www.openstreetmap.org/?mlat=${R.geo.lat}&mlon=${R.geo.lon}#map=18/${R.geo.lat}/${R.geo.lon}`;
+const maj = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<Base title="Infos pratiques · Bienvenue chez vous, rue Pépin 33 à Namur" description="Horaires, adresse, accès et réservation de Bienvenue chez vous, rue Pépin 33, 5000 Namur. Fermé le dimanche et le lundi." page="infos">
+  <section class="ouverture ouverture--infos" aria-labelledby="titre">
+    <figure class="ouverture__fond">
+      <Picture src={facade} alt="Façade de la maison de maître, rue Pépin" widths={[800, 1200, 1600]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </figure>
+    <div class="ouverture__texte">
+      <h1 id="titre" class="cartouche cartouche--rouge h1-page">Rue Pépin 33, au premier étage</h1>
+      <p class="adresse-grande">{adresse}, {commune}</p>
+    </div>
+  </section>
+
+  <section class="horaires wrap" aria-labelledby="horaires-titre">
+    <h2 id="horaires-titre" class="h2">Midi et soir, du mardi au samedi</h2>
+    <table class="horaires__table">
+      <caption class="sr">Horaires d’ouverture par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((j) => (
+          <tr class:list={[j.ferme && 'ferme']}>
+            <th scope="row">{maj(j.jour)}</th>
+            {j.ferme ? <td colspan="2">Fermé</td> : j.services.map((s) => <td>{s.de} – {s.a}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="horaires__note">Uniquement sur réservation. Le mercredi soir, repas à prix réduit hors jours fériés.</p>
+  </section>
+
+  <section class="acces fond-rouge" aria-labelledby="acces-titre">
+    <div class="wrap acces__grille">
+      <div class="acces__plan">
+        <svg viewBox="0 0 520 380" role="img" aria-labelledby="plan-titre">
+          <title id="plan-titre">Plan stylisé : la maison au numéro 33 de la rue Pépin, à Namur</title>
+          <g class="plan__rues"><path d="M-10 250 L530 170" /><path d="M150 -10 L210 390" /><path d="M380 -10 L420 390" /></g>
+          <text class="plan__nom" x="40" y="236" transform="rotate(-8.5 40 236)">Rue Pépin</text>
+          <g class="plan__point"><circle cx="300" cy="206" r="14" /><text x="300" y="176" text-anchor="middle">33</text></g>
+        </svg>
+        <a class="lien lien--clair" href={carto} rel="noopener" target="_blank">Ouvrir la carte<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <div class="acces__texte">
+        <h2 id="acces-titre" class="h2">Cherchez l’enseigne rouge</h2>
+        <p>La maison de maître du 33, rue Pépin, porte l’enseigne en fer forgé. Le restaurant est au premier étage.</p>
+        <Potence class="acces__potence" />
+        <figure class="acces__enseigne pendu">
+          <Picture src={enseigne} alt="L’enseigne rouge Bienvenue chez vous, fine cuisine et créativité, sur sa potence en fer forgé" widths={[480, 680]} sizes="(max-width: 767px) 80vw, 32vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel wrap" aria-labelledby="appel-titre">
+    <h2 id="appel-titre" class="h3">Réserver une table</h2>
+    <a class="appel__numero" href={telLien}>{telAffiche}</a>
+  </section>
+
+  <section class="reseaux wrap" aria-label="Réseaux sociaux">
+    <ul>
+      {instagram && <li><a class="cartouche cartouche--creme" href={instagram} rel="noopener" target="_blank">Instagram<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+      {facebook && <li><a class="cartouche cartouche--creme" href={facebook} rel="noopener" target="_blank">Facebook<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+      {tiktok && <li><a class="cartouche cartouche--creme" href={tiktok} rel="noopener" target="_blank">TikTok<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet)</span></a></li>}
+    </ul>
+  </section>
+
+  <Invitation titre="Suivez les escales du mois" texte="Les créations de saison, en images." href={instagram} libelle="Voir Instagram" externe />
+</Base>
