@@ -12,7 +12,7 @@ function plat(p: { nom: string; prix: string }) {
     ? pieces(p.prix)
         .split('/')
         .map((x) => x.trim().replace(/(\d+(?:[.,]\d+)?)$/, (m) => euro(m)))
-        .join(' · ')
+        .join('\n')
     : '';
   return { nom: tete, garniture: reste.join(', '), prix, brut: p.nom };
 }

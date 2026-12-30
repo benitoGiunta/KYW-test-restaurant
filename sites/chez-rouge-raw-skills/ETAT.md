@@ -1,4 +1,4 @@
-# ETAT · Chez Rouge raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · Chez Rouge raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait en phase 1 (inchangé)
 DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; pages accueil, carte, maison, infos, 404 ; données lues depuis `donnees.json` ; livraison R19 (og 1200×630, favicons, canonical, JSON-LD, noindex, polices 39,9 Ko) ; `verifier-livraison.mjs`.
@@ -17,12 +17,11 @@ DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; pages accueil, carte, maison, infos,
 - **R22** : aucun débordement à 360, 390, 768, 1280 et 1440 sur les 5 pages.
 - Build OK (`scripts/q.sh chez-rouge-raw-skills-build node scripts/build-site.mjs sites/chez-rouge-raw-skills`) ; `verifier-livraison.mjs` OK.
 
-## Reste (phase 3)
-- Contrôle section C complet (captures 1440 / 390 de chaque page par l'agent captures), CONTROLE.md R1 à R22, relecture R20.
-- Vérifier sur captures : premier écran mobile de l'accueil (photo 58svh + h1 sur 3 lignes, CTA à 770 px : juste), rendu des feuilles « non posées » sur les captures pleine page (décalées de 2,5 rem et droites tant qu'elles ne sont pas entrées dans l'écran : si l'agent captures ne défile pas, elles paraissent droites).
-- R15 : boissons développées à l'accueil ET sur la carte (noté en phase 1) : garder une seule version développée.
-- Désormais 2 boutons « Réserver une table » sur l'accueil (héros + fin) : conforme (un par écran), à confirmer en relecture.
-- `pnpm index` et publication : par la session de lot.
+## Fait en phase 3
+QA terminée : CONTROLE.md, RAPPORT.md, corrections (ouverture accueil, prix sur deux lignes, coupures, h1 intérieurs, sizes, apostrophes, R15), build final OK.
+
+## Reste
+`pnpm index` et publication (session de lot). Écart R8 (7 tailles).
 
 ## Décisions et hypothèses (phase 2)
 - Pas de GSAP ni de bibliothèque : CSS (keyframes, transitions sur `translate` / `rotate` / `scale`) + 50 lignes de TS vanilla ; aucune dépendance ajoutée.
