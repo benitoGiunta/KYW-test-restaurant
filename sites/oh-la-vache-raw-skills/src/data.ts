@@ -56,7 +56,27 @@ export const horairesLigne = groupes
   .join(' · ');
 export const groupesHoraires = groupes;
 
-// Carte : 226 lignes, regroupées en 5 familles (R11 : plus de 60 lignes).
+// Conditions imprimées sur la carte (images carte/, pages 2 à 8 et 12).
+const PLATS = 'Accompagnés de frites et crudités, ou au choix : croquettes, purée, pâtes, riz ou pommes grenailles au four. Gratin dauphinois +4 €.';
+const EN_PLAT = 'Toutes les entrées peuvent être servies en plat, avec un supplément de 4 € (frites et crudités).';
+const conditions: Record<string, string> = {
+  'Entrées froides': EN_PLAT,
+  'Entrées chaudes': EN_PLAT,
+  'Nos plats': PLATS,
+  'Nos escalopes': `${PLATS} Légumes chauds +6,50 €, frites +2,90 €.`,
+  'Spécialités fondues, pierrades de bœuf et raclette': 'Suppléments : fromage pour fondue ou raclette 12 € par personne, pommes grenailles au four 2,90 €, charcuterie 6 €.',
+  'Glaces': 'Supplément vodka : 4,90 €.',
+  'Apéritifs': 'Supplément soft 3,20 €, jus 1,60 €.',
+  'Limonades et softs': 'Supplément sirop : 0,60 €.',
+};
+export const bonASavoir = [
+  PLATS,
+  'Un seul paiement par table est accepté.',
+  'Un supplément de 0,90 € est demandé pour les doggy bags.',
+  'Allergènes : demandez-nous tout renseignement.',
+];
+
+// Carte : regroupées en 5 familles (R11 : plus de 60 lignes).
 type Plat = { nom: string; description: string | null; prix: string | null };
 type Rubrique = { categorie: string; plats: Plat[] };
 const carte = R.carte as Rubrique[];
@@ -80,7 +100,7 @@ export const carteFamilles = familles.map((f) => ({
     const r = carte.find((x) => x.categorie === c);
     if (!r) throw new Error(`Rubrique absente de donnees.json : ${c}`);
     vus.add(c);
-    return { id: c.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), titre: titreRubrique(c), note: noteRubrique(c), plats: r.plats };
+    return { id: c.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), titre: titreRubrique(c), note: noteRubrique(c), condition: conditions[c] ?? null, plats: r.plats };
   }),
 }));
 const oublis = carte.filter((c) => !vus.has(c.categorie));
