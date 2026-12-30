@@ -1,4 +1,4 @@
-# ETAT — pizzeria-de-boninne · raw-skills · construction phase 2 (30/12/2026)
+# ETAT — pizzeria-de-boninne · raw-skills · construction phase 3 (30/12/2026)
 
 ## Fait (phase 1)
 - Skills du harnais + Refero, web-typography, DESIGN.md (lint 0/0, export CSS).
@@ -21,10 +21,12 @@
 - **R19** : `verifier-livraison.mjs` contrôle aussi les dimensions réelles d'og.png (1200×630). OK, polices 45 Ko.
 - Build OK : `scripts/q.sh pizzeria-de-boninne-raw-skills-build node scripts/build-site.mjs sites/pizzeria-de-boninne-raw-skills`.
 
-## Reste (phase 3)
-- QA navigateur complète (agent captures), `CONTROLE.md` R1–R22 avec preuves, relecture R20.
-- À regarder : à 1440, le h1 de l'accueil chevauche les rinceaux (choix de la phase 1, marge négative) ; lisible, à juger en R20. Hauteur de la carte en mobile < 6 000 px (R11) : CTA final mesuré à 7 067 px (première famille ouverte, à mesurer avec les familles fermées). LCP de l'accueil avec l'entrée animée (le h1 démarre à opacité 0 pendant 320 ms).
-- Les révélations au défilement démarrent à opacité 0,2 ou 0,35, jamais 0 : une capture pleine page les montre posées.
+## Fait (phase 3)
+- QA R1 à R22 (`CONTROLE.md`), corrections, `RAPPORT.md`, build et contrôle de livraison OK.
+
+## Reste
+- Publication et `pnpm index` (hors de cette passe).
+- Facultatif : remesurer LCP et axe après les corrections ; photos réelles du client.
 
 ## Décisions et hypothèses
 - Carte publiée = carte sur place ; les tarifs à emporter ne sont pas affichés.

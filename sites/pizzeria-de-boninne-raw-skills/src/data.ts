@@ -35,7 +35,7 @@ const h = R.horaires;
 const ouverts = ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as const;
 export const horairesIdentiques = ouverts.every((j) => h[j] === h.mardi);
 const fr = (plage: string) =>
-  plage.split(',').map((p) => p.trim().replace(/(\d{2}):(\d{2})/g, (_, a, b) => `${+a} h${b === '00' ? '' : ' ' + b}`).replace('-', ' – ')).join(' et ');
+  plage.split(',').map((p) => p.trim().replace(/(\d{2}):(\d{2})/g, (_, a, b) => `${+a}\u00a0h${b === '00' ? '' : '\u00a0' + b}`).replace('-', '\u00a0– ')).join(' et ');
 export const plages = fr(h.mardi);
 export const horairesPhrase = `Du mardi au samedi, ${plages}.`;
 export const fermeture = 'Fermé le dimanche et le lundi.';

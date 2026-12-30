@@ -8,20 +8,20 @@ import { FLECHE } from '../lib/fleche';
 import { familles, nbPlats, vedette, signatures, telLien, telAffiche, canette } from '../data';
 const romains = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const creeTa = familles.find((f) => f.id === 'enfants-et-a-cotes')!.plats.filter((p) => p.nom.startsWith('Crée ta pizza'));
-const supplements = creeTa[0].description.split(',').map((s) => s.trim());
+const supplements = creeTa[0].description.split(',').map((s) => s.trim().replace(/(\d+)\.(\d{2})/g, '$1,$2').replace(/\+(?=\d)/g, '+\u00a0').replace(/ €/g, '\u00a0€'));
 ---
 <Base title="La carte · La Dolce Vita Boninne" description={`La carte sur place de La Dolce Vita à Boninne : ${nbPlats} plats et boissons, pizzas au feu de bois, pâtes, gratinés, viandes et salades d’été, avec leurs prix.`} page="carte">
   <section class="roue" aria-labelledby="titre">
     <div class="roue__texte">
       <p class="etiquette">Carte sur place · {nbPlats} lignes</p>
       <h1 id="titre" class="affiche affiche--carte vt-titre">La carte, part par part</h1>
-      <p class="chapeau">Dix familles, des pizzas au feu de bois jusqu’aux bières. Ouvrez celle qui vous tente.</p>
+      <p class="chapeau">Neuf familles, des pizzas au feu de bois jusqu’aux bières. Ouvrez celle qui vous tente.</p>
     </div>
     <Medaillon taille={420} class="roue__med" transition="medaillon">
       <span class="roue__aiguille" aria-hidden="true"></span>
       <ol class="roue__parts">
         {familles.slice(0, 8).map((f, i) => (
-          <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{f.titre}</span></a></li>
+          <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{i === 7 ? 'Boissons' : f.titre}</span></a></li>
         ))}
       </ol>
     </Medaillon>
@@ -128,6 +128,8 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim());
       const cible = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
       if (cible instanceof HTMLDetailsElement) cible.open = true;
     };
+    // Mobile : familles fermées à l'ouverture (R11) ; sans JS, la première reste ouverte.
+    if (matchMedia('(max-width: 700px)').matches) document.querySelector<HTMLDetailsElement>('.famille')?.removeAttribute('open');
     ouvrir(location.hash);
     addEventListener('hashchange', () => ouvrir(location.hash));
     document.querySelectorAll<HTMLAnchorElement>('.roue__parts a, .index__lien').forEach((a) => a.addEventListener('click', () => ouvrir(a.hash)));
