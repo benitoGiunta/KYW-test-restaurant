@@ -77,7 +77,8 @@ Produire un message de lancement : `python3 scripts/message-lancement.py <campag
 | `test-2` | suite du lot 2 : les 8 restaurants non lancés en test-1, mode figé, arrêt à tout fini ou 26 % de la limite hebdomadaire | développement A7, correction A5 | terminée (8 restaurants, `data/usage/test-2/BILAN.md`) |
 | `test-3` | lot 6 de la base KYN : 30 restaurants avec un vrai site (refonte), mode figé, arrêt à tout fini, limite hebdomadaire ou 27/11 10:55 UTC | développement A7, correction A5 | terminée (30/30 publiés le 01/12) |
 | `test-4` | lot 7 de la base KYN : 15 restaurants avec un site, jamais dans un lot (8 à site confirmé, 3 à site à confirmer, 4 cas douteux à décider au go), mode figé, seuil hebdo 0,75 | développement A7, correction A5.1 | préparée le 03/12/2026, non lancée (attend le go : `session-mere`, `heure-limite`) |
-| `raw-skills-1` | 4e variante raw-skills (approche 9) ajoutée aux 8 restaurants du lot 2 suite, raw-skills seule, mode figé, seuil hebdo 0,9 | développement A9 (raw-skills), correction A6 | lancée le 27/12/2026 |
+| `raw-skills-1` | 4e variante raw-skills (approche 9) ajoutée aux 8 restaurants du lot 2 suite, raw-skills seule, mode figé, seuil hebdo 0,9 | développement A9 (raw-skills), correction A6 | terminée (8/8 publiés, `data/usage/raw-skills-1/BILAN.md`) |
+| `raw-skills-2` | variante raw-skills ajoutée aux 30 restaurants du lot 6 (test-3), raw-skills seule, mode figé, seuil hebdo 0,9 (pause à 0,87 jusqu'à la remise à zéro du 01/01 15:00 UTC), heure limite 02/01 23:00 UTC | développement A9 (raw-skills), correction A6 | lancée le 30/12/2026 |
 
 ## Démarrer une campagne depuis une nouvelle conversation
 
