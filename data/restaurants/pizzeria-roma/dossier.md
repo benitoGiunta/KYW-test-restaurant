@@ -9,7 +9,7 @@ Sources : site actuel pizzeriaroma.be (capture et PDF du 01/12/2026), Rankeat, R
 - Réservation : aucun outil (formulaire de contact + téléphone). Une seule langue (français).
 
 ## Photos
-11 fichiers dans `photos/` (logo, 3 plats de pizza, 3 plats cuisinés, planche, 2 vues de salle, camionnettes) : voir `photos/index.json`. Façade et flyer seulement en 400 px (non retenus). Facebook et Instagram inaccessibles (connexion requise). Moins de 20 mais exploitables ; plats corrects, salle moyenne.
+11 fichiers dans `photos/` (logo, 3 plats de pizza, 3 plats cuisinés, planche, 2 vues de salle, camionnettes) : voir `photos/index.json`. Façade et flyer seulement en 400 px (non retenus). Facebook et Instagram inaccessibles (connexion requise). Marges blanches incrustées retirées le 30/12/2026 (photos 03, 05 à 09) ; la photo 07 reste très penchée. Moins de 20 mais exploitables ; plats corrects, salle moyenne.
 
 ## Identité
 - Nom : Pizzeria Roma (Pizzeria Roma SRL, BCE 0887203570, site). Baseline : « Pizzeria dans le centre de Namur ».
@@ -21,6 +21,7 @@ Sources : site actuel pizzeriaroma.be (capture et PDF du 01/12/2026), Rankeat, R
 
 ## Pratique
 - Adresse : Rue Général Michel 23, 5000 Namur (site, pied de contact). Tél. +32 81 73 49 38. E-mail : inconnu sur le site.
+- GPS : 50.467423, 4.871428 (Wanderlog, 30/12/2026 ; concorde avec la rue dans OpenStreetMap).
 - Horaires (site) : lundi-vendredi 11:30-14:00 et 18:00-22:00 ; samedi 18:00-22:00 ; dimanche fermé.
 - Livraison gratuite dès 2 plats : Salzinnes, Jambes, Erpent, La Plante, Bouge, Vedrin, Champion, Beez, Saint-Servais, Belgrade, Flawinne, Boninne ; dès 3 plats : Naninne, Dave, Wépion Loyers, Émines (site). À emporter : plats prêts à l'arrivée. Parking difficile (recherche web, à confirmer).
 
@@ -29,6 +30,8 @@ Sources : site actuel pizzeriaroma.be (capture et PDF du 01/12/2026), Rankeat, R
 - Thèmes cités par la recherche web (paraphrase, non verbatim) : pizzas généreuses, pâte fine, livraison rapide ; reproches : prix, présentation, un avis ancien sur une livraison ratée.
 - Rankeat : texte « généré par IA, en attente de validation » : ne pas s'y fier pour les plats signatures.
 
+- Vérification du 30/12/2026 : Wanderlog affiche Google 4,1 sur 257 avis et Tripadvisor 3,3 sur 15 (à confirmer) ; aucun avis verbatim accessible, `extraits_avis` reste vide.
+
 ## Réseaux
 Facebook /pizzeriaromanamur et Instagram /pizzeriaromanamur (liens du pied). Abonnés, fréquence, dernier post : inconnu (login requis).
 
@@ -36,10 +39,10 @@ Facebook /pizzeriaromanamur et Instagram /pizzeriaromanamur (liens du pied). Abo
 Aucune trouvée. Récompenses : aucune.
 
 ## Concurrence
-Non recherchée (budget sobriété) : inconnu. Rankeat classe Roma 23e sur 26 pizzerias de Namur (à confirmer).
+Autres adresses italiennes de l'agglomération présentes dans `data/restaurants.json` (segment à confirmer, proximité non vérifiée) : Pizzeria Treviglio, rue Georges Emmanuel 3, 5020 (italien, pizzas au feu de bois) ; Pizzeria Doria, Fond de Malonne 66, 5020 (pizzas, pâtes, paninis) ; Le Napoli, avenue du Bourgmestre Jean Materne 55, 5100 (type non renseigné). Rankeat classe Roma 23e sur 26 pizzerias de Namur (à confirmer).
 
 ## Ce qui manque
-GPS, e-mail vérifié, avis verbatim, abonnés, équipe, nombre de couverts, terrasse, fournisseurs, concurrents, photos de façade en grand format.
+E-mail vérifié, avis verbatim, abonnés, équipe, nombre de couverts, terrasse, fournisseurs, photos de façade en grand format.
 
 ## Matière à site
 1. La Pizzeria Roma est installée au centre de Namur, Rue Général Michel 23.

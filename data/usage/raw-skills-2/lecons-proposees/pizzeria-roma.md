@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client (pizzeria-roma) : les photos des sites E-net Business ont des marges blanches incrustées (parfois obliques) que les dimensions d'index.json ne montrent pas ; regarder la planche et rogner les bords blancs avant de livrer.
