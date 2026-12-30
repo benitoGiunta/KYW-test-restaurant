@@ -31,10 +31,10 @@ const fermes = jours.filter((j) => !services(j).length);
 const memes = ouverts.every((j) => services(j).join() === services(ouverts[0]).join());
 // R15 : jours identiques → une phrase (le tableau ne sert que si les jours diffèrent).
 export const horairesPhrase = memes
-  ? `Du ${ouverts[0]} au ${ouverts[ouverts.length - 1]}, ${services(ouverts[0]).join(' et ')}. Fermé ${fermes.slice().reverse().join(' et ')}.`
+  ? `Du ${ouverts[0]} au ${ouverts[ouverts.length - 1]}, ${services(ouverts[0]).join(' et ')}. Fermé ${fermes.slice().reverse().join(' et ')}. Jours fériés : service du soir uniquement.`
   : ouverts.map((j) => `${j} : ${services(j).join(', ')}`).join(' ; ');
 export const horairesLigne = memes
-  ? `Mar.–sam. · ${services(ouverts[0]).join(' / ')}`
+  ? `Mar.–sam. · ${services(ouverts[0]).join(' / ')} · fériés : soir seulement`
   : horairesPhrase;
 export const horairesSchema = ouverts.flatMap((j) =>
   (d.horaires[j] as string).split(',').map((p) => {
@@ -59,5 +59,5 @@ export const formules = (d.menus as any[])
   .filter((m) => !/no[eë]l/i.test(m.nom))
   .map((m) => ({ nom: propre(m.nom), prix: propre(m.prix), description: propre(m.description.replace(/\s*\(page[^)]*\)/g, '').replace(/\s*;\s*détail.*$/, '')) }));
 
-export const avis = (d.extraits_avis as any[]).map((a) => ({ texte: propre(a.texte), auteur: propre(a.source.replace(/.*auteur : /, '').replace(/\)$/, '')), date: a.date }));
+export const avis = (d.extraits_avis as any[]).map((a) => ({ texte: propre(a.texte).replace(/^L accueil les repas/, 'L’accueil, les repas'), auteur: propre(a.source.replace(/.*auteur : /, '').replace(/\)$/, '')), date: a.date }));
 export const valeurs: string[] = (d.valeurs as string[]).map((v) => propre(v.replace(/\s*\([^)]*\)/g, '')));

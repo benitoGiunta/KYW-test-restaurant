@@ -115,7 +115,7 @@ Traitement commun des petites photos : légère désaturation chaude + grain, fo
 - R8 Do : deux voix ; > 100 px une fois par page.
 - R9 Do : ardoise / lin alternés, accent bordeaux, poussière de craie.
 - R10 (phase 2) : entrée, révélation au trait de craie, interaction « effacer l'ardoise », transition à élément partagé (titre) ; tout coupé en reduced-motion.
-- R11 Do : carte > 60 lignes → index collant, familles boissons repliées, sélection en tête, « Prix des vins affichés sur place » une fois.
+- R11 Do : carte > 60 lignes → index collant, familles boissons repliées, sélection en tête, une seule note sur les prix des vins (« Hors vin maison, les prix des vins ne figurent pas sur cette maquette »).
 - R12 Do : chaque prix connu sur sa ligne.
 - R13 Do : ≥ 3 plats réels avec prix sur l'accueil.
 - R14 Don't : statut ouvert/fermé, Noël passé, « depuis 2010 » (non sûr), note Google.
@@ -143,3 +143,10 @@ Retenus (4) :
 - O9 Contraste d'échelle des titres : la cursive à 80 px partout saturerait ; un seul effet par page.
 - O10 Côte à côte : utilisé sous forme légère pour la page coulisses seulement (bandeau b6), non compté.
 - O11 Une section par espace : les espaces photographiés sont ceux de l'ancien local.
+
+## Révision 1 (30/12/2026) : écarts décidés
+- Cursive réservée aux titres et aux numéros d'acte : noms de plats (accueil, spécialités) et grande citation en Figtree (lisibilité ; remplace « plats écrits à la craie » de O7).
+- Formules groupées « Le midi » / « Menu des Artistes », sans « Acte n » (confusion avec les actes du menu).
+- « Venir » : ardoise d'adresse sans tracé de rues (aucune géométrie au dossier).
+- Sous 760 px, en-tête non collant (166 px de chrome collant sur la carte) ; l'index des rubriques colle en haut.
+- Photos du lieu datées de l'ancienne adresse : légende sur l'accueil et la carte.

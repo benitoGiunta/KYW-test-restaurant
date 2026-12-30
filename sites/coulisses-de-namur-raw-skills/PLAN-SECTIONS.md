@@ -25,7 +25,7 @@ Motifs codés : SC scène, CA cadre d'ardoise, LT liste typographique, PT photo/
 5. AC — « Venir à Floreffe » vers infos.
 
 ## Infos (`/infos/`)
-1. PL — h1 « Rue Emile Lessire 1, Floreffe » + plan stylisé (SVG ardoise, Sambre, repère) — forme exclusive.
+1. PL — h1 « Rue Emile Lessire 1, Floreffe » + ardoise d'adresse (SVG, repère et texte, sans tracé) — forme exclusive.
 2. TB → phrase (R15 : jours identiques) : « Du mardi au samedi, 12 h – 13 h 30 et 18 h 30 – 21 h 30. Fermé dimanche et lundi. »
 3. AC — numéro en très grand (unique sur le site, R16) + Resto.be + e-mail + Facebook.
 4. Pied du restaurant puis pied KYW.

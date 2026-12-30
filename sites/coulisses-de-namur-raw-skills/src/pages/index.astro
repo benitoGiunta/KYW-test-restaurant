@@ -12,7 +12,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ceSoir = [/^Cœur de ris de veau, champignons/, /^Tartare de bœuf/, /^Gambas rôties, risotto aux champignons des bois/, /^Croquettes au fromage/].map(trouve);
 const midi = formules.filter((f) => /jour|Lunch/.test(f.nom));
 const artistes = formules.filter((f) => /Artistes/.test(f.nom));
-const romains = ['I', 'II', 'III', 'IV', 'V'];
 const [une, ...autres] = avis.filter((a) => !/lent/.test(a.texte));
 ---
 <Base titre="Les Coulisses · restaurant de saison à Floreffe" description="Les Coulisses, cuisine française de saison rue Emile Lessire à Floreffe : ris de veau, tartare au couteau, lunch du midi et Menu des Artistes. Réservation en ligne." page="accueil">
@@ -29,6 +28,7 @@ const [une, ...autres] = avis.filter((a) => !/lent/.test(a.texte));
         </div>
       </div>
       <Picture class="scene__photo-img" src={table} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1365, 2048]} sizes="(max-width: 860px) 100vw, 90vw" alt="Table dressée près d'une fenêtre : verres à vin, couverts, photophore et lampes allumées" loading="eager" fetchpriority="high" pictureAttributes={{ class: 'scene__photo' }} />
+      <p class="scene__legende">Photo : ancienne adresse, à Namur</p>
     </div>
   </section>
 
@@ -53,20 +53,24 @@ const [une, ...autres] = avis.filter((a) => !/lent/.test(a.texte));
     <div class="contenu">
       <div class="tete">
         <p class="etiquette">Formules</p>
-        <h2 id="titre-actes" class="titre">Le midi en un acte, le soir en trois ou quatre</h2>
+        <h2 id="titre-actes" class="titre">Le lunch à midi, le Menu des Artistes en trois ou quatre actes</h2>
         <Trait variante={2} />
       </div>
-      <div class="actes">
-        {[...midi, ...artistes].map((f, i) => (
-          <article class="ardoise">
-            <span class="acte">Acte {romains[i]}</span>
-            <h3>{f.nom}</h3>
-            <span class="prix">{f.prix}</span>
-            {!midi.includes(f) && <p>{f.description}</p>}
-          </article>
-        ))}
-      </div>
-      <p class="actes__note">Actes I à III : {midi[0]?.description?.replace(/^Servi/, 'servis').replace(/^servis uniquement/, 'uniquement')}.</p>
+      {[{ titre: 'Le midi', liste: midi }, { titre: 'Menu des Artistes', liste: artistes }].map((g) => (
+        <div class="groupe-formules">
+          <h3 class="etiquette">{g.titre}</h3>
+          <div class="actes">
+            {g.liste.map((f) => (
+              <article class="ardoise">
+                <h4>{f.nom}</h4>
+                <span class="prix">{f.prix}</span>
+                {!midi.includes(f) && <p>{f.description}</p>}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="actes__note">Formules du midi : {midi[0]?.description?.replace(/^Servi/, 'servies').replace(/^servies uniquement/, 'uniquement')}.</p>
     </div>
   </section>
 
