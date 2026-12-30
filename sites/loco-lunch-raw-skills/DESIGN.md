@@ -32,7 +32,6 @@ typography:
     fontFamily: Archivo Black
     fontSize: 0.9375rem
     fontWeight: 400
-    letterSpacing: 0.04em
 spacing:
   joint: 4px
   gouttiere: 24px
