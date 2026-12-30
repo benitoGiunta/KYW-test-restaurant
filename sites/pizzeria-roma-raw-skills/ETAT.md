@@ -1,26 +1,30 @@
-# ETAT : pizzeria-roma-raw-skills, phase 1 sur 3 (30/12/2026)
+# ETAT : pizzeria-roma-raw-skills, phase 2 sur 3 (30/12/2026)
 
-## Fait
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur des objets réels (gravure du Colisée du logo, plan en granit, camionnettes), choix motivé : **l'arcade du Colisée** (`photos/01-logo.jpg`).
-- `DESIGN.md` : front matter au format design.md (lint `@google/design.md` : 0 erreur, 1 avertissement `colors.neutral` orphelin, sans effet), principes, palette mesurée sur les photos (R9), deux voix Jost + Source Serif 4 (R8), 4 composants de l'objet (Arcade, Gradins, Corniche, Anneau) avec leurs pages (R1), table photo → emplacement (R5), R1 à R22 en Do's and Don'ts, « Outils raw-skills » (O7, O8, O9, O11 adapté, O12 retenus ; les autres écartés avec raison).
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page, R11 (94 lignes → repliables, filtre, sélection illustrée, index collant).
-- Site Astro statique : accueil (scène à trois étages d'arcades, pizza 02 dans l'arche centrale ; anneau 33/50 cm en proportion réelle ; 5 pizzas à l'affiche avec prix ; appel livraison), carte (94 plats, tous les prix 33 cm / maxi 50 cm sur la ligne du plat, filtre JS progressif, index en arcades collant, rubriques `<details>`, nouveautés en vedette), maison (histoire en « trois portes », valeurs réelles, salle), infos (grille horaires, anneaux de livraison dès 2 / dès 3 plats, plan stylisé, numéro géant unique), 404 de marque.
-- Données : uniquement `donnees.json` via `src/lib/donnees.mjs` (normalisation : « chaire »→« chair », « olives noire »→« noires », virgules, apostrophes, casse ; heures fr-BE).
-- R19 : contrôle dans `Base.astro` (build bloquant) + `verifier-livraison.mjs` : OK (og 1200×630 par page, favicon, apple-touch-icon, canonical, JSON-LD Restaurant, polices 43,7 Ko préchargées, noindex, mention KYW unique via `@kyw/footer`, aucun glyphe d'icône).
-- Build : `scripts/q.sh pizzeria-roma-raw-skills-build node scripts/build-site.mjs sites/pizzeria-roma-raw-skills` passe.
+## Fait en phase 1 (inchangé)
+- `DIRECTION.md` (objet directeur : arcade du Colisée du logo, `photos/01-logo.jpg`), `DESIGN.md`, `PLAN-SECTIONS.md`.
+- Site Astro statique : accueil, carte (94 plats, filtre, index en arcades collant), maison, infos, 404 de marque ; données uniquement via `src/lib/donnees.mjs`.
+- R19 : contrôle dans `Base.astro` (build bloquant) + `verifier-livraison.mjs`.
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement R10 (entrée de la scène, révélation des arches au défilement, interaction signature sur l'anneau 33/50 cm ou l'index en arcades, transition de page à élément partagé sur l'arche de tête), survols à 2 propriétés partout (vérifier pied et KYW).
-- Phase 3 : QA navigateur complète (section C de regles.md) : R3 (vides du premier écran 1440), R4 (h1 ≥ 88 px : accueil à 7,4 vw ≈ 106 px, maison 6,6 vw ≈ 95 px, infos 6,4 vw ≈ 92 px, carte 7 vw ≈ 100 px : à mesurer), R8 (un seul effet > 100 px par page : sur infos le h1 est ~92 px et le numéro ~120 px ; vérifier l'accueil et la carte), R11 hauteur mobile de la carte < 6 000 px, R17 premier écran 390×844 (arche 62 vw + h1 + CTA), R22 largeurs 390/768/1280, `CONTROLE.md` à écrire.
-- Points à surveiller : chevauchement du h1 sur l'arche (marge négative −7 rem à l'accueil, −9 rem maison, −5 rem infos) ; frise `.gradins` dessinée en dégradés radiaux (rendu à vérifier) ; anneaux de livraison imbriqués en mobile.
-- Socle D (Refero, web-typography, Modern Web Guidance, Emil Kowalski) non téléchargé en phase 1 (budget de réponses) : à installer en phase 2 pour le mouvement.
-- `pnpm index` non lancé (dist/index.html partagé avec les sessions sœurs) : à faire par la session mère.
-- Astro copie aussi les JPEG originaux non référencés dans `_astro/` (≈ 2 Mo, non servis) ; le vérificateur ne compte que les images citées par les pages.
+## Fait en phase 2
+- Skills Emil Kowalski installées au niveau utilisateur (emil-design-eng, improve-animations, choreograph, fix-layout-shift, @3ee2f06) ; courbes et durées reprises de leurs tables. Détail du mouvement : `DESIGN.md`, section « Mouvement ».
+- **Séquence d'entrée** (CSS, armée par `html.motion`) : l'arche de tête se construit de la base à la clé de voûte, les galeries de l'accueil glissent en sens contraire, puis le h1, le chapeau et les actions (écarts décroissants).
+- **Révélation au défilement liée à l'objet** : chaque arche (Arcade, portes, anneaux de livraison, arène) monte du sol une fois (IntersectionObserver dans `Base.astro`).
+- **Interaction signature** : « Mettre une autre pizza dans l'arène » (accueil) : 6 boutons-arches, prix 33 / 50 cm réels de donnees.json, disque qui se pose, annonce aria-live ; sans JS, la Margherita reste affichée.
+- **Transition de page à éléments partagés** : `@view-transition` natif (sans ClientRouter), `arche` + `titre` partagés, en-tête et barre figés, 560 ms ; titre ancien éteint avant le nouveau (pas de superposition). `pagereveal` → `html.vt` évite de rejouer l'entrée.
+- **Survols à 2 propriétés** sur tous les liens et boutons (mesure Playwright : 81 liens/boutons ; à la dernière mesure, 3 restaient à 1 propriété lue, les arches de la sélection de la carte, dont la légende change sans être lue par le script ; corrigées ensuite par une montée du lien, pas remesurées). Pied KYW non touché.
+- **R16** : menu mobile en `popover` natif (bouton « Menu », marche sans JS) ; le CTA d'en-tête disparaît sous 900 px (la barre mobile le porte) ; la barre mobile s'efface quand une action principale de la page est visible (un seul appel par écran).
+- **Reduced motion** : ni classe `motion`, ni transition de page, aucun clip-path, 0 animation (mesuré accueil et maison).
+- Contrôles (script Playwright hors dépôt, serveur arrêté) : `scrollWidth` = largeur à 1440, 390, 768, 800 puis 390 ; aucun nom de transition en double ; 0 erreur JS ; glyphes R21 = 0 ; R17 accueil 390×844 : arche 211–481, h1 572–687, CTA bas à 755 (barre masquée car le CTA est visible) ; h1 bureau : 106,6 / 100,8 / 95 / 92 / 92 px.
+- Build `scripts/q.sh pizzeria-roma-raw-skills-build node scripts/build-site.mjs sites/pizzeria-roma-raw-skills` : passe ; `verifier-livraison.mjs` : OK.
+
+## Reste (phase 3)
+- **R11 bloquant probable** : carte en mobile 390 = 8 819 px de haut à l'ouverture (seuil 6 000 px) : la première rubrique ouverte (pizzas) est trop longue ; fermer toutes les rubriques en mobile ou n'ouvrir que la sélection.
+- QA complète section C (captures 1440 / 390 de chaque page, R3, R8 : un seul effet > 100 px par page, R20, CONTROLE.md à écrire).
+- Vérifier la transition de page image par image (Chromium récent requis pour `@view-transition` cross-document) et la frise `.gradins` animée.
+- Maison 390 : arche de tête à 528–995 px (sous le pli) ; le CTA du premier écran est la barre mobile : à juger sur capture.
+- `pnpm index` non lancé (session mère). `public/kyw/` non suivi : généré par le build, laissé tel quel.
 
 ## Décisions
-- Héros accueil : 02-pizza-capricciosa (R6 produit principal) bien que rang 3 en qualité ; la meilleure photo (04 carpaccio, 1536 px) va au plus grand emplacement de la carte. 07-salle-entree écartée (très penchée).
-- Pas de frise datée sur la maison (moins de 3 dates réelles) : séquence en trois portes sans dates hormis 2003.
-- Aucun statut ouvert/fermé (pas de jours fériés dans les données, R14) ; dates de la nouveauté Salsiccia (09/11 au 22/11/2026, expirées) non affichées, la mention « Nouveauté » vient du champ `nouveaute` de donnees.json.
-- Réservation : lien vers le formulaire du site actuel (`reservation.url`), signalé externe ; action principale = Commander par téléphone (activité de livraison).
-- Notes Google / Tripadvisor non affichées (marquées « à confirmer », `null` côté site).
-- Plan stylisé sans rues inventées : ellipse de l'arène + repère + lien Google Maps sur les coordonnées GPS.
+- Transition native `@view-transition` plutôt qu'Astro ClientRouter : aucune dépendance, aucune modification du routage, repli instantané sur les navigateurs sans support.
+- Entrée en CSS pur (`animation-fill-mode: backwards`) : rien n'est masqué après l'animation, les survols restent libres.
+- Pas d'échelonnement sur les 94 plats ni sur le menu mobile (listes à haute fréquence, règle choreograph).

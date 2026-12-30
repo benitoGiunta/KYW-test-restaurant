@@ -68,6 +68,18 @@ const liens = [
   <link rel="preload" href={`${base}fonts/jost.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/source-serif.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    // R10 : le mouvement ne s'arme que sans reduced-motion ; filet si le module ne s'exécute pas.
+    (function () {
+      var d = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        d.classList.add('motion');
+        setTimeout(function () { if (!window.romaMouvement) d.classList.remove('motion'); }, 2500);
+      }
+      // Navigation avec transition de page : l'élément partagé suffit, pas de séquence d'entrée en plus.
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('vt'); });
+    })();
+  </script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 </head>
 <body data-page={page}>
@@ -80,6 +92,13 @@ const liens = [
       {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
     </nav>
     <a class="bouton bouton--plein entete__cta" href={telHref}>Commander<span class="masque-mobile">&nbsp;au {telLocal}</span></a>
+    <button class="entete__menu" type="button" popovertarget="menu-mobile">Menu</button>
+    <div id="menu-mobile" class="menu-mobile" popover>
+      <nav aria-label="Pages (mobile)">
+        <a href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a>
+        {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+    </div>
   </header>
   <main id="contenu">
     <slot />
@@ -113,5 +132,30 @@ const liens = [
   <nav class="barre-mobile" aria-label="Commander">
     <a class="bouton bouton--plein" href={telHref}>Commander au {telLocal}</a>
   </nav>
+  <script>
+    // R10 : révélation des arches au défilement (une fois), R16 : la barre mobile s'efface quand l'action de l'écran est visible.
+    (window as any).romaMouvement = true;
+    if (document.documentElement.classList.contains('motion')) {
+      const io = new IntersectionObserver((entrees) => {
+        // Arches entrées ensemble : écarts décroissants (0, 90, 160, 210 ms), jamais un métronome.
+        let k = 0;
+        for (const e of entrees) if (e.isIntersecting) {
+          (e.target as HTMLElement).style.setProperty('--retard', `${[0, 90, 160, 210, 250][Math.min(k++, 4)]}ms`);
+          e.target.classList.add('vue'); io.unobserve(e.target);
+        }
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.arcade:not(.arcade--tete), .porte, .anneaux__cercle, .anneau').forEach((c) => io.observe(c));
+    }
+    const barre = document.querySelector('.barre-mobile');
+    const ctas = document.querySelectorAll('main [data-cta-principal]');
+    if (barre && ctas.length) {
+      const visibles = new Set<Element>();
+      const obs = new IntersectionObserver((entrees) => {
+        for (const e of entrees) { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); }
+        barre.classList.toggle('barre-mobile--cachee', visibles.size > 0);
+      });
+      ctas.forEach((c) => obs.observe(c));
+    }
+  </script>
 </body>
 </html>

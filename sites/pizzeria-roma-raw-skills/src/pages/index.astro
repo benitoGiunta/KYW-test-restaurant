@@ -9,6 +9,8 @@ import { plat, telHref, telLocal, nbPlats, livraison } from '../lib/donnees.mjs'
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const margherita = plat('Margherita');
 const affiche = ['Mortadella', 'Salsiccia', 'Colosseo', 'Roma', 'Burrata à l’huile de truffe'].map(plat).filter(Boolean);
+// Interaction signature (R10) : l'arène compare les deux tailles d'une pizza réelle, prix de donnees.json.
+const choix = [margherita, ...affiche].filter((p) => p?.p33 && p?.p50);
 ---
 <Base titre="Pizzeria Roma, pizzas et pâtes au centre de Namur" description="La pizzeria du Colisée, rue Général Michel à Namur : pizzas 33 et 50 cm, pâtes fraîches, sur place, à emporter ou livrées gratuitement dès 2 plats." og="accueil" page="accueil">
   <section class="scene" aria-labelledby="titre-accueil">
@@ -33,10 +35,17 @@ const affiche = ['Mortadella', 'Salsiccia', 'Colosseo', 'Roma', 'Burrata à l’
       <p class="etiquette">Deux tailles pour chaque pizza</p>
       <h2 id="titre-arene" class="titre">Une pizza pour soi, ou une arène pour la tablée</h2>
       <p>Chaque pizza existe en 33 cm et en maxi 50 cm. La Margherita ouvre la carte, tomate et mozzarella.</p>
+      <div class="arene__choix" data-arene-choix hidden>
+        <p class="etiquette" id="titre-choix">Mettre une autre pizza dans l’arène</p>
+        <div class="choix" role="group" aria-labelledby="titre-choix">
+          {choix.map((p, i) => <button type="button" class="choix__bouton" aria-pressed={i === 0 ? 'true' : 'false'} data-nom={p.nom} data-p33={p.p33} data-p50={p.p50}>{p.nom}</button>)}
+        </div>
+        <p class="sr-only" aria-live="polite" data-arene-annonce></p>
+      </div>
     </div>
-    <div class="anneau" role="img" aria-label={`Comparaison à l’échelle : 33 cm à ${margherita?.p33}, maxi 50 cm à ${margherita?.p50}`}>
-      <div class="anneau__cercle anneau__cercle--50"><span class="anneau__mesure">50 cm</span><span class="anneau__prix">{margherita?.p50}</span></div>
-      <div class="anneau__cercle anneau__cercle--33"><span class="anneau__mesure">33 cm</span><span class="anneau__prix">{margherita?.p33}</span></div>
+    <div class="anneau" role="img" data-arene aria-label={`Margherita, comparaison à l’échelle : 33 cm à ${margherita?.p33}, maxi 50 cm à ${margherita?.p50}`}>
+      <div class="anneau__cercle anneau__cercle--50"><span class="anneau__mesure">50 cm</span><span class="anneau__prix" data-prix="p50">{margherita?.p50}</span><span class="anneau__nom" data-arene-nom>Margherita</span></div>
+      <div class="anneau__cercle anneau__cercle--33"><span class="anneau__mesure">33 cm</span><span class="anneau__prix" data-prix="p33">{margherita?.p33}</span></div>
     </div>
   </section>
 
@@ -71,4 +80,29 @@ const affiche = ['Mortadella', 'Salsiccia', 'Colosseo', 'Roma', 'Burrata à l’
       <a class="lien lien--clair" href={`${base}infos/#livraison`}>Les zones de livraison <Fleche /></a>
     </div>
   </section>
+  <script>
+    // Sans JS : la Margherita reste affichée et les boutons restent cachés.
+    const boite = document.querySelector<HTMLElement>('[data-arene-choix]');
+    const arene = document.querySelector<HTMLElement>('[data-arene]');
+    const annonce = document.querySelector('[data-arene-annonce]');
+    if (boite && arene) {
+      boite.hidden = false;
+      const boutons = [...boite.querySelectorAll<HTMLButtonElement>('.choix__bouton')];
+      const nom = arene.querySelector('[data-arene-nom]');
+      boutons.forEach((b) => b.addEventListener('click', () => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const d = b.dataset;
+        arene.querySelectorAll<HTMLElement>('[data-prix]').forEach((el) => {
+          el.textContent = d[el.dataset.prix as 'p33' | 'p50'] || '';
+        });
+        if (nom) nom.textContent = d.nom || '';
+        const texte = `${d.nom} : 33 cm à ${d.p33}, maxi 50 cm à ${d.p50}`;
+        arene.setAttribute('aria-label', `${d.nom}, comparaison à l’échelle : 33 cm à ${d.p33}, maxi 50 cm à ${d.p50}`);
+        if (annonce) annonce.textContent = texte;
+        // Relance l'animation de pesée (interrompue proprement si l'on clique vite).
+        arene.classList.remove('arene--pese'); void arene.offsetWidth; arene.classList.add('arene--pese');
+      }));
+    }
+  </script>
 </Base>

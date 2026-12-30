@@ -110,7 +110,7 @@ Ratios : arche portrait 3:4, arche paysage 16:9, carré 1:1. Un héros par page,
 - R7 Don't : icône SVG primitive agrandie ; ≤ 6 pictos.
 - R8 Do : Jost + Source Serif, ≥ 15 px pour le contenu, un seul effet > 100 px par page, prix jamais plus grand que le nom.
 - R9 Do : 3 fonds max, 1 accent, ≥ 2 changements de fond sur l'accueil, grain de granit.
-- R10 Do (phase 2) : entrée, révélation liée aux arches, interaction signature, transition de page à élément partagé, survols à 2 propriétés, coupés sous reduced-motion.
+- R10 Do : entrée, révélation liée aux arches, interaction signature, transition de page à élément partagé, survols à 2 propriétés, coupés sous reduced-motion (détail ci-dessous, section « Mouvement »).
 - R11 Do : carte > 60 lignes : familles repliables, filtre, sélection illustrée en tête, index collant en mobile, < 6 000 px mobile à l'ouverture ; 3 niveaux ; rubriques insécables ; casse et ponctuation normalisées.
 - R12 Do : tous les prix sur la ligne de leur plat (33 cm et maxi 50 cm).
 - R13 Do : ≥ 3 plats nommés avec prix sur l'accueil.
@@ -140,3 +140,20 @@ Retenus (5) :
 - O5 Note et distinctions : notes non affichées par le site (null dans donnees.json), aucune distinction.
 - O6 Grille des tarifs : pas de formule ni de prix fixe.
 - O10 Pages intérieures côte à côte : remplacé par l'arche qui porte le titre.
+
+## Mouvement (R10, phase 2) : skills Emil Kowalski (emil-design-eng, choreograph)
+Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` (morph de page). Jamais `ease-in`, jamais `scale(0)`, propriétés nommées dans chaque transition. Tout est armé par `html.motion` (posée dans le `<head>` seulement sans reduced-motion, retirée à 2,5 s si le module ne s'exécute pas) : sans JS ni en reduced-motion, tout est peint d'emblée.
+
+| Élément | Rôle | Départ | Durée | Mouvement |
+|---|---|---|---|---|
+| Arche de tête (toutes pages) | meneur | 0 | 950 ms | se construit de la base à la clé de voûte (`clip-path: inset(100% 0 0 0)` → 0), photo 1,12 → 1 en 1 250 ms |
+| Galeries du haut / du bas (accueil) | décor | 0 | 1 100 ms | frises d'arches qui glissent en sens contraire (`background-position`), fondu |
+| Étiquette | décor | 0 | 400 ms | fondu sur place |
+| h1 | meneur | 120 ms | 700 ms | fondu + montée 24 px |
+| Chapeau, actions | appui | 260 / 340 ms | 500 ms | fondu + montée 8 px |
+
+- Révélation au défilement : chaque arche (Arcade, portes de la maison, anneaux de livraison) monte du sol une fois (IntersectionObserver), écarts décroissants 0 / 90 / 160 / 210 ms entre arches entrées ensemble ; l'arène de l'accueil : anneau 50 cm en fondu, disque 33 cm qui « tombe » dans l'arène.
+- Interaction signature : « Mettre une autre pizza dans l'arène » : 6 boutons-arches (Margherita + les pizzas à l'affiche ayant les deux prix) ; le disque 33 cm se pose (0,94 → 1, 420 ms), prix et nom montent (300 ms) ; annonce `aria-live`. Sans JS : la Margherita reste affichée, boutons cachés.
+- Transition de page : `@view-transition { navigation: auto }` (sous `no-preference`), éléments partagés `arche` (arche de tête, 404 comprise) et `titre` (h1), en-tête et barre mobile figés ; groupes 560 ms ease-in-out ; ancien titre éteint en 180 ms avant l'apparition du nouveau (240 ms → 540 ms) : aucune superposition de deux textes ; racine : sortie 200 ms, entrée 340 ms à 160 ms. Sur une navigation avec transition (`pagereveal` → `html.vt`), la séquence d'entrée ne se rejoue pas.
+- Survols (forme + couleur) : boutons pleins qui se cintrent en arche (rayon haut 1,6 rem) et montent de 2 px ; liens soulignés (écart du soulignement + couleur + flèche décalée) ; navigation (filet qui se dessine + couleur, 3 px sur la page courante) ; logo (montée + opacité) ; index en arcades (fond + montée) ; sélection de la carte (montée, zoom, légende espacée) ; numéro (interlettrage + couleur) ; bouton Menu (fond + rayon d'arche). Pied KYW intact.
+- Retirés : aucun défilement fluide, aucune boucle, pas d'échelonnement des 94 plats (liste à haute fréquence), pas d'animation sur les rubriques repliables.
