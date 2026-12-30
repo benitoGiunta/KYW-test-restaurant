@@ -34,7 +34,10 @@ Facebook /LesTerrassesduPrince et Instagram /lesterrassesduprince (liens du site
 DH Gourmandiz 26/03/2022 ; Paris Match Belgique 05/05/2022 (URL dans `donnees.json`). Distinctions : aucune trouvée.
 
 ## Concurrence
-Non documentée (inconnu).
+Vérification du 30/12/2026 (WebSearch) ; segment exact et activité de ces adresses à confirmer, aucune à citer sur le site :
+- L'Estaminet, place Saint-Guibert 6, Gembloux : taverne (Petit Futé).
+- Dklé, Gembloux : cuisine fraîche et artisanale, cadre cosy (lacarte.menu).
+- Le Moulin de l'Escaille, chaussée de Namur 17, Gembloux : restaurant belge (résultat de recherche, sans détail).
 
 ## Ce qui manque
 Avis Google, abonnés réseaux, couverts, année d'ouverture, horaires complets, chef 2026, concurrents Gembloux, flipbook fêtes patronales.
@@ -51,4 +54,4 @@ Avis Google, abonnés réseaux, couverts, année d'ouverture, horaires complets,
 9. Réservation en ligne (Tablebooker) ou par téléphone.
 10. Menus de fêtes à emporter (24 et 31 décembre) et menus de fêtes patronales pour les entreprises.
 
-Trous à combler en données illustratives marquées : avis Google, abonnés, couverts, histoire d'origine, concurrents.
+Trous à combler en données illustratives marquées : avis Google, abonnés, couverts, histoire d'origine.

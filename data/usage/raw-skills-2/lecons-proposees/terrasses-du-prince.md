@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client : scripts/planche.py prend les valeurs de --colonnes/--largeur pour des images (messages « ignoré », sans effet sur la planche) ; le hook de sobriété impose aussi q.sh à curl -sL/-o et à planche.py.
