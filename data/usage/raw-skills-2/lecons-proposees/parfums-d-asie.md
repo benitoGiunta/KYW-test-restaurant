@@ -1,1 +1,1 @@
-- 30/12/2026 (recherche-client) : Wanderlog (page /place/details/…) donne la note et le nombre d'avis Google sans connexion (3,8/197 ici), utile quand Google et Tripadvisor sont inaccessibles ; pas de texte d'avis.
+- 2026-12-30 construction (raw-skills, parfums-d-asie) : lire `src.width` d'une image importée dans le frontmatter d'un composant Astro (pour plafonner les widths) fait copier le JPEG d'origine dans dist/_astro (échec R19 « images non AVIF/WebP ») ; passer la largeur native en prop ou en constante.

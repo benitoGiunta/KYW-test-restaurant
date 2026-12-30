@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Lanterne from '../components/Lanterne.astro';
+import Medaillon from '../components/Medaillon.astro';
+import Reserver from '../components/Reserver.astro';
+import banquettes from '../assets/photos/salle-banquettes.jpg';
+import { nom, carte, menus, signatures, prix, nbPlats, plat } from '../data.js';
+const vedette = plat('40');
+---
+<Base titre={`La carte, ${nbPlats} plats numérotés · ${nom}`} description={`La carte complète de ${nom} à Salzinnes : potages, hors-d'œuvre, vapeur, volailles, viandes, fruits de mer, nouilles et riz, légumes, menus et lunch, avec tous les prix.`} og="carte" page="carte">
+
+  <section class="carte-ouverture" aria-labelledby="titre-carte">
+    <div class="carte-ouverture__texte">
+      <span class="cordon cordon--titre" aria-hidden="true"></span>
+      <h1 id="titre-carte" class="affiche affiche--page">On commande au numéro</h1>
+      <p class="chapeau">{nbPlats} lignes en {carte.length} familles, chacune avec son numéro et son prix. Annoncez le numéro au téléphone ou à table.</p>
+    </div>
+    <div class="vedette">
+      <Lanterne class="vedette__photo" src={banquettes} alt="Salle en longueur, banquettes brun foncé et lanterne au médaillon" ratio="3 / 4" position="50% 45%" largeur={360} sizes="(min-width: 900px) 360px, 60vw" cordon="2.5rem" priorite />
+      <div class="vedette__plat">
+        <Medaillon label={vedette.num} taille="l" />
+        <p class="vedette__nom">{vedette.nom}</p>
+        <p class="vedette__prix">{prix(vedette.prix)}</p>
+        <ul class="vedette__autres">
+          {signatures.slice(1).map((s) => s.ligne && <li><Medaillon label={s.ligne.num} /><span>{s.ligne.nom}</span><span class="prix">{prix(s.ligne.prix)}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <nav class="index-carte" aria-label="Familles de la carte">
+    <ul>
+      {carte.map((f) => <li><a href={`#${f.id}`}><span class="index-carte__puce" aria-hidden="true"></span>{f.nom}<span class="index-carte__n">{f.plats.length}</span></a></li>)}
+      <li><a href="#menus"><span class="index-carte__puce" aria-hidden="true"></span>Menus<span class="index-carte__n">{menus.length}</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="familles">
+    {carte.map((f, i) => (
+      <details class="famille" id={f.id} open={i < 2}>
+        <summary><h2 class="famille__titre">{f.nom}</h2><span class="famille__n">{f.plats.length} plats</span><span class="famille__ouvrir" aria-hidden="true"></span></summary>
+        <ul class="famille__plats">
+          {f.plats.map((p) => (
+            <li class="plat">
+              {p.num ? <Medaillon label={p.num} /> : <span class="medaillon medaillon--s medaillon--vide" aria-hidden="true"></span>}
+              <span class="plat__nom">{p.num && <span class="sr">N° {p.num}, </span>}{p.nom}</span>
+              <span class="plat__prix">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="menus" id="menus" aria-labelledby="titre-menus">
+    <span class="cordon cordon--titre" aria-hidden="true"></span>
+    <h2 id="titre-menus" class="titre">Les menus, plat par plat</h2>
+    <div class="menus__grille">
+      {menus.map((m) => (
+        <article class="menu">
+          <header class="menu__tete"><Medaillon label={m.lettre} taille="m" /><h3>{m.nom}</h3><p class="menu__prix">{prix(m.prix)} <span>{m.pour}</span></p></header>
+          <p>{m.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="appel appel--carte" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre">Votre numéro est choisi ?</h2>
+    <div class="appel__actions"><Reserver texte="Appeler pour réserver" class="bouton--clair" /></div>
+  </section>
+</Base>

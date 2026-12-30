@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Lanterne from '../components/Lanterne.astro';
+import Medaillon from '../components/Medaillon.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import salle from '../assets/photos/salle-lanternes.jpg';
+import vitrine from '../assets/photos/tables-vitrine.jpg';
+import { nom, cuisine, adresse, quartier, menus, signatures, prix, nbPlats } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cordons = ['2rem', '5.5rem', '3.5rem', '7rem', '4rem', '6rem'];
+---
+<Base titre={`${nom}, ${cuisine} à Namur-Salzinnes`} description={`${nom}, restaurant chinois et thaïlandais au ${adresse.numero} rue Patenier à Salzinnes (Namur) : ${nbPlats} plats numérotés, menus de 14,80 € à 40 €, lunch de semaine à 9 €.`} og="accueil" page="accueil">
+
+  <section class="scene" aria-labelledby="titre-scene">
+    <div class="halo" aria-hidden="true"></div>
+    <Lanterne class="scene__lanterne" src={salle} alt="La salle vue depuis la vitrine : lanternes rouges suspendues, banquettes brunes, vases bleus et blancs" ratio="3 / 2" position="50% 40%" largeur={1240} sizes="(min-width: 1440px) 1240px, 92vw" cordon="clamp(1.5rem, 4vw, 3rem)" priorite />
+    <div class="scene__texte">
+      <h1 id="titre-scene" class="affiche">{nom}</h1>
+      <p class="scene__ligne">Cuisine chinoise et thaïlandaise, {adresse.numero} rue Patenier, {quartier}</p>
+      <div class="scene__actions">
+        <Reserver />
+        <a class="lien" href={`${base}carte/`}>Voir les {nbPlats} plats<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rangee" aria-labelledby="titre-rangee">
+    <div class="rangee__tete">
+      <span class="cordon cordon--titre" aria-hidden="true"></span>
+      <h2 id="titre-rangee" class="titre">Six prix fixes, du lunch au menu pour deux</h2>
+    </div>
+    <ul class="rangee__liste">
+      {menus.map((m, i) => (
+        <li class="menu-lanterne" style={`--cordon:${cordons[i % cordons.length]}`}>
+          <span class="cordon" aria-hidden="true"></span>
+          <div class="menu-lanterne__corps">
+            <Medaillon label={m.lettre} taille="m" />
+            <h3 class="menu-lanterne__nom">{m.nom}</h3>
+            <p class="menu-lanterne__prix">{prix(m.prix)}</p>
+            <p class="menu-lanterne__pour">{m.pour}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="rangee__suite"><a class="lien" href={`${base}carte/#menus`}>Composition des menus<Fleche /></a></p>
+  </section>
+
+  <section class="signatures" aria-labelledby="titre-signatures">
+    <div class="signatures__texte">
+      <span class="cordon cordon--titre" aria-hidden="true"></span>
+      <h2 id="titre-signatures" class="titre">Ce que la maison met en avant</h2>
+      <ol class="signatures__liste">
+        {signatures.map((s) => (
+          <li>
+            {s.ligne && <Medaillon label={s.ligne.num} />}
+            <div>
+              <p class="signatures__nom">{s.titre}</p>
+              {s.note && <p class="signatures__note">{s.note}</p>}
+            </div>
+            {s.ligne && <p class="signatures__prix">{prix(s.ligne.prix)}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <Lanterne class="signatures__photo" src={vitrine} alt="Tables dressées de serviettes orange le long de la vitrine, orchidée et lanterne" ratio="3 / 4" position="50% 55%" largeur={460} sizes="(min-width: 900px) 460px, 80vw" cordon="5rem" />
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre">Une table sous les lanternes, midi et soir</h2>
+    <div class="appel__actions">
+      <Reserver class="bouton--clair" />
+      <a class="lien lien--clair" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+    </div>
+  </section>
+</Base>

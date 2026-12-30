@@ -1,0 +1,16 @@
+---
+// Composant R1 « cadre-lanterne » : masque d'image avec les deux bandeaux laqués de la lanterne, cordon et halo.
+import { Image } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; ratio?: string; position?: string; largeur: number; sizes: string; cordon?: string; priorite?: boolean; class?: string }
+const { src, alt, ratio = '3 / 4', position = '50% 50%', largeur, sizes, cordon = '3rem', priorite = false, class: classe } = Astro.props;
+// Ne pas lire src.width ici : Astro garderait alors le JPEG d'origine dans dist/ (R19).
+const natif = largeur >= 1000 ? 1920 : 720;
+const larg = Math.min(natif, largeur * 2);
+const widths = [Math.round(larg / 2), Math.round(larg * 0.75), larg].filter((w, i, a) => a.indexOf(w) === i);
+---
+<figure class:list={['lanterne', classe]} style={`--cordon:${cordon};--ratio:${ratio}`}>
+  <span class="cordon" aria-hidden="true"></span>
+  <span class="lanterne__corps">
+    <Image src={src} alt={alt} widths={widths} sizes={sizes} format="webp" quality={78} loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : 'auto'} style={`object-position:${position}`} />
+  </span>
+</figure>
