@@ -27,7 +27,7 @@ export const offres = [
   {
     id: 'sejourner',
     titre: 'Chambres d’hôtes',
-    phrase: 'Des chambres soignées dans une maison d’hôtes, au domaine.',
+    phrase: 'Des chambres soignées, avec accès à la piscine, au sauna et au jacuzzi.',
     detail: 'Petit déjeuner varié et bio, en chambre ou en salle.',
   },
   {
@@ -39,7 +39,7 @@ export const offres = [
   {
     id: 'recevoir',
     titre: 'Séminaires',
-    phrase: 'Un espace séminaire à Lives-sur-Meuse, aux portes de Namur.',
+    phrase: 'Un espace séminaire à Lives-sur-Meuse, à l’est de Namur.',
     detail: 'Différentes salles et formules selon vos besoins.',
   },
 ];
