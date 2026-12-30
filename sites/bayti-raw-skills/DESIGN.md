@@ -173,3 +173,10 @@ Une seule courbe, la pose d'un carreau (`cubic-bezier(0.2, 0.7, 0.2, 1)`), aucun
 - **Signature** : la lumière glisse sur l'émail (reflet radial qui suit le pointeur, inclinaison ± 2,5°).
 - **Transition de page** : le h1 est l'élément partagé (`titre-tete`, 560 ms), l'ancien titre sort avant que le nouveau entre.
 - **Survols** : bouton cerné d'un joint et soulevé ; liens au soulignement creusé et épaissi ; petit carreau d'index qui pivote en losange.
+
+## Révision 1 (30/12/2026, REVUE-1) : décisions qui remplacent le texte ci-dessus
+- Mur : panneau titre ≤ 45 % de la largeur au-delà de 900 px, hauteur du Mur bornée à 660 px (la photo 2,3:1 n'est pas agrandie au-delà de 1,3 à DPR 2) ; joints sur la photo à 2 px et 30 % d'opacité.
+- Mur mobile en hauteur : source portrait `10-mezzes-feuilles-portrait` ; titre coupé « Bayti, / mezzés / du Levant / rue du Pont », interligne 1,05.
+- Focus : variable `--focus` par surface (crème sur fond sombre, betterave sur fond clair).
+- La maison : section des trois carreaux de valeurs supprimée (redites) ; traiteur et contact réunis dans le seul bloc « Bayti chez vous » (l'appel kraft de fin devient un carreau kraft).
+- Copie : la métaphore du carrelage ne reste que sur la 404.
