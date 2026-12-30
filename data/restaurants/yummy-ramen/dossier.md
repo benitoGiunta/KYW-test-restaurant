@@ -7,6 +7,8 @@
 ## Photos
 10 fichiers dans `photos/` (index.json) ; 1 photo réelle de qualité (ramen héros), 3 à 4 photos au rendu de banque d'images (gyoza, tempura, yakitori, bol en pierre) à confirmer, 3 planches illustrées et la carte (non utilisables comme photos). Moins de 4 photos sûres : prévoir des photos libres marquées illustratives.
 
+La carte imprimée montre les plats du restaurant mais porte un filigrane d'imprimeur : ne pas en tirer de photos.
+
 ## Identité
 Nom : YUMMY RAMEN (BCE : YANG OU). Cuisine : japonaise, ramen, « Vegan Friendly » (site). Baseline : inconnu. Histoire : « un nouveau restaurant de ramen » à Namur, « chefs expérimentés », ingrédients « de première qualité et le plus frais possible » (site) ; année et fondateurs : inconnu. Ramen en bol en pierre annoncés (« RAMEN • MENU • BOL EN PIERRE »). Boissons : saké, bière, vin, sans alcool (site).
 
@@ -27,10 +29,13 @@ Facebook « yummy ramen » (facebook.com/p/yummy-ramen-100087011527578, non cons
 Aucune trouvée. Récompenses : inconnu.
 
 ## Concurrence
-Non recherchée (budget sobriété) : à compléter, 3 ramen/japonais namurois.
+- Kaiju Ramen : ramen, offre végétarienne et vegan, Google 4,7 (classement Rankeat japonais/ramen Namur, consulté le 30/12/2026) ; adresse Rue de Bruxelles 1 ou rue Saint-Joseph 1 selon la source (à confirmer).
+- Sanga : ramen, udon et soba, Google 4,6 (même classement) ; Rue Saint-Loup 8 (à confirmer, WebSearch).
+- Ogawa : japonais, Google 4,5 (même classement ; fiche namurtourisme.be).
+Yummy Ramen est 7e de ce classement Rankeat (13 adresses).
 
 ## Ce qui manque
-Histoire, équipe, photos de salle/façade, horaires exacts, e-mail public, concurrents, avis TripAdvisor/TheFork.
+Histoire, équipe, photos de salle/façade, horaires exacts, e-mail public, Instagram (recherché le 30/12/2026, introuvable), avis TripAdvisor/TheFork.
 
 ## Matière à site
 1. Yummy Ramen sert des bols de ramen au centre de Namur, Rue de Bruxelles 26.
@@ -43,4 +48,4 @@ Histoire, équipe, photos de salle/façade, horaires exacts, e-mail public, conc
 8. Saké, bières japonaises, ramune et whisky japonais figurent à la carte.
 9. Le restaurant est noté 4,4 sur Google (266 avis) et 4,5 sur Takeaway (62 avis).
 10. Commande en ligne et plats à emporter disponibles ; le téléphone est le 081 43 50 06.
-Trous à combler en données fictives marquées : histoire, équipe, photos de salle, e-mail, concurrents.
+Trous à combler en données fictives marquées : histoire, équipe, photos de salle, e-mail.
