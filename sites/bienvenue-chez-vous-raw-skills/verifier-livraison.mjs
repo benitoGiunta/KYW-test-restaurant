@@ -17,6 +17,7 @@ for (const p of pages) {
   ok(/rel="icon"/.test(h) && /rel="apple-touch-icon"/.test(h), `${p} : favicon / apple-touch-icon`);
   ok(/"@type":"Restaurant"/.test(h), `${p} : JSON-LD Restaurant`);
   ok(/name="robots" content="noindex"/.test(h), `${p} : noindex`);
+  ok(!/[↗→➜✓✔☎✉★]/.test(h), `${p} : glyphe Unicode d’icône (R21)`);
   ok(!/fonts\.googleapis|fonts\.gstatic/.test(h), `${p} : CSS Google externe`);
   ok((h.match(/rel="preload"[^>]+as="font"/g) || []).length >= 1, `${p} : polices préchargées`);
   ok((h.match(/Maquette KYW, certaines données sont illustratives/g) || []).length === 1, `${p} : mention KYW unique`);

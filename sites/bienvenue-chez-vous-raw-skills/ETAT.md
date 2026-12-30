@@ -1,4 +1,4 @@
-# ETAT · bienvenue-chez-vous · raw-skills · phases 1 et 2 (30/12/2026)
+# ETAT · bienvenue-chez-vous · raw-skills · phases 1 à 3 (30/12/2026)
 
 ## Fait
 - DIRECTION.md : audit (observations / hypothèses), 3 directions sur objets réels (enseigne 17, carte de table 09, assiettes 03/22 éliminée), choix écrit : **l'enseigne en potence** (17-enseigne.jpg).
@@ -22,17 +22,11 @@
 - **Poids** : `width` = plus grande variante sur chaque `<Picture>` (le repli était généré à la taille d'origine) : dist 12 → 4,8 Mo.
 - Build OK, `verifier-livraison.mjs` : R19 complet (polices 41,3 Ko). Aucune erreur console.
 
-## Reste (phase 3)
-- Captures complètes (agent captures), CONTROLE.md (R1–R20 avec preuves), relecture R20 composant par composant à 1440 et 390.
-- À regarder : vide à droite sous la photo du héros 1440 (730→900 px) ; coins de `.cartouche::after` ; façade 07 1600 px encore 385 Ko en WebP (AVIF servi en priorité).
-- Capture image par image de la transition de page (R10) : non faite ici (fondus séquencés par construction).
+## Phase 3 (30/12/2026) : fait
+- QA et corrections (R10, R18, R21, mobile), CONTROLE.md, RAPPORT.md, build final et R19 passent.
 
-## Reste noté en phase 1 (traité en phase 2 sauf CONTROLE.md et QA)
-- Mouvement R10 : entrée « l'enseigne se balance » (rotation autour des chaînettes), révélation des chaînettes au défilement, `view-transition-name` sur la cartouche du h1, survols à 2 propriétés à vérifier sur tous les liens.
-- QA navigateur : R3 (vides du premier écran 1440×900), R4 (h1 accueil ≥ 88 px : clamp 9,6vw → ~138 px), R17 (premier écran 390×844 : logo, photo, CTA), R18, R11 hauteur mobile, contraste des plaques crème sur rouge, débordement du h1 accueil (`width: 132%` volontaire sur la photo, à contrôler).
-- `.cartouche::after` (filet intérieur via `mask: inherit`) : vérifier le rendu des coins.
-- Poids : façade 07 en 1600 px = 695 Ko en WebP : limiter `widths` ou qualité.
-- CONTROLE.md (tableau R1–R20) et relecture R20.
+## Reste
+- Rien de bloquant. Non fait : Impeccable, test sur iPhone réel. Index, push et publication non faits par cette phase.
 
 ## Décisions et hypothèses
 - Skills du harnais non copiées dans `~/.claude/skills` et socle D (Refero, design.md, web-typography, Emil) non téléchargé : action refusée par le mode auto ; SKILL.md du harnais lus et appliqués directement. Le lint design.md a tourné par npx.
