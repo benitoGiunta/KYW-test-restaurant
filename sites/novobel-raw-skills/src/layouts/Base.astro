@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Fleche from '../components/Fleche.astro';
 import '../styles/tokens.css';
 import '../styles/site.css';
+import '../styles/mouvement.css';
 import logo from '../assets/logo.png';
 import * as s from '../data/site';
 
@@ -62,6 +63,7 @@ const fontCss = `@font-face{font-family:'Libre Baskerville';font-style:normal;fo
   <link rel="preload" href={u('fonts/libre-baskerville-700-normal.woff2')} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={u('fonts/figtree-400_700-normal.woff2')} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontCss}></style>
+  <script is:inline>(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;d.classList.add('motion');addEventListener('pagereveal',function(e){if(e.viewTransition)d.classList.add('vt')});})();</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
 <body data-page={page}>
@@ -101,5 +103,40 @@ const fontCss = `@font-face{font-family:'Libre Baskerville';font-style:normal;fo
     </nav>
   </section>
   <KywFooter base={base} />
+  <script is:inline>
+  (function () {
+    var d = document.documentElement;
+    // R16 : l'appel d'en-tête se remplit quand la scène de l'accueil sort de l'écran (aussi en reduced motion).
+    var scene = document.querySelector('.scene'), ent = document.querySelector('.entete');
+    if (scene && ent && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { ent.classList.toggle('entete--passe', !es[0].isIntersecting); }, { rootMargin: '-35% 0px 0px 0px' }).observe(scene);
+    }
+    if (!d.classList.contains('motion')) return;
+    // Révélation au défilement (états de départ dans mouvement.css, sous html.motion seulement).
+    var cibles = '.equerre:not(.scene__photo):not(.ouverture__photo), main .marche:not(.plaque__marche), .temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages, .escalier__marches, .cube';
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.__c.forEach(function (c) { c.classList.add('vu'); }); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    // Une Marche masquée par clip-path n'a plus de surface : on observe son parent.
+    document.querySelectorAll(cibles).forEach(function (el) { var o = el.matches('.marche') ? el.parentElement : el; (o.__c = o.__c || []).push(el); io.observe(o); });
+    // Signature : l'arête de la Plaque bascule à l'opposé du pointeur (souris seulement, s'arrête au repos).
+    var pl = document.querySelector('.plaque');
+    if (!pl || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var tx = 1, ty = 1, cx = 1, cy = 1, raf = 0;
+    function pas() {
+      cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+      pl.style.setProperty('--ex', cx.toFixed(3)); pl.style.setProperty('--ey', cy.toFixed(3));
+      raf = (Math.abs(tx - cx) > 0.003 || Math.abs(ty - cy) > 0.003) ? requestAnimationFrame(pas) : 0;
+    }
+    addEventListener('pointermove', function (e) {
+      var r = pl.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (r.left + r.width / 2 - e.clientX) / (innerWidth / 2)));
+      ty = Math.max(-1, Math.min(1, (r.top + r.height / 2 - e.clientY) / (innerHeight / 2)));
+      if (!raf) raf = requestAnimationFrame(pas);
+    }, { passive: true });
+  })();
+  </script>
 </body>
 </html>

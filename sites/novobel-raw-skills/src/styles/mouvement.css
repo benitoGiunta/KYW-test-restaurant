@@ -1,0 +1,116 @@
+/* Novobel raw-skills · mouvement signé (R10), phase 2.
+   Courbes d'Emil Kowalski (emil-design-eng) : sortie franche pour ce qui entre, ease-in-out pour ce qui se déplace à l'écran.
+   États de départ posés seulement sous html.motion (script du head, absent en reduced motion) : sans JS, tout est peint. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-survol: 180ms;
+}
+
+/* ---------- 1. Séquence d'entrée : la Plaque se construit de gauche à droite, la Marche se trace ---------- */
+@keyframes plaque-entree {
+  from { opacity: 0; translate: 0 1.5rem; clip-path: polygon(var(--pan) 0, 28% 0, 28% 100%, 0 100%, 0 var(--pan)); }
+}
+@keyframes monte { from { opacity: 0; translate: 0 .875rem; } }
+@keyframes trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes photo-entree { from { scale: 1.06; } }
+
+html.motion:not(.vt) .plaque { animation: plaque-entree 700ms var(--ease-out) 120ms both; }
+html.motion:not(.vt) .plaque__etiquette { animation: monte 450ms var(--ease-out) 260ms both; }
+html.motion:not(.vt) .plaque__titre { animation: monte 600ms var(--ease-out) 320ms both; }
+html.motion:not(.vt) .plaque__marche { animation: trace 520ms var(--ease-in-out) 560ms both; }
+html.motion:not(.vt) .plaque__chapeau { animation: monte 450ms var(--ease-out) 640ms both; }
+html.motion:not(.vt) .plaque__actions { animation: monte 450ms var(--ease-out) 720ms both; }
+html.motion:not(.vt) :is(.scene__photo, .ouverture__photo) img { animation: photo-entree 1200ms var(--ease-out) both; }
+
+/* ---------- 2. Révélation au défilement liée à l'objet ----------
+   Équerre : le masque à pans coupés grandit depuis l'arête haute ; Marche : le trait jaune se trace ;
+   listes : chaque ligne avance d'une marche (décalages décroissants, jamais uniformes). */
+html.motion .equerre:not(.scene__photo, .ouverture__photo) picture { display: block; clip-path: polygon(var(--pan) 0, 100% 0, 100% calc(100% - var(--pan)), calc(100% - var(--pan)) 100%, 0 100%, 0 var(--pan)); transition: clip-path 900ms var(--ease-out); }
+html.motion .equerre:not(.scene__photo, .ouverture__photo):not(.vu) picture { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0); }
+html.motion .equerre:not(.scene__photo, .ouverture__photo) img { transition: scale 1100ms var(--ease-out); }
+html.motion .equerre:not(.scene__photo, .ouverture__photo):not(.vu) img { scale: 1.08; }
+
+html.motion main .marche:not(.plaque__marche) { transition: clip-path 650ms var(--ease-in-out) 120ms; }
+html.motion main .marche:not(.plaque__marche):not(.vu) { clip-path: inset(0 100% 0 0); }
+
+html.motion :is(.temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages) > * { transition: opacity 550ms var(--ease-out), translate 650ms var(--ease-out); }
+html.motion :is(.temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages):not(.vu) > * { opacity: 0; translate: -1.5rem 0; }
+:is(.temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages) > :nth-child(2) { transition-delay: 90ms; }
+:is(.temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages) > :nth-child(3) { transition-delay: 160ms; }
+:is(.temps__liste, .etages__liste, .faces__liste, .famille__noms, .coupe-immeuble__etages) > :nth-child(n+4) { transition-delay: 210ms; }
+
+/* Métier : l'escalier se construit marche par marche, la plus haute arrive en dernier */
+html.motion .escalier__marche { transition: opacity 500ms var(--ease-out), translate 700ms var(--ease-out), transform var(--t-survol) var(--ease-out), box-shadow var(--t-survol) var(--ease-out), border-left-width var(--t-survol) var(--ease-out); }
+html.motion .escalier__marches:not(.vu) .escalier__marche { opacity: 0; translate: 0 3rem; }
+.escalier__marche:nth-child(2) { transition-delay: 110ms; }
+.escalier__marche:nth-child(3) { transition-delay: 200ms; }
+.escalier__marche:nth-child(4) { transition-delay: 270ms; }
+
+/* Maison : les trois faces du volume s'assemblent */
+html.motion .cube__face { transition: opacity 500ms var(--ease-out), translate 700ms var(--ease-out); }
+html.motion .cube:not(.vu) .cube__face { opacity: 0; }
+html.motion .cube:not(.vu) .cube__face--haut { translate: 0 -2rem; }
+html.motion .cube:not(.vu) .cube__face--gauche { translate: -1rem .75rem; transition-delay: 100ms; }
+html.motion .cube:not(.vu) .cube__face--droite { translate: 1rem .75rem; transition-delay: 180ms; }
+
+/* ---------- 3. Interaction signature ----------
+   « L'arête suit le regard » : l'extrusion gris-logo de la Plaque bascule du côté opposé au pointeur
+   (--ex, --ey écrits par le script, -1 à 1), comme l'équerre du logo vue sous un autre angle.
+   « L'escalier monte » (métier) : la marche survolée se soulève et s'extrude. */
+@media (hover: hover) {
+  .escalier__marche:hover { transform: translateY(-.625rem); box-shadow: .875rem .875rem 0 var(--arete); border-left-width: 14px; }
+}
+
+/* ---------- 4. Transition de page à élément partagé : la Plaque ----------
+   La dalle sombre se déplace et se redimensionne (550 ms) ; son ancien texte sort en 160 ms,
+   le nouveau entre après 250 ms : jamais deux titres lisibles en même temps. */
+@view-transition { navigation: auto; }
+.plaque { view-transition-name: plaque; }
+.entete { view-transition-name: entete; }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; } }
+::view-transition-group(plaque) { animation-duration: 550ms; animation-timing-function: var(--ease-in-out); background: var(--color-anthracite); clip-path: polygon(var(--pan) 0, 100% 0, 100% 100%, 0 100%, 0 var(--pan)); box-shadow: inset -.75rem -.75rem 0 var(--color-gris-logo); }
+::view-transition-old(plaque) { animation: vt-sortie 160ms var(--ease-out) both; }
+::view-transition-new(plaque) { animation: vt-entree 300ms var(--ease-out) 250ms both; }
+::view-transition-old(plaque), ::view-transition-new(plaque) { height: 100%; object-fit: none; object-position: left top; }
+::view-transition-old(root) { animation: vt-sortie 180ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entree 360ms var(--ease-out) 180ms both; }
+::view-transition-group(entete) { animation: none; z-index: 2; }
+::view-transition-old(entete) { animation: none; opacity: 0; }
+::view-transition-new(entete) { animation: none; }
+
+/* ---------- 5. Survols : au moins deux propriétés dont une de forme, sur tous les liens (pied KYW exclu) ---------- */
+.lien { transition: text-decoration-thickness var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out); }
+.lien .fleche { transition: translate var(--t-survol) var(--ease-out); }
+.bouton, .entete__appel { transition: clip-path var(--t-survol) var(--ease-out), background-color var(--t-survol) var(--ease-out), box-shadow var(--t-survol) var(--ease-out), scale 120ms var(--ease-out); }
+.entete__nav a { transition: text-decoration-color var(--t-survol) var(--ease-out), text-decoration-thickness var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out); text-decoration: underline transparent 2px; text-underline-offset: .2em; }
+.entete__logo { transition: translate var(--t-survol) var(--ease-out), filter var(--t-survol) var(--ease-out); }
+.pied a:not(.bouton) { transition: text-decoration-color var(--t-survol) var(--ease-out), text-decoration-thickness var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out); text-decoration-thickness: 1px; }
+.cartouche__tel { text-decoration: underline transparent .08em; text-underline-offset: .04em; transition: text-decoration-color var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out); }
+
+@media (hover: hover) {
+  .lien:hover { text-decoration-thickness: 4px; text-underline-offset: .45em; }
+  .lien:hover .fleche { translate: .3em 0; }
+  .lien--clair:hover, .plaque .lien:hover { color: var(--jaune); }
+  .bouton:hover, .entete__appel:hover { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.25rem), calc(100% - 1.25rem) 100%, 0 100%, 0 0); }
+  .bouton--plein:hover, .entete__appel:hover { background-color: #F2E930; }
+  .bouton--sombre:hover { background-color: #000; }
+  .entete__nav a:hover { text-decoration-color: var(--jaune); text-decoration-thickness: 4px; text-underline-offset: .45em; }
+  .entete__nav a[aria-current='page']:hover { text-decoration-thickness: 7px; text-underline-offset: .3em; }
+  .entete__logo:hover { translate: -2px -2px; filter: drop-shadow(3px 3px 0 var(--jaune)); }
+  .pied a:not(.bouton):hover { text-decoration-color: var(--jaune); text-decoration-thickness: 3px; text-underline-offset: .4em; }
+  .cartouche__tel:hover { text-decoration-color: var(--jaune); text-underline-offset: .14em; }
+}
+.bouton:active, .entete__appel:active { scale: .97; }
+
+/* En-tête de l'accueil : tant que la scène (et son CTA plein) est à l'écran, l'appel d'en-tête reste au trait,
+   pour garder un seul appel plein par écran (R16). Il se remplit quand la scène sort (classe posée par le script). */
+body[data-page='accueil'] .entete:not(.entete--passe) .entete__appel { background-color: transparent; box-shadow: inset 0 0 0 2px var(--color-anthracite); }
+@media (hover: hover) {
+  body[data-page='accueil'] .entete:not(.entete--passe) .entete__appel:hover { background-color: var(--jaune); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

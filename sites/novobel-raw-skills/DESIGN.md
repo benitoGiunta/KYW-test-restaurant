@@ -89,7 +89,7 @@ Deux voix (R8), justifiées par le logo : **Libre Baskerville 700** (affiche, é
 - R7 Do : projets sans photo propre → système typographique fort (coupe d'immeuble), aucun picto agrandi.
 - R8 Do : deux voix, 5 niveaux, corps ≥ 15 px. Don't : prix plus grand que le nom (aucun prix ici).
 - R9 Do : fonds plâtre/anthracite/béton, accent jaune ; matière = Trame ; coupes à 45°.
-- R10 Phase 2 : entrée, révélation de la Marche, interaction signature (l'escalier des services), transition de page avec `view-transition-name` sur la Plaque. Survols à 2 propriétés.
+- R10 Do (phase 2, `src/styles/mouvement.css`) : entrée (la Plaque se construit de gauche à droite, la Marche se trace) ; révélation au défilement (Équerre qui grandit depuis l'arête, Marche tracée, lignes qui avancent d'une marche, escalier du métier qui se construit, faces du volume qui s'assemblent) ; signature « l'arête suit le regard » (extrusion de la Plaque opposée au pointeur) + « l'escalier monte » au survol ; transition de page native (`@view-transition`) avec la Plaque partagée, 550 ms. Survols : 2 propriétés au moins dont une de forme sur tous les liens. Don't : boucle infinie, `ease-in`, `transition: all` ; tout coupé sous `prefers-reduced-motion`.
 - R11 Do : métier = 4 lignes (< 15) → une seule composition, sans sous-navigation.
 - R12 Sans objet : aucun prix connu ; aucune formule de prix affichée.
 - R13 Do (transposé) : l'accueil nomme les 4 services réels et les 4 projets.
@@ -131,3 +131,18 @@ Retenus (4) :
 - O10 : pas de photo propre à la maison assez bonne pour un côte à côte de tête (05 est du stock, gardé en Équerre).
 - O11 : pas plusieurs espaces photographiés.
 - O12 : carte courte (4 services).
+
+## Mouvement (phase 2, emil-design-eng + choreograph)
+Courbes : `--ease-out` cubic-bezier(0.23, 1, 0.32, 1) pour ce qui entre, `--ease-in-out` cubic-bezier(0.77, 0, 0.175, 1) pour ce qui se déplace (Marche, groupe de transition). Survols 180 ms, appui 120 ms (`scale: .97`).
+
+| Élément | Rôle | Départ | Durée | Mouvement | Relation |
+|---|---|---|---|---|---|
+| Photo de tête | décor | 0 | 1200 ms | `scale` 1,06 → 1 | ensemble avec la Plaque |
+| Plaque | meneur | 120 ms | 700 ms | montée 1,5 rem + clip de 28 % à 100 % | — |
+| Étiquette | appui | 260 ms | 450 ms | fondu + 14 px | chevauche la Plaque |
+| h1 | appui | 320 ms | 600 ms | fondu + 14 px | chevauche l'étiquette |
+| Marche | accent | 560 ms | 520 ms | tracé (clip inset) | atterrit avec le h1 |
+| Chapeau, actions | appui | 640 / 720 ms | 450 ms | fondu + 14 px | décalages décroissants |
+
+Ne bougent pas : en-tête (nom de transition propre, figé pendant la transition de page), pied, texte courant. Après une transition de page (`pagereveal` avec `viewTransition`, classe `html.vt`), l'entrée ne rejoue pas : la Plaque arrive par la transition.
+Transition de page : dalle partagée 550 ms ; ancien texte sorti en 160 ms, nouveau entré à 250 ms ; fond de page en fondu sortie 180 ms puis entrée 360 ms. Reduced motion : `@view-transition { navigation: none }`, aucune classe `motion`, donc aucun état caché.
