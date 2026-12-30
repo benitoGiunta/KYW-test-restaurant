@@ -87,6 +87,8 @@ a { color: inherit; }
 .bouton { display: inline-flex; align-items: center; gap: .4em; min-height: 48px; padding: .7rem 1.4rem; font-weight: 600; text-decoration: none; border-radius: 999px; transition: transform .2s, background-color .2s, border-radius .2s; }
 .bouton--plein { background: var(--rouge); color: var(--creme); }
 .bouton--creme { background: var(--creme); color: var(--rouge); }
+.bouton--contour { background: transparent; color: var(--rouge); box-shadow: inset 0 0 0 2px var(--rouge); }
+.bouton--contour:hover { background: var(--rouge); color: var(--creme); }
 .bouton--grand { font-size: 1.125rem; padding: .9rem 1.8rem; }
 .bouton:hover { border-radius: 10px; transform: translateY(-2px); }
 .lien { font-weight: 600; text-underline-offset: .25em; text-decoration-thickness: 1px; padding-block: .3rem; display: inline-block; }
@@ -98,8 +100,9 @@ a { color: inherit; }
 .entete__logo { --coin: 9px; background: var(--rouge); color: var(--creme); padding: .45rem .9rem; width: 8.5rem; }
 .entete__nav { margin-left: auto; }
 .entete__nav ul { display: flex; gap: clamp(.8rem, 2.4vw, 2rem); }
-.entete__nav a { font-weight: 500; text-decoration: none; padding-block: .6rem; display: inline-block; border-bottom: 2px solid transparent; transition: border-color .2s, transform .2s; }
-.entete__nav a:hover, .entete__nav a[aria-current='page'] { border-color: var(--rouge); transform: translateY(-1px); }
+.entete__nav a { font-weight: 500; text-decoration: none; padding-block: .6rem; display: inline-block; border-bottom: 2px solid transparent; transition: border-color .2s, transform .2s, color .2s; }
+.entete__nav a[aria-current='page'] { border-color: var(--rouge); }
+.entete__nav a:hover { border-color: var(--rouge); color: var(--fer); transform: translateY(-1px); }
 @media (max-width: 47.99rem) {
   .entete { gap: .8rem; flex-wrap: wrap; }
   .entete__logo { width: 6.5rem; }
@@ -110,7 +113,7 @@ a { color: inherit; }
 }
 
 /* ===== Accueil : scène « l'enseigne pendue » ===== */
-.scene { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; column-gap: var(--gout);
+.scene { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr; column-gap: var(--gout);
   min-height: calc(100svh - 4.5rem); padding: 1.5rem var(--gout) 3rem; overflow: hidden; }
 .scene__potence { grid-column: 1 / -1; grid-row: 1; }
 .scene__enseigne { grid-column: 1; grid-row: 2; justify-self: start; margin-left: 12%; --chaine: 2.4rem; margin-top: 2.4rem; }
@@ -118,7 +121,7 @@ a { color: inherit; }
 .scene__photo { grid-column: 2; grid-row: 2 / 4; --chaine: 2.4rem; margin-top: 2.4rem; align-self: start; }
 .scene__photo img { width: 100%; aspect-ratio: 4 / 3.3; object-fit: cover; object-position: 50% 55%; }
 .scene__texte { grid-column: 1 / 2; grid-row: 3; align-self: end; position: relative; z-index: 2; padding-top: 2rem; }
-.scene .h1 { width: 132%; }
+.scene .h1 { width: 108%; font-size: clamp(3.4rem, 6.9vw, 6.4rem); }
 .scene .h1 span { display: block; color: var(--rouge); }
 .scene .chapeau { margin: 1.4rem 0 1.8rem; max-width: 26em; }
 @media (max-width: 47.99rem) {
@@ -296,7 +299,7 @@ a { color: inherit; }
 .reseaux a:hover { background: var(--rouge); color: var(--creme); transform: rotate(-2deg); }
 
 /* 404 */
-.perdu { min-height: 70svh; padding: 2rem var(--gout) var(--section); display: grid; justify-items: start; align-content: start; gap: 1.6rem; }
+.perdu { overflow-x: clip; min-height: 70svh; padding: 2rem var(--gout) var(--section); display: grid; justify-items: start; align-content: start; gap: 1.6rem; }
 .perdu__potence { width: min(100%, 40rem); }
 .perdu__plaque { --chaine: 2.6rem; margin: 0 0 0 4rem; transform: rotate(-6deg); transform-origin: 18% 0; }
 
@@ -311,6 +314,67 @@ a { color: inherit; }
 .pied__reseaux, .pied nav ul { display: grid; gap: .1rem; }
 @media (max-width: 63.99rem) { .pied__grille { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 47.99rem) { .pied__grille { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Mouvement signé (R10, phase 2) : « l'enseigne se balance » =====
+   Courbes et durées : emil-design-eng (ease-out fort pour les entrées, ease-in-out pour ce qui bouge à l'écran).
+   Une seule source de mouvement : la rotation autour du point d'accroche (haut des chaînettes). */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+@property --descente { syntax: '<length>'; inherits: true; initial-value: 0px; }
+:where(.pendu) { transform: translateY(calc(-1 * var(--descente))); transform-origin: 50% calc(-1 * var(--chaine, 2.5rem)); }
+.pendu::before, .pendu::after { height: calc(var(--chaine, 2.5rem) - var(--descente)); }
+
+/* Balancement amorti : chaque aller-retour perd ~45 % (pendule réel), jamais de boucle. */
+@keyframes balance {
+  0% { rotate: 0deg; }
+  16% { rotate: calc(var(--sens, 1) * var(--amp, 4deg)); }
+  40% { rotate: calc(var(--sens, 1) * var(--amp, 4deg) * -0.55); }
+  62% { rotate: calc(var(--sens, 1) * var(--amp, 4deg) * 0.3); }
+  82% { rotate: calc(var(--sens, 1) * var(--amp, 4deg) * -0.12); }
+  100% { rotate: 0deg; }
+}
+@keyframes descendre { from { --descente: 1.2rem; } to { --descente: 0px; } }
+@keyframes tirer { from { transform: scaleX(0); } }
+@keyframes glisser { from { opacity: 0; translate: -1.5rem 0; } }
+
+/* Survols : forme + couleur (2 propriétés au moins) */
+.entete__logo { transform-origin: 50% 0; transition: rotate .3s var(--ease-out), background-color .2s ease; }
+.entete__logo:hover { rotate: -4deg; background-color: var(--fer); }
+.bouton { transition: transform .2s var(--ease-out), background-color .2s ease, color .2s ease, border-radius .2s var(--ease-out), box-shadow .2s ease; }
+.lien { transition: text-decoration-thickness .2s ease, text-underline-offset .2s var(--ease-out), translate .2s var(--ease-out); }
+.lien:hover { translate: 3px 0; }
+.page-accueil .entete__cta:not(.est-plein) { background: transparent; color: var(--rouge); box-shadow: inset 0 0 0 2px var(--rouge); }
+.page-accueil .entete__cta:not(.est-plein):hover { background: var(--rouge); color: var(--creme); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Séquence d'entrée (accueil) : la potence se tend, puis l'enseigne descend et se balance, la photo suit. */
+  .scene__potence .potence__barre { transform-origin: 0 50%; animation: tirer .7s var(--ease-out) both; }
+  .scene__potence .potence__volute { animation: glisser .5s var(--ease-out) .35s both; }
+  .scene__enseigne { --amp: 7deg; --sens: -1; animation: descendre .7s var(--ease-out) .3s both, balance 1.6s ease-in-out .5s both; }
+  .scene__photo { --amp: 2deg; --sens: 1; animation: descendre .7s var(--ease-out) .45s both, balance 1.4s ease-in-out .7s both; }
+  .perdu__plaque { --amp: 6deg; animation: balance 1.6s ease-in-out .2s both; }
+
+  /* Révélation au défilement : plaques, formules, frise et enseigne d'accès descendent au bout de leurs chaînes. */
+  html.motion .accrocher:not(.accroche) { --descente: 1.2rem; }
+  html.motion .accrocher.accroche { --amp: 3deg; animation: descendre .7s var(--ease-out) var(--retard, 0ms) both, balance 1.3s ease-in-out calc(var(--retard, 0ms) + .2s) both; }
+
+  /* Interaction signature : au passage du pointeur, la plaque se balance dans le sens du geste. */
+  html.motion .pendu.pose { animation: none; }
+  html.motion .pendu.balance { animation: balance 1.3s ease-in-out both; }
+  .scene__enseigne.balance { --amp: 5deg; }
+  .scene__photo.balance { --amp: 1.6deg; }
+
+  /* Transition de page à élément partagé : le titre (cartouche) passe d'une page à l'autre ; l'en-tête reste. */
+  @view-transition { navigation: auto; }
+  main h1 { view-transition-name: titre; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre) { animation-duration: .56s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-sortie .2s var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entree .32s var(--ease-out) .22s both; }
+  ::view-transition-old(root) { animation: vt-sortie .22s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entree .36s var(--ease-out) .18s both; }
+}
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; translate: 0 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
