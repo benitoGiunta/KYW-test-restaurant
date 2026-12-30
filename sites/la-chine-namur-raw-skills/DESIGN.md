@@ -29,7 +29,6 @@ typography:
     fontFamily: Switzer
     fontWeight: 600
     fontSize: 0.9375rem
-    letterSpacing: 0.18em
 rounded:
   jeton: 999px
   rebord: 96px
@@ -82,7 +81,7 @@ Matière : grain léger (bruit SVG en fond, 4 % d'opacité) rappelant le marbre 
 ## Typography
 Deux voix (R8), justifiées par le logo réel (`07-logo-fond-clair.png`) :
 - **Affiche** : Playfair Display 900, serif très grasse à fort contraste, proche du « La Chine » du logo.
-- **Lecture** : Switzer 400 et 600, sans-serif neutre, proche du « RESTAURANT » en capitales espacées du logo (étiquettes en capitales espacées 0,18 em).
+- **Lecture** : Switzer 400 et 600, sans-serif neutre, proche du « RESTAURANT » en capitales espacées du logo (libellés en casse de phrase depuis la passe anti-slop, sans surtitre au-dessus des titres).
 Échelle à 5 niveaux : affiche (88–160 px, une fois par page), titre (40–64 px), sous-titre (24–28 px), corps (17 px), étiquette (15 px). Aucun texte de contenu sous 15 px. Polices auto-hébergées woff2 : 22 + 17 + 19 = 58 Ko.
 
 ## Layout
