@@ -84,3 +84,7 @@ Pied KYW (`kyw-signature`) et `noindex` présents sur les 8 accueils construits.
 - Pas de WebKit dans le conteneur (seul Chromium est préinstallé) : le défaut iOS n'est pas reproductible ici ; la
   correction retire la dépendance à la taille native de l'image, qui en est la cause. À confirmer sur iPhone par le porteur.
 - `pnpm install` a dû être lancé (dépendances absentes) ; `pnpm-lock.yaml` modifié localement, non commité.
+
+## Publication
+
+`scripts/publier.sh "retouches porteur raw-skills lot 2"` refusé par le contrôle de permissions de la session : non contourné, publication laissée à la session mère.
