@@ -59,7 +59,7 @@ Trois fonds de section : crème, pierre, nuit. Matière : grain de pierre (bruit
 | Composant | Forme | Pages |
 |---|---|---|
 | **Moellon** | bloc à angles taillés irréguliers (`--taille-1/2/3`), numéroté en haut à droite | accueil (formules, appel), carte (formules, suite), maison (4 pierres), infos (privatisation), 404, pied |
-| **Marque de pose** | « N° 01 » gravé dans un cartouche ovale irrégulier, suivi d'une étiquette | toutes les pages, en tête de chaque section |
+| **Marque de pose** | étiquette de section ; le cartouche « N° » est réservé à ce qui est ordonné (services du menu, 404) | toutes les pages, en tête de chaque section |
 | **Appareil** | grille en assises décalées, joint de 6 à 10 px | accueil (scène « le mur », formules), carte (assises du menu), maison (chantier), infos (tableau des services en joints), pied |
 | **Joint de pose** | changement de section dessiné en créneaux de pierres décalées | toutes les pages sauf 404 |
 
@@ -74,13 +74,13 @@ Trois fonds de section : crème, pierre, nuit. Matière : grain de pierre (bruit
 - R8 Do : Cinzel + Instrument Sans, 15 px minimum. Don't : prix plus grand que le nom.
 - R9 Do : 3 fonds, 1 accent ambre, grain. Don't : filets systématiques entre sections.
 - R10 (phase 2) : entrée, révélation des pierres posées une à une, interaction signature, transition avec élément partagé ; reduced motion coupe tout.
-  - Fait (phase 2, `src/styles/mouvement.css` + `src/scripts/pose.ts`) : entrée = photo dégagée de bas en haut (clip-path 0,9 s) puis lignes posées en cascade ; révélation = chaque assise (mur, appareils, assises de la carte, chantier, pied) se pose pierre à pierre, dévers ±0,8° redressé, 70 ms d'écart ; signature = bouton « Démonter le mur » (joints ×3,2, jeu ≤ 1,5°/4 px, marques de pose N° 01…N° 12 à la craie), « Reposer les pierres » ; transition = `@view-transition` inter-documents, h1 partagé `ne5t-tete` (550 ms, ancien titre effacé avant l'apparition du nouveau), en-tête figé ; survols à 2 propriétés de forme (clip-path du bouton taille-1→taille-2 + élévation, soulignement décalé/épaissi, nav élevée, logo incliné). États cachés seulement sous `html.motion`, jamais posé en reduced motion.
+  - Fait (phase 2, `src/styles/mouvement.css` + `src/scripts/pose.ts`) : entrée = photo dégagée de bas en haut (clip-path 0,9 s) puis lignes posées en cascade ; révélation = chaque assise (mur, appareils, assises de la carte, chantier, pied) se pose pierre à pierre, dévers ±0,8° redressé, 70 ms d'écart ; signature = bouton « Démonter le mur » (joints ×3,2, jeu ≤ 1,5°/4 px) : trois pierres livrent un fait sourcé (ferme, intérieurs, suites et spa), « Reposer les pierres » les reprend ; sans JS les faits restent affichés ; transition = `@view-transition` inter-documents, h1 partagé `ne5t-tete` (550 ms, ancien titre effacé avant l'apparition du nouveau), en-tête figé ; survols à 2 propriétés de forme (clip-path du bouton taille-1→taille-2 + élévation, soulignement décalé/épaissi, nav élevée, logo incliné). États cachés seulement sous `html.motion`, jamais posé en reduced motion.
 - R11 Do : carte de 10 lignes = une seule composition (assises), sans sous-navigation ; 3 niveaux : formules (vedette), assises avec photo (signatures), reste. Don't : column-count.
 - R12 Do : tous les prix (60, 75, 50 €, vins 40/50/15 €, fromage 14 € ou +9 €, caviar 40 € les 10 g, truffe 15 €, suite +15 %).
 - R13 Do : accueil nomme formules et 4 plats.
 - R14 Do : aucune heure (inconnues) ; seuls les jours et services ; menu traiteur masqué après le 19/12/2026 (date de build) ; menu éphémère passé omis. Don't : statut ouvert/fermé.
 - R15 Do : horaires détaillés sur infos seulement, une ligne au pied ; repas en suite sur la carte seulement, privatisation sur infos seulement.
-- R16 Do : « Réserver » plein ambre (téléphone, seul canal du restaurant) ; numéro géant une seule fois (infos) ; en-tête sticky au logo réel ; liens externes signalés ↗ ; plan stylisé sur infos ; pied complet au-dessus du pied KYW.
+- R16 Do : « Réserver » plein ambre (téléphone, seul canal du restaurant) ; numéro géant une seule fois (infos) ; en-tête sticky au logo réel ; liens externes signalés ↗ ; photo et lien OpenStreetMap sur infos (schéma retiré en révision 1, orientation non vérifiée) ; pied complet au-dessus du pied KYW.
 - R17 Do : héros mobile composé à part (photo 44 svh, h1 remonté dessus). Don't : titre coupé au pli.
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : `verifier-livraison.mjs` sur dist (og 1200×630, favicons, canonical, JSON-LD Restaurant, 404 de marque, polices ≤ 60 Ko, AVIF/WebP).
@@ -117,3 +117,7 @@ Retenus
 - O7 Plats en affiche : plats sans prix à l'unité, déjà nommés sous les formules.
 - O11 Une section par espace : seule la salle compte, en 440 px.
 - O12 Index de carte : carte de 10 lignes (R11).
+
+## Révision 1 (30/12/2026)
+- Numérotation unique : plus de chiffres gravés (17/04/22) ni d'étiquettes N° sur le mur, plus de N° au-dessus des titres ; les numéros restent sur les services du menu et les quatre pierres ordonnées de La maison.
+- En-tête mobile sur une seule rangée (63 px).

@@ -61,6 +61,7 @@ export const equipe = {
 export const valeurs = R.valeurs.map(typo);
 export const privatisation = R.specialites.find((s) => /Privatisation/.test(s))!.replace(/.*\((\d+) couverts\)/, '$1'); // « 45 »
 export const presse = R.presse.filter((p) => p.titre && p.date).map((p) => ({ media: p.media, titre: typo(p.titre!), date: p.date!, url: p.url }));
-export const medias = [...new Set(R.presse.filter((p) => !p.titre).map((p) => p.media.replace(/\s*\(.*\)/, '')))];
+export const medias = [...new Set(R.presse.filter((p) => !p.titre).flatMap((p) => p.media.replace(/\s*\(.*\)/, '').split(' / ')))]
+  .filter((m) => !presse.some((p) => p.media === m));
 export const michelin = R.presse.find((p) => /Michelin/.test(p.media))!;
 export const avisChambres = { texte: typo(R.extraits_avis[0].texte), source: 'Guide Michelin, sur les chambres' };

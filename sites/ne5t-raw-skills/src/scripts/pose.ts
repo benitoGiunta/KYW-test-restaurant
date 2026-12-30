@@ -28,19 +28,19 @@ if (motion && 'IntersectionObserver' in window) {
 }
 
 // 2. Interaction signature : démonter le mur. Les pierres s'écartent, prennent du jeu et montrent
-//    leur marque de pose, comme avant le transport de la ferme ; « Reposer » les remet en place.
+//    ce qu’elles racontent de la maison ; « Reposer » les remet en place.
 const bouton = document.querySelector<HTMLButtonElement>('.demonter');
 const mur = document.getElementById('mur-appareil');
 if (bouton && mur) {
   const pierres = Array.from(mur.children) as HTMLElement[];
   pierres.forEach((p, i) => {
-    p.dataset.n = `N° ${String(i + 1).padStart(2, '0')}`;
     // Jeu propre à chaque pierre : petit, déterministe, jamais plus de 1,6° ni 10 px.
     p.style.setProperty('--dx', `${((i * 37) % 7) - 3}px`);
     p.style.setProperty('--dy', `${((i * 53) % 9) - 4}px`);
     p.style.setProperty('--rot', `${(((i * 29) % 7) - 3) * 0.5}deg`);
   });
   bouton.hidden = false;
+  mur.classList.add('mur--pret');
   bouton.addEventListener('click', () => {
     const demonte = bouton.getAttribute('aria-pressed') !== 'true';
     bouton.setAttribute('aria-pressed', String(demonte));
