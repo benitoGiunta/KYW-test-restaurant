@@ -1,0 +1,1 @@
+2026-12-30 recherche : quand le site client n'a pas de photos, lire les fiches Gault&Millau (/hip/<slug>, ~18 photos via WebFetch) et Le Fooding (photos © restaurant, GPS dans le lien carte) avant de conclure aux placeholders.

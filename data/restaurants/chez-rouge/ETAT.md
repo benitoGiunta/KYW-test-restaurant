@@ -1,1 +1,1 @@
-Recherche-client chez-rouge : fait (capture 3 pages, carte, 3 images, presse, G&M, Moustique). Reste : photos réelles, avis, GPS. Piège : Zenchef/Facebook/TripAdvisor inaccessibles ; adresse restaurants.json = siège BCE.
+Recherche-client chez-rouge : complet (30/12/2026) : carte, horaires, GPS, 20 photos indexées. Reste inconnu : avis, couverts, date d'ouverture, Facebook. Pièges : Zenchef/Facebook/TripAdvisor inaccessibles ; adresse de restaurants.json = siège BCE (retenir rue Saint-Jean 7) ; droits photos à confirmer.
