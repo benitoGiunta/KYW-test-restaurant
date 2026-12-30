@@ -2,3 +2,4 @@
 - 2026-12-30 (raw-skills, QA) : relire le texte assemblé depuis donnees.json (prix contenant déjà « par personne », découpe sur « ; » à l'intérieur de parenthèses) : ni build ni axe ne le voient.
 - 30/12/2026 (relecteur-site, cote-meuse raw-skills) : un hublot carré rempli en cover depuis une photo paysage agrandit l'image jusqu'à 2 fois quand sizes ne compte que la largeur du cadre ; comparer la boîte à naturalHeight, invisible pour axe et l'audit.
 - 2026-12-30 revision raw-skills : lire src.width/height d'une image ESM dans un composant Astro copie l'original JPG dans dist/ ; passer par src.clone ; un hublot (cadre carré en cover) exige sizes × ratio de la source.
+- 30/12/2026 (relecteur-site passe 2, cote-meuse raw-skills) : axe et le contrôle de débordement ne voient pas un « : » renvoyé en début de ligne (espace U+0020) ; mesurer par Range, à 390 px, chaque ponctuation double précédée d'une espace sécable.
