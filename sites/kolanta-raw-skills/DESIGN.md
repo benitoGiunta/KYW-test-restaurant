@@ -168,3 +168,6 @@ Courbes : `--sortie` cubic-bezier(.22, 1, .36, 1) pour ce qui arrive, `--tirer` 
 | Signature « Passer sous l'arche » | Arche-masque | au défilement, la photo de la scène s'agrandit dans l'arche (scale 1,28) et le liseré s'ouvre : on franchit la porte (CSS `animation-timeline: view()`). À la souris, la photo glisse dans sa fenêtre et le liseré part à l'opposé. |
 | Transition de page | Arche-masque de tête | `@view-transition` natif ; `view-transition-name: arche-tete` sur l'arche de tête de chaque page (550 ms) ; la page sortante s'efface (200 ms) avant l'entrée (350 ms, +200 ms) : aucun texte superposé ; en-tête fixe pendant la transition. |
 | Survols | tous les liens | 2 propriétés au moins (forme + couleur) : bouton (rayon en arche + montée + fond), nav (montée + filet + couleur), marque (arche remplie + chasse), liens fléchés (écart + soulignement), index (pointe agrandie + couleur), pied (décalage + filet), numéro (chasse + montée), jours et plaques (forme). |
+
+## Révision 1
+En-tête mobile sur une ligne (arche seule, nom réservé aux lecteurs d’écran), numéro visible près des CTA, photos de la salle empilées en mobile, bloc « salle et accès » sur l’accueil.

@@ -13,7 +13,11 @@ export const geo = d.geo;
 export const reseaux = d.reseaux;
 export const maps = `https://www.google.com/maps/search/?api=1&query=${d.geo.lat},${d.geo.lon}`;
 
-const oe = (s: string) => s.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»').replace(/\bboeuf/gi, (m) => (m[0] === 'B' ? 'Bœuf' : 'bœuf')).replace(/\bBoeufs\b/, 'Bœufs').replace(/\baux bœuf\b/, 'au bœuf');
+const oe = (s: string) => s.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»').replace(/\bboeuf/gi, (m) => (m[0] === 'B' ? 'Bœuf' : 'bœuf')).replace(/\bBoeufs\b/, 'Bœufs').replace(/\baux bœuf\b/, 'au bœuf')
+  // Fautes du site client corrigées à l'affichage (prix et noms thaïs inchangés).
+  .replace(/Nouilles thaïs\b/g, 'Nouilles thaïes').replace(/aux gingembres/g, 'au gingembre').replace(/aux coriandres/g, 'à la coriandre')
+  .replace(/Coquilles St-Jacques sauté\b/g, 'Coquilles Saint-Jacques sautées').replace(/St-Jacques/g, 'Saint-Jacques')
+  .replace(/aigre douce/g, 'aigre-douce').replace(/(\d) gr\b/g, '$1 g');
 export const prix = (n: number) => n.toFixed(2).replace('.', ',') + '\u00a0€';
 const heure = (h: string) => {
   const [hh, mm] = h.split(':');
@@ -70,12 +74,12 @@ export const rubriques = [
   { id: 'entrees-froides', titre: 'Entrées froides', plats: cat(1) },
   { id: 'entrees-chaudes', titre: 'Entrées chaudes', plats: cat(2).filter((p) => p.num !== '12'), photo: '08-plat-rouleaux' },
   { id: 'currys', titre: 'Currys et sautés', plats: [] as Plat[], matrice: true },
-  { id: 'autres', titre: 'Bœuf, scampi et canard, autrement', plats: [...hors(cat(4)), ...hors(cat(5)), ...hors(cat(6))], photo: '12-plat-scampis-legumes' },
+  { id: 'autres', titre: 'Bœuf, scampi et canard, autrement', court: 'Autres plats', plats: [...hors(cat(4)), ...hors(cat(5)), ...hors(cat(6))], photo: '12-plat-scampis-legumes' },
   { id: 'mer', titre: 'De la mer', plats: divers.filter((p) => Number.parseInt(p.num) >= 45 && Number.parseInt(p.num) <= 48) },
   { id: 'nouilles-riz', titre: 'Nouilles et riz', plats: divers.filter((p) => /^(49|50)/.test(p.num)) },
   { id: 'legumes', titre: 'Légumes', plats: divers.filter((p) => /^5[1-3]a$/.test(p.num)) },
 ];
 export const vedette = parNum('12'); // Assortiment « Ko Lanta »
 
-export const menus = d.menus.map((m) => ({ nom: m.nom, prix: m.prix, services: m.description.split(';').map((s) => s.trim()) }));
+export const menus = d.menus.map((m) => ({ nom: m.nom, prix: m.prix, services: m.description.split(';').map((s) => oe(s.trim())) }));
 export const specialites = d.specialites.map(oe);
