@@ -1,4 +1,4 @@
-# ETAT · kolanta-raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · kolanta-raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait
 - DIRECTION.md : audit (observations / hypothèses), 3 directions sur objets réels, choix « L'arche d'or » (objet : arche dorée de l'enseigne, `photos/07-enseigne-ko-lanta.jpg`).
@@ -19,14 +19,13 @@
 - Mesures (Playwright, `/tmp/…/kolanta-rs2-mesure.mjs`, non commité) : h1 accueil 106,6 px à 1440 (R4) ; h1 des pages intérieures entre 174 et 282 px du haut (R18) ; 390×844 : accueil arche 129–494, h1 bas 562, CTA bas 673 (R17), pages intérieures : marque + bouton « Réserver » de l'en-tête collant + arche dans le premier écran ; `scrollWidth` = largeur à 390, 768, 1280 et 390 → 800 → 390 sur les 5 pages (R22) ; révélations 9/9, 7/7, 4/4, 10/10 après défilement.
 - Build OK, `verifier-livraison.mjs` OK (og 1200×630, favicon, apple-touch-icon, canonical, JSON-LD, 404, polices 36,7 Ko, aucune image hors AVIF/WebP).
 
-## Reste (phase 3)
-- Captures complètes à faire (agent captures) : vérifier R3 (premier écran 1440×900, chevauchement h1 / arche de la scène, `margin-right: -22%` du h1), R4 (h1 accueil ≥ 88 px : clamp jusqu'à 120 px), R17 (héros mobile, `margin-top: -4.5rem` du texte sur l'arche), R18, R22 (débordements 390/768/1280, matrice et index en mobile).
-- Capture image par image de la transition de page (contrôle R10) : vérifiée sur 4 images à ~110 ms (aucune superposition), à refaire par l'agent captures.
-- Pas de CTA collant mobile : restaurant à table, sans commande ni livraison dans donnees.json ; le bouton « Réserver » de l'en-tête collant reste visible.
-- Contrastes à mesurer : `.piment` (crème sur bordeaux), texte gris `#6B5A5C` sur crème, libellés des jours fermés.
-- Pied : lettres des jours (0,75 rem, aria-hidden) à agrandir ou retirer si la revue le demande.
-- CONTROLE.md (tableau R1–R22) et relecture R20.
-- Outils non disponibles dans cette session : Refero, `@google/design.md lint/export`, web-typography, Modern Web Guidance, Emil Kowalski (installation et téléchargements refusés par le mode auto) ; DESIGN.md non linté.
+## Phase 3 (QA)
+- Contrôle R1 à R22 dans CONTROLE.md, rapport dans RAPPORT.md ; corrections listées (grille des numéros, matrice mobile, plan, contrastes, h1 accueil, vignettes, bouton du pied).
+- Build final OK.
+
+## Reste
+- R8 (réduire l'échelle typographique), R15 (adresse répétée avec le pied), R11 (carte mobile longue).
+- Outils non disponibles : Refero, `@google/design.md`, web-typography, Modern Web Guidance, Emil Kowalski ; DESIGN.md non linté.
 
 ## Décisions
 - Adresse : celle de donnees.json (chaussée de Dinant 717). Pas de note, d'avis, d'année ni de nombre de couverts (« à confirmer » dans les données).

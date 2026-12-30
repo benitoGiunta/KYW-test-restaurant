@@ -13,7 +13,7 @@ export const geo = d.geo;
 export const reseaux = d.reseaux;
 export const maps = `https://www.google.com/maps/search/?api=1&query=${d.geo.lat},${d.geo.lon}`;
 
-const oe = (s: string) => s.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»').replace(/\bboeuf/gi, (m) => (m[0] === 'B' ? 'Bœuf' : 'bœuf')).replace(/\bBoeufs\b/, 'Bœufs');
+const oe = (s: string) => s.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»').replace(/\bboeuf/gi, (m) => (m[0] === 'B' ? 'Bœuf' : 'bœuf')).replace(/\bBoeufs\b/, 'Bœufs').replace(/\baux bœuf\b/, 'au bœuf');
 export const prix = (n: number) => n.toFixed(2).replace('.', ',') + '\u00a0€';
 const heure = (h: string) => {
   const [hh, mm] = h.split(':');
