@@ -79,7 +79,7 @@ Contrastes : encre sur papier 15,7:1 ; papier sur rouge 6,0:1 ; rouge sur papier
 Matière (R9) : halo chaud (dégradé radial) derrière chaque lanterne + grain SVG léger sur les fonds laque.
 
 ## Typography
-Deux voix (R8) : **Gambetta 500** (affiche, titres) et **Switzer 400/600** (lecture, prix, étiquettes). Échelle à 5 niveaux : affiche (clamp 3.5–7.5 rem), titre (clamp 2–3 rem), sous-titre 1.5 rem, corps 1.0625 rem, étiquette 0.9375 rem. Polices woff2 auto-hébergées, 56 Ko au total, préchargées.
+Deux voix (R8) : **Gambetta 500** (affiche, titres) et **Switzer 400/600** (lecture, prix, étiquettes). Échelle à 5 niveaux : affiche (clamp 3.5–7.5 rem), titre (clamp 2–3 rem), sous-titre 1.5 rem, corps 1.0625 rem, étiquette 0.9375 rem. Polices woff2 auto-hébergées, 56 Ko au total, préchargées (révision 2 : Switzer en `font-display: optional`, pour que l'en-tête et la barre des familles ne se recomposent pas).
 
 ## Composants du système de l'objet (R1)
 | Composant | Forme | Pages |
@@ -92,7 +92,7 @@ Deux voix (R8) : **Gambetta 500** (affiche, titres) et **Switzer 400/600** (lect
 ## Do's and Don'ts (socle R1 à R22)
 - R1 Do : cadre-lanterne, médaillon, cordon visibles sur chaque page. Don't : la lanterne seulement en photo.
 - R2 Do : ouverture propre à chaque page ; scène pleine page sur l'accueil ; ≤ 2 sections photo/texte, jamais de suite. Don't : charpente héros/plats à filets/photo-texte/numéro géant/pied.
-- R3 Do : premier écran plein, titre entièrement sous le cadre-lanterne (révision 1 : le chevauchement se lisait comme un défaut). Don't : vide > 200 px.
+- R3 Do : premier écran plein, titre entièrement sous le cadre-lanterne (révision 1 : le chevauchement se lisait comme un défaut). Révision 2 : au-delà de 860 px, titre à gauche et cadre-lanterne carré à droite (le bandeau large coupait vases et tables) ; en mobile, titre sous le cadre. Don't : vide > 200 px.
 - R4 Do : h1 ≥ 88 px, nom ou « quoi + où ».
 - R5 Do : meilleure photo (00) au plus grand emplacement, affichage ≤ largeur / 1,5, srcset. Don't : filet autour d'une photo, même héros sur deux pages.
 - R6 Do : le lieu signature en couleur dans le premier écran (aucune photo de plat n'existe).
@@ -119,7 +119,7 @@ Ratios : 3:2 (scène), 3:4 (cadre-lanterne portrait), 1:1 (petites lanternes de 
 
 | Photo | Largeur | Emplacement | Affichage max |
 |---|---|---|---|
-| 00-hero-salle | 1920 | Héros accueil, cadre-lanterne 3:2 | 1240 px (≤ 1280) |
+| 00-hero-salle | 1920 | Héros accueil, cadre-lanterne 1:1 sur bureau, 4:5 en mobile | 1240 px (≤ 1280) |
 | 01-table-dressee | 720 | Ouverture « La salle » (O10), 3:4 | 480 px |
 | 05-tables-vitrine | 750 | Accueil, spécialités, 3:4 | 480 px |
 | 02-salle-banquettes | 750 | Carte, sélection en tête, 3:4 | 440 px |
