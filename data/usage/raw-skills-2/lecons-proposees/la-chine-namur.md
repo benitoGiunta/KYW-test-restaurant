@@ -1,0 +1,1 @@
+- 30/12/2026 recherche : un dossier « complet » peut décrire une page provisoire ; avant de le reprendre, comparer le titre et le PDF du site en ligne (ici le nouveau site avait remplacé la page « en préparation » : 7 menus au lieu de 2, 8 photos de plus).
