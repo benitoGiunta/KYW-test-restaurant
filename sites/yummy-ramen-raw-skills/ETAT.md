@@ -1,4 +1,4 @@
-# ETAT · yummy-ramen · raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · yummy-ramen · raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (carte imprimée 2024, cercle du logo, sets A–E), direction 2 éliminée (non singulière), choix motivé : **la carte numérotée** (`photos/10-carte-2024.jpg`).
@@ -22,18 +22,12 @@
 - **Corrections** : le filtre ne masquait rien (`.ligne { display: flex }` annulait `hidden`) ; héros mobile cassé (colonne implicite, disque rogné, titre sous le disque) recomposé : surtitre / titre / disque en chevauchement / CTA / chapeau ; débordements 390 (titres de famille de la carte) et 390 / 768 (anneau du disque d'esprit) supprimés.
 - Mesures (script Playwright, 390 / 768 / 1280 / 1440, 5 pages) : 0 écart ; h1 ≥ 89,6 px (accueil 194 px), h1 des pages intérieures à 144–240 px du haut (R18), carte mobile 4 349 px (< 6 000), R17 tenu sur chaque page (marque, image, CTA, h1 non coupé). `verifier-livraison.mjs` : OK.
 
-## Reste (phase 3)
-- `CONTROLE.md` (R1 à R22 avec preuves) et relecture R20 sur les captures de l'agent « captures ».
-- Le compteur « N lignes » d'une famille ne suit pas le filtre (reste le total) : acceptable, à décider.
-- Plan stylisé d'infos : lisible à 1440 ; vérifier l'étiquette « Yummy Ramen » sur la chaussée à 390.
-- Refero non téléchargé.
+## Fait en phase 3 (30/12/2026)
+- `CONTROLE.md`, `RAPPORT.md` ; corrections : anneau des disques, repère du plan à 390, titres de famille à 390, en-tête opaque, CTA d'en-tête, de pied et de la 404 en contour. Build et `verifier-livraison.mjs` OK.
 
-## Reste de la phase 1 (pour mémoire)
-- **Aucune capture faite** (phase 1 sans navigateur) : vérifier en priorité la scène d'accueil (chevauchement titre / disque à 1440, R3/R4 ; ordre en grille mobile à 390 via `display: contents`, R17), la barre d'onglets collante de la carte en mobile, la position du repère « 26 » du plan, la hauteur mobile de la carte (< 6 000 px, Ramen seul ouvert).
-- R10 mouvement : entrée, révélation au défilement liée aux pastilles-numéros, interaction signature (le filtre « coche » les numéros), transition de page avec `view-transition-name` sur le titre.
-- Survols : tous les liens ont 2 propriétés ; à mesurer (pied KYW exclu, paquet inchangé).
-- `CONTROLE.md` (R1 à R22) et relecture R20.
-- Refero et Emil Kowalski non téléchargés (budget de réponses) ; web-typography appliqué de mémoire (échelle 5 niveaux, mesure 34–60 ch).
+## Reste (facultatif)
+- Le compteur « N lignes » d'une famille ne suit pas le filtre.
+- Détecteur Impeccable non lancé.
 
 ## Décisions et hypothèses
 - Numérotation 1 à 26 des ramen et nouilles = ordre de `donnees.json` (coïncide avec la carte imprimée) ; menus en lettres A–E (tirées des noms) ; autres familles sans numéro (puce dorée) pour ne pas reprendre des numéros lus seulement sur l'image.
