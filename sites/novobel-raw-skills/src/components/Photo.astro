@@ -2,10 +2,11 @@
 // Composant « Équerre » : toute photo du site passe par ce masque à pans coupés (DESIGN.md, R1).
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-interface Props { src: ImageMetadata; alt: string; sizes: string; ratio: string; position?: string; priority?: boolean; class?: string }
-const { src, alt, sizes, ratio, position = '50% 50%', priority = false, class: cls = '' } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; sizes: string; ratio: string; position?: string; priority?: boolean; class?: string; stock?: boolean }
+const { src, alt, sizes, ratio, position = '50% 50%', priority = false, class: cls = '', stock = false } = Astro.props;
 const widths = [480, 720, 960, 1280, 1600].filter((w) => w < src.width).concat(src.width);
 ---
 <figure class:list={['equerre', cls]} style={`--ratio:${ratio};--pos:${position}`}>
   <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={widths} sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+  {stock && <figcaption class="equerre__legende">Photo d’illustration</figcaption>}
 </figure>

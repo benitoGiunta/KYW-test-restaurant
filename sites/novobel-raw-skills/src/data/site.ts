@@ -21,10 +21,10 @@ export const valeurs = [
 ];
 export const administrateurs = ['Diamant Mata', 'Jetmira Mata', 'Besim Mata'];
 export const services = [
-  { n: '01', titre: 'Gros œuvre', ligne: 'La structure du bâtiment, avant tout le reste.' },
-  { n: '02', titre: 'Installations techniques', ligne: 'Ce qui fait vivre le bâtiment, derrière les murs.' },
-  { n: '03', titre: 'Finitions', ligne: 'Les surfaces que l\u2019on voit et que l\u2019on touche.' },
-  { n: '04', titre: 'Rénovation complète', ligne: 'Gros œuvre, techniques et finitions sur un même chantier.' },
+  { n: '01', titre: 'Gros œuvre', ligne: 'Les travaux sur la structure du bâtiment.' },
+  { n: '02', titre: 'Installations techniques', ligne: 'Les équipements techniques du bâtiment.' },
+  { n: '03', titre: 'Finitions', ligne: 'Menuiserie, peintures et tapisseries.' },
+  { n: '04', titre: 'Rénovation complète', ligne: 'Le gros œuvre, les techniques et les finitions.' },
 ];
 export const parcours = 'De l\u2019étude à la remise des clés';
 export const projets = [

@@ -82,6 +82,7 @@ Deux voix (R8), justifiées par le logo : **Libre Baskerville 700** (affiche, é
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : 5 composants nommés ci-dessus, chacun sur plusieurs pages ; symbole du logo visible en entier (en-tête). Don't : décor générique de chantier (bandes jaune-noir).
 - R2 Do : ouverture propre par page ; scène pleine page à l'accueil (photo 09 en Équerre + Plaque + Marche) ; forme exclusive : accueil « chantier en 3 temps », métier « escalier », projets « coupe d'immeuble », maison « trois faces », contact « cartouche de plan ». Don't : charpente héros/liste/photo-texte/numéro géant.
+- Révision 1 (30/12/2026) : à l'accueil, la Plaque ne couvre plus le sujet de la photo. Sous 64 rem elle passe sous la photo (chevauchement de 2 rem) ; dès 64 rem, photo en colonnes 1 à 9 et Plaque en colonnes 7 à 12, titre `clamp(2.75rem, 5vw, 5rem)` (remplace le h1 à 104-120 px sur cette page). Vues de stock légendées « Photo d’illustration ».
 - R3 Do : héros plein écran, titre posé sur la photo. Don't : vide > 200 px.
 - R4 Do : h1 accueil « Construction et rénovation à Namur », ≥ 88 px à 1440.
 - R5 Do : table photo ci-dessous ; affichage ≤ largeur / 1,5. Don't : filet autour d'une photo, même photo en héros deux fois.
@@ -95,7 +96,7 @@ Deux voix (R8), justifiées par le logo : **Libre Baskerville 700** (affiche, é
 - R13 Do (transposé) : l'accueil nomme les 4 services réels et les 4 projets.
 - R14 Do : rien sur les horaires (inconnus), ni « 25 ans » ni « 2019 » (contradictoires). Don't : « à confirmer », « source ».
 - R15 Do : chaque fait développé une fois ; coordonnées complètes sur contact, une ligne dans le pied.
-- R16 Do : CTA plein jaune « Appeler » / « Écrire » ; numéro en très grand une seule fois (contact) ; en-tête sticky avec le logo réel ; Facebook signalé externe.
+- R16 Do : CTA plein jaune « Appeler » / « Écrire » ; numéro en très grand une seule fois (contact) ; en-tête sticky dès 48 rem (non collant sur mobile) avec le logo réel ; Facebook signalé externe.
 - R17 Do : héros mobile composé à part (`object-position` 60 % 50 %), CTA dans le premier écran.
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : `verifier-livraison.mjs` (og, icônes, canonical, JSON-LD GeneralContractor, 404, polices ≤ 60 Ko).
