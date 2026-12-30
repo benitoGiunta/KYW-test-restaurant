@@ -41,3 +41,7 @@
 - Bouton plein en #d1156a (blanc 5,1:1) ; le rose mesuré #e91d75 reste réservé au trait et aux matières.
 - JSON-LD de type Restaurant (contrôle R19 du harnais).
 - Grep des glyphes R21 : les correspondances de `grep '[↗→…]'` étaient des faux positifs d'octets (sur « € ») ; contrôle Python à refaire en phase 3.
+
+## Phase 3 faite (30/12/2026)
+- QA et corrections : voir `CONTROLE.md` et `RAPPORT.md`. Les points « Reste » ci-dessus sont traités, sauf le tracé du plan au défilement (non fait, facultatif).
+- `pnpm index` non lancé (dist/index.html et dist/suivi partagés avec les agents parallèles) : à faire par la session mère ou de correction. Pas de publication.
