@@ -30,3 +30,6 @@
 - Transition de page sans `ClientRouter` d'Astro (aucun JS de routeur) : navigateurs sans `@view-transition` naviguent sans effet.
 - Restaurant de service à domicile (traiteur) : le CTA collant mobile est le bouton « Devis » de l'en-tête sticky, pas une barre basse en plus.
 - Photo 11 écartée ; 06, 07, 10 déjà placées selon la table DESIGN.md.
+
+## Phase 3 (30/12/2026) : terminée
+QA faite (CONTROLE.md, RAPPORT.md), corrections rebuildées. Reste : `pnpm index` et publication (session mère). Les sections « Reste (phase 3) » ci-dessus sont closes.

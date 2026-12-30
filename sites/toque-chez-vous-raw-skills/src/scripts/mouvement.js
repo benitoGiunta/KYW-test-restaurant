@@ -38,3 +38,8 @@ if (liens.length && 'IntersectionObserver' in window) {
   // Clic : la pression s'enclenche tout de suite, sans attendre le défilement.
   liens.forEach((a) => a.addEventListener('click', () => marque(decodeURIComponent(a.hash.slice(1)))));
 }
+
+// 3. Carte en mobile : les fiches se replient à l'ouverture (ouvertes sans JS).
+if (matchMedia('(max-width: 760px)').matches) {
+  document.querySelectorAll('details.fiche').forEach((d) => { d.open = false; });
+}
