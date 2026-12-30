@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Pose from '../components/Pose.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { devise, menuSoir, menuDecouverte, services8, trouver, adresse, comptoir, avis, note } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plats = [
+  { p: trouver('Le glorieux kebbeh'), photo: '33-kebbeh-boulgour-grenade', alt: 'Kebbeh au boulgour garnis de grenade, dans un bol kraft posé sur des fleurs' },
+  { p: trouver('Salade de betteraves et fêta au Douka'), photo: '23-salade-betterave-feta', alt: 'Salade de betteraves, fêta, noix et pistaches dans un bol kraft' },
+  { p: trouver('Maghmour libanais'), photo: '26-maghmour-aubergine-pois-chiches', alt: 'Aubergines, pois chiches et tomate garnis de pain croustillant, dans un bol kraft' },
+];
+---
+<Base titre="Bayti · mezzés du Levant, rue du Pont à Namur" description="Bayti, restaurant et traiteur du Moyen-Orient à Namur : menu en 8 services le soir au 15 rue du Pont, mezzés à emporter au comptoir du 6." og="accueil" page="accueil">
+  <section class="mur" aria-labelledby="titre-accueil">
+    <Pose photo="01-hero-mezzes-herbes" alt="Bols de mezzés vus du dessus : houmous à la betterave, falafels et salades sur un lit d'herbes et de fleurs" ratio="auto" position="58% 50%" sizes="100vw" prioritaire class="mur__photo" />
+    <div class="mur__joints" aria-hidden="true"></div>
+    <div class="mur__titre carreau email">
+      <p class="surtitre">Restaurant et traiteur du Moyen-Orient · Namur</p>
+      <h1 id="titre-accueil" class="affiche">Bayti, mezzés du Levant rue du Pont</h1>
+      <p class="mur__devise">{devise}</p>
+      <div class="mur__actions">
+        <Reserver />
+        <a class="lien" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="adresses fond-creme" aria-labelledby="titre-adresses">
+    <h2 id="titre-adresses" class="titre">Le soir au 15, le jour au 6</h2>
+    <div class="adresses__grille calepinage">
+      <article class="adresses__soir carreau email">
+        <p class="adresses__numero" aria-hidden="true">{adresse.numero}</p>
+        <h3 class="sous-titre">Le restaurant, le soir</h3>
+        <p>{menuSoir.nom}, servi sur place du mardi au samedi.</p>
+        <p class="prix-vedette">{menuSoir.prix} <span>par personne</span></p>
+        <p class="adresses__rue">{adresse.rue} {adresse.numero}</p>
+      </article>
+      <article class="adresses__jour carreau carreau--clair">
+        <p class="adresses__numero" aria-hidden="true">{comptoir.numero}</p>
+        <h3 class="sous-titre">{comptoir.nom}, le jour</h3>
+        <p>Mezzés froids et chauds, grillades et desserts à emporter.</p>
+        <p class="prix-ligne">{menuDecouverte.nom} · <strong>{menuDecouverte.prix}</strong> {menuDecouverte.unite}</p>
+        <p class="adresses__rue">{comptoir.rue} {comptoir.numero}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="frise fond-carreau email" aria-labelledby="titre-frise">
+    <div class="frise__tete">
+      <h2 id="titre-frise" class="titre">Huit services, huit carreaux</h2>
+      <a class="lien lien--clair" href={`${base}carte/#soir`}>Le menu détaillé<Fleche /></a>
+    </div>
+    <ol class="frise__liste calepinage">
+      {services8.map((s) => (
+        <li class="frise__case carreau"><span class="frise__n">{s.n}</span><span class="frise__nom">{s.nom}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="poses fond-creme" aria-labelledby="titre-poses">
+    <h2 id="titre-poses" class="titre">Posés sur le comptoir</h2>
+    <ul class="poses__liste">
+      {plats.map(({ p, photo, alt }, i) => (
+        <li class={`poses__plat poses__plat--${i + 1}`}>
+          <Pose photo={photo} alt={alt} sizes="(min-width: 900px) 30vw, 90vw" />
+          <div class="poses__texte">
+            <h3 class="sous-titre">{p.nom}</h3>
+            <p class="poses__prix">{p.prix}{p.piece ? ' la pièce' : ''}</p>
+            {p.description && <p class="detail">{p.description}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <figure class="pleine">
+    <Pose photo="02-mezzes-feuilles-automne" alt="Six bols de mezzés posés sur des feuilles d'automne, vus du dessus" ratio="21 / 9" position="50% 45%" sizes="100vw" class="pleine__photo" />
+    {avis && (
+      <figcaption class="pleine__avis carreau email">
+        <blockquote><p>« {avis.texte.split('. ').slice(0, 2).join('. ')}. »</p></blockquote>
+        <p class="pleine__source">{avis.auteur}{note && <span> · note {note} sur 5 sur Google</span>}</p>
+      </figcaption>
+    )}
+  </figure>
+
+  <section class="appel fond-kraft" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre">Une table ce soir, des mezzés demain midi</h2>
+    <div class="appel__actions">
+      <Reserver />
+      <a class="lien" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+    </div>
+  </section>
+</Base>

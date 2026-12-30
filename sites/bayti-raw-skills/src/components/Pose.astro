@@ -1,0 +1,56 @@
+---
+// Composant « photo posée » (R1) : photo recadrée en carreau, jamais de cadre (R5, R22).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+// Imports statiques (un glob émet aussi les JPEG originaux dans dist/).
+import p0 from '../assets/photos/01-hero-mezzes-herbes.jpg';
+import p1 from '../assets/photos/02-mezzes-feuilles-automne.jpg';
+import p2 from '../assets/photos/04-boite-traiteur-ouverte.jpg';
+import p3 from '../assets/photos/09-kebbeh-falafel-mains.jpg';
+import p4 from '../assets/photos/12-mezzes-rouleaux-kefta.jpg';
+import p5 from '../assets/photos/13-rakakat-kebbeh-fond-noir.jpg';
+import p6 from '../assets/photos/17-mezzes-vue-dessus-pelouse.jpg';
+import p7 from '../assets/photos/19-mezzes-ail-des-ours.jpg';
+import p8 from '../assets/photos/23-salade-betterave-feta.jpg';
+import p9 from '../assets/photos/26-maghmour-aubergine-pois-chiches.jpg';
+import p10 from '../assets/photos/30-mutabal-aubergine.jpg';
+import p11 from '../assets/photos/33-kebbeh-boulgour-grenade.jpg';
+import p12 from '../assets/photos/43-brochettes-poulet-poivron.jpg';
+import p13 from '../assets/photos/45-baklava-chocolat-pistache.jpg';
+import p14 from '../assets/photos/51-simit.jpg';
+const photos = {
+  '01-hero-mezzes-herbes': p0,
+  '02-mezzes-feuilles-automne': p1,
+  '04-boite-traiteur-ouverte': p2,
+  '09-kebbeh-falafel-mains': p3,
+  '12-mezzes-rouleaux-kefta': p4,
+  '13-rakakat-kebbeh-fond-noir': p5,
+  '17-mezzes-vue-dessus-pelouse': p6,
+  '19-mezzes-ail-des-ours': p7,
+  '23-salade-betterave-feta': p8,
+  '26-maghmour-aubergine-pois-chiches': p9,
+  '30-mutabal-aubergine': p10,
+  '33-kebbeh-boulgour-grenade': p11,
+  '43-brochettes-poulet-poivron': p12,
+  '45-baklava-chocolat-pistache': p13,
+  '51-simit': p14,
+};
+interface Props { photo: string; alt: string; ratio?: string; position?: string; sizes: string; prioritaire?: boolean; class?: string }
+const { photo, alt, ratio = '1 / 1', position = '50% 50%', sizes, prioritaire = false, class: classe } = Astro.props;
+const img: ImageMetadata = photos[photo];
+if (!img) throw new Error('Photo absente : ' + photo);
+const widths = [480, 960, 1440, 2048].filter((w) => w < img.width);
+widths.push(img.width); // srcset jusqu'à la largeur native (R5)
+---
+<Image
+  src={img}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  format="webp"
+  quality={72}
+  loading={prioritaire ? 'eager' : 'lazy'}
+  fetchpriority={prioritaire ? 'high' : 'auto'}
+  class:list={['pose', classe]}
+  style={`aspect-ratio:${ratio};object-position:${position}`}
+/>

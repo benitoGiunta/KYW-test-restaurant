@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Pose from '../components/Pose.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { horaires, adresse, comptoir, tel, telHref, email, reseaux, geo } from '../data.js';
+const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=18/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Venir · Bayti, Namur" description="Horaires, adresses et réservation de Bayti : restaurant Rue du Pont 15 du mardi au samedi de 18 h à 21 h, comptoir traiteur Rue du Pont 6 de 11 h à 19 h." og="infos" page="infos">
+  <section class="ouverture ouverture--infos fond-creme" aria-labelledby="titre-infos">
+    <div class="ouverture__texte">
+      <p class="surtitre">Rue du Pont, Namur</p>
+      <h1 id="titre-infos" class="titre-page">Venir chez Bayti</h1>
+      <p class="chapeau">Deux portes dans la même rue : le restaurant au 15, le comptoir au 6.</p>
+    </div>
+    <Pose photo="19-mezzes-ail-des-ours" alt="Huit bols de mezzés et du pain libanais posés sur de l'ail des ours" ratio="2 / 1" position="50% 50%" sizes="(min-width: 900px) 60vw, 100vw" prioritaire class="ouverture__photo" />
+  </section>
+
+  <section class="horaires fond-carreau email" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre">Les heures du carrelage</h2>
+    <table class="horaires__table">
+      <caption class="sr">Horaires du restaurant et du comptoir traiteur, par jour</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Restaurant · Rue du Pont {adresse.numero}</th><th scope="col">Comptoir · Rue du Pont {comptoir.numero}</th></tr></thead>
+      <tbody>
+        {horaires.map((j) => (
+          <tr class={j.restaurant || j.comptoir ? '' : 'est-ferme'}>
+            <th scope="row">{maj(j.jour)}</th>
+            <td>{j.restaurant ?? 'Fermé'}</td>
+            <td>{j.comptoir ?? 'Fermé'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="rue fond-creme" aria-labelledby="titre-rue">
+    <h2 id="titre-rue" class="titre">La rue du Pont, du 6 au 15</h2>
+    <div class="rue__plan" role="img" aria-label={`Plan stylisé de la rue du Pont : ${comptoir.nom} au numéro ${comptoir.numero}, le restaurant au numéro ${adresse.numero}`}>
+      <div class="rue__chaussee"><span>Rue du Pont</span></div>
+      <div class="rue__porte rue__porte--6 carreau carreau--clair"><span class="rue__num">{comptoir.numero}</span><span>Le Comptoir · le jour</span></div>
+      <div class="rue__porte rue__porte--15 carreau email"><span class="rue__num">{adresse.numero}</span><span>Le restaurant · le soir</span></div>
+    </div>
+    <div class="rue__adresses">
+      <p><strong>Restaurant</strong> · {adresse.rue} {adresse.numero}, {adresse.cp} {adresse.commune}</p>
+      <p><strong>{comptoir.nom}</strong> · {comptoir.rue} {comptoir.numero}, {comptoir.cp} {comptoir.commune}</p>
+      <p><LienExterne href={osm}>Ouvrir le plan</LienExterne></p>
+    </div>
+  </section>
+
+  <section class="reserver fond-kraft" aria-labelledby="titre-reserver">
+    <h2 id="titre-reserver" class="titre">Réserver le menu du soir</h2>
+    <p class="reserver__numero"><a href={telHref}>{tel}</a></p>
+    <div class="appel__actions">
+      <Reserver texte="Réserver en ligne" />
+      <a class="lien" href={`mailto:${email}`}>{email}</a>
+    </div>
+    <p class="reserver__reseaux"><LienExterne href={reseaux.instagram}>Instagram @bayti.be</LienExterne> <LienExterne href={reseaux.facebook}>Facebook</LienExterne></p>
+  </section>
+</Base>

@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Pose from '../components/Pose.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { menuSoir, menuDecouverte, services8, familles, comptoir } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Signature avec photo en tête de chaque famille (niveau 2 de R11).
+const signatures = {
+  'mezzes-froids': { plat: 'Mutabla d\'aubergine', photo: '30-mutabal-aubergine', alt: 'Purée d\'aubergine dans un bol posé sur le carrelage vert', position: '50% 46%' },
+  'mezzes-chauds': { plat: 'Rakakat au fromage', photo: '13-rakakat-kebbeh-fond-noir', alt: 'Rouleau croustillant au fromage et kebbeh à la pistache sur fond noir', position: '45% 60%' },
+  'grillades': { plat: 'Shish tawook', photo: '43-brochettes-poulet-poivron', alt: 'Brochettes de poulet et poivron dans une boîte kraft', position: '50% 50%' },
+  'desserts': { plat: 'Baklava au chocolat et pistache', photo: '45-baklava-chocolat-pistache', alt: 'Baklavas chocolat-pistache sur un présentoir en verre', position: '50% 55%' },
+  'accompagnements': { plat: 'Simit', photo: '51-simit', alt: 'Simit dans une corbeille en tissu posée sur le carrelage vert', position: '50% 48%' },
+};
+---
+<Base titre="La carte · Bayti, Namur" description="Le menu du soir en 8 services à 45 € et la carte du comptoir de Bayti : mezzés froids et chauds, grillades, desserts et accompagnements à emporter, avec leurs prix." og="carte" page="carte">
+  <section class="ouverture ouverture--carte fond-creme" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <p class="surtitre">Le soir au restaurant, le jour au comptoir</p>
+      <h1 id="titre-carte" class="titre-page">La carte de Bayti</h1>
+      <nav class="ouverture__sommaire" aria-label="Parties de la carte">
+        <a href="#soir">Le menu du soir</a>
+        <a href="#emporter">Le Menu Découverte</a>
+        <a href="#comptoir">La carte du comptoir</a>
+      </nav>
+    </div>
+    <Pose photo="12-mezzes-rouleaux-kefta" alt="Houmous, rouleaux croustillants, falafel et kefta, vus du dessus" ratio="2 / 1" position="50% 45%" sizes="(min-width: 900px) 60vw, 100vw" prioritaire class="ouverture__photo" />
+  </section>
+
+  <section id="soir" class="soir fond-carreau email" aria-labelledby="titre-soir">
+    <div class="soir__tete">
+      <h2 id="titre-soir" class="titre">{menuSoir.nom}</h2>
+      <p class="prix-vedette">{menuSoir.prix} <span>par personne · {menuSoir.texte.toLowerCase()}</span></p>
+    </div>
+    <ol class="soir__calepinage calepinage">
+      {services8.map((s) => (
+        <li class="soir__case carreau">
+          <span class="soir__n" aria-hidden="true">{s.n}</span>
+          <h3 class="soir__nom">{s.nom}</h3>
+          <p class="detail">{s.description}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="soir__appel"><Reserver /></div>
+  </section>
+
+  <section id="emporter" class="decouverte fond-creme" aria-labelledby="titre-decouverte">
+    <div class="decouverte__tete carreau email">
+      <h2 id="titre-decouverte" class="titre">{menuDecouverte.nom}</h2>
+      <p class="prix-vedette">{menuDecouverte.prix} <span>{menuDecouverte.unite}</span></p>
+      <p>Au comptoir, {comptoir.rue} {comptoir.numero}.</p>
+    </div>
+    <ul class="decouverte__liste">
+      {menuDecouverte.contenu.map((c) => <li>{c}</li>)}
+    </ul>
+  </section>
+
+  <section id="comptoir" class="comptoir fond-creme" aria-labelledby="titre-comptoir">
+    <h2 id="titre-comptoir" class="titre">La carte du comptoir</h2>
+    <p class="comptoir__chapeau">À emporter du mardi au samedi, {comptoir.rue} {comptoir.numero}. Prix à l'unité, ou à la pièce quand c'est indiqué.</p>
+    <div class="comptoir__corps">
+      <nav class="comptoir__index" aria-label="Familles du comptoir">
+        <ul>
+          {familles.map((f) => <li><a href={`#${f.id}`}><span class="marque-carreau" aria-hidden="true"></span>{f.titre}</a></li>)}
+        </ul>
+      </nav>
+      <div class="comptoir__familles">
+        {familles.map((f) => {
+          const sig = signatures[f.id];
+          return (
+            <section id={f.id} class="famille" aria-labelledby={`t-${f.id}`}>
+              <h3 id={`t-${f.id}`} class="famille__titre">{f.titre}</h3>
+              {sig && (
+                <figure class="famille__signature">
+                  <Pose photo={sig.photo} alt={sig.alt} ratio="2 / 1" position={sig.position} sizes="(min-width: 900px) 52vw, 100vw" />
+                  <figcaption>{sig.plat}</figcaption>
+                </figure>
+              )}
+              <ul class="famille__plats calepinage">
+                {f.plats.map((p) => (
+                  <li class="plat">
+                    <p class="plat__ligne"><span class="plat__nom">{p.nom}</span><span class="plat__prix">{p.prix}{p.piece && <small> la pièce</small>}</span></p>
+                    {p.description && <p class="detail">{p.description}</p>}
+                    {p.regimes.length > 0 && <p class="plat__regimes">{p.regimes.join(' · ')}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="appel fond-kraft" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre">Le menu du soir se réserve, le comptoir vous attend</h2>
+    <div class="appel__actions">
+      <Reserver />
+      <a class="lien" href={`${base}infos/`}>Horaires du comptoir<Fleche /></a>
+    </div>
+  </section>
+</Base>
