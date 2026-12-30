@@ -1,1 +1,1 @@
-Recherche-client terminée (27/11/2026). Fait : capture, textes, 25 photos, dossier.md, donnees.json. Reste : avis/réseaux/brochure PDF non obtenus. Piège : pas un restaurant, requalifier.
+Recherche-client terminée (27/11/2026), vérifiée et complétée le 30/12/2026 (GPS, légendes des 25 photos, index.json nettoyé). Reste : avis Google/TripAdvisor, réseaux, brochure mariage, logo. Carte et horaires : sans objet (pas un restaurant, à requalifier avant construction).

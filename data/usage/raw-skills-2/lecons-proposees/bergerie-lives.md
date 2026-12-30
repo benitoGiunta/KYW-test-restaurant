@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client bergerie-lives : l'entrée de restaurants.json n'est pas un restaurant (chambres d'hôtes et mariages, ni carte ni horaires) ; la sélection devrait l'écarter avant la recherche et la construction.
