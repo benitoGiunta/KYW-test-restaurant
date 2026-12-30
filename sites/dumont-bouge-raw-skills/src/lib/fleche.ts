@@ -1,0 +1,3 @@
+// Flèche « lien externe » (↗) en SVG inline : le glyphe Unicode s'affiche en emoji sur iOS (retouches porteur, 30/12/2026).
+// Source unique du site : trait en currentColor, 0,8em, masquée aux lecteurs d'écran (le texte « (nouvel onglet) » reste en .sr).
+export const FLECHE = '<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.02em;flex:none"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';

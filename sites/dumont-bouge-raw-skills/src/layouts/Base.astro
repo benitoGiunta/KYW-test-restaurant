@@ -1,0 +1,133 @@
+---
+import { FLECHE } from '../lib/fleche';
+import KywFooter from '@kyw/footer';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, telAffiche, telLien, instagram, facebook, adresse, commune, horairesLigne, email, semaineBouge, JOURS } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; ogAlt?: string }
+const { title, description, page, ogAlt = 'Le logo Dumont Bouge barré de son coup de pinceau rose, à côté de la vitrine de tartes' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-dumont-bouge.webp', 'public/pinceau.webp',
+  'public/fonts/young-serif-400-normal.woff2', 'public/fonts/switzer-400-normal.woff2', 'public/fonts/switzer-600-normal.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const EN = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' } as const;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Boulangerie, pâtisserie, tea-room',
+  telephone: '+32 81 22 96 02',
+  email: R.email,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: 'Bouge (Namur)', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  sameAs: [instagram, facebook].filter(Boolean),
+  image: og,
+  openingHoursSpecification: JOURS.filter((j) => semaineBouge[j] !== 'fermé').map((j) => {
+    const [opens, closes] = semaineBouge[j].split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: EN[j], opens, closes };
+  }),
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Venir', id: 'infos' },
+];
+const ext = `${FLECHE}<span class="sr">(nouvel onglet)</span>`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta name="theme-color" content="#262223" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/young-serif-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={`
+    @font-face{font-family:'Young Serif';font-style:normal;font-weight:400;font-display:swap;src:url(${b}fonts/young-serif-400-normal.woff2) format('woff2')}
+    @font-face{font-family:'Switzer';font-style:normal;font-weight:400;font-display:swap;src:url(${b}fonts/switzer-400-normal.woff2) format('woff2')}
+    @font-face{font-family:'Switzer';font-style:normal;font-weight:600;font-display:swap;src:url(${b}fonts/switzer-600-normal.woff2) format('woff2')}
+    :root{--pinceau:url(${b}pinceau.webp)}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <slot name="head" />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={b}>
+      <img src={`${b}logo-dumont-bouge.webp`} alt={`${nom}, pâtisserie-boulangerie-restauration-tearoom : accueil`} width="900" height="367" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => (
+          <li><a class="lien-trait" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telLien}>Appeler<span class="entete__num"> le {telAffiche}</span></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied" aria-label="Coordonnées de Dumont Bouge">
+    <div class="pied__grille">
+      <div class="pied__bloc">
+        <img class="pied__logo" src={`${b}logo-dumont-bouge.webp`} alt={nom} width="900" height="367" loading="lazy" />
+        <p>{adresse}<br />{commune}</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Heures</p>
+        <p>{horairesLigne}. <a class="lien-trait" href={`${b}infos/#horaires`}>Le détail et Namur</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Joindre</p>
+        <p><a class="lien-trait" href={telLien}>{telAffiche}</a><br /><a class="lien-trait" href={`mailto:${email}`}>{email}</a></p>
+        <p>
+          {instagram && <a class="lien-trait" href={instagram} rel="noopener" target="_blank">Instagram<Fragment set:html={ext} /></a>}
+          {facebook && <> · <a class="lien-trait" href={facebook} rel="noopener" target="_blank">Facebook<Fragment set:html={ext} /></a></>}
+        </p>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages du site">
+        <p class="pied__titre">Pages</p>
+        <ul>
+          <li><a class="lien-trait" href={b}>Accueil</a></li>
+          {nav.map((n) => <li><a class="lien-trait" href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+</body>
+</html>

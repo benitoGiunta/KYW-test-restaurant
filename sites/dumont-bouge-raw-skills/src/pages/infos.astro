@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import { FLECHE } from '../lib/fleche';
+import facade from '../assets/04-facade.jpg';
+import { adresse, commune, telAffiche, telLien, email, instagram, facebook, second, maps, mapsNamur, horairesBouge, horairesNamur, petitDej, brunch } from '../data';
+
+const ext = `${FLECHE}<span class="sr">(nouvel onglet)</span>`;
+const abr: Record<string, string> = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', vendredi: 'Ven', samedi: 'Sam', dimanche: 'Dim' };
+---
+<Base title="Venir · Dumont Bouge" description={`Dumont Bouge, ${adresse}, ${commune}. ${horairesBouge}. Téléphone ${telAffiche}.`} page="infos">
+  <section class="ouverture-infos" aria-labelledby="titre">
+    <Picture src={facade} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1365, 2048]} sizes="100vw" alt="Façade de Dumont Bouge chaussée de Louvain, parvis pavé et terrasse couverte" class="ouverture-infos__photo" loading="eager" fetchpriority="high" />
+    <div class="ouverture-infos__texte">
+      <h1 id="titre" class="titre-page">Venir chez <span class="trait">Dumont Bouge</span></h1>
+      <p class="adresse-grande">{adresse}, {commune}</p>
+    </div>
+  </section>
+
+  <section class="numero diagonale" aria-labelledby="titre-numero">
+    <h2 id="titre-numero" class="numero__titre">Pour une table ou une commande</h2>
+    <a class="numero__chiffres" href={telLien}>{telAffiche}</a>
+    <p class="numero__note">ou par e-mail : <a class="lien-trait" href={`mailto:${email}`}>{email}</a></p>
+  </section>
+
+  <section class="horaires" id="horaires" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre-section">Les heures, <span class="trait">étiquette par étiquette</span></h2>
+    <div class="horaires__grille">
+      <div class="horaires__bloc">
+        <h3>Bouge</h3>
+        <Etiquette nom={horairesBouge} angle={-1.5} ton="rose" />
+        <Etiquette nom="Petit-déjeuner" prix={petitDej} angle={1} />
+        <Etiquette nom="Brunch" prix={brunch} angle={-1} />
+      </div>
+      <div class="horaires__bloc" id="namur">
+        <h3>Namur · {second.rue} {second.numero}</h3>
+        <table class="semaine">
+          <caption class="sr">Horaires du magasin de Namur</caption>
+          <tbody>
+            {horairesNamur.map((j) => (
+              <tr class:list={[j.valeur === 'Fermé' && 'ferme']}><th scope="row"><abbr title={j.jour}>{abr[j.jour]}</abbr></th><td>{j.valeur}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <a class="lien-trait" href={mapsNamur} rel="noopener" target="_blank">Itinéraire vers Namur<Fragment set:html={ext} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="acces" aria-labelledby="titre-acces">
+    <div class="acces__plan" aria-hidden="true">
+      <svg viewBox="0 0 600 400" role="presentation">
+        <path class="plan__route" d="M-10 330 L610 120" />
+        <path class="plan__rue" d="M180 410 L260 -10" />
+        <path class="plan__rue" d="M430 410 L380 -10" />
+        <text class="plan__nom" x="300" y="205" transform="rotate(-18.7 300 205)">Chaussée de Louvain</text>
+        <path class="plan__trait" d="M312 262 C340 240 372 236 404 222" />
+        <circle class="plan__point" cx="330" cy="248" r="11" />
+      </svg>
+    </div>
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre-section">Sur la chaussée, <span class="trait">au bord du parvis</span></h2>
+      <p>{adresse}, {commune}. Une terrasse couverte longe la façade.</p>
+      <a class="bouton bouton--plein" href={maps} rel="noopener" target="_blank">Ouvrir l'itinéraire<Fragment set:html={ext} /></a>
+    </div>
+  </section>
+
+  <section class="canaux" aria-labelledby="titre-canaux">
+    <h2 id="titre-canaux" class="titre-section">La vitrine continue <span class="trait">en ligne</span></h2>
+    <ul class="canaux__liste" role="list">
+      {instagram && <li><a class="canal lien-trait" href={instagram} rel="noopener" target="_blank">Instagram · @dumontbouge<Fragment set:html={ext} /></a></li>}
+      {facebook && <li><a class="canal lien-trait" href={facebook} rel="noopener" target="_blank">Facebook · Dumont Bouge<Fragment set:html={ext} /></a></li>}
+    </ul>
+  </section>
+</Base>

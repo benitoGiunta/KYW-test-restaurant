@@ -1,0 +1,92 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import tarte from '../assets/06-tarte-framboises.jpg';
+import salade from '../assets/02-salade-chevre-chaud.jpg';
+import citron from '../assets/08-tarte-citron-meringuee.jpg';
+import pecan from '../assets/09-croute-noix-pecan.jpg';
+import tiramisu from '../assets/10-tiramisu-bocaux.jpg';
+import { carte, trouve, telLien, nbLignes } from '../data';
+
+const selection = [
+  { p: trouve('Salade chèvre chaud'), img: salade, alt: 'Toasts de chèvre chaud et jambon cru sur crudités', angle: -2 },
+  { p: trouve('Croûte citron meringuée'), img: citron, alt: 'Croûte citron meringuée', angle: 2.5 },
+  { p: trouve('Croûte noix de pécan'), img: pecan, alt: 'Croûte noix de pécan', angle: -1 },
+  { p: trouve('Tiramisu'), img: tiramisu, alt: 'Trois tiramisus en bocaux à emporter', angle: 1.5 },
+];
+let prixSurPlaceDit = false;
+---
+<Base title="La carte · Dumont Bouge" description={`La carte de Dumont Bouge : pains, pâtisseries, sandwichs Dagobert, petit-déjeuner, brunch, glaces, gaufres et crêpes, avec les prix (${nbLignes} lignes).`} page="carte">
+  <section class="ouverture-carte" aria-labelledby="titre">
+    <h1 id="titre" class="titre-page">La carte <span class="trait">de la maison</span></h1>
+    <Picture src={tarte} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280, 1920]} sizes="(max-width: 767px) 100vw, 88vw" alt="Tarte aux framboises et aux groseilles saupoudrée de sucre glace" class="ouverture-carte__photo masque-pinceau" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="selection diagonale" aria-labelledby="titre-selection">
+    <h2 id="titre-selection" class="titre-section">Ce qu'on <span class="trait">montre du doigt</span> au comptoir</h2>
+    <ul class="selection__rang" role="list">
+      {selection.map(({ p, img, alt, angle }) => (
+        <li class="selection__piece">
+          <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 600, 900]} sizes="(max-width: 767px) 70vw, 22vw" alt={alt} class="selection__photo" />
+          <Etiquette nom={p.nom} prix={p.prix} angle={angle} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="carte">
+    <nav class="index-pinceau" aria-label="Familles de la carte">
+      <ul role="list">
+        {carte.map((f) => <li><a class="lien-trait" href={`#${f.id}`}>{f.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__familles">
+      {carte.map((f) => (
+        <section class="famille" id={f.id} aria-labelledby={`t-${f.id}`}>
+          <h2 id={`t-${f.id}`} class="famille__titre"><span class="trait">{f.titre}</span></h2>
+          {f.rubriques.map((r, i) => {
+            const note = r.sansPrix && !r.precision && !prixSurPlaceDit ? ((prixSurPlaceDit = true), 'Prix sur place') : null;
+            return (
+              <details class="rubrique" id={r.id} open={i === 0 ? true : undefined}>
+                <summary>
+                  <span class="rubrique__titre">{r.titre}</span>
+                  {(r.precision || note) && <span class="rubrique__precision">{r.precision || note}</span>}
+                  <span class="rubrique__compte">{r.plats.length}</span>
+                </summary>
+                {r.formats.length > 0 ? (
+                  <div class="formats">
+                    <table>
+                      <caption class="sr">{r.titre} : prix par format</caption>
+                      <thead><tr><th scope="col">Garniture</th>{r.formats.map((fm) => <th scope="col">{fm}</th>)}</tr></thead>
+                      <tbody>
+                        {r.plats.map((p) => (
+                          <tr><th scope="row">{p.nom}</th>{r.formats.map((fm) => <td>{p.formats?.find((x) => x.format === fm)?.prix ?? ''}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <ul class="plats" role="list">
+                    {r.plats.map((p) => (
+                      <li class="plat">
+                        <span class="plat__nom">{p.nom}</span>
+                        {p.prix && <span class="plat__prix">{p.prix}</span>}
+                        {p.description && <span class="plat__desc">{p.description}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre-appel">Un gâteau entier pour dimanche ?</h2>
+    <a class="bouton bouton--encre" href={telLien}>Appeler pour le commander</a>
+  </section>
+</Base>
