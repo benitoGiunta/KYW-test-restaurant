@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client : une bannière de slider au style différent des autres photos du client (banner.jpg) est probablement une image de banque ; la marquer « à confirmer » dans photos/index.json, illustration seulement.
