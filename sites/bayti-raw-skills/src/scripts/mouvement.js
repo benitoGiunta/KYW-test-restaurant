@@ -16,6 +16,8 @@ if (motion && 'IntersectionObserver' in window) {
     }
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.15 });
   for (const g of grilles) {
+    // Une grille déjà à l'écran à l'ouverture reste posée : jamais de joint vide au premier écran.
+    if (g.getBoundingClientRect().top < innerHeight) continue;
     g.dataset.pose = '';
     for (const c of g.children) io.observe(c);
   }
