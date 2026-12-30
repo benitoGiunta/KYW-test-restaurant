@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import Externe from '../components/Externe.astro';
+import { Image } from 'astro:assets';
+import table from '../assets/photos/13-table-plat-salade.webp';
+import trait from '../assets/facade-trait.png';
+import { site, horaires } from '../data/site';
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<Base title="Infos pratiques · Chez Rouge, rue Saint-Jean 7, Namur" description="Horaires, adresse, accès et réservation de Chez Rouge, bistrot de quartier rue Saint-Jean 7 à Namur." page="infos">
+  <section class="ouv-infos" aria-labelledby="titre">
+    <div class="ouv-infos__texte">
+      <p class="surtitre">Infos pratiques</p>
+      <h1 id="titre" class="affiche affiche--infos">Rue Saint‑Jean&nbsp;7, Namur</h1>
+      <p>Cuisine midi et soir du mardi au samedi. Le bar, lui, est ouvert tous les jours.</p>
+    </div>
+    <Photo src={table} alt="Table en bois dressée : assiette de pommes allumettes, salade et sauce" max={420} sizes="(max-width: 760px) 80vw, 30vw" pos="50% 45%" class="ouv-infos__photo" prioritaire />
+  </section>
+
+  <section class="semaine table" aria-labelledby="t-semaine">
+    <div class="feuille feuille--horaires">
+      <h2 id="t-semaine" class="titre">La semaine</h2>
+      <table class="horaires">
+        <caption class="sr">Horaires de la cuisine et du bar, par jour</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th><th scope="col">Bar</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr class:list={[{ 'est-ferme': !h.cuisine }]}>
+              <th scope="row">{cap(h.jour)}</th>
+              {h.cuisine ? <><td>{h.midi}</td><td>{h.soir}</td></> : <td colspan="2" class="horaires__ferme">Cuisine fermée</td>}
+              <td>Ouvert</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="venir" aria-labelledby="t-venir">
+    <figure class="plan">
+      <Image src={trait} alt="La façade de Chez Rouge dessinée au trait : trois étages, store et terrasse" widths={[320, 520, 800]} sizes="(max-width: 760px) 70vw, 360px" class="plan__trait" />
+      <figcaption>{site.rue} · {site.cp} {site.commune}</figcaption>
+    </figure>
+    <div class="venir__texte">
+      <h2 id="t-venir" class="titre">Venir</h2>
+      <address>{site.rue}<br />{site.cp} {site.commune}</address>
+      <p>La salle donne sur la place du Marché.</p>
+      <Externe class="lien lien--fort" href={site.itineraire}>Itinéraire</Externe>
+    </div>
+  </section>
+
+  <section class="contact encre" aria-labelledby="t-contact">
+    <h2 id="t-contact" class="titre">Réserver</h2>
+    <p>En ligne, ou au téléphone. {site.groupes}</p>
+    <a class="numero" href={site.telLien}>{site.telAffiche}</a>
+    <Reserver class="bouton--blanc" label="Réserver en ligne" />
+    <p class="contact__autres"><a class="lien" href={`mailto:${site.email}`}>{site.email}</a> · <Externe class="lien" href={site.instagram}>Instagram @chez.rouge.namur</Externe></p>
+  </section>
+</Base>

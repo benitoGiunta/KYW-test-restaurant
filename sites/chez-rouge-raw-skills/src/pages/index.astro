@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Assiette from '../components/Assiette.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { Image } from 'astro:assets';
+import facade from '../assets/photos/07-facade-terrasse.webp';
+import allumettes from '../assets/photos/12-plat-frites-allumettes.webp';
+import cocktail from '../assets/photos/21-cocktail-fond-rouge.webp';
+import trait from '../assets/facade-trait.png';
+import { site, trouve, presse } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const moment = [trouve('Croquette'), trouve('Saucisse'), trouve('Petits gris'), trouve('Affogato')];
+const vif = presse.find((p) => p.media.startsWith('Le Vif'))!;
+const gm = presse.find((p) => p.media.startsWith('Gault'))!;
+---
+<Base title="Chez Rouge · bistrot de quartier, rue Saint-Jean à Namur" description="Chez Rouge, bistrot de quartier au 7 rue Saint-Jean à Namur : carte courte et changeante, cuisine du mardi au samedi, bar tous les jours." page="accueil">
+  <section class="scene table" aria-labelledby="titre">
+    <div class="scene__photo">
+      <Photo src={facade} alt="Façade de Chez Rouge : store rouge au nom du bistrot, terrasse aux chaises et tables rouges" max={620} sizes="(max-width: 760px) 100vw, 44vw" pos="50% 30%" prioritaire />
+    </div>
+    <div class="scene__texte">
+      <p class="surtitre">{site.baseline} · {site.commune}</p>
+      <h1 id="titre" class="affiche">Un bistrot de quartier, rue Saint‑Jean</h1>
+      <p class="scene__adresse">{site.rue}, {site.cp} {site.commune}. Une carte courte, changeante, faite maison.</p>
+      <Reserver class="bouton--blanc" />
+    </div>
+  </section>
+
+  <section class="moment" aria-labelledby="t-moment">
+    <div class="feuille feuille--moment">
+      <p class="feuille__entete">Menu du moment</p>
+      <h2 id="t-moment" class="titre">Ce qu'on sert en ce moment</h2>
+      <ol class="signatures">
+        {moment.map((p) => (
+          <li class="signature">
+            <span class="signature__nom">{p.nom}</span>
+            {p.garniture && <span class="signature__garniture">{p.garniture}</span>}
+            <span class="signature__prix">{p.prix}</span>
+          </li>
+        ))}
+      </ol>
+      <a class="lien lien--fort" href={`${base}carte/`}>Toute la carte<Fleche /></a>
+    </div>
+    <Assiette src={allumettes} alt="Assiette à double filet rouge couverte de pommes allumettes, salade et sauce à côté" taille={380} class="moment__assiette" />
+  </section>
+
+  <section class="bar encre" aria-labelledby="t-bar">
+    <div class="bar__texte">
+      <h2 id="t-bar" class="titre">Le bar ne ferme pas le lundi</h2>
+      <p>La cuisine se repose le dimanche et le lundi, le comptoir non : kombucha frais, bières en canette (Surréaliste, Borinage, iLLeGaaL) et cocktails, tous les jours.</p>
+    </div>
+    <Photo src={cocktail} alt="Cocktail au fruit de la passion sur une table laquée rouge" max={560} sizes="(max-width: 760px) 100vw, 40vw" class="bar__photo" pos="50% 40%" />
+  </section>
+
+  <section class="presse-courte" aria-labelledby="t-presse">
+    <h2 id="t-presse" class="titre">Ce qu'en dit la presse</h2>
+    <ul class="distinctions">
+      <li><span class="distinction__media">{gm.media}</span><span class="distinction__titre">H!P of the Year 2027 · Wallonie</span></li>
+      <li><span class="distinction__media">{vif.media}, {vif.date}</span><span class="distinction__titre">4 étoiles sur 5</span></li>
+    </ul>
+    <a class="lien" href={`${base}maison/#presse`}>Lire les articles<Fleche /></a>
+  </section>
+
+  <section class="fin table" aria-labelledby="t-fin">
+    <Image src={trait} alt="" class="fin__trait" widths={[300, 520, 800]} sizes="(max-width: 760px) 60vw, 340px" />
+    <div class="fin__texte">
+      <h2 id="t-fin" class="titre">On vous garde une table</h2>
+      <p>Midi et soir, du mardi au samedi.</p>
+      <Reserver class="bouton--blanc" />
+    </div>
+  </section>
+</Base>
