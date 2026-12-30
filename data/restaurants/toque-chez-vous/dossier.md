@@ -23,10 +23,16 @@ Recherche du 01/12/2026. Source principale : toquechezvous.com (capturé le 01/1
 - Philosophie : qualité, provenance, fraîcheur ; producteurs artisanaux et locaux, place pour l'insolite et les saveurs d'ailleurs ; revisiter les classiques.
 - Juillet 2025 : ouverture de La Salle sur Demande à Spontin (site). Création de Toque & Chez Vous : inconnu.
 
+## Compléments du 30/12/2026
+- L'Avenir 2022 (faits datés, à confirmer avant affichage) : Quentin Dupont, de Lives-sur-Meuse, aussi skateur ; a travaillé avec Franck Kestener (MOF), à La Bergerie (Lives), à L'Atelier de Bossimé, au Prieuré Saint-Géry ; chef à domicile depuis environ 2020, alors à partir de 6 personnes ; la crème brûlée est le plat dont il est le plus fier ; fournisseurs cités : Racine, Boucherie Originelle (Emines), Samson'Vins, Les Vintrépides ; « Menu Givré » et « défi du chef » (offres de 2022, actualité inconnue).
+- GPS de l'adresse de Spontin : 50.32208, 5.00781 (Nominatim).
+- Carte : walking dinner (Prestige, BBQ Découverte et Fusion) et buffets (BBQ, Voyage, accompagnements) complétés d'après les PDF.
+- Le menu des fêtes et l'atelier du 8 décembre sont datés de fin 2026 : ne pas les mettre en avant sur les nouveaux sites sans les marquer comme passés ou illustratifs.
+
 ## Offre et carte
 Menus rédigés dans `donnees.json` (`menus`, `carte`), tous issus des PDF du site.
 - Menu assis (8 pages) : Découverte A et B (3 services), Fusion (3 services) et Prestige (4 services) A à E, Menu Toque. Pas de prix.
-- Walking dinner (5 pages) : Découverte A, B, etc. Buffet (9 pages) : Découverte, Fusion, BBQ. Pas de prix ; « tarif sur devis ».
+- Walking dinner (5 pages) : Découverte A et B, Prestige, BBQ Découverte et Fusion. Buffet (9 pages) : Découverte, Fusion, BBQ Découverte et Fusion, Voyage. Pas de prix ; « tarif sur devis ».
 - Menu des fêtes, traiteur, 24, 25 et 31 décembre : thon rouge, foie gras en terrine, raviole de homard, volaille farcie, bûche ; 3 services 58 €, 4 services 72 €, 5 services 82 € (affiche PDF).
 - Toque Box (carte cadeau) : montant libre ; paniers gourmands à partir de 25 € ; Atelier Future Maman 75 € par personne boissons comprises (avec le Dr Julie Dauvillée, mardi 8 décembre à 18h, La Salle sur Demande ; deuxième session fin janvier).
 - Processus : demande de devis, menu sur mesure et devis détaillé, le chef arrive avec les produits, cuisine et sert sur place, laisse la cuisine propre (site).
@@ -40,7 +46,8 @@ Menus rédigés dans `donnees.json` (`menus`, `carte`), tous issus des PDF du si
 ## Réputation, réseaux, presse, concurrence
 - Avis Google, TripAdvisor : inconnu (aucun résultat de recherche ; une tentative).
 - Instagram `toque.chezvous` et Facebook `toquechezvous` (liens du site) : abonnés inconnus (Instagram renvoie 429).
-- Presse, récompenses : inconnu. Concurrence directe à Namur : inconnu (les plateformes Take a Chef et ChefMaison listent des chefs à domicile à Namur, sans fait propre au client).
+- Presse : L'Avenir, « Sur la planche un cuisinier, sous la toque un skateur », V. Desguin, 18/07/2022 (https://www.lavenir.net/regions/namur/2022/07/18/sur-la-planche-un-cuisinier-sous-la-toque-un-skateur-la-double-vie-du-namurois-quentin-dupont-5J2PQAI2HZCNBCB33BZDWSM62I/).
+- Récompenses : inconnu, hors prix du jury en pâtisserie de 2011 (L'Avenir). Concurrence directe à Namur : inconnu (les plateformes Take a Chef et ChefMaison listent des chefs à domicile à Namur, sans fait propre au client).
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json`.
@@ -57,4 +64,4 @@ Voir `manques` dans `donnees.json`.
 9. La Salle sur Demande, à Spontin, accueille jusqu'à 40 personnes, avec écran, Wi-Fi et parking aisé.
 10. « Quand c'est beau, on y va, mais quand c'est bon, on y revient ! » (Quentin Dupont).
 
-Trous à combler par des données fictives marquées « illustratif » : avis, horaires, prix des menus assis, walking et buffet, nombre d'abonnés, presse, GPS.
+Trous à combler par des données fictives marquées « illustratif » : avis, horaires, prix des menus assis, walking et buffet, nombre d'abonnés.
