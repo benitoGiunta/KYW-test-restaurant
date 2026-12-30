@@ -1,0 +1,121 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, baseline, adresse, cp, commune, telAffiche, telLien, reservation, email, horairesLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'sejourner' | 'recevoir' | 'esprit' | 'infos' | '404'; ogAlt?: string }
+const { title, description, page, ogAlt = 'La façade de pierre de la Bergerie de Lives vue à travers les meneaux d’une verrière' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png',
+  'public/fonts/cormorant-600-normal.woff2', 'public/fonts/figtree-400_700-normal.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+// JSON-LD : type Restaurant exigé par la liste R19 du harnais ; seuls des champs sûrs (pas d'horaires, pas de cuisine).
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': ['Restaurant', 'BedAndBreakfast'],
+  name: nom,
+  description: baseline,
+  url: new URL(b, Astro.site).href,
+  telephone: R.telephone,
+  email: R.email,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: cp, addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  image: og,
+};
+const nav = [
+  { href: `${b}sejourner/`, label: 'Séjourner', id: 'sejourner' },
+  { href: `${b}recevoir/`, label: 'Recevoir', id: 'recevoir' },
+  { href: `${b}esprit/`, label: 'L’esprit', id: 'esprit' },
+  { href: `${b}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta name="theme-color" content="#24261f" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/cormorant-600-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/figtree-400_700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={`
+    @font-face{font-family:'Cormorant';font-style:normal;font-weight:600;font-display:swap;src:url(${b}fonts/cormorant-600-normal.woff2) format('woff2')}
+    @font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(${b}fonts/figtree-400_700-normal.woff2) format('woff2')}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <slot name="head" />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__nom" href={b}><span class="entete__pignon" aria-hidden="true"></span>La Bergerie <em>de Lives</em></a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={reservation} rel="noopener" target="_blank">Réserver<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied faitage faitage--anth" aria-label="Coordonnées du domaine">
+    <div class="pied__grille">
+      <div class="pied__bloc pied__bloc--nom">
+        <p class="pied__nom">La Bergerie de Lives</p>
+        <p>{adresse}<br />{cp} {commune}</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Accueil</p>
+        <p>{horairesLigne}.</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Joindre</p>
+        <p><a class="lien" href={telLien}><span class="nw">{telAffiche}</span></a><br /><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages du site">
+        <p class="pied__titre">Pages</p>
+        <ul>
+          <li><a class="lien" href={b}>Accueil</a></li>
+          {nav.map((n) => <li><a class="lien" href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="pied__bloc pied__bloc--cta">
+        <a class="bouton bouton--creme" href={reservation} rel="noopener" target="_blank">Réserver au domaine<span aria-hidden="true"> ↗</span><span class="sr"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+  <KywFooter base={b} />
+</body>
+</html>
