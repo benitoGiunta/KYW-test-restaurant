@@ -1,0 +1,1 @@
+- 2026-12-30 recherche : novobel est une entreprise de construction (déjà signalé le 27/11) ; la sélection doit vérifier le code NACE avant de lancer le pipeline, et l'agent recherche doit écrire les dimensions APRÈS réduction dans photos/index.json.
