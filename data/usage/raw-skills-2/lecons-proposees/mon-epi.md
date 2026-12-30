@@ -1,0 +1,1 @@
+- 2026-12-30 (recherche-client, mon-epi) : scripts/planche.py traite les valeurs de --colonnes/--largeur comme des images (messages « ignoré 5 », sans effet sur la planche) ; corriger le filtrage des arguments.
