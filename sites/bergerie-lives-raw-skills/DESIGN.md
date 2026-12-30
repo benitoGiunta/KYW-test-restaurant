@@ -41,7 +41,7 @@ Fonds de section : crème, pierre, anthracite (3). Matière : la grille de menea
 |---|---|---|
 | **Travée** (`Travee.astro`) | photo vue à travers N vitres : meneaux verticaux, traverse, bord anthracite ; option pignon (faîtage découpé) | toutes (accueil, séjourner, recevoir, esprit, infos) |
 | **Faîtage** (`.faitage`) | haut de section en pignon, de la couleur de la section, qui mord sur la précédente | toutes (offres, bains, matin, appel, pied du site) |
-| **Meneau** (`.meneau`, bordures de `.colonne__vitres`, `.bains__liste`, soulignement du téléphone, tringle des coupures) | barre anthracite à nœuds | séjourner, accueil, esprit, infos |
+| **Meneau** (`.meneau`, bordures de `.colonne__vitres`, `.bains__liste`, soulignement du téléphone) | barre anthracite à nœuds | séjourner, accueil, esprit, infos |
 | **Carreaux** (`.carreaux`) | grille dont la gouttière est un meneau (fond anthracite visible entre les cases) | accueil (offres), recevoir (le jour) |
 | **Pignon** (favicon, logo d'en-tête, boutons au survol, plan d'accès, 404) | silhouette de la verrière | toutes |
 
@@ -69,7 +69,7 @@ Traitement commun : aucun filtre en phase 1 ; les meneaux unifient. Ratios : 21:
 
 ## Do's and Don'ts (R1 à R20)
 - R1 Do : la verrière produit Travée, Faîtage, Meneau, Carreaux, présents sur chaque page.
-- R2 Don't : charpente commune. Ouvertures : scène (accueil), côte à côte (séjourner), verrière en tête (recevoir), photo à droite + 2017 (esprit), plan + téléphone (infos). Formes exclusives : bains entre meneaux (accueil), colonne vitrée (séjourner), carreaux photo (recevoir), coupures suspendues (esprit), plan stylisé + numéro géant (infos).
+- R2 Don't : charpente commune. Ouvertures : scène (accueil), côte à côte (séjourner), verrière en tête (recevoir), photo à droite + 2017 (esprit, presse retirée en révision 1), plan + téléphone (infos). Formes exclusives : bains entre meneaux (accueil), colonne vitrée (séjourner), carreaux photo (recevoir), coupures suspendues (esprit), plan stylisé + numéro géant (infos).
 - R3 Do : premier écran plein (scène anthracite, photo à droite, titre en surimpression).
 - R4 Do : h1 « quoi + où » ≥ 88 px à 1440 (t5 = 120 px max).
 - R5 Do : table ci-dessus, widths ≤ source.
@@ -101,3 +101,11 @@ Retenus (4) :
 - O6 Grille des tarifs, O7 plats signatures, O12 index de carte : pas de carte ni de tarifs.
 - O8 Horaires en image : horaires null.
 - O9 Contraste d'échelle des titres : déjà porté par le h1 et « 2017 » ; éviter la répétition (R8).
+
+## Révision 1 (30/12/2026)
+- Presse retirée (article de 2013 sur l'ancien restaurant ; prénom non confirmé dans l'autre) : plus de coupures sur « L'esprit ».
+- Équipements : une seule source (`equipements`, `services` dans `data.ts`), avec saison et accès ; la liste numérotée 01-02-03 disparaît.
+- En-tête : une rangée dès 768 px ; au téléphone, deux rangées en haut de page, seule la première reste collée après 120 px.
+- « Recevoir » : le CTA d'en-tête devient « Demander une visite » (ancre `#visite`) ; le widget est réservé aux chambres.
+- Voile du héros limité au coin du texte (dégradé radial bas gauche).
+- Plan : domaine au sud de la Meuse, sans tracé de trajet.

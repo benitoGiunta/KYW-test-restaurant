@@ -33,15 +33,17 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Composant Treille : poutres fines et cellules */
 .treille { display: grid; gap: 0; border-top: var(--poutre); border-left: var(--poutre); }
-.treille > * { border-right: var(--poutre); border-bottom: var(--poutre); position: relative; }
+.treille > * { min-width: 0; border-right: var(--poutre); border-bottom: var(--poutre); position: relative; }
 .treille > *::before { content: ""; position: absolute; top: -4px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--ecorce); }
 .treille-filets { background-image: linear-gradient(to right, color-mix(in srgb, var(--gravier) 40%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--gravier) 40%, transparent) 1px, transparent 1px); background-size: var(--cell) var(--cell); }
 .perdu.treille-filets { background-image: linear-gradient(to right, color-mix(in srgb, var(--ecorce) 30%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ecorce) 30%, transparent) 1px, transparent 1px); }
 
 /* Composant Cime : bord supérieur festonné (têtes de chat) */
-.photo { position: relative; max-width: var(--max, 100%); }
-.photo picture, .photo img { display: block; width: 100%; height: 100%; }
-.photo img { object-fit: cover; object-position: var(--pos); }
+/* La boîte (aspect-ratio ou hauteur) fixe seule la taille ; l'image la remplit en absolu et ne pèse jamais sur la mise
+   en page (Safari iOS dimensionnait la boîte d'après l'image native : photos trop zoomées, cellules plus larges que l'écran). */
+.photo { position: relative; min-width: 0; max-width: min(100%, var(--max, 100%)); overflow: hidden; }
+.photo picture { position: absolute; inset: 0; display: block; }
+.photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos); }
 .cime { -webkit-mask: radial-gradient(circle at 50% 0, transparent 22px, #000 23px) 0 0 / 64px 100% repeat-x; mask: radial-gradient(circle at 50% 0, transparent 22px, #000 23px) 0 0 / 64px 100% repeat-x; }
 
 /* Composant Guirlande */
@@ -112,9 +114,9 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Accueil · cellules */
 .cellules { padding: clamp(3rem, 7vw, 6rem) var(--gout); }
-.cellules__grille { grid-template-columns: 1fr 1.7fr; }
+.cellules__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
 .cellule { padding: clamp(1.2rem, 2.5vw, 2rem); display: flex; flex-direction: column; gap: .8rem; }
-.cellule__photo { aspect-ratio: 4 / 5; }
+.cellule__photo { aspect-ratio: 4 / 5; flex: none; }
 .cellule--terrasse .cellule__photo { aspect-ratio: 3 / 2; }
 .cellule__titre { font: 800 var(--t-3)/1.1 var(--affiche); }
 
@@ -227,7 +229,8 @@ ul, ol { padding: 0; list-style: none; }
   .signature { grid-template-columns: 1fr auto; }
   .signature__rubrique { grid-column: 1 / -1; }
   .signature__desc { grid-column: 1 / -1; }
-  .cellules__grille, .tete-carte, .tete-infos, .espace, .frise, .pratique__grille, .pied__grille { grid-template-columns: 1fr; }
+  .cellules__grille, .tete-carte, .tete-infos, .espace, .frise, .pratique__grille, .pied__grille { grid-template-columns: minmax(0, 1fr); }
+  .cellule--biere .cellule__photo { aspect-ratio: 1; }
   .espace--inverse .espace__photo { order: 0; }
   .frise__noeuds { grid-template-columns: repeat(2, 1fr); gap: 1.5rem 0; border-top: 0; }
   .noeud { border-top: 1px solid #8C969D; }
