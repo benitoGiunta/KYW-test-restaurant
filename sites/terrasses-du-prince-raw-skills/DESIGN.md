@@ -128,3 +128,9 @@ Ratios : 9:16 / 9:14 (lés portrait), 16:10 (table au mur), 1:1 (héros carte). 
 | O10 Pages intérieures côte à côte | retenu | maison : 11-gembloux-2 au bord droit |
 | O11 Une section par espace | écarté | pas de photo de terrasse ; salle seule |
 | O12 Index de carte enrichi | retenu (index simple) | 9 rubriques : index latéral à filet doré |
+
+## Révision 1 (30/12/2026)
+
+- Sous 768 px, l'en-tête tient sur deux rangs (logo et Réserver, puis La carte, La maison, Venir ; cibles 44 px) : 100 px, `--entete: 6.25rem`.
+- Le lé `le-papier-peint.jpg` est une tuile raccordable (original suivi de son miroir vertical, 620 × 3118).
+- Plan de la page Venir : schéma sans échelle ni orientation.

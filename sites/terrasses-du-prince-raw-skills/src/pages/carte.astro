@@ -91,6 +91,14 @@ const ouvertes = new Set(['pour-debuter', 'plats-de-brasserie']);
     const initial = rubriques.map((r) => r.open);
     const norme = (t) => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}/gu, '');
     boite.hidden = false;
+    // L'index (et une adresse avec ancre) ouvre la rubrique visée avant de défiler.
+    const ouvrir = (hash) => {
+      const r = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (r?.matches('details.rubrique')) { r.open = true; return r; }
+    };
+    for (const a of document.querySelectorAll('.carte-index a')) a.addEventListener('click', () => ouvrir(a.hash));
+    addEventListener('hashchange', () => ouvrir(location.hash)?.scrollIntoView());
+    ouvrir(location.hash)?.scrollIntoView();
     champ.addEventListener('input', () => {
       const q = norme(champ.value.trim());
       let total = 0;
