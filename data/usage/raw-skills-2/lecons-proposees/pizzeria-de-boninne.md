@@ -1,1 +1,1 @@
-- 30/12/2026 (recherche) : PDF de carte au texte à effet d'ombre = pdftotext dédoublé ; rendre en PNG (pdftoppm) et lire l'image ; comparer emporter et sur place (prix différents).
+- 30/12/2026 · raw-skills construction-1 : astro:assets émet aussi le JPEG source importé dans dist/_astro (même avec <Picture fallbackFormat="webp">), ce qui fait échouer le contrôle R19 « images AVIF/WebP » ; convertir la photo source en .webp dans src/assets avant l'import.

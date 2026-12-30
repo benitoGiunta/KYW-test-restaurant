@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Medaillon from '../components/Medaillon.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Rinceau from '../components/Rinceau.astro';
+import Part from '../components/Part.astro';
+import { FLECHE } from '../lib/fleche';
+import { familles, nbPlats, vedette, signatures, telLien, telAffiche, canette } from '../data';
+const romains = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const creeTa = familles.find((f) => f.id === 'enfants-et-a-cotes')!.plats.filter((p) => p.nom.startsWith('Crée ta pizza'));
+const supplements = creeTa[0].description.split(',').map((s) => s.trim());
+---
+<Base title="La carte · La Dolce Vita Boninne" description={`La carte sur place de La Dolce Vita à Boninne : ${nbPlats} plats et boissons, pizzas au feu de bois, pâtes, gratinés, viandes et salades d’été, avec leurs prix.`} page="carte">
+  <section class="roue" aria-labelledby="titre">
+    <div class="roue__texte">
+      <p class="etiquette">Carte sur place · {nbPlats} lignes</p>
+      <h1 id="titre" class="affiche affiche--carte">La carte, part par part</h1>
+      <p class="chapeau">Dix familles, des pizzas au feu de bois jusqu’aux bières. Ouvrez celle qui vous tente.</p>
+    </div>
+    <Medaillon taille={420} class="roue__med" transition="medaillon">
+      <ol class="roue__parts">
+        {familles.slice(0, 8).map((f, i) => (
+          <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{f.titre}</span></a></li>
+        ))}
+      </ol>
+    </Medaillon>
+  </section>
+
+  <section class="selection festonne" aria-labelledby="selection-titre">
+    <div class="enveloppe selection__grille">
+      <div class="selection__vedette">
+        <p class="etiquette">La pizza qui porte le nom de la maison</p>
+        <h2 id="selection-titre" class="titre">{vedette.nom}</h2>
+        <p>{vedette.description}</p>
+        <p class="prix prix--grand">{vedette.prix}</p>
+      </div>
+      <ul class="selection__signatures">
+        {signatures.map((s, i) => (
+          <li><Part n={i + 1} ton="tomate" /><div><h3 class="plat">{s.nom === 'Pistache' ? 'Pâtes à la pistache' : s.nom}</h3><p>{s.description}</p></div><p class="prix">{s.prix}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Familles de la carte">
+    <ol class="index__liste">
+      {familles.map((f, i) => <li><a href={`#${f.id}`} class="index__lien"><span class="index__num">{romains[i]}</span>{f.titre}</a></li>)}
+    </ol>
+    <div class="index__filtre" data-filtre hidden>
+      <label for="filtre">Chercher un plat ou un ingrédient</label>
+      <input id="filtre" type="search" placeholder="burrata, truffe, thon…" autocomplete="off" />
+    </div>
+  </nav>
+
+  <div class="familles enveloppe">
+    {familles.map((f, i) => (
+      <details class="famille" id={f.id} open={i === 0}>
+        <summary>
+          <Part n={i + 1} ton={i % 2 ? 'tomate' : 'or'} />
+          <h2 class="famille__titre">{f.titre}</h2>
+          {f.note && <span class="etiquette">{f.note}</span>}
+          <span class="famille__compte">{f.plats.length} choix</span>
+        </summary>
+        <ul class="famille__plats">
+          {f.plats.map((p) => (
+            <li class="ligne" data-texte={`${p.nom} ${p.description}`.toLowerCase()}>
+              <h3 class="ligne__nom">{p.nom}{p.nouveau && <span class="nouveau">nouveau</span>}</h3>
+              {p.description && <p class="ligne__desc">{p.description}</p>}
+              {p.prix && <p class="ligne__prix">{p.prix}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+    <p class="familles__vide" data-vide hidden>Aucun plat ne correspond. Essayez un autre mot.</p>
+  </div>
+
+  <section class="creeta" aria-labelledby="creeta-titre">
+    <Rinceau sens="haut" largeur={240} class="creeta__rinceau" />
+    <h2 id="creeta-titre" class="titre titre--clair">Crée ta pizza</h2>
+    <div class="creeta__grille">
+      {creeTa.map((c) => (
+        <div class="creeta__base"><p class="etiquette">{c.nom.replace('Crée ta pizza, ', '')}</p><p class="creeta__prix">{c.prix}</p></div>
+      ))}
+      <ul class="creeta__supp">
+        {supplements.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="appel-titre">
+    <h2 id="appel-titre" class="titre">À emporter&nbsp;: {canette.toLowerCase()}</h2>
+    <p>Les plats à emporter et en livraison ont leurs propres tarifs.</p>
+    <a class="bouton" href={telLien}>Appeler le {telAffiche} <Fragment set:html={FLECHE} /></a>
+  </section>
+  <script>
+    const boite = document.querySelector<HTMLElement>('[data-filtre]');
+    const champ = document.querySelector<HTMLInputElement>('#filtre');
+    const vide = document.querySelector<HTMLElement>('[data-vide]');
+    if (boite && champ) {
+      boite.hidden = false;
+      champ.addEventListener('input', () => {
+        const q = champ.value.trim().toLowerCase();
+        let total = 0;
+        document.querySelectorAll<HTMLDetailsElement>('.famille').forEach((f) => {
+          let n = 0;
+          f.querySelectorAll<HTMLElement>('.ligne').forEach((l) => { const ok = !q || (l.dataset.texte ?? '').includes(q); l.hidden = !ok; if (ok) n++; });
+          f.hidden = n === 0;
+          if (q && n) f.open = true;
+          total += n;
+        });
+        if (vide) vide.hidden = total > 0;
+      });
+    }
+  </script>
+</Base>

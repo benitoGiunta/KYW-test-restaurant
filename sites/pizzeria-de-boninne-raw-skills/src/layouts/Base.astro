@@ -1,0 +1,108 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import logo from '../assets/logo-dolce-vita.png';
+import Rinceau from '../components/Rinceau.astro';
+import { FLECHE, EXTERNE } from '../lib/fleche';
+import { R, nom, commune, telAffiche, telLien, facebook, instagram, adresse, cpCommune, horairesLigne, geo, baseline } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; fin?: string }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const liens = [
+  { href: `${b}`, label: 'Accueil', id: 'accueil' },
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Venir', id: 'infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: `${nom} (${commune})`,
+  servesCuisine: ['Italienne', 'Pizza'],
+  telephone: '+32 81 21 11 13',
+  url: canonical,
+  image: og,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '12:00', closes: '14:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '22:00' },
+  ],
+  sameAs: [facebook, instagram],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={`${nom} ${commune}`} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Une pizza devant la bouche du four à bois, à côté du logo de La Dolce Vita Boninne" />
+  <meta name="theme-color" content="#0a0806" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/bodoni-moda-400_700.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/figtree-400_700.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 700;font-display:swap;src:url(${b}fonts/bodoni-moda-400_700.woff2) format('woff2')}@font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(${b}fonts/figtree-400_700.woff2) format('woff2')}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={b} aria-label={`${nom} ${commune}, accueil`}>
+      <Image src={logo} alt="" width={96} widths={[96, 192]} sizes="96px" format="webp" loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {liens.map((l) => <li><a href={l.href} class="lien-nav" aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bouton bouton--petit" href={telLien}>Réserver<span class="sr"> au {telAffiche}</span></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <Rinceau sens="bas" largeur={260} class="pied__rinceau" />
+    <div class="pied__grille">
+      <div>
+        <p class="pied__nom">{nom}</p>
+        <p class="etiquette">{baseline}</p>
+      </div>
+      <address>
+        {adresse}<br />{cpCommune}<br />
+        <a class="lien" href={telLien}>{telAffiche}</a>
+      </address>
+      <div>
+        <p>{horairesLigne}</p>
+        <a class="bouton bouton--petit" href={telLien}>Réserver une table <Fragment set:html={FLECHE} /></a>
+      </div>
+      <ul class="pied__liens">
+        {liens.map((l) => <li><a class="lien" href={l.href}>{l.label}</a></li>)}
+        <li><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook <Fragment set:html={EXTERNE} /><span class="sr"> (nouvel onglet)</span></a></li>
+        <li><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram <Fragment set:html={EXTERNE} /><span class="sr"> (nouvel onglet)</span></a></li>
+      </ul>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+</body>
+</html>
