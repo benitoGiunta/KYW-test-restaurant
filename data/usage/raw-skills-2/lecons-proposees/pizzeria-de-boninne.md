@@ -1,0 +1,1 @@
+- 30/12/2026 (recherche) : PDF de carte au texte à effet d'ombre = pdftotext dédoublé ; rendre en PNG (pdftoppm) et lire l'image ; comparer emporter et sur place (prix différents).
