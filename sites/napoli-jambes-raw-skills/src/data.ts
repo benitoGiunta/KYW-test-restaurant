@@ -66,7 +66,7 @@ const simple = (n: string): Aile[] => cat(n).map((p) => ({ nom: nomPropre(p.nom)
 
 export const familles: Famille[] = [
   { id: 'pizzas', titre: 'Pizzas', nb: cat('Pizzas 30cm').length + cat('Pizzas 50cm').length, jumelle: true, lignes: jumeler('Pizzas 30cm', 'Pizzas 50cm'), ouverte: true },
-  { id: 'speciales', titre: 'Pizzas spéciales', nb: cat('Pizzas spéciales 30cm').length + cat('Pizzas spéciales 50cm').length, jumelle: true, lignes: jumeler('Pizzas spéciales 30cm', 'Pizzas spéciales 50cm'), ouverte: true },
+  { id: 'speciales', titre: 'Pizzas spéciales', nb: cat('Pizzas spéciales 30cm').length + cat('Pizzas spéciales 50cm').length, jumelle: true, lignes: jumeler('Pizzas spéciales 30cm', 'Pizzas spéciales 50cm'), ouverte: false },
   { id: 'pates', titre: 'Pâtes', nb: cat('Pâtes').length, jumelle: false, lignes: simple('Pâtes'), ouverte: false },
   { id: 'pains', titre: 'Pains', nb: cat('Pains').length, jumelle: false, lignes: simple('Pains'), ouverte: false },
   { id: 'salades', titre: 'Salades', nb: cat('Salades').length, jumelle: false, lignes: simple('Salades'), ouverte: false },

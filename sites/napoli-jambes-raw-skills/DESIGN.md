@@ -117,7 +117,7 @@ Inventaire (script PIL hors dépôt) :
 - R7 Do : stratégie typographique écrite ci-dessus. Don't : icône SVG primitive agrandie.
 - R8 Do : deux voix, corps ≥ 15 px, 5 niveaux. Don't : prix plus grand que le nom.
 - R9 Do : 3 fonds, 1 accent, au moins 2 changements de fond sur l'accueil, plis comme matière.
-- R10 (phase 2) Do : entrée du nœud, révélation des ailes, interaction signature (bascule 30/50 cm), transition de page avec `view-transition-name` sur le logo/titre. Don't : survol qui ne change que la couleur.
+- R10 Do (fait en phase 2) : entrée « le nœud se noue » (clip-path des ailes d'un nœud lâche vers `--bow`, centre qui se serre de 1,4 à 1, photo qui se pose, titre puis chapeau en décalage non uniforme, 1,4 s au total) ; révélation au défilement des ailes de prix (les prix s'écartent du nœud), des plis et des barres horaires (IntersectionObserver, une fois) ; interaction signature : bascule 30 / 50 cm dans l'index collant de la carte (le nœud penche du côté choisi, les prix de cette taille passent en rouge) ; transition de page entre documents (`@view-transition`, h1 partagé `titre-page`, groupe 560 ms, ancien titre éteint avant l'arrivée du nouveau) ; courbes Emil Kowalski (`--ease-out`, `--ease-in-out`). Tout est sous `prefers-reduced-motion: no-preference` ou `html.motion`. Don't : survol qui ne change que la couleur (88 liens testés, 2 propriétés au moins).
 - R11 Do : carte > 60 lignes : familles repliables (`details`), index collant en mobile, sélection en tête, pizzas fusionnées 30/50 (hauteur mobile < 6000 px à l'ouverture : seules les deux premières familles ouvertes). Don't : column-count.
 - R12 Do : les 144 prix de donnees.json sur la ligne de leur plat.
 - R13 Do : l'accueil nomme 4 spéciales avec leurs deux prix.
