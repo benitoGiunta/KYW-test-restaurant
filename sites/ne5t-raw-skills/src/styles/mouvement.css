@@ -1,0 +1,108 @@
+/* R10 · Mouvement signé « pierres numérotées ».
+   Règle : tout état caché passe par html.motion (posé par le script de tête, jamais en reduced motion) ;
+   sans JS ou en reduced motion, le contenu est posé, visible, immobile. Aucune boucle infinie.
+   Courbes : sortie franche (pierre qui se pose), jamais de rebond appuyé. */
+:root {
+  --ease-pose: cubic-bezier(.22, .9, .28, 1);
+  --ease-sortie: cubic-bezier(.4, 0, 1, 1);
+  --ease-ui: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------- 1. Séquence d'entrée : la photo se dégage de bas en haut, puis les lignes se posent ---------- */
+@keyframes ne5t-lever { from { opacity: 0; transform: translateY(1.4rem); } }
+@keyframes ne5t-degager { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ne5t-tasser { from { transform: scale(1.07); } }
+
+.motion :is(.ouverture-a__photo, .ouverture-c__photo, .ouverture-m__photo, .ouverture-i__photo) picture {
+  animation: ne5t-degager .9s var(--ease-pose) both;
+}
+.motion :is(.ouverture-a__photo, .ouverture-c__photo, .ouverture-m__photo, .ouverture-i__photo) img {
+  animation: ne5t-tasser 1.3s var(--ease-pose) both;
+}
+.motion :is(.ouverture-a__texte, .ouverture-c__linteau, .ouverture-m__texte, .ouverture-i__texte, .perdu__bloc) > :not(h1) {
+  animation: ne5t-lever .7s var(--ease-pose) both;
+}
+.motion:not(.vt) :is(.affiche, .titre-page) { animation: ne5t-lever .8s var(--ease-pose) .12s both; }
+.motion :is(.ouverture-a__texte, .ouverture-c__linteau, .ouverture-m__texte, .ouverture-i__texte, .perdu__bloc) > :nth-child(1) { animation-delay: .05s; }
+.motion :is(.ouverture-a__texte, .ouverture-c__linteau, .ouverture-m__texte, .ouverture-i__texte, .perdu__bloc) > :nth-child(3) { animation-delay: .28s; }
+.motion :is(.ouverture-a__texte, .ouverture-c__linteau, .ouverture-m__texte, .ouverture-i__texte, .perdu__bloc) > :nth-child(4) { animation-delay: .38s; }
+.motion :is(.ouverture-a__texte, .ouverture-c__linteau, .ouverture-m__texte, .ouverture-i__texte, .perdu__bloc) > :nth-child(n+5) { animation-delay: .46s; }
+
+/* ---------- 2. Révélation au défilement : les pierres d'une assise se posent une à une ---------- */
+.motion .a-poser > * {
+  opacity: 0;
+  transform: translateY(-1.1rem) rotate(var(--r, -.7deg));
+}
+.motion .a-poser.pose-faite > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity .35s ease-out calc(var(--i, 0) * 70ms),
+    transform .6s var(--ease-pose) calc(var(--i, 0) * 70ms);
+}
+
+/* ---------- 3. Interaction signature : démonter le mur, lire les marques de pose ---------- */
+.mur__appareil { transition: gap .55s var(--ease-pose); }
+.mur__p { transition: transform .55s var(--ease-pose) calc(var(--i, 0) * 30ms); }
+.mur__p::after {
+  content: attr(data-n) / "";
+  position: absolute; z-index: 2; left: .6rem; top: .6rem;
+  font: 600 .8125rem/1 var(--f-affiche); letter-spacing: .08em;
+  padding: .4em .7em .35em; color: var(--c-nuit); background: var(--c-creme);
+  border-radius: 40% 46% 42% 48% / 60% 50% 56% 48%;
+  opacity: 0; transform: scale(.6) rotate(-8deg);
+  transition: opacity .2s ease-out, transform .35s var(--ease-pose);
+  pointer-events: none;
+}
+.mur__p--texte::after { left: auto; right: .6rem; background: var(--c-pierre); }
+.mur__appareil.mur--demonte { gap: calc(var(--joint) * 3.2); }
+.mur__appareil.mur--demonte > .mur__p { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg)); }
+.mur__appareil.mur--demonte > .mur__p::after { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 40ms + .15s); }
+
+.demonter {
+  align-self: flex-start; margin-top: 1rem; min-height: 2.75rem; padding: .55rem 1.1rem;
+  font: 600 .9375rem/1.2 var(--f-texte); color: var(--c-nuit); background: transparent; cursor: pointer;
+  border: 1.5px solid currentColor; border-radius: 40% 46% 42% 48% / 60% 50% 56% 48%;
+  transition: background-color .2s var(--ease-ui), color .2s var(--ease-ui), border-radius .3s var(--ease-ui), transform .15s var(--ease-ui);
+}
+.demonter[aria-pressed="true"] { background: var(--c-nuit); color: var(--c-creme); border-radius: 6px; }
+.demonter:active { transform: scale(.97); }
+
+/* ---------- 4. Survols : forme + couleur sur tous les liens du restaurant (le pied KYW n'est pas visé) ---------- */
+.bouton { transition: clip-path .3s var(--ease-ui), transform .2s var(--ease-ui), background-color .2s var(--ease-ui); }
+.lien, .pied a, main a:not(.bouton):not(.lien) {
+  transition: text-underline-offset .25s var(--ease-ui), text-decoration-thickness .25s var(--ease-ui), color .2s var(--ease-ui), transform .2s var(--ease-ui);
+}
+.entete__nav a { transition: border-color .2s var(--ease-ui), transform .2s var(--ease-ui), color .2s var(--ease-ui); }
+.entete__logo img { transition: transform .3s var(--ease-ui), filter .3s var(--ease-ui); }
+.bouton:active { transform: scale(.97); }
+
+@media (hover: hover) and (pointer: fine) {
+  .bouton:hover { clip-path: var(--taille-2); transform: translateY(-2px); background-color: #eeb468; }
+  .lien:hover, main a:not(.bouton):not(.lien):not(.numero__tel):hover { text-underline-offset: .55em; text-decoration-thickness: 3px; color: var(--c-terre); }
+  .lien--clair:hover, .presse-m a:hover, .ouverture-a .lien:hover { color: var(--c-ambre); }
+  .presse-m__article a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .3em; }
+  .presse-m__article a:hover { text-decoration-color: currentColor; transform: translateX(.4rem); }
+  .numero__tel:hover { color: var(--c-terre); transform: translateX(.06em); }
+  .pied a:hover { text-underline-offset: .45em; text-decoration-thickness: 2px; color: var(--c-ambre); }
+  .entete__nav a:hover { border-color: var(--c-pierre-clair); transform: translateY(-2px); color: var(--c-ambre); }
+  .entete__nav a[aria-current="page"]:hover { border-color: var(--c-ambre); }
+  .entete__logo:hover img { transform: rotate(-2deg) scale(1.04); filter: brightness(1.12); }
+  .demonter:hover { background: var(--c-nuit); color: var(--c-creme); border-radius: 6px; }
+}
+
+/* ---------- 5. Transition de page : le titre de tête est l'élément partagé (≈ 550 ms) ---------- */
+@keyframes ne5t-vt-sortie { to { opacity: 0; } }
+@keyframes ne5t-vt-entree { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: ne5t-entete; }
+  .affiche, .titre-page { view-transition-name: ne5t-tete; }
+  ::view-transition-group(ne5t-tete) { animation-duration: .55s; animation-timing-function: var(--ease-pose); }
+  ::view-transition-old(ne5t-tete), ::view-transition-new(ne5t-tete) { block-size: 100%; inline-size: auto; }
+  /* Pas de superposition illisible : l'ancien titre s'efface avant que le nouveau n'apparaisse. */
+  ::view-transition-old(ne5t-tete) { animation: ne5t-vt-sortie .18s var(--ease-sortie) both; }
+  ::view-transition-new(ne5t-tete) { animation: ne5t-vt-entree .3s var(--ease-pose) .25s both; }
+  ::view-transition-old(root) { animation: ne5t-vt-sortie .2s var(--ease-sortie) both; }
+  ::view-transition-new(root) { animation: ne5t-vt-entree .34s var(--ease-pose) .18s both; }
+}

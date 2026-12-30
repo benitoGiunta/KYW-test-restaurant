@@ -1,6 +1,7 @@
 ---
 import KywFooter from '@kyw/footer';
 import '../styles/site.css';
+import '../styles/mouvement.css';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { R, marque, lieu, adresse, commune, telLien, telAffiche, email, instagram, facebook, chambres, servicesLigne } from '../site';
@@ -71,6 +72,15 @@ const ext = '<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet
     @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(${b}fonts/instrument-sans-400_600-normal.woff2) format('woff2')}
   `} />
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>
+    // R10 : le mouvement n'existe que si le visiteur l'accepte ; sans JS ni mouvement, tout reste posé et visible.
+    (function () {
+      var h = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      h.classList.add('motion');
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) h.classList.add('vt'); });
+    })();
+  </script>
   <slot name="head" />
 </head>
 <body class={`page-${page}`}>
@@ -117,5 +127,8 @@ const ext = '<span aria-hidden="true"> ↗</span><span class="sr">(nouvel onglet
     </div>
   </section>
   <KywFooter base={b} />
+  <script>
+    import '../scripts/pose';
+  </script>
 </body>
 </html>

@@ -74,6 +74,7 @@ Trois fonds de section : crème, pierre, nuit. Matière : grain de pierre (bruit
 - R8 Do : Cinzel + Instrument Sans, 15 px minimum. Don't : prix plus grand que le nom.
 - R9 Do : 3 fonds, 1 accent ambre, grain. Don't : filets systématiques entre sections.
 - R10 (phase 2) : entrée, révélation des pierres posées une à une, interaction signature, transition avec élément partagé ; reduced motion coupe tout.
+  - Fait (phase 2, `src/styles/mouvement.css` + `src/scripts/pose.ts`) : entrée = photo dégagée de bas en haut (clip-path 0,9 s) puis lignes posées en cascade ; révélation = chaque assise (mur, appareils, assises de la carte, chantier, pied) se pose pierre à pierre, dévers ±0,8° redressé, 70 ms d'écart ; signature = bouton « Démonter le mur » (joints ×3,2, jeu ≤ 1,5°/4 px, marques de pose N° 01…N° 12 à la craie), « Reposer les pierres » ; transition = `@view-transition` inter-documents, h1 partagé `ne5t-tete` (550 ms, ancien titre effacé avant l'apparition du nouveau), en-tête figé ; survols à 2 propriétés de forme (clip-path du bouton taille-1→taille-2 + élévation, soulignement décalé/épaissi, nav élevée, logo incliné). États cachés seulement sous `html.motion`, jamais posé en reduced motion.
 - R11 Do : carte de 10 lignes = une seule composition (assises), sans sous-navigation ; 3 niveaux : formules (vedette), assises avec photo (signatures), reste. Don't : column-count.
 - R12 Do : tous les prix (60, 75, 50 €, vins 40/50/15 €, fromage 14 € ou +9 €, caviar 40 € les 10 g, truffe 15 €, suite +15 %).
 - R13 Do : accueil nomme formules et 4 plats.
