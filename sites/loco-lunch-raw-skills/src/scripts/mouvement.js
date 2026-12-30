@@ -52,3 +52,7 @@ if (forme && grille) {
     grille.dataset.format = btn.dataset.f;
   }));
 }
+
+// Hauteur réelle de l'index collant : les ancres se calent sous lui.
+const index = document.querySelector('.index');
+if (index && 'ResizeObserver' in window) new ResizeObserver(() => racine.style.setProperty('--index-h', index.offsetHeight + 'px')).observe(index);

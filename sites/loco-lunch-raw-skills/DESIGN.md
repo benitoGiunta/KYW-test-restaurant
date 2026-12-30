@@ -106,7 +106,7 @@ Classement qualité (script PIL hors dépôt : dimensions, netteté visuelle sur
 | 10 | 10-cuisinier-portrait.jpg | 1080x720 | cuisinier | Loco, frise | 720 |
 | — | 09-cuisine-duo.jpg | 1080x720 | | écartée : doublon de 10/11, flou de mouvement | — |
 | — | 11-cuisine-large.jpg | 1080x505 | | écartée : trop basse (505 px), vitre au premier plan | — |
-Ratios : carré (1:1) et 3:2. Un héros par page, aucun héros répété. Traitement commun : `filter: saturate(1.05) contrast(1.04)`, recadrage serré, aucun filet. Aucune photo de plat : la carte est typographique (R7, système typographique fort), jamais de pictogramme agrandi.
+Ratios : carré (1:1) et 3:2. Un héros par page, aucun héros répété. Traitement commun : `filter: saturate(1.05) contrast(1.04)`, recadrage serré, aucun filet. La carte reste typographique. Révision 1 (30/12/2026) : trois photos libres Pexels (1647163, 2955819, 1213710 ; licence Pexels) montrent les trois formes sur l’accueil, signalées « Photos illustratives » (le dossier les demande) ; la photo de poires glissée dans la liste est retirée.
 
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : carreau, mur, rangée, masque carré, formule-carreau sur chaque page. Don't : carreaux décoratifs détachés du contenu.
@@ -163,3 +163,6 @@ Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-in-ou
 | Transition de page | h1 `view-transition-name: titre` (vue entre documents, CSS seul) | — | 560 ms | ancien titre sort en 200 ms, nouveau entre de 260 à 560 ms, la page apparaît de 400 à 680 ms : jamais deux textes superposés ; l'en-tête reste (`entete`) |
 | Survols | tous les liens | — | 160 à 350 ms | forme + couleur (décalage d'ombre, soulignement, translation, logo qui tourne) ; appui : carreau enfoncé |
 Reduced motion : `html.motion` absent, `@view-transition` sous `no-preference`, règle globale qui coupe transitions et animations. Aucune boucle infinie.
+
+## Révision 1 (30/12/2026)
+Numéro écrit dans les appels à partir de 768 px ; héros en photo d'abord sur téléphone en paysage (hauteur < 520 px) ; valeurs en quatre carreaux (la folie est portée par le titre) ; faux plan et bloc réseaux de la page Infos retirés ; puces de l'index mobile au format « dès X € ».
