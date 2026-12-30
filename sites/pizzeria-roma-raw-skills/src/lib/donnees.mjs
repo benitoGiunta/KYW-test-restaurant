@@ -32,7 +32,7 @@ export const geo = d.geo;
 export const maps = `https://www.google.com/maps/search/?api=1&query=${d.geo.lat},${d.geo.lon}`;
 export const reservationUrl = d.reservation.url;
 export const reseaux = d.reseaux;
-export const valeurs = d.valeurs;
+export const valeurs = d.valeurs.map((v) => v.replace(/'/g, '’'));
 export const livraison = d.livraison;
 export const baseline = d.baseline;
 

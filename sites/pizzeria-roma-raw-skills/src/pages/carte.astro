@@ -60,7 +60,7 @@ const illustrees = [
           <h2 class="corniche__titre">{r.titre}</h2>
           <span class="corniche__compte">{r.plats.length} {r.plats.length > 1 ? 'plats' : 'plat'}</span>
         </summary>
-        {r.deuxTailles && <p class="rubrique__entetes" aria-hidden="true"><span>33 cm</span><span>maxi 50 cm</span></p>}
+        {r.deuxTailles && <p class="rubrique__entetes" aria-hidden="true"><span><span>33 cm</span><span>maxi 50 cm</span></span><span class="rubrique__entetes--col2"><span>33 cm</span><span>maxi 50 cm</span></span></p>}
         <ul class="plats">
           {r.plats.map((p) => (
             <li class="plat" data-plat>
@@ -111,8 +111,9 @@ const illustrees = [
         });
         if (statut) statut.textContent = q ? `${n} plat${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : '';
       });
-      // En bureau, toutes les rubriques s'ouvrent (en mobile, seule la première : hauteur < 6 000 px).
-      if (matchMedia('(min-width: 900px)').matches) rubriques.forEach((r) => { r.open = true; etat.set(r, true); });
+      // En bureau, toutes les rubriques s'ouvrent (en mobile, familles fermées : hauteur < 6 000 px).
+      const large = matchMedia('(min-width: 900px)').matches;
+      rubriques.forEach((r) => { r.open = large || r.id === location.hash.slice(1); etat.set(r, r.open); });
     }
     // Un lien d'index ouvre la rubrique visée.
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
