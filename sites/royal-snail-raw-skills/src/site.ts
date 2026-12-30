@@ -15,11 +15,11 @@ export const reseaux = { instagram: d.reseaux.instagram, facebook: d.reseaux.fac
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${geo.lon}`;
 
 const fmtPrix = (p: string) => p.replace(/\s*€.*/, '').trim();
-export type Plat = { nom: string; description: string | null; prix: string; signature: boolean };
+export type Plat = { nom: string; description: string | null; prix: string };
 export const signatures = d.specialites; // 5 plats
 export const carte = d.carte.map((r) => ({
   categorie: r.categorie,
-  plats: r.plats.map((p) => ({ nom: p.nom, description: p.description, prix: fmtPrix(p.prix), signature: d.specialites.includes(p.nom) })),
+  plats: r.plats.map((p) => ({ nom: p.nom, description: p.description, prix: fmtPrix(p.prix) })),
 }));
 export const prixDe = (n: string) => carte.flatMap((r) => r.plats).find((p) => p.nom === n)?.prix;
 

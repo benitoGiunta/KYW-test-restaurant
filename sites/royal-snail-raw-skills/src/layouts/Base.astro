@@ -7,7 +7,7 @@ import '../styles/global.css';
 import '../styles/motion.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
-import { nom, tel, adresse, geo, email, reservationUrl, reseaux } from '../site';
+import { nom, tel, adresse, geo, email, reservationUrl, reseaux, jours } from '../site';
 
 interface Props { titre: string; description: string; og: string; page?: string }
 const { titre, description, og, page = '' } = Astro.props;
@@ -36,6 +36,10 @@ const jsonld = {
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
   sameAs: [reseaux.instagram, reseaux.facebook],
+  openingHoursSpecification: jours.flatMap((j, i) => [j.midi, j.soir].filter((h) => h !== null).map((h) => {
+    const [opens, closes] = h.split('–').map((x) => x.trim().replace(' h', ':00'));
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i], opens, closes };
+  })),
 };
 const fontes = `
 @font-face{font-family:'Cormorant Garamond';src:url('${base}fonts/cormorant-garamond-var.woff2') format('woff2');font-weight:300 700;font-display:swap}

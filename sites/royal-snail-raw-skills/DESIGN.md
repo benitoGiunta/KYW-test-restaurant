@@ -175,3 +175,10 @@ Retenus :
 - O9 Contraste d'échelle des titres — garde l'unique effet > 100 px au h1.
 - O10 Côte à côte — remplacé par l'oculus sur la page la table.
 - O11 Une section par espace — un seul espace du restaurant photographié (la salle) ; la terrasse a une seule apparition.
+
+## Révision 1 (30/12) — décisions qui remplacent le texte ci-dessus
+- Héros dès 900 px : deux colonnes étanches, h1 réglé sur sa colonne (≈ 93 px à 1440, 56 px à 900) ; R4 (≥ 88 px) tenu à 1440 seulement.
+- Héros : photo 03 recadrée à l'intérieur de son hublot (`03-table-salle-interieur.jpg`), le cercle du site fait seul l'ouverture.
+- Plus de « signature de la maison » ni de pastilles rouges (aucune source) : « Cinq plats de la carte ».
+- Plan d'accès dessiné retiré (géographie inventée) ; section « Accès » avec lien Google Maps.
+- Textes : le motif de l'ouverture reste dans l'image, les titres parlent des plats, du chef et de l'hôtel.
