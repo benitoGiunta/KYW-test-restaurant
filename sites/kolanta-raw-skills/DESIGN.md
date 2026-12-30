@@ -33,7 +33,7 @@ typography:
     fontFamily: Jost
     fontSize: 0.9375rem
     fontWeight: 600
-    letterSpacing: 0.18em
+    letterSpacing: 0.02em
 rounded:
   none: 0px
   pill: 999px
