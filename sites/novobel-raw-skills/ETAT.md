@@ -1,4 +1,4 @@
-# Novobel · raw-skills · ETAT (fin de phase 2 sur 3, 30/12/2026)
+# Novobel · raw-skills · ETAT (phase 3 terminée, 30/12/2026)
 
 ## Fait (phase 1, rappel)
 - `DIRECTION.md` (« Le profil », symbole du logo `photos/02-site.png`), `DESIGN.md` (lint sans erreur, tokens exportés), `PLAN-SECTIONS.md`, 5 pages + 404 de marque, `verifier-livraison.mjs`. Novobel = entreprise de rénovation : carte → métier, histoire → maison, infos → contact, JSON-LD `GeneralContractor`.
@@ -17,10 +17,11 @@
 - **Reduced motion** : aucune classe `motion` (aucun état caché), règle globale animation/transition `none`, `@view-transition { navigation: none }`.
 - Build `scripts/q.sh novobel-raw-skills-build node scripts/build-site.mjs sites/novobel-raw-skills` : passe ; `verifier-livraison.mjs` : R19 complet (polices 39,6 Ko).
 
-## Reste (phase 3)
-- Captures complètes (agent captures) puis contrôle C : R3 (premier écran 1440×900), R4 (h1 ≥ 88 px), R5, R20 relecture composant par composant, `CONTROLE.md`.
-- À regarder sur les captures : survol de l'escalier (marche soulevée sous l'en-tête sticky ?), fin de transition (pendant ~70 ms la dalle du groupe et le nouvel instantané se doublent d'une arête), mobile accueil : la Plaque descend sous le pli (lien « Voir les projets » à ~820 px, pas un titre), libellés du cube à 390 px.
-- `pnpm index` non lancé (fichier partagé `dist/index.html`, laissé à la session mère).
+## Fait (phase 3)
+- Contrôle R1 à R22 (`CONTROLE.md`), `RAPPORT.md`. Corrigé : numéro du cartouche qui débordait, h1 intérieurs 88 px, ouverture maison (R18), scène bornée à 1365 px (R5), section « Le métier » de l'accueil, escalier, valeurs en double, adresse et lien itinéraire.
+
+## Reste
+- `pnpm index` et publication : session mère.
 
 ## Décisions
 - Transition native multipage plutôt qu'Astro ClientRouter : aucun JS de routage, se coupe seule sans support ; Firefox/Safari anciens naviguent sans transition.

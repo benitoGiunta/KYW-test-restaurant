@@ -5,9 +5,9 @@ export const nom = 'Novobel';
 export const metier = 'Construction & Rénovation';
 export const baseline = 'La qualité avant tout';
 export const adresse = {
-  rue: 'Rue Emile Cuvelier 14 boîte 1',
+  rue: 'Rue Emile Cuvelier 14 boîte\u00a01',
   ville: '5000 Namur',
-  ligne: 'Rue Emile Cuvelier 14 boîte 1, 5000 Namur',
+  ligne: 'Rue Emile Cuvelier 14 boîte\u00a01, 5000 Namur',
   carte: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rue Emile Cuvelier 14, 5000 Namur'),
 };
 export const telephone = { affiche: '0488\u00a046\u00a064\u00a013', lien: 'tel:+32488466413', international: '+32 488 466 413' };
