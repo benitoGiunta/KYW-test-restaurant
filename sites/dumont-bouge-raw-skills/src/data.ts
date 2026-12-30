@@ -61,7 +61,6 @@ for (const c of R.carte) {
   if (morceaux.length === 3 && ['Brunch', 'Petit-déjeuner'].includes(morceaux[1])) titre = `${morceaux[1]} · ${majuscule(titre)}`;
   if (titre === 'The Teatower') titre = 'Thés Teatower';
   titre = majuscule(titre);
-  if (c.categorie.includes('Formules')) precision = [precision, 'prix à confirmer'].filter(Boolean).join(' · ');
   const the = c.categorie.endsWith('The Teatower'); // Carte-tearoom-Bouge.txt : « Chaque thé, 4,30 € »
   if (famille.startsWith('À emporter')) famille = 'À emporter';
   let f = familles.find((x) => x.titre === famille);
