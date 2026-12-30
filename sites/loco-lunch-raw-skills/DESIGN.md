@@ -147,3 +147,19 @@ Retenus (5) :
 - O8 Horaires en image — écarté : 5 jours identiques, une phrase suffit (R15).
 - O9 Contraste d'échelle des titres — écarté : un seul effet d'échelle par page (R8).
 - O11 Une section par espace — écarté : un seul espace photographié (comptoir).
+
+## Mouvement (R10, phase 2) — Emil Kowalski (emil-design-eng, choreograph, improve-animations, fix-layout-shift)
+Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` (morphs, carreau qui tourne). Jamais `scale(0)` ni `ease-in` ; `transition` toujours nommée.
+| Moment | Élément | Délai | Durée | Mouvement |
+|---|---|---|---|---|
+| Entrée accueil | carreaux L, O, C, O (lead) | 0 / 120 / 210 / 280 ms (écarts décroissants) | 560 ms | se posent : −14 px, −5°, 0,94 → pose |
+| | h1 | 100 ms | 600 ms | montée 16 px, sans opacité (LCP) |
+| | étiquette / CTA | 100 / 300 ms | 400 / 500 ms | fondu / montée 6 px |
+| | photo du comptoir | — | — | immobile, peinte au premier rendu (LCP) |
+| Entrée pages intérieures | h1 | 0 | 600 ms | montée 16 px |
+| Défilement | rangées de carreaux (8 cases), lexique, frise, mur des tarifs (un seul bloc : une entrée par conteneur) | 0 à 280 ms | 400 à 550 ms | la case se pose (IntersectionObserver, classe `.vu`, état caché seulement sous `html.motion`) |
+| Signature (carte) | « Je le prends en Wrap / Sandwich / Salade » | — | 450 ms | le carreau du format choisi se retourne (rotateY) dans chaque tête de formule et le prix ressort sur chaque ligne ; les 3 prix restent écrits (R12) ; boutons `aria-pressed`, masqués sans JS |
+| Interaction de la scène | carreaux du mur d'accueil (pointeur fin) | — | 500 ms | quart de tour au survol, comme à la pose |
+| Transition de page | h1 `view-transition-name: titre` (vue entre documents, CSS seul) | — | 560 ms | ancien titre sort en 200 ms, nouveau entre de 260 à 560 ms, la page apparaît de 400 à 680 ms : jamais deux textes superposés ; l'en-tête reste (`entete`) |
+| Survols | tous les liens | — | 160 à 350 ms | forme + couleur (décalage d'ombre, soulignement, translation, logo qui tourne) ; appui : carreau enfoncé |
+Reduced motion : `html.motion` absent, `@view-transition` sous `no-preference`, règle globale qui coupe transitions et animations. Aucune boucle infinie.
