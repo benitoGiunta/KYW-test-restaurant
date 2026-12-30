@@ -1,0 +1,130 @@
+/* Parfums d'Asie · raw-skills · phase 2 : mouvement signé (R10), survols, transition de page.
+   Courbes et durées : skill emil-design-eng (tables « Easing and duration »), aucune valeur approchée.
+   Tout est coupé sous prefers-reduced-motion (règle globale de global.css + garde .anime posée par Base.astro). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- 1. Séquence d'entrée de l'accueil : le cordon descend, la lanterne s'allume, le nom apparaît ---------- */
+.anime .scene .cordon { transform-origin: 50% 0; animation: cordon-descend 520ms var(--ease-out) both; }
+.anime .scene__lanterne .lanterne__corps img { animation: allumage 900ms 260ms var(--ease-out) both; }
+.anime .scene .halo { animation: halo-entre 1000ms 420ms var(--ease-out) both; }
+.anime .scene__texte > * { animation: monte 600ms var(--ease-out) both; }
+.anime .scene__texte > :nth-child(1) { animation-delay: 480ms; }
+.anime .scene__texte > :nth-child(2) { animation-delay: 580ms; }
+.anime .scene__texte > :nth-child(3) { animation-delay: 680ms; }
+@keyframes cordon-descend { from { transform: scaleY(0); } }
+/* L'image reste peinte dès le départ (LCP) : seule sa lumière monte. */
+@keyframes allumage { from { filter: brightness(.35) saturate(.6); } to { filter: saturate(1.06) contrast(1.05); } }
+@keyframes halo-entre { from { opacity: 0; } }
+@keyframes monte { from { opacity: 0; transform: translateY(18px); } }
+
+/* ---------- 2. Révélation au défilement liée à l'objet : chaque lanterne se balance sur son cordon ---------- */
+/* Rien n'est masqué avant la révélation (contenu visible sans JS et sur toute capture) : seul le balancement part. */
+.anime [data-balance] { transform-origin: 50% 0; }
+.anime [data-balance].est-vu { animation: balance 1400ms both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes balance {
+  0% { transform: rotate(5deg); animation-timing-function: ease-in-out; }
+  28% { transform: rotate(-3.2deg); animation-timing-function: ease-in-out; }
+  52% { transform: rotate(1.8deg); animation-timing-function: ease-in-out; }
+  74% { transform: rotate(-.8deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+.anime .cordon--titre { transform-origin: 50% 0; transform: scaleY(.3); transition: transform 700ms var(--ease-out); }
+.anime .cordon--titre.est-vu { transform: none; }
+
+/* ---------- 3. Interaction signature : la lanterne de la scène suit le passage (JS, ressort amorti) ;
+   au survol d'un plat ou d'un menu, son médaillon s'allume et tourne comme le disque ajouré ---------- */
+.scene__lanterne { transform-origin: 50% 0; }
+.scene .halo { translate: var(--hx, 0) 0; }
+.medaillon { transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), rotate 300ms var(--ease-out); }
+@media (hover: hover) {
+  .plat:hover .medaillon:not(.medaillon--vide), .menu-lanterne:hover .medaillon, .menu:hover .medaillon, .signatures__liste li:hover .medaillon {
+    background-color: var(--rouge); color: var(--papier); rotate: -12deg;
+    box-shadow: 0 0 0 2px var(--or), 0 0 22px 2px rgb(240 170 90 / .55);
+  }
+  .menu-lanterne__corps { transition: rotate 400ms var(--ease-out), background-color 200ms var(--ease-out); transform-origin: 50% -2rem; }
+  .menu-lanterne:hover .menu-lanterne__corps { rotate: -1.5deg; background-color: #2e1c19; }
+  .plat { transition: background-color 160ms var(--ease-out); border-radius: 4px; }
+  .plat:hover { background-color: rgb(240 192 106 / .16); }
+}
+
+/* ---------- 4. Survols : au moins deux propriétés, dont une de forme, sur tous les liens du restaurant (pied KYW exclu) ---------- */
+@media (hover: hover) {
+  .bouton { transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .bouton:hover { transform: translateY(-2px); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .3), 0 12px 24px -12px rgb(34 21 19 / .8); background-color: #c8192a; }
+  .bouton--clair:hover { background-color: #fff8ee; color: var(--rouge); }
+  .bouton .fleche, .lien .fleche, .lien-externe .fleche { transition: transform 200ms var(--ease-out); }
+  .bouton:hover .fleche, .lien:hover .fleche, .lien-externe:hover .fleche { transform: translateX(4px); }
+
+  .lien { transition: text-underline-offset 200ms var(--ease-out), text-decoration-color 160ms var(--ease-out), gap 200ms var(--ease-out); }
+  .lien:hover { text-underline-offset: .5em; text-decoration-color: var(--rouge); gap: .75rem; }
+  .lien--clair:hover, .scene .lien:hover, .signatures .lien:hover { text-decoration-color: var(--or); }
+
+  .entete__nav a { display: inline-block; transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+  .entete__nav a:hover { color: var(--rouge); border-color: currentColor; transform: translateY(-2px); box-shadow: 0 2px 0 currentColor; }
+  .entete__logo { display: block; transition: transform 300ms var(--ease-out); }
+  .entete__logo:hover { transform: translateY(2px); }
+  .entete__logo img { transform-origin: 50% 0; transition: rotate 300ms var(--ease-out), filter 200ms var(--ease-out); }
+  .entete__logo:hover img { rotate: -3deg; filter: drop-shadow(0 6px 8px rgb(179 18 31 / .25)); }
+
+  .index-carte a { border-radius: 999px; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .index-carte__puce { transition: transform 200ms var(--ease-out); }
+  .index-carte a:hover { background-color: rgb(240 192 106 / .18); color: var(--or); }
+  .index-carte a:hover .index-carte__puce { transform: scale(1.35); }
+
+  .numero { transition: color 160ms var(--ease-out), letter-spacing 300ms var(--ease-out); }
+  .numero:hover { color: #8f0e19; letter-spacing: 0; }
+
+  main a:not(.bouton):not(.lien):not(.numero):not([class*="index-carte"]), .pied a {
+    text-decoration-thickness: 1px;
+    transition: color 160ms var(--ease-out), text-underline-offset 200ms var(--ease-out), text-decoration-thickness 160ms var(--ease-out);
+  }
+  main a:not(.bouton):not(.lien):not(.numero):not([class*="index-carte"]):hover { color: var(--rouge); text-underline-offset: .4em; text-decoration-thickness: 2px; }
+  .pied a:hover { color: var(--or); text-underline-offset: .45em; text-decoration-thickness: 2px; }
+
+  .famille summary { transition: background-color 160ms var(--ease-out); border-radius: 6px; }
+  .famille summary:hover { background-color: rgb(240 192 106 / .14); }
+  .famille summary:hover .famille__ouvrir { rotate: 90deg; }
+  .famille__ouvrir { transition: rotate 300ms var(--ease-out); }
+}
+.bouton:active { transform: scale(.97); transition-duration: 100ms; }
+.famille__ouvrir::after { transition: transform 200ms var(--ease-out); }
+
+/* En-tête de l'accueil : le bouton Réserver n'apparaît qu'une fois la scène quittée (un seul appel principal par écran). */
+.js [data-page="accueil"] .bouton--entete { transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
+.js [data-page="accueil"] .entete:not(.entete--cta) .bouton--entete { opacity: 0; visibility: hidden; }
+.js [data-page="accueil"] .entete--cta .bouton--entete { transition-delay: 0s; }
+
+/* ---------- 5. Transition de page avec éléments partagés (navigation entre documents) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.entete { view-transition-name: entete; }
+main h1 { view-transition-name: titre; }
+.lanterne--tete .lanterne__corps { view-transition-name: tete; }
+::view-transition-group(titre), ::view-transition-group(tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+/* Sortie puis entrée : l'ancien titre s'efface avant que le nouveau n'apparaisse (aucune superposition illisible). */
+::view-transition-old(root) { animation: vt-sort 220ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entre 320ms 160ms var(--ease-out) both; }
+::view-transition-old(titre), ::view-transition-old(tete) { animation: vt-sort 200ms var(--ease-out) both; }
+::view-transition-new(titre), ::view-transition-new(tete) { animation: vt-entre 300ms 240ms var(--ease-out) both; }
+::view-transition-old(titre), ::view-transition-new(titre) { height: 100%; object-fit: none; object-position: left top; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* ---------- 6. Filtre de la carte (R11), révélé par JS seulement ---------- */
+.filtre { display: grid; gap: .5rem; padding: 1.25rem 1.5rem; background: #fff8ee; border-radius: 6px; box-shadow: inset 4px 0 0 var(--or); }
+.filtre[hidden] { display: none; }
+.filtre label { font-weight: 600; }
+.filtre input { font: 400 1.0625rem/1.4 var(--lecture); padding: .8rem 1rem; border: 2px solid var(--encre); border-radius: 4px; background: var(--papier); color: var(--encre); width: 100%; max-width: 32rem; }
+.filtre input:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; border-color: var(--rouge); }
+.filtre__etat { font-size: .9375rem; color: var(--encre-douce); }
+.filtre__etat:empty { margin-top: -.5rem; }
+.plat[hidden], .famille[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__lanterne { rotate: none !important; }
+  .scene .halo { translate: none; }
+}

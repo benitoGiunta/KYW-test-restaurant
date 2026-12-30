@@ -148,3 +148,12 @@ Retenus (5) :
 - O5 note en clair : Google 3,8 et Tripadvisor 4,3 sont réels mais sans avis cités ; mentionnés sur infos, pas en premier écran.
 - O9 contraste d'échelle des titres : redondant avec l'affiche serif.
 - O10 côte à côte : retenu de fait pour l'ouverture de « La salle » seulement (pas compté).
+
+## Mouvement signé (R10, phase 2) · emil-design-eng, choreograph, improve-animations, fix-layout-shift
+Feuille `src/styles/mouvement.css`, script `src/scripts/lanterne.js`. Courbes : `--ease-out` (0.23, 1, 0.32, 1) et `--ease-in-out` (0.77, 0, 0.175, 1) de la table emil-design-eng ; aucune boucle infinie ; tout est coupé sous `prefers-reduced-motion` (classe `.anime` posée seulement sans préférence, règle globale, `@view-transition` dans la media query).
+- **Entrée (accueil)** : le cordon descend (520 ms), la lanterne « s'allume » (luminosité 0,35 → 1, 900 ms, l'image reste peinte : pas de retard LCP), le halo monte, puis nom, ligne et actions à 100 ms d'écart.
+- **Révélation au défilement** : chaque lanterne (`[data-balance]` : menus-lanternes, cadres-lanternes hors scène) se balance une fois sur son cordon (5° → 0, oscillation amortie, 1,4 s, décalage 90 ms) ; les cordons de titre descendent. Rien n'est masqué avant : contenu visible sans JS et sur toute capture pleine page.
+- **Interaction signature** : la lanterne de la scène suit le passage du pointeur (ressort amorti, ±1,6°, le halo se décale en sens inverse ; rAF arrêté au repos ; pointeur fin seulement). Au survol d'un plat, d'un menu ou d'une spécialité, le médaillon s'allume (rouge, anneau or, lueur) et tourne de 12°.
+- **Transition de page** : navigation entre documents (`@view-transition`), éléments partagés `titre` (h1) et `tete` (cadre-lanterne de tête), groupe 560 ms ; sortie 200 ms puis entrée 300 ms à 240 ms, sans superposition de textes. En-tête nommé `entete` (fixe pendant la transition).
+- **Survols** : ≥ 2 propriétés dont une de forme sur chaque lien (bouton : soulèvement + ombre + flèche ; lien : décalage du soulignement + écart de la flèche ; navigation : couleur + soulignement + soulèvement ; logo : bascule de lanterne ; index : pastille + puce agrandie ; pied : couleur or + soulignement). Pied KYW non touché.
+- **Filtre de la carte (R11)** : champ révélé par JS (nom ou numéro), ouvre les familles qui ont un résultat, état annoncé (`aria-live`).

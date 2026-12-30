@@ -1,23 +1,31 @@
-# ETAT · parfums-d-asie-raw-skills · phase 1 sur 3 (30/12/2026)
+# ETAT · parfums-d-asie-raw-skills · phase 2 sur 3 (30/12/2026)
 
-## Fait
-- DIRECTION.md : audit (observations / hypothèses), 3 directions ancrées (lanterne au médaillon, bar bleu, table fuchsia), choix motivé : **la lanterne carrée suspendue** (photos 00, 01, 02, 05).
-- DESIGN.md (front matter design.md : couleurs, typo, composants) : principes, palette du lieu (laque, papier, rouge-lanterne, or ajouré), deux voix (Gambetta 500 / Switzer 400-600, 55 Ko woff2 préchargés), R1-R22 en Do's and Don'ts, 4 composants de l'objet (cadre-lanterne, médaillon, cordon, halo), direction photo et table photo → emplacement, « Outils raw-skills » (O6, O7, O8, O11, O12 retenus ; autres écartés avec raison).
-- PLAN-SECTIONS.md : sections par page, formes exclusives, R11/R13/R15/R16 logés.
-- Pages : accueil (scène lanterne + h1 chevauchant, rangée de 6 menus-lanternes, spécialités, appel), carte (ouverture + vedette n° 40, index collant, 9 familles repliables à médaillons numérotés, menus détaillés, appel), la salle (côte à côte, 2 espaces, frise suspendue, appel), infos (numéro en très grand, grille horaires 7 × 2, plan stylisé SVG, notes publiques, appel), 404 de marque.
-- Données : `src/data.js` importe directement `data/restaurants/parfums-d-asie/donnees.json` (122 lignes, 6 menus). Les 128 prix sont sur la carte (contrôle : 0 manquant). Numéro en très grand : une seule fois (infos).
-- Build OK (`scripts/q.sh parfums-d-asie-raw-skills-build node scripts/build-site.mjs sites/parfums-d-asie-raw-skills`), `verifier-livraison.mjs` : OK R19 (og 1200 × 630 ×4, favicon, apple-touch, canonical, JSON-LD, 404, polices 55 Ko, aucune image non WebP, 0 glyphe R21, mention KYW unique via KywFooter).
+## Fait en phase 1 (non refait)
+- DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; objet directeur : **la lanterne carrée suspendue** (photos 00, 01, 02, 05) ; composants cadre-lanterne, médaillon, cordon, halo.
+- 5 pages (accueil, carte, la salle, infos, 404), données importées de `donnees.json` (122 lignes, 128 prix, 6 menus), R19 complet (`verifier-livraison.mjs`).
 
-## Reste (phases 2 et 3)
-- R10 mouvement : entrée (cordon qui descend, lanterne qui s'allume), révélation au défilement (balancement des menus-lanternes), interaction signature (survol du médaillon), transition de page avec élément partagé (`view-transition-name` sur le h1/cadre), survols à 2 propriétés sur tous les liens (pied compris) ; filtre texte de la carte (JS, R11).
-- QA navigateur (non faite) : R3 (vide du premier écran, hauteur de la scène `62svh`), R4 (h1 ≥ 88 px à 1440 : clamp 8,4vw → 120 px, à mesurer), R5 (DPR 2), R8 contrastes calculés, R11 hauteur mobile de la carte (< 6 000 px : familles 1-2 ouvertes seulement), R17 premier écran 390 × 844 (CTA dans l'écran ?), R18, R22 (390/768/1280), CONTROLE.md et relecture R20.
-- `npx @google/design.md lint` + export CSS, Refero, web-typography, Emil Kowalski : non téléchargés en phase 1 (budget de réponses) ; à faire en phase 2.
-- `pnpm index` non lancé (laisse la session mère régénérer `dist/index.html`).
+## Fait en phase 2
+- **R10 mouvement** (`src/styles/mouvement.css`, `src/scripts/lanterne.js`, détail dans DESIGN.md « Mouvement signé ») : entrée de l'accueil (cordon, allumage de la lanterne, halo, texte), révélation au défilement (balancement amorti des lanternes `[data-balance]`, cordons de titre), interaction signature (lanterne de la scène qui suit le pointeur + médaillons qui s'allument au survol), transition de page entre documents avec éléments partagés `titre` (h1) et `tete` (cadre-lanterne de tête), 560 ms, sortie puis entrée.
+- Survols ≥ 2 propriétés : mesurés par Playwright sur accueil, carte, infos (18 à 24 liens par page) : tous à 2 propriétés ou plus après correction (nav courante : + box-shadow ; logo : + translation du lien).
+- Reduced motion : mesuré, classe `.anime` absente, h1 sans animation, opacité 1 ; `@view-transition` seulement sous `no-preference`.
+- **R11** : filtre texte de la carte (nom ou numéro, révélé par JS) ; « canard » → 14 plats, « 40 » → 1 plat. Une seule famille ouverte à l'ouverture + lignes resserrées en mobile : carte 390 = **5 801 px** (< 6 000 ; 6 737 avant).
+- **R16 / R17** : en-tête mobile sur deux rangées (logo + bouton Réserver, puis navigation) ; sur l'accueil, le bouton d'en-tête n'apparaît qu'après la scène (un seul appel principal par écran ; sans JS il reste masqué sur l'accueil, les appels de la page restent). 390 × 844 mesuré : accueil h1 522-625 px + CTA + image dans l'écran ; carte, salle, infos, 404 : h1 entier + CTA dans l'écran ; image dans l'écran sauf infos et 404.
+- R4 : h1 accueil 120 px à 1440 ; R18 : h1 intérieurs à 200-220 px du haut. R22 : aucun débordement à 390, 768, 1280, 390 → 800 → 390 (4 pages).
+- Build OK, `verifier-livraison.mjs` : OK R19 (polices 55,1 Ko).
+
+## Reste (phase 3)
+- Captures complètes (agent « captures ») puis CONTROLE.md (R1-R22 avec preuves) et relecture R20.
+- R17 infos : pas de photo dans le premier écran mobile (le numéro en très grand y tient le rôle visuel, le plan stylisé est plus bas) ; à trancher en phase 3 (remonter le plan, ou cadre-lanterne réduit de la photo 04, déjà en frise sur « La salle »).
+- R8 contrastes calculés et R5 (naturalWidth en DPR 2) non mesurés par script.
+- Socle D non téléchargé (Refero, design.md lint, web-typography, Modern Web Guidance) ; seules les skills Emil Kowalski l'ont été (phase 2).
+- `pnpm index` laissé à la session mère.
 
 ## Décisions et hypothèses
-- Pas de photo de plat (aucune dans le dossier) : stratégie R7 = système typographique + médaillons numérotés ; héros = la salle aux lanternes (R6).
-- Photo 00 (1920 px) dans un cadre-lanterne ≤ 1240 px (R5) plutôt qu'à fond perdu (O2 écarté). 08 (visages) et cachet écartés. 04 utilisée dans la frise de la salle (et non sur infos : le plan stylisé y tient le rôle visuel).
-- R14 : commande en ligne et livraison (« à confirmer ») non affichées ; horaires du site retenus (champ `horaires`), sans statut ouvert/fermé ; mardi midi « Fermé, sauf jour férié ».
-- Réservation = lien `tel:` (outil réel : téléphone ou e-mail) ; e-mail en second.
-- Logo réel recoloré en rouge-lanterne (#B3121F) dans l'en-tête papier.
-- Lanterne.astro ne lit pas `src.width` (sinon Astro copie le JPEG d'origine dans dist/, échec R19) : largeur native passée par seuil (1920 ou 720).
+- Phase 1 : voir DESIGN.md (pas de photo de plat ; 00 en cadre ≤ 1240 px ; commande et livraison non affichées ; réservation par `tel:` ; logo recoloré rouge-lanterne ; Lanterne.astro ne lit pas `src.width`).
+- Restaurant de salle (réservation par téléphone), pas de commande en ligne sûre : pas de CTA collant mobile ; le bouton d'en-tête collant en tient lieu.
+- La révélation ne masque rien (balancement seulement) pour que les captures pleine page et le rendu sans JS restent complets.
+- Transition : navigation entre documents native (pas de ClientRouter) ; sans prise en charge, navigation normale.
+
+## Pièges
+- Lanterne.astro : `priorite` ajoute `lanterne--tete` (élément partagé `tete`) ; `balance={false}` sur la scène (elle a sa propre entrée).
+- `.index-carte` mobile : `top: var(--entete-h-m, 5.9rem)` calé sur l'en-tête à deux rangées (95 px mesurés, léger recouvrement sous l en-tête voulu) ; à revoir si l'en-tête change.
