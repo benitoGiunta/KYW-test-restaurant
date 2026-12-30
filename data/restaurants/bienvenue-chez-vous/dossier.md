@@ -9,7 +9,7 @@ Sources : site client (capture 27/11/2026), Gault&Millau Belgium, Restaurant Gur
 - Points faibles : contenus invisibles à la capture, pas de téléphone ni d'adresse ni d'horaires dans le HTML, page Presse vide, aucun module de réservation, pages dupliquées, design daté. Points forts : photos de plats remarquables, voix du chef, identité forte.
 
 ## Photos
-24 photos exploitables dans `photos/` (index.json) : 17 plats (qualité 4-5), traiteur, façade, enseigne, carte de visite. Crédit : le site remercie le photographe Anthony Florio pour certaines créations (à confirmer par photo). Logo seul non téléchargeable : utiliser l'enseigne (18) ou la carte de visite (10).
+24 photos exploitables dans `photos/` (index.json) : 17 plats (qualité 4-5), traiteur, façade, enseigne, carte de visite. Crédit : le site remercie le photographe Anthony Florio pour certaines créations (à confirmer par photo). Logo seul non téléchargeable : utiliser l'enseigne (17) ou la carte de visite (09, à recadrer : pictogramme « T » en bas à droite).
 
 ## Identité
 - Nom : « Bienvenue Chez Vous… », baseline « fine cuisine et créativité », concept « Restaurant Passionomique » (site).
@@ -40,10 +40,12 @@ Facebook (profil id 100036275366364), Instagram `resto_bienvenuechezvous_namur`,
 La DH, 18/05/2020 (déménagement) ; Gault&Millau, Jeune Chef de l'année 2016. Page Presse du site vide.
 
 ## Concurrence
-Non recherchée (budget) : inconnu.
+- Attablez-Vous, rue Tienne Maquet 16 : table gastronomique du chef Charles-Édouard Jandrain, 16/20 Gault&Millau (WebSearch, 30/12/2026 ; à confirmer).
+- Pré de chez vous, chaussée de Louvain : table gastronomique, menu du soir 4 services annoncé à 52 €, 14/20 Gault&Millau (WebSearch, 30/12/2026 ; à confirmer).
+- Partage : bistrot du même chef qu'Attablez-Vous, plus accessible (WebSearch, 30/12/2026 ; à confirmer).
 
 ## Ce qui manque
-GPS, téléphone du site, horaires officiels, avis lisibles complets, abonnés, tarifs exacts, concurrents, page Contact (404 sur /merci).
+Téléphone du site, horaires officiels, avis lisibles complets, abonnés, tarifs exacts, page Contact (404 sur /merci).
 
 ## Matière à site
 1. Bienvenue Chez Vous est né en 2002 (site).
