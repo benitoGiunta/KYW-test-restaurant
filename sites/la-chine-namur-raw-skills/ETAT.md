@@ -1,4 +1,4 @@
-# ETAT · la-chine-namur · raw-skills · après la phase 2 (30/12/2026)
+# ETAT · la-chine-namur · raw-skills · après la phase 3 (30/12/2026)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (plateau tournant `09-vitrine-salle.jpg`, enseigne `01-facade.jpg`, pavillon `03-jardin.jpg`), choix sur critères : **le plateau tournant**.
@@ -23,19 +23,9 @@
 - R22 : `scrollWidth` = largeur à 390, 768, 1280 sur les 5 pages (rotations appliquées à `picture` dans le verre, pas au carré du verre ; disques de table à 86 %).
 - Build OK, `verifier-livraison.mjs` OK (polices 57 Ko, 111/111 prix), 0 erreur console.
 
-## Reste (phase 3)
-- Captures complètes 1440/390 par l'agent « captures », puis contrôle C, `CONTROLE.md` (R1 à R22), relecture R20.
-- Maison : pas de Plateau photo (R1 tenu par Jeton + Rebord + Nappe) ; à juger sur capture.
-- `pnpm index` non lancé (dist/index.html partagé avec les agents frères) : à faire à la clôture.
-- Refero et web-typography toujours non téléchargés.
-
-## Reste noté en phase 1 (pour mémoire)
-- **Aucune capture faite** (phase 1 sans navigateur) : vérifier en priorité la scène d'accueil à 1440×900 et 390×844 (Couronne autour du Plateau, chevauchement du h1 « La Chine » sur le Plateau, R3/R4/R17), le cadran en arc de la carte (`--x`), le cadran des horaires (jetons « lun… » dans le disque), le Rebord (marge négative entre sections) et le pied (`main:has(...) + .pied`).
-- R10 mouvement : entrée, rotation du Plateau/Couronne au défilement, interaction signature (faire tourner la Couronne), transition de page à élément partagé (`view-transition-name` sur le Plateau/h1), survols à 2 propriétés partout (déjà forme + couleur sur boutons, nav, commandes ; liens soulignés à vérifier).
-- R11 : filtre texte de la carte (amélioration progressive) ; mesurer la hauteur mobile de la carte (< 6 000 px, familles fermées sauf Potages).
-- Jour courant mis en évidence dans le tableau (attribut `data-jour` déjà posé, script à écrire avec `Intl.DateTimeFormat` Europe/Brussels).
-- Contrôle C complet, `CONTROLE.md` (tableau R1–R22), relecture R20, `pnpm index` puis commit.
-- Refero et web-typography non téléchargés (budget) : à passer en phase 2 pour la finition.
+## Phase 3 (QA) terminée
+- Cinq défauts visuels corrigés (voir RAPPORT.md) ; CONTROLE.md (R1 à R22) et RAPPORT.md écrits ; build final OK.
+- Reste éventuel : Refero et web-typography non utilisés ; axe non relancé sur maison et infos.
 
 ## Décisions et hypothèses
 - Mode agent : direction choisie sans validation humaine, sur les critères écrits de DIRECTION.md.
