@@ -1,4 +1,4 @@
-# ETAT · oh-la-vache-raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · oh-la-vache-raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait (phase 1)
 - Direction « le totem de la chaussée de Marche » (DIRECTION.md), DESIGN.md (lint 0 erreur, tokens exportés), PLAN-SECTIONS.md.
@@ -21,10 +21,11 @@
 - **R19** : `verifier-livraison.mjs` complété (dimensions og.png 1200×630 lues dans l'en-tête PNG, glyphes d'icône Unicode R21 dans HTML/CSS = 0) ; passe.
 - Build : `scripts/q.sh … node scripts/build-site.mjs sites/oh-la-vache-raw-skills` OK.
 
-## Reste (phase 3)
-- Captures complètes (agent captures) puis CONTROLE.md (R1–R22 avec preuves) et relecture R20 composant par composant.
-- Vérifier sur capture le carrousel des formules à 390 et la transition de page image par image (mes images ciblées : ancien titre effacé avant le nouveau, aucune superposition).
-- Refero non utilisé.
+## Phase 3 (faite)
+- CONTROLE.md (R1-R22) et RAPPORT.md écrits ; corrections R18, R20 (index carte, grille formules, bouton d'en-tête) ; build et verifier-livraison passent.
+
+## Reste
+- Rien de bloquant. Piste : LCP mobile de la carte (3,6 s).
 
 ## Décisions
 - Réservation : téléphone uniquement ; numéro géant seulement sur infos.
