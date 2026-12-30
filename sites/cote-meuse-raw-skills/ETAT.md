@@ -1,4 +1,4 @@
-# ETAT · cote-meuse-raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · cote-meuse-raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait en phase 1
 - Direction (`DIRECTION.md`) : « la coque du BelRive » (hublots + ligne de flottaison, photos 17 et 15).
@@ -18,11 +18,12 @@
 - OG vérifiée : texte serif lisible, rien à recomposer.
 - Build : `scripts/q.sh … node scripts/build-site.mjs sites/cote-meuse-raw-skills` OK ; `verifier-livraison.mjs` OK. Mesures 390, 768, 1280, 1440 : `scrollWidth` égal à la largeur partout, 0 erreur console, h1 intérieurs entre 141 et 165 px du haut à 1440 (R18), h1 de l'accueil à 120 px (R4).
 
-## Reste (phase 3)
-- Captures complètes (agent « captures »), puis `CONTROLE.md` (tableau R1–R22) et relecture R20.
-- Fausses alertes connues : le contrôle « élément hors bord » signale des images de hublot tournées ou zoomées (boîte tournée, coupée par `clip-path`) sans débordement réel.
-- À vérifier sur capture : fond de la page bateau à 390 (le panneau chevauche la photo du quai, voulu) ; R3 sur les zones vides à 1440.
-- `pnpm index` et publication en fin de construction (jamais par cet agent).
+## Fait en phase 3 (QA)
+- `CONTROLE.md` (R1 à R22, R20) et `RAPPORT.md` écrits ; corrections listées dans le rapport. Build et `verifier-livraison.mjs` OK, axe 0 violation.
+
+## Reste
+- `pnpm index` et publication (agent de publication, pas celui-ci).
+- Rebuild après le 31/12/2026 : le réveillon passe à l'état « exemple de menu de fête ».
 
 ## Décisions
 - Pas d'heures (inconnues) ni de statut ouvert/fermé ; grille jours × midi/soir.

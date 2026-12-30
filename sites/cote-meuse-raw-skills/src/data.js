@@ -29,7 +29,8 @@ export const reveillonAVenir = new Date() < finReveillon;
 const parties = rev.description.split(' : ').slice(1).join(' : ').replace(/\. Sélection.*$/, '');
 export const reveillon = {
   prix: rev.prix.replace(' €', '\u00a0€'),
-  services: parties.split(' ; ').map((s) => s.trim()),
+  // Séparer les services aux « ; » hors parenthèses (les mises en bouche forment un seul service).
+  services: parties.split(/ ; (?![^(]*\))/).map((s) => s.trim().replaceAll(' ; ', ', ')),
   vins: 'Sélection de vins, prosecco et champagne proposée.',
 };
 

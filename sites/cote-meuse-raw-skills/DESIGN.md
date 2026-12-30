@@ -47,7 +47,7 @@ Fonds : crème, sable, Meuse (3 au plus). Matière : rangée de hublots et rivet
 ## Composants de l'objet (R1)
 | Composant | Fichier | Pages |
 |---|---|---|
-| Hublot (photo ronde cerclée, rivets) | `src/components/Hublot.astro` | accueil, carte, le bateau, 404 (infos : favicon/plan) |
+| Hublot (photo ronde cerclée, rivets) | `src/components/Hublot.astro` | accueil, carte, le bateau, infos, 404 |
 | Ligne de flottaison (vague + rangée de hublots) | `src/components/Flottaison.astro` | toutes (pied compris) |
 | Bastingage (rambarde en tête de rangée) | `.bastingage` dans `site.css` | accueil (coupe), carte (rubriques), infos (semaine) |
 | Repère de pont (coupe des 3 ponts, pont courant plein) | `src/components/RepereDePont.astro` | accueil, le bateau, infos |
