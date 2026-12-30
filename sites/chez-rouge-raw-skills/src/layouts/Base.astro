@@ -5,7 +5,7 @@ import '../styles/site.css';
 import logo from '../assets/logo-rouge.png';
 import Externe from '../components/Externe.astro';
 import Reserver from '../components/Reserver.astro';
-import { site, horairesLigne } from '../data/site';
+import { site, horairesLigne, horaires } from '../data/site';
 
 interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
 const { title, description, page } = Astro.props;
@@ -29,6 +29,10 @@ const jsonLd = {
   geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
   sameAs: [site.instagram],
   url: new URL(base, Astro.site).href,
+  hasMenu: new URL(`${base}carte/`, Astro.site).href,
+  openingHoursSpecification: horaires.filter((h) => h.cuisine).flatMap((h) => h.plages.map(([opens, closes]) => ({
+    '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${h.jourEn}`, opens, closes,
+  }))),
 };
 const fonts = ['lilita-one-400-normal', 'ibm-plex-mono-400-normal', 'ibm-plex-mono-600-normal'];
 ---
@@ -84,7 +88,7 @@ const fonts = ['lilita-one-400-normal', 'ibm-plex-mono-400-normal', 'ibm-plex-mo
   <section class="pied" aria-label="Chez Rouge en bref">
     <div class="pied__marque">
       <Image src={logo} alt="Chez Rouge, bistrot de quartier" width={140} widths={[140, 280]} sizes="140px" />
-      <p class="pied__baseline">{site.baseline}</p>
+      <p class="pied__baseline">{site.nom} · {site.baseline}</p>
     </div>
     <div class="pied__infos">
       <address>{site.rue}<br />{site.cp} {site.commune}</address>
