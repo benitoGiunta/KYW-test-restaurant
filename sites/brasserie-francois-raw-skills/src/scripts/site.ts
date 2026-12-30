@@ -2,7 +2,7 @@
 // Amélioration progressive : sans ce script, tout le contenu est visible et lisible.
 const html = document.documentElement;
 const motion = html.classList.contains('motion');
-const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, ' ');
+const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/\s+/g, ' ');
 
 // 1. Révélation liée à l'objet : anneaux d'or (hors héros) et sceaux BF des sous-mains.
 const revelables = document.querySelectorAll<HTMLElement>('.anneau:not(.scene__anneau), .sous-main');

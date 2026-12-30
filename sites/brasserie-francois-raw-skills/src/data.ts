@@ -29,8 +29,8 @@ export const brunch = {
   periode: 'de septembre à juin',
   description: 'Buffet sucré-salé, chaud et froid, à volonté. Bulles à l’accueil, vins, cafés et softs compris.',
   tarifs: [
-    { qui: 'Adulte', prix: apres2027 ? '80 €' : '75 €', note: apres2027 ? '' : '80 € dès le 1er janvier 2027' },
-    { qui: 'De 12 à 16 ans', prix: apres2027 ? '55 €' : '50 €', note: apres2027 ? '' : '55 € dès le 1er janvier 2027' },
+    { qui: 'Adulte', prix: '80 €', note: apres2027 ? '' : 'Tarif 2027 · 75 € jusqu’au 31 décembre 2026' },
+    { qui: 'De 12 à 16 ans', prix: '55 €', note: apres2027 ? '' : 'Tarif 2027 · 50 € jusqu’au 31 décembre 2026' },
     { qui: 'De 6 à 11 ans', prix: '25 €', note: '' },
   ],
 };
@@ -69,7 +69,8 @@ export const familles: Famille[] = d.carte
     if (/^Vins/.test(titre)) { titre = 'Vins'; note = 'une sélection'; }
     let plats: Plat[] = c.plats.map((p: any) => ({
       nom: norm(p.nom),
-      description: p.description ? norm(p.description).replace(/ ; verre \/ bouteille$|^verre \/ bouteille$|^coupe \/ bouteille$|; bouteille$/, '').trim() : undefined,
+      // Les vins gardent leur légende (verre ou coupe, bouteille) : sans elle, deux prix sont illisibles.
+      description: p.description ? norm(p.description).replace(/verre \/ (bouteille|75 cl)$/, (_: string, x: string) => (x === '75 cl' ? 'le verre · les 75 cl' : 'le verre · la bouteille')).replace(/coupe \/ bouteille$/, 'la coupe · la bouteille').replace(/; bouteille$/, '; la bouteille') : undefined,
       prix: norm(p.prix).replace(/prix du jour/, 'Prix du jour').replace(/ \/ /g, ' · '),
     }));
     // Le vin maison figure deux fois dans la source : gardé une seule fois, dans « Vins » (R15).

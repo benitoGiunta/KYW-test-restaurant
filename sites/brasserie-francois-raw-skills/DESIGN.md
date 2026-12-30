@@ -95,7 +95,7 @@ Conteneur 1240 px, gouttière `clamp(1.25rem, 4vw, 3rem)`. Ratios photo : 1:1 (a
 ## Components (système de l'objet, R1)
 | Composant | Forme | Pages |
 |---|---|---|
-| **Anneau** (`Anneau.astro`) | Masque d'image circulaire entouré de deux cercles dorés décalés (fin + épais), comme les anneaux entrelacés du logo ; version sans image = repère (plan, pastille de plat). | accueil (héros moules, pastilles des plats), carte (signatures), étage (brunch), infos (plan stylisé) |
+| **Anneau** (`Anneau.astro`) | Masque d'image circulaire entouré de deux cercles dorés décalés (fin + épais), comme les anneaux entrelacés du logo ; version sans image = repère (plan, pastille de plat). | accueil (héros moules, pastilles des plats), carte (signatures), étage (brunch), infos (repère BF sur le plan des abords, tracé d’après OpenStreetMap) |
 | **Ruban** (`Ruban.astro`) | Bandeau or aux extrémités repliées en queue d'aronde (clip-path), texte Oswald capitales espacées, comme le ruban « NAMUR » ; sert d'étiquette de rubrique, d'index de carte et d'appel de fin. | toutes |
 | **Sous-main** (`.sous-main`) | Panneau noir à double filet doré intérieur (1 px + 3 px), monogramme réduit en coin ; contient la carte vedette, les valeurs, le tarif du brunch, les horaires. | toutes |
 
@@ -108,7 +108,7 @@ Inventaire par script (dimensions, luminance moyenne) puis classement qualité (
 | 03-gambas | 1024×680 | 5 | Carte, signature crustacés, Anneau 300 px | 683 |
 | 05-viande-boeuf | 1024×680 | 5 | Carte, coin du boucher, Anneau 300 px | 683 |
 | 07-table-assiette-saumon | 1024×680 | 4 | Accueil « La salle », 560 px | 683 |
-| 09-salle-receptions | 900×360 | 4 | Héros de l'étage, 600 px | 600 |
+| 09-salle-receptions | 900×360 | 4 | Héros de l’étage, en grand sous le titre (1040 px au plus) | 900 |
 | 10-terrasse | 900×360 | 4 | Héros infos, 600 px | 600 |
 | 01-desserts-assiette | 1024×680 | 4 | Étage, brunch, Anneau 280 px | 683 |
 | 04-cuisine-passe | 1024×680 | 4 | Carte, pied « fait maison », 520 px | 683 |
@@ -119,7 +119,7 @@ Traitement commun : légère chaleur (`filter: saturate(1.02) sepia(.06) contras
 
 ## Do's and Don'ts (socle R1 à R22)
 - R1 Do : Anneau, Ruban, Sous-main sur chaque page. Don't : un ornement étranger au sous-main.
-- R2 Don't : la charpente commune ; Do : scène pleine page à l'accueil, une forme exclusive par page (index de carte, grille de tarifs, plan à anneau).
+- R2 Don't : la charpente commune ; Do : scène pleine page à l'accueil, une forme exclusive par page (index de carte, grille de tarifs, plan des abords à repère rond).
 - R3 Do : premier écran plein, h1 et anneau en chevauchement.
 - R4 Do : h1 ≥ 88 px à 1440, « Brasserie François, place Saint-Aubain ».
 - R5 Do : table ci-dessus, affichage ≤ largeur source / 1,5. Don't : filet autour d'une photo, même héros sur deux pages.
