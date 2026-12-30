@@ -1,0 +1,11 @@
+---
+// Photo du dossier en AVIF/WebP, largeur affichée max = largeur source / 1,5 (R5), recadrage explicite (R22).
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; max: number; sizes: string; ratio?: string; pos?: string; class?: string; eager?: boolean }
+const { src, alt, max, sizes, ratio = '3 / 2', pos = '50% 50%', class: cls, eager = false } = Astro.props;
+// `clone` lit les métadonnées sans marquer l'original comme référencé (sinon Astro émet le JPG source).
+const meta = (src as ImageMetadata & { clone?: ImageMetadata }).clone ?? src;
+const ws = [Math.round(max / 2), max, Math.round(max * 1.5)].filter((w) => w <= meta.width);
+if (!ws.includes(meta.width) && meta.width < max * 1.5) ws.push(meta.width);
+---
+<Picture src={src} alt={alt} widths={ws} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp" class:list={['photo', cls]} style={`aspect-ratio:${ratio};object-position:${pos}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />

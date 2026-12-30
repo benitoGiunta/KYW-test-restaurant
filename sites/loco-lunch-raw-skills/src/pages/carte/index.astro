@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Carreau from '../../components/Carreau.astro';
+import Photo from '../../components/Photo.astro';
+import Fleche from '../../components/Fleche.astro';
+import ardoisePhoto from '../../assets/12-ardoise-suggestions.jpg';
+import trancheuse from '../../assets/02-trancheuse-pain.jpg';
+import patates from '../../assets/04-patates-douces-poires.jpg';
+import { formules, formats, nbRecettes, avecPainDeViande, ardoise, telLien } from '../../data';
+const lettres = { vert: 'l', fleur: 'fleur', brique: 'c' } as const;
+const noms = ['Première formule', 'Deuxième formule', 'Troisième formule'];
+---
+<Base title="La carte · Loco, sandwichs, wraps et salades à Namur" description={`Les ${nbRecettes} recettes de Loco en wrap, sandwich ou salade, de 5,50 € à 11 €, et les suggestions de saison.`} page="carte">
+  <section class="ouv-carte" aria-labelledby="titre">
+    <div class="ouv-carte__texte">
+      <p class="etiquette">La carte</p>
+      <h1 id="titre" class="affiche affiche--carte">Quinze recettes, trois façons de les manger</h1>
+      <p class="chapeau">Wrap, sandwich ou salade : chaque recette existe sous les trois formes, préparée maison.</p>
+    </div>
+    <div class="ouv-carte__photo">
+      <Photo src={ardoisePhoto} alt="L'ardoise des suggestions de saison accrochée au carrelage blanc" max={1100} sizes="(max-width: 767px) 100vw, 46vw" ratio="4 / 3" pos="62% 40%" eager />
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Formules">
+    <ul>
+      {formules.map((f, i) => <li><a href={`#${f.id}`}><span class:list={['index__c', `index__c--${f.carreau}`]} aria-hidden="true"></span>{f.prix.join(' · ')}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="vedette" aria-labelledby="t-vedette">
+    <div class="vedette__photo">
+      <Photo src={trancheuse} alt="La trancheuse et les bacs de garnitures en cuisine" max={720} sizes="(max-width: 767px) 100vw, 40vw" ratio="1 / 1" pos="45% 50%" />
+      <Carreau lettre="o" taille={160} class="coin" />
+    </div>
+    <div class="vedette__texte">
+      <p class="etiquette">La maison</p>
+      <h2 id="t-vedette" class="titre">Le pain de viande maison</h2>
+      <p>Il se retrouve dans {avecPainDeViande.length} recettes de la carte : {avecPainDeViande.slice(0, -1).join(', ')} et {avecPainDeViande.at(-1)}.</p>
+    </div>
+  </section>
+
+  <div class="grille-carte">
+    {formules.map((f, i) => (
+      <section class="rubrique" id={f.id} aria-labelledby={`t-${f.id}`}>
+        <header class:list={['rubrique__tete', `formule--${f.carreau}`]}>
+          <Carreau lettre={lettres[f.carreau]} taille={120} class="rubrique__carreau" />
+          <h2 id={`t-${f.id}`} class="rubrique__titre">{noms[i]}</h2>
+          <dl class="formule__prix">
+            {f.prix.map((p, j) => <div><dt>{formats[j]}</dt><dd>{p}</dd></div>)}
+          </dl>
+        </header>
+        <ul class="rubrique__plats">
+          {f.plats.map((p) => (
+            <li class:list={['plat', { 'plat--signature': p.nom === 'Patati Patata' }]}>
+              {p.nom === 'Patati Patata' && <Photo src={patates} alt="Patates douces épluchées et poires en bacs" max={480} sizes="(max-width: 767px) 40vw, 160px" ratio="1 / 1" pos="50% 30%" class="plat__photo" />}
+              <h3 class="plat__nom">{p.nom}</h3>
+              <p class="plat__desc">{p.description}</p>
+              <p class="plat__prix"><span class="masque">Wrap, sandwich, salade : </span>{f.prix.join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="ardoise mur" aria-labelledby="t-ardoise">
+    <div class="ardoise__plaque">
+      <h2 id="t-ardoise" class="ardoise__titre">Sur l’ardoise, par exemple</h2>
+      <ul>{ardoise.map((a) => <li>{a}</li>)}</ul>
+    </div>
+    <div class="ardoise__texte">
+      <p>Les suggestions suivent les saisons et changent sur l’ardoise du comptoir. Prix affichés sur place.</p>
+      <a class="bouton" href={telLien}>Réserver avant 11 h<Fleche /></a>
+    </div>
+  </section>
+</Base>

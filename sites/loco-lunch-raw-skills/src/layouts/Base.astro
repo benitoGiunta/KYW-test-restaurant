@@ -1,0 +1,122 @@
+---
+import KywFooter from '@kyw/footer';
+import Externe from '../components/Externe.astro';
+import Rangee from '../components/Rangee.astro';
+import '../styles/design-tokens.css';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, adresse, commune, telAffiche, telLien, instagram, facebook, horairesLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'loco' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-loco.webp',
+  'public/fonts/archivo-black-latin-400-normal.woff2', 'public/fonts/source-serif-4-latin-400-normal.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Sandwichs, wraps et salades',
+  telephone: '+32 81 24 10 21',
+  email: R.email,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: R.adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  sameAs: [instagram, facebook].filter(Boolean),
+  image: og,
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '11:00', closes: '14:00' }],
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}loco/`, label: 'Loco', id: 'loco' },
+  { href: `${b}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Les quatre carreaux de l'enseigne Loco et le logo, rue de Bruxelles 80 à Namur" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#f3ead9" />
+  <link rel="preload" href={`${b}fonts/archivo-black-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/source-serif-4-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400;font-display:swap;src:url(${b}fonts/archivo-black-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400;font-display:swap;src:url(${b}fonts/source-serif-4-latin-400-normal.woff2) format('woff2')}
+`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={b} aria-label="Loco, accueil">
+      <img src={`${b}logo-loco.webp`} width="220" height="220" alt="" />
+      <span>Lunch</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+      <a href={telLien} class="entete__appel">Appeler</a>
+    </nav>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <Rangee />
+  <section class="pied" aria-label="Loco en bref">
+    <div class="pied__grille">
+      <div>
+        <p class="pied__nom">Loco</p>
+        <p>{adresse}<br />{commune}</p>
+      </div>
+      <div>
+        <p class="etiquette">Comptoir</p>
+        <p>{horairesLigne}</p>
+        <p>À emporter, réservation avant 11 h</p>
+      </div>
+      <div>
+        <p class="etiquette">Réserver</p>
+        <p><a class="lien" href={telLien}>{telAffiche}</a></p>
+        <p><a class="lien" href={`mailto:${R.email}`}>{R.email}</a></p>
+      </div>
+      <div>
+        <p class="etiquette">Suivre</p>
+        <p><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram<Externe /></a></p>
+        <p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<Externe /></a></p>
+      </div>
+      <nav aria-label="Pages du pied">
+        <a class="lien" href={b}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+</body>
+</html>

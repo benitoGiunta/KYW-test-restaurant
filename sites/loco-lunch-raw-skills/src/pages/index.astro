@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Carreau from '../components/Carreau.astro';
+import Photo from '../components/Photo.astro';
+import Fleche from '../components/Fleche.astro';
+import comptoir from '../assets/03-comptoir.jpg';
+import salle from '../assets/06-facade-interieur.jpg';
+import { formules, formats, nbRecettes, telLien, adresse, heureOuverture, heureFermeture } from '../data';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lettres = { vert: 'l', fleur: 'fleur', brique: 'c' } as const;
+---
+<Base title="Loco · Lunch, sandwichs, wraps et salades, rue de Bruxelles à Namur" description={`Loco, lunch de midi fait maison à emporter : ${nbRecettes} recettes en wrap, sandwich ou salade, rue de Bruxelles 80 à Namur. Réservez avant 11 h.`} page="accueil">
+  <section class="scene" aria-labelledby="titre">
+    <div class="scene__mur">
+      <Carreau lettre="l" taille={420} class="scene__c1" eager />
+      <Carreau lettre="fleur" taille={420} class="scene__c2" eager />
+      <Carreau lettre="c" taille={420} class="scene__c3" eager />
+      <Carreau lettre="o" taille={420} class="scene__c4" eager />
+      <div class="scene__photo">
+        <Photo src={comptoir} alt="Le comptoir de Loco sous ses lampes chauffantes en cuivre" max={1333} sizes="(max-width: 767px) 100vw, 50vw" ratio="1 / 1" pos="38% 50%" eager />
+        <div class="scene__texte">
+          <p class="etiquette">Lunch · Sandwichs · Salades</p>
+          <h1 id="titre" class="affiche">Le lunch fou de la rue de Bruxelles</h1>
+          <a class="bouton" href={telLien}>Appeler pour réserver<Fleche /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarifs" aria-labelledby="t-tarifs">
+    <div class="tarifs__tete">
+      <h2 id="t-tarifs" class="titre">Trois prix, {nbRecettes} recettes</h2>
+      <p>Chaque recette se prend en wrap, en sandwich ou en salade. Le prix dépend de la formule.</p>
+    </div>
+    <ol class="tarifs__grille">
+      {formules.map((f) => (
+        <li class:list={['formule', `formule--${f.carreau}`]}>
+          <dl class="formule__prix">
+            {f.prix.map((p, i) => <div><dt>{formats[i]}</dt><dd>{p}</dd></div>)}
+          </dl>
+          <ul class="formule__plats">
+            {f.plats.map((p) => <li>{p.nom}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <a class="lien-fort" href={`${b}carte/`}>Toutes les compositions<Fleche /></a>
+  </section>
+
+  <figure class="salle">
+    <Photo src={salle} alt="L'intérieur de Loco vu depuis la vitrine : comptoir et boiseries" max={1333} sizes="(max-width: 1333px) 100vw, 1333px" ratio="2 / 1" pos="50% 55%" />
+    <figcaption>{adresse}, Namur : le comptoir vu de la vitrine.</figcaption>
+  </figure>
+
+  <section class="etapes mur" aria-labelledby="t-etapes">
+    <h2 id="t-etapes" class="titre">Avant 11 h, un appel. Après, le comptoir.</h2>
+    <ol class="etapes__liste">
+      <li class="etape"><span class="etape__n" aria-hidden="true">1</span><p><strong>Vous appelez avant 11 h</strong> et choisissez votre recette et sa forme.</p></li>
+      <li class="etape"><span class="etape__n" aria-hidden="true">2</span><p><strong>Vous passez au comptoir</strong> entre {heureOuverture} et {heureFermeture}, votre lunch vous attend.</p></li>
+    </ol>
+    <a class="bouton" href={telLien}>Réserver mon lunch<Fleche /></a>
+  </section>
+</Base>

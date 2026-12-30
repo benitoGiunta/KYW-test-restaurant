@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Carreau from '../../components/Carreau.astro';
+import Photo from '../../components/Photo.astro';
+import Fleche from '../../components/Fleche.astro';
+import equipe from '../../assets/05-equipe-cuisine.jpg';
+import couteaux from '../../assets/07-couteaux.jpg';
+import poire from '../../assets/08-eplucher-poire.jpg';
+import chou from '../../assets/01-preparation-chou-rouge.jpg';
+import cuisinier from '../../assets/10-cuisinier-portrait.jpg';
+import { valeurs } from '../../data';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Valeurs de donnees.json, chacune posée sur un carreau (le dernier, « Folie », sur le O).
+const mots = valeurs.map((v) => { const m = v.match(/^([^(«]+)\s*(?:[(«]\s*(.+?)\s*[)»])?$/); return { mot: (m?.[1] ?? v).trim(), note: m?.[2] ?? '' }; });
+const lettres = ['l', 'fleur', 'c', 'o', 'l'] as const;
+const frise = [
+  { src: couteaux, alt: 'Couteaux à poignées colorées au mur de la cuisine', pos: '30% 50%' },
+  { src: poire, alt: 'Mains épluchant une poire au-dessus de l’évier', pos: '45% 50%' },
+  { src: chou, alt: 'Préparation de chou rouge en cuisine', pos: '35% 60%' },
+  { src: cuisinier, alt: 'Cuisinier en tablier devant une écumoire', pos: '35% 40%' },
+];
+---
+<Base title="Loco · Trois amis, une adresse, des recettes reprises" description="L’histoire de Loco : trois amis qui changent de trajectoire, les recettes d’Ursule et Petula reprises rue de Bruxelles, et tout fait maison." page="loco">
+  <section class="ouv-loco" aria-labelledby="titre">
+    <div class="ouv-loco__texte">
+      <p class="etiquette">Loco</p>
+      <h1 id="titre" class="affiche affiche--loco">Trois amis ont changé de trajectoire</h1>
+      <p class="chapeau">Loco est né de trois amis qui se sont lancés dans l’Horeca en pleine période de mesures anti-COVID.</p>
+    </div>
+    <div class="ouv-loco__photo">
+      <Photo src={equipe} alt="L’équipe au travail en cuisine" max={480} sizes="(max-width: 767px) 100vw, 480px" ratio="2 / 3" pos="55% 40%" eager />
+    </div>
+  </section>
+
+  <section class="recit" aria-labelledby="t-recit">
+    <h2 id="t-recit" class="titre">Des recettes reprises, une adresse gardée</h2>
+    <div class="recit__texte">
+      <p>À la même adresse, rue de Bruxelles, il y avait Ursule et Petula. Loco reprend le flambeau de leurs recettes.</p>
+      <p>Aujourd’hui, les préparations sont faites par Antoine et Clément.</p>
+    </div>
+  </section>
+
+  <section class="lexique" aria-labelledby="t-lexique">
+    <h2 id="t-lexique" class="titre">Loco veut dire fou, en espagnol</h2>
+    <ul class="lexique__grille">
+      {mots.map((m, i) => (
+        <li class="lexique__case">
+          <Carreau lettre={lettres[i]} taille={200} class="lexique__carreau" />
+          <p class="lexique__mot">{m.mot}</p>
+          {m.note && <p class="lexique__note">{m.note}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="frise mur" aria-labelledby="t-frise">
+    <h2 id="t-frise" class="titre">Côté cuisine</h2>
+    <ul class="frise__rang" tabindex="0" aria-label="Photos de la cuisine, défilement horizontal">
+      {frise.map((f) => <li><Photo src={f.src} alt={f.alt} max={720} sizes="(max-width: 767px) 72vw, 320px" ratio="1 / 1" pos={f.pos} /></li>)}
+    </ul>
+  </section>
+
+  <section class="appel-fin">
+    <p class="titre">Quinze recettes vous attendent.</p>
+    <a class="bouton" href={`${b}carte/`}>Voir la carte<Fleche /></a>
+  </section>
+</Base>
