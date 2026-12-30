@@ -1,0 +1,1 @@
+- 30/12/2026 (variante-raw-skills, phase 2) : un filtre de carte qui ne cherche que dans le texte des lignes rate les familles dont les plats ne répètent pas le nom (« moules » ne trouvait pas « Marinières ») : indexer chaque ligne avec le titre de sa famille.

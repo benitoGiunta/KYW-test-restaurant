@@ -1,0 +1,149 @@
+/* Brasserie François · phase 2 : mouvement signé (R10), survols, états, transition de page.
+   Courbes et durées : emil-design-eng (ease-out fort pour entrer, ease-in-out pour déplacer, < 300 ms en UI).
+   Tout état « caché avant animation » est posé sous html.motion (ajouté en tête seulement sans reduced motion) :
+   sans JS ou en reduced motion, tout est peint d'emblée. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+[hidden] { display: none !important; }
+
+/* ---------- 1. Séquence d'entrée de l'accueil (choreograph : vague 0 / 110 / 200 / 280 / 340 ms) ---------- */
+@keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes ouvre-anneau { from { clip-path: circle(32% at 50% 50%); opacity: 0; scale: 1.06; } to { clip-path: circle(50% at 50% 50%); opacity: 1; scale: 1; } }
+@keyframes monte { from { opacity: 0; translate: 0 .35em; } to { opacity: 1; translate: 0 0; } }
+@keyframes monte-court { from { opacity: 0; translate: 0 .6rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes glisse-ruban { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes fond { from { opacity: 0; } to { opacity: 1; } }
+
+.anneau__or circle { stroke-dasharray: 1 1.1; }
+html.motion:not(.sans-entree) .scene .anneau__or circle { animation: trace 1100ms var(--ease-out) both; }
+html.motion:not(.sans-entree) .scene .anneau__or circle:nth-child(2) { animation-delay: 140ms; }
+html.motion:not(.sans-entree) .scene .anneau__or circle:nth-child(3) { animation-delay: 230ms; animation-duration: 1300ms; }
+html.motion:not(.sans-entree) .scene .anneau__img { animation: ouvre-anneau 900ms var(--ease-out) 80ms both; }
+html.motion:not(.sans-entree) .scene__texte > .ruban { animation: glisse-ruban 600ms var(--ease-out) both; }
+html.motion:not(.sans-entree) .scene__titre .maigre { animation: monte 600ms var(--ease-out) 110ms both; }
+html.motion:not(.sans-entree) .scene__titre .nom { display: inline-block; animation: monte 650ms var(--ease-out) 200ms both; }
+html.motion:not(.sans-entree) .scene__lieu { animation: monte-court 550ms var(--ease-out) 280ms both; }
+html.motion:not(.sans-entree) .scene__chapeau { animation: fond 500ms var(--ease-out) 340ms both; }
+html.motion:not(.sans-entree) .scene__actions { animation: monte-court 500ms var(--ease-out) 380ms both; }
+/* Pages intérieures : une seule entrée, celle du titre (le reste est déjà là). */
+html.motion:not(.sans-entree) .ouverture .titre-page { animation: monte 600ms var(--ease-out) both; }
+html.motion:not(.sans-entree) .ouverture .ruban { animation: glisse-ruban 550ms var(--ease-out) 60ms both; }
+
+/* ---------- 2. Révélation au défilement liée à l'objet : les anneaux d'or se tracent, le sceau BF se pose ---------- */
+html.motion .anneau.revele:not(.est-vu) .anneau__or circle { stroke-dashoffset: 1.05; }
+html.motion .anneau.revele:not(.est-vu) .anneau__img { clip-path: circle(30% at 50% 50%); opacity: .2; }
+.anneau.revele.est-vu .anneau__or circle { transition: stroke-dashoffset 1100ms var(--ease-out); }
+.anneau.revele.est-vu .anneau__or circle:nth-child(2) { transition-delay: 120ms; }
+.anneau.revele.est-vu .anneau__or circle:nth-child(3) { transition-delay: 200ms; transition-duration: 1300ms; }
+.anneau.revele.est-vu .anneau__img { transition: clip-path 900ms var(--ease-out), opacity 500ms var(--ease-out); }
+.anneau__img { clip-path: circle(50% at 50% 50%); }
+html.motion .sous-main.revele:not(.est-vu)::after { opacity: 0; scale: 1.5; rotate: -40deg; }
+.sous-main.revele.est-vu::after { transition: opacity 400ms var(--ease-out) 250ms, scale 600ms var(--ease-out) 250ms, rotate 700ms var(--ease-out) 250ms; }
+
+/* ---------- 3. Interaction signature : l'anneau tourne d'un cran à chaque plat survolé ---------- */
+/* Les trois cercles sont excentrés : leur rotation se lit comme un cadran qui avance. */
+.anneau__or { transition: rotate 520ms var(--ease-out); }
+[data-cran] .anneau__or { rotate: calc(var(--cran, 0) * 24deg); }
+[data-cran] .anneau__or circle:nth-child(2) { transform-origin: 50% 50%; transition: rotate 620ms var(--ease-out); rotate: calc(var(--cran, 0) * -36deg); }
+@media (hover: hover) and (pointer: fine) {
+  [data-cran] .plat, [data-cran] .tarif { transition: translate 220ms var(--ease-out), border-color 200ms ease; }
+  [data-cran] .plat:hover, [data-cran] .tarif:hover { translate: .5rem 0; border-bottom-color: var(--or); }
+  [data-cran] .plat:hover .plat__prix { color: var(--brun); }
+  .plats--vedette .plat:hover .plat__prix, .brunch .tarif:hover .tarif__prix { color: var(--or); }
+  /* Accueil : la pastille numérotée devient un petit anneau d'or au survol de sa ligne. */
+  .affiche-plats__ligne .pastille { transition: background-color 220ms ease, color 220ms ease, box-shadow 320ms var(--ease-out), rotate 420ms var(--ease-out); }
+  .affiche-plats__ligne:hover .pastille { background: var(--or); color: var(--noir); border-color: var(--or); box-shadow: 3px -2px 0 2px var(--creme), 3px -2px 0 3px var(--or); rotate: -12deg; }
+  .affiche-plats__nom { transition: translate 260ms var(--ease-out); }
+  .affiche-plats__ligne:hover .affiche-plats__nom { translate: .4rem 0; }
+}
+
+/* ---------- 4. Survols : au moins deux propriétés, dont une de forme, sur tous les liens ---------- */
+.nav a { border-bottom: 0; padding-bottom: .4rem; background: linear-gradient(currentColor, currentColor) 50% 100% / 0 2px no-repeat; transition: background-size 260ms var(--ease-out), color 200ms ease; }
+.nav a:hover, .nav a[aria-current='page'] { background-size: 100% 2px; }
+.nav a:hover { color: var(--or); }
+.nav a[aria-current='page']:hover { background-size: 100% 4px; color: var(--creme); }
+
+.entete__logo { display: block; transition: scale 260ms var(--ease-out), rotate 360ms var(--ease-out), filter 200ms ease; }
+.entete__logo:hover { scale: 1.06; rotate: -3deg; filter: brightness(1.15); }
+
+/* Bouton : au survol, ses bouts se plient en ruban NAMUR (même nombre de points, la forme s'interpole). */
+.bouton { --pli-b: 0px; --marge: 6px;
+  clip-path: polygon(calc(0px - var(--marge)) calc(0px - var(--marge)), calc(100% + var(--marge)) calc(0px - var(--marge)), calc(100% + var(--marge) - var(--pli-b)) 50%, calc(100% + var(--marge)) calc(100% + var(--marge)), calc(0px - var(--marge)) calc(100% + var(--marge)), calc(0px - var(--marge) + var(--pli-b)) 50%);
+  transition: clip-path 280ms var(--ease-out), background-color 200ms ease, border-color 200ms ease, scale 140ms var(--ease-out); }
+.bouton .fleche { transition: translate 260ms var(--ease-out), rotate 260ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .bouton:hover { --marge: 0px; --pli-b: .7rem; }
+  .bouton:hover .fleche { translate: .15em -.15em; }
+}
+.bouton:focus-visible { --marge: 6px; --pli-b: 0px; }
+.bouton:active { scale: .97; }
+
+.lien { transition: text-decoration-thickness 200ms ease, text-underline-offset 260ms var(--ease-out), color 200ms ease; }
+.lien .fleche { transition: translate 260ms var(--ease-out); }
+.lien:hover { text-underline-offset: .5em; }
+.lien:hover .fleche { translate: .3em 0; }
+
+a.ruban { transition: background-color 200ms ease, color 200ms ease, box-shadow 260ms var(--ease-out), translate 260ms var(--ease-out); }
+a.ruban--creux:hover { box-shadow: inset 0 0 0 2px var(--or); translate: 0 -2px; }
+a.ruban.est-actif { background: rgb(201 162 74 / .22); box-shadow: inset 0 0 0 2px var(--or); }
+
+.numero { background: linear-gradient(currentColor, currentColor) 0 100% / 0 4px no-repeat; transition: color 200ms ease, background-size 400ms var(--ease-out); }
+.numero:hover { background-size: 100% 4px; }
+
+.pied a { transition: color 200ms ease, text-decoration-thickness 200ms ease, text-underline-offset 260ms var(--ease-out); }
+.pied a:hover { text-underline-offset: .4em; }
+.pied__pages a { display: inline-block; transition: color 200ms ease, translate 260ms var(--ease-out), text-decoration-thickness 200ms ease; }
+.pied__pages a:hover { translate: .35rem 0; }
+.pied .fleche { transition: translate 260ms var(--ease-out); }
+.pied a:hover .fleche { translate: .2em -.2em; }
+.appel--numero p a { transition: color 200ms ease, text-decoration-thickness 200ms ease; }
+.appel--numero p a:hover { color: var(--creme); text-decoration-thickness: 3px; }
+
+/* Familles repliables : le chevron tourne (forme), le titre prend l'or brun. */
+.famille__resume { transition: color 200ms ease; }
+.famille__resume::after { transition: transform 300ms var(--ease-out), translate 220ms var(--ease-out); }
+.famille__resume:hover { color: var(--brun); }
+.famille__resume:hover::after { translate: 0 3px; }
+
+/* ---------- 5. Filtre de la carte (R11, amélioration JS) ---------- */
+.filtre { display: grid; grid-template-columns: auto minmax(0, 26rem); justify-content: start; gap: .5rem 1.25rem; align-items: center; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.filtre__label { font-family: var(--affiche); text-transform: uppercase; letter-spacing: .12em; font-size: 1rem; }
+.filtre__champ { font: inherit; font-size: 1.0625rem; color: var(--encre); background: transparent; border: 0; border-bottom: 2px solid var(--encre); border-radius: 0; padding: .55rem 0; width: 100%; transition: border-color 200ms ease, padding 220ms var(--ease-out); }
+.filtre__champ::placeholder { color: var(--encre-douce); opacity: 1; }
+.filtre__champ:hover { border-bottom-color: var(--brun); }
+.filtre__champ:focus-visible { outline: none; border-bottom-color: var(--brun); padding-left: .75rem; box-shadow: 0 2px 0 0 var(--brun); }
+.filtre__etat { grid-column: 1 / -1; margin: 0; min-height: 1.6em; color: var(--encre-douce); font-size: 1rem; }
+
+/* ---------- 6. Changements de section dessinés (R9) : un sceau BF à cheval sur la frontière ---------- */
+.salle-accueil, .appel { position: relative; }
+.salle-accueil::before, .appel::before { content: 'BF'; position: absolute; left: 50%; top: 0; translate: -50% -50%; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; border-radius: 50%; background: var(--noir); color: var(--or); font-family: var(--affiche); font-size: 1.05rem; letter-spacing: .06em; box-shadow: 0 0 0 1px var(--or), 0 0 0 5px var(--noir), 0 0 0 6px rgb(201 162 74 / .7); z-index: 2; }
+.salle-accueil::before { background: var(--brun); box-shadow: 0 0 0 1px var(--or), 0 0 0 5px var(--brun), 0 0 0 6px rgb(201 162 74 / .7); }
+
+/* ---------- 7. Transition de page à élément partagé : le titre h1 (560 ms, sorties puis entrées, sans superposition) ---------- */
+@view-transition { navigation: auto; }
+main h1 { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(titre) { animation: vt-sort 200ms var(--ease-out) both; }
+::view-transition-new(titre) { animation: vt-entre 320ms var(--ease-out) 240ms both; }
+::view-transition-image-pair(titre) { isolation: auto; }
+::view-transition-old(root) { animation: vt-sort 220ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entre 320ms var(--ease-out) 200ms both; }
+
+/* ---------- 8. Reduced motion : rien ne bouge, rien n'est caché ---------- */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .bouton:hover, .lien:hover .fleche, .pied__pages a:hover, a.ruban--creux:hover, .entete__logo:hover { translate: none; scale: none; rotate: none; }
+  [data-cran] .anneau__or, [data-cran] .anneau__or circle:nth-child(2) { rotate: none; }
+}
+
+/* R16 : une seule action pleine par écran. Le « Réserver » de l'en-tête reste au trait et ne se remplit qu'au survol. */
+.bouton--entete { background: transparent; color: var(--or); }
+.bouton--entete:hover { background: var(--or); color: var(--noir); border-color: var(--or); }
+@media (max-width: 860px) {
+  .filtre { grid-template-columns: minmax(0, 1fr); }
+}
