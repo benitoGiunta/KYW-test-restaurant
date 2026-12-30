@@ -3,12 +3,12 @@
 import d from '../../../data/restaurants/brasserie-francois/donnees.json';
 
 export const nom = d.nom; // Brasserie François
-export const baseline = d.baseline; // L'âme et le décor d'une brasserie parisienne au centre de Namur
+export const baseline = d.baseline.replace(/'/g, '’'); // L'âme et le décor d'une brasserie parisienne au centre de Namur
 export const adresse = d.adresse;
 export const adresseLigne = `Place Saint-Aubain, 3 · 5000 Namur`;
 export const geo = d.geo;
-export const tel = { affiche: '081 22 11 23', inter: '+32 81 22 11 23', href: 'tel:+3281221123' };
-export const telBrunch = { affiche: '0477 69 13 75', inter: '+32 477 69 13 75', href: 'tel:+32477691375' };
+export const tel = { affiche: '081\u00a022\u00a011\u00a023', inter: '+32 81 22 11 23', href: 'tel:+3281221123' };
+export const telBrunch = { affiche: '0477\u00a069\u00a013\u00a075', inter: '+32 477 69 13 75', href: 'tel:+32477691375' };
 export const reservation = { url: d.reservation.url, limite: 15 };
 export const facebook = d.reseaux.facebook.split(' ')[0];
 export const itineraire = `https://www.openstreetmap.org/?mlat=${d.geo.lat}&mlon=${d.geo.lon}#map=18/${d.geo.lat}/${d.geo.lon}`;
@@ -37,13 +37,13 @@ export const brunch = {
 
 // Horaires (jours différents : tableau sur infos, une ligne au pied — R15).
 export const horaires = [
-  { jour: 'Lundi', ouvert: '10 h – 23 h', cuisine: '12 h – 15 h · 18 h – 23 h' },
-  { jour: 'Mardi', ouvert: '10 h – 23 h', cuisine: '12 h – 15 h · 18 h – 23 h' },
-  { jour: 'Mercredi', ouvert: '10 h – 23 h', cuisine: '12 h – 15 h · 18 h – 23 h' },
-  { jour: 'Jeudi', ouvert: '10 h – 23 h', cuisine: '12 h – 15 h · 18 h – 23 h' },
-  { jour: 'Vendredi', ouvert: '10 h – 23 h 30', cuisine: '12 h – 15 h · 18 h – 23 h 30' },
-  { jour: 'Samedi', ouvert: '10 h – 23 h 30', cuisine: '12 h – 15 h · 18 h – 23 h 30' },
-  { jour: 'Dimanche', ouvert: '10 h – 23 h', cuisine: '12 h – 15 h · 18 h – 23 h', extra: 'Brunch de 11 h à 15 h' },
+  { jour: 'Lundi', ouvert: '10 h à 23 h', cuisine: '12 h à 15 h · 18 h à 23 h' },
+  { jour: 'Mardi', ouvert: '10 h à 23 h', cuisine: '12 h à 15 h · 18 h à 23 h' },
+  { jour: 'Mercredi', ouvert: '10 h à 23 h', cuisine: '12 h à 15 h · 18 h à 23 h' },
+  { jour: 'Jeudi', ouvert: '10 h à 23 h', cuisine: '12 h à 15 h · 18 h à 23 h' },
+  { jour: 'Vendredi', ouvert: '10 h à 23 h 30', cuisine: '12 h à 15 h · 18 h à 23 h 30' },
+  { jour: 'Samedi', ouvert: '10 h à 23 h 30', cuisine: '12 h à 15 h · 18 h à 23 h 30' },
+  { jour: 'Dimanche', ouvert: '10 h à 23 h', cuisine: '12 h à 15 h · 18 h à 23 h', extra: 'Brunch de 11 h à 15 h' },
 ];
 export const horairesLigne = '7 jours sur 7, de 10 h à 23 h (23 h 30 le vendredi et le samedi) · cuisine de 12 h à 15 h et de 18 h à la fermeture';
 export const horairesSchema = [

@@ -1,4 +1,4 @@
-# ETAT · brasserie-francois-raw-skills · fin de phase 2 (30/12/2026)
+# ETAT · brasserie-francois-raw-skills · fin de phase 3 (30/12/2026)
 
 ## Fait
 - Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules) et appliquées.
@@ -21,18 +21,11 @@
 - R22 : aucun débordement à 390/768/1280 sur les 5 pages, 390 → 800 → 390 : 390. R4 : h1 accueil 151 px à 1440 ; R18 : h1 intérieurs à 197 px du haut. Console : 0 erreur. R19 : `verifier-livraison.mjs` OK ; glyphes R21 : 0.
 - Mesures : `.logs/bfrs2-mesure.mjs`, `.logs/bfrs2-vt.mjs`, `.logs/bfrs2-reduit.mjs` (serveur `serve.mjs dist --port 4731`).
 
-## Reste (phase 3)
-- Captures complètes (agent captures) puis contrôle image par image de la transition de page (les captures Playwright ne saisissent pas bien les images intermédiaires du morph cross-document).
-- Pages intérieures à 390 : le CTA plein est sous le pli ; l'action du premier écran est le « Réserver » au trait de l'en-tête (à juger en phase 3).
-- R20, `CONTROLE.md` (R1–R22 avec preuves), `pnpm index`.
+## Fait en phase 3
+- QA, captures des 5 pages, corrections (détail : `CONTROLE.md` § R20), `RAPPORT.md`, build et `verifier-livraison.mjs` OK.
 
-## Reste noté en fin de phase 1 (traité en phase 2 sauf R20/CONTROLE)
-- R10 mouvement : séquence d'entrée, révélation de l'anneau au défilement, interaction signature (anneau qui tourne d'un cran au survol des plats), transition de page à élément partagé (h1), survols à 2 propriétés sur tous les liens (pied compris : vérifier), reduced-motion.
-- R11 : filtre de carte (JS en amélioration) ; ouvrir la famille ciblée quand on clique l'index (les ancres pointent sur des `<details>` fermés : script `open` au clic) ; mesurer la hauteur mobile (< 6 000 px).
-- R16 : CTA collant mobile non requis (pas de livraison) ; vérifier « une action principale par écran » sur captures.
-- R3/R4/R17/R18/R22 : mesures en navigateur (premier écran 1440×900 et 390×844, h1 ≥ 88 px, h1 intérieur < 500 px, débordements 390/768/1280). Point à surveiller : en mobile l'en-tête passe sur deux lignes (nav en défilement) ; `.index-carte` collant à `top: 6.6rem` est une estimation à mesurer.
-- R9 : changements de section « dessinés » encore sobres (seulement filets/bords) : ajouter un bord en arc d'anneau entre sections en phase 2.
-- R20 + CONTROLE.md (tableau R1–R22 avec preuves) en phase 3. `pnpm index` non lancé (phase intermédiaire).
+## Reste (facultatif)
+- Différencier l'ouverture infos de celle de l'étage (R2) ; meubler la droite de l'ouverture carte (R3).
 
 ## Décisions et hypothèses
 - 4 pages + 404 : le brunch et la salle classée forment la page « L'étage » (esprit du lieu), le brunch se tenant dans la salle de l'étage (donnees.json, `manques`).
