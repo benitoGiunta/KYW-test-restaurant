@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Arcade from '../components/Arcade.astro';
+import carpaccio from '../assets/photos/04-carpaccio.jpg';
+import pizzaGarnie from '../assets/photos/10-pizza-garnie.jpg';
+import ravioles from '../assets/photos/06-ravioles-truffe.jpg';
+import { carte, nbPlats, telHref, telLocal } from '../lib/donnees.mjs';
+const vedettes = carte.flatMap((r) => r.plats).filter((p) => p.nouveaute);
+const illustrees = [
+  { src: pizzaGarnie, alt: 'Pizza garnie de jambon, champignons, artichaut, œuf, olives et poivron dans son carton', legende: 'Pizzas', id: 'pizzas', pos: '50% 50%' },
+  { src: ravioles, alt: 'Assiette de pâtes farcies, roquette, jambon cru et copeaux', legende: 'Pâtes', id: 'pates', pos: '50% 50%' },
+  { src: carpaccio, alt: 'Assiette de carpaccio de bœuf, roquette et copeaux de parmesan', legende: 'À la carte', id: 'salades', pos: '50% 62%' },
+];
+---
+<Base titre="La carte de la Pizzeria Roma, Namur" description={`${nbPlats} plats : pizzas en 33 et maxi 50 cm, pâtes, salades, pains, ossobuco, desserts et boissons, avec leurs prix.`} og="carte" page="carte">
+  <section class="carte-ouverture" aria-labelledby="titre-carte">
+    <p class="etiquette etiquette--ocre">Sur place, à emporter, en livraison</p>
+    <h1 id="titre-carte" class="affiche affiche--carte">La carte de la Roma</h1>
+    <p class="carte-ouverture__chapeau">{nbPlats} plats, chaque pizza en 33 cm et en maxi 50 cm.</p>
+    <div class="filtre" data-filtre hidden>
+      <label for="filtre-plat" class="etiquette">Chercher un plat ou un ingrédient</label>
+      <input id="filtre-plat" type="search" placeholder="burrata, truffe, scampi…" autocomplete="off" />
+      <p class="filtre__statut" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <nav class="index-arcades" aria-label="Rubriques de la carte">
+    <ul>
+      {carte.map((r) => <li><a href={`#${r.id}`}><span>{r.titre}</span><small>{r.plats.length}</small></a></li>)}
+    </ul>
+  </nav>
+
+  <section class="selection" aria-labelledby="titre-selection">
+    <div class="selection__vedette">
+      <p class="etiquette">Nouveautés</p>
+      <h2 id="titre-selection" class="titre">Deux nouvelles pizzas sous les arcades</h2>
+      <ul class="vedettes">
+        {vedettes.map((p) => (
+          <li>
+            <h3 class="vedettes__nom">{p.nom}</h3>
+            <p>{p.description}</p>
+            <p class="vedettes__prix">{p.p33} <small>33 cm</small> · {p.p50} <small>maxi 50 cm</small></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="selection__arches">
+      {illustrees.map((i) => (
+        <a class="selection__lien" href={`#${i.id}`}>
+          <Arcade src={i.src} alt={i.alt} ratio="portrait" position={i.pos} sizes="(max-width: 700px) 30vw, 220px" legende={i.legende} />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="rubriques">
+    {carte.map((r, i) => (
+      <details class:list={['rubrique', `rubrique--${r.id}`, { 'rubrique--deux': r.deuxTailles }]} id={r.id} open={i === 0 ? true : undefined} data-rubrique>
+        <summary class="corniche">
+          <h2 class="corniche__titre">{r.titre}</h2>
+          <span class="corniche__compte">{r.plats.length} {r.plats.length > 1 ? 'plats' : 'plat'}</span>
+        </summary>
+        {r.deuxTailles && <p class="rubrique__entetes" aria-hidden="true"><span>33 cm</span><span>maxi 50 cm</span></p>}
+        <ul class="plats">
+          {r.plats.map((p) => (
+            <li class="plat" data-plat>
+              <div class="plat__texte">
+                <h3 class="plat__nom">{p.nom}{p.nouveaute && <em class="pastille">Nouveauté</em>}</h3>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </div>
+              {r.deuxTailles ? (
+                <p class="plat__prix plat__prix--deux">
+                  <span><span class="sr-only">33 cm : </span>{p.p33}</span>
+                  <span>{p.p50 ? <><span class="sr-only">maxi 50 cm : </span>{p.p50}</> : <span class="plat__absent">33 cm seulement</span>}</span>
+                </p>
+              ) : <p class="plat__prix">{p.prix}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="appel appel--carte" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre">Votre choix est fait ?</h2>
+    <p>Commandez par téléphone : sur place, à emporter ou en livraison.</p>
+    <a class="bouton bouton--plein" href={telHref} data-cta-principal>Commander au {telLocal}</a>
+  </section>
+
+  <script>
+    // Filtre progressif : sans JS, toute la carte reste visible et le champ reste caché.
+    const boite = document.querySelector<HTMLElement>('[data-filtre]');
+    const champ = document.querySelector<HTMLInputElement>('#filtre-plat');
+    const statut = document.querySelector('.filtre__statut');
+    const rubriques = [...document.querySelectorAll<HTMLDetailsElement>('[data-rubrique]')];
+    if (boite && champ) {
+      boite.hidden = false;
+      const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const etat = new Map(rubriques.map((r) => [r, r.open]));
+      champ.addEventListener('input', () => {
+        const q = norm(champ.value.trim());
+        let n = 0;
+        rubriques.forEach((r) => {
+          let vus = 0;
+          r.querySelectorAll<HTMLElement>('[data-plat]').forEach((p) => {
+            const ok = !q || norm(p.textContent || '').includes(q);
+            p.hidden = !ok; if (ok) vus++;
+          });
+          r.hidden = vus === 0; n += vus;
+          r.open = q ? vus > 0 : !!etat.get(r);
+        });
+        if (statut) statut.textContent = q ? `${n} plat${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : '';
+      });
+      // En bureau, toutes les rubriques s'ouvrent (en mobile, seule la première : hauteur < 6 000 px).
+      if (matchMedia('(min-width: 900px)').matches) rubriques.forEach((r) => { r.open = true; etat.set(r, true); });
+    }
+    // Un lien d'index ouvre la rubrique visée.
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
+      const cible = document.getElementById(a.hash.slice(1));
+      if (cible instanceof HTMLDetailsElement) cible.open = true;
+    }));
+  </script>
+</Base>

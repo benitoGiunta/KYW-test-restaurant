@@ -1,0 +1,117 @@
+---
+import { existsSync, statSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import '../styles/site.css';
+import logo from '../assets/photos/01-logo.jpg';
+import Fleche from '../components/Fleche.astro';
+import { nom, telephone, telHref, telLocal, adresse, adresseLigne, geo, horairesLigne, horairesSchema, reseaux, reservationUrl } from '../lib/donnees.mjs';
+
+interface Props { titre: string; description: string; og: string; page: string }
+const { titre, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+
+// R19 : livraison bloquante, le build échoue s'il manque un élément.
+const racine = [join(process.cwd(), 'sites/pizzeria-roma-raw-skills'), process.cwd()].find((r) => existsSync(join(r, 'public/og')));
+if (!racine) throw new Error('R19 : public/og introuvable');
+const manque = [];
+for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', `og/${og}.jpg`]) if (!existsSync(join(racine, 'public', f))) manque.push(f);
+if (!existsSync(join(racine, 'src/pages/404.astro'))) manque.push('404.astro');
+const poids = readdirSync(join(racine, 'public/fonts')).filter((f) => f.endsWith('.woff2')).reduce((t, f) => t + statSync(join(racine, 'public/fonts', f)).size, 0);
+if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko`);
+if (!titre || !description) manque.push('titre ou description');
+if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
+
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href,
+  telephone, servesCuisine: ['Italienne', 'Pizza'], hasMenu: new URL(`${base}carte/`, Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesSchema,
+  sameAs: [reseaux.facebook, reseaux.instagram].filter(Boolean),
+};
+const fontes = `@font-face{font-family:'Jost';src:url('${base}fonts/jost.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url('${base}fonts/source-serif.woff2') format('woff2');font-weight:400;font-display:swap}`;
+const liens = [
+  { href: `${base}carte/`, label: 'Carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos et livraison', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#231f20" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/jost.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/source-serif.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={base} aria-label={`${nom}, accueil`}>
+      <Image src={logo} alt="" width={180} height={65} widths={[180, 360, 540]} sizes="180px" loading="eager" class="entete__logo" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telHref}>Commander<span class="masque-mobile">&nbsp;au {telLocal}</span></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label={`${nom} : coordonnées`}>
+    <div class="gradins gradins--pied" aria-hidden="true"></div>
+    <div class="pied__grille">
+      <div>
+        <p class="etiquette">{nom}</p>
+        <p>{adresseLigne}</p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div>
+        <p class="etiquette">Commander</p>
+        <p><a class="lien" href={telHref}>{telLocal}</a></p>
+        <p><a class="lien" href={reservationUrl} target="_blank" rel="noopener">Réserver une table<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a></p>
+      </div>
+      <div>
+        <p class="etiquette">Suivre</p>
+        {reseaux.instagram && <p><a class="lien" href={reseaux.instagram} target="_blank" rel="noopener">Instagram<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a></p>}
+        {reseaux.facebook && <p><a class="lien" href={reseaux.facebook} target="_blank" rel="noopener">Facebook<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a></p>}
+      </div>
+      <nav aria-label="Plan du site">
+        <p class="etiquette">Pages</p>
+        <p><a class="lien" href={base}>Accueil</a></p>
+        {liens.map((l) => <p><a class="lien" href={l.href}>{l.label}</a></p>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={base} />
+  <nav class="barre-mobile" aria-label="Commander">
+    <a class="bouton bouton--plein" href={telHref}>Commander au {telLocal}</a>
+  </nav>
+</body>
+</html>

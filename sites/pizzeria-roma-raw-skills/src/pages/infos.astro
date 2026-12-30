@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Arcade from '../components/Arcade.astro';
+import Fleche from '../components/Fleche.astro';
+import camionnettes from '../assets/photos/03-camionnettes-livraison.jpg';
+import { jours, livraison, adresse, adresseLigne, maps, telHref, telLocal, reservationUrl, reseaux } from '../lib/donnees.mjs';
+const abr = (j: string) => j.charAt(0).toUpperCase() + j.slice(1);
+---
+<Base titre="Horaires, adresse et livraison : Pizzeria Roma, Namur" description="Rue Général Michel 23 à Namur. Lundi à vendredi midi et soir, samedi soir, fermé le dimanche. Livraison gratuite dès 2 plats." og="infos" page="infos">
+  <section class="infos-ouverture" aria-labelledby="titre-infos">
+    <div class="infos-ouverture__texte">
+      <p class="etiquette etiquette--ocre">{adresseLigne}</p>
+      <h1 id="titre-infos" class="affiche affiche--infos">Horaires, adresse et livraison</h1>
+    </div>
+    <Arcade src={camionnettes} alt="Trois camionnettes blanches de livraison au logo Roma, garées dans une rue" ratio="paysage" position="40% 60%" sizes="(max-width: 700px) 92vw, 900px" eager class="infos-ouverture__arche" />
+  </section>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <div class="corniche corniche--bande"><h2 id="titre-horaires" class="corniche__titre">Quand venir, quand commander</h2></div>
+    <table class="horaires__grille">
+      <caption class="sr-only">Horaires par jour, service de midi et du soir</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j) => (
+          <tr class:list={{ 'est-ferme': j.ferme }}>
+            <th scope="row">{abr(j.jour)}</th>
+            {j.ferme ? <td colspan="2">Fermé</td> : <><td>{j.midi ?? 'Fermé'}</td><td>{j.soir ?? 'Fermé'}</td></>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="livraison" id="livraison" aria-labelledby="titre-livraison">
+    <div class="livraison__texte">
+      <p class="etiquette">Livraison à domicile</p>
+      <h2 id="titre-livraison" class="titre">Gratuite dès 2 plats autour du centre, dès 3 plats un peu plus loin</h2>
+      <p>À emporter, les plats sont prêts à votre arrivée.</p>
+    </div>
+    <div class="anneaux" role="group" aria-label="Zones de livraison gratuite">
+      <div class="anneaux__cercle anneaux__cercle--3">
+        <p class="anneaux__titre">Dès 3 plats</p>
+        <ul>{livraison.gratuite_des_3_plats.map((z) => <li>{z}</li>)}</ul>
+        <div class="anneaux__cercle anneaux__cercle--2">
+          <p class="anneaux__titre">Dès 2 plats</p>
+          <ul>{livraison.gratuite_des_2_plats.map((z) => <li>{z}</li>)}</ul>
+          <p class="anneaux__centre">Roma<br /><small>{adresse.rue} {adresse.numero}</small></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gradins gradins--noir" aria-hidden="true"></div>
+  <section class="acces" aria-labelledby="titre-acces">
+    <div class="plan" aria-hidden="true">
+      <div class="plan__arene"><span class="plan__repere"></span></div>
+      <p class="plan__legende etiquette">{adresse.rue} {adresse.numero} · {adresse.cp} {adresse.commune}</p>
+    </div>
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre titre--clair">Nous trouver, nous appeler</h2>
+      <p class="adresse">{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</p>
+      <a class="numero-geant" href={telHref}>{telLocal}</a>
+      <div class="actions">
+        <a class="bouton bouton--plein" href={telHref} data-cta-principal>Commander par téléphone</a>
+        <a class="lien lien--clair" href={maps} target="_blank" rel="noopener">Itinéraire dans Google Maps<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a>
+        <a class="lien lien--clair" href={reservationUrl} target="_blank" rel="noopener">Réserver une table<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a>
+        {reseaux.instagram && <a class="lien lien--clair" href={reseaux.instagram} target="_blank" rel="noopener">Instagram<span class="sr-only"> (nouvel onglet)</span> <Fleche externe /></a>}
+      </div>
+    </div>
+  </section>
+</Base>
