@@ -36,7 +36,9 @@ export const horaires = jours.map((j) => {
 });
 // Phrase du pied (une ligne, R15) : dérivée de la grille.
 const ouverts = horaires.filter((h) => h.cuisine);
-export const horairesLigne = `Cuisine du ${ouverts[0].jour} au ${ouverts.at(-1)!.jour}, ${ouverts[0].midi} et ${ouverts[0].soir} · bar tous les jours`;
+// Une plage horaire ne se coupe pas en fin de ligne (espaces insécables, gluon après le tiret).
+const insecable = (t: string | null) => (t ?? '').replace(/ /g, '\u00a0').replace(/–/g, '\u2060–\u2060');
+export const horairesLigne = `Cuisine du ${ouverts[0].jour} au ${ouverts.at(-1)!.jour}, ${insecable(ouverts[0].midi)} et ${insecable(ouverts[0].soir)} · bar tous les jours`;
 
 const tel = d.telephone;
 export const site = {
