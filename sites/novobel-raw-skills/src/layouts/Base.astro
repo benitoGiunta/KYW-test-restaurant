@@ -1,0 +1,105 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import logo from '../assets/logo.png';
+import * as s from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'metier' | 'projets' | 'maison' | 'contact' | '404' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const nav = [
+  { href: u('metier/'), label: 'Le métier', id: 'metier' },
+  { href: u('projets/'), label: 'Projets', id: 'projets' },
+  { href: u('maison/'), label: 'La maison', id: 'maison' },
+  { href: u('contact/'), label: 'Contact', id: 'contact' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: s.nom,
+  slogan: s.baseline,
+  telephone: s.telephone.international,
+  email: s.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Emile Cuvelier 14 boîte 1', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  sameAs: [...s.reseaux.map((r) => r.url), s.siteActuel],
+  url: new URL(base, Astro.site).href,
+  image: ogImage,
+};
+const fontCss = `@font-face{font-family:'Libre Baskerville';font-style:normal;font-weight:700;font-display:swap;src:url(${base}fonts/libre-baskerville-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(${base}fonts/figtree-400_700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baskerville Fallback';src:local('Georgia'),local('Times New Roman');size-adjust:112%}
+@font-face{font-family:'Figtree Fallback';src:local('Arial'),local('Liberation Sans');size-adjust:98%}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={s.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`Logo ${s.nom} et intérieur rénové`} />
+  <meta name="theme-color" content="#262626" />
+  <link rel="icon" href={u('favicon.ico')} sizes="48x48" />
+  <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={u('fonts/libre-baskerville-700-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/figtree-400_700-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontCss}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={u()} aria-label={`${s.nom}, accueil`}>
+      <Image src={logo} alt="" width={168} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="entete__appel" href={s.telephone.lien}>Appeler</a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label={`${s.nom} en bref`}>
+    <div class="pied__marque">
+      <p class="pied__nom">{s.nom}</p>
+      <p class="etiquette">{s.metier} · Namur</p>
+    </div>
+    <div class="pied__col">
+      <p>{s.adresse.ligne}</p>
+      <p><a href={s.telephone.lien}>{s.telephone.affiche}</a> · <a href={`mailto:${s.email}`}>{s.email}</a></p>
+    </div>
+    <div class="pied__col">
+      <p><a class="bouton bouton--plein" href={`mailto:${s.email}`}>Écrire à Novobel</a></p>
+      <p>{s.reseaux.map((r) => <a href={r.url} rel="noopener" target="_blank">{r.nom}<Fleche externe /></a>)}</p>
+    </div>
+    <nav class="pied__col" aria-label="Pages du site">
+      <ul>
+        <li><a href={u()}>Accueil</a></li>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>
