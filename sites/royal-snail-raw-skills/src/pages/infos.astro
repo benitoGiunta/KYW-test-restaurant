@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Lunette from '../components/Lunette.astro';
+import { Picture } from 'astro:assets';
+import facade from '../assets/photos/06-facade-piscine.jpg';
+import { jours, tel, telHref, email, adresseLigne, mapsUrl, reseaux, hotel, menus } from '../site';
+---
+<Base titre="Infos pratiques · La Table du Royal Snail, Namur" description={`Horaires, adresse et réservation de La Table du Royal Snail : ${adresseLigne}. Midi du mercredi au vendredi, soir du lundi au samedi.`} og="infos" page="infos">
+  <section class="ouverture ouverture--infos" aria-labelledby="titre">
+    <div>
+      <p class="eti">Infos pratiques</p>
+      <h1 id="titre" class="h1">Venir à la table</h1>
+      <p class="chapeau">{adresseLigne}, dans l'hôtel {hotel}.</p>
+    </div>
+    <div class="ouverture__arc">
+      <Picture src={facade} alt="La façade blanche de l'hôtel vue d'en haut, avec la terrasse et la piscine" widths={[400, 640, 900, 1200, 1601]} sizes="(min-width: 900px) 420px, 80vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" style="object-position:50% 70%" />
+    </div>
+  </section>
+
+  <section class="horaires" aria-labelledby="horaires-titre">
+    <h2 id="horaires-titre" class="h2">Quand s'attabler</h2>
+    <table class="horaires__table">
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j, i) => (
+          <tr class:list={{ ferme: !j.midi && !j.soir }}>
+            <th scope="row"><Lunette valeur={j.jour.slice(0, 2)} class="lunette--petite" label="" />{j.jour}</th>
+            <td>{j.midi ?? (j.soir ? 'fermé' : '')}</td>
+            <td>{j.soir ?? 'fermé'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="pierre">Le menu lunch ({menus[1].prix} €) est servi les midis d'ouverture.</p>
+  </section>
+
+  <section class="acces" aria-labelledby="acces-titre">
+    <div class="acces__plan" aria-hidden="true">
+      <svg viewBox="0 0 400 400" role="presentation">
+        <circle cx="200" cy="200" r="190" class="plan__fond" />
+        <path d="M-10 290 C 120 250, 260 230, 410 140" class="plan__rue" />
+        <path d="M150 -10 C 170 120, 190 200, 230 410" class="plan__rue plan__rue--fine" />
+        <circle cx="214" cy="232" r="22" class="plan__oculus" />
+        <text x="40" y="318" class="plan__nom">Avenue de la Plante</text>
+      </svg>
+    </div>
+    <div>
+      <h2 id="acces-titre" class="h2">Trouver l'ouverture ronde</h2>
+      <p>{adresseLigne}</p>
+      <p><LienExterne href={mapsUrl} class="lien">Ouvrir dans Google Maps</LienExterne></p>
+    </div>
+  </section>
+
+  <section class="contact" aria-labelledby="contact-titre">
+    <h2 id="contact-titre" class="h2">Réserver par téléphone</h2>
+    <a class="contact__tel" href={telHref}>{tel}</a>
+    <p><a class="lien lien--clair" href={`mailto:${email}`}>{email}</a></p>
+    <p class="contact__reseaux"><LienExterne href={reseaux.instagram} class="lien lien--clair">Instagram</LienExterne> <LienExterne href={reseaux.facebook} class="lien lien--clair">Facebook</LienExterne></p>
+  </section>
+
+  <section class="fin" aria-label="Réserver en ligne">
+    <p class="fin__texte">Ou réservez en ligne.</p>
+    <Reserver />
+  </section>
+</Base>

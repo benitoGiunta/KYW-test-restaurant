@@ -1,1 +1,1 @@
-- 2026-12-30 recherche : extraire aussi les uploads des pages internes (page restaurant), pas seulement l'accueil (royal-snail : emblème de la table et photo de salle en 2000 px manquants) ; le hook refuse un heredoc qui cite curl.
+- 30/12/2026 · royal-snail · construction-1 : <Picture> d'astro:assets écrit un repli JPG (format source) que verifier-livraison refuse ; ajouter fallbackFormat="webp". Les polices variables Google (37 + 30 Ko) dépassent 60 Ko : pyftsubset (pip fonttools brotli) en latin ramène à ~26 Ko chacune.
