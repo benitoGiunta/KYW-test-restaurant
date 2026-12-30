@@ -1,1 +1,2 @@
 - 2026-12-30 recherche-client : quand un dossier existe déjà, vérifier avant de lancer capture-site (il écrase site-actuel/) ; les .txt des PDF de menus permettent de compléter une carte notée « lue en partie ».
+- 30/12/2026 · toque-chez-vous · raw-skills (phase 1) : `<Picture formats={['avif','webp']}>` d'astro:assets émet aussi un repli JPG (contrôle R19 « images AVIF/WebP » en échec) : ajouter `fallbackFormat="webp"` ; `src/data.js` peut importer `../../../data/restaurants/<slug>/donnees.json` directement (le build l'accepte), ce qui évite toute recopie de faits.
