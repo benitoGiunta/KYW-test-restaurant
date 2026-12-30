@@ -5,6 +5,10 @@ const nbsp = '\u00a0';
 // Normalisation de la casse et de la ponctuation (R11), sans changer le sens.
 const fautes = [
   [/\s+,/g, ','], [/,(?=\S)/g, ', '], [/\bchaire de\b/gi, 'chair de'], [/olives noire\b/gi, 'olives noires'],
+  // Orthographe des PDF du client (noms et prix inchangés).
+  [/moyonnaise/g, 'mayonnaise'], [/copaux/g, 'copeaux'], [/\bpinons? de pin\b/gi, 'pignons de pin'],
+  [/\bPates\b/g, 'Pâtes'], [/\bpates\b/g, 'pâtes'], [/\bmais\b/g, 'maïs'], [/sauce sucré(?!e)/g, 'sauce sucrée'],
+  [/boeuf/g, 'bœuf'], [/\boeuf/g, 'œuf'], [/\bOeuf/g, 'Œuf'],
 ];
 export function propre(t) {
   if (!t) return null;

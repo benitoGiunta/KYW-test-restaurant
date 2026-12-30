@@ -157,3 +157,8 @@ Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-in-ou
 - Transition de page : `@view-transition { navigation: auto }` (sous `no-preference`), éléments partagés `arche` (arche de tête, 404 comprise) et `titre` (h1), en-tête et barre mobile figés ; groupes 560 ms ease-in-out ; ancien titre éteint en 180 ms avant l'apparition du nouveau (240 ms → 540 ms) : aucune superposition de deux textes ; racine : sortie 200 ms, entrée 340 ms à 160 ms. Sur une navigation avec transition (`pagereveal` → `html.vt`), la séquence d'entrée ne se rejoue pas.
 - Survols (forme + couleur) : boutons pleins qui se cintrent en arche (rayon haut 1,6 rem) et montent de 2 px ; liens soulignés (écart du soulignement + couleur + flèche décalée) ; navigation (filet qui se dessine + couleur, 3 px sur la page courante) ; logo (montée + opacité) ; index en arcades (fond + montée) ; sélection de la carte (montée, zoom, légende espacée) ; numéro (interlettrage + couleur) ; bouton Menu (fond + rayon d'arche). Pied KYW intact.
 - Retirés : aucun défilement fluide, aucune boucle, pas d'échelonnement des 94 plats (liste à haute fréquence), pas d'animation sur les rubriques repliables.
+
+## Révision 1 (REVUE-1)
+- Accueil : le titre ne recouvre plus la photo d'ouverture (pizza entière, surtitre lisible) ; arche et titre bornés par la hauteur d'écran.
+- « À l'affiche » : photos 05 et 10 (pizzas) à la place de 08 et 06, empilées en bureau.
+- Carte : vignette carpaccio (04) retirée, aucune salade au carpaccio à la carte ; deux vignettes.
