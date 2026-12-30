@@ -16,7 +16,7 @@ export const maps = `https://www.google.com/maps/search/?api=1&query=${d.geo.lat
 const oe = (s: string) => s.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»').replace(/\bboeuf/gi, (m) => (m[0] === 'B' ? 'Bœuf' : 'bœuf')).replace(/\bBoeufs\b/, 'Bœufs').replace(/\baux bœuf\b/, 'au bœuf')
   // Fautes du site client corrigées à l'affichage (prix et noms thaïs inchangés).
   .replace(/Nouilles thaïs\b/g, 'Nouilles thaïes').replace(/aux gingembres/g, 'au gingembre').replace(/aux coriandres/g, 'à la coriandre')
-  .replace(/Coquilles St-Jacques sauté\b/g, 'Coquilles Saint-Jacques sautées').replace(/St-Jacques/g, 'Saint-Jacques')
+  .replace(/Coquilles St-Jacques sauté(?!e)/g, 'Coquilles Saint-Jacques sautées').replace(/St-Jacques/g, 'Saint-Jacques')
   .replace(/aigre douce/g, 'aigre-douce').replace(/(\d) gr\b/g, '$1 g');
 export const prix = (n: number) => n.toFixed(2).replace('.', ',') + '\u00a0€';
 const heure = (h: string) => {

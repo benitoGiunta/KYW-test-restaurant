@@ -9,3 +9,4 @@
 - 30/12/2026 relecteur-site kolanta raw-skills (passe 2) : en JavaScript, \b est ASCII : /sauté\b/ ne correspond jamais devant une espace, la correction de faute ne s'applique pas sans erreur ; contrôler la forme affichée dans dist/ (ici « Jacques sauté »), pas la forme source (« St-Jacques »).
 - 30/12/2026 (anti-slop) : Impeccable lit le fond de la section et non le remplissage SVG sous le texte (jours en arches d'infos) : low-contrast 1,4:1 faux positif, à vérifier en capture.
 - 2026-12-30 (publication, kolanta) : `git pull --rebase --autostash` en conflit sur dist/index.html (généré) : résoudre par `--ours`, relancer `node scripts/index.mjs` puis commit ; le hook sobriété refuse `curl` même dans `q.sh` : écrire le contrôle dans un script et l'appeler via `scripts/q.sh`.
+- 2026-12-30 · kolanta raw-skills : en JS, \b après une lettre accentuée ne matche pas sans Unicode : utiliser (?!…) ou \p{L} et vérifier la chaîne corrigée dans dist/.
