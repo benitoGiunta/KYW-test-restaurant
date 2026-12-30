@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Disque from '../components/Disque.astro';
+import Bande from '../components/Bande.astro';
+import Fleche from '../components/Fleche.astro';
+import gyoza from '../assets/photos/02-gyoza.jpg';
+import yakitori from '../assets/photos/04-yakitori.jpg';
+import { nom, familles, nbLignes, plat, commande } from '../data/site.js';
+const vedette = plat('Spécial ramen curry');
+const special = plat('Spécial ramen miso');
+const g = plat('Gyoza poulet');
+const y = plat('Yakitori');
+---
+<Base titre="La carte" page="carte" og="carte" description={`La carte complète de ${nom} à Namur : ${nbLignes} lignes, ramen numérotés, nouilles, menus A à E, accompagnements, desserts et boissons, avec leurs prix.`}>
+  <section class="ouverture vagues" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <h1 id="titre-carte" class="titre-page">La carte, numéro par numéro</h1>
+      <p class="ouverture__chapeau">{nbLignes} lignes, sept familles. Les ramen et les nouilles gardent leur numéro, les menus leur lettre.</p>
+    </div>
+    <div class="filtre" role="group" aria-label="Filtrer la carte" hidden data-filtre>
+      <button type="button" class="filtre__bouton" aria-pressed="true" data-f="tout">Tout</button>
+      <button type="button" class="filtre__bouton" aria-pressed="false" data-f="vegi">Végétarien</button>
+      <button type="button" class="filtre__bouton" aria-pressed="false" data-f="epice">Épicé</button>
+    </div>
+  </section>
+
+  <section class="selection papier" aria-labelledby="titre-selection">
+    <h2 id="titre-selection" class="vh">À la une de la carte</h2>
+    <article class="selection__vedette">
+      <span class="no no--moyen">{vedette.no}</span>
+      <div>
+        <p class="surtitre surtitre--sombre">Yummy’s signature ramen</p>
+        <p class="selection__nom">{vedette.nom}</p>
+        <p class="ligne__prix">{vedette.prix}</p>
+      </div>
+    </article>
+    <article class="selection__plat">
+      <Disque src={gyoza} alt="Gyozas poêlés" taille={220} focal="55% 45%" legende="Photo d’illustration" />
+      <p class="selection__nom">{g.nom}</p><p class="ligne__prix">{g.prix}</p>
+    </article>
+    <article class="selection__plat">
+      <Disque src={yakitori} alt="Brochettes yakitori laquées" taille={220} focal="45% 50%" legende="Photo d’illustration" />
+      <p class="selection__nom">{y.nom}</p><p class="ligne__prix">{y.prix}</p>
+    </article>
+    <article class="selection__vedette selection__vedette--b">
+      <span class="no no--moyen">{special.no}</span>
+      <div>
+        <p class="surtitre surtitre--sombre">Yummy’s special ramen</p>
+        <p class="selection__nom">{special.nom}</p>
+        <p class="ligne__prix">{special.prix}</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="planche vagues" aria-label="Carte complète">
+    <nav class="index" aria-label="Familles de la carte">
+      <Bande mot="CARTE" classe="index__bande" />
+      <ul class="index__liste">
+        {familles.map((f) => <li><a class="index__lien" href={`#${f.id}`}>{f.titre}<span class="index__n">{f.plats.length}</span></a></li>)}
+      </ul>
+    </nav>
+    <div class="familles">
+      {familles.map((f, i) => (
+        <details class={`famille famille--${f.id}`} id={f.id} open={i === 0}>
+          <summary class="famille__titre"><span>{f.titreLong}</span><span class="famille__n">{f.plats.length} lignes</span></summary>
+          <ul class={`lignes lignes--carte ${f.titre === 'Suppléments' ? 'cadre' : ''}`}>
+            {f.plats.map((p) => (
+              <li class="ligne" data-vegi={p.vegi ? '1' : undefined} data-epice={p.epice ? '1' : undefined}>
+                {p.no ? <span class={`no ${/^[A-E]$/.test(p.no) ? 'no--rond' : ''}`}>{p.no}</span> : <span class="ligne__puce" aria-hidden="true"></span>}
+                <span class="ligne__nom">{p.nom}{p.vegi && <span class="etiquette">végétarien</span>}{p.epice && <span class="etiquette etiquette--epice">épicé</span>}</span>
+                <span class="ligne__pointes" aria-hidden="true"></span>
+                <span class="ligne__prix">{p.prix}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <p class="planche__vide" hidden data-vide>Aucun plat ne correspond à ce filtre.</p>
+    </div>
+  </section>
+
+  <section class="fin papier" aria-labelledby="titre-fin-carte">
+    <h2 id="titre-fin-carte" class="titre-section">Choisi ? Donnez le numéro.</h2>
+    <a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
+  </section>
+
+  <script>
+    // Filtre de la carte (amélioration progressive : sans JS, tout reste visible).
+    const zone = document.querySelector('[data-filtre]');
+    if (zone) {
+      zone.hidden = false;
+      const lignes = [...document.querySelectorAll('.lignes--carte .ligne')];
+      const familles = [...document.querySelectorAll('.famille')];
+      const vide = document.querySelector('[data-vide]');
+      zone.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-f]');
+        if (!b) return;
+        const f = b.dataset.f;
+        zone.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        lignes.forEach((l) => { l.hidden = f !== 'tout' && !l.dataset[f]; });
+        let n = 0;
+        familles.forEach((fa) => {
+          const visibles = fa.querySelectorAll('.ligne:not([hidden])').length;
+          fa.hidden = visibles === 0;
+          if (f !== 'tout' && visibles) fa.open = true;
+          n += visibles;
+        });
+        vide.hidden = n > 0;
+      });
+    }
+  </script>
+</Base>

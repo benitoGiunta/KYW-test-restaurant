@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Disque from '../components/Disque.astro';
+import Bande from '../components/Bande.astro';
+import Fleche from '../components/Fleche.astro';
+import ramen from '../assets/photos/01-ramen-signature.jpg';
+import { nom, adresse, commande, plat, famille, menuPrix, extraits, noteFr, avis } from '../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const bouillons = [plat('Tonkotsu'), plat('Shoyu ramen'), plat('Miso ramen')];
+const signature = plat('Spécial ramen curry');
+const menus = famille('Menus').plats.map((m) => ({ ...m, accomp: m.nom.replace(/^Ramen \+ /, '').replace(/ Set$/, '') }));
+const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extraits[0];
+---
+<Base titre="Accueil" page="accueil" og="accueil" description={`${nom}, restaurant de ramen au ${adresse.numero} rue de Bruxelles à Namur : tonkotsu, shoyu, miso, menus A à E et commande en ligne.`}>
+  <section class="scene vagues" aria-labelledby="titre-scene">
+    <Bande mot="RAMEN" classe="scene__bande" />
+    <div class="scene__texte">
+      <p class="surtitre">Ramen · {adresse.rue} {adresse.numero}, {adresse.commune}</p>
+      <h1 id="titre-scene" class="scene__titre"><span>Yummy</span> <span>Ramen</span></h1>
+      <p class="scene__chapeau">Bouillons tonkotsu, shoyu et miso, nouilles, gyoza et mochi : la carte compte {famille('Ramen').plats.length} ramen, à manger sur place ou à commander en ligne.</p>
+      <div class="scene__actions">
+        <a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
+        <a class="lien lien--fort" href={`${base}carte/`}>Lire la carte<Fleche /></a>
+      </div>
+    </div>
+    <Disque src={ramen} alt="Bol de ramen au nori, œuf mollet et ciboule" taille={620} focal="40% 60%" eager classe="scene__disque" sizes="(max-width: 700px) 78vw, 620px" />
+  </section>
+
+  <section class="bouillons papier" aria-labelledby="titre-bouillons">
+    <div class="bouillons__intro">
+      <h2 id="titre-bouillons" class="titre-section">Trois bouillons ouvrent la carte</h2>
+      <p>Ce sont les trois premiers numéros de la carte. Les suivants y ajoutent porc, poulet frit, crevettes ou tempura de légumes.</p>
+    </div>
+    <div class="cadre cadre--clair bouillons__cadre">
+      <p class="cadre__titre">Ramen n° 1 à 3</p>
+      <ul class="lignes">
+        {bouillons.map((b) => (
+          <li class="ligne"><span class="no">{b.no}</span><span class="ligne__nom">{b.nom}</span><span class="ligne__pointes" aria-hidden="true"></span><span class="ligne__prix">{b.prix}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="signature vagues" aria-labelledby="titre-signature">
+    <div class="signature__no" aria-hidden="true"><span class="no no--grand">{signature.no}</span></div>
+    <div class="signature__texte">
+      <p class="surtitre">Yummy’s signature ramen</p>
+      <h2 id="titre-signature" class="signature__nom">Le curry épicé du numéro {signature.no}</h2>
+      <p class="signature__ligne"><span>{signature.nom}</span><span class="ligne__prix">{signature.prix}</span></p>
+    </div>
+  </section>
+
+  <section class="menus noir" aria-labelledby="titre-menus">
+    <Bande mot="MENU" classe="menus__bande" />
+    <div class="menus__corps">
+      <h2 id="titre-menus" class="titre-section">Un ramen, un accompagnement, une lettre</h2>
+      <p class="menus__prix">Chaque set : <strong>{menuPrix}</strong></p>
+      <ol class="menus__grille">
+        {menus.map((m) => (
+          <li class="menus__item"><span class="no no--rond">{m.no}</span><span class="menus__accomp">{m.accomp}</span><span class="menus__ramen">ramen + {m.accomp.toLowerCase()}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="avis papier" aria-labelledby="titre-avis">
+    <h2 id="titre-avis" class="vh">Ce qu’en disent les clients</h2>
+    <blockquote class="avis__citation">
+      <p>« {citation.texte} »</p>
+    </blockquote>
+    <p class="avis__note"><strong>{noteFr} sur 5</strong> sur Google, {avis.nombre} avis</p>
+  </section>
+
+  <section class="fin vagues" aria-labelledby="titre-fin">
+    <h2 id="titre-fin" class="titre-section">Au 26, rue de Bruxelles</h2>
+    <p>Horaires, accès, téléphone et commande : tout tient sur une page.</p>
+    <a class="bouton bouton--contour" href={`${base}infos/`}>Venir chez Yummy<Fleche /></a>
+  </section>
+</Base>

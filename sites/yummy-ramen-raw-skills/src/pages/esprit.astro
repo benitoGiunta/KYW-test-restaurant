@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Disque from '../components/Disque.astro';
+import Bande from '../components/Bande.astro';
+import Fleche from '../components/Fleche.astro';
+import tempura from '../assets/photos/03-tempura.jpg';
+import { nom, famille, plat, vegis } from '../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const bouillons = [plat('Tonkotsu'), plat('Shoyu ramen'), plat('Miso ramen')];
+const supplements = famille('Suppléments').plats;
+const boissons = famille('Boissons').plats;
+const compte = (re) => boissons.filter((b) => re.test(b.nom)).length;
+const groupes = [
+  { mot: 'Saké', n: compte(/^Saké/), detail: 'Tokubetsu Junmai, Junmai Ginko, en carafe' },
+  { mot: 'Bières', n: compte(/^Bière/), detail: 'Kirin, Fugushima, Hop Circles, Samurai, Iki au gingembre' },
+  { mot: 'Ramune', n: 1, detail: 'litchi, melon, cola, fraise' },
+  { mot: 'Thés', n: compte(/^Thé/), detail: 'au litchi, au melon, vert au jasmin, japonais' },
+];
+---
+<Base titre="Le bol" page="esprit" og="esprit" description={`Comment se compose un bol chez ${nom} à Namur : trois bouillons, des nouilles, des suppléments, des ramen végétariens et des boissons japonaises.`}>
+  <section class="ouverture ouverture--esprit vagues" aria-labelledby="titre-esprit">
+    <div class="ouverture__texte">
+      <h1 id="titre-esprit" class="titre-page">Ce qui fait un bol chez Yummy</h1>
+      <p class="ouverture__chapeau">Des ingrédients de première qualité, les plus frais possible, et des options végétariennes : c’est ce que la maison met en avant. Le reste se lit dans le bol.</p>
+    </div>
+    <Disque src={tempura} alt="Tempura de crevettes et de légumes" taille={440} focal="50% 35%" eager legende="Photo d’illustration" classe="ouverture__disque" sizes="(max-width: 700px) 70vw, 440px" />
+  </section>
+
+  <section class="anneau papier" aria-labelledby="titre-anneau">
+    <h2 id="titre-anneau" class="titre-section anneau__titre">Un bouillon, des nouilles, et ce qu’on ajoute</h2>
+    <div class="anneau__scene">
+      <div class="anneau__bol" aria-hidden="true"><span>bol</span></div>
+      <ol class="anneau__etapes">
+        <li class="anneau__etape anneau__etape--1"><span class="no">1</span><strong>Le bouillon</strong><span>{bouillons.map((b) => b.nom.replace(' ramen', '')).join(', ')}</span></li>
+        <li class="anneau__etape anneau__etape--2"><span class="no">2</span><strong>Les nouilles</strong><span>ramen, udon, nouilles de riz, katokichi ou yakisoba</span></li>
+        <li class="anneau__etape anneau__etape--3"><span class="no">3</span><strong>La garniture</strong><span>porc, poulet frit ou teriyaki, crevettes, canard, tempura de légumes</span></li>
+      </ol>
+    </div>
+    <div class="cadre cadre--clair anneau__cadre">
+      <p class="cadre__titre">Suppléments</p>
+      <ul class="lignes">
+        {supplements.map((s) => <li class="ligne"><span class="ligne__nom">{s.nom}</span><span class="ligne__pointes" aria-hidden="true"></span><span class="ligne__prix">{s.prix}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="vegi noir" aria-labelledby="titre-vegi">
+    <Bande mot="VEGI" classe="vegi__bande" />
+    <div class="vegi__corps">
+      <h2 id="titre-vegi" class="titre-section">{vegis.length} bols sans viande, et un menu vegan</h2>
+      <ul class="vegi__liste">
+        {vegis.map((v) => <li><span class="no">{v.no}</span>{v.nom}</li>)}
+      </ul>
+      <a class="lien lien--fort" href={`${base}carte/#ramen`}>Voir leurs prix à la carte<Fleche /></a>
+    </div>
+  </section>
+
+  <section class="boire vagues" aria-labelledby="titre-boire">
+    <h2 id="titre-boire" class="titre-section">À côté du bol, on boit japonais</h2>
+    <ul class="boire__liste">
+      {groupes.map((g) => <li class="boire__item"><span class="boire__mot">{g.mot}</span><span class="boire__detail">{g.detail}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="fin papier" aria-labelledby="titre-fin-esprit">
+    <h2 id="titre-fin-esprit" class="titre-section">Le bol se choisit sur la carte</h2>
+    <a class="bouton bouton--plein" href={`${base}carte/`}>Lire la carte complète<Fleche /></a>
+  </section>
+</Base>

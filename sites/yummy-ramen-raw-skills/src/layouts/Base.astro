@@ -1,0 +1,115 @@
+---
+// Gabarit de page : <head> complet (R19), en-tête sticky, pied du restaurant, pied KYW.
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/06-logo.png';
+import Fleche from '../components/Fleche.astro';
+import { nom, adresseLigne, telephone, telHref, telLocal, commande, facebook, horairesLigne, geo, adresse, avis } from '../data/site.js';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; og: 'accueil' | 'carte' | 'esprit' | 'infos'; page?: string }
+const { titre, description, og, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const titreComplet = page === 'accueil' ? `${nom} · ramen à Namur, rue de Bruxelles` : `${titre} · ${nom}, Namur`;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  servesCuisine: ['Japonaise', 'Ramen'],
+  telephone,
+  url: canonical,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '12:00', closes: '15:30' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '18:00', closes: '22:30' },
+  ],
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: avis.note, reviewCount: avis.nombre, bestRating: 5 },
+  sameAs: [facebook],
+};
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}esprit/`, label: 'Le bol', id: 'esprit' },
+  { href: `${base}infos/`, label: 'Infos', id: 'infos' },
+];
+const fontes = `
+@font-face{font-family:'Yuji Syuku';src:url('${base}fonts/yuji-syuku-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Shippori Mincho';src:url('${base}fonts/shippori-mincho-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Shippori Mincho';src:url('${base}fonts/shippori-mincho-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#1B120D" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/yuji-syuku-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/shippori-mincho-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evite" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="marque" href={base} aria-label={`${nom}, accueil`}>
+      <Image src={logo} alt="" width={44} height={44} format="webp" loading="eager" />
+      <span class="marque__nom">{nom}</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {liens.map((l) => <a href={l.href} class="entete__lien" aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={commande} target="_blank" rel="noopener">Commander<span class="vh"> en ligne (nouvel onglet)</span><Fleche externe /></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied vagues">
+    <div class="pied__grille">
+      <div class="pied__bande bande" aria-hidden="true"><span>Y</span><span>U</span><span>M</span><span>M</span><span>Y</span></div>
+      <div>
+        <p class="pied__titre">{nom}</p>
+        <p>{adresseLigne}</p>
+        <p>{horairesLigne}</p>
+        <p><a class="lien" href={telHref}>{telLocal}</a></p>
+      </div>
+      <nav aria-label="Pages (pied)">
+        <ul class="pied__liste">
+          <li><a class="lien" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="pied__actions">
+        <a class="bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
+        <a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+
+  <a class="cta-mobile bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
+  <slot name="fin" />
+</body>
+</html>

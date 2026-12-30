@@ -1,0 +1,24 @@
+---
+// Composant « disque-bol » (R1) : image en disque + anneau rouge du logo, décalé.
+// Affichage maximal = largeur source / 1,5 (R5) ; object-position explicite (R22).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; taille: number; focal?: string; sizes?: string; eager?: boolean; legende?: string; classe?: string }
+const { src, alt, taille, focal = '50% 50%', sizes, eager = false, legende, classe = '' } = Astro.props;
+const largeurs = [320, 480, 640, 800, 1000].filter((w) => w <= src.width);
+---
+<figure class={`disque ${classe}`} style={`--taille:${taille}px;--focal:${focal}`}>
+  <span class="disque__anneau" aria-hidden="true"></span>
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    widths={largeurs}
+    sizes={sizes || `(max-width: 600px) 80vw, ${taille}px`}
+    class="disque__img"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+  />
+  {legende && <figcaption class="disque__legende">{legende}</figcaption>}
+</figure>
