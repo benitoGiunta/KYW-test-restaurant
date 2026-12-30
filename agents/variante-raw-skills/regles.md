@@ -60,6 +60,8 @@ Le point de départ reste la direction tirée d'un objet réel du lieu (D3, éta
 |---|---|---|
 | R19 | **Liste de livraison bloquante.** Le build échoue s'il manque l'un de ces éléments : og:* complet avec og:image 1200×630 composée, favicon + apple-touch-icon, canonical, JSON-LD Restaurant (+ Event pour une offre datée) avec seulement des champs sûrs, **404 de marque propre au site**. Polices auto-hébergées en woff2 sous-ensemble, préchargées, ≤ 60 Ko au total, jamais de CSS Google externe. Images en AVIF/WebP. | Script de contrôle sur dist/. |
 | R20 | **Relecture visuelle composant par composant.** Après le build, fais des captures pleine page à 1440 et 390 de chaque page. Relis chaque tableau, grille, colonne, bouton et ornement au repos. Aucune image sous 200 px hors icônes, aucun bouton illisible, aucun tableau sans padding. Note la liste de contrôle dans le rapport. Deux tours de correction au plus. | Liste jointe au rapport. |
+| R21 | **Aucune icône en caractère Unicode** (décision du porteur du 30/12/2026, approche 9.1). iOS affiche les flèches et symboles Unicode en emoji (↗ devient ↗️). Dans les boutons, liens, CTA, en-tête et pied : jamais de ↗ → ➜ ✓ ✔ ☎ ✉ ★, ni de `content: "\2197"` en CSS. Les flèches de CTA et le repère de lien externe restent autorisés, **sous forme d'icône SVG inline** (trait 1,5 à 2 px, `stroke="currentColor"`, `fill="none"`, ~0,8 em, `aria-hidden="true"`, alignée sur le texte), une seule source par site (composant), avec le texte masqué « (nouvel onglet) » pour un lien externe. | `grep -c` des glyphes sur dist/ = 0 ; capture iPhone 13 sans emoji. Bloquant. |
+| R22 | **Images et mise en page robustes à la largeur** (décision du porteur du 30/12/2026, approche 9.1). Chaque image recadrée (`object-fit: cover`) a un `aspect-ratio` raisonnable et un `object-position` explicite qui garde le sujet visible à 390, 768 et 1280 px (jamais de gros plan accidentel). Aucun élément ne dépasse son conteneur ; pas de largeur calculée en JS sur `resize`/`innerWidth`/`visualViewport` ni en `vw` qui casse quand la fenêtre change ; les débordements se traitent sur un conteneur, jamais en masquant `overflow-x` sur `html`/`body` (iOS les révèle au dézoom). | À 390, 768 et 1280 px puis 390 → 800 → 390 px : `scrollWidth` = largeur, aucun élément au-delà du bord, captures des images recadrées. Bloquant. |
 
 ## B. Boîte à outils (inchangée, sauf O13)
 
@@ -84,6 +86,8 @@ Les outils servent R1 : ils prennent la forme de l'objet directeur, pas celle d'
    - prix retrouvés (R12) ;
    - nombre d'apparitions du numéro en grand (R16) ;
    - premier écran mobile (R17) ;
-   - balises, fichiers et poids des polices (R19).
-3. Tableau `R1…R20 → tenu / échec + preuve`, corrections, deux tours au plus. Le tableau va dans le rapport (`socle_d5`).
+   - balises, fichiers et poids des polices (R19) ;
+   - glyphes Unicode d'icônes dans dist/ = 0 (R21) ;
+   - largeurs 390, 768, 1280 et 390 → 800 → 390 px : débordements et recadrages (R22).
+3. Tableau `R1…R22 → tenu / échec + preuve`, corrections, deux tours au plus. Le tableau va dans le rapport (`socle_d5`).
 4. Relecture visuelle R20 jointe.

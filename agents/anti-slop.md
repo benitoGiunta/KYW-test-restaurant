@@ -36,14 +36,18 @@ Ne les recopie pas ; applique-les. Leur lecture complète coûte cher : vise les
   « incontournable », « une expérience unique »), triades, questions rhétoriques, chutes à deux-points, « pas X mais Y »,
   CTA vagues (« Découvrir ») remplacés par l'action réelle, méta-descriptions et 404.
 - **Tells UI** : eyebrows/kickers au-dessus des titres, capitales espacées sur les libellés (passer en casse de phrase),
-  01/02/03 décoratifs, flèches décoratives, dégradés de texte, lueurs et halos colorés, ombres dures décoratives,
+  01/02/03 décoratifs, flèches décoratives, **icônes en caractère Unicode** (↗ → ➜ ✓ ☎… rendus en emoji sur iOS :
+  les remplacer par une icône SVG inline `currentColor`, jamais les garder ; une flèche de CTA ou de lien externe utile
+  reste, en SVG — décision du porteur du 30/12/2026), dégradés de texte, lueurs et halos colorés, ombres dures décoratives,
   rebonds (easing), boucles infinies (bandeau défilant, rotation, pulsation : fixer ou limiter, bouton pause si > 5 s),
   mot unique coloré dans un titre (sauf signature déclarée), pastilles ou badges décoratifs, cartes identiques d'un
   **petit** bloc (3-4 cartes) passées en liste typographique.
 - **Faux contenu** : fausses sections d'avis, statistiques ou promesses sans système derrière (newsletter, désabonnement,
   formulaire qui n'envoie rien) : retirer ou étiqueter honnêtement.
 - **Qualité** : contrastes (survols compris), interlignage ≥ 1,3 hors titres display, texte ≥ 13 px, focus visible,
-  cibles 44 px, `prefers-reduced-motion`, débordements mobiles.
+  cibles 44 px, `prefers-reduced-motion`, débordements mobiles, **images recadrées et mise en page robustes à la largeur**
+  (`aspect-ratio` et `object-position` qui gardent le sujet à 390, 768 et 1280 px ; contrôle 390 → 800 → 390 px sans
+  débordement ; pas de `overflow-x: hidden` sur `html`/`body` pour masquer un débordement — iOS le révèle au dézoom).
 
 ## Méthode
 1. Mesure avant : `DO_NOT_TRACK=1 scripts/q.sh imp-<slug>-<v>-avant npx -y -p impeccable@4.13.20 impeccable detect --json --no-config dist/<slug>/<v>/`

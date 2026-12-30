@@ -4,7 +4,7 @@ Lis `commun.md`, la section C de `regles.md`, puis `ETAT.md` et `QA-build.md` du
 
 1. **QA de `section-layout-systems`** : la liste des motifs rendus doit correspondre au plan.
 2. **QA de `design-imagery-photography`** : ratios, point focal à 390 et à 1440, voile sous le texte, aucune image agrandie.
-3. **Contrôle R1 à R20** (section C de `regles.md`), avec des mesures par script Playwright hors dépôt :
+3. **Contrôle R1 à R22** (section C de `regles.md`), avec des mesures par script Playwright hors dépôt :
    - boîtes et vides du premier écran ;
    - rapport naturalWidth / largeur affichée ;
    - tailles et contrastes ;

@@ -21,7 +21,7 @@ Lis d'abord `commun.md` et `regles.md`, puis `outils.md`. Installe les skills du
    - les implementation principles ;
    - la palette tirée du lieu, avec le fichier photo (R9) ;
    - les deux voix typographiques (R8) ;
-   - R1 à R20 dans « Do's and Don'ts » ;
+   - R1 à R22 dans « Do's and Don'ts » ;
    - les **composants nommés du système de l'objet**, au moins 3, et sur quelles pages ils apparaissent (R1) ;
    - la section « Outils raw-skills » (3 à 6 outils retenus, une raison par outil retenu ou écarté).
 4. **Plan de sections**, avec `section-layout-systems` : `PLAN-SECTIONS.md`.

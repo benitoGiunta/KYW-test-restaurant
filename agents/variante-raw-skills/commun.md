@@ -43,7 +43,7 @@ Contraintes :
 - **Jamais** `pnpm-lock.yaml` dans un commit.
 
 ## Le harnais (tout est dans ce dossier)
-- `agents/variante-raw-skills/regles.md` : le socle **R1 à R20**, obligatoire, et le **contrôle** (section C). En cas de conflit, il prime sur tout le reste.
+- `agents/variante-raw-skills/regles.md` : le socle **R1 à R22**, obligatoire, et le **contrôle** (section C). En cas de conflit, il prime sur tout le reste.
 - `agents/variante-raw-skills/outils.md` : la boîte à outils O1 à O12. Choisis-en 3 à 6, et justifie chaque outil retenu ou écarté.
 - `agents/variante-raw-skills/skills/` : skills figées, avec leurs licences.
   - `website-art-direction` : direction ancrée dans le lieu.
@@ -60,7 +60,7 @@ Contraintes :
 
 ## Fichiers à tenir dans `sites/<slug>-raw-skills/`
 - `DIRECTION.md` : audit, 3 directions, choix motivé, objet directeur avec son fichier photo.
-- `DESIGN.md` : implementation principles, palette du lieu, R1 à R20 dans « Do's and Don'ts », composants de l'objet (R1), « Outils raw-skills ».
+- `DESIGN.md` : implementation principles, palette du lieu, R1 à R22 dans « Do's and Don'ts », composants de l'objet (R1), « Outils raw-skills ».
 - `PLAN-SECTIONS.md` : pour chaque section, la forme du contenu et le motif.
-- `CONTROLE.md` : tableau R1 à R20 (tenu ou échec, avec preuve), relecture R20.
+- `CONTROLE.md` : tableau R1 à R22 (tenu ou échec, avec preuve), relecture R20.
 - `ETAT.md` : fait, reste, décisions.

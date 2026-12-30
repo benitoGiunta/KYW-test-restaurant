@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: 'Lancer avec args = { slug, phase? } pour un restaurant présent dans data/restaurants.json (mode d emploi : agents/production/)',
   phases: [
     { title: 'Recherche', detail: 'dossier client complet (site actuel, photos, faits)' },
-    { title: 'Construction', detail: '3 agents courts par variante : structure, motion, QA (raw-skills : direction du lieu, mouvement signé, contrôle R1-R20)' },
+    { title: 'Construction', detail: '3 agents courts par variante : structure, motion, QA (raw-skills : direction du lieu, mouvement signé, contrôle R1-R22)' },
     { title: 'Captures', detail: 'shoot + audit par Haiku, résumé QA-<étape>.md' },
     { title: 'Revue', detail: 'texte + fonctionnel, par variante' },
     { title: 'Révision', detail: 'corrections ciblées puis re-revue' },
