@@ -15,12 +15,11 @@
 - **R16** : l'en-tête sticky porte le logo réel et le bouton « Appeler », qui fait office de CTA collant en mobile. Le numéro en grand n'apparaît qu'une fois (infos).
 - Build `scripts/q.sh mon-epi-raw-skills-build node scripts/build-site.mjs sites/mon-epi-raw-skills` OK (5 pages), puis `verifier-livraison.mjs` OK.
 
-## Reste (phase 3)
-- QA navigateur complète (agent captures), R3, R4, R5, R18 mesurés, CONTROLE.md (tableau R1-R20), relecture R20, `pnpm index`.
-- À regarder sur les captures :
-  - la scène d'accueil à 1440 : « four » du h1 chevauche la photo, ce qui est voulu, mais il faut vérifier sa lisibilité ;
-  - les pages intérieures en mobile : le CTA de fin est bas, le bouton « Appeler » de l'en-tête sert d'action du premier écran.
-- La braise qui suit la souris est discrète : on peut l'accentuer si le jury ne la voit pas.
+## Phase 3 (construction-3)
+- QA faite, voir CONTROLE.md et RAPPORT.md ; build final et R19 OK.
+
+## Reste
+- R2 (ouvertures carte et infos proches), R22 séquence 390-800-390 non rejouée.
 
 ## Décisions et hypothèses
 - Transition entre documents native (sans ClientRouter d'Astro) : elle n'ajoute pas de JS, et les navigateurs sans support naviguent normalement.
