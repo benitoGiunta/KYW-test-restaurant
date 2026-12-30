@@ -1,0 +1,1 @@
+- 30/12/2026 (recherche-client) : Wanderlog (page /place/details/…) donne la note et le nombre d'avis Google sans connexion (3,8/197 ici), utile quand Google et Tripadvisor sont inaccessibles ; pas de texte d'avis.
