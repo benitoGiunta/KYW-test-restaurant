@@ -8,6 +8,8 @@ import { horaires, tel, telHref, email, adresse, adresseLigne, osm, reseaux } fr
 import banquettes from '../assets/photos/02-salle-banquettes.jpg';
 import fenetre from '../assets/photos/03-salle-fenetre.jpg';
 const initiales = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', vendredi: 'Ven', samedi: 'Sam', dimanche: 'Dim' };
+// chaque heure reste entière : seul retour à la ligne possible, après le tiret
+const heures = (t) => t.replace(/ /g, '\u00a0').replace('–\u00a0', '– ');
 ---
 <Base titre="Venir et réserver · Les Terrasses du Prince, Gembloux" description="Horaires de la cuisine, adresse avenue des Combattants à Gembloux, téléphone et réservation en ligne." og="infos" page="infos">
   <section class="infos-tete" aria-labelledby="titre-infos">
@@ -15,7 +17,6 @@ const initiales = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', v
       <Photo src={banquettes} alt="Banquettes cognac et chaises en velours le long des fenêtres" sizes="(max-width: 767px) 100vw, 42vw" pos="45% 60%" prioritaire />
     </div>
     <div class="infos-tete__texte">
-      <p class="surtitre">{adresse.commune}, avenue des Combattants</p>
       <h1 id="titre-infos" class="titre-page">Venir, réserver</h1>
       <p class="chapeau">Réservez en ligne, ou appelez la salle.</p>
       <a class="telephone" href={telHref}><span class="sr">Téléphone : </span>{tel}</a>
@@ -33,8 +34,8 @@ const initiales = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', v
         {horaires.map((j) => (
           <tr>
             <th scope="row"><abbr title={j.jour}>{initiales[j.jour]}</abbr><span class="horaires__jour">{j.jour}</span></th>
-            <td class:list={[{ ferme: !j.midi }]}>{j.midi ?? 'Fermé'}</td>
-            <td class:list={[{ ferme: !j.soir }]}>{j.soir ?? 'Fermé'}</td>
+            <td class:list={[{ ferme: !j.midi }]}>{j.midi ? heures(j.midi) : 'Fermé'}</td>
+            <td class:list={[{ ferme: !j.soir }]}>{j.soir ? heures(j.soir) : 'Fermé'}</td>
           </tr>
         ))}
       </tbody>
