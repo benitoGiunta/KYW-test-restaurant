@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import ArcheMasque from '../components/ArcheMasque.astro';
+import Pointe from '../components/Pointe.astro';
+import Num from '../components/Num.astro';
+import Reserver from '../components/Reserver.astro';
+import { rubriques, matrice, vedette, menus, prix, nbPlats } from '../data/site';
+const piment = (n: number) => (n === 2 ? 'très relevé' : n === 1 ? 'relevé' : '');
+const alts: Record<string, string> = { '13-plat-potage': 'Potage dans un bol, coriandre', '08-plat-rouleaux': 'Rouleaux croustillants sur assiette sombre', '12-plat-scampis-legumes': 'Scampis sautés aux légumes et basilic' };
+---
+<Base titre="La carte · Ko Lanta, Wépion" description={`La carte de Ko Lanta à Wépion : ${nbPlats} plats numérotés, potages, entrées, currys massaman, rouge et vert, pad thaï, menus A et B.`} og="carte" page="carte">
+  <section class="tete tete--carte">
+    <div class="tete__texte">
+      <p class="label">La carte</p>
+      <h1 class="titre-xl">{nbPlats} numéros, du Tom Yum au homard</h1>
+      <p class="chapeau">Chaque plat garde son numéro. Les currys et les sautés se choisissent par préparation, puis par viande ou scampi.</p>
+    </div>
+    <ArcheMasque class="tete__arche tete__arche--petite" photo="14-plat-saute-boeuf" alt="Sauté de viande et légumes, fleur comestible, thé glacé" widths={[480, 960, 1440]} sizes="(max-width: 767px) 60vw, 360px" focal="50% 70%" prio />
+  </section>
+
+  <nav class="index" aria-label="Rubriques de la carte">
+    <ul>
+      {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      <li><a href="#menus">Menus</a></li>
+    </ul>
+  </nav>
+
+  <section class="vedette" aria-labelledby="vedette-titre">
+    <div class="plaque plaque--large">
+      <Num n={vedette.num} />
+      <h2 id="vedette-titre" class="vedette__nom">{vedette.nom}</h2>
+      <p class="vedette__desc">{vedette.description}</p>
+      <p class="vedette__prix">{prix(vedette.prix)}</p>
+    </div>
+  </section>
+
+  {rubriques.map((r) => r.matrice ? (
+    <section id={r.id} class="rubrique rubrique--matrice" aria-labelledby={`${r.id}-t`}>
+      <h2 id={`${r.id}-t`} class="titre-lg">{r.titre}</h2>
+      <p class="rubrique__note">Une préparation, puis le choix : poulet, bœuf, scampi ou canard.</p>
+      <div class="matrice" role="table" aria-label="Currys et sautés : prix par préparation et par viande">
+        <div class="matrice__ligne matrice__entete" role="row">
+          <span role="columnheader">Préparation</span>
+          {matrice.proteines.map((p) => <span role="columnheader">{p}</span>)}
+        </div>
+        {matrice.lignes.map((l) => (
+          <div class="matrice__ligne" role="row">
+            <span class="matrice__prep" role="rowheader"><span class="matrice__nom">{l.prep}</span>{l.description && <span class="matrice__desc">{l.description}</span>}{l.piment > 0 && <span class="piment">{piment(l.piment)}</span>}</span>
+            {l.cases.map((c, i) => c ? (
+              <span class="matrice__case" role="cell"><span class="matrice__prot">{matrice.proteines[i]}</span><Num n={c.num} /><span class="matrice__prix">{prix(c.prix)}</span></span>
+            ) : (
+              <span class="matrice__case matrice__case--vide" role="cell"><span class="sr">Non proposé</span></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  ) : (
+    <section id={r.id} class:list={['rubrique', { 'rubrique--photo': r.photo }]} aria-labelledby={`${r.id}-t`}>
+      {r.photo && <ArcheMasque class="rubrique__arche" photo={r.photo} alt={alts[r.photo]} widths={[320, 667]} sizes="220px" contour={false} />}
+      <div class="rubrique__corps">
+        <h2 id={`${r.id}-t`} class="titre-lg">{r.titre}</h2>
+        <ul class="plats">
+          {r.plats.map((p) => (
+            <li class="plat"><Num n={p.num} /><span class="plat__nom">{p.nom}</span><span class="plat__prix">{prix(p.prix)}</span>{(p.description || p.piment > 0) && <span class="plat__desc">{p.description}{p.piment > 0 && <span class="piment">{piment(p.piment)}</span>}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section id="menus" class="menus" aria-labelledby="menus-t">
+    <Pointe />
+    <h2 id="menus-t" class="titre-lg">Les menus</h2>
+    <div class="plaques__rang">
+      {menus.map((m) => (
+        <div class="plaque">
+          <p class="plaque__nom">{m.nom}</p>
+          <p class="plaque__prix">{prix(m.prix)}</p>
+          <ol class="plaque__liste">{m.services.map((s) => <li>{s}</li>)}</ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="fin">
+    <p class="fin__phrase">Une envie précise pour ce soir ? Le plus simple est d'appeler.</p>
+    <Reserver />
+  </section>
+</Base>

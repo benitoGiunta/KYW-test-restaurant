@@ -1,0 +1,16 @@
+---
+// Composant R1 « Arche-masque » : photo taillée dans la silhouette de l'arche, liseré d'or décalé.
+import { Picture } from 'astro:assets';
+import { ARCHE } from './arche';
+interface Props { photo: string; alt: string; widths: number[]; sizes: string; focal?: string; prio?: boolean; class?: string; contour?: boolean }
+const { photo, alt, widths, sizes, focal = '50% 50%', prio = false, class: cls = '', contour = true } = Astro.props;
+const imgs = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.webp', { eager: true });
+const src = imgs[`../assets/photos/${photo}.webp`]?.default;
+if (!src) throw new Error(`photo absente : ${photo}`);
+const w = widths.filter((x) => x <= src.width);
+---
+<figure class:list={['arche', cls]}>
+  {contour && <svg class="arche__contour" viewBox="-3 -3 106 126" preserveAspectRatio="none" aria-hidden="true"><path d={ARCHE} vector-effect="non-scaling-stroke" /></svg>}
+  <Picture class="arche__img" src={src} alt={alt} widths={w} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp" loading={prio ? 'eager' : 'lazy'} fetchpriority={prio ? 'high' : 'auto'} style={`object-position:${focal}`} />
+  <slot />
+</figure>

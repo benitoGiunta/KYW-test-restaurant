@@ -10,7 +10,7 @@ Recherche du 30/11/2026. Source principale : site kolanta.be (capture du jour). 
 - Titre `<title>` « Ko Lanta » ; description « Restaurant Thaïlandais Asian Fusion ».
 
 ## Photos
-16 photos exploitables dans `photos/` (source : kolanta.be/images/), détail dans `photos/index.json`. 4 photos de salle, 1 façade, 2 enseignes, 9 plats. Les photos de la carte (stock) ne sont pas reprises. Pas de logo isolé (seulement l'enseigne dorée sur ko7.jpg).
+16 photos exploitables dans `photos/` (source : kolanta.be/images/), détail dans `photos/index.json`. 4 photos de salle, 1 façade, 2 enseignes, 9 plats (dont 16-plat-soupe-rouge, bannière du slider au style différent : probablement une image de banque, à confirmer ; illustration seulement). Les photos de la carte (stock) ne sont pas reprises. Pas de logo isolé (seulement l'enseigne dorée sur ko7.jpg).
 
 ## Identité
 - Nom : Ko Lanta (enseigne), BCE 0476431534 (TVA BE0476431534 sur contact.php). Baseline : « Restaurant Thaïlandais • Asian Fusion » (site).
@@ -22,7 +22,7 @@ Recherche du 30/11/2026. Source principale : site kolanta.be (capture du jour). 
 Voir `donnees.json` (56 plats numérotés 1 à 53a, 2 menus). Fourchette : potages 9,90-10,90 ; entrées 9,90-16,90 ; plats poulet 18,90, boeuf et scampi 20,90, canard 22,90-24,90 ; fruits de mer 26,90-30,00 ; végétarien 12,90-16,90. Menu A 38,90, Menu B 49,90 (carte et dépliant). Riz blanc servi avec tous les plats ; piment signalé (1 ou 2 piments) ; homard sur réservation 24 h, 2 personnes minimum. Boissons et desserts : inconnus. Plats à emporter : oui (menu à emporter sur le site).
 
 ## Pratique
-Tél. 081/13 88 53. Horaires : tous les jours 12h00-14h30 et 18h30-22h30, fermé le mardi (site et dépliant). Réservation par téléphone uniquement (site). E-mail : inconnu. Parking, transports : inconnus (parking du club nautique mentionné sur un panneau de rue, à confirmer). Langues : français.
+Tél. 081/13 88 53. Horaires : tous les jours 12h00-14h30 et 18h30-22h30, fermé le mardi (site et dépliant). Réservation par téléphone uniquement (site). E-mail : inconnu. GPS : 50.42967, 4.86640 (Nominatim, adresse Chaussée de Dinant 717, 30/12/2026). Parking, transports : inconnus ; le panneau visible sur 06-enseigne indique un parking « strictement réservé aux membres du R.Y.C.S.M. », ne pas l'annoncer aux clients. Langues : français.
 
 ## Réputation
 Google : inconnu (non affiché par le site). Recherche web du 30/11 : Tripadvisor environ 4,6/5 sur 12 à 15 avis, un avis à 3/5 (cuisine jugée « plus chinoise que thaïe », glutamate, vapeurs pas maison), le reste positif (accueil, service, entrées) ; Nonoresto 9/10 sur 210 avis, petite salle d'une trentaine de couverts. Tout est à confirmer (pages non ouvertes, paraphrase d'un moteur). Aucun extrait cité tel quel.
@@ -34,10 +34,14 @@ Facebook (profil id 61562111467408, « Restaurant Ko Lanta »), Instagram restau
 Aucune trouvée. Récompenses : aucune.
 
 ## Concurrence
-Non recherchée faute de source fiable dans le budget : inconnue.
+Recherche web du 30/12/2026, segment thaï à Namur (annuaires, à confirmer) :
+- Mekong (Jambes/Namur) : restaurant thaï, curry rouge salué (wanderlog.com).
+- Sawasdee (chaussée de Liège 403, Jambes) : cuisine thaïe ; fiche Petit Futé marquée « Fermé » en 2025 (à confirmer).
+- Gecko (rue de la Halle, Namur centre) : restauration rapide thaïe et fusion.
+Voisin à Wépion, autre segment : Chez Chen, chinois (guide.michelin.com).
 
 ## Ce qui manque
-Note Google, GPS, e-mail, année exacte, équipe, boissons et desserts, allergènes, concurrents.
+Note Google, e-mail, année exacte, équipe, boissons et desserts, allergènes.
 
 ## Matière à site
 1. Ko Lanta est un restaurant thaïlandais Asian fusion installé chaussée de Dinant 717 à Wépion.
@@ -51,4 +55,4 @@ Note Google, GPS, e-mail, année exacte, équipe, boissons et desserts, allergè
 9. Des plats à emporter sont à venir chercher sur place.
 10. Les réservations se font par téléphone au 081/13 88 53.
 
-Trous à combler avec des données fictives marquées : avis, boissons, desserts, équipe, GPS, e-mail.
+Trous à combler avec des données fictives marquées : avis, boissons, desserts, équipe, e-mail.

@@ -1,25 +1,32 @@
-# ETAT — royal-snail-raw-skills · phase 1 sur 3 (30/12/2026)
+# ETAT — royal-snail-raw-skills · phase 3 sur 3 (30/12/2026)
 
-## Fait
-- Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules) ; socle D téléchargé (Refero, design.md, web-typography, skills d'Emil Kowalski).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur des objets réels (ouverture ronde, spirale de l'écu, comptoir doré), élimination du comptoir (générique), choix **L'Oculus** (photo 03-table-salle.jpg, aussi 05).
-- `DESIGN.md` : lint `@google/design.md` = 0 erreur (3 avertissements « couleur non référencée par un composant », sans effet) ; export css-vars → `src/styles/tokens.css`. Contient implementation principles, palette avec fichiers photo, deux voix (Cormorant Garamond / Instrument Sans), table photo → emplacement, 4 composants R1 (Oculus, Arc d'embrasure, Lunette, Mur percé), R1–R22 en Do's and Don'ts, « Outils raw-skills » (retenus O2, O6, O7, O8, O12 ; écartés avec raison).
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page (★).
-- Pages statiques : accueil, carte, la-table, infos, 404. Données importées de `donnees.json` dans `src/site.ts`.
-- Polices auto-hébergées, sous-ensemble latin par pyftsubset (variables, 50,8 Ko au total), préchargées.
-- og:image 1200×630 composées (oculus), favicon.svg/.ico, apple-touch-icon, JSON-LD Restaurant (champs sûrs), canonical, noindex.
-- Build OK (`scripts/q.sh royal-snail-raw-skills-build node scripts/build-site.mjs sites/royal-snail-raw-skills`) ; `verifier-livraison.mjs` : OK R19 (+ R21 glyphes, mentions de méthode, mention KYW unique, un h1). 19 prix sur 19 sur la carte ; numéro en grand une seule fois (infos).
+## Fait en phase 1
+- Skills du harnais et socle D installés ; `DIRECTION.md` (choix **L'Oculus**, photo 03-table-salle.jpg) ; `DESIGN.md` (lint 0 erreur, export `src/styles/tokens.css`, 4 composants R1 : Oculus, Arc d'embrasure, Lunette, Mur percé ; R1–R22 ; outils O2, O6, O7, O8, O12) ; `PLAN-SECTIONS.md`.
+- Pages accueil, carte, la-table, infos, 404 ; polices woff2 50,8 Ko ; og 1200×630, favicons, JSON-LD, canonical, noindex ; `verifier-livraison.mjs`.
 
-## Reste (phases 2 et 3)
-- Mouvement R10 : iris d'ouverture de l'oculus, révélation de l'arc au défilement, interaction signature (lunettes), view-transition `oculus` partagé, reduced-motion.
-- Contrôle section C (captures 1440/390, R3 boîtes du premier écran, R4 taille du h1 ≥ 88 px, R5 naturalWidth, R17 héros mobile 390×844, R22 largeurs 390/768/1280) ; `CONTROLE.md` à écrire (non fait en phase 1, aucun navigateur).
-- Points à vérifier en capture : hauteur de la scène d'accueil à 1440×900 (oculus `min(58vw, 820px, 100svh-110px)`), chevauchement h1/oculus, en-tête mobile sur deux lignes, arc `.arc-haut` des menus, index collant de la carte en mobile (débordement horizontal contenu dans `.carte__index`).
-- `pnpm index` non lancé (dist/index.html partagé, laissé à la session mère).
+## Fait en phase 2
+- **R10 mouvement** (`src/styles/motion.css` + script inline en fin de `src/layouts/Base.astro`, détail dans DESIGN.md § Motion) :
+  entrée en iris de l'oculus + texte décalé ; révélation au défilement (`[data-iris]`, `[data-monte]`, arc qui s'élargit, une fois par IntersectionObserver) ;
+  signature « regarder par l'ouverture » (photo qui glisse dans l'oculus selon pointeur et défilement) ;
+  transition de page cross-document `@view-transition` avec élément partagé `oculus` (600 ms, racine sortie 220 ms puis entrée dès 200 ms, en-tête fixe) ; arrivée par transition = pas d'iris en double (`pagereveal` → `html.vt-arrivee`).
+- **Survols** : 70 liens mesurés sur 4 pages, 0 lien sous 2 propriétés (Playwright, getComputedStyle avant/après). Pied KYW non touché. Nav : page courante soulignée 1 px, survol 2 px + montée.
+- **Reduced motion** : 0 animation, 0 élément caché sur 4 pages. **Sans JS** : rien n'est masqué (les 17 animations CSS d'entrée finissent visibles).
+- **R17** à 390×844 : accueil = logo + nav, oculus 144–378, h1 bas 598, CTA « Réserver une table » bas 800 (< 844) ; pages intérieures : h1 ≤ 609, CTA d'en-tête toujours visible.
+- **R4** : h1 accueil 90,7 px à 1440 (réduit de 126 px pour ne plus passer sur l'embrasure noire, illisible).
+- **R22** : scrollWidth = largeur à 390/768/1280 sur les 5 pages et 390 → 800 → 390. Seul « dépassement » : `.citation__trou` (la-table), volontairement coupé par `overflow: hidden` de la section.
+- Build OK ; `verifier-livraison.mjs` : OK R19. Numéro en grand une seule fois (infos), inchangé.
+
+## Fait en phase 3
+- QA et corrections (RAPPORT.md, CONTROLE.md), build final OK.
+
+## Reste
+- `pnpm index` et publication : session mère. Valider horaires et adresse avec la maison.
 
 ## Décisions et hypothèses
-- Adresse : n° 23 (valeur de donnees.json ; le 22 du site n'est pas repris). Horaires : ceux retenus dans donnees.json, sans statut « ouvert » (R14).
-- Aucune note d'avis affichée (notes marquées incertaines) ; Guide Michelin repris en grande citation (texte de `presse[0].titre`), sans mention d'étoile.
-- Aucune photo de plat : stratégie R7 « système typographique fort ». Photos hôtel (chambres, wellness, séminaire) et doublon 12 écartés.
-- Logo source 222 px : en-tête = emblème blanc 13 dans une lunette noire + nom en HTML.
-- « Signature de la maison » = plats listés dans `specialites`.
-- Le JPG de repli des `<picture>` est remplacé par WebP (`fallbackFormat`) pour tenir « AVIF/WebP seulement ».
+- Restaurant gastronomique (réservation, pas de commande) : pas de CTA collant mobile ; le bouton « Réserver » de l'en-tête sticky en tient lieu.
+- Transition sans Astro ClientRouter (aucun JS de routage) : `@view-transition` natif, placé sous `prefers-reduced-motion: no-preference`.
+- Phase 1 : adresse n° 23, aucune note d'avis, Michelin en citation sans étoile, stratégie R7 typographique, fallback WebP.
+
+## Pièges
+- La photo d'un oculus porte une animation CSS `recul` en `backwards` (pas `both`) : sinon l'animation finie écrase la transform posée par JS.
+- Mesures : `/tmp/…/rs2-mesure.mjs` (scratchpad, non commité) importe serve/launch de `.claude/skills/jury/scripts/`.
