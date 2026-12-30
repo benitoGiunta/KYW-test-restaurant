@@ -1,0 +1,82 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marque from '../components/Marque.astro';
+import Joint from '../components/Joint.astro';
+import Moellon from '../components/Moellon.astro';
+import { marque, telLien, formules, carte, enSuite } from '../site';
+import poisson from '../assets/06-plat-poisson.jpg';
+import bouchees from '../assets/07-bouchees-aperitif.jpg';
+import dessert from '../assets/10-resto-dessert.jpg';
+import salon from '../assets/17-duplex-salon-cheminee.jpg';
+const photos: Record<number, { src: any; alt: string }> = {
+  1: { src: bouchees, alt: 'Bouchées apéritives et verres de cocktail' },
+  5: { src: dessert, alt: 'Dessert aux fraises sur une assiette blanche' },
+};
+---
+<Base page="carte" title={`La carte du mois · ${marque}, NE5T Namur`} description="Le menu de décembre d’Intuition : formules en 3 ou 4 services, lunch carte blanche, Saint-Jacques crue, bar de ligne, volaille fermière et ris de veau.">
+  <section class="ouverture-c">
+    <div class="ouverture-c__photo">
+      <Picture src={poisson} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="(max-width: 767px) 100vw, 80vw" alt="Poisson blanc, coquillages et légumes dans un bol sombre" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="ouverture-c__linteau">
+      <Marque n={1} label="Menu de décembre" />
+      <h1 class="titre-page">La carte du mois</h1>
+      <p class="chapeau">Elle suit les saisons et les arrivages, et change chaque mois. Vous choisissez le nombre de services, la cuisine compose.</p>
+    </div>
+  </section>
+
+  <section class="vedette-c" aria-labelledby="t-formules">
+    <h2 id="t-formules" class="sr">Les formules</h2>
+    <div class="appareil appareil--vedette">
+      {formules.map((f, i) => (
+        <Moellon ton={i === 0 ? 'ambre' : 'pierre'} forme={(i % 3 + 1) as 1 | 2 | 3} class="vedette-c__f">
+          <h3 class="formule__nom">{f.nom}</h3>
+          <p class="formule__prix">{f.prix}</p>
+          <p class="formule__note">{f.note}</p>
+          {f.accord && <p class="formule__accord">{f.accord}</p>}
+        </Moellon>
+      ))}
+    </div>
+  </section>
+
+  <Joint de="creme" vers="pierre" />
+
+  <section class="pose" aria-labelledby="t-pose">
+    <div class="pose__tete">
+      <h2 id="t-pose" class="titre-section">Le menu, pierre après pierre</h2>
+      <p>Chaque service se pose sur le précédent. Les prix sont ceux des formules ci-dessus, sauf mention.</p>
+    </div>
+    <ol class="pose__assises">
+      {carte.map((c) => (
+        <li class:list={['assise', photos[c.numero] && 'assise--photo']}>
+          <Marque n={c.numero} label={c.categorie} />
+          <ul class="assise__plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <p class="plat__ligne"><span class="plat__nom">{p.nom}</span>{p.prix && <span class="plat__prix">{p.prix}</span>}</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+          {photos[c.numero] && (
+            <figure class="assise__photo"><Picture src={photos[c.numero].src} formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 533]} sizes="(max-width: 767px) 50vw, 20vw" alt={photos[c.numero].alt} /></figure>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <Joint de="pierre" vers="creme" sens="b" />
+
+  {enSuite && (
+    <section class="suite-c" aria-labelledby="t-suite">
+      <figure class="suite-c__photo"><Picture src={salon} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1600]} sizes="(max-width: 767px) 100vw, 50vw" alt="Salon d’une suite, cheminée et canapé Chesterfield" /></figure>
+      <Moellon ton="creme" forme={3} class="suite-c__texte">
+        <h2 id="t-suite" class="titre-section">Le dîner monte dans votre suite</h2>
+        <p>Servi dans votre suite, moyennant un {enSuite.prix}. {enSuite.note}.</p>
+        <a class="bouton bouton--plein" href={telLien}>Réserver le dîner</a>
+      </Moellon>
+    </section>
+  )}
+</Base>

@@ -1,1 +1,1 @@
-- 2026-12-30 recherche-client : un dossier de recherche de plus de quelques semaines se vérifie contre le site en direct (ne5t : page restaurant refaite et menu du mois changé) ; les uploads en URL « //domaine » échappent à une regex « https:// ».
+- 30/12/2026 (ne5t, phase 1) : le budget de 40 réponses ne laisse pas la place de télécharger et lire les 5 skills du socle D en plus des 3 skills figées ; proposer de les préinstaller dans ~/.claude/skills par le workflow (ou d'en fournir un résumé d'une page) avant la phase 1.
