@@ -1,0 +1,132 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/07-logo-fond-clair.png';
+import Icone from '../components/Icone.astro';
+import LienExt from '../components/LienExt.astro';
+import { resto, jours, horairesLigne, emporter } from '../data.js';
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props { titre: string; description: string; page: string; }
+const { titre, description, page } = Astro.props;
+if (!titre || !description || !page) throw new Error(`Page sans titre, description ou clé : ${Astro.url.pathname}`);
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => `${base}${p}`;
+const site = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(`${base}og.jpg`, site).href;
+const nav = [
+  { cle: 'carte', href: u('carte/'), label: 'La carte' },
+  { cle: 'maison', href: u('maison/'), label: 'La maison' },
+  { cle: 'infos', href: u('infos/'), label: 'Horaires et accès' },
+];
+const dayMap = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const ouverts = jours.filter((j) => !j.ferme);
+const hours = [];
+for (const j of ouverts) for (const c of j.creneaux) {
+  const [o, f] = c.replace(/\u00a0/g, ' ').split('–').map((h) => { const m = h.match(/(\d+) h(?: (\d+))?/); return `${m[1].padStart(2, '0')}:${m[2] || '00'}`; });
+  hours.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[j.jour], opens: o, closes: f });
+}
+const restaurantLd = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, site).href,
+  image: ogImage, telephone: resto.telIntl, email: resto.email, servesCuisine: 'Chinoise', acceptsReservations: true, menu: new URL(`${base}carte/`, site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${resto.adresse.rue} ${resto.adresse.numero}`, postalCode: resto.adresse.cp, addressLocality: resto.adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon },
+  openingHoursSpecification: hours, sameAs: [resto.facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={resto.nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="La Chine, restaurant chinois à Namur : canard laqué à l’orange sur le plateau rouge" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#24150F" />
+  <link rel="icon" href={u('favicon.png')} type="image/png" sizes="48x48" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="preload" href={u('fonts/affiche-900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/switzer-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/switzer-600-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Affiche";src:url(${u('fonts/affiche-900-normal.woff2')}) format("woff2");font-weight:900;font-display:swap}
+    @font-face{font-family:"Switzer";src:url(${u('fonts/switzer-400-normal.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Switzer";src:url(${u('fonts/switzer-600-normal.woff2')}) format("woff2");font-weight:600;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(restaurantLd)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in">
+      <a class="marque" href={u()}>
+        <Image class="marque__logo" src={logo} width={46} height={48} widths={[46, 92]} sizes="46px" alt="" loading="eager" />
+        <span class="marque__nom">La Chine<span class="sr">, accueil</span></span>
+      </a>
+      <nav class="nav" aria-label="Pages">
+        <ul>
+          {nav.map((n) => <li><a class="nav__lien" href={n.href} aria-current={page === n.cle ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="commande commande--tel" href={resto.telLien}><Icone nom="tel" /><span class="commande__txt">Appeler</span></a>
+      <details class="menu">
+        <summary class="commande">Menu</summary>
+        <ul class="menu__liste">
+          <li><a class="nav__lien" href={u()}>Accueil</a></li>
+          {nav.map((n) => <li><a class="nav__lien" href={n.href} aria-current={page === n.cle ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </details>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied rebord rebord--brun" aria-label="Le restaurant">
+    <div class="pied__in wrap">
+      <div class="pied__marque">
+        <p class="pied__nom">La Chine</p>
+        <p>Restaurant chinois de la {resto.famille}, à Namur.</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Adresse</p>
+        <p>{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</p>
+        <p><LienExt href={resto.itineraire}>Itinéraire</LienExt></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Horaires</p>
+        <p>{horairesLigne}.</p>
+        {page !== 'infos' && <p><a class="lien" href={u('infos/')}>Le détail par jour</a></p>}
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Réserver</p>
+        <p><a class="lien lien--tel" href={resto.telLien}>{resto.telAffiche}</a></p>
+        <p>{emporter}.</p>
+        <LienExt class="bouton bouton--clair" href={resto.reservationUrl}>Réserver en ligne</LienExt>
+      </div>
+      <nav class="pied__pages" aria-label="Pages du site">
+        <a class="lien" href={u()}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+        <LienExt href={resto.facebook}>Facebook</LienExt>
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>

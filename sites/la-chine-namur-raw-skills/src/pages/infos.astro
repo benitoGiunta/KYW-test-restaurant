@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Couronne from '../components/Couronne.astro';
+import Jeton from '../components/Jeton.astro';
+import LienExt from '../components/LienExt.astro';
+import { Picture } from 'astro:assets';
+import facade from '../assets/photos/01-facade.jpg';
+import { resto, jours, emporter } from '../data.js';
+import { angle } from '../angle.js';
+const type = jours.find((j) => j.jour === 'lundi');
+const tard = jours.find((j) => j.jour === 'vendredi');
+---
+<Base page="infos" titre="Horaires et accès · La Chine, chaussée de Louvain 165 à Namur" description="Horaires du restaurant La Chine à Namur (fermé le mercredi sauf jour férié), adresse chaussée de Louvain 165, réservation par téléphone au 081 41 47 88 ou en ligne.">
+  <section class="wrap infos-tete ouverture" aria-labelledby="titre-infos">
+    <div>
+      <p class="etiquette">Horaires et accès</p>
+      <h1 id="titre-infos" class="titre">Chaussée de Louvain 165, à Namur</h1>
+      <p class="chapeau">{resto.adresse.cp} {resto.adresse.commune}. Midi et soir, sauf le mercredi.</p>
+    </div>
+    <figure class="infos-tete__img rebord-img rebord-img--g">
+      <Picture src={facade} alt="Façade du restaurant : maison blanche à toit d’ardoise, enseigne « Restaurant La Chine » et caractères chinois" widths={[640, 1024, 1536]} sizes="(max-width: 60rem) 100vw, 42rem" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="section rebord fond-brun" aria-labelledby="titre-horaires">
+    <div class="wrap horaires">
+      <div class="cadran-h" aria-hidden="true">
+        <div class="cadran-h__disque"><p><span class="etiquette">Midi et soir</span><br />{type.creneaux.join(' · ')}</p></div>
+        <Couronne label="Jours de la semaine">
+          {jours.map((j, i) => <li class:list={{ ferme: j.ferme }} style={angle(i, 7, -90, 360)}><Jeton n={j.court} /></li>)}
+        </Couronne>
+      </div>
+      <div>
+        <h2 id="titre-horaires" class="titre">Les horaires, jour par jour</h2>
+        <table class="tableau" style="margin-top: 1.5rem">
+          <caption class="sr">Horaires d’ouverture de La Chine</caption>
+          <tbody>
+            {jours.map((j) => <tr data-jour={j.n}><th scope="row">{j.jour}</th><td>{j.ferme ? `Fermé, sauf jour férié` : j.creneaux.join(' et ')}</td></tr>)}
+          </tbody>
+        </table>
+        <p style="margin-top: 1rem">Le vendredi et le samedi, le service du soir se prolonge jusqu’à {tard.creneaux[1].split('–')[1]}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rebord nappe" aria-labelledby="titre-reserver">
+    <div class="wrap reserver">
+      <h2 id="titre-reserver" class="etiquette">Réserver une table</h2>
+      <a class="numero" href={resto.telLien}>{resto.telAffiche}</a>
+      <p class="chapeau">Par téléphone, ou par le formulaire de réservation du restaurant. À emporter : {emporter.replace(' à emporter', '')}.</p>
+      <div class="actions">
+        <LienExt class="bouton bouton--clair" href={resto.reservationUrl}>Formulaire de réservation</LienExt>
+        <a class="lien" href={`mailto:${resto.email}`}>{resto.email}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rebord" style="background: var(--papier)" aria-labelledby="titre-acces">
+    <div class="wrap acces">
+      <div class="plan" aria-hidden="true">
+        <svg viewBox="0 0 640 400" role="presentation">
+          <path d="M-20 300 C 160 260, 320 200, 660 90" fill="none" stroke="#24150f" stroke-width="34" stroke-linecap="round" opacity=".12" />
+          <path d="M-20 300 C 160 260, 320 200, 660 90" fill="none" stroke="#24150f" stroke-width="2" stroke-dasharray="10 12" opacity=".45" />
+          <text x="60" y="250" font-family="Switzer, sans-serif" font-weight="600" font-size="18" letter-spacing="3" fill="#24150f" transform="rotate(-13 60 250)">CHAUSSÉE DE LOUVAIN</text>
+          <circle cx="400" cy="178" r="54" fill="#9e1b1f" />
+          <circle cx="400" cy="178" r="54" fill="none" stroke="#b9cfc6" stroke-width="8" opacity=".7" />
+          <text x="400" y="188" text-anchor="middle" font-family="Switzer, sans-serif" font-weight="600" font-size="28" fill="#efe4d6">165</text>
+        </svg>
+      </div>
+      <div class="appel">
+        <h2 id="titre-acces" class="titre">Venir au restaurant</h2>
+        <p>{resto.adresseLigne}.</p>
+        <LienExt class="bouton" href={resto.itineraire}>Itinéraire</LienExt>
+      </div>
+    </div>
+  </section>
+</Base>
