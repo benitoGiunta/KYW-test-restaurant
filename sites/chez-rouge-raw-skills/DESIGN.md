@@ -129,3 +129,15 @@ R7 : sans objet (photos de plats et du lieu disponibles).
 | O11 Une section par espace | écarté | pas de photo de la salle vide ni de la terrasse seule. |
 | O12 Index de carte enrichi | écarté | 14 lignes : R11 interdit la sous-navigation. |
 Skills du socle D (Refero, design.md lint/export, web-typography, Emil Kowalski) : non téléchargées dans cette session (refus du mode auto) ; règles de web-typography appliquées de métier (mesure 60–75 caractères, échelle, interlignage).
+
+## Motion (phase 2, R10)
+Tout l'état animé vit sous `html.motion` (posée par un script inline seulement hors `prefers-reduced-motion`) ; sans JS ou en reduced-motion, le site reste dans son état statique. Aucune boucle.
+| Mouvement | Forme | Fichier |
+|---|---|---|
+| Entrée (accueil) | la photo de façade se pose (translate + rotate −4° → 0, 0,9 s), surtitre / adresse / CTA montent en cascade (0,25 → 0,55 s), h1 monte sans fondu (LCP) | `site.css` (keyframes `poser-photo`, `monter`, `monter-net`) |
+| Entrée (pages intérieures, 404) | la photo ou l'assiette d'ouverture tombe sur la table (de 9° à son angle, courbe à rebond `--atterrit`) | `tomber` |
+| Révélation au défilement | chaque feuille, assiette, coupure, plan, photo, rubrique sous le pli arrive droite et se pose de biais (rotate 0 → angle du composant) ; double filet du titre de rubrique tracé | `src/scripts/mouvement.ts` (`data-pose` → `.posee`, IntersectionObserver) |
+| Signature « prendre la feuille » | souris : la feuille se redresse, se soulève (ombre longue) et suit la main (--rx/--ry ±2,5°) ; l'assiette tourne de 28° ; les lignes de plat glissent ; clavier : `:focus-within` redresse la feuille | `mouvement.ts`, `site.css` |
+| Transition de page | View Transitions entre documents ; élément partagé = h1 (`view-transition-name: titre`), en-tête fixe (`entete`) ; ancien titre s'efface en 0,2 s, nouveau apparaît de 0,25 à 0,55 s (aucune superposition) ; racine : sortie 0,25 s, entrée 0,2 → 0,55 s | `site.css` |
+| Survols | ≥ 2 propriétés de forme sur tous les liens : `.lien` épaisseur + décalage du soulignement, `.lien-nav` filet + montée, `.bouton` rayon + fond, logo rotation + échelle, `.numero` filet + montée | `site.css` |
+CTA : bouton plein « Réserver une table » dans l'ouverture de chaque page ; le bouton d'en-tête passe en contour (action secondaire) pour garder un seul CTA principal par écran.
