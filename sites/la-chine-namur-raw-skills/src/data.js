@@ -49,7 +49,7 @@ export const canards = familles.find((f) => f.nom === 'Canard').plats;
 export const menus = d.menus.map((m) => ({ ...m, partage: /min\. 2 couverts/.test(m.description || '') }));
 export const menuMin = Math.min(...menus.map((m) => m.prix));
 export const menuMax = Math.max(...menus.map((m) => m.prix));
-export const emporter = '-10 % à emporter, hors menus';
+export const emporter = '−10\u00a0% à emporter, hors menus';
 export const histoire = {
   namur: 2000,
   jemappes: 'années 80',
