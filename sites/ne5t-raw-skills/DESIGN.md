@@ -59,7 +59,7 @@ Trois fonds de section : crème, pierre, nuit. Matière : grain de pierre (bruit
 | Composant | Forme | Pages |
 |---|---|---|
 | **Moellon** | bloc à angles taillés irréguliers (`--taille-1/2/3`), numéroté en haut à droite | accueil (formules, appel), carte (formules, suite), maison (4 pierres), infos (privatisation), 404, pied |
-| **Marque de pose** | étiquette de section ; le cartouche « N° » est réservé à ce qui est ordonné (services du menu, 404) | toutes les pages, en tête de chaque section |
+| **Marque de pose** | catégorie de service et 404 (plus d’étiquette au-dessus des titres, passe anti-slop) ; le cartouche « N° » est réservé à ce qui est ordonné (services du menu, 404) | toutes les pages, en tête de chaque section |
 | **Appareil** | grille en assises décalées, joint de 6 à 10 px | accueil (scène « le mur », formules), carte (assises du menu), maison (chantier), infos (tableau des services en joints), pied |
 | **Joint de pose** | changement de section dessiné en créneaux de pierres décalées | toutes les pages sauf 404 |
 

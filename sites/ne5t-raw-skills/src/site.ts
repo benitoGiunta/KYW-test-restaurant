@@ -49,7 +49,7 @@ export const platsNommes = carte.flatMap((c) => c.plats).filter((p) => p.descrip
 
 // Maison (champ « histoire » et « equipe », reformulés sans note de méthode).
 export const histoire = {
-  ferme: 'Une ancienne ferme en carré qui surplombe la Meuse, à deux pas de la citadelle.',
+  ferme: 'La Maison Gersdorff, une ancienne ferme en carré, surplombe la Meuse à deux pas de la citadelle.',
   chantier: 'Près de dix ans de rénovations, pierre par pierre : certaines ont été numérotées pour être reposées à l’identique.',
   esprit: 'Benoît Gersdorff y voulait le service des palaces et l’accueil d’une maison de famille.',
   interieurs: 'Christine, son épouse, a imaginé les intérieurs avec l’architecte d’intérieur Pierre Brahy.',
