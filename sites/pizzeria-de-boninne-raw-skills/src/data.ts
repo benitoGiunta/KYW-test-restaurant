@@ -43,15 +43,17 @@ export const feries = 'Jours fériés : fermé le midi.';
 export const horairesLigne = `Mar.–sam. ${plages} · fermé dim. et lun.`;
 
 // Carte sur place (publiée par défaut, voir donnees.json « manques »).
-export type Plat = { nom: string; description: string; prix: string; nouveau: boolean };
+export type Plat = { nom: string; description: string; prix: string; nouveau: boolean; motCle?: string };
 export type Famille = { id: string; titre: string; note?: string; plats: Plat[] };
+// Softs et Bières forment une seule famille « Boissons » : huit familles, comme les huit parts de la roue.
+const boissons = ['Softs', 'Bières'];
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const titres: Record<string, { titre: string; note?: string }> = {
   'Salades (uniquement en été)': { titre: 'Salades', note: 'Uniquement en été' },
   'Pâtes (spaghetti ou rigatoni)': { titre: 'Pâtes', note: 'Spaghetti ou rigatoni' },
   'Enfants, suppléments et à-côtés': { titre: 'Enfants et à-côtés' },
 };
-export const familles: Famille[] = R.carte.map((c: any) => {
+const brutes: Famille[] = R.carte.map((c: any) => {
   const t = titres[c.categorie] ?? { titre: c.categorie };
   return {
     id: slug(t.titre),
@@ -68,6 +70,11 @@ export const familles: Famille[] = R.carte.map((c: any) => {
     }),
   };
 });
+const aBoire = brutes.filter((f) => boissons.includes(f.titre));
+export const familles: Famille[] = [
+  ...brutes.filter((f) => !boissons.includes(f.titre)),
+  { id: 'boissons', titre: 'Boissons', note: 'Softs et bières', plats: aBoire.flatMap((f) => f.plats.map((p) => ({ ...p, motCle: f.titre }))) },
+];
 export const nbPlats = familles.reduce((s, f) => s + f.plats.length, 0);
 export const trouve = (famille: string, plat: string): Plat => {
   const f = familles.find((x) => x.id === famille);

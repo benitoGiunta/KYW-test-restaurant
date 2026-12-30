@@ -183,3 +183,9 @@ Stratégie R7 (manque de photos) : **système typographique fort** (didone + par
 | O10 Pages intérieures en côte à côte | écarté | pas de photo pour les pages intérieures. |
 | O11 Une section par espace | écarté | aucun espace photographié. |
 | O12 Index de carte enrichi | **retenu** | 86 lignes en 10 familles : index en parts numérotées, collant. |
+
+## Révision 1 (30/12/2026)
+- Huit familles exactement : Softs et Bières forment « Boissons », la roue et l'index concordent.
+- Sous 520 px la roue devient une liste nommée en deux colonnes (cibles ≥ 48 px) : le cadran de chiffres seuls ne disait rien.
+- Sous 900 px le champ de recherche passe sous l'en-tête au défilement ; seules les familles restent collées.
+- La maison : la citation est remplacée par un bloc « four à bois » avec la photo existante en grand (532 px, légende « Photo illustrative ») ; les huit parts portent huit faits distincts.

@@ -1,4 +1,5 @@
 ---
+import { plier } from '../lib/plier';
 import Base from '../layouts/Base.astro';
 import Medaillon from '../components/Medaillon.astro';
 import Cartouche from '../components/Cartouche.astro';
@@ -13,15 +14,15 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim().replace
 <Base title="La carte · La Dolce Vita Boninne" description={`La carte sur place de La Dolce Vita à Boninne : ${nbPlats} plats et boissons, pizzas au feu de bois, pâtes, gratinés, viandes et salades d’été, avec leurs prix.`} page="carte">
   <section class="roue" aria-labelledby="titre">
     <div class="roue__texte">
-      <p class="etiquette">Carte sur place · {nbPlats} lignes</p>
+      <p class="etiquette">Carte sur place · {nbPlats} plats et boissons</p>
       <h1 id="titre" class="affiche affiche--carte vt-titre">La carte, part par part</h1>
-      <p class="chapeau">Neuf familles, des pizzas au feu de bois jusqu’aux bières. Ouvrez celle qui vous tente.</p>
+      <p class="chapeau">Huit familles, des pizzas au feu de bois jusqu’aux boissons. Ouvrez celle qui vous tente.</p>
     </div>
     <Medaillon taille={420} class="roue__med" transition="medaillon">
       <span class="roue__aiguille" aria-hidden="true"></span>
       <ol class="roue__parts">
-        {familles.slice(0, 8).map((f, i) => (
-          <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{i === 7 ? 'Boissons' : f.titre}</span></a></li>
+        {familles.map((f, i) => (
+          <li style={`--i:${i}`}><a href={`#${f.id}`}><span class="roue__num">{romains[i]}</span><span class="roue__nom">{f.titre}</span></a></li>
         ))}
       </ol>
     </Medaillon>
@@ -65,7 +66,7 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim().replace
         </summary>
         <ul class="famille__plats">
           {f.plats.map((p) => (
-            <li class="ligne" data-texte={`${p.nom} ${p.description}`.toLowerCase()}>
+            <li class="ligne" data-texte={plier(`${p.motCle ?? f.titre} ${p.nom} ${p.description}`)}>
               <h3 class="ligne__nom">{p.nom}{p.nouveau && <span class="nouveau">nouveau</span>}</h3>
               {p.description && <p class="ligne__desc">{p.description}</p>}
               {p.prix && <p class="ligne__prix">{p.prix}</p>}
@@ -96,13 +97,14 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim().replace
     <a class="bouton" href={telLien}>Appeler le {telAffiche} <Fragment set:html={FLECHE} /></a>
   </section>
   <script>
+    import { plier } from '../lib/plier';
     const boite = document.querySelector<HTMLElement>('[data-filtre]');
     const champ = document.querySelector<HTMLInputElement>('#filtre');
     const vide = document.querySelector<HTMLElement>('[data-vide]');
     if (boite && champ) {
       boite.hidden = false;
       champ.addEventListener('input', () => {
-        const q = champ.value.trim().toLowerCase();
+        const q = plier(champ.value.trim());
         let total = 0;
         document.querySelectorAll<HTMLDetailsElement>('.famille').forEach((f) => {
           let n = 0;
@@ -112,6 +114,13 @@ const supplements = creeTa[0].description.split(',').map((s) => s.trim().replace
           total += n;
         });
         if (vide) vide.hidden = total > 0;
+        // Résultats restés au-dessus de la fenêtre (saisie en bas de liste) : les ramener sous la barre collante.
+        const bloc = document.querySelector<HTMLElement>('.familles');
+        const barre = document.querySelector<HTMLElement>('.index');
+        if (bloc && barre) {
+          const ecart = bloc.getBoundingClientRect().top - barre.getBoundingClientRect().bottom;
+          if (ecart < 0) scrollBy({ top: ecart, behavior: 'instant' });
+        }
       });
     }
 
