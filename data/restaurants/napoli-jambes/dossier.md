@@ -1,4 +1,4 @@
-# Dossier Pizzeria Napoli Jambes (napoli-jambes) — recherche du 30/11/2026
+# Dossier Pizzeria Napoli Jambes (napoli-jambes) — recherche du 30/11/2026, vérifiée le 30/12/2026
 
 ## Site actuel
 - https://www.pizzeria-napoli-jambes.be : page de commande en ligne Takeaway.com (template1, hébergée par la plateforme), `title` absent, description générique (capture-site.mjs, infos.json). Pages : `/` (carte), `/review`, `/contact`, `/colofon`.
@@ -24,16 +24,21 @@
 
 ## Réputation
 - Takeaway : 4,5 étoiles sur 952 avis (site /review ; clients ayant commandé). Google selon tiers : 3,8 (RestoLya, 304 ; Wanderlog, 272), 4,0 (Sluurpy, 127), 2,1 (Restaurant Guru, 381) : divergent, non repris. TripAdvisor : inaccessible.
-- Extraits (site /review, Takeaway.com) : « Toujour aussi bon jamais déçu » (26/11/2026) ; « Livraison au top et toujours chaud!! » (16/11) ; « livré très vite » (21/11) ; « Livreur attentionné, pâtes très bonne » (14/11) ; négatif : pâtes carbonara jugées écœurantes, œuf dur au lieu d'œuf au plat (16/11). Retards de livraison signalés ailleurs (RestoLya/Wanderlog, WebSearch).
+- Extraits (site /review, Takeaway.com) : « toujour aussi bon jamais déçu » (26/11/2026) ; « Livraison au top et toujours chaud!! » (16/11) ; « livré très vite » (21/11) ; « Livreur attentionné, pâtes très bonne » (14/11) ; négatif : pâtes carbonara jugées écœurantes, œuf dur au lieu d'œuf au plat (16/11). Retards de livraison signalés ailleurs (RestoLya/Wanderlog, WebSearch).
 
 ## Réseaux
 - Aucun lien Facebook/Instagram/TikTok trouvé (site, annuaires) : inconnu.
 
 ## Presse
-- Aucune trouvée. Concurrence : non traitée (hors budget, sobriété).
+- Aucune trouvée.
+
+## Concurrence
+- Pizzeria Don Antonio, av. Jean Materne 208 : pizzas au feu de bois, pâtes (rankeat.fr, 30/12/2026, à confirmer).
+- Via Pizza, av. du Bourgmestre Jean Materne 207 : pizzas, livraison (koifaire.com, 30/12/2026, à confirmer).
+- Pizza Mania, Namur : pizzeria (koifaire.com, 30/12/2026, à confirmer).
 
 ## Ce qui manque
-Histoire, photos propres, réseaux, e-mail, avis Google fiables, presse, concurrents, confirmation de l'activité et des horaires.
+Histoire, photos propres, réseaux, e-mail, avis Google fiables, presse, confirmation de l'activité et des horaires.
 
 ## Matière à site
 1. Pizzeria à Jambes, avenue du Bourgmestre Jean Materne 55.
