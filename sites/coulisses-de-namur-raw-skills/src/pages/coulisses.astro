@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import Trait from '../components/Trait.astro';
+import Chevalet from '../components/Chevalet.astro';
+import bar from '../assets/b6.jpg';
+import b2 from '../assets/b2.jpg';
+import p06 from '../assets/lescoulisses-06.jpg';
+import p01 from '../assets/lescoulisses-01.jpg';
+import p37 from '../assets/37.jpg';
+import { valeurs, d } from '../lib/donnees';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const affichettes = [
+  { src: b2, alt: 'Salle aux murs rouge et blanc, cubes rouges et crème, tableaux', legende: 'La salle' },
+  { src: p06, alt: 'Salle au mur mauve, comptoir et tabourets', legende: 'Le comptoir' },
+  { src: p01, alt: 'Table dressée, lampes et orchidée, stores en bois', legende: 'Une table' },
+  { src: p37, alt: 'Terrasse avec parasols et ardoise', legende: 'La terrasse' },
+];
+const certificat = (d.presse as any[]).find((p) => /Tripadvisor/.test(p.media));
+---
+<Base titre="Les coulisses · de Namur à Floreffe" description="L'esprit des Coulisses : d'abord rue de la Tour à Namur, aujourd'hui rue Emile Lessire à Floreffe. Vins bio et biodynamiques, fromages Maison Saint-Aubain, plats végétariens et végan." page="coulisses">
+  <section class="histoire-tete" aria-labelledby="titre-coulisses">
+    <div>
+      <p class="etiquette">Les coulisses</p>
+      <h1 id="titre-coulisses" class="affiche">De la rue de la Tour à Floreffe</h1>
+      <Trait class="craie-trait--bordeaux" />
+      <p class="chapeau">Les Coulisses ont d’abord reçu rue de la Tour, à Namur. La maison a ensuite déménagé à Floreffe, rue Emile Lessire, dans les anciens locaux du restaurant Racines.</p>
+    </div>
+    <figure class="histoire-tete__photo">
+      <Image src={bar} widths={[506, 760]} sizes="(max-width: 860px) 100vw, 506px" formats={['avif', 'webp']} alt="Le bar et la salle de l'ancien restaurant, vue large" loading="eager" />
+      <figcaption>Le bar, à Namur, avant Floreffe.</figcaption>
+    </figure>
+  </section>
+
+  <section class="bande" aria-labelledby="titre-affichettes">
+    <div class="contenu panneau ardoise">
+      <div class="panneau__texte">
+        <span class="acte">Acte I</span>
+        <h2 id="titre-affichettes" class="titre">L’album de Namur</h2>
+        <p class="chapeau">Quelques images de la première adresse, gardées comme on garde les affiches d’une ancienne saison.</p>
+      </div>
+      <div class="affichettes">
+        {affichettes.map((a) => (
+          <figure class="affichette">
+            <Image src={a.src} widths={[266]} sizes="266px" formats={['avif', 'webp']} alt={a.alt} />
+            <figcaption>{a.legende}, rue de la Tour</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bande" aria-labelledby="titre-maison">
+    <div class="contenu">
+      <div class="tete">
+        <span class="acte">Acte II</span>
+        <h2 id="titre-maison" class="titre">Ce qui tient la maison</h2>
+        <Trait class="craie-trait--bordeaux" variante={2} />
+      </div>
+      <ul class="maison">
+        {valeurs.filter((v) => !/bouchon/i.test(v)).map((v, i) => <li><span class="acte">{['I', 'II', 'III', 'IV'][i]}</span><p>{v}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {certificat && (
+    <section class="bande bande--ardoise" aria-labelledby="titre-distinction">
+      <div class="contenu distinction">
+        <h2 id="titre-distinction" class="titre">Certificat d’excellence Tripadvisor {certificat.date}</h2>
+        <p>Décerné à la première adresse, à Namur.</p>
+      </div>
+    </section>
+  )}
+
+  <Chevalet titre="Venir à Floreffe">
+    <span class="acte">Acte III</span>
+    <h2 class="titre">La suite se joue rue Emile Lessire</h2>
+    <a class="bouton bouton--clair" href={`${base}infos/`}>Adresse et horaires <Fleche /></a>
+  </Chevalet>
+</Base>

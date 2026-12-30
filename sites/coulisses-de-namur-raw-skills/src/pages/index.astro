@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import Trait from '../components/Trait.astro';
+import Chevalet from '../components/Chevalet.astro';
+import table from '../assets/lescoulisses-00-table-verres.jpg';
+import { d, reservation, horairesPhrase, trouve, formules, avis, propre } from '../lib/donnees';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// R13 : plats réels de la carte, avec leur prix.
+const ceSoir = [/^Cœur de ris de veau, champignons/, /^Tartare de bœuf/, /^Gambas rôties, risotto aux champignons des bois/, /^Croquettes au fromage/].map(trouve);
+const midi = formules.filter((f) => /jour|Lunch/.test(f.nom));
+const artistes = formules.filter((f) => /Artistes/.test(f.nom));
+const romains = ['I', 'II', 'III', 'IV', 'V'];
+const [une, ...autres] = avis.filter((a) => !/lent/.test(a.texte));
+---
+<Base titre="Les Coulisses · restaurant de saison à Floreffe" description="Les Coulisses, cuisine française de saison rue Emile Lessire à Floreffe : ris de veau, tartare au couteau, lunch du midi et Menu des Artistes. Réservation en ligne." page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__cadre ardoise">
+      <div class="scene__texte">
+        <p class="etiquette">Restaurant · rue Emile Lessire, Floreffe</p>
+        <h1 id="titre-accueil" class="affiche">Les Coulisses, à Floreffe</h1>
+        <Trait />
+        <p class="chapeau">Une cuisine française de saison, écrite à la craie : ris de veau, tartare au couteau, gambas rôties et fromages affinés Maison Saint-Aubain.</p>
+        <div class="scene__actions">
+          <a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table <Fleche externe /></a>
+          <a class="lien" href={`${base}carte/`}>Lire la carte <Fleche /></a>
+        </div>
+      </div>
+      <Picture class="scene__photo-img" src={table} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1365, 2048]} sizes="(max-width: 860px) 100vw, 58vw" alt="Table dressée près d'une fenêtre : verres à vin, couverts, photophore et lampes allumées" loading="eager" fetchpriority="high" pictureAttributes={{ class: 'scene__photo' }} />
+    </div>
+  </section>
+
+  <section class="bande" aria-labelledby="titre-ardoise">
+    <div class="contenu">
+      <div class="tete">
+        <p class="etiquette">À la carte en ce moment</p>
+        <h2 id="titre-ardoise" class="titre">Ce que la cuisine écrit à l’ardoise</h2>
+        <Trait class="craie-trait--bordeaux" variante={2} />
+      </div>
+      <ul class="ce-soir__liste">
+        {ceSoir.map((p) => <li><span class="ce-soir__nom">{p.nom}</span><span class="ce-soir__prix">{p.prix}</span></li>)}
+      </ul>
+      <div class="ce-soir__pied">
+        <a class="lien" href={`${base}carte/`}>Toute la carte, des entrées aux vins <Fleche /></a>
+        <span>Plats végétariens et végan à la carte.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande bande--ardoise" aria-labelledby="titre-actes">
+    <div class="contenu">
+      <div class="tete">
+        <p class="etiquette">Formules</p>
+        <h2 id="titre-actes" class="titre">Le midi en un acte, le soir en trois ou quatre</h2>
+        <Trait variante={2} />
+      </div>
+      <div class="actes">
+        {[...midi, ...artistes].map((f, i) => (
+          <article class="ardoise">
+            <span class="acte">Acte {romains[i]}</span>
+            <h3>{f.nom}</h3>
+            <span class="prix">{f.prix}</span>
+            <p>{f.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bande" aria-labelledby="titre-avis">
+    <div class="contenu citation">
+      <div>
+        <h2 id="titre-avis" class="etiquette">Ce qu’en disent les tables</h2>
+        <blockquote>
+          <p>« {une.texte} »</p>
+          <cite>{une.auteur}, sur Resto.be</cite>
+        </blockquote>
+      </div>
+      <div class="citation__autres">
+        <p class="citation__note">9,1/10 sur Resto.be, 407 avis</p>
+        {autres.map((a) => <p>« {a.texte} » <br /><cite>{a.auteur}</cite></p>)}
+      </div>
+    </div>
+  </section>
+
+  <Chevalet titre="Réserver">
+    <span class="acte">Entracte</span>
+    <h2 class="titre">Une table ce midi ou ce soir ?</h2>
+    <p>{horairesPhrase}</p>
+    <a class="bouton bouton--clair" href={reservation} rel="noopener" target="_blank">Réserver sur Resto.be <Fleche externe /></a>
+  </Chevalet>
+</Base>

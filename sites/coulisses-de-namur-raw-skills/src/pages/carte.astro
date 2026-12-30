@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import Trait from '../components/Trait.astro';
+import Chevalet from '../components/Chevalet.astro';
+import ardoiseReelle from '../assets/lescoulisses-08.jpg';
+import { carte, trouve, reservation, rubrique } from '../lib/donnees';
+
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cuisine = carte.slice(0, 3);
+const boissons = carte.slice(3).filter((r) => !/bouchon/i.test(r.categorie));
+const bouchon = rubrique('Droit de bouchon');
+const signatures = [/^Cœur de ris de veau, champignons/, /^Tartare de bœuf/, /^Gambas rôties, risotto aux champignons des bois/].map(trouve);
+const titreRubrique: Record<string, string> = { 'Les Entrées': 'Les entrées', 'La pièce…': 'Les pièces', 'Salades / plats végétariens & végan': 'Salades, végétarien et végan' };
+const familles = [
+  { id: 'aperitifs', label: 'Apéritifs et cocktails', motif: /Apéritifs|Alcools|Cocktails|Softs/ },
+  { id: 'bieres', label: 'Bières', motif: /Bières/ },
+  { id: 'vins', label: 'Vins et bulles', motif: /Champagnes|Vin/ },
+];
+---
+<Base titre="La carte · Les Coulisses, Floreffe" description="La carte des Coulisses à Floreffe : entrées, pièces, plats végétariens et végan, apéritifs, bières et une large carte des vins." page="carte">
+  <section class="carte-tete" aria-labelledby="titre-carte">
+    <div class="carte-tete__cadre ardoise">
+      <div>
+        <p class="etiquette">La carte</p>
+        <h1 id="titre-carte" class="affiche">La carte, écrite à la craie</h1>
+        <Trait />
+        <p class="chapeau">Entrées, pièces et assiettes végétales, puis les apéritifs, les bières et la cave. Plats végétariens et végan à la carte.</p>
+      </div>
+      <figure class="affichette">
+        <Image src={ardoiseReelle} widths={[300, 400]} sizes="17rem" formats={['avif', 'webp']} alt="Ardoise encadrée de bois où « Les Coulisses » est écrit à la craie" />
+        <figcaption>L’ardoise de la maison</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="carte-corps">
+    <nav class="index" aria-label="Rubriques de la carte">
+      <p class="etiquette">Cuisine</p>
+      <ol>
+        <li><a href="#signatures">Signatures</a></li>
+        {cuisine.map((r) => <li><a href={`#${slug(r.categorie)}`}>{titreRubrique[r.categorie] ?? r.categorie}</a></li>)}
+        <li class="etiquette" aria-hidden="true">Boissons</li>
+        {familles.map((f) => <li><a href={`#${f.id}`}>{f.label}</a></li>)}
+      </ol>
+    </nav>
+
+    <div>
+      <section id="signatures" class="signatures ardoise" aria-labelledby="titre-signatures">
+        <h2 id="titre-signatures" class="titre">Les trois qu’on recommande</h2>
+        <ol>
+          {signatures.map((p, i) => <li><span class="acte">{['I', 'II', 'III'][i]}</span><span class="nom">{p.nom}</span><span class="prix">{p.prix}</span></li>)}
+        </ol>
+      </section>
+
+      <div class="rubriques">
+        {cuisine.map((r, i) => (
+          <section id={slug(r.categorie)} class:list={['rubrique', { 'rubrique--large': i === 1 }]} aria-labelledby={`t-${slug(r.categorie)}`}>
+            <h2 id={`t-${slug(r.categorie)}`} class="titre">{titreRubrique[r.categorie] ?? r.categorie}</h2>
+            <Trait class="craie-trait--bordeaux" variante={(i % 2 + 1) as 1 | 2} />
+            <ul class="plats">
+              {r.plats.map((p) => <li><span class="nom">{p.nom}</span>{p.prix && <span class="prix">{p.prix}</span>}{p.description && <span class="desc">{p.description}</span>}</li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      {familles.map((f) => {
+        const rubs = boissons.filter((r) => f.motif.test(r.categorie));
+        return (
+          <section id={f.id} class="boissons" aria-labelledby={`t-${f.id}`}>
+            <h2 id={`t-${f.id}`} class="titre">{f.label}</h2>
+            {f.id === 'vins' && <p class="boissons__note">Prix des vins affichés sur place. Une carte étendue, avec des vins issus de l’agriculture biologique ou biodynamique.</p>}
+            {rubs.map((r) => (
+              <details class="famille">
+                <summary>{r.categorie}<small>{r.plats.length} références</small></summary>
+                <ul class="plats">
+                  {r.plats.map((p) => <li><span class="nom">{p.nom}</span>{p.prix && <span class="prix">{p.prix}</span>}{p.description && <span class="desc">{p.description}</span>}</li>)}
+                </ul>
+              </details>
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  </div>
+
+  <Chevalet titre="Droit de bouchon et réservation">
+    <span class="acte">Votre bouteille</span>
+    <h2 class="titre">Droit de bouchon : {bouchon.plats.map((p) => `${p.prix} ${p.nom === "Magnum" ? "le" : "la"} ${p.nom.toLowerCase()}`).join(', ')}, offert le mercredi</h2>
+    <a class="bouton bouton--clair" href={reservation} rel="noopener" target="_blank">Réserver une table <Fleche externe /></a>
+  </Chevalet>
+</Base>

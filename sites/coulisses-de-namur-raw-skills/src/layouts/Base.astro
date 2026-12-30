@@ -1,0 +1,116 @@
+---
+import '../styles/site.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logoBordeaux from '../assets/logo-bordeaux.png';
+import logoCraie from '../assets/logo-craie.png';
+import Fleche from '../components/Fleche.astro';
+import { d, adresse, tel, telHref, reservation, facebook, itineraire, horairesLigne, horairesSchema } from '../lib/donnees';
+import { verifierLivraison } from '../lib/livraison';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'coulisses' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lien = (p: string) => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+verifierLivraison();
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: d.nom,
+  servesCuisine: 'Cuisine française de saison',
+  url: new URL(base, Astro.site).href,
+  image: ogImage,
+  telephone: d.telephone,
+  email: d.email,
+  address: { '@type': 'PostalAddress', streetAddress: `${d.adresse.rue} ${d.adresse.numero}`, postalCode: d.adresse.cp, addressLocality: d.adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: d.geo.lat, longitude: d.geo.lon },
+  openingHoursSpecification: horairesSchema,
+  acceptsReservations: reservation,
+  sameAs: [facebook].filter(Boolean),
+};
+const nav = [
+  { href: '', label: 'Accueil', id: 'accueil' },
+  { href: 'carte/', label: 'La carte', id: 'carte' },
+  { href: 'coulisses/', label: 'Les coulisses', id: 'coulisses' },
+  { href: 'infos/', label: 'Venir', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE" data-page={page}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:site_name" content="Les Coulisses" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Le logo Les Coulisses écrit à la craie sur une ardoise encadrée de bois, à côté d'une table dressée" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#15161d" />
+  <link rel="icon" href={lien('favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={lien('favicon-32.png')} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
+  <link rel="preload" href={lien('fonts/playwrite.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={lien('fonts/figtree.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Playwrite BE WAL";src:url(${lien('fonts/playwrite.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Figtree";src:url(${lien('fonts/figtree.woff2')}) format("woff2");font-weight:400 700;font-display:swap}
+  `} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="craie" x="-5%" y="-50%" width="110%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="b" />
+      <feDisplacementMap in="SourceGraphic" in2="b" scale="2.4" />
+    </filter>
+  </svg>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={lien('')} aria-label="Les Coulisses, accueil">
+      <Image src={logoBordeaux} alt="" width={170} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => <li><a href={lien(n.href)} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bouton bouton--entete" href={reservation} rel="noopener" target="_blank">Réserver <Fleche externe /></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied" aria-label="Les Coulisses, coordonnées">
+    <div class="pied__marque">
+      <Image src={logoCraie} alt="Les Coulisses" width={220} densities={[1, 2]} />
+    </div>
+    <div class="pied__infos">
+      <p><a class="lien" href={itineraire} rel="noopener" target="_blank">{adresse} <Fleche externe /></a></p>
+      <p>{horairesLigne}</p>
+      <p><a class="lien" href={telHref}>{tel}</a> · <a class="lien" href={`mailto:${d.email}`}>{d.email}</a></p>
+    </div>
+    <div class="pied__liens">
+      <p><a class="bouton" href={reservation} rel="noopener" target="_blank">Réserver une table <Fleche externe /></a></p>
+      {facebook && <p><a class="lien" href={facebook} rel="noopener" target="_blank">Facebook <Fleche externe /></a></p>}
+      <ul aria-label="Pages du site">
+        {nav.map((n) => <li><a class="lien" href={lien(n.href)}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>
