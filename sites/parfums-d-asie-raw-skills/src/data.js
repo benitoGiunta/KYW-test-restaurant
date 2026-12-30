@@ -65,4 +65,4 @@ export const horaires = jours.map((j) => {
   const soir = plages.find((p) => Number(p.split(':')[0]) >= 16);
   return { jour: j, midi: midi ? plage(midi) : null, soir: soir ? plage(soir) : null, note };
 });
-export const horairesLigne = `Tous les jours ${plage('11:30-14:30')} et ${plage('17:30-23:00')}, le mardi le soir seulement`;
+export const horairesLigne = `Tous les jours ${plage('11:30-14:30')} et ${plage('17:30-23:00')}, le mardi le soir seulement, sauf jour férié`;
