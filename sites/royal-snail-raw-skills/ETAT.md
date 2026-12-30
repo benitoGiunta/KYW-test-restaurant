@@ -1,4 +1,4 @@
-# ETAT — royal-snail-raw-skills · phase 2 sur 3 (30/12/2026)
+# ETAT — royal-snail-raw-skills · phase 3 sur 3 (30/12/2026)
 
 ## Fait en phase 1
 - Skills du harnais et socle D installés ; `DIRECTION.md` (choix **L'Oculus**, photo 03-table-salle.jpg) ; `DESIGN.md` (lint 0 erreur, export `src/styles/tokens.css`, 4 composants R1 : Oculus, Arc d'embrasure, Lunette, Mur percé ; R1–R22 ; outils O2, O6, O7, O8, O12) ; `PLAN-SECTIONS.md`.
@@ -16,10 +16,11 @@
 - **R22** : scrollWidth = largeur à 390/768/1280 sur les 5 pages et 390 → 800 → 390. Seul « dépassement » : `.citation__trou` (la-table), volontairement coupé par `overflow: hidden` de la section.
 - Build OK ; `verifier-livraison.mjs` : OK R19. Numéro en grand une seule fois (infos), inchangé.
 
-## Reste (phase 3)
-- Contrôle section C complet et `CONTROLE.md` (R1–R22 tenu/échec + preuves), relecture R20 sur les captures de l'agent « captures ».
-- Vérifier sur captures : transition de page image par image (Chromium seulement ; Firefox/Safari anciens = navigation normale), révélations bien déclenchées par le défilement du shoot.
-- `pnpm index` laissé à la session mère.
+## Fait en phase 3
+- QA et corrections (RAPPORT.md, CONTROLE.md), build final OK.
+
+## Reste
+- `pnpm index` et publication : session mère. Valider horaires et adresse avec la maison.
 
 ## Décisions et hypothèses
 - Restaurant gastronomique (réservation, pas de commande) : pas de CTA collant mobile ; le bouton « Réserver » de l'en-tête sticky en tient lieu.
