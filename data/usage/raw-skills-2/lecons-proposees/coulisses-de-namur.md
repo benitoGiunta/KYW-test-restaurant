@@ -1,0 +1,1 @@
+- 2026-12-30 recherche (coulisses-de-namur) : une page ou une carte notée « vide » ou « renvoyée à Facebook » se vérifie par extraction du texte de page.html ; l'API /wp-json/wp/v2/media d'un WordPress donne les originaux non affichés (photo 2048 px) et d'anciens menus qui datent un déménagement.
