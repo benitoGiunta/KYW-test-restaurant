@@ -51,7 +51,7 @@ if (filtre) {
   const etat = filtre.querySelector('.filtre__etat');
   const familles = [...document.querySelectorAll('.famille')];
   familles.forEach((f) => { f.dataset.ouvert = f.open ? '1' : ''; });
-  const norme = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').trim();
+  const norme = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[’']/g, ' ').trim();
   const plats = [...document.querySelectorAll('.plat')].map((li) => ({ li, texte: norme(li.textContent), num: li.querySelector('.medaillon span')?.textContent.trim() || '' }));
   champ.addEventListener('input', () => {
     const q = norme(champ.value);
@@ -68,4 +68,30 @@ if (filtre) {
     }
     etat.textContent = !q ? '' : n === 0 ? 'Aucun plat ne correspond. Essayez un autre mot ou un numéro.' : `${n} plat${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}.`;
   });
+}
+
+// 5. Carte : un lien de famille (ou une ancre dans l'adresse) ouvre le volet visé et le place sous les barres collantes.
+const barre = document.querySelector('.index-carte');
+if (barre) {
+  const aller = () => {
+    const cible = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!cible?.matches('.famille, .menus')) return;
+    if (cible.matches('details')) {
+      cible.hidden = false;
+      cible.open = true;
+      cible.dataset.ouvert = '1';
+    }
+    const bas = (parseFloat(getComputedStyle(barre).top) || 0) + barre.offsetHeight;
+    scrollTo({ top: cible.getBoundingClientRect().top + scrollY - bas - 8, behavior: 'instant' });
+  };
+  barre.addEventListener('click', (e) => {
+    const lien = e.target.closest('a[href^="#"]');
+    if (!lien || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (location.hash !== lien.hash) history.pushState(null, '', lien.hash);
+    aller();
+  });
+  addEventListener('hashchange', aller);
+  addEventListener('popstate', aller);
+  if (location.hash) addEventListener('load', () => requestAnimationFrame(aller));
 }

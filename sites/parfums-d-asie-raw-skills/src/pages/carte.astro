@@ -4,16 +4,17 @@ import Lanterne from '../components/Lanterne.astro';
 import Medaillon from '../components/Medaillon.astro';
 import Reserver from '../components/Reserver.astro';
 import banquettes from '../assets/photos/salle-banquettes.jpg';
-import { nom, carte, menus, signatures, prix, nbPlats, plat } from '../data.js';
+import { nom, carte, menus, signatures, prix, nbPlats, nbBoissons, plat } from '../data.js';
 const vedette = plat('40');
 ---
-<Base titre={`La carte, ${nbPlats} plats numérotés · ${nom}`} description={`La carte complète de ${nom} à Salzinnes : potages, volailles, viandes, fruits de mer, nouilles, menus et lunch, avec tous les prix.`} og="carte" page="carte">
+<Base titre={`La carte, ${nbPlats} plats numérotés · ${nom}`} description={`La carte complète de ${nom} à Salzinnes : potages, volailles, viandes, fruits de mer, nouilles, menus et lunch, avec les prix pour plats à emporter.`} og="carte" page="carte">
 
   <section class="carte-ouverture" aria-labelledby="titre-carte">
     <div class="carte-ouverture__texte">
       <span class="cordon cordon--titre" aria-hidden="true"></span>
       <h1 id="titre-carte" class="affiche affiche--page">On commande au numéro</h1>
-      <p class="chapeau">{nbPlats} lignes en {carte.length} familles, chacune avec son numéro et son prix. Annoncez le numéro au téléphone ou à table.</p>
+      <p class="chapeau">{nbPlats} plats numérotés et {nbBoissons} boissons, en {carte.length} familles.</p>
+      <p class="mention-prix mention-prix--tete">Prix pour plats à emporter.</p>
     </div>
     <div class="vedette">
       <Lanterne class="vedette__photo" src={banquettes} alt="Salle en longueur, banquettes brun foncé et lanterne au médaillon" ratio="3 / 4" position="50% 45%" largeur={360} sizes="(min-width: 900px) 360px, 60vw" cordon="2.5rem" priorite />
@@ -21,6 +22,7 @@ const vedette = plat('40');
         <Medaillon label={vedette.num} taille="l" />
         <p class="vedette__nom">{vedette.nom}</p>
         <p class="vedette__prix">{prix(vedette.prix)}</p>
+        <p class="mention-prix">Prix pour plats à emporter.</p>
         <ul class="vedette__autres">
           {signatures.slice(1).map((s) => s.ligne && <li><Medaillon label={s.ligne.num} /><span>{s.ligne.nom}</span><span class="prix">{prix(s.ligne.prix)}</span></li>)}
         </ul>
@@ -43,7 +45,8 @@ const vedette = plat('40');
     </div>
     {carte.map((f, i) => (
       <details class="famille" id={f.id} open={i < 1}>
-        <summary><h2 class="famille__titre">{f.nom}</h2><span class="famille__n">{f.plats.length} plats</span><span class="famille__ouvrir" aria-hidden="true"></span></summary>
+        <summary><h2 class="famille__titre">{f.nom}</h2><span class="famille__n">{f.plats.length} {f.plats.some((p) => p.num) ? 'plats' : 'boissons'}</span><span class="famille__ouvrir" aria-hidden="true"></span></summary>
+        <p class="mention-prix famille__mention">Prix pour plats à emporter.</p>
         <ul class="famille__plats">
           {f.plats.map((p) => (
             <li class="plat">
@@ -56,6 +59,8 @@ const vedette = plat('40');
       </details>
     ))}
   </div>
+
+  <p class="allergenes">Désirez-vous des renseignements sur la présence d’allergènes dans nos produits ? Notre personnel vous renseignera volontiers. Nous attirons votre attention sur le fait que la composition des produits peut changer.</p>
 
   <section class="menus" id="menus" aria-labelledby="titre-menus">
     <span class="cordon cordon--titre" aria-hidden="true"></span>

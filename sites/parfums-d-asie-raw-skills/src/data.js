@@ -31,7 +31,9 @@ export const carte = d.carte.map((f, i) => ({
     return { num: m ? m[1].toUpperCase() : null, nom: casse(m ? m[2] : p.nom), prix: p.prix };
   }),
 }));
-export const nbPlats = carte.reduce((t, f) => t + f.plats.length, 0);
+// Seuls les plats numérotés comptent comme « plats » ; les boissons (sans numéro) sont annoncées à part.
+export const nbPlats = carte.reduce((t, f) => t + f.plats.filter((p) => p.num).length, 0);
+export const nbBoissons = carte.reduce((t, f) => t + f.plats.filter((p) => !p.num).length, 0);
 const tous = carte.flatMap((f) => f.plats);
 export const plat = (num) => tous.find((p) => p.num === num);
 
@@ -39,8 +41,8 @@ export const plat = (num) => tous.find((p) => p.num === num);
 export const signatures = [
   { titre: 'Canard laqué pékinois', ligne: plat('40') },
   { titre: 'Bœuf sauté à la sauce teppan', ligne: plat('62A') },
-  { titre: 'Spécialités à la vapeur', ligne: plat('26'), note: 'Le 26 : spécialité aux 4 couleurs (ha kao, siu mai, fan kou, raviolis shanghaïens)' },
-  { titre: 'Plats thaïs', ligne: plat('15'), note: 'Le 15 : rouleaux de printemps thaïs, 3 pièces' },
+  { titre: 'Spécialité aux 4 couleurs', ligne: plat('26'), note: 'À la vapeur : ha kao, siu mai, fan kou, raviolis shanghaïens' },
+  { titre: 'Rouleaux de printemps thaïs', ligne: plat('15'), note: '3 pièces' },
 ];
 
 // Menus : lettre du médaillon + composition (développée sur la carte seulement).

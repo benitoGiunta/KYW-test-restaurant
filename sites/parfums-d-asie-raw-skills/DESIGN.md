@@ -92,7 +92,7 @@ Deux voix (R8) : **Gambetta 500** (affiche, titres) et **Switzer 400/600** (lect
 ## Do's and Don'ts (socle R1 à R22)
 - R1 Do : cadre-lanterne, médaillon, cordon visibles sur chaque page. Don't : la lanterne seulement en photo.
 - R2 Do : ouverture propre à chaque page ; scène pleine page sur l'accueil ; ≤ 2 sections photo/texte, jamais de suite. Don't : charpente héros/plats à filets/photo-texte/numéro géant/pied.
-- R3 Do : premier écran plein, titre qui chevauche le cadre-lanterne. Don't : vide > 200 px.
+- R3 Do : premier écran plein, titre entièrement sous le cadre-lanterne (révision 1 : le chevauchement se lisait comme un défaut). Don't : vide > 200 px.
 - R4 Do : h1 ≥ 88 px, nom ou « quoi + où ».
 - R5 Do : meilleure photo (00) au plus grand emplacement, affichage ≤ largeur / 1,5, srcset. Don't : filet autour d'une photo, même héros sur deux pages.
 - R6 Do : le lieu signature en couleur dans le premier écran (aucune photo de plat n'existe).
@@ -100,12 +100,12 @@ Deux voix (R8) : **Gambetta 500** (affiche, titres) et **Switzer 400/600** (lect
 - R8 Do : deux voix, ≥ 15 px, 5 niveaux, prix jamais plus grand que le nom.
 - R9 Do : 3 fonds, 1 accent, alternance, halo et grain. Don't : filets de séparation systématiques.
 - R10 Do (phase 2) : entrée, révélation liée à la lanterne (balancement du cordon), interaction signature, transition avec élément partagé ; tout coupé sous reduced-motion.
-- R11 Do : carte de 122 lignes : familles repliables, filtre, sélection en tête, index collant mobile, < 6 000 px mobile à l'ouverture.
+- R11 Do : carte de 116 plats numérotés et 6 boissons : familles repliables, filtre, sélection en tête, index collant mobile, < 6 000 px mobile à l'ouverture.
 - R12 Do : tous les prix sur la ligne de leur plat.
 - R13 Do : l'accueil nomme menus et spécialités avec prix.
 - R14 Don't : livraison, commande en ligne, horaires Google : non affichés. Aucun « à confirmer ».
 - R15 Do : chaque fait développé une fois ; tableau horaire sur infos seulement, une ligne au pied ; fr-BE (11 h 30, 14,80 €).
-- R16 Do : un bouton principal rouge par écran (Réserver), numéro en très grand une seule fois (infos), en-tête collant avec logo réel, liens externes signalés, plan stylisé sur infos.
+- R16 Do : un bouton principal rouge par écran (Réserver), numéro en très grand une seule fois (infos), en-tête collant avec logo réel, liens externes signalés, adresse et lien Maps sur infos (plan stylisé retiré en révision 1 : géographie non vérifiée).
 - R17 Do : héros mobile composé à part (object-position explicite), marque + image + CTA dans 390 × 844.
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : og 1200 × 630, favicon, canonical, JSON-LD, 404 de marque, polices ≤ 60 Ko ; `verifier-livraison.mjs`.
@@ -131,21 +131,21 @@ Ratios : 3:2 (scène), 3:4 (cadre-lanterne portrait), 1:1 (petites lanternes de 
 | 10-cachet | — | Écarté : 100 px | — |
 | 09-logo | 404 | En-tête (recoloré rouge-lanterne), 150 px | 150 px |
 
-Un héros par page : accueil 00, carte (aucune photo en tête : la sélection typographique ouvre), salle 01, infos plan stylisé.
+Un héros par page : accueil 00, carte (aucune photo en tête : la sélection typographique ouvre), salle 01, infos 03.
 
 ## Outils raw-skills
 Retenus (5) :
 - **O6 Grille complète des tarifs** : 6 menus à prix fixe réels (8 € à 40 €) ; rangée de lanternes sur l'accueil, prix ≥ 48 px en rouge.
 - **O7 Plats signatures en affiche** : 4 spécialités nommées dans donnees.json (canard laqué pékinois 15 €, bœuf teppan 14 €…).
 - **O8 Horaires en image** : les horaires diffèrent le mardi midi ; grille jours × services sur infos, sans statut ouvert/fermé (jours fériés non datés, R14).
-- **O12 Index de carte enrichi** : 9 familles, 122 lignes ; index collant avec médaillon comme marqueur.
+- **O12 Index de carte enrichi** : 9 familles, 116 plats et 6 boissons ; index collant avec médaillon comme marqueur.
 - **O11 Diptyque des espaces** : banquette et comptoir bleu photographiés, une seule section.
 Écartés :
-- O1 nom en affiche bord à bord : le nom est long (14 signes) et le logo pinceau existe ; l'affiche serif chevauche la lanterne à la place.
+- O1 nom en affiche bord à bord : le nom est long (14 signes) et le logo pinceau existe ; l'affiche serif est posée sous la lanterne à la place.
 - O2 héros à fond perdu : la photo de 1920 px ne tient pas 1440 px pleine largeur en DPR 2 ; elle va dans un cadre-lanterne ≤ 1240 px.
 - O3 photo pleine largeur à mi-accueil : aucune autre photo assez large (750 px).
 - O4 bandeau de chiffres : pas 3 chiffres réels qui servent le client sans redite.
-- O5 note en clair : Google 3,8 et Tripadvisor 4,3 sont réels mais sans avis cités ; mentionnés sur infos, pas en premier écran.
+- O5 note en clair : Google 3,8 et Tripadvisor 4,3 sont réels mais sans avis cités ; retirés en révision 1 (notes non vérifiées).
 - O9 contraste d'échelle des titres : redondant avec l'affiche serif.
 - O10 côte à côte : retenu de fait pour l'ouverture de « La salle » seulement (pas compté).
 
@@ -157,3 +157,8 @@ Feuille `src/styles/mouvement.css`, script `src/scripts/lanterne.js`. Courbes : 
 - **Transition de page** : navigation entre documents (`@view-transition`), éléments partagés `titre` (h1) et `tete` (cadre-lanterne de tête), groupe 560 ms ; sortie 200 ms puis entrée 300 ms à 240 ms, sans superposition de textes. En-tête nommé `entete` (fixe pendant la transition).
 - **Survols** : ≥ 2 propriétés dont une de forme sur chaque lien (bouton : soulèvement + ombre + flèche ; lien : décalage du soulignement + écart de la flèche ; navigation : couleur + soulignement + soulèvement ; logo : bascule de lanterne ; index : pastille + puce agrandie ; pied : couleur or + soulignement). Pied KYW non touché.
 - **Filtre de la carte (R11)** : champ révélé par JS (nom ou numéro), ouvre les familles qui ont un résultat, état annoncé (`aria-live`).
+
+
+## Révision 1
+- Enseigne du commerce voisin floutée dans la photo de tête (00) et dans og/accueil.
+- Sous 900 px, les rails (menus, frise) deviennent des grilles. Barre des familles : retour à la ligne sur bureau, le lien ouvre le volet visé.
