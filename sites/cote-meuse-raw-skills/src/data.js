@@ -21,15 +21,14 @@ export const carte = d.carte.map((r) => ({ categorie: r.categorie, plats: r.plat
 export const menu3 = d.menus.find((m) => m.nom === 'Menu 3 services'); // 48 €
 export const prixMenu3 = menu3.prix.replace(' €', '\u00a0€');
 
-// Réveillon : deux états selon la date de build (R14). Offre datée tant que le 31/12/2026 n'est pas passé,
-// sinon exemple de menu de fête sans date.
+// Menu de fête : exemple tiré du dernier réveillon, sans date (donnees.json > alerte_dates :
+// dist/ est servi sans rebuild, une offre datée resterait en ligne après le 31/12/2026).
 const rev = d.menus.find((m) => m.nom.startsWith('Menu Réveillon'));
-const finReveillon = new Date('2027-01-01T00:00:00+01:00');
-export const reveillonAVenir = new Date() < finReveillon;
 const parties = rev.description.split(' : ').slice(1).join(' : ').replace(/\. Sélection.*$/, '');
 export const reveillon = {
   prix: rev.prix.replace(' €', '\u00a0€'),
-  services: parties.split(' ; ').map((s) => s.trim()),
+  // Séparer les services aux « ; » hors parenthèses (les mises en bouche forment un seul service).
+  services: parties.split(/ ; (?![^(]*\))/).map((s) => s.trim().replaceAll(' ; ', ', ')),
   vins: 'Sélection de vins, prosecco et champagne proposée.',
 };
 
@@ -47,11 +46,14 @@ export const ponts = [
   { cle: 'intermediaire', nom: 'Pont intermédiaire', usage: 'Le restaurant', capacite: 'Plus de 44 couverts à table' },
   { cle: 'inferieur', nom: 'Pont inférieur', usage: 'La salle de réunion', capacite: 'Jusqu\u2019à 24 personnes' },
 ];
-export const capaciteEvenement = 'Jusqu\u2019à 100 à 150 personnes en événement, sur tout le bateau';
+export const capaciteEvenement = 'De 100 à 150 personnes en événement, sur tout le bateau';
+export const carteSaison = 'Carte de l\u2019été 2026 (dernier menu publié)';
 export const acces = {
   repere: 'Au pied de l\u2019Enjambée',
   parking: 'Parking Interparking Confluence (670 places), sortie niveau -1 «\u00a0sortir Meuse\u00a0»',
 };
+// Seule la première lettre passe en minuscule (« l’Enjambée » garde sa majuscule).
+export const repereEnPhrase = acces.repere.charAt(0).toLowerCase() + acces.repere.slice(1);
 export const depuis = 2023;
 export const traiteur = `Le Traiteur Côté Meuse a sa cuisine centrale à ${d.adresse_traiteur_siege.commune.replace(' (Andenne)', '')}.`;
 export const conditions = ['Menu servi à l\u2019ensemble de la table à partir de 6 couverts.', 'Nos prix s\u2019entendent TTC.', 'Option bio proposée.'];
