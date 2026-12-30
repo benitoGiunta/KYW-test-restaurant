@@ -32,4 +32,4 @@
 - Horaires : champ `horaires` (site client) ; aucun statut ouvert/fermé (R14).
 - Avis : note 4,5 / 952 (Takeaway) sur l'accueil seulement ; une seule citation (extrait du 16/11/2026, coupé avant « A recommander++++ ») en grande citation sur la maison ; les autres extraits ont des fautes et ne sont pas cités.
 - Mention « Hallal » et numéros secondaires non repris (incertains).
-- Boissons : descriptions publicitaires de la plateforme non reprises ; noms laissés tels quels.
+- Boissons : descriptions publicitaires de la plateforme non reprises ; libellés français courts depuis la révision 1 (table dans src/data.ts).

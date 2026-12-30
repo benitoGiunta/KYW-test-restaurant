@@ -47,7 +47,10 @@ const sansPizza = (s: string) => { const t = s.replace(/^Pizza\s+/i, ''); return
 const cle = (s: string) => s.toLowerCase().replace('di polo', 'di pollo');
 
 type Plat = { nom: string; description: string | null; prix: number | null };
-const cat = (n: string) => (R.carte.find((c) => c.categorie === n)?.plats ?? []) as Plat[];
+// Artefact de la capture du panier (« Votre commande » à 0,00 €) : écarté avant tous les comptes.
+const estPlat = (p: Plat) => p.nom !== 'Votre commande' && p.prix !== 0;
+const carte = R.carte.map((c) => ({ categorie: c.categorie, plats: (c.plats as Plat[]).filter(estPlat) }));
+const cat = (n: string): Plat[] => carte.find((c) => c.categorie === n)?.plats ?? [];
 
 export type Aile = { nom: string; description: string; p30: number | null; p50: number | null };
 /** Fusionne une famille 30 cm et sa jumelle 50 cm : une ligne par pizza (composant « Ailes »). */
@@ -62,8 +65,38 @@ const jumeler = (a: string, b: string): Aile[] => {
   return [...lignes.values()];
 };
 
+// Libellés des boissons : [libellé brut de la plateforme, libellé affiché], dans l’ordre d’affichage (type puis format).
+const BOISSONS: [string, string][] = [
+  ['Eau plate 50cl', 'Eau plate 50 cl'],
+  ['Eau pétillante 50cl', 'Eau pétillante 50 cl'],
+  ['Eau pétillante 1L', 'Eau pétillante 1 l'],
+  ['Coca-Cola Coke Soft drink 330 ml', 'Coca-Cola 33 cl'],
+  ['Coca-Cola Coke Soft drink 1000 ml', 'Coca-Cola 1 l'],
+  ['Coca-Cola Coke Soft drink 1500 ml', 'Coca-Cola 1,5 l'],
+  ['Coca-Cola Zero Sugar Coke Soft drink 330 ml', 'Coca-Cola Zero Sugar 33 cl'],
+  ['Coca-Cola Zero Coke Soft drink Pet 1500 ml', 'Coca-Cola Zero 1,5 l'],
+  ['FANTA ORANGE Lemonade SLEEKCAN 330ML', 'Fanta Orange 33 cl'],
+  ['Fanta Orange Lemonade PET 1000 ml', 'Fanta Orange 1 l'],
+  ['Fanta Lemon Lemonade 1.5 L', 'Fanta Citron 1,5 l'],
+  ['SPRITE Lemonade SLEEKCAN 330 ML', 'Sprite 33 cl'],
+  ['Sprite 1 L', 'Sprite 1 l'],
+  ['Sprite Lemon Lime Lemonade 1,5 L', 'Sprite 1,5 l'],
+  ['Ice tea (33 cl)', 'Ice tea 33 cl'],
+  ['Fuze Tea Black Tea Peach Hibiscus Iced Tea 400 ml', 'Fuze Tea pêche et hibiscus 40 cl'],
+  ['Tropico (33 cl)', 'Tropico 33 cl'],
+  ['Oasis Tropical', 'Oasis Tropical'],
+  ['Oasis Pomme-Cassis Framboise', 'Oasis pomme, cassis, framboise'],
+  ['Red bull', 'Red Bull'],
+];
+const brutNorm = (s: string) => s.replace(/\s+/g, ' ').trim();
+const boissons = (): Aile[] => {
+  const rang = (n: string) => { const i = BOISSONS.findIndex(([b]) => b === brutNorm(n)); return i < 0 ? BOISSONS.length : i; };
+  return [...cat('Boissons')].sort((a, b) => rang(a.nom) - rang(b.nom))
+    .map((p) => ({ nom: (BOISSONS[rang(p.nom)]?.[1] ?? nomPropre(p.nom)).replace(/ (cl|l)$/, '\u00a0$1'), description: '', p30: p.prix, p50: null }));
+};
+
 export type Famille = { id: string; titre: string; nb: number; jumelle: boolean; lignes: Aile[]; ouverte: boolean };
-const simple = (n: string): Aile[] => cat(n).map((p) => ({ nom: nomPropre(p.nom), description: n === 'Boissons' ? '' : propre(p.description), p30: p.prix, p50: null }));
+const simple = (n: string): Aile[] => cat(n).map((p) => ({ nom: nomPropre(p.nom), description: propre(p.description), p30: p.prix, p50: null }));
 
 export const familles: Famille[] = [
   { id: 'pizzas', titre: 'Pizzas', nb: cat('Pizzas 30cm').length + cat('Pizzas 50cm').length, jumelle: true, lignes: jumeler('Pizzas 30cm', 'Pizzas 50cm'), ouverte: true },
@@ -72,10 +105,10 @@ export const familles: Famille[] = [
   { id: 'pains', titre: 'Pains', nb: cat('Pains').length, jumelle: false, lignes: simple('Pains'), ouverte: false },
   { id: 'salades', titre: 'Salades', nb: cat('Salades').length, jumelle: false, lignes: simple('Salades'), ouverte: false },
   { id: 'desserts', titre: 'Desserts maison', nb: cat('Desserts maison').length, jumelle: false, lignes: simple('Desserts maison'), ouverte: false },
-  { id: 'boissons', titre: 'Boissons', nb: cat('Boissons').length, jumelle: false, lignes: simple('Boissons'), ouverte: false },
+  { id: 'boissons', titre: 'Boissons', nb: cat('Boissons').length, jumelle: false, lignes: boissons(), ouverte: false },
 ];
-export const nbReferences = R.carte.reduce((s, c) => s + c.plats.length, 0); // 144
-export const nbPrix = R.carte.reduce((s, c) => s + c.plats.filter((p) => p.prix != null).length, 0);
+export const nbReferences = carte.reduce((s, c) => s + c.plats.length, 0); // 143
+export const nbPrix = carte.reduce((s, c) => s + c.plats.filter((p) => p.prix != null).length, 0);
 
 // Signatures citées par la carte et par donnees.json (specialites) : tartiflette, parma, carpaccio, hamburger cheese.
 const sp = familles[1].lignes;

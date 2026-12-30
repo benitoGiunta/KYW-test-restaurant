@@ -119,7 +119,7 @@ Inventaire (script PIL hors dépôt) :
 - R9 Do : 3 fonds, 1 accent, au moins 2 changements de fond sur l'accueil, plis comme matière.
 - R10 Do (fait en phase 2) : entrée « le nœud se noue » (clip-path des ailes d'un nœud lâche vers `--bow`, centre qui se serre de 1,4 à 1, photo qui se pose, titre puis chapeau en décalage non uniforme, 1,4 s au total) ; révélation au défilement des ailes de prix (les prix s'écartent du nœud), des plis et des barres horaires (IntersectionObserver, une fois) ; interaction signature : bascule 30 / 50 cm dans l'index collant de la carte (le nœud penche du côté choisi, les prix de cette taille passent en rouge) ; transition de page entre documents (`@view-transition`, h1 partagé `titre-page`, groupe 560 ms, ancien titre éteint avant l'arrivée du nouveau) ; courbes Emil Kowalski (`--ease-out`, `--ease-in-out`). Tout est sous `prefers-reduced-motion: no-preference` ou `html.motion`. Don't : survol qui ne change que la couleur (88 liens testés, 2 propriétés au moins).
 - R11 Do : carte > 60 lignes : familles repliables (`details`), index collant en mobile, sélection en tête, pizzas fusionnées 30/50 (hauteur mobile < 6000 px à l'ouverture : seules les deux premières familles ouvertes). Don't : column-count.
-- R12 Do : les 144 prix de donnees.json sur la ligne de leur plat.
+- R12 Do : les 143 prix de donnees.json (hors artefact « Votre commande ») sur la ligne de leur plat.
 - R13 Do : l'accueil nomme 4 spéciales avec leurs deux prix.
 - R14 Do : aucun statut « ouvert » calculé ; horaires du site client seulement. Don't : « à confirmer » visible.
 - R15 Do : tableau horaire sur la page infos (les jours diffèrent), pied en une ligne ; formats « 11 h 30 », « 13,50 € ».
@@ -137,7 +137,7 @@ Retenus (5) :
 - O5 Note en clair : 4,5 / 5 sur 952 avis Takeaway.com, source en étiquette (seule note fiable de donnees.json).
 - O7 Plats signatures en affiche : les spéciales citées par la carte (tartiflette, parma, carpaccio, hamburger cheese) en ailes de prix.
 - O8 Horaires en image : grille jours × services (midi absent le samedi et le dimanche, soirée jusqu'à 23 h 30 le vendredi et le samedi). Pas de statut ouvert/fermé (R14 : fermetures et jours fériés inconnus).
-- O12 Index de carte enrichi : index collant des 9 familles, marqueur en petit nœud.
+- O12 Index de carte enrichi : index collant des 7 familles, marqueur en petit nœud.
 Écartés :
 - O1 Nom en affiche bord à bord : le h1 est une phrase « quoi + où », le nom est déjà porté par le logo.
 - O3 Photo pleine largeur à mi-accueil : une seule photo, déjà en héros (R5 interdit la répétition).
@@ -146,3 +146,8 @@ Retenus (5) :
 - O9 Contraste d'échelle des titres : un seul effet > 100 px par page, réservé au h1.
 - O10 Côte à côte : pas de photo pour la page maison.
 - O11 Une section par espace : aucun espace photographié.
+
+## Révision 1 (30/12/2026)
+- Frise horaire : barres pleines (vert le midi, rouge le soir) et repères alignés, au lieu des plis rayés effilés, illisibles à cette taille.
+- 404 : deux ailes en aplat écartées du nœud (les plis rayés faisaient image cassée).
+- Héros : largeur du nœud ramenée au facteur 1 (au lieu de 1,15) pour garder le CTA dans le premier écran à 1440 × 900 ; légende posée sur l'angle de la photo.
