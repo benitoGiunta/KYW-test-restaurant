@@ -28,7 +28,7 @@ export const carte = d.carte.map((f, i) => ({
   nom: f.categorie.replace('Fruits de Mer', 'Fruits de mer').replace("Hors d'œuvres", "Hors-d'œuvre"),
   plats: f.plats.map((p) => {
     const m = p.nom.match(/^(\d+[A-Za-z]?)\.\s*(.*)$/);
-    return { num: m ? m[1].toUpperCase() : null, nom: casse(m ? m[2] : p.nom), prix: p.prix };
+    return { num: m ? m[1].toUpperCase() : null, nom: casse(m ? m[2] : p.nom).replace('légumes sauté', 'légumes sautés'), prix: p.prix };
   }),
 }));
 // Seuls les plats numérotés comptent comme « plats » ; les boissons (sans numéro) sont annoncées à part.
