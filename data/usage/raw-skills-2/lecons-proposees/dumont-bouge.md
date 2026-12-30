@@ -1,0 +1,1 @@
+- 2026-12-30 recherche : avant de réutiliser un dossier existant, re-capturer l'accueil en ligne (dumontbouge.com était devenu une page d'attente vers dumont1958.com, et le dossier classait à tort la maison mère en concurrent).

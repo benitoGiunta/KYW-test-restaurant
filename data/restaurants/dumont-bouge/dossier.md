@@ -2,6 +2,16 @@
 
 Sources : site officiel dumontbouge.com (capturé le 27/11/2026, pages et iframes de carte), companyweb.be (via WebSearch). TripAdvisor, Facebook, Google Maps non consultés (règle commune : avis et abonnés `null`).
 
+## Mise à jour du 30/12/2026 (prioritaire sur le reste du dossier)
+- dumontbouge.com n'affiche plus qu'une page « Notre site fait peau neuve » qui renvoie vers dumont1958.com (capture du 30/12/2026). L'analyse « Site actuel » ci-dessous porte sur l'ancien site (27/11/2026).
+- Dumont Bouge n'est pas « une autre maison » que la Pâtisserie Dumont : dumont1958.com réunit Bouge (chaussée de Louvain 343, 081 22 96 02), Namur (rue de Marchovelette 9, 081 61 72 38), Erpent (chaussée de Marche 548, 081 73 92 10) et La Plante (chaussée de Dinant 459, 081 30 98 34), « depuis 1958 » (dumont1958.com). Dumont Bouge SRL exploite Bouge et Namur (pied de page du même site).
+- La Pâtisserie Dumont n'est donc pas un concurrent, contrairement à la section « Concurrence » ci-dessous.
+- Bouge : tous les jours 7h-18h ; tea-room à Bouge et à La Plante (dumont1958.com).
+- Carte du tea-room de Bouge : PDF dans `site-actuel/dumont1958/` ; prix concordants sur les lignes comparées (boissons, croques, gaufres). Formule petit-déjeuner Dumont : 13,80 € (ancienne carte du site), 13,50 € corrigé ; le nouveau PDF ne liste pas les formules (à confirmer).
+- Trois photos produit de plus (08 à 10), prises en période de fêtes. 7 photos exploitables, aucune de l'intérieur du tea-room. GPS : 50.4785879, 4.8788271 (Nominatim, OpenStreetMap).
+- 13 pâtisseries individuelles avec prix (5,70 et 5,90 €) ajoutées à `donnees.json`.
+- À trancher avant publication : le nouveau site du client existe déjà ; la maquette vise-t-elle Bouge seul ou la marque Dumont 1958 ?
+
 ## Site actuel
 - Wix (Thunderbolt), 0 erreur console. Détections three/ogl/next/react/elementor/bootstrap = faux positifs probables (Wix). Titre de page : « Accueil | Dumont Bouge ».
 - Pages : accueil, /boulangerie, /pâtisserie, /emporter (Sandwicherie, titre « Dagobert »), /menu (Tea-room, titre « Dumont »), /reservations. Navigation : 4 boutons noirs + « Réserver une table » + téléphone.
