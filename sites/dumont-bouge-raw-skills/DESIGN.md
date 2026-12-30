@@ -112,3 +112,5 @@ Ratios : 4:3 (paysage), 3:4 (portrait), 16:9 recadré (héros carte). Un héros 
 | O10 Pages intérieures côte à côte | écarté | ouvertures propres à chaque page (R2) |
 | O11 Une section par espace | écarté | aucun espace photographié hors façade |
 | O12 Index de carte enrichi | **retenu** | 224 lignes en 4 familles : index à marqueur pinceau |
+
+Révision 1 : le Trait des titres est un fond (`pinceau-rose.webp`, `box-decoration-break: clone`) et non plus un `::before` pivoté, qui ne couvrait pas les titres sur deux lignes.

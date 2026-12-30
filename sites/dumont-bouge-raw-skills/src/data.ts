@@ -1,4 +1,4 @@
-// Toutes les données viennent de data/restaurants/dumont-bouge/donnees.json (aucun fait ajouté ici).
+// Toutes les données viennent de data/restaurants/dumont-bouge/donnees.json (exceptions sourcées sur site-actuel/dumont1958/ : prix des thés, téléphone de Namur, formulation de l'atelier).
 import R from '../../../data/restaurants/dumont-bouge/donnees.json';
 
 export { R };
@@ -11,6 +11,7 @@ export const email = R.email;
 export const instagram = R.reseaux.instagram;
 export const facebook = R.reseaux.facebook;
 export const second = R.adresse_secondaire; // Rue de Marchovelette 9, Namur
+export const telNamur = { affiche: '081 61 72 38', lien: 'tel:+3281617238' }; // dumont1958.com
 export const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${adresse}, ${R.adresse.cp} Namur`)}`;
 export const mapsNamur = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${second.rue} ${second.numero}, ${second.cp} Namur`)}`;
 
@@ -60,12 +61,14 @@ for (const c of R.carte) {
   if (morceaux.length === 3 && ['Brunch', 'Petit-déjeuner'].includes(morceaux[1])) titre = `${morceaux[1]} · ${majuscule(titre)}`;
   if (titre === 'The Teatower') titre = 'Thés Teatower';
   titre = majuscule(titre);
+  if (c.categorie.includes('Formules')) precision = [precision, 'prix à confirmer'].filter(Boolean).join(' · ');
+  const the = c.categorie.endsWith('The Teatower'); // Carte-tearoom-Bouge.txt : « Chaque thé, 4,30 € »
   if (famille.startsWith('À emporter')) famille = 'À emporter';
   let f = familles.find((x) => x.titre === famille);
   if (!f) familles.push((f = { id: slug(famille), titre: famille, rubriques: [] }));
   const formats: string[] = [];
   const plats: Plat[] = c.plats.map((p) => {
-    const prix = p.prix && p.prix.trim() ? p.prix.trim() : null;
+    const prix = p.prix && p.prix.trim() ? p.prix.trim() : the ? '4,30 €' : null;
     if (prix && prix.includes(' / ')) {
       const fm = prix.split(' / ').map((x) => { const k = x.match(/^(.*?)\s+(\d+,\d{2} €)$/); return { format: k ? k[1] : x, prix: k ? k[2] : '' }; });
       fm.forEach((x) => { if (!formats.includes(x.format)) formats.push(x.format); });
@@ -83,4 +86,4 @@ export const trouve = (n: string) => {
   throw new Error(`Plat introuvable dans donnees.json : ${n}`);
 };
 export const formules = R.menus; // Formule Dumont 13,80 €, Formule Français 14,50 €
-export const valeurs = R.valeurs.map((v) => v.replace(/\s*\(site\)$/, ''));
+export const valeurs = R.valeurs.map((v) => v.replace(/\s*\(site\)$/, '').replace('Pains pétris et cuits chaque matin', "Pains, gâteaux et viennoiseries préparés chaque jour à l'atelier Dumont"));
