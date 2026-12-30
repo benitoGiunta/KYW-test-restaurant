@@ -141,3 +141,10 @@ Tout l'état animé vit sous `html.motion` (posée par un script inline seulemen
 | Transition de page | View Transitions entre documents ; élément partagé = h1 (`view-transition-name: titre`), en-tête fixe (`entete`) ; ancien titre s'efface en 0,2 s, nouveau apparaît de 0,25 à 0,55 s (aucune superposition) ; racine : sortie 0,25 s, entrée 0,2 → 0,55 s | `site.css` |
 | Survols | ≥ 2 propriétés de forme sur tous les liens : `.lien` épaisseur + décalage du soulignement, `.lien-nav` filet + montée, `.bouton` rayon + fond, logo rotation + échelle, `.numero` filet + montée | `site.css` |
 CTA : bouton plein « Réserver une table » dans l'ouverture de chaque page ; le bouton d'en-tête passe en contour (action secondaire) pour garder un seul CTA principal par écran.
+
+## Révision 1 (30/12/2026)
+
+- En-tête mobile : « Réserver » reste visible (contour, compact, sans flèche) à 360 et 390 px.
+- Héros de la carte : la feuille de menu seule, recadrée de la photo 16 (les asperges ne sont pas à la carte).
+- Accueil, assiette du menu du moment : saucisse-purée (photo 11), plat de la liste. « Et pour boire » : cocktail fond rouge (photo 21) à la place du poisson.
+- Réservation : lien direct vers le module Zenchef (rid 385106).
