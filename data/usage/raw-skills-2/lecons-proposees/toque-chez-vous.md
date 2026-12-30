@@ -1,0 +1,1 @@
+- 2026-12-30 recherche-client : quand un dossier existe déjà, vérifier avant de lancer capture-site (il écrase site-actuel/) ; les .txt des PDF de menus permettent de compléter une carte notée « lue en partie ».
