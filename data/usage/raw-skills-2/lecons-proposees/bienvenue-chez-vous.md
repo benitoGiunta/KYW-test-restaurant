@@ -2,3 +2,6 @@
 - 2026-12-30 · bienvenue-chez-vous · raw-skills phase 2 : un <Picture> Astro avec widths mais sans width génère son src de repli à la taille d'origine (893 Ko pour une vignette 640 px ; dist 12 → 4,8 Mo une fois width = plus grande valeur de widths posé).
 - 2026-12-30 · bienvenue-chez-vous · raw-skills phase 2 : une animation d'entrée CSS remplacée par une classe d'interaction (animation: balance) rejoue quand on retire cette classe ; poser une classe de repos (animation: none) à l'animationend.
 - 2026-12-30 raw-skills phase 3 : R21 (glyphes ↗) passé à travers les phases 1 et 2 ; faire grepper les glyphes par verifier-livraison.mjs dès la phase 1 et contrôler R18 sur chaque page intérieure.
+
+- 2026-12-30 relecteur-site : un sélecteur `.bloc svg` (plan, illustration) atteint aussi l’icône de lien externe du même bloc, et un logo extrait d’une photo par seuillage garde reflets et taches : cibler `> svg` et contrôler le logo agrandi sur son fond.
+- 2026-12-30 · révision : un logo client à détourer se prend sur un support imprimé à plat (carte de visite redressée par transformation de perspective), pas sur la photo d'une enseigne (reflets et fond clair survivent au seuillage) ; contrôler le masque sur fond de couleur à 200 % dès la construction.

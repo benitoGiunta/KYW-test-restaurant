@@ -106,7 +106,7 @@ Retenus (5) :
 - O12 Index de carte enrichi : carte courte (17 lignes).
 
 ## Hypothèses notées
-- Logo : extrait de la photo de l'enseigne (seuillage du blanc), recolorable en masque CSS.
+- Logo : retracé depuis la carte de visite redressée en perspective (seuillage du canal vert), recolorable en masque CSS. L'extraction depuis l'enseigne gardait les reflets (révision 1).
 - E-mail non affiché (domaine différent du site, incertain dans donnees.json).
 - Horaires de donnees.json affichés tels quels (sources tierces concordantes), sans pastille « aujourd'hui ».
 - Box Bienvenue chez vous affichée à 109 € (valeur du champ prix).
