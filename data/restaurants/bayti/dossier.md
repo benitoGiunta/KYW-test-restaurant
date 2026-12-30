@@ -34,7 +34,10 @@ Facebook (profile.php?id=100067102638326), Instagram @bayti.be : abonnés et der
 Aucune trouvée (L'Avenir, DH, Gault&Millau, Michelin : rien).
 
 ## Concurrence
-Non recherchée de façon vérifiée : inconnu (à compléter par un agent suivant si besoin).
+Recherche web du 30/12/2026, sources tierces, adresses non vérifiées :
+- My Chams, Namur : libanais, mezzés, sur place et à emporter, choix végétariens (happycow.net/reviews/my-chams-namur-223797).
+- Ksara Namur : libanais et grillades, 4,8/5 sur 17 avis Google selon rankeat.fr, fiche marquée « Fermé » sans précision (à confirmer).
+- Le Chemin du Cèdre, Namur : libanais, mezzés et plats végétariens, décrit comme excentré (happycow.net/reviews/le-chemin-du-cedre-namur-223800).
 
 ## Ce qui manque
 Voir `manques` de donnees.json.

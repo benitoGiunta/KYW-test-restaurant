@@ -1,0 +1,1 @@
+- 30/12/2026 (recherche-client, bayti) : scripts/planche.py traite les valeurs de --colonnes/--largeur comme des images (« ignoré 6 ») ; la planche sort quand même, ne pas relancer.
