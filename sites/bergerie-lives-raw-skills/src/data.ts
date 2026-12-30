@@ -27,29 +27,32 @@ export const offres = [
   {
     id: 'sejourner',
     titre: 'Chambres d’hôtes',
-    phrase: 'Une maison d’hôtes avec piscine, sauna et jacuzzi.',
-    detail: R.valeurs[0] ? 'Petit déjeuner varié et bio.' : '',
+    phrase: 'Des chambres soignées dans une maison d’hôtes, au domaine.',
+    detail: 'Petit déjeuner varié et bio, en chambre ou en salle.',
   },
   {
     id: 'recevoir',
     titre: 'Mariages',
-    phrase: 'Le domaine se privatise pour votre mariage.',
+    phrase: 'Le domaine est privatisé tout un week-end pour votre mariage.',
     detail: 'Visite du domaine de 30 minutes avant de choisir.',
   },
   {
     id: 'recevoir',
     titre: 'Séminaires',
     phrase: 'Un espace séminaire à Lives-sur-Meuse, aux portes de Namur.',
-    detail: 'Domaine privatisable pour les équipes.',
+    detail: 'Différentes salles et formules selon vos besoins.',
   },
 ];
 
-export const bienEtre = ['Piscine', 'Sauna', 'Jacuzzi'];
+// Équipements confirmés par le site du client (texte-accueil.txt) : une seule liste pour tout le site.
+export const equipements = [
+  { nom: 'Piscine', fait: 'Extérieure, chauffée d’avril à octobre' },
+  { nom: 'Sauna', fait: 'Extérieur, toute l’année' },
+  { nom: 'Jacuzzi', fait: 'Toute l’année' },
+];
+export const services = [
+  { nom: 'Cuisine', fait: 'Partagée, à disposition des hôtes' },
+  { nom: 'Wifi et télévision', fait: 'Wifi gratuit et télévision dans les chambres' },
+];
 
-// Presse : deux dates réelles seulement → pas de frise (R15 exige 3 dates).
-export const presse = R.presse.map((p) => ({
-  ...p,
-  dateFr: new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(p.date)),
-  annee: p.date.slice(0, 4),
-}));
 export const depuis = '2017'; // « Depuis 2017 » : histoire, phrase sûre du site actuel.
