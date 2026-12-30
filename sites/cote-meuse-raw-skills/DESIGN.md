@@ -77,14 +77,14 @@ Recadrage à l'import (tampons logo et adresse web retirés). Ratios : bande pan
 - R6 Do : le bateau en héros. R7 : sans objet (photos du lieu), aucune icône en formes primitives.
 - R8 Do : Zodiak + Switzer, ≥ 15 px, AA ; prix jamais plus grand que le nom du plat.
 - R9 Do : 3 fonds, 1 accent roux, alternance sur l'accueil, changements dessinés par la ligne de flottaison.
-- R10 (phase 2) : entrée, révélation liée aux hublots, interaction signature, transition avec élément partagé ; survols à 2 propriétés déjà posés.
+- R10 Do : `src/styles/mouvement.css` + `src/scripts/bord.js` : entrée (la coque remonte à quai, la flottaison s'allume hublot par hublot, le hublot de la terrasse se visse) ; révélation au défilement (chaque hublot se visse et se met au point, chaque rangée de flottaison s'allume) ; signature « regarder par le hublot » (la vue suit le pointeur, le cerclage tourne) ; transition inter-documents `@view-transition` avec h1 partagé (`titre-page`, 560 ms, ancien effacé avant le nouveau) et en-tête à quai ; survols à 2 propriétés au moins sur tous les liens (mesuré : 0 écart). Tout coupé en reduced motion (classe `calme`, VT `navigation: none`). Aucune boucle.
 - R11 Do : 6 plats → une composition, sans sous-navigation, « prix » une fois (48 €).
 - R12 Do : le seul prix connu par plat est celui du menu (48 €) ; réveillon 68 €.
 - R13 Do : 6 plats nommés sur l'accueil.
 - R14 Don't : heures (inconnues), statut ouvert/fermé, notes non vérifiées, menu 2024 ancien. Do : réveillon à deux états selon la date de build.
 - R15 Do : horaires en grille sur infos, une ligne au pied ; conditions du menu sur la carte seulement ; citation presse unique en grand.
 - R16 Do : Réserver (module existant) plein roux ; numéro géant une seule fois (infos) ; en-tête sticky avec logo réel ; pied complet.
-- R17 Do : héros mobile recadré à part (16:10, object-position 38 % 70 %), à vérifier en phase 3.
+- R17 Do : héros mobile recadré à part (2:1, object-position 40 % 72 %, srcset 190vw), adresse rétrécie pour laisser la place au hublot ; mesuré en phase 2 (marque, h1, CTA et coque dans 390×844).
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : `verifier-livraison.mjs` (OK au build du 30/12).
 - R20 (phase 3) : relecture composant par composant.
