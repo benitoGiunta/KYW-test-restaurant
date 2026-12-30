@@ -7,6 +7,7 @@ import Fleche from '../components/Fleche.astro';
 import { nom, adresseLigne, telephone, telHref, telLocal, commande, facebook, horairesLigne, geo, adresse, avis } from '../data/site.js';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/mouvement.css';
 
 interface Props { titre: string; description: string; og: 'accueil' | 'carte' | 'esprit' | 'infos'; page?: string }
 const { titre, description, og, page = '' } = Astro.props;
@@ -67,6 +68,7 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/yuji-syuku-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/shippori-mincho-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('via-vt')});</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 </head>
 <body data-page={page}>
@@ -111,5 +113,19 @@ const fontes = `
 
   <a class="cta-mobile bouton bouton--plein" href={commande} target="_blank" rel="noopener">Commander en ligne<span class="vh"> (nouvel onglet)</span><Fleche externe /></a>
   <slot name="fin" />
+  <script>
+    // CTA collant mobile : masqué tant qu'un bouton principal de la page est à l'écran (un seul appel principal par écran, R16).
+    // Sans JS, il reste visible.
+    const cta = document.querySelector('.cta-mobile');
+    const pleins = document.querySelectorAll('main .bouton--plein, .pied .bouton--plein');
+    if (cta && pleins.length && 'IntersectionObserver' in window) {
+      const vus = new Set();
+      const io = new IntersectionObserver((entrees) => {
+        entrees.forEach((e) => (e.isIntersecting ? vus.add(e.target) : vus.delete(e.target)));
+        cta.classList.toggle('est-cache', vus.size > 0);
+      });
+      pleins.forEach((b) => io.observe(b));
+    }
+  </script>
 </body>
 </html>

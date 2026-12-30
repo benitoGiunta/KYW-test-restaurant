@@ -106,7 +106,28 @@ const y = plat('Yakitori');
           n += visibles;
         });
         vide.hidden = n > 0;
+        // Interaction signature : les numéros retenus sont entourés, comme on coche sa commande sur la carte papier.
+        let i = 0;
+        lignes.forEach((l) => {
+          l.classList.remove('ligne--cochee');
+          if (f !== 'tout' && !l.hidden) { void l.offsetWidth; l.style.setProperty('--i', String(Math.min(i++, 8))); l.classList.add('ligne--cochee'); }
+        });
       });
+    }
+    // Index : ouvre la famille visée et suit la lecture.
+    const liensIndex = [...document.querySelectorAll('.index__lien')];
+    liensIndex.forEach((a) => a.addEventListener('click', () => {
+      const cible = document.getElementById(a.hash.slice(1));
+      if (cible && cible.tagName === 'DETAILS') cible.open = true;
+    }));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entrees) => {
+        entrees.forEach((e) => {
+          if (!e.isIntersecting) return;
+          liensIndex.forEach((a) => (a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      document.querySelectorAll('.famille').forEach((f) => io.observe(f));
     }
   </script>
 </Base>

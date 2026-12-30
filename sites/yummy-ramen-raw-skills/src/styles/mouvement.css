@@ -1,0 +1,111 @@
+/* Mouvement signé (R10), phase 2. Courbes et durées : emil-design-eng / choreograph (Emil Kowalski).
+   Concept : la carte numérotée. On « entoure » un numéro comme on coche sa commande sur la carte papier ;
+   les numéros se tamponnent et les points de conduite se tracent quand la ligne entre à l'écran.
+   Tout est coupé sous prefers-reduced-motion (bloc final). Aucune boucle infinie. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Interaction signature : entourer le numéro ---------- */
+.no { transition: border-radius .2s var(--ease-out), box-shadow .2s var(--ease-out), transform .2s var(--ease-out); }
+.ligne:hover .no,
+.ligne--cochee .no,
+.menus__item:hover .no {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--brun), 0 0 0 4.5px var(--or);
+  transform: rotate(-6deg);
+}
+.papier .ligne:hover .no { box-shadow: 0 0 0 3px var(--creme), 0 0 0 4.5px #a8741f; }
+.ligne__pointes { transition: opacity .2s var(--ease-out), border-color .2s var(--ease-out); }
+.ligne:hover .ligne__pointes { opacity: .9; border-bottom-color: var(--or); }
+.papier .ligne:hover .ligne__pointes { border-bottom-color: #a8741f; }
+/* La ligne cochée par le filtre de la carte : le cercle se trace, du plus proche au plus lointain. */
+.lignes .ligne--cochee .no { animation: coche .42s var(--ease-out) calc(var(--i, 0) * 45ms) both; }
+@keyframes coche {
+  from { box-shadow: 0 0 0 3px var(--brun), 0 0 0 0 var(--or); transform: scale(.85) rotate(8deg); }
+  to { box-shadow: 0 0 0 3px var(--brun), 0 0 0 4.5px var(--or); transform: rotate(-6deg); }
+}
+
+/* ---------- États : appui, filtre, index qui suit la lecture ---------- */
+.bouton:active, .filtre__bouton:active { transform: scale(.97); transition-duration: .12s; }
+.filtre__bouton { transition: background-color .2s var(--ease-out), color .2s var(--ease-out), border-radius .2s var(--ease-out), transform .12s var(--ease-out); }
+.filtre__bouton[aria-pressed='true'] { border-radius: var(--rounded-pastille); }
+.index__lien[aria-current='true'] { color: var(--or); padding-left: .5rem; border-bottom-color: var(--or); }
+.famille__titre { transition: color .2s var(--ease-out), letter-spacing .2s var(--ease-out); }
+.famille__titre:hover { color: var(--creme); letter-spacing: .01em; }
+.cta-mobile { transition: transform .3s var(--ease-out), opacity .3s var(--ease-out); }
+.cta-mobile.est-cache { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+
+/* ---------- Transition de page avec élément partagé : le titre ---------- */
+@view-transition { navigation: auto; }
+.scene__titre, .titre-page { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+::view-transition-group(titre) { animation-duration: .55s; animation-timing-function: var(--ease-in-out); }
+/* Ancien titre éteint avant que le nouveau n'apparaisse : aucune superposition illisible. */
+::view-transition-old(titre) { animation: vt-sort .2s var(--ease-out) both; }
+::view-transition-new(titre) { animation: vt-entre .3s var(--ease-out) .25s both; }
+::view-transition-old(root) { animation: vt-sort .22s var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entre .36s var(--ease-out) .14s both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Séquence d'entrée (accueil), jouée une fois, sauf arrivée par transition ---------- */
+  html:not(.via-vt) .scene .surtitre { animation: monte .5s var(--ease-out) both; }
+  html:not(.via-vt) .scene__titre span { animation: devoile .75s var(--ease-out) .08s both; }
+  html:not(.via-vt) .scene__titre span + span { animation-delay: .2s; }
+  html:not(.via-vt) .scene__disque .disque__img { animation: pose .8s var(--ease-out) .12s both; }
+  html:not(.via-vt) .scene__disque .disque__anneau { animation: anneau .9s var(--ease-out) .3s both; }
+  html:not(.via-vt) .scene__actions { animation: monte .5s var(--ease-out) .42s both; }
+  html:not(.via-vt) .scene__chapeau { animation: monte .5s var(--ease-out) .5s both; }
+  /* Bande verticale : les lettres se posent comme un trait de pinceau, de haut en bas, pas de plus en plus courts. */
+  .bande > span { animation: encre .5s var(--ease-out) both; }
+  .bande > span:nth-child(2) { animation-delay: .09s; }
+  .bande > span:nth-child(3) { animation-delay: .16s; }
+  .bande > span:nth-child(4) { animation-delay: .21s; }
+  .bande > span:nth-child(5) { animation-delay: .25s; }
+  .bande > span:nth-child(n+6) { animation-delay: .28s; }
+  /* Pages intérieures : l'anneau rouge du disque se pose ; le titre arrive par la transition. */
+  .ouverture .disque__anneau, .perdu .disque__anneau { animation: anneau .9s var(--ease-out) .15s both; }
+
+  /* ---------- Révélation au défilement liée à l'objet : tampon des numéros, tracé des conduites ---------- */
+  @supports (animation-timeline: view()) {
+    .ligne .no, .menus__item .no, .no--grand, .no--moyen, .anneau .no {
+      animation: tampon linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
+    }
+    .ligne__pointes { transform-origin: left center; animation: trace linear both; animation-timeline: view(); animation-range: entry 20% cover 30%; }
+    .cadre__titre { animation: titre-cadre linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+}
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } }
+@keyframes devoile { from { clip-path: inset(0 0 100% 0); transform: translateY(.22em); } to { clip-path: inset(-20% -20% -30% -20%); } }
+@keyframes pose { from { opacity: 0; transform: scale(.92) rotate(-8deg); } }
+@keyframes anneau { from { opacity: 0; transform: translate(3%, -2%) rotate(-70deg) scale(.9); } to { transform: translate(3%, -2%); } }
+@keyframes encre { from { opacity: 0; transform: translateY(-.25em); } }
+@keyframes tampon { from { opacity: 0; transform: scale(.45) rotate(-14deg); } 55% { opacity: 1; } }
+@keyframes trace { from { transform: translateY(-.3em) scaleX(0); } to { transform: translateY(-.3em) scaleX(1); } }
+@keyframes titre-cadre { from { opacity: 0; letter-spacing: .3em; } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .scene__titre, .titre-page, .entete { view-transition-name: none; }
+  .ligne:hover .no, .ligne--cochee .no, .menus__item:hover .no { transform: none; }
+}
+
+/* ---------- Finitions phase 2 : survols à 2 propriétés, débordements à 390 / 768 (R10, R22) ---------- */
+.entete__lien { transition: border-color .2s var(--ease-out), color .2s var(--ease-out), letter-spacing .2s var(--ease-out), transform .2s var(--ease-out); }
+.entete__lien:hover { transform: translateY(-2px); }
+.familles { grid-template-columns: minmax(0, 1fr); }
+.ligne__nom { min-width: 0; overflow-wrap: anywhere; }
+.ouverture__disque { margin-right: 1.5rem; }
+.famille__titre > span:first-child { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .famille__titre { font-size: 1.55rem; }
+  .ouverture__disque { width: min(300px, 78vw); justify-self: center; margin-right: 0; }
+}
+/* Le filtre masque par l'attribut hidden : display: flex de .ligne l'annulait (phase 1). */
+.ligne[hidden], .famille[hidden] { display: none; }
+@media (max-width: 760px) {
+  .scene__titre { position: relative; z-index: 2; }
+}
