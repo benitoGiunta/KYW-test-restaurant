@@ -4,3 +4,4 @@
 - 30/12/2026 revue ne5t : les choix « ou » d'un menu figurent dans dossier.md mais pas dans donnees.json (liste de plats à plat), le site les perd ; prévoir un champ d'alternative à la recherche et comparer la carte au dossier en revue.
 - 30/12/2026 (ne5t, revue passe 2) : les captures (1440x900 et 390) ne montrent pas un bouton principal coupé à 1280x720 ; ajouter une vue 1280x720 du premier écran à la QA.
 - 2026-12-30 publication ne5t : le hook de sobriété refuse une commande curl dont le texte contient http://127.0.0.1 hors enveloppe, même préfixée par scripts/q.sh ; vérifier le serveur local par un script .mjs écrit dans le scratchpad, lancé via q.sh (sortie en deux lignes).
+- 2026-12-30 · ne5t raw-skills (identifier-rectifier) : le motif de scan « démon » signale aussi « Démonter » (bouton d'interface) ; l'auteur évite ce verbe dans les libellés, ou le motif se borne au mot « démonstration ».

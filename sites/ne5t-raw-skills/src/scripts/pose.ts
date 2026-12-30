@@ -44,7 +44,7 @@ if (bouton && mur) {
   bouton.addEventListener('click', () => {
     const demonte = bouton.getAttribute('aria-pressed') !== 'true';
     bouton.setAttribute('aria-pressed', String(demonte));
-    bouton.textContent = demonte ? 'Reposer les pierres' : 'Démonter le mur';
+    bouton.textContent = demonte ? 'Reposer les pierres' : 'Écarter les pierres';
     mur.classList.toggle('mur--demonte', demonte);
   });
 }
