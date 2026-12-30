@@ -7,3 +7,5 @@
 - 30/12/2026 : la phase de construction doit remplacer toute flèche Unicode (R21) par un composant SVG et mesurer le h1 sur photo à la capture : axe ne signale pas un titre illisible sur image.
 - 2026-12-30 relecteur-site bergerie-lives raw-skills (passe 1) : une légende poussée hors de sa figure (img height:100%) tombe sur un fond de même couleur et axe ne la signale pas (comparer le bas de chaque figcaption à celui de sa figure) ; tout plan dessiné à la main se vérifie contre OpenStreetMap (rive du fleuve).
 - 2026-12-30 · révision : une légende dans une figure dont l'img est en height:100% sort de la figure et peut devenir invisible (crème sur crème) sans qu'axe le signale ; la construction et la revue doivent vérifier que chaque figcaption tient dans sa figure.
+- 2026-12-30 · anti-slop (bergerie-lives raw-skills) : le contour :focus-visible global en tuile est peu visible sur les fonds anthracite (invisible à Impeccable) ; prévoir la tuile claire sur ces fonds.
+- 2026-12-30 publication bergerie-lives raw-skills : le hook de sobriété refuse curl vers 127.0.0.1 même dans q.sh ; vérifier les pages sur disque (grep dist/) à la place du serveur local.
