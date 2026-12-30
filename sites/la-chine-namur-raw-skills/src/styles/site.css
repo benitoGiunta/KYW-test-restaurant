@@ -74,7 +74,7 @@ a { color: inherit; }
 
 /* Couronne (positions par --a, rayon --r) */
 .couronne { position: absolute; inset: 0; pointer-events: none; }
-.couronne > li { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--r, 60%)) rotate(calc(var(--a) * -1)); pointer-events: auto; }
+.couronne > li { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(calc(var(--a) + var(--tour, 0deg))) translateX(var(--r, 60%)) rotate(calc((var(--a) + var(--tour, 0deg)) * -1)); pointer-events: auto; }
 
 /* Rebord : bord de table en arc, et masque à côté convexe */
 .rebord { position: relative; border-radius: 50% 50% 0 0 / clamp(2.5rem, 6vw, 6rem) clamp(2.5rem, 6vw, 6rem) 0 0; margin-top: calc(clamp(2.5rem, 6vw, 6rem) * -1); }
@@ -98,13 +98,13 @@ a { color: inherit; }
 .scene__couronne { --r: calc(var(--d) * .5 + var(--d) * .07 + 1.6rem); }
 .scene__couronne .jeton { width: 3rem; font-size: 1rem; box-shadow: 0 0 0 3px var(--brun); }
 .signatures { display: grid; gap: .55rem; margin-top: .5rem; }
-.signatures li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .9rem; align-items: center; color: var(--creme); }
+.signatures li { color: var(--creme); }
 .signatures .nom { font-weight: 600; }
 .signatures .prix { white-space: nowrap; }
 
 /* ACCUEIL · six canards */
 .canards { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.canards .plateau { --d: min(30rem, 100%); justify-self: center; }
+.canards .plateau { --d: min(30rem, 86%); justify-self: center; }
 .canards__liste { display: grid; gap: .2rem; margin-top: 1.75rem; }
 .canards__liste li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding-block: .55rem; }
 .canards__liste .jeton { align-self: center; }
@@ -194,7 +194,7 @@ a { color: inherit; }
 
 /* 404 */
 .perdu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: 60svh; }
-.perdu .plateau { --d: min(26rem, 100%); justify-self: center; }
+.perdu .plateau { --d: min(26rem, 86%); justify-self: center; }
 
 /* Pied du restaurant */
 .pied { padding-block: calc(var(--section) * .8) 3rem; margin-top: var(--section); }
@@ -212,15 +212,20 @@ main:has(> :last-child.fond-brun, > :last-child.nappe) + .pied { margin-top: 0; 
   .menu { display: block; }
   .scene__in, .canards, .table-ronde, .famille, .carte, .cote, .espace, .infos-tete, .horaires, .acces, .perdu { grid-template-columns: minmax(0, 1fr); }
   .scene__plateau, .scene__texte { grid-column: 1; }
-  .scene__plateau { grid-row: 1; --d: min(19rem, 72vw); margin-top: 1.5rem; }
-  .scene__texte { grid-row: 2; margin-top: -2.2rem; }
+  .scene__plateau { grid-row: 1; --d: min(19rem, 66vw); margin-top: 1.5rem; }
+  .scene__couronne { --r: calc(var(--d) * .57 + .9rem); }
+  .scene__texte { grid-row: 2; margin-top: 2.2rem; }
   .scene__texte .mega { margin-right: 0; font-size: clamp(4rem, 17vw, 6rem); }
   .scene { min-height: 0; }
   .signatures { grid-auto-flow: column; grid-auto-columns: minmax(15rem, 80%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
-  .signatures li { scroll-snap-align: start; background: color-mix(in srgb, var(--creme) 10%, transparent); padding: .75rem; border-radius: 1.25rem; }
+  .signatures li { scroll-snap-align: start; }
+  .signatures .signature { margin-left: 0; height: 100%; background: color-mix(in srgb, var(--creme) 10%, transparent); padding: .75rem; border-radius: 1.25rem; }
+  .signatures .signature:hover, .signatures .signature.est-active { translate: 0 0; border-radius: 2rem; }
   .table-ronde__img, .cote__img, .infos-tete__img { margin-inline: calc(var(--gout) * -1) 0; }
   .espace:nth-child(even) .espace__img { order: 0; }
-  .selection { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .selection, .menus { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 62%); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gout) * -1); padding: 0 var(--gout) .75rem; scroll-padding-inline: var(--gout); scrollbar-width: thin; }
+  .menus { grid-auto-columns: minmax(16rem, 84%); align-items: stretch; }
+  .selection > li, .menus > li { scroll-snap-align: start; }
   .cadran { position: sticky; top: var(--entete); z-index: 5; background: var(--papier); padding: .5rem 0; margin-inline: calc(var(--gout) * -1); }
   .cadran .etiquette { display: none; }
   .cadran ol { display: flex; gap: .5rem; overflow-x: auto; padding-inline: var(--gout); scroll-padding-inline: var(--gout); scrollbar-width: thin; }
@@ -228,10 +233,10 @@ main:has(> :last-child.fond-brun, > :last-child.nappe) + .pied { margin-top: 0; 
   .cadran a { background: var(--creme); }
   .dates { grid-template-columns: minmax(0, 1fr); }
   .pied__in { grid-template-columns: minmax(0, 1fr); }
-  .commande--tel .commande__txt { display: none; }
+  .commande--tel { padding-inline: .8rem; }
+  .commande--tel .commande__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 30rem) {
-  .selection { grid-template-columns: minmax(0, 1fr); }
   .plats li { gap: .6rem; }
   .menu-carte .prix { font-size: 2.5rem; }
 }

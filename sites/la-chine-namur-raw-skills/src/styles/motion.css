@@ -1,0 +1,117 @@
+/* La Chine · phase 2 : mouvement « plateau tournant » (R10).
+   Courbes et durées en jetons (Emil Kowalski : ease-out fort pour l'interface, ease-in-out pour un déplacement à l'écran).
+   Tout le contenu reste visible sans JS et sans animation : les entrées utilisent `backwards` (jamais d'état final caché),
+   les révélations au défilement ne touchent que la rotation et l'échelle. Tout est coupé sous prefers-reduced-motion. */
+[hidden] { display: none !important; }
+@property --tour { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --t-survol: 220ms;
+}
+
+/* ---------- Survols : forme ET couleur sur tous les liens (le pied KYW n'est pas touché) ---------- */
+.lien { transition: color var(--t-survol) var(--ease-out), text-decoration-thickness var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out); }
+.lien:hover { text-underline-offset: .38em; }
+.lien .ico--ext, .bouton .ico { transition: transform var(--t-survol) var(--ease-out); }
+.lien:hover .ico--ext, .bouton:hover .ico--ext { transform: translate(2px, -2px); }
+.bouton:hover .ico--fleche { transform: translateX(4px); }
+.bouton { transition: background-color var(--t-survol) var(--ease-out), border-color var(--t-survol) var(--ease-out), border-radius var(--t-survol) var(--ease-out), transform 160ms var(--ease-out); }
+.bouton:active { transform: scale(.97); }
+.nav__lien, .commande, .cadran a { transition: background-color var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out), border-radius var(--t-survol) var(--ease-out); }
+.nav__lien:hover { border-radius: .8rem; }
+.nav__lien[aria-current="page"]:hover { background: var(--laque); color: var(--creme); }
+.cadran a:hover { border-radius: .8rem; }
+.cadran a .jeton { transition: background-color var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out), scale var(--t-survol) var(--ease-out); }
+.cadran a:hover .jeton, .cadran a.est-lu .jeton { background: var(--brun); scale: 1.08; }
+.cadran a.est-lu { color: var(--laque); }
+.marque__logo { transition: rotate 420ms var(--ease-out); }
+.marque { transition: color var(--t-survol) var(--ease-out); }
+.marque:hover .marque__logo { rotate: -14deg; }
+.marque:hover { color: var(--laque); }
+.numero { transition: color var(--t-survol) var(--ease-out), letter-spacing var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out); text-underline-offset: .12em; }
+.numero:hover { letter-spacing: .015em; text-underline-offset: .2em; color: var(--creme); }
+.famille-carte summary { transition: background-color var(--t-survol) var(--ease-out); }
+.famille-carte .plus { transition: rotate 320ms var(--ease-out), background-color var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out); }
+.famille-carte summary:hover .plus { rotate: 90deg; background: var(--laque); color: var(--creme); border-color: var(--laque); }
+.famille-carte .plus::after { transition: transform 320ms var(--ease-out); }
+
+/* Signatures de l'accueil : chaque ligne mène à sa famille sur la carte et fait tourner le plateau */
+.signature { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .35rem .75rem .35rem .35rem; margin-left: -.35rem; border-radius: 999px; text-decoration: none; color: var(--creme); transition: background-color var(--t-survol) var(--ease-out), border-radius var(--t-survol) var(--ease-out), translate var(--t-survol) var(--ease-out); }
+.signature:hover, .signature.est-active { background: color-mix(in srgb, var(--creme) 14%, transparent); border-radius: .9rem; translate: .4rem 0; }
+.signature .jeton { transition: background-color var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out); }
+.signature:hover .jeton, .signature.est-active .jeton { background: var(--laque); color: var(--creme); }
+
+/* Plateau de la scène : la Couronne et l'assiette tournent ensemble (--tour, posé par le script) */
+.scene__plateau { transition: --tour 900ms var(--ease-in-out); }
+.scene .plateau__verre > picture { rotate: var(--tour); }
+.scene__couronne .jeton { transition: background-color var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out), scale 320ms var(--ease-out); }
+.scene__couronne li.est-active .jeton { background: var(--creme); color: var(--laque); scale: 1.2; }
+
+/* Sélection de la carte : au survol, l'assiette tourne d'un cran sur son plateau */
+.selection .plateau__img { transition: rotate 700ms var(--ease-in-out); }
+.selection li:hover .plateau__img { rotate: 24deg; }
+
+/* Jour courant (posé par le script, Europe/Brussels) */
+.tableau tr.aujourdhui th, .tableau tr.aujourdhui td { background: color-mix(in srgb, var(--creme) 12%, transparent); }
+.tableau tr.aujourdhui th::after { content: " · aujourd’hui"; text-transform: none; font-weight: 400; }
+.cadran-h li.aujourdhui .jeton { background: var(--laque); color: var(--creme); box-shadow: 0 0 0 3px var(--creme); }
+
+/* Filtre de la carte (amélioration progressive : caché sans JS) */
+.filtre { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+.filtre input { font: inherit; min-height: 3.25rem; padding: .7rem 1.25rem; border-radius: 999px; border: 2px solid var(--brun); background: var(--papier); color: var(--encre); width: 100%; max-width: 32rem; transition: border-radius var(--t-survol) var(--ease-out), border-color var(--t-survol) var(--ease-out); }
+.filtre input:hover, .filtre input:focus { border-radius: .9rem; border-color: var(--laque); }
+.filtre__etat { color: var(--encre-douce); min-height: 1.5em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Séquence d'entrée de l'accueil : la table se pose, le plateau tourne et s'arrête, les numéros arrivent ---------- */
+  .scene .plateau--table::before { animation: table-pose 700ms var(--ease-out) backwards; }
+  .scene .plateau__verre > picture { animation: plateau-arrive 1100ms var(--ease-out) 80ms backwards; }
+  .scene__couronne .jeton { animation: jeton-arrive 460ms var(--ease-out) backwards; }
+  .scene__couronne li:nth-child(1) .jeton { animation-delay: 520ms; }
+  .scene__couronne li:nth-child(2) .jeton { animation-delay: 610ms; }
+  .scene__couronne li:nth-child(3) .jeton { animation-delay: 690ms; }
+  .scene__couronne li:nth-child(4) .jeton { animation-delay: 760ms; }
+  .scene__couronne li:nth-child(5) .jeton { animation-delay: 820ms; }
+  .scene__texte .mega { animation: titre-monte 800ms var(--ease-out) 120ms backwards; }
+  .scene__texte > :nth-child(2) { animation: texte-monte 560ms var(--ease-out) 320ms backwards; }
+  .scene__texte > :nth-child(3) { animation: texte-monte 560ms var(--ease-out) 420ms backwards; }
+  .scene__texte > :nth-child(4) { animation: texte-monte 560ms var(--ease-out) 520ms backwards; }
+
+  /* ---------- Révélation au défilement : chaque plateau tourne pour se mettre en place (scroll-driven, sans JS) ---------- */
+  @supports (animation-timeline: view()) {
+    .selection .plateau__verre > picture, .canards .plateau__verre > picture, .perdu .plateau__verre > picture { animation: plateau-vue linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .canards .plateau--table::before, .perdu .plateau--table::before { animation: table-vue linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .cadran-h .couronne { animation: couronne-vue linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+    .canards__liste li { animation: texte-monte linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+
+  /* ---------- Transition de page à élément partagé : le titre glisse d'une page à l'autre ---------- */
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  main h1 { view-transition-name: titre; }
+  ::view-transition-old(root) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre 360ms var(--ease-out) 200ms both; }
+  ::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-fondu-sortie 180ms var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-fondu-entree 280ms var(--ease-out) 280ms both; }
+}
+
+@keyframes table-pose { from { opacity: 0; scale: .86; } }
+@keyframes plateau-arrive { from { rotate: -70deg; } }
+@keyframes jeton-arrive { from { opacity: 0; scale: .5; } }
+@keyframes titre-monte { from { opacity: 0; translate: 0 .22em; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20% 0); } }
+@keyframes texte-monte { from { opacity: 0; translate: 0 14px; } }
+@keyframes plateau-vue { from { rotate: -50deg; scale: .9; } to { rotate: 0deg; scale: 1; } }
+@keyframes table-vue { from { scale: .82; } to { scale: 1; } }
+@keyframes couronne-vue { from { --tour: -64deg; } to { --tour: 0deg; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; translate: 0 12px; } }
+@keyframes vt-fondu-sortie { to { opacity: 0; } }
+@keyframes vt-fondu-entree { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .scene__plateau { transition: none !important; }
+}

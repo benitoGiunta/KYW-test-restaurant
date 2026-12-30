@@ -9,10 +9,11 @@ import { Picture } from 'astro:assets';
 import canardOrange from '../assets/photos/10-plat-canard-orange.jpg';
 import canardCrepes from '../assets/photos/05-plat-canard-crepes.jpg';
 import table from '../assets/photos/09-vitrine-salle.jpg';
-import { resto, plat, canards, nbPlats, menus, menuMin, menuMax, prix, emporter, histoire } from '../data.js';
+import { resto, plat, familles, canards, nbPlats, menus, menuMin, menuMax, prix, emporter, histoire } from '../data.js';
 import { angle } from '../angle.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const signatures = [74, 75, 86, 93, 105].map(plat);
+const familleDe = (p) => familles.find((f) => f.plats.some((x) => x.numero === p.numero))?.id;
 ---
 <Base page="accueil" titre="La Chine · restaurant chinois de la famille Chen à Namur" description={`Restaurant chinois familial chaussée de Louvain à Namur : ${nbPlats} plats numérotés, canard laqué, spécialités du Sichuan, ${menus.length} menus. Sur place ou à emporter.`}>
   <section class="scene fond-brun" aria-labelledby="titre-accueil">
@@ -20,7 +21,7 @@ const signatures = [74, 75, 86, 93, 105].map(plat);
       <div class="scene__plateau">
         <Plateau src={canardOrange} alt="Canard laqué à l’orange, tranches d’orange et rose de radis, dans une assiette ronde" sizes="(max-width: 60rem) 72vw, min(40rem, 64svh, 44vw)" widths={[400, 640, 960, 1280, 1440]} pos="52% 50%" prioritaire />
         <Couronne class="scene__couronne" label="Numéros des plats signatures">
-          {signatures.map((p, i) => <li style={angle(i, 5, 130, 360)} aria-hidden="true"><Jeton n={p.numero} /></li>)}
+          {signatures.map((p, i) => <li style={angle(i, 5, 130, 360)} data-a={130 + i * 72} aria-hidden="true"><Jeton n={p.numero} /></li>)}
         </Couronne>
       </div>
       <div class="scene__texte">
@@ -31,7 +32,7 @@ const signatures = [74, 75, 86, 93, 105].map(plat);
           <a class="lien" href={`${base}carte/`}>Voir les {nbPlats} plats</a>
         </div>
         <ol class="signatures" aria-label="Plats signatures sur le plateau">
-          {signatures.map((p) => <li><Jeton n={p.numero} clair label={`Numéro ${p.numero}`} /><span class="nom">{p.nom}</span><span class="prix">{prix(p.prix)}</span></li>)}
+          {signatures.map((p, i) => <li><a class="signature" href={`${base}carte/#${familleDe(p)}`} data-tour={i}><Jeton n={p.numero} clair label={`Numéro ${p.numero}`} /><span class="nom">{p.nom}</span><span class="prix">{prix(p.prix)}</span></a></li>)}
         </ol>
       </div>
     </div>
