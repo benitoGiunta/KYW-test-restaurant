@@ -4,12 +4,13 @@ import Disque from '../components/Disque.astro';
 import Bande from '../components/Bande.astro';
 import Fleche from '../components/Fleche.astro';
 import ramen from '../assets/photos/01-ramen-signature.jpg';
-import { nom, adresse, commande, plat, famille, menuPrix, extraits, noteFr, avis } from '../data/site.js';
+import { nom, adresse, commande, plat, famille, menuPrix, horairesPhrase, extraits, noteFr, avis } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const bouillons = [plat('Tonkotsu'), plat('Shoyu ramen'), plat('Miso ramen')];
 const signature = plat('Spécial ramen curry');
 const menus = famille('Menus').plats.map((m) => ({ ...m, accomp: m.nom.replace(/^Ramen \+ /, '').replace(/ Set$/, '') }));
 const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extraits[0];
+const moisAvis = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(citation.date));
 ---
 <Base titre="Accueil" page="accueil" og="accueil" description={`${nom}, restaurant de ramen au ${adresse.numero} rue de Bruxelles à Namur : tonkotsu, shoyu, miso, menus A à E et commande en ligne.`}>
   <section class="scene vagues" aria-labelledby="titre-scene">
@@ -29,7 +30,6 @@ const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extrai
   <section class="bouillons papier" aria-labelledby="titre-bouillons">
     <div class="bouillons__intro">
       <h2 id="titre-bouillons" class="titre-section">Trois bouillons ouvrent la carte</h2>
-      <p>Ce sont les trois premiers numéros de la carte. Les suivants y ajoutent porc, poulet frit, crevettes ou tempura de légumes.</p>
     </div>
     <div class="cadre cadre--clair bouillons__cadre">
       <p class="cadre__titre">Ramen n° 1 à 3</p>
@@ -45,8 +45,8 @@ const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extrai
     <div class="signature__no" aria-hidden="true"><span class="no no--grand">{signature.no}</span></div>
     <div class="signature__texte">
       <p class="surtitre">Yummy’s signature ramen</p>
-      <h2 id="titre-signature" class="signature__nom">Le curry épicé du numéro {signature.no}</h2>
-      <p class="signature__ligne"><span>{signature.nom}</span><span class="ligne__prix">{signature.prix}</span></p>
+      <h2 id="titre-signature" class="signature__nom">{signature.nom.replace(/\s*\(.*\)$/, '')}</h2>
+      <p class="signature__ligne"><span class="vh">Numéro {signature.no}, </span><span class="ligne__prix">{signature.prix}</span></p>
     </div>
   </section>
 
@@ -54,10 +54,10 @@ const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extrai
     <Bande mot="MENU" classe="menus__bande" />
     <div class="menus__corps">
       <h2 id="titre-menus" class="titre-section">Un ramen, un accompagnement, une lettre</h2>
-      <p class="menus__prix">Chaque set : <strong>{menuPrix}</strong></p>
+      <p class="menus__prix">Chaque menu : <strong>{menuPrix}</strong></p>
       <ol class="menus__grille">
         {menus.map((m) => (
-          <li class="menus__item"><span class="no no--rond">{m.no}</span><span class="menus__accomp">{m.accomp}</span><span class="menus__ramen">ramen + {m.accomp.toLowerCase()}</span></li>
+          <li class="menus__item"><span class="no no--rond">{m.no}</span><span class="menus__accomp">{m.accomp}</span>{/vegan/i.test(m.accomp) && <span class="menus__ramen">ramen + accompagnement vegan</span>}</li>
         ))}
       </ol>
     </div>
@@ -67,13 +67,14 @@ const citation = extraits.find((e) => e.texte.startsWith('Un régal')) || extrai
     <h2 id="titre-avis" class="vh">Ce qu’en disent les clients</h2>
     <blockquote class="avis__citation">
       <p>« {citation.texte} »</p>
+      <footer class="avis__source">Avis {citation.source}, {moisAvis}</footer>
     </blockquote>
     <p class="avis__note"><strong>{noteFr} sur 5</strong> sur Google, {avis.nombre} avis</p>
   </section>
 
   <section class="fin vagues" aria-labelledby="titre-fin">
     <h2 id="titre-fin" class="titre-section">Au 26, rue de Bruxelles</h2>
-    <p>Horaires, accès, téléphone et commande : tout tient sur une page.</p>
+    <p>{horairesPhrase}.</p>
     <a class="bouton bouton--contour" href={`${base}infos/`}>Venir chez Yummy<Fleche /></a>
   </section>
 </Base>

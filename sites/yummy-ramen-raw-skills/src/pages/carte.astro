@@ -17,11 +17,6 @@ const y = plat('Yakitori');
       <h1 id="titre-carte" class="titre-page">La carte, numéro par numéro</h1>
       <p class="ouverture__chapeau">{nbLignes} lignes, sept familles. Les ramen et les nouilles gardent leur numéro, les menus leur lettre.</p>
     </div>
-    <div class="filtre" role="group" aria-label="Filtrer la carte" hidden data-filtre>
-      <button type="button" class="filtre__bouton" aria-pressed="true" data-f="tout">Tout</button>
-      <button type="button" class="filtre__bouton" aria-pressed="false" data-f="vegi">Végétarien</button>
-      <button type="button" class="filtre__bouton" aria-pressed="false" data-f="epice">Épicé</button>
-    </div>
   </section>
 
   <section class="selection papier" aria-labelledby="titre-selection">
@@ -60,6 +55,14 @@ const y = plat('Yakitori');
       </ul>
     </nav>
     <div class="familles">
+      <div class="filtre-barre" hidden data-filtre>
+        <div class="filtre" role="group" aria-label="Filtrer la carte">
+          <button type="button" class="filtre__bouton" aria-pressed="true" data-f="tout">Tout</button>
+          <button type="button" class="filtre__bouton" aria-pressed="false" data-f="vegi">Végétarien</button>
+          <button type="button" class="filtre__bouton" aria-pressed="false" data-f="epice">Épicé</button>
+        </div>
+        <p class="filtre__compte" role="status" data-compte></p>
+      </div>
       {familles.map((f, i) => (
         <details class={`famille famille--${f.id}`} id={f.id} open={i === 0}>
           <summary class="famille__titre"><span>{f.titreLong}</span><span class="famille__n">{f.plats.length} lignes</span></summary>
@@ -92,6 +95,9 @@ const y = plat('Yakitori');
       const lignes = [...document.querySelectorAll('.lignes--carte .ligne')];
       const familles = [...document.querySelectorAll('.famille')];
       const vide = document.querySelector('[data-vide]');
+      const compte = document.querySelector('[data-compte]');
+      const libelles = { vegi: 'végétariennes', epice: 'épicées' };
+      const pluriel = (k) => `${k} ligne${k > 1 ? 's' : ''}`;
       zone.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-f]');
         if (!b) return;
@@ -104,8 +110,14 @@ const y = plat('Yakitori');
           fa.hidden = visibles === 0;
           if (f !== 'tout' && visibles) fa.open = true;
           n += visibles;
+          const total = fa.querySelectorAll('.ligne').length;
+          fa.querySelector('.famille__n').textContent = pluriel(f === 'tout' ? total : visibles);
         });
         vide.hidden = n > 0;
+        compte.textContent = f === 'tout' ? pluriel(n) : `${pluriel(n)} ${n > 1 ? libelles[f] : libelles[f].replace(/s$/, '')}`;
+        // La liste filtrée passe à l'écran (le filtre reste juste au-dessus d'elle).
+        const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        zone.scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
         // Interaction signature : les numéros retenus sont entourés, comme on coche sa commande sur la carte papier.
         let i = 0;
         lignes.forEach((l) => {

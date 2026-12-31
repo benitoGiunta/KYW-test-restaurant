@@ -135,7 +135,7 @@ Pas de stratégie R7 nécessaire (une photo de produit forte existe) ; aucune ic
 
 ## Do's and Don'ts (socle R1 à R22)
 - R1 Do : 5 composants de la carte imprimée (table ci-dessus) sur chaque page. Don't : un site valable pour un autre restaurant en changeant les textes.
-- R2 Do : une ouverture propre par page, une forme exclusive par page (accueil : scène carte-recto ; carte : planche numérotée à familles ; esprit : bol décomposé en anneau ; infos : plan stylisé de la rue). Don't : la charpente héros moitié/moitié → liste à filets → photo/texte → numéro géant → pied en colonnes.
+- R2 Do : une ouverture propre par page, une forme exclusive par page (accueil : scène carte-recto ; carte : planche numérotée à familles ; esprit : bol décomposé en anneau ; infos : adresse et lien carte, sans plan dessiné). Don't : la charpente héros moitié/moitié → liste à filets → photo/texte → numéro géant → pied en colonnes.
 - R3 Do : premier écran plein à 1440×900, titre pinceau qui chevauche le disque-bol. Don't : un vide de plus de 200 px dans une colonne.
 - R4 Do : h1 accueil « Yummy Ramen » en pinceau ≥ 160 px, le plus gros du premier écran. Don't : une image du logo en guise de h1.
 - R5 Do : 01 au plus grand emplacement, ≤ 667 px, srcset jusqu'à 1000 w. Don't : filet autour d'une photo, une photo en héros sur deux pages.
@@ -144,7 +144,7 @@ Pas de stratégie R7 nécessaire (une photo de produit forte existe) ; aucune ic
 - R8 Do : pinceau + mincho, texte ≥ 15 px, un seul effet > 100 px par page. Don't : prix plus grand que le nom du plat.
 - R9 Do : brun, crème, noir (3 fonds), doré seul accent, vagues en matière, au moins une section crème par page. Don't : filet systématique entre sections.
 - R10 Do (phase 2) : entrée, révélation liée aux numéros, interaction signature (filtre de la carte qui « coche » les numéros), transition de page avec élément partagé (titre). Don't : mouvement sans `prefers-reduced-motion`.
-- R11 Do : 89 lignes → familles repliables (`details`), filtre végétarien / épicé, sélection illustrée en tête, index collant (bande verticale en bureau, barre d'onglets défilante en mobile), < 6 000 px en mobile à l'ouverture, 3 niveaux (vedette n° 18, signatures avec photo, reste). Don't : column-count sur la carte entière, rubrique coupée.
+- R11 Do : 89 lignes → familles repliables (`details`), filtre végétarien / épicé en tête de la liste (collant en bureau, amène la liste à l'écran et annonce le nombre), sélection illustrée en tête, index collant (bande verticale en bureau, barre d'onglets défilante en mobile), < 6 000 px en mobile à l'ouverture, 3 niveaux (vedette n° 18, signatures avec photo, reste). Don't : column-count sur la carte entière, rubrique coupée.
 - R12 Do : les 89 prix sur la ligne de leur plat. Don't : un prix omis.
 - R13 Do : l'accueil nomme tonkotsu, shoyu, miso (9,80 / 9,80 / 10,80 €), le Yummy's signature ramen (16,80 €) et les menus A à E (15,80 €).
 - R14 Do : horaires de donnees.json en phrase, aucun statut ouvert / fermé, aucune affirmation hors données. Don't : « à confirmer », « source » visibles.
@@ -172,3 +172,9 @@ Pas de stratégie R7 nécessaire (une photo de produit forte existe) ; aucune ic
 | O9 Contraste d'échelle des titres | écarté | L'échelle est déjà portée par O1 ; garder un effet > 100 px par page. |
 | O10 Pages intérieures côte à côte | écarté | Pas de photo du lieu ; l'esprit s'ouvre sur le disque-bol. |
 | O11 Une section par espace | écarté | Aucune photo de salle, terrasse ou façade. |
+
+## Décisions de la révision 1 (31/12/2026)
+- Menus A à E au téléphone : liste verticale (le défilement horizontal coupait les libellés et n'était pas accessible au clavier).
+- Le bol : le disque central porte la photo de ramen du restaurant (le disque vide ressemblait à une image manquante).
+- Accueil : titre sans chevauchement du bol ; deux colonnes jusqu'à 900 px.
+- Infos : plan stylisé et coordonnées retirés (n'aidaient pas à venir).

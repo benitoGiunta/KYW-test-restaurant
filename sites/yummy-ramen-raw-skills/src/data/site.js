@@ -4,12 +4,14 @@ import d from '../../../../data/restaurants/yummy-ramen/donnees.json';
 
 const oe = (s) => (s || '').replace(/\boeuf/g, 'œuf').replace(/\bOeuf/g, 'Œuf').replace(/\bboeuf/g, 'bœuf');
 const apos = (s) => s.replace(/'/g, '’');
-const propre = (s) => apos(oe(s));
+// Fautes de la carte imprimée corrigées à l'affichage (accords, « pc » / « pcs »).
+const fautes = (s) => s.replace(/Mochi glace/, 'Mochi glacé').replace(/d'algue$/, "d'algues").replace(/^(Porc|Tofu) 2 pc$/, '$1 (2 pcs)');
+const propre = (s) => apos(oe(fautes(s)));
 
 export const nom = d.nom;
 export const avis = d.avis.google; // { note, nombre }
 export const noteFr = String(avis.note).replace('.', ',');
-export const extraits = d.extraits_avis.map((a) => ({ texte: propre(a.texte), date: a.date }));
+export const extraits = d.extraits_avis.map((a) => ({ texte: propre(a.texte), date: a.date, source: /Takeaway/.test(a.source) ? 'Takeaway' : null }));
 
 export const adresse = d.adresse;
 export const adresseLigne = `${d.adresse.rue} ${d.adresse.numero}, ${d.adresse.cp} ${d.adresse.commune}`;
@@ -34,7 +36,9 @@ if (!identiques) throw new Error('Horaires non identiques : prévoir un tableau 
 export const services = fr(h.mardi); // ['12 h – 15 h 30', '18 h – 22 h 30']
 export const horairesPhrase = `Du mardi au dimanche, ${services[0]} et ${services[1]}`;
 export const fermeture = 'Fermé le lundi, sauf jours fériés';
-export const horairesLigne = `Mar.–dim. ${services.join(' · ')} · lundi fermé`;
+export const horairesLigne = `Mar.–dim. ${services.join(' · ')} · lundi fermé, sauf jours fériés`;
+// Moyens de paiement annoncés par le site du restaurant (dossier.md).
+export const paiement = 'Visa, espèces, sans contact';
 
 // Carte : 7 familles, 89 lignes. Numérotation 1–26 pour ramen et nouilles (ordre de donnees.json).
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
