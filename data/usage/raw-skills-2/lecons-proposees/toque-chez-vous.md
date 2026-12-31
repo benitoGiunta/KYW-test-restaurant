@@ -7,3 +7,4 @@
 - 2026-12-31 reviseur (raw-skills) : le hook de sobriété refuse aussi une commande dont un heredoc contient « node scripts/… » ; écrire le script d'enveloppe avec l'outil Write.
 - 2026-12-31 relecteur-site toque-chez-vous raw-skills (passe 2) : un scrollWidth de quelques px mesuré juste après le chargement peut venir d'une animation d'entrée en rotation ; remesurer 3 s après avant d'en faire un finding.
 - 2026-12-31 publication (toque-chez-vous, raw-skills, phase test) : build de contrôle OK, pied KYW, noindex et mention présents ; publication figée : push sur la branche de travail seulement, jamais sur « publication » (réservé à la session de correction et à scripts/publier.sh, autorisation de Benito). Ne pas committer les suivis regénérés par pnpm index sans les lister à part.
+- 2026-12-31 (toque-chez-vous raw-skills) Client non restaurant (chef à domicile, traiteur) : vérifier le JSON-LD, le gabarit écrit `Restaurant` par défaut ; utiliser `LocalBusiness`.

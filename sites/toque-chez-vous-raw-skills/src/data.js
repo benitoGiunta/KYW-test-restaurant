@@ -55,7 +55,7 @@ const premiereSession = new Date('2026-12-08T18:00:00+01:00');
 export const atelierFM = {
   nom: atelier.nom,
   texte: atelier.description.replace(/\s*Prochaine session.+$/, ''),
-  session: build < premiereSession ? 'Prochaine session : mardi 8 décembre, 18 h' : 'Prochaine session : fin janvier, date à annoncer',
+  session: build < premiereSession ? 'Prochaine session : mardi 8 décembre, 18 h' : build < new Date('2027-02-01T00:00:00+01:00') ? 'Prochaine session : fin janvier, date à annoncer' : 'Dates des prochaines sessions sur demande',
   prix: atelier.prix,
 };
 export const paniers = { ...menu('Paniers gourmands') };
