@@ -4,12 +4,14 @@ import Base from '../layouts/Base.astro';
 import Devis from '../components/Devis.astro';
 import Col from '../components/Col.astro';
 import Fleche from '../components/Fleche.astro';
+import LienExterne from '../components/LienExterne.astro';
 import hero from '../assets/photos/01-sauce-versee-hero.jpg';
 import tartare from '../assets/photos/08-tartare-assiette.jpg';
 import chefService from '../assets/photos/03-chef-service.jpg';
 import box from '../assets/photos/13-toque-box.jpg';
-import { nom, baseline, adresse, chef, menusAssis, walking, buffets, fetesActives, menuFetes, toqueBox } from '../data.js';
+import { nom, baseline, adresse, chef, menusAssis, walking, buffets, toqueBox, liensAutres } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const salle = liensAutres.find((l) => /Salle/.test(l.label));
 // R13 : un plat réel par formule, tiré des menus.
 const formules = [
   { nom: 'Menu assis', plat: menusAssis[0].services[1], de: menusAssis[0].nom },
@@ -37,7 +39,7 @@ const formules = [
   <section class="f-nappe bloc" aria-labelledby="t-formules">
     <div class="enveloppe">
       <div class="entete-section">
-        <div><p class="broderie">Trois façons de recevoir</p><h2 id="t-formules">À table, debout ou au buffet</h2></div>
+        <div><h2 id="t-formules">À table, debout ou au buffet</h2></div>
         <p>Chaque formule se compose avec le chef, sur devis.</p>
       </div>
       <ul class="formules">
@@ -52,6 +54,18 @@ const formules = [
     </div>
   </section>
 
+  <section class="f-nappe bloc deroule" aria-labelledby="t-deroule">
+    <div class="enveloppe">
+      <h2 id="t-deroule">Comment ça se passe</h2>
+      <ol class="etapes">
+        <li><span class="pression" aria-hidden="true"></span>Vous demandez un devis.</li>
+        <li><span class="pression" aria-hidden="true"></span>Le menu se compose sur mesure, avec un devis détaillé.</li>
+        <li><span class="pression" aria-hidden="true"></span>Le chef arrive avec les produits, cuisine et sert sur place.</li>
+        <li><span class="pression" aria-hidden="true"></span>Il laisse la cuisine propre.</li>
+      </ol>
+    </div>
+  </section>
+
   <figure class="pleine">
     <Picture src={tartare} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1066, 1600]} sizes="(max-width: 1066px) 100vw, 1066px" alt="Tartare dressé sur une assiette blanche, tenue à deux mains" />
     <figcaption><span class="pression" aria-hidden="true"></span>Un tartare, dressé à la main.</figcaption>
@@ -63,10 +77,19 @@ const formules = [
         <Picture src={chefService} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 710, 1066]} sizes="(max-width: 860px) 100vw, 40vw" alt="Le chef, en veste noire à liseré rose, porte une assiette" />
       </div>
       <div>
-        <p class="broderie">Le chef</p>
         <h2 id="t-chef">{chef.nom}, la veste et la cuisine</h2>
         <p>Diplômé de l'École Hôtelière Provinciale de Namur, passé par plusieurs maisons avant de cuisiner chez ses clients, il travaille les produits de producteurs artisanaux et locaux et revisite les classiques.</p>
         <a class="lien" href={`${base}chef/`}>Son parcours <Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="f-nappe bloc" aria-labelledby="t-salle">
+    <div class="enveloppe salle">
+      <h2 id="t-salle">La Salle sur Demande, à Spontin</h2>
+      <div>
+        <p>Pour les entreprises et les événements privés : une salle modulable jusqu'à 40 personnes, avec écran, Wi-Fi et parking aisé.</p>
+        {salle && <p><LienExterne class="lien" href={salle.url}>Le site de la salle</LienExterne></p>}
       </div>
     </div>
   </section>
@@ -77,28 +100,18 @@ const formules = [
       <div class="offre__photo">
         <Picture src={box} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1066]} sizes="(max-width: 860px) 100vw, 45vw" alt="Carte cadeau La Toque Box, noire avec un ruban rose" />
       </div>
-      {fetesActives ? (
-        <div class="etiquette">
-          <p class="broderie">En ce moment · {menuFetes.jours}</p>
-          <h2 id="t-offre">Le menu traiteur des fêtes</h2>
-          <ul>{menuFetes.prix.map((p) => <li class="prix-ligne"><span>{p.formule}</span><strong>{p.prix}</strong></li>)}</ul>
-          <p><a class="lien" href={`${base}cadeaux/`}>Le menu complet et les cadeaux <Fleche /></a></p>
-        </div>
-      ) : (
-        <div class="etiquette">
-          <p class="broderie">À offrir</p>
-          <h2 id="t-offre">La Toque Box, un repas du chef à offrir</h2>
-          <p>{toqueBox.description}. Montant au choix.</p>
-          <p><a class="lien" href={`${base}cadeaux/`}>Les cadeaux <Fleche /></a></p>
-        </div>
-      )}
+      <div class="etiquette">
+        <p class="broderie">À offrir</p>
+        <h2 id="t-offre">La Toque Box, un repas du chef à offrir</h2>
+        <p>{toqueBox.description}.</p>
+        <p><a class="lien" href={`${base}cadeaux/`}>Les cadeaux <Fleche /></a></p>
+      </div>
     </div>
   </section>
 
   <Col fond="nappe" dessus="encre" />
   <section class="f-nappe bloc appel" aria-labelledby="t-appel">
     <div class="enveloppe">
-      <p class="broderie">Votre date, votre table</p>
       <h2 id="t-appel">Une date, des invités : parlons du menu</h2>
       <div class="appel__actions"><Devis /><a class="lien" href={`${base}devis/`}>Téléphone et e-mail</a></div>
     </div>

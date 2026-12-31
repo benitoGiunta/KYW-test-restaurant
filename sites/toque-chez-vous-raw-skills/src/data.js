@@ -48,17 +48,8 @@ export const buffets = cat('Buffet').map((p) => {
 });
 export const accompagnements = cat('Accompagnements des buffets').map((p) => ({ nom: p.nom, plats: p.description }));
 
-// Offres datées (R14) : l'état affiché dépend de la date de build.
+// Offre datée (R14) : la session de l'atelier dépend de la date de build. Le menu des fêtes 2026, passé, n'est plus affiché.
 const build = new Date();
-const fetes = menu('Menu des fêtes');
-const finFetes = new Date('2026-12-31T23:59:59+01:00');
-export const fetesActives = build <= finFetes;
-export const menuFetes = {
-  nom: 'Menu des fêtes',
-  jours: '24, 25 et 31 décembre',
-  plats: services(fetes.description.replace(/\.\s*3 services.+$/, '')),
-  prix: fetes.prix.split(' · ').map((p) => { const m = p.match(/^(\d+) € \((.+)\)$/); return { prix: `${m[1]} €`, formule: m[2] }; }),
-};
 const atelier = menu('Atelier Future Maman');
 const premiereSession = new Date('2026-12-08T18:00:00+01:00');
 export const atelierFM = {
@@ -72,4 +63,3 @@ export const toqueBox = { ...menu('Carte cadeau La Toque Box') };
 
 // Histoire : faits du champ « histoire » (repris tels quels, découpés pour la frise).
 export const parcours = ["L'Atelier de Bossimé", 'Le Prieuré', "L'Écrin Vert", 'Le Cercle de Wallonie', 'Senza Nome'];
-export const pressePublie = new Date(presse.date).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });

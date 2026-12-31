@@ -39,7 +39,8 @@ if (liens.length && 'IntersectionObserver' in window) {
   liens.forEach((a) => a.addEventListener('click', () => marque(decodeURIComponent(a.hash.slice(1)))));
 }
 
-// 3. Carte en mobile : les fiches se replient à l'ouverture (ouvertes sans JS).
-if (matchMedia('(max-width: 760px)').matches) {
-  document.querySelectorAll('details.fiche').forEach((d) => { d.open = false; });
-}
+// 3. Carte : au téléphone toutes les fiches se replient, au bureau seule la première de chaque famille reste ouverte (ouvertes sans JS).
+const mobile = matchMedia('(max-width: 760px)').matches;
+document.querySelectorAll('.famille .grille').forEach((g) => {
+  g.querySelectorAll('details.fiche').forEach((d, i) => { d.open = !mobile && i === 0; });
+});
