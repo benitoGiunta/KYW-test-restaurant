@@ -85,7 +85,7 @@ Un héros par page, jamais le même.
 - R11 Do : 25 lignes, grille régulière + index collant ; 3 niveaux (Menu Toque, signatures illustrées, reste). « Sur devis » une fois.
 - R12 Do : chaque prix connu sur sa ligne (fêtes, atelier, paniers, Toque Box).
 - R13 Do : 3 plats réels nommés sur l'accueil.
-- R14 Do : menu des fêtes affiché seulement si la date de build ≤ 31/12/2026 ; atelier : seule la session de fin janvier. Don't : horaires.
+- R14 Do : le menu des fêtes 2026, passé, n’est plus affiché (révision 1, finding F0-1 : un site statique ne doit pas dépendre de la date de build pour retirer une offre) ; atelier : seule la session de fin janvier. Don’t : horaires.
 - R15 Do : un fait à un seul endroit ; frise 2011, 2022, 2025 ; une grande citation (titre L'Avenir).
 - R16 Do : bouton plein rose « Demander un devis » (celui de l'en-tête est en contour, pour rester seul plein à l'écran) ; numéro en très grand une seule fois (page Devis) ; logo réel en en-tête sticky ; liens externes signalés.
 - R17 Do : héros mobile composé (object-position explicite), CTA au premier écran.
