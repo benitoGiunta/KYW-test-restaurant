@@ -28,8 +28,8 @@ export const mapsHref = `https://www.google.com/maps/search/?api=1&query=${geo.l
 const h = d.horaires;
 const fr = (plage) => plage.split(', ').map((p) => p.split('-').map((t) => {
   const [hh, mm] = t.split(':');
-  return mm === '00' ? `${Number(hh)} h` : `${Number(hh)} h ${mm}`;
-}).join(' – '));
+  return mm === '00' ? `${Number(hh)}\u00a0h` : `${Number(hh)}\u00a0h\u00a0${mm}`;
+}).join('\u00a0–\u2060\u00a0'));
 const jours = ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const identiques = jours.every((j) => h[j] === h.mardi);
 if (!identiques) throw new Error('Horaires non identiques : prévoir un tableau (R15).');
