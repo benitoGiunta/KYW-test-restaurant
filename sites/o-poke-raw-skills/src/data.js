@@ -34,7 +34,8 @@ export const carte = d.carte.map((c) => ({
   id: c.categorie.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
   plats: c.plats.map((p) => {
     const m = p.nom.match(/^(.*?)\s*\((.*)\)\s*$/);
-    return { nom: p.nom, court: m ? m[1] : p.nom, precision: m ? m[2] : null, prix: prix(p.prix), pieces: pieces(p.nom) };
+    const nom = p.nom.replace(/^Nems végétarien /, 'Nems végétariens ');
+    return { nom, court: (m ? m[1] : p.nom).replace(/^Nems végétarien /, 'Nems végétariens '), precision: m ? m[2] : null, prix: prix(p.prix), pieces: pieces(p.nom) };
   }),
 }));
 export const famille = (cat) => carte.find((c) => c.categorie === cat);

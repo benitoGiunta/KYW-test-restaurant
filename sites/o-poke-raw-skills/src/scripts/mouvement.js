@@ -69,13 +69,13 @@ if (index && 'IntersectionObserver' in window) {
   cibles.forEach((c) => lecture.observe(c));
 }
 
-// 4. Mobile : le CTA collant s'efface tant qu'un autre bouton Commander est à l'écran (une action principale par écran).
-const collant = document.querySelector('.cta-mobile');
-if (collant && 'IntersectionObserver' in window) {
+// 4. Le CTA collant (mobile) et le CTA d'en-tête (bureau) s'effacent tant qu'un autre bouton Commander est à l'écran (une action principale par écran).
+const collants = document.querySelectorAll('.cta-mobile, .entete-cta');
+if (collants.length && 'IntersectionObserver' in window) {
   const visibles = new Set();
   const garde = new IntersectionObserver((entrees) => {
     for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
-    collant.classList.toggle('cache', visibles.size > 0);
+    collants.forEach((c) => c.classList.toggle('cache', visibles.size > 0));
   });
   document.querySelectorAll('main .bouton, .pied .bouton').forEach((b) => garde.observe(b));
 }

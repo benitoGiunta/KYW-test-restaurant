@@ -1,4 +1,4 @@
-# ETAT · o-poke raw-skills (après la phase 2 de la construction, 01/01/2027)
+# ETAT · o-poke raw-skills (construction terminée, 01/01/2027)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions, choix de « l'anneau rouge » (le O rouge du logo `05-logo.png` = un bol vu du dessus).
@@ -22,10 +22,11 @@
 - Reduced-motion : aucune animation, aucun masque, pas de view-transition (mesuré).
 - Build + `verifier-livraison.mjs` : OK.
 
-## Reste (phase 3)
-- Phase 3 : QA navigateur 1440 / 390 / 768 / 1280 (R3 premier écran plein — à mesurer, la scène d'accueil peut laisser un vide au-dessus du bandeau ; R17 héros mobile ; R22 ; position de l'anneau sur le bol central du bandeau), `CONTROLE.md` R1–R22, relecture R20, orthographe.
-- Skills du socle D (Refero, web-typography, Modern Web Guidance, Emil) non téléchargées dans cette phase (budget de 40 réponses) : décisions prises d'après le harnais local ; seul DESIGN.md lint a été lancé.
-- `pnpm index` non relancé (dist/index.html déjà modifié par d'autres sessions) : à faire en fin de construction.
+## Fait en phase 3 (QA)
+- Corrections listées dans `RAPPORT.md`, contrôle R1 à R22 dans `CONTROLE.md`. Build et `verifier-livraison.mjs` : OK.
+
+## Reste
+- Publication non faite (phase test). Contraste du pied KYW à traiter dans `packages/kyw-footer`.
 
 ## Décisions et hypothèses
 - Action principale « Commander » (pas de réservation connue) ; aucune composition de bol affirmée (inconnue dans donnees.json).
