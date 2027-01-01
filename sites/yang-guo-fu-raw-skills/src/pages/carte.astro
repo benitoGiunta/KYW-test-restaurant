@@ -42,6 +42,14 @@ const rubriques = [
         <div><dt>Poids minimum</dt><dd>{bol.minimum}</dd></div>
         <div class="ticket__total"><dt>Bol minimum</dt><dd>{bol.prixMinimum}</dd></div>
       </dl>
+      {bol.prix100Num && bol.miniNum && (
+        <div class="balance" data-balance data-prix={bol.prix100Num} hidden>
+          <label class="balance__label" for="balance-poids">Faites glisser pour estimer votre bol</label>
+          <input id="balance-poids" class="balance__curseur" type="range" min={bol.miniNum} max="1200" step="50" value={bol.miniNum} aria-describedby="balance-note" />
+          <p class="balance__lecture" aria-live="polite"><output for="balance-poids" data-poids>{bol.minimum}</output><output for="balance-poids" class="balance__total" data-total>{bol.prixMinimum}</output></p>
+          <p class="balance__note" id="balance-note">Estimation : le bol est pesé au comptoir.</p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -119,6 +127,47 @@ const rubriques = [
   </section>
 </Base>
 
+<script>
+  // R10 · interaction signature : la balance du ticket de pesée (prix au poids réel × poids choisi).
+  const balance = document.querySelector<HTMLElement>('[data-balance]');
+  if (balance) {
+    const prix = Number(balance.dataset.prix);
+    const curseur = balance.querySelector<HTMLInputElement>('input')!;
+    const poids = balance.querySelector<HTMLOutputElement>('[data-poids]')!;
+    const total = balance.querySelector<HTMLOutputElement>('[data-total]')!;
+    const nbsp = '\u00a0';
+    const euro = (n: number) => n.toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + nbsp + '€';
+    const maj = () => {
+      const g = Number(curseur.value);
+      poids.value = g + nbsp + 'g';
+      total.value = euro(Math.round(prix * g) / 100);
+      balance.style.setProperty('--charge', String((g - Number(curseur.min)) / (Number(curseur.max) - Number(curseur.min))));
+      total.classList.remove('imprime'); void total.offsetWidth; total.classList.add('imprime');
+    };
+    curseur.addEventListener('input', maj);
+    balance.hidden = false;
+    balance.style.setProperty('--charge', '0');
+  }
+
+  // Index de la carte : la rubrique lue est marquée (aria-current) et ramenée dans la barre en mobile.
+  const index = document.querySelector<HTMLElement>('.index');
+  if (index && 'IntersectionObserver' in window) {
+    const liens = new Map([...index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].map((a) => [a.hash.slice(1), a]));
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const a = liens.get(e.target.id);
+        if (!a) return;
+        liens.forEach((l) => l.removeAttribute('aria-current'));
+        a.setAttribute('aria-current', 'true');
+        const gauche = a.offsetLeft - index.clientWidth / 2 + a.offsetWidth / 2;
+        index.scrollTo({ left: Math.max(0, gauche), behavior: document.documentElement.classList.contains('motion') ? 'smooth' : 'auto' });
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    liens.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+</script>
+
 <style>
   .ouverture { display: grid; grid-template-columns: auto minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--s4); padding: var(--s4) 0 0 var(--marge); align-items: end; min-height: min(640px, calc(100svh - var(--entete))); }
   .ouverture__colonne { align-self: stretch; }
@@ -178,6 +227,21 @@ const rubriques = [
   .appel__actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
 
   @media (max-width: 1100px) { .bouillons__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Balance du ticket (interaction signature) : le curseur est un petit sceau sur le fil de la pesée. */
+  .balance { border-top: 2px dashed var(--encre-douce); margin-top: var(--s2); padding-top: var(--s2); }
+  .balance__label { display: block; font-size: 0.9375rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .balance__curseur { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(var(--orange-fort), var(--orange-fort)) 0 50% / calc(var(--charge, 0) * 100%) 4px no-repeat, linear-gradient(var(--encre-douce), var(--encre-douce)) 0 50% / 100% 2px no-repeat; cursor: grab; }
+  .balance__curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--orange-fort); border: 3px solid var(--creme); box-shadow: 0 0 0 2px var(--orange-fort); transition: transform 0.2s, border-radius 0.2s; }
+  .balance__curseur::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--orange-fort); border: 3px solid var(--creme); box-shadow: 0 0 0 2px var(--orange-fort); }
+  .balance__curseur:active { cursor: grabbing; }
+  .balance__curseur:hover::-webkit-slider-thumb, .balance__curseur:active::-webkit-slider-thumb { transform: scale(1.18) rotate(-12deg); border-radius: 42%; }
+  .balance__curseur:focus-visible { outline: 3px solid var(--orange-fort); outline-offset: 4px; }
+  .balance__lecture { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); margin: 6px 0 4px; max-width: none; font-size: 1.125rem; }
+  .balance__total { font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; display: inline-block; }
+  .balance__total.imprime { animation: imprime 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes imprime { from { translate: 0 -0.3em; opacity: 0.35; } }
+  .balance__note { font: 400 0.9375rem/1.4 var(--f-lecture); color: var(--encre-douce); margin: 0; }
+
   @media (max-width: 820px) {
     .ouverture { grid-template-columns: auto minmax(0, 1fr); padding: var(--s3) var(--marge) 0; gap: 0 var(--s2); min-height: 0; }
     .ouverture h1 { font-size: clamp(2.8rem, 12vw, 3.6rem); }

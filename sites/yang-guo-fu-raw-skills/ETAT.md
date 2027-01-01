@@ -1,25 +1,34 @@
-# ETAT · yang-guo-fu-raw-skills · fin de la phase 1 (construction-1)
+# ETAT · yang-guo-fu-raw-skills · fin de la phase 2 (construction-2)
 
-## Fait
-- Skills du harnais installés dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules, refero, design-md, web-typography). Emil Kowalski et Modern Web Guidance non chargés (phase 1 sans animation ; MWG non interrogé faute de budget de réponses).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (affiche orange, coupelle à sauce, napperon), choix motivé : **l'affiche orange de l'enseigne** (`photos/04-affiche-orange-logo.jpg` + pastille du logo `09-logo.png`).
-- `DESIGN.md` : front matter design.md (couleurs, typo, composants), implementation principles, palette relevée sur les photos, deux voix (Oswald 600 / Literata, CJK Noto Serif SC 700), 4 composants R1 (sceau, pavage, colonne, fenêtre ronde) avec leurs pages, table photo → emplacement, « Outils raw-skills » (O2, O7, O8, O12 retenus ; autres écartés avec raison), R1 à R22 dans « Do's and Don'ts ». Lint `npx @google/design.md lint` lancé (journal `.logs/ygf-raw-designlint.log`).
-- `PLAN-SECTIONS.md` : sections de chaque page, motifs, fonds, contrôle des répétitions et de R15.
-- Contenu : `src/data.js` lit `data/restaurants/yang-guo-fu/donnees.json` et normalise (œ, casse des menus, espaces insécables fr-BE, séparation FR / 中文, horaires en phrase, prix du bol minimum calculé 400 g × 3,49 € = 13,96 €).
-- Pages statiques : accueil (scène-affiche, quatre gestes, cinq menus, appel), carte (ticket de pesée, index collant, 4 bouillons en fenêtres rondes, 6 sauces, menus 2 versions, suppléments, boissons), le malatang (affiche entière, colonne des quatre gestes, jauge d'épices, saveurs vegan), infos (adresse en affiche, sceau-plan, frise 24 h, numéro en très grand une seule fois), 404 de marque.
-- Polices auto-hébergées, sous-ensembles woff2 : 54,1 Ko au total (4 fichiers) ; og 1200×630 composées (PIL) pour 4 pages ; favicon SVG/ICO, apple-touch-icon.
-- Build OK (`scripts/q.sh yang-guo-fu-raw-skills-build node scripts/build-site.mjs sites/yang-guo-fu-raw-skills`), `verifier-livraison.mjs` OK (R19/R21), 32 prix de donnees.json présents sur la carte (R12).
+## Fait en phase 1 (rappel)
+Direction « l'affiche orange de l'enseigne » (DIRECTION.md), DESIGN.md (4 composants R1 : sceau, pavage, colonne, fenêtre ronde), PLAN-SECTIONS.md, 5 pages statiques (accueil, carte, le malatang, infos, 404), polices 54,1 Ko, og 1200×630, favicon, JSON-LD, `verifier-livraison.mjs`.
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée, révélation liée au sceau (tampon), interaction signature, transition de page avec élément partagé (view-transition-name sur h1/héros), survols à 2 propriétés partout (déjà posés sur liens, boutons, index), reduced motion.
-- Index de la carte : marquer la rubrique courante (`aria-current`) au défilement (JS léger, phase 2).
-- QA navigateur complète : R3 (vides du premier écran à 1440×900), R4 (h1 ≥ 88 px : 7,5 rem au plafond, à mesurer), R17 (premier écran 390×844 de l'accueil : vérifier que le CTA tient au-dessus de la barre de navigation mobile), R18, R22 (débordements 390/768/1280, titre du héros `width: 130%` à vérifier), contrastes réels, CONTROLE.md (tableau R1 à R22) et relecture R20.
-- Vérifier la lisibilité du « 楊 » et des noms chinois (sous-ensemble Noto Serif SC) sur capture.
+## Fait en phase 2
+- **Bug de portée corrigé (hérité de la phase 1)** : `Colonne.astro` et `Sceau.astro` ne répandaient pas `...rest`, donc l'attribut `data-astro-cid-*` de la page manquait et aucune règle scopée (`.scene__colonne`, `.scene__sceau`, `.pesee__sceau`, `.geste__sceau`…) ne s'appliquait. Effet : colonne du héros rendue en bloc noir de 567 px, sceau du prix invisible, h1 et CTA repoussés sous le pli. Corrigé : héros 1440 et 390 composés (captures vérifiées).
+- **R10, mouvement** (`src/styles/motion.css` + script inline en fin de `Base.astro`) : tout l'état animé est sous `html.motion`, posé en tête seulement hors `prefers-reduced-motion`.
+  - Entrée : la colonne descend et le h1 monte sur chaque page. Sur l'accueil, le pavage se déroule (clip-path), la photo se pose (scale 1,08 → 1) et le sceau du prix tamponne en dernier, avec un anneau d'encre. Aucune opacité 0 sur l'image LCP.
+  - Révélation liée à l'objet : chaque sceau hors héros tamponne en entrant dans l'écran (`scale` / `rotate` composés avec son transform, décalage de 110 ms dans une liste). Chaque fenêtre ronde s'ouvre en iris (clip-path circle). Le fil des quatre gestes se trace. Tout cela passe par IntersectionObserver, une seule fois.
+  - Interaction signature : **la balance du ticket de pesée** (carte, `#au-poids`). Un curseur de 400 g (minimum réel) à 1 200 g fait le calcul prix réel × poids (650 g donne 22,69 €), le total s'« imprime ». Elle est marquée « Estimation : le bol est pesé au comptoir ». Sans JS, elle est masquée (`hidden`) et le ticket statique reste.
+  - Transition de page entre documents (`@view-transition`, sans JS) : h1 partagé (`view-transition-name: titre-page`), avec la colonne et le logo partagés aussi. Le groupe dure 560 ms. L'ancien titre s'efface en 180 ms, le nouveau entre à 220 ms : aucune superposition. Elle est coupée en mouvement réduit.
+  - Survols : au moins 2 propriétés changent sur tous les liens (mesuré sur 77 liens et 5 pages, 0 lien faible). Ajouts : logo de l'en-tête (rotation et luminosité), liens du pied (décalage et épaisseur du soulignement), navigation (trait de 2 à 4 px et montée). Le pied KYW n'est pas touché.
+- **Carte** : l'index collant marque la rubrique lue (`aria-current`) et se recentre horizontalement en mobile.
+- **R22** : `main > section, .pied { overflow-x: clip }`. L'accueil débordait de 40 px à 1440 (fenêtre ronde sortie de grille) ; les sceaux en état caché débordaient aussi. `scrollWidth` vaut la largeur sur les 5 pages, à 390 et 1440.
+- **Mesures** (script Playwright du scratchpad, journal `.logs/ygf-p2-mesure2.log`) :
+  - R17, accueil 390×844 : logo, photo (64-385), h1 (426-544) et CTA dans le premier écran, au-dessus de la barre de navigation (795). Le CTA « Commander » reste collant dans l'en-tête sticky en mobile.
+  - R4 : h1 à 120 px à 1440.
+  - R18 : h1 des pages intérieures entre 139 et 172 px de haut.
+  - Mouvement réduit : pas de `.motion`, 0 animation, sceaux et fenêtres à opacité 1.
+  - Sans JS : rien de caché.
+  - 0 erreur console.
+- Build OK, `verifier-livraison.mjs` OK (R19/R21).
+
+## Reste (phase 3)
+- Captures complètes (agent « captures »), dont une capture image par image de la transition de page (R10) et les largeurs 768 / 1280 / 390 → 800 → 390 (R22).
+- CONTROLE.md : tableau R1 à R22 et relecture R20 ; contrastes réels ; lisibilité des noms chinois.
+- Mobile : vérifier sur capture le premier écran de malatang (h1 131-303, image à partir de 536) et de infos.
+- `pnpm index` non lancé (dist/index.html partagé entre agents parallèles) : à faire à la clôture.
 
 ## Décisions et hypothèses
-- Pas de réservation (donnees.json : aucune) : action principale « Commander en ligne » vers `https://yangguofubelgium.be/online_order/` (page listée dans `site_actuel_analyse.pages`), téléphone en secondaire. Aucune mention de livraison ou de retrait (non précisé).
-- Dimanche à `null` : jamais affirmé ; infos dit « Le dimanche, appelez avant de passer. » ; pas de statut ouvert/fermé (R14).
-- Le statut succursale/franchise n'est pas affirmé : le texte dit seulement « l'affiche orange de l'enseigne ».
-- Les menus malatang et mala mix ont les mêmes plats et prix : présentés une fois avec les deux versions (chaque prix sur sa ligne).
-- Orange de fond assombri après le lint design.md (blanc sur #d0683d = 3,67:1) : fond `#b5512a`, orange clair `#e58a5f` pour le texte sur ardoise.
-- Aucune photo de salle ni de façade : l'infos s'ouvre sur un système typographique (R7), le « plan » est un sceau stylisé avec coordonnées et lien OpenStreetMap (pas de géographie inventée).
+- La colonne de l'accueil dit « 楊國福 · Namur » : « 麻辣燙 » dans la partie latine de la colonne se rendait tassé (police de secours). 麻辣燙 reste dans le surtitre.
+- La balance va jusqu'à 1 200 g : c'est l'étendue du curseur, pas un fait affirmé.
+- Reprises de la phase 1 : pas de réservation (action « Commander en ligne »), dimanche jamais affirmé, orange de fond #b5512a.

@@ -53,7 +53,7 @@ const prix100 = pm ? Number(pm[1].replace(',', '.')) : null;
 const mini = pm ? Number(pm[2]) : null;
 const euro = (n) => n.toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + NBSP + '€';
 export const bol = {
-  prix100: euro(prix100), minimum: `${mini}${NBSP}g`, prixMinimum: euro(Math.round(prix100 * mini) / 100),
+  prix100: euro(prix100), minimum: `${mini}${NBSP}g`, prixMinimum: euro(Math.round(prix100 * mini) / 100), prix100Num: prix100, miniNum: mini,
   gestes: poids.description.split(/,\s*/).map((g) => g.replace(/\s*\(bouillon\)/, '')).map((g) => g[0].toUpperCase() + g.slice(1)),
 };
 const photosBouillons = ['05-bouillon-creme-crevettes.jpg', '06-bouillon-tomate.jpg', '07-nouilles-sauce-arachide.jpg', '08-bouillon-tom-yum.jpg'];

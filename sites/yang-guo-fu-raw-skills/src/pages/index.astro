@@ -18,7 +18,7 @@ const gestesCourts = bol.gestes;
       <Image src={heros} alt="Bol de malatang en bouillon ambré, condiments en ramequins autour, sur une ardoise sombre" widths={[640, 960, 1280, 1920]} sizes="(max-width: 820px) 100vw, 62vw" loading="eager" fetchpriority="high" />
     </div>
     <div class="scene__panneau pavage">
-      <Colonne texte="麻辣燙 · Namur" class="scene__colonne" />
+      <Colonne texte="Namur" class="scene__colonne" />
       <p class="surtitre scene__sur">{nom} · <span lang="zh-Hant">麻辣燙</span></p>
       <h1 id="titre-accueil" class="scene__titre">Malatang au poids, rue Saint-Jacques</h1>
       <p class="scene__texte">On prend un bol et une pince, on le remplit au comptoir, on choisit son bouillon. Le bol est pesé : {bol.prix100} les 100&nbsp;g, à partir de {bol.minimum}.</p>
@@ -31,7 +31,7 @@ const gestesCourts = bol.gestes;
     <div class="gestes__texte">
       <p class="surtitre">Au comptoir</p>
       <h2 id="titre-gestes">Quatre gestes, un bol à soi</h2>
-      <ol class="gestes__rang">
+      <ol class="gestes__rang" data-reveler>
         {gestesCourts.map((g, i) => (
           <li><Sceau zh={zh[i]} taille="s" /><span>{g}</span></li>
         ))}
@@ -105,6 +105,20 @@ const gestesCourts = bol.gestes;
   .fin h2 { margin-bottom: var(--s2); }
   .fin__horaire { color: var(--creme-douce); }
   .fin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+
+  /* R10 · séquence d'entrée de l'accueil : le pavage de l'affiche se déroule, la photo se pose,
+     le sceau du prix tamponne en dernier. Image et titre restent peints (transform seulement sur l'image). */
+  :global(html.motion) .scene__panneau { animation: volet 0.8s var(--sortie) backwards; }
+  :global(html.motion) .scene__photo img { animation: pose 1.4s var(--sortie) backwards; }
+  :global(html.motion) .scene__texte, :global(html.motion) .scene__cta, :global(html.motion) .scene__sur { animation: apparait 0.6s var(--sortie) 0.45s backwards; }
+  :global(html.motion) .scene__cta { animation-delay: 0.6s; }
+  :global(html.motion) .scene__sceau { animation: tampon 0.6s var(--tampon) 0.95s backwards, encre 0.7s ease-out 1.25s backwards; }
+  @keyframes volet { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
+  @keyframes pose { from { scale: 1.08; } }
+  @keyframes apparait { from { opacity: 0; translate: 0 14px; } }
+  /* révélation : le fil qui relie les quatre gestes se trace, puis chaque sceau tamponne à son tour */
+  :global(html.motion) .gestes__rang:not(.vu)::before { transform: scaleX(0); }
+  .gestes__rang::before { transform-origin: left center; transition: transform 0.9s var(--sortie) 0.1s; }
 
   @media (max-width: 820px) {
     .scene { display: flex; flex-direction: column; min-height: calc(100svh - var(--entete) - 56px); }

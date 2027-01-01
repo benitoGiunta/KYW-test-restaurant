@@ -1,0 +1,57 @@
+/* R10 · Mouvement signé. Tout l'état animé vit sous html.motion (posé par un script en tête, jamais
+   sous prefers-reduced-motion) : sans JS ou en mouvement réduit, tout est peint et immobile.
+   Courbes : sortie franche (--sortie) pour les entrées, ressort court (--tampon) pour le geste du sceau. */
+:root {
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --tampon: cubic-bezier(0.3, 1.35, 0.55, 1);
+}
+
+/* 1. Séquence d'entrée commune : la colonne de l'affiche descend, le titre monte. */
+html.motion .colonne > * { animation: colonne-descend 0.7s var(--sortie) 0.1s backwards; }
+html.motion .colonne > * + * { animation-delay: 0.22s; }
+html.motion main > section:first-child h1 { animation: titre-monte 0.75s var(--sortie) 0.15s backwards; }
+@keyframes colonne-descend { from { opacity: 0; translate: 0 -28px; } }
+@keyframes titre-monte { from { opacity: 0; translate: 0 0.35em; } }
+
+/* 2. Révélation liée à l'objet : chaque sceau tamponne en entrant dans l'écran, chaque fenêtre ronde
+   s'ouvre comme le bol qui sort de l'affiche. `scale` et `rotate` composent avec le transform propre
+   de chaque sceau (inclinaisons de mise en page conservées). */
+html.motion .a-tamponner:not(.vu) { opacity: 0; scale: 1.6; rotate: -18deg; }
+@keyframes tampon {
+  0% { opacity: 0; scale: 1.6; rotate: -18deg; }
+  55% { opacity: 1; scale: 0.92; rotate: 0deg; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+/* l'encre qui déborde au coup de tampon, une fois (anneau en box-shadow, sans pseudo-élément) */
+html.motion .a-tamponner.vu { animation: tampon 0.55s var(--tampon) calc(var(--i, 0) * 110ms) backwards, encre 0.7s ease-out calc(var(--i, 0) * 110ms + 0.28s) backwards; }
+@keyframes encre { 0% { box-shadow: 0 0 0 0 rgb(185 84 44 / 0.55); } 100% { box-shadow: 0 0 0 18px rgb(185 84 44 / 0); } }
+
+html.motion .a-ouvrir:not(.vu) { clip-path: circle(6% at 50% 50%); }
+html.motion .a-ouvrir:not(.vu) img { scale: 1.18; }
+html.motion .a-ouvrir.vu { animation: iris 0.95s var(--sortie) backwards; }
+html.motion .a-ouvrir.vu img { transition: scale 1.2s var(--sortie); }
+@keyframes iris { from { clip-path: circle(6% at 50% 50%); } to { clip-path: circle(50% at 50% 50%); } }
+
+/* 3. Transition de page avec élément partagé (navigation entre documents, sans JS) :
+   le titre glisse d'une page à l'autre ; l'ancien s'efface avant que le nouveau n'apparaisse
+   (aucune superposition de textes), la colonne bilingue et le logo restent en place. */
+@view-transition { navigation: auto; }
+main > section:first-child h1 { view-transition-name: titre-page; }
+main > section:first-child .colonne { view-transition-name: colonne; }
+.entete__logo { view-transition-name: logo; }
+::view-transition-group(titre-page), ::view-transition-group(colonne) { animation-duration: 0.56s; animation-timing-function: var(--sortie); }
+::view-transition-old(titre-page) { animation: vt-sort 0.18s ease-in both; }
+::view-transition-new(titre-page) { animation: vt-entre 0.34s var(--sortie) 0.22s both; }
+::view-transition-old(titre-page), ::view-transition-new(titre-page) { height: 100%; object-fit: none; object-position: left top; }
+::view-transition-old(root) { animation: vt-sort 0.2s ease-in both; }
+::view-transition-new(root) { animation: vt-entre 0.36s var(--sortie) 0.2s both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+html.motion { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .a-tamponner, .a-ouvrir, .a-ouvrir img { opacity: 1 !important; scale: none !important; rotate: none !important; clip-path: none !important; }
+}

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, tel, adresse, geo, horaires, commande, typeCuisine } from '../data.js';
@@ -72,6 +73,7 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/oswald-600.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/literata-400.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
   <slot name="head" />
 </head>
@@ -83,5 +85,23 @@ const fontes = `
   </main>
   <Pied page={page} />
   <KywFooter base={base} />
+  <script is:inline>
+    /* R10 : révélation au défilement (sceaux qui tamponnent, fenêtres rondes qui s'ouvrent). */
+    (function () {
+      var d = document, cibles = [];
+      var sel = 'main > section:not(:first-child) .sceau, .pied .sceau, main > section:not(:first-child) .fenetre, [data-reveler]';
+      d.querySelectorAll(sel).forEach(function (el) {
+        el.classList.add(el.classList.contains('fenetre') ? 'a-ouvrir' : el.classList.contains('sceau') ? 'a-tamponner' : 'a-reveler');
+        var li = el.closest('li');
+        if (li && li.parentElement) el.style.setProperty('--i', Array.prototype.indexOf.call(li.parentElement.children, li));
+        cibles.push(el);
+      });
+      if (!d.documentElement.classList.contains('motion') || !('IntersectionObserver' in window)) { cibles.forEach(function (el) { el.classList.add('vu'); }); return; }
+      var io = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.2 });
+      cibles.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
 </body>
 </html>
