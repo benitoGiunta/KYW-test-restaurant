@@ -67,6 +67,8 @@ const lirePlat = (p: { nom: string; description: string | null; prix: number }):
     detail = typo(p.description.replace(/\(\s*contient[^)]*\)/i, '').replace(/^Comprend\s*:\s*/i, '')).replace(/\.$/, '');
   }
   if (notes[n]) detail = detail ? `${detail}. ${notes[n]}` : notes[n];
+  // L’assortiment 50 reprend les plats du menu découverte : ne pas répéter la liste.
+  if (n === 50) detail = 'Les cinq plats du menu découverte, à partir de 2 personnes.';
   return { n, nom: nomP, detail, allergenes, prix: p.prix, prixTexte: prix(p.prix) };
 };
 
