@@ -5,7 +5,7 @@ import '../styles/mouvement.css';
 import logoBrut from '../assets/logo.svg?raw';
 import Reserver from '../components/Reserver.astro';
 import Fleche from '../components/Fleche.astro';
-import { nom, telInter, telAffiche, telHref, adresse, adresseLigne, geo, reservation, facebook, instagram, email, horairesPhrase, horairesSchema } from '../data';
+import { nom, telInter, telAffiche, telHref, adresse, adresseLigne, geo, reservation, facebook, instagram, email, horairesPhrase, horairesSchema, bonCadeau } from '../data';
 
 interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
 const { titre, description, page } = Astro.props;
@@ -25,7 +25,7 @@ const jsonld = {
   servesCuisine: ['Brasserie', 'Fruits de mer'], hasMenu: new URL(`${base}carte/`, Astro.site).href, acceptsReservations: reservation,
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
-  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], ...horairesSchema }],
+  openingHoursSpecification: horairesSchema.map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens, closes })),
   sameAs: [facebook, instagram],
 };
 const fontes = `@font-face{font-family:'Gambetta';src:url('${base}fonts/gambetta-500.woff2') format('woff2');font-weight:500;font-display:swap}
@@ -89,6 +89,7 @@ const fontes = `@font-face{font-family:'Gambetta';src:url('${base}fonts/gambetta
         <p><a href={telHref}>{telAffiche}</a></p>
         <p><a href={`mailto:${email}`}>{email}</a></p>
         <p><a class="lien" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
+        <p><a class="lien" href={bonCadeau} target="_blank" rel="noopener">Bon cadeau<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
       </div>
       <div>
         <ul class="pied__liens">

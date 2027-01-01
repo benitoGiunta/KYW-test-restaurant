@@ -25,13 +25,11 @@ export const saisons = [
   { id: 'hiver', label: 'De novembre à avril', services: plage(d.horaires.novembre_a_avril), mois: [10, 11, 0, 1, 2, 3] },
   { id: 'ete', label: 'De mai à octobre', services: plage(d.horaires.mai_a_octobre), mois: [4, 5, 6, 7, 8, 9] },
 ];
-// R14 : l'état affiché dépend de la date de build.
-const moisBuild = new Date().getMonth();
-export const saisonCourante = saisons.find((s) => s.mois.includes(moisBuild))!;
-export const horairesPhrase = `Tous les jours, de ${saisonCourante.services}`;
+// R14 : le site est servi sans rebuild : les deux saisons sont écrites, « En ce moment » est posé côté client.
+export const horairesPhrase = `Tous les jours. ${saisons.map((s) => `${s.label} : ${s.services}`).join('. ')}`;
 export const ecaillerJours = 'du jeudi au lundi'; // horaires.note : « Banc d'écailler du jeudi au lundi »
-const [m1, m2] = d.horaires.novembre_a_avril.split(',').map((s) => s.trim().split('-'));
-export const horairesSchema = { opens: m1[0], closes: m2[1] };
+// JSON-LD : créneaux communs aux deux saisons (prudents), la coupure de l'après-midi est conservée.
+export const horairesSchema = d.horaires.novembre_a_avril.split(',').map((s) => s.trim().split('-'));
 
 // Prix : « 20.00 » → « 20 € » ; « 19.20 » → « 19,20 € » ; « 25€ » / « 26.00€ » normalisés ; « 11.00 / 22.00 » → deux prix.
 export const euro = (v: string) => {
@@ -39,6 +37,10 @@ export const euro = (v: string) => {
   if (Number.isNaN(n)) return v;
   return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + '\u00a0€';
 };
+const guillemets = (t: string) => t.replace(/«\s*/g, '«\u00a0').replace(/\s*»/g, '\u00a0»');
+// Les suggestions sont relevées en casse de titre : casse de phrase, noms propres exceptés.
+const propres = new Set(['Saint-Jacques', 'Arlequin', '«Black', 'Black', 'Angus', 'Angus»', 'Grass-Fed']);
+const phrase = (t: string) => t.split(' ').map((m, i) => (i === 0 || propres.has(m.replace(/[«»\u00a0]/g, '')) ? m : m.toLocaleLowerCase('fr'))).join(' ');
 export type Ligne = { nom: string; precision: string | null; prix: string | null };
 const ligne = (p: { nom: string; description: string | null; prix: string | null }): Ligne => {
   let prix: string | null = p.prix;
@@ -47,7 +49,7 @@ const ligne = (p: { nom: string; description: string | null; prix: string | null
   else if (prix && /prix du jour/i.test(prix)) prix = 'Prix du jour';
   else if (prix) prix = euro(prix);
   if (precision) precision = precision.replace(/(\d+),(\d\d) €/g, (_, a, b) => (b === '00' ? a : `${a},${b}`) + '\u00a0€');
-  return { nom: p.nom.replace(/\s+/g, ' ').replace(/’/g, '\u2019'), precision, prix };
+  return { nom: guillemets(p.nom.replace(/\s+/g, ' ')), precision: precision && guillemets(precision), prix };
 };
 const titreFamille = (c: string) => c.replace(/\s*\(relevé[^)]*\)/, '').replace(/^Les plats : /, 'Plats : ').replace(/ :/g, '\u00a0:');
 const idFamille = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -56,7 +58,8 @@ export const familles = d.carte.map((c: any) => ({
   titre: titreFamille(c.categorie),
   suggestion: /Suggestions/.test(c.categorie),
   ecailler: /écailler/.test(c.categorie),
-  lignes: c.plats.map(ligne) as Ligne[],
+  lignes: c.plats.map(ligne).map((l: Ligne) => (/Suggestions/.test(c.categorie) ? { ...l, nom: phrase(l.nom) } : l)) as Ligne[],
+  releve: /relevé du 01\/01\/2027/.test(c.categorie) ? 'Relevé du 1er janvier 2027' : null,
 }));
 export const nbLignes = familles.reduce((s: number, f: any) => s + f.lignes.length, 0);
 const trouve = (re: RegExp) => familles.flatMap((f: any) => f.lignes).find((l: Ligne) => re.test(l.nom))!;
@@ -76,3 +79,5 @@ export const citation = citationMichelin.titre.replace(/^«\s*|\s*»$/g, '');
 export const equipeCuisine = d.equipe.filter((e: any) => /cuisine/.test(e.role)).map((e: any) => e.nom); // Martin, Rémy
 export const valeurs = d.valeurs;
 export const specialites = d.specialites;
+
+export const bonCadeau = 'https://www.brasserieduquai.be/cheque-cadeau/'; // page en ligne du site actuel

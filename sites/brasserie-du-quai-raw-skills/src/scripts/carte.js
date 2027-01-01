@@ -47,8 +47,9 @@ if (boite) {
   const etat = boite.querySelector('.filtre__etat');
   const plats = [...document.querySelectorAll('.famille .plat')];
   const ouvertes = new Map([...document.querySelectorAll('.famille')].map((f) => [f, f.open]));
-  const norme = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/g, 'oe').trim();
-  const textes = new Map(plats.map((p) => [p, norme(p.textContent)]));
+  const norme = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase().replace(/œ/g, 'oe').trim();
+  // Le nom de la famille est indexé avec chaque plat (« huîtres » n'est que dans le titre).
+  const textes = new Map(plats.map((p) => [p, norme(`${p.closest('.famille').querySelector('.famille__titre').textContent} ${p.textContent}`)]));
   champ.addEventListener('input', () => {
     const q = norme(champ.value);
     if (!q) {

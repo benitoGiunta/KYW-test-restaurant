@@ -8,7 +8,7 @@ import Photo from '../components/Photo.astro';
 import Reserver from '../components/Reserver.astro';
 import Fleche from '../components/Fleche.astro';
 import terrasse from '../assets/photos/06-terrasse-meuse-portrait.jpg';
-import { nom, adresse, adresseLigne, telAffiche, telHref, email, instagram, facebook, saisons, saisonCourante, ecaillerJours, geo, google, restoBe } from '../data';
+import { nom, adresse, adresseLigne, telAffiche, telHref, email, instagram, facebook, saisons, bonCadeau, ecaillerJours, geo, google, restoBe } from '../data';
 const carteUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${geo.lon}`;
 ---
 <Base titre={`Infos et réservation · ${nom}, ${adresse.rue} ${adresse.numero}, Namur`} description={`Horaires, adresse (${adresseLigne}), téléphone et réservation de la Brasserie du Quai, au bord de la Meuse.`} page="infos">
@@ -31,8 +31,8 @@ const carteUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${g
       <h2 id="titre-horaires" class="titre-section">Ouvert tous les jours, midi et soir</h2>
       <Rayonnage class="horaires__rayon">
         {saisons.map((s) => (
-          <div class:list={['saison', { 'saison--courante': s.id === saisonCourante.id }]}>
-            {s.id === saisonCourante.id && <Etiquette>En ce moment</Etiquette>}
+          <div class="saison" data-mois={s.mois.join(',')}>
+            <span class="saison__etat" hidden><Etiquette>En ce moment</Etiquette></span>
             <h3>{s.label}</h3>
             <p>Tous les jours, de {s.services}.</p>
           </div>
@@ -52,6 +52,7 @@ const carteUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${g
         <h2 id="titre-acces" class="titre-section">Sur la rive, au pied du pont du Luxembourg</h2>
         <p class="chapeau">{adresseLigne}.</p>
         <p><a class="lien" href={carteUrl} target="_blank" rel="noopener">Ouvrir l'itinéraire<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
+        <p><a class="lien" href={bonCadeau} target="_blank" rel="noopener">Bon cadeau<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
       </div>
       <Casier class="plan">
         <svg viewBox="0 0 600 400" role="img" aria-labelledby="plan-titre">
@@ -102,7 +103,7 @@ const carteUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${g
   .saison { padding: 1.75rem; display: grid; gap: .6rem; align-content: start; justify-items: start; }
   .saison h3 { font-size: 1.75rem; }
   .saison p { margin: 0; }
-  .saison--courante { background: var(--nuit-profond) !important; }
+  .saison:global(.saison--courante) { background: var(--nuit-profond) !important; }
   .acces__grille { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
   .plan svg { display: block; width: 100%; height: auto; }
   .contact__liste { display: grid; gap: 1rem; }
@@ -116,3 +117,13 @@ const carteUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${g
     .horaires__rayon { grid-template-columns: 1fr; }
   }
 </style>
+
+<script>
+  // La saison en cours est calculée à la visite : le site est servi sans rebuild.
+  const mois = String(new Date().getMonth());
+  for (const s of document.querySelectorAll<HTMLElement>('.saison[data-mois]')) {
+    if (!s.dataset.mois!.split(',').includes(mois)) continue;
+    s.classList.add('saison--courante');
+    s.querySelector<HTMLElement>('.saison__etat')!.hidden = false;
+  }
+</script>
