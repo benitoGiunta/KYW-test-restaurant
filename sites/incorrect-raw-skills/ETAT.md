@@ -24,18 +24,13 @@
 - R16 : pas de CTA collant mobile (restaurant à table, aucune vente à emporter dans donnees.json) ; l'en-tête sticky garde « Réserver » sur chaque écran. Numéro en très grand une seule fois (infos).
 - Build : `scripts/q.sh incorrect-raw-skills-build node scripts/build-site.mjs sites/incorrect-raw-skills` passe ; `verifier-livraison.mjs` : OK R19.
 
-## Reste (phase 3)
-- Captures complètes (agent captures), puis `CONTROLE.md` (R1–R22 avec preuves) et relecture R20.
-- À regarder sur captures : pastille d'adresse sous le CTA de l'accueil mobile (fond nuit sur la photo, un peu décalée) ; survol du logo du pied (le bloc n'est pas un lien, l'effet est décoratif).
-- Pièges : les états « avant » du mouvement vivent sous `html.motion` ; si le module JS ne se charge pas, les lettres des h2 restent à l'endroit (contenu visible, concept amoindri). Toute nouvelle `<R />` doit être enveloppée dans `<span class="mot">…</span>` avec les lettres voisines.
+## Fait en phase 3 (QA, 01/01/2027) : site terminé
+- Corrections CSS en fin de `global.css` (« QA phase 3 ») ; `CONTROLE.md` (R1 à R22) et `RAPPORT.md` écrits.
+- Build et `verifier-livraison.mjs` passent.
 
-## Reste noté en phase 1 (pour mémoire)
-- Aucune capture faite (phase 1 sans QA navigateur) : vérifier R3 (premier écran 1440×900, titre en surimpression sur la photo 03), R4 (h1 ≥ 88 px : clamp 4,25–10,5 rem, à mesurer), R17 (héros mobile 390×844 : h1 sous la photo, CTA dans le premier écran ?), R18 (h1 intérieurs < 500 px), R22 (débordements 390/768/1280, `.jambe-haut` avec marge négative).
-- R10 mouvement : séquence d'entrée, révélation au défilement liée à l'objet (la lettre qui se retourne), interaction signature (survol : le R repasse à l'endroit), view-transition du h1 ; survols à 2 propriétés sur tous les liens ; reduced-motion.
-- Index collant de la carte : `aria-current` à poser en JS (IntersectionObserver) ; en mobile, barre horizontale collante sous l'en-tête (top 6,4 rem à vérifier contre la hauteur réelle de l'en-tête replié).
-- Hauteur mobile de la carte (R11 : < 6 000 px n'est exigé qu'au-delà de 60 lignes ; 56 lignes ici).
-- `CONTROLE.md` (tableau R1–R22 avec preuves) et relecture R20 : phase 3.
-- Phase 1 commitée (4a4e5ad4b, chemins du site, de dist/incorrect/raw-skills et de la leçon proposée seulement).
+## Reste
+- Rien de bloquant. Horaires à confirmer avec le restaurant avant toute mise en ligne réelle.
+- Piège : la section `.jambe-haut` recouvre `--jambe` de la précédente ; toute section suivie d'elle doit réserver cette hauteur.
 
 ## Décisions et hypothèses
 - Horaires (R14) : donnees.json marque tous les jours « à confirmer » et `manques` signale une contradiction (communiqué : « mardi au samedi soir »). Seule la partie concordante est affichée en phrase (« Du mardi au samedi, le soir de 18 h à 21 h. Fermé le dimanche et le lundi. ») ; le midi renvoie à la réservation en ligne ; ni tableau, ni statut ouvert/fermé, ni horaires dans le JSON-LD.
