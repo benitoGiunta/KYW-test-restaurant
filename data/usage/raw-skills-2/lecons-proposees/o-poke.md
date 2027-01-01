@@ -1,1 +1,1 @@
-2027-01-01 · recherche · site Takeaway.com en marque blanche : ni photos propres (bandeau generic/heroes à marquer illustratif) ni composition des plats ; Nominatim renvoie le GPS de l'adresse.
+- 2027-01-01 (raw-skills, o-poke, phase 1) : le paquet @kyw/footer écrit déjà « Maquette KYW, certaines données sont illustratives. » (prop note par défaut) ; la répéter dans le pied du site fait échouer la règle « mention unique » de verifier-livraison.mjs : ne pas l'ajouter dans Pied.astro.

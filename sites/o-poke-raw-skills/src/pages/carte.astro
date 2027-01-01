@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Baguettes from '../components/Baguettes.astro';
+import Commander from '../components/Commander.astro';
+import bolCentre from '../assets/photos/bol-centre.jpg';
+import { carte, bowls, bento, famille } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const entrees = famille('Entrées');
+const reste = carte.filter((c) => !['Poké bowl', 'Bento', 'Entrées'].includes(c.categorie));
+const titres = { 'Boissons asiatiques non alcoolisées': 'Boissons asiatiques' };
+---
+<Base titre="La carte d'O'Poké : poké bowls, bento, entrées japonaises" description="La carte complète d'O'Poké à Namur : poké bowl petit ou grand, bento, gyoza, karaage, takoyaki, sauces et boissons, avec tous les prix." og="carte" page="carte">
+  <section class="ouverture" aria-labelledby="titre">
+    <div class="cadre">
+      <h1 id="titre">La carte, du bol aux boissons</h1>
+      <p class="chapeau">Poké bowls, bento, entrées japonaises, sauces et boissons : tous les prix, ligne par ligne.</p>
+    </div>
+  </section>
+  <nav class="index-carte" aria-label="Familles de la carte">
+    <ul>{carte.map((c) => <li><a href={`#${c.id}`}>{titres[c.categorie] || c.categorie}</a></li>)}</ul>
+  </nav>
+
+  <section class="vedette" id="poke-bowl" aria-labelledby="t-vedette">
+    <div class="cadre">
+      <Anneau taille="17rem" plein><Image src={bolCentre} alt="Poké bowl vu du dessus (photo d'illustration)" widths={[240, 360]} sizes="240px" /></Anneau>
+      <div class="vedette-texte">
+        <h2 id="t-vedette">Poké bowl</h2>
+        <ul>{bowls.map((p) => <li class="ligne"><span class="plat">{p.precision === 'petit' ? 'Petit bol' : 'Grand bol'}</span><span class="prix">{p.prix}</span></li>)}</ul>
+        <div class="rubrique" id="bento">
+          <h3>Bento</h3>
+          <div class="ligne"><span class="plat">{bento.nom}</span><span class="prix">{bento.prix}</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="signatures" id={entrees.id} aria-labelledby="t-entrees">
+    <div class="cadre rubrique">
+      <Baguettes />
+      <h2 id="t-entrees">Entrées</h2>
+      <ul>{entrees.plats.map((p) => <li class="ligne"><span class="plat">{p.court}{p.precision && <span class="precision">{p.precision}</span>}</span><span class="prix">{p.prix}</span></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="reste fond-beton" aria-label="Accompagnements, sauces et boissons">
+    <div class="cadre">
+      {reste.map((c) => (
+        <div class="rubrique" id={c.id}>
+          <h2 style="font-size: var(--t-inter)">{titres[c.categorie] || c.categorie}</h2>
+          <ul>{c.plats.map((p) => <li class="ligne"><span class="plat">{c.categorie === 'Sauces' ? p.court : p.nom}</span><span class="prix">{p.prix}</span></li>)}</ul>
+          {c.categorie === 'Sauces' && <p style="margin-top:1rem;font-size:1rem"><a href={`${base}esprit/`}>Le goût de chaque sauce</a></p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="t-appel">
+    <div class="cadre">
+      <h2 id="t-appel">Votre commande, en ligne sur Takeaway.com</h2>
+      <div class="actions"><Commander /></div>
+    </div>
+  </section>
+</Base>

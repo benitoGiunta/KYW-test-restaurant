@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Baguettes from '../components/Baguettes.astro';
+import Commander from '../components/Commander.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { adresse, adresseLigne, geo, itineraire, jours, telHref, telAffiche } from '../data.js';
+const fr = (n) => n.toFixed(4).replace('.', ',');
+---
+<Base titre="Infos pratiques d'O'Poké : horaires, adresse, téléphone" description="O'Poké, 4 Marché Saint-Rémy, 5000 Namur : horaires du mercredi au dimanche, téléphone et commande en ligne." og="infos" page="infos">
+  <section class="ouverture infos-ouverture" aria-labelledby="titre">
+    <div class="cadre">
+      <div>
+        <h1 id="titre">{adresse.rue} {adresse.numero}, {adresse.commune}</h1>
+        <p class="chapeau">{adresseLigne}</p>
+        <p style="margin-top:1.25rem"><LienExterne href={itineraire}>Itinéraire</LienExterne></p>
+      </div>
+      <figure class="plan" style="margin:0">
+        <Anneau taille="18rem"><span class="point" aria-hidden="true"></span></Anneau>
+        <figcaption class="coords">O'Poké · {fr(geo.lat)}° N, {fr(geo.lon)}° E</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="horaires fond-nori" aria-labelledby="t-horaires">
+    <div class="cadre">
+      <h2 id="t-horaires">Cinq jours, deux services</h2>
+      <table>
+        <caption class="sr">Horaires d'ouverture</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {jours.map((j) => j.ferme
+            ? <tr class="ferme"><th scope="row">{j.jour}</th><td colspan="2">Fermé</td></tr>
+            : <tr><th scope="row">{j.jour}</th>{j.services.map(([a, b]) => <td>{a} – {b}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="appeler" aria-labelledby="t-appeler">
+    <div class="cadre">
+      <Baguettes />
+      <h2 id="t-appeler">Une question sur une commande&nbsp;?</h2>
+      <a class="tel-geant" href={telHref}>{telAffiche}</a>
+      <Commander />
+    </div>
+  </section>
+</Base>
