@@ -74,6 +74,8 @@ Table photo → emplacement :
 |---|---|---|---|
 | bandeau entier | 1600×360 | héros d'accueil, bande basse, anneau sur le bol central | 1067 px |
 | bol-centre (360², x 700) | bandeau | héros mobile dans l'anneau ; vedette de la carte | 240 px |
+
+Tablette (601 à 860 px, révision 2) : pas de bol isolé dans le héros, le bandeau et son anneau le portent déjà ; une seule occurrence du plat par écran.
 | bol-rouge (360², x 1240) | bandeau | accueil, grand bol | 240 px |
 | bol-gauche (360², x 100) | bandeau | esprit, centre de la roue | 240 px |
 | logo | 465×320 | en-tête de chaque page (objet entier) | 310 px |
