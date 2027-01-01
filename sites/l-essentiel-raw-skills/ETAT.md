@@ -36,3 +36,9 @@
 - Note Google 4,8 non affichée (nombre d'avis discordant) ; distinctions : Michelin 2026 et Gault&Millau 16,5/20 (2024).
 - Mention « Maquette KYW… » : écrite par `@kyw/footer` seul (prop `note` par défaut).
 - Aucun commit de `pnpm-lock.yaml` ; `agents/` non modifié ; leçon proposée dans `data/usage/raw-skills-3/lecons-proposees/l-essentiel.md`.
+
+## Publication (agent « publication », phase test)
+- Variante raw-skills publiée (REVUE-3 PUBLIABLE) : build OK, index régénéré (135 restaurants), commit et push sur `claude/laughing-wozniak-vxc1fo`.
+- Vérification locale (serveur propre, port 4620, arrêté) : footer KYW présent, lien dans l'index présent.
+- Variantes non publiables : aucune. Pas de push sur « publication », pas de déploiement.
+- Hors périmètre non commité : `pnpm-lock.yaml`, `dist/portfolio/cdm.json`, `scripts/l-essentiel-rev-check.mjs` (non suivi).
