@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Taille from '../components/Taille.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import patrons from '../assets/photos/15-patrons-tabliers.jpg';
+import decoupe from '../assets/photos/08-decoupe-cote-os.jpg';
+import armoires from '../assets/photos/12-chambre-maturation.jpg';
+import feu from '../assets/photos/11-braise-feu-de-bois.jpg';
+import assiette from '../assets/photos/09-viande-tranchee-puree.jpg';
+import cocktails from '../assets/photos/17-cocktails-trois.jpg';
+import { nom, equipe, valeurs, plat, carte } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const gaetan = equipe.find((e) => e.nom === 'Gaëtan')!;
+const roleChef = gaetan.role.replace(/\s*\(.*\)$/, '').replace(/^chef : /, '');
+const cote = plat(/Côte de porc Duroc/);
+const etapes = [
+  { titre: 'La pièce brute', texte: 'Les grosses pièces sont achetées brutes, puis découpées ici.', img: decoupe, alt: 'Découpe d’une côte à l’os à la scie à main', focal: '55% 45%' },
+  { titre: 'La maturation', texte: `Deux chambres de maturation sur place. À la carte : ${cote.nom.replace(/^La /, 'la ').replace(/\.$/, '')}.`, img: armoires, alt: 'Armoires de maturation vitrées, pièces de viande suspendues', focal: '50% 45%' },
+  { titre: 'Le feu de bois', texte: 'Les grillades cuisent au feu de bois, sur la grille.', img: feu, alt: 'Viande sur la grille, flammes du feu de bois', focal: '50% 62%' },
+  { titre: 'L’assiette', texte: 'Sauces préparées sur place, frites maison.', img: assiette, alt: 'Viande rouge tranchée sur un plat, purée orange', focal: '50% 50%' },
+];
+const apéros = carte.find((f) => f.id === 'aperos')!.plats.filter((p) => /maison|Gaëtan|Gin du mois/.test(p.nom + (p.description ?? '')));
+---
+<Base titre={`La maison · ${nom}, Namur`} description={`${nom}, la maison d’Elise et Gaëtan : viandes achetées brutes, découpées et maturées sur place, cuites au feu de bois.`} og="maison" page="maison">
+  <section class="ouverture" aria-labelledby="titre-maison">
+    <div class="ouverture__texte">
+      <span class="cartouche" aria-hidden="true"></span>
+      <h1 id="titre-maison">Chez Elise et Gaëtan</h1>
+      <p class="chapeau">La découpe se fait au restaurant. Gaëtan, le chef, s’occupe de la sélection et de la découpe des viandes, de la carte et des vins.</p>
+    </div>
+    <Taille src={patrons} alt="Deux personnes en tablier devant le mur d’ardoise de la salle" forme="demi-droite" focal="50% 20%" class="portrait" sizes="(max-width: 760px) 100vw, 58vw" eager largeurMax={1066} />
+  </section>
+
+  <section class="sec sec--creme pointe-bas chevauche" aria-labelledby="t-valeurs">
+    <h2 class="titre-sec" id="t-valeurs">Fait ici</h2>
+    <ul class="valeurs">{valeurs.filter((v) => v !== 'Produits faits maison').map((v) => <li><span class="repere" aria-hidden="true"></span>{v}</li>)}</ul>
+    <div class="equipe">
+      {equipe.map((e) => (
+        <div>
+          <h3>{e.nom}</h3>
+          <p>{e.nom === 'Gaëtan' ? `Chef : ${roleChef}.` : 'Elle signe la présentation de la maison avec Gaëtan.'}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec sec--noir" aria-labelledby="t-frise">
+    <span class="cartouche" aria-hidden="true"></span>
+    <h2 class="titre-sec" id="t-frise">De la pièce brute à l’assiette</h2>
+    <ol class="frise">
+      {etapes.map((e) => (
+        <li>
+          <Taille src={e.img} alt={e.alt} focal={e.focal} sizes="(max-width: 900px) 70vw, 33vw" largeurMax={1066} />
+          <h3>{e.titre}</h3>
+          <p>{e.texte}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="sec sec--rouge bar" aria-labelledby="t-bar">
+    <div class="duo">
+      <Taille src={cocktails} alt="Trois cocktails colorés sur un comptoir en lattes de bois" focal="50% 60%" sizes="(max-width: 760px) 340px, 520px" largeurMax={720} />
+      <div>
+        <span class="cartouche" aria-hidden="true"></span>
+        <h2 class="titre-sec" id="t-bar">Le gin de la maison et la recette de Gaëtan</h2>
+        <ul>{apéros.map((p) => <li><span class="nom">{p.nom}</span><span class="px">{p.prix}</span>{p.description && <p class="desc">{p.description}</p>}</li>)}</ul>
+        <a class="lien" href={`${base}carte/#cocktails`}>Cocktails et bières <Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--creme appel" aria-labelledby="t-appel-maison">
+    <h2 id="t-appel-maison">Réserver chez Elise et Gaëtan</h2>
+    <Reserver />
+  </section>
+</Base>
