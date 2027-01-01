@@ -1,23 +1,30 @@
-# ETAT · chez-guillaume · raw-skills · phase 1 (construction-1, 01/01/2027)
+# ETAT · chez-guillaume · raw-skills · phase 2 (construction-2, 01/01/2027)
 
-## Fait
-- DIRECTION.md : audit (observations / hypothèses), 3 directions sur objets réels (mur aux arcs 05/09, banquette 10, rampe 04), choix motivé : **le mur de scène aux arcs de lumière** (`photos/05-scene-humoriste.jpg`).
-- DESIGN.md au format google design.md : lint 0 erreur (4 avertissements « couleur non référencée par un composant »), export `css-vars` → `src/styles/tokens.css`. Palette du lieu, deux voix (Sue Ellen Francisco / Space Mono, 46,4 Ko woff2 auto-hébergés), R1–R22, composants Arcs / Niche / Rideau / Rampe, table photo → emplacement, « Outils raw-skills » (O6, O7, O9, O10 retenus).
-- PLAN-SECTIONS.md : sections de 5 pages, formes exclusives (semainier, ardoise, frise de presse, numéro + plan).
-- Pages statiques : accueil, carte, maison, infos, 404 ; `src/data.js` lit `src/donnees.json` (copie de data/restaurants/chez-guillaume/donnees.json) ; OG 1200×630 composées (PIL), favicon svg/ico, apple-touch-icon.
-- Build OK : `scripts/q.sh chez-guillaume-raw-skills-build node scripts/build-site.mjs sites/chez-guillaume-raw-skills` → `dist/chez-guillaume/raw-skills/`.
-- Contrôles rapides : téléphone 1 fois par page (numéro géant seulement sur infos), prix présents (accueil 6 €, carte 12 €).
+## Fait (phase 1)
+- DIRECTION.md, DESIGN.md (lint OK, export tokens.css), PLAN-SECTIONS.md, 5 pages statiques (accueil, carte, maison, infos, 404), OG 1200×630, favicon, apple-touch-icon. Objet directeur : le mur de scène aux arcs de lumière (`photos/05-scene-humoriste.jpg`). Composants R1 : Arcs, Niche, Rideau, Rampe.
 
-## Reste
-1. **R19 en échec (verifier-livraison.mjs)** : Astro émet les 10 JPG originaux dans `_astro/` (non référencés par le HTML). Piste : comparer avec `sites/bayti-raw-skills/src/components/Pose.astro` (pas de JPG émis) ; cause probable : l'objet image passé en prop à `Niche.astro` (import dans la page). Essayer d'importer via `import.meta.glob` dans Niche, ou `getImage`, puis relancer le vérificateur.
-2. Phase 2 : mouvement R10 (entrée de la scène, arcs qui s'allument au défilement, survols à 2 propriétés, view-transition sur titre/niche), reduced motion.
-3. Phase 3 : captures 1440/390, mesures R3/R4/R5/R17/R22, CONTROLE.md (tableau R1–R22), relecture R20.
-4. À vérifier en capture : chevauchement h1/niche de la scène (margin-top négatif), hauteur du premier écran mobile (R17), carrousels mobile (semainier, presse), logo du pied recoloré par filtre.
+## Fait (phase 2)
+- **R19 réglé** : Astro émettait les 10 JPG originaux parce que `Niche.astro` lisait `src.width` (toute lecture d'une propriété du proxy d'image marque l'original comme « référencé »). Lecture par `src.clone` : 0 JPG dans `_astro/`. Le srcset monte maintenant jusqu'à la largeur native (R5). `verifier-livraison.mjs` : OK (3 polices, 46,4 Ko).
+- **Mouvement R10** (`src/scripts/mouvement.js` + bloc « Phase 2 » en fin de `global.css`, CSS/JS vanilla) :
+  - entrée de l'accueil : les rideaux s'ouvrent (scaleX), les arcs s'allument un par un avec un scintillement de néon, la niche se pose, puis le titre, la ligne de base et le CTA montent (1,7 s au total, sans opacité nulle sur l'image LCP) ;
+  - révélation au défilement liée à l'objet : chaque `Arcs` (hors scène) s'allume du centre vers l'extérieur, et chaque `Rampe` allume ses projecteurs un par un (IntersectionObserver, une seule fois) ;
+  - interaction signature « la poursuite » : sur le mur de scène, le halo suit le pointeur (`@property --px/--py`, appareils à survol seulement) ; dans le semainier, survoler ou viser un jour braque son projecteur sur la rampe (`.est-vise`) ;
+  - transition de page MPA (`@view-transition`) avec éléments partagés `titre-tete` (h1) et `niche-tete` (niche de tête), 550 ms ; l'ancien titre s'efface (0,2 s) avant que le nouveau n'apparaisse (dès 0,25 s) : aucun texte superposé. Mesuré : `pagereveal.viewTransition` présent, fin à ~740 ms ; absent en reduced motion ;
+  - survols à 2 propriétés de forme ou plus sur tous les liens (en-tête, logo, CTA qui prend la forme d'une arche, liens fléchés, liens de texte, pied du restaurant, numéro géant) : mesuré sur accueil et infos, 0 lien sous 2 propriétés. Le pied KYW n'est pas visé.
+  - reduced motion : pas de classe `motion`, aucune animation, `@view-transition { navigation: none }`, titre et arcs visibles (mesuré). Sans JS : tout reste peint (états éteints posés seulement sous `html.motion`).
+- **R16** : le bouton de l'en-tête passe en contour, le seul bouton plein par écran est « Réserver sa place » ; numéro géant une seule fois (infos). Pas de CTA collant mobile (billetterie de spectacle, pas un restaurant de commande).
+- **R17** : à 390×844, logo, niche, h1 (531–681 px) et CTA (bas à 804 px) dans le premier écran ; scène recentrée en mobile et bas de la niche fondu (masque) pour que le titre en surimpression reste lisible.
+- **R18** : ouverture des pages intérieures centrée et niche à 4/4,2 : h1 à 223–300 px en haut à 1280 (avant : jusqu'à 567 px).
+- **R22** : débordements corrigés (390 et 768 : `scrollWidth` = largeur sur les 5 pages) : grille du semainier en `minmax(0, 1fr)` et `position: relative` sur `.cta` et `.lien-externe` (leur `.sr` absolu échappait au carrousel de presse).
+- Build : `scripts/q.sh chez-guillaume-raw-skills-build node scripts/build-site.mjs sites/chez-guillaume-raw-skills` OK.
+
+## Reste (phase 3)
+1. Captures complètes 1440/390 de chaque page et de l'accueil en reduced motion (agent captures), puis mesures R3, R4, R5, R8, R9, R11, R12, R20, CONTROLE.md (tableau R1–R22) et relecture R20.
+2. À regarder sur capture : lisibilité du « Chez » sur le bas de la niche (masque à 70 %), halo des projecteurs allumés sur fond clair (peu visible), rideaux de l'entrée à 390 px.
+3. Transition de page : vérifier image par image si le jury l'exige (les captures Playwright ne montrent pas l'état intermédiaire ; mesure faite par `pagereveal`).
 
 ## Décisions et hypothèses
-- Horaires : ceux de donnees.json (lun.–sam. 18 h – minuit, dim. 10 h – 18 h), en tableau sur infos et une ligne dans le pied ; non publiés dans le JSON-LD (contradictions notées dans `manques`).
-- Cheffe jamais nommée (donnée « à confirmer ») ; aucun avis ni note ; mardi affiché éteint sans texte.
-- Titre du menu : « Le menu de janvier » seulement si le build a lieu en janvier, sinon « Le dernier menu publié (janvier) » (R14).
-- Photo 03 (boudin) utilisée comme ambiance sans nommer le plat (absent du menu de janvier).
-- Plan stylisé d'infos : lignes abstraites, seule la rue réelle est nommée, lien OpenStreetMap sur les coordonnées.
-- Refero, web-typography, Modern Web Guidance non téléchargés (budget de réponses) ; principes appliqués d'après DESIGN.md.
+- Pas de GSAP ni de Lenis (aucune dépendance nouvelle) : CSS + 70 lignes de JS.
+- Transition MPA native (`@view-transition`) plutôt que ClientRouter d'Astro : pas de JS de routeur, repli naturel (navigation normale) hors Chromium.
+- Horaires, cheffe, menu du mois : inchangés depuis la phase 1 (voir DESIGN.md).
+- Refero, web-typography, Modern Web Guidance et skills Emil Kowalski non téléchargés (budget de réponses) ; principes appliqués : durées de 200 à 550 ms, courbes de sortie, aucune boucle infinie, transform/opacity seulement, pas d'animation de mise en page.
