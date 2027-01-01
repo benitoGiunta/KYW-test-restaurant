@@ -7,3 +7,4 @@
 - 2027-01-01 revue (de-vous-a-nous raw-skills p2) : un grain SVG en data-URI peut délaver un fond sombre en gris sans qu'axe le signale ; comparer le pixel affiché à la couleur CSS du fond et mesurer le contraste sur pixels (texte rendu transparent).
 - 2027-01-01 · Grain en data-URI : l'alpha se règle dans la feColorMatrix (pas seulement opacity) ; vérifier la couleur rendue d'un fond texturé par lecture de pixel, axe ne mesure pas le contraste sur une image de fond.
 - 2027-01-01 revue (de-vous-a-nous raw-skills p3) : `public/og.png` capturé à la construction survit aux révisions (ancienne laque grise et ancienne mise en page) ; le réviseur recapture l'image de partage après tout changement visuel de l'accueil, le relecteur l'ouvre à chaque passe.
+- 2027-01-01 : un `require('playwright')` en script libre cherche un headless shell absent ; passer `executablePath: '/opt/pw-browsers/chromium'`.
