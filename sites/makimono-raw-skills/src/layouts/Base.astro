@@ -1,0 +1,83 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { nom, tel, adresse, geo, email, reseaux, horairesLd, baseline } from '../data.js';
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; og?: string }
+const { titre, description, page, og = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = (Astro.site?.href ?? 'https://kyw-test-restaurant.vercel.app/').replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, site + '/').href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, site + '/').href;
+const titreComplet = page === 'accueil' ? `${nom} · ${titre}` : `${titre} · ${nom}, Namur`;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, slogan: baseline,
+  servesCuisine: ['Sushi', 'Uramaki', 'Poké bowl'], telephone: tel, email, url: new URL(base, site + '/').href,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesLd, sameAs: [reseaux.facebook, reseaux.instagram],
+};
+const fontes = `
+@font-face{font-family:'Kalam';src:url('${base}fonts/kalam-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Figtree';src:url('${base}fonts/figtree-400_700.woff2') format('woff2');font-weight:400 700;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#22302F" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/kalam-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/figtree-400_700.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    (() => {
+      const d = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      d.classList.add('mvt');
+      const cibles = '.coupe:not(.scene__coupe), .bande, .pieces';
+      addEventListener('DOMContentLoaded', () => {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); }
+        }), { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll(cibles).forEach((el) => io.observe(el));
+      });
+      addEventListener('beforeprint', () => document.querySelectorAll(cibles).forEach((el) => el.classList.add('vu')));
+    })();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <Entete page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+  <script>
+    // Hauteur réelle de l'en-tête collant, pour l'index de la carte et les ancres.
+    const tete = document.querySelector<HTMLElement>('.entete');
+    if (tete) new ResizeObserver(() => document.documentElement.style.setProperty('--h-entete', `${tete.offsetHeight}px`)).observe(tete);
+  </script>
+</body>
+</html>
