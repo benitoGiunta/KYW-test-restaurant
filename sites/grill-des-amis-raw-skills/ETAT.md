@@ -1,19 +1,14 @@
-# ETAT — grill-des-amis-raw-skills · 3 phases faites (01/01/2027)
+# ETAT grill-des-amis raw-skills · publication (01/01/2027)
 
 ## Fait
-- Phase 1 : direction, plan, site Astro (accueil, carte, maison, infos, 404), R19.
-- Phase 2 : mouvement (R10), filtre de carte, R22 (voir DESIGN.md § Mouvement).
-- Phase 3 : QA R1–R22 (CONTROLE.md), corrections, RAPPORT.md, build final OK.
+- Build de contrôle OK (scripts/build-site.mjs), elaguer-dist puis verifier-livraison OK (R19).
+- REVUE-2 PUBLIABLE (0 F0, 0 F1) : F2 et F3 non traités, laissés au suivi.
+- index.mjs régénéré ; commit 5a633220e poussé sur claude/laughing-wozniak-vxc1fo (pas sur « publication »).
+- Vérification locale (port 4620, arrêté) : footer KYW présent, lien dans l'index.
 
 ## Reste
-- Socle D non fait (Refero, web-typography, Modern Web Guidance, lint DESIGN.md).
-- Rien de bloquant.
+- Rien de bloquant. Corriger F2-1 (cocktail dans « Trois plats ») et F2-2 (L'ENTRECÔTE à 320 px) si une passe future le demande.
 
 ## Pièges
-- Build puis `bash scripts/elaguer-dist.sh dist/grill-des-amis/raw-skills` puis `verifier-livraison.mjs`.
-- naturalWidth est corrigé par la densité quand le srcset a des descripteurs w : contrôler R5 sur la largeur source.
-- `.ouverture` doit garder une hauteur bornée (les photos portrait l'étirent).
-
-## Décisions
-- Horaires : détail sur infos, une ligne sur l'accueil, plus dans le pied.
-- Pas de CTA collant mobile (restaurant à réservation).
+- git pull --rebase échoue si l'arbre est sale : les fichiers générés (suivi, dist/index.html) entrent en conflit ; les régénérer avec scripts/index.mjs.
+- dist/portfolio/cdm.json n'est pas à committer (régénéré, fichier JSON corrompu lors d'un autostash).
