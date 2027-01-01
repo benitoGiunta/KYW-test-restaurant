@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Ticket from '../components/Ticket.astro';
+import Blason from '../components/Blason.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import curry from '../assets/photos/08-curry-jaune-basilic.webp';
+import p07 from '../assets/photos/07-saute-scampis-legumes.webp';
+import p03 from '../assets/photos/03-entree-brochettes-sate.webp';
+import p02 from '../assets/photos/02-entree-samosas.webp';
+import p09 from '../assets/photos/09-saute-oeuf-plat.webp';
+import { carteGrez, commande, adresses, trouve } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const choix = [
+  ['62', p07, 'Sauté de scampis et légumes, carotte sculptée', '50% 50%'],
+  ['33', p03, 'Brochettes de poulet sauce cacahuète', '40% 60%'],
+  ['41', p02, 'Samosas et sauce douce-pimentée', '45% 60%'],
+  ['68', p09, 'Sauté haché au piment avec œuf sur le plat', '50% 55%'],
+].map(([n, img, alt, pos]) => ({ ...trouve(carteGrez, n), img, alt, pos }));
+const fourchette = (g) => g.length > 1 ? `de ${g[0].prix} à ${g[g.length - 1].prix}` : g[0]?.prix;
+const [grez, namur] = adresses;
+---
+<Base titre="Gecko Thai Kitchen · cuisine thaïe à emporter, Grez-Doiceau et Namur" description="Soupes, currys, sautés et Pad Thai faits maison, à emporter à Grez-Doiceau (commande en ligne) et à Namur." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre">
+    <div class="scene__carre carre">
+      <Blason ville="grez" />
+      <p class="surtitre">Thai Kitchen & Take Away</p>
+      <h1 id="titre"><span class="insecable">Cuisine thaïe</span> <span class="insecable">à emporter,</span> Grez-Doiceau et Namur</h1>
+      <p class="scene__lead">Soupes, currys, sautés et Pad Thai faits maison. La carte est numérotée : notez vos numéros.</p>
+      <div class="appel">
+        <LienExterne href={commande} class="bouton">Commander en ligne à Grez-Doiceau</LienExterne>
+        <a class="lien" href={namur.telHref}>Namur : {namur.tel}</a>
+      </div>
+    </div>
+    <div class="scene__photo">
+      <Photo src={curry} alt="Curry au lait de coco, basilic thaï et piments rouges" ratio="4 / 5" pos="38% 50%" prioritaire />
+    </div>
+  </section>
+
+  <section class="section enveloppe" aria-labelledby="t-tickets">
+    <p class="surtitre">Dites le numéro, on s'occupe du reste</p>
+    <h2 id="t-tickets">Quatre numéros pour commencer</h2>
+    <ul class="tickets">
+      {choix.map((p) => (
+        <li data-tampon>
+          <Photo src={p.img} alt={p.alt} pos={p.pos} max={360} />
+          <div class="tickets__tete"><Ticket num={p.num} /><h3>{p.nom}</h3></div>
+          <p>{p.description}</p>
+          <p class="tickets__prix">{fourchette(p.grille)}</p>
+        </li>
+      ))}
+    </ul>
+    <p style="margin-top:2rem"><a class="bouton bouton--creux" href={`${base}carte/`}>Toute la carte, du 11 au 82<Fleche /></a></p>
+  </section>
+
+  <section class="section natte valeurs" aria-labelledby="t-valeurs">
+    <div class="enveloppe">
+      <h2 id="t-valeurs">La cuisine du Gecko</h2>
+      <ul>
+        <li>Les plats sont préparés avec des ingrédients frais et de qualité.</li>
+        <li>Le piment se règle à la demande : dites-le en commandant.</li>
+        <li>La maison cuisine elle-même, sans rien acheter de précuit ni servir de réchauffé.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section enveloppe" aria-labelledby="t-adresses">
+    <h2 id="t-adresses">Deux adresses</h2>
+    <div class="diptyque">
+      <article class="carre" data-tampon>
+        <Blason ville="grez" />
+        <h3>Grez-Doiceau</h3>
+        <p>{grez.rue}, {grez.cp}. {grez.repere}</p>
+        <p>Ouvert {grez.resume}.</p>
+        <LienExterne href={commande} class="lien">Commande en ligne, retrait à l'heure choisie</LienExterne>
+      </article>
+      <article class="carre" data-tampon>
+        <Blason ville="namur" />
+        <h3>Namur</h3>
+        <p>{namur.rue}, {namur.cp}. {namur.repere}</p>
+        <p>Ouvert {namur.resume}.</p>
+        <a class="lien" href={namur.telHref}>Commander par téléphone : {namur.tel}</a>
+      </article>
+    </div>
+    <p style="margin-top:2rem"><a class="lien" href={`${base}infos/`}>Horaires détaillés et accès<Fleche /></a> · <a class="lien" href={`${base}infos/#traiteur`}>Service traiteur</a></p>
+  </section>
+</Base>

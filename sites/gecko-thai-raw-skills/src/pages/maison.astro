@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Blason from '../components/Blason.astro';
+import Ticket from '../components/Ticket.astro';
+import Fleche from '../components/Fleche.astro';
+import coco from '../assets/photos/06-soupe-lait-coco.webp';
+import eqN from '../assets/photos/11-equipe-namur.webp';
+import eqG from '../assets/photos/12-equipe-grez-doiceau.webp';
+import { equipe, avis, carteGrez, trouve } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const prenoms = (v) => equipe.filter((e) => e.role.includes(v)).map((e) => e.nom);
+const liste = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0];
+const cite = avis.find((a) => a.texte.startsWith('Great value'));
+const mois = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' }).format(new Date(cite.date));
+const mix = trouve(carteGrez, '41');
+const nbNumeros = carteGrez.flatMap((f) => f.plats).filter((p) => p.num).length;
+---
+<Base titre="L'esprit · Gecko Thai Kitchen" description="Pas de précuit, pas de réchauffé : l'esprit de Gecko Thai Kitchen, à Namur depuis 2013 et à Grez-Doiceau." og="maison" page="maison">
+  <section class="enveloppe ouverture">
+    <div>
+      <p class="surtitre">Home made by Geckos</p>
+      <h1>Pas de précuit, pas de réchauffé</h1>
+      <p class="chapeau">Le Gecko cuisine thaï depuis 2013 à Namur, et son frère cadet a ouvert à Grez-Doiceau, le long de la chaussée de Wavre, en face du Colruyt. Des ingrédients frais et de qualité, des plats plus ou moins épicés selon vos envies.</p>
+    </div>
+    <div class="ouverture__photo"><Photo src={coco} alt="Soupe au lait de coco dans un bol bleu et blanc" ratio="4 / 5" pos="45% 55%" prioritaire /></div>
+  </section>
+
+  <section class="section enveloppe" aria-label="Un avis de client">
+    <figure class="citation carre" data-tampon>
+      <Blason ville="namur" />
+      <blockquote lang="en"><p style="margin:0">« Great value for the price and excellent attention. »</p></blockquote>
+      <figcaption>Avis Google sur Gecko Namur, {mois}</figcaption>
+    </figure>
+  </section>
+
+  <section class="section enveloppe" aria-labelledby="t-equipes" style="padding-top:0">
+    <h2 id="t-equipes">Deux cuisines, deux équipes</h2>
+    <div class="equipes">
+      <figure>
+        <Photo src={eqN} alt="Trois femmes souriantes, l'équipe de Namur" ratio="3 / 2" pos="50% 40%" max={420} />
+        <figcaption><Blason ville="namur" /><span>À Namur : {liste(prenoms('Namur'))}.</span></figcaption>
+      </figure>
+      <figure>
+        <Photo src={eqG} alt="Deux portraits en cuisine en tenue Gecko, l'équipe de Grez-Doiceau" ratio="3 / 2" pos="50% 35%" max={420} />
+        <figcaption><Blason ville="grez" /><span>À Grez-Doiceau : {liste(prenoms('Grez'))}.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section natte" aria-labelledby="t-faits">
+    <div class="enveloppe">
+      <h2 id="t-faits" style="color:var(--orange)">En bref</h2>
+      <ul class="faits" style="color:var(--encre)">
+        <li data-tampon><strong>2013</strong><span>Ouverture du Gecko, au cœur de Namur.</span></li>
+        <li data-tampon><strong>{nbNumeros} numéros</strong><span>Sur la carte de Grez-Doiceau, des soupes aux desserts.</span></li>
+        <li data-tampon><strong><Ticket num="41" /></strong><span>{mix.nom} : {mix.description.charAt(0).toLowerCase() + mix.description.slice(1)}</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section enveloppe appel" aria-label="Suite">
+    <a class="bouton" href={`${base}carte/`}>Choisir ses numéros<Fleche /></a>
+  </section>
+</Base>
