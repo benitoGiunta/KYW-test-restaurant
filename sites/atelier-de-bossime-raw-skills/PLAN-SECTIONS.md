@@ -10,7 +10,7 @@ Forme choisie d'après la forme du contenu. Aucun motif trois fois de suite ; au
 | 3 | Moments | 3 formules avec prix (R13) | compteur de Moments (liste à accents) | aubergine, bord oblique |
 | 4 | Cuisine | 1 photo + 1 avis | photo large O3 légendée | lin |
 | 5 | La ferme | 1 paragraphe + lien | photo/texte (le seul) | lin |
-| 6 | Appel | CTA réserver propre à la page | photo carrée + appel | brique, bord oblique |
+| 6 | Appel | CTA réserver propre à la page | appel centré, vignette au-dessus du titre (pas un 2e photo/texte) | brique, bord oblique |
 
 ## Carte (R11 : 14 lignes, une composition, sans sous-navigation)
 | # | Section | Forme | Motif |

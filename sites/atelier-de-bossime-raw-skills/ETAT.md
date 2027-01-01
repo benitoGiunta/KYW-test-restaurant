@@ -1,4 +1,4 @@
-# ETAT · atelier-de-bossime-raw-skills (fin de phase 2 sur 3, 01/01/2027)
+# ETAT · atelier-de-bossime-raw-skills (fin de phase 3 sur 3, 01/01/2027)
 
 ## Fait
 ### Phase 1
@@ -19,10 +19,11 @@
 - `npx @google/design.md lint DESIGN.md` : 0 erreur ; l'avertissement « pas de primary » est corrigé (`primary` = corail). L'export en variables n'a pas été fait : les jetons de `global.css` correspondent déjà au YAML.
 - Build OK, aucune erreur console, h1 de l'accueil à 92 px en 1440.
 
-## Reste (phase 3)
-1. Contrôle C complet : captures 1440/390 de toutes les pages (agent captures), mesures R3, R4, R5, R8, R18, R22, puis `CONTROLE.md` (R1 à R22 avec preuves) et relecture R20.
-2. Vérifier en capture la transition image par image sur d'autres paires de pages (seule la paire accueil → carte a été vue : pas de superposition, en-tête stable).
-3. Les captures pleine page sans défilement montrent les accents et les fenêtres encore fermés (`.vu` absent) : il faut défiler à la molette avant de capturer (le script pose aussi `.vu` sur `beforeprint`).
+## Phase 3 (QA, terminée le 01/01/2027)
+Corrections vérifiées par capture : devise écrasée en colonne étroite ; surtitre posé sur la façade à 390 ; accents du h1 ; formules et horaires cassés à 390 ; tableau des horaires sur un tiers de la largeur ; deux sections photo/texte de suite (accueil, La ferme) ; h1 de La ferme et Venir sous 500 px ; guillemets et apostrophes ; survol de la page courante. Détail : `CONTROLE.md`, `RAPPORT.md`.
+
+## Reste
+Rien de bloquant. Seul écart : le lien du pied KYW ne change qu'une propriété au survol (paquet non surchargeable).
 
 ## Décisions et hypothèses
 - Horaires : seule l'heure d'ouverture (12 h, 19 h) est affichée, l'heure de fin étant incertaine ; pas d'horaires dans le JSON-LD.

@@ -1,6 +1,6 @@
 // Toutes les données viennent de data/restaurants/atelier-de-bossime/donnees.json (normalisées fr-BE).
-// Rien n'est inventé : un champ inconnu est omis (voir ETAT.md, « Décisions »).
-export const nom = "L'Atelier de Bossimé";
+// Rien n’est inventé : un champ inconnu est omis (voir ETAT.md, « Décisions »).
+export const nom = "L’Atelier de Bossimé";
 export const tel = '+32 478 13 71 25';
 export const telHref = 'tel:+32478137125';
 export const email = 'info@bossime.be';
@@ -9,10 +9,10 @@ export const geo = { lat: 50.4548436, lon: 4.9317527 };
 export const reservationUrl =
   'https://www.atelier-de-bossime.be/page/reservation-table-restaurant-gastronomique-durable-atelier-bossime-namur.html';
 export const reseaux = { facebook: 'https://www.facebook.com/atelierdebossime/' };
-export const devises = ['Remettre la ferme au milieu du village', "L'exigence de la cuisine, la simplicité de la nature"];
+export const devises = ['Remettre la ferme au milieu du village', "L’exigence de la cuisine, la simplicité de la nature"];
 
-// Horaires : donnees.json donne les plages ; l'heure de fin n'est pas sûre (champ « manques »),
-// on n'affiche donc que l'heure d'ouverture de chaque service.
+// Horaires : donnees.json donne les plages ; l’heure de fin n’est pas sûre (champ « manques »),
+// on n’affiche donc que l’heure d’ouverture de chaque service.
 export const horaires = [
   { jour: 'Lundi', midi: '12 h', soir: '19 h' },
   { jour: 'Mardi', midi: '12 h', soir: '19 h' },
@@ -25,7 +25,7 @@ export const horaires = [
 export const horairesLigne = 'Midi du lundi au vendredi dès 12 h · soir du lundi au samedi dès 19 h · fermé le dimanche';
 
 // Carte : 14 lignes (R11 : moins de 15 lignes, une seule composition).
-// moments = nombre d'accents du compteur (composant R1).
+// moments = nombre d’accents du compteur (composant R1).
 export const menus = [
   { nom: 'Menu 3 Moments', moments: 3, prix: '68 €', note: 'Au choix sur le livret ou carte blanche' },
   { nom: 'Menu 4 Moments', moments: 4, prix: '80 €', note: 'Au choix sur le livret ou carte blanche' },
