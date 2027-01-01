@@ -1,14 +1,10 @@
-# ETAT · bord-o-wepion · raw-skills · phase 3 terminée
+# ETAT · bord-o-wepion · raw-skills · publication (test)
 
 ## Fait
-Phases 1 à 3. QA et corrections (voir CONTROLE.md, RAPPORT.md). Build final et `verifier-livraison.mjs` OK.
+Build de contrôle OK (sites/bord-o-wepion-raw-skills → dist/bord-o-wepion/raw-skills/), index régénéré, vérification locale OK (footer KYW présent, lien dans l'index). Publié sur la branche claude/laughing-wozniak-vxc1fo (commit 3ef3e3be3). Variantes non publiables : aucune.
 
-## Reste (facultatif)
-Réserves listées dans RAPPORT.md. Pas de commit ni de publication (hors périmètre de la phase).
+## Reste
+Rien pour la publication. À confirmer avant mise en ligne : coordonnées affichées (téléphone 081/812 229 et réservation aurorarestaurant.pro dans src/data.json) différentes de data/restaurants/bord-o-wepion/donnees.json (+32 483 16 36 71) ; une offre « Comptoir de l'Écailler » datée (visible jusqu'au 1er janvier).
 
 ## Pièges
-- `img { height: auto }` dans global.css est nécessaire : sans lui, l'attribut height d'astro:assets annule `aspect-ratio`.
-- Les offres datées dépendent de la date de build : rebuild après le 1er janvier pour retirer le Comptoir de l'Écailler.
-
-## Décisions
-Téléphone 081/812 229, réservation aurorarestaurant.pro. Pas de CTA collant mobile. Étiquette du héros masquée en mobile.
+- Conflits de rebase sur data/suivi.html, dist/index.html, dist/suivi/index.html : régénérer par scripts/index.mjs plutôt que fusionner à la main.
