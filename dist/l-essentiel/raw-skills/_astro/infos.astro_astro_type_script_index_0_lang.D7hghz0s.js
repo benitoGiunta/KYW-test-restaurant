@@ -1,1 +1,0 @@
-import{a as t,e as o}from"./site.InNwG_L3.js";const a=t();document.querySelectorAll(".fermetures li[data-fin]").forEach(e=>{new Date(`${e.dataset.fin}T00:00:00`)<a&&e.remove()});if(!o(a).ferme){const e=(a.getDay()+6)%7;document.querySelectorAll(`.horaires [data-jour="${e}"]:not(.case--ferme)`).forEach(r=>r.classList.add("case--aujourdhui"))}

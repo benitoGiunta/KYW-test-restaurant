@@ -10,3 +10,4 @@
 - 2027-01-01 reviseur-site : une page avec grille imbriquée (colonne photo fixe dans un panneau déjà partagé) doit être mesurée juste au-dessus et au-dessous de chaque seuil, et en tablette (834, 1024) ; le seuil 52rem seul laissait une colonne de texte de 35 px.
 - 2027-01-01 relecture : quand une révision change un recadrage (object-position, aspect-ratio, seuil de media query), vérifier que l'alt décrit encore ce qui est visible à chaque largeur.
 - 2027-01-01 (publication, phase test) : en cas de conflit de rebase sur `data/suivi.html`, `dist/index.html` ou `dist/suivi/index.html`, prendre la version distante puis relancer `node scripts/index.mjs` et recommiter ces trois fichiers.
+- (01/01/2027, l-essentiel raw-skills, correction) `sites/<slug>-raw-skills/verifier-livraison.mjs` lit `dist/` en chemin relatif : le lancer depuis la racine du dépôt (ENOENT depuis le dossier du site).

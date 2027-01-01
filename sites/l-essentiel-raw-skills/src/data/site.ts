@@ -1,5 +1,5 @@
 // Données tirées de data/restaurants/l-essentiel/donnees.json (relevé du 01/01/2027), normalisées fr-BE.
-export const nom = "L'Essentiel";
+export const nom = "L’Essentiel";
 export const adresse = { rue: 'Rue Roger Clément', numero: '32', cp: '5020', commune: 'Temploux', region: 'Namur' };
 export const adresseLigne = `${adresse.rue} 32, ${adresse.cp} Temploux (Namur)`;
 export const geo = { lat: 50.4751615, lon: 4.7385286 };
@@ -38,7 +38,7 @@ export const semaine = [
   { jour: 'Samedi', en: 'Saturday', ouvert: true },
   { jour: 'Dimanche', en: 'Sunday', ouvert: false },
 ];
-export const horairesLigne = 'Du mercredi au samedi, 12 h – 14 h et 19 h – 21 h 30';
+export const horairesLigne = 'Du mercredi au samedi, 12\u00a0h\u00a0–\u2060\u00a014\u00a0h et 19\u00a0h\u00a0–\u2060\u00a021\u00a0h\u00a030';
 
 // Fermetures annuelles (dates incluses). La dernière n'a pas de fin connue.
 const d = (s: string) => new Date(`${s}T00:00:00`);
