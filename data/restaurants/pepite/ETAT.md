@@ -1,2 +1,2 @@
 # ETAT recherche-client pepite
-Fait : site-actuel (capture), photos (8, index.json), donnees.json, dossier.md. Reste : concurrence, carte des vins, abonnés, 2e passe photos (cave/chou2 OK). Pièges : proxy instable ; fondation 2017 vs 2023 ; téléphones contradictoires.
+Fait (01/01/2027) : dossier, donnees.json, 14 photos, menu de décembre, concurrence. Reste (introuvable) : carte des vins, abonnés, horaires 2027. Pièges : proxy instable ; fondation 2017 (la date 2023 de Mapstr est erronée) ; e-mail personnel.
