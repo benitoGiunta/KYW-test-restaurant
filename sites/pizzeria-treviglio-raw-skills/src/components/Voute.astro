@@ -1,0 +1,13 @@
+---
+// Composant « Voûte » : l'arc surbaissé de la bouche du four, masque de toutes les images majeures (R1).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; pos?: string; largeurs?: number[]; sizes: string; ratio?: string; priorite?: boolean; classe?: string }
+const { src, alt, pos = '50% 50%', largeurs, sizes, ratio = '4 / 5', priorite = false, classe = '' } = Astro.props;
+const max = src.width;
+const ws = (largeurs ?? [320, 480, 640, 853, 1280]).filter((w) => w <= max);
+---
+<figure class:list={['voute', classe]} style={`--ratio:${ratio};--pos:${pos}`}>
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={ws} sizes={sizes} loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : 'auto'} />
+  <slot />
+</figure>
