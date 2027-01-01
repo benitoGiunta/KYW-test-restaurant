@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Sceau from '../components/Sceau.astro';
+import Colonne from '../components/Colonne.astro';
+import Fleche from '../components/Fleche.astro';
+import affiche from '../assets/photos/04-affiche-orange-logo.jpg';
+import { nom, bol, bouillons, epices, typeCuisine } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const zh = ['一', '二', '三', '四'];
+const details = [
+  'Le comptoir présente les ingrédients crus : on se sert soi-même, avec la pince, dans son bol.',
+  'Légumes, tofu, nouilles, viandes, fruits de mer : on remplit selon l\'appétit, puis on ajoute ses boissons. Le bol est pesé.',
+  `Quatre bouillons au choix : ${bouillons.map((b) => b.fr.replace(/^Bouillon (de |d')?/i, '').replace(/^./, (c) => c.toLowerCase())).join(', ')}.`,
+  'Au bar à sauces, chacun prépare sa coupelle : six recettes, de la classique à la sauce maison.',
+];
+const vegan = bouillons.filter((b) => b.vegan);
+---
+<Base titre={`Le malatang · ${nom} à Namur`} description={`Le malatang, ${typeCuisine.toLowerCase()} : les quatre gestes pour composer son bol chez ${nom}, les niveaux d'épices et les saveurs vegan.`} og="malatang" page="malatang">
+  <section class="ouverture pavage" aria-labelledby="titre-malatang">
+    <Colonne texte="Le malatang" class="ouverture__colonne" />
+    <div class="ouverture__texte">
+      <p class="surtitre"><span lang="zh-Hant">麻辣燙</span> · malatang</p>
+      <h1 id="titre-malatang">Un bol qu'on compose soi-même</h1>
+      <p class="chapeau">Le malatang vient de la cuisine de rue du Sichuan. Chez {nom}, il se compose au comptoir, sous l'affiche orange de l'enseigne.</p>
+    </div>
+    <figure class="ouverture__affiche">
+      <Image src={affiche} alt="Affiche orange de l'enseigne : logo Yangguofu, caractères 楊國福 en colonne, bol de malatang en éclaboussure sur un pavage géométrique" widths={[400, 661, 992]} sizes="(max-width: 820px) 86vw, 520px" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="section creme gestes" aria-labelledby="titre-gestes">
+    <h2 id="titre-gestes">Les quatre gestes du comptoir</h2>
+    <ol class="gestes__colonne">
+      {bol.gestes.map((g, i) => (
+        <li class="geste">
+          <Sceau zh={zh[i]} taille="m" class="geste__sceau" />
+          <div>
+            <h3>{g}</h3>
+            <p>{details[i]}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section ardoise feu" aria-labelledby="titre-feu">
+    <div>
+      <p class="surtitre">Le feu à la carte</p>
+      <h2 id="titre-feu">Du doux au très relevé</h2>
+      <p>Le bouillon d'os de bœuf aux herbes se commande à trois degrés d'épices.</p>
+    </div>
+    <ol class="feu__jauge" aria-label="Degrés d'épices">
+      {epices.map((e, i) => (
+        <li><Sceau taille="s" ton={i === 2 ? 'fort' : 'creme'} class={`feu__sceau feu__sceau--${i + 1}`}><span class="feu__n">{i + 1}</span></Sceau><span>{e}</span></li>
+      ))}
+    </ol>
+    {vegan.length > 0 && (
+      <div class="feu__vegan">
+        <h3>Saveurs vegan</h3>
+        <ul>{vegan.map((b) => <li>{b.fr}</li>)}</ul>
+      </div>
+    )}
+  </section>
+
+  <section class="section creme appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel">Voir ce qu'on peut mettre dans son bol</h2>
+    <a class="bouton" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 520px); gap: var(--s4); align-items: center; padding: var(--s3) var(--marge) var(--s4); }
+  .ouverture__colonne { align-self: stretch; }
+  .ouverture h1 { font-size: var(--t-affiche); line-height: 0.92; margin-bottom: var(--s3); max-width: 10ch; }
+  .ouverture .chapeau { color: var(--blanc); }
+  .ouverture__affiche { margin: 0; transform: rotate(2.5deg); }
+  .ouverture__affiche img { width: 100%; }
+
+  .gestes h2 { margin-bottom: var(--s4); max-width: 14ch; }
+  .gestes__colonne { list-style: none; margin: 0; padding: 0; max-width: 880px; position: relative; }
+  .gestes__colonne::before { content: ''; position: absolute; left: 65px; top: 40px; bottom: 40px; width: 3px; background: var(--orange); }
+  .geste { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--s4); align-items: center; padding: var(--s2) 0; position: relative; }
+  .geste:nth-child(even) { margin-left: clamp(0px, 8vw, 140px); }
+  .geste h3 { font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.4rem); margin-bottom: var(--s1); }
+  .geste p { color: var(--encre-douce); margin: 0; }
+
+  .feu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+  .feu h2 { margin-bottom: var(--s2); }
+  .feu p { color: var(--creme-douce); }
+  .feu__jauge { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s3); align-items: flex-end; }
+  .feu__jauge li { display: grid; justify-items: center; gap: 12px; text-align: center; font-size: 1rem; }
+  .feu__n { font: 600 1.5rem/1 var(--f-affiche); }
+  .feu__sceau--2 { width: 88px; } .feu__sceau--3 { width: 116px; }
+  .feu__vegan { grid-column: 2; border-top: 3px solid var(--orange); padding-top: var(--s2); }
+  .feu__vegan h3 { margin-bottom: var(--s1); }
+  .feu__vegan li { padding: 4px 0; }
+
+  .appel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); }
+  .appel h2 { max-width: 16ch; }
+
+  @media (max-width: 820px) {
+    .ouverture { grid-template-columns: auto minmax(0, 1fr); gap: var(--s3) var(--s2); }
+    .ouverture__colonne { padding: 14px 8px; font-size: 0.8125rem; }
+    .ouverture h1 { font-size: clamp(2.8rem, 12vw, 3.6rem); }
+    .ouverture__affiche { grid-column: 1 / -1; width: 86%; justify-self: center; }
+    .gestes__colonne::before { left: 39px; }
+    .geste { grid-template-columns: 80px minmax(0, 1fr); gap: var(--s2); }
+    .geste :global(.sceau--m) { width: 80px; }
+    .geste:nth-child(even) { margin-left: 0; }
+    .feu { grid-template-columns: 1fr; }
+    .feu__vegan { grid-column: 1; }
+  }
+</style>

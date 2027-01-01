@@ -1,1 +1,1 @@
-- 2027-01-01 recherche (yang-guo-fu) : un module « commande en ligne » (online_order/) noté « sans texte exploitable » contenait la carte complète avec prix ; toujours le passer dans capture-site.mjs et parser page.html avant de conclure.
+- 01/01/2027 · yang-guo-fu · raw-skills phase 1 : vérifier chaque paire texte/fond avec `npx @google/design.md lint` AVANT de coder : l'orange relevé sur la photo (#d0683d) ne porte pas du blanc (3,67:1) alors qu'un calcul à la main donnait 4,6:1.
