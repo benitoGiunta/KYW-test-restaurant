@@ -1,4 +1,4 @@
-# ETAT · les-potes-au-feu · raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · les-potes-au-feu · raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait en phase 1 (rappel)
 Direction « les assiettes de couleur » (objet directeur `25-plat-boeuf-confit-michelin.jpg`), DIRECTION.md, DESIGN.md (lint design.md OK, tokens exportés), PLAN-SECTIONS.md, 4 pages + 404 statiques, pied restaurant + `@kyw/footer`, R19/R21 vérifiés par `verifier-livraison.mjs`.
@@ -18,10 +18,11 @@ Direction « les assiettes de couleur » (objet directeur `25-plat-boeuf-confit-
 - Finitions : trait doré du héros déplacé (ne barre plus « Voir le menu ») ; « à Namur » insécable dans le h1.
 - Build OK ; `verifier-livraison.mjs` : OK R19/R21 (polices 52,3 Ko).
 
-## Reste (phase 3)
-- `CONTROLE.md` : tableau R1–R22 (tenu / échec + preuve) et relecture R20 sur les captures complètes de l'agent « captures ».
-- À regarder sur ces captures : rangée d'assiettes à 390 (rotation au défilement horizontal), duo de portraits en mobile (chevauchement), tableau horaire à 390, lisibilité du h1 sur l'assiette entre 960 et 1200 px, R22 390 → 800 → 390.
-- `pnpm index` non lancé (session mère).
+## Fait en phase 3
+QA terminée : CONTROLE.md (R1–R22 et R20), RAPPORT.md, corrections en fin de `src/styles/site.css` et `sizes` des photos ; build et `verifier-livraison.mjs` OK.
+
+## Reste
+- `pnpm index` et publication : session mère.
 
 ## Décisions et hypothèses (phase 2)
 - Pas de GSAP ni de bibliothèque : CSS (keyframes, transitions, scroll-driven) + 60 lignes de JS.
