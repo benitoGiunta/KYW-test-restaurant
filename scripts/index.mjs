@@ -14,7 +14,9 @@ const restos = tous.filter((r) => r.selection !== 'reserve');
 // Lots affichés en onglets : lot 1 = restaurants de la phase de conception des agents (selection « retenu », sans campagne) ;
 // puis un onglet par campagne (agents/production/campagnes/<campagne>.json : champs lot, run, file).
 const dirCamp = join(racine, 'agents/production/campagnes');
-const campagnes = existsSync(dirCamp) ? readdirSync(dirCamp).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(dirCamp, f), 'utf8'))) : [];
+const campagnes = (existsSync(dirCamp) ? readdirSync(dirCamp).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(dirCamp, f), 'utf8'))) : []).filter((c) => !String(c.campagne || '').startsWith('raw-skills'));
+// Les campagnes raw-skills (4e variante ajoutée à des restaurants déjà listés) n'ont pas d'onglet : leurs restaurants figurent
+// déjà dans leur lot d'origine, où le lien Raw skills apparaît ; chaque onglet compte à la place ses raw-skills publiés (01/01/2027).
 const parSlug = Object.fromEntries(tous.map((r) => [r.slug, r]));
 const LOTS = [
   { id: 'lot-1', titre: 'Lot 1', run: 'Premier run exploratoire · conception des agents', note: 'Restaurants qui ont servi à concevoir et mettre au point les agents de développement et de débogage.', restos: restos.filter((r) => !r.campagne) },
@@ -33,6 +35,7 @@ const ligne = (r, i) => {
     : `<span class="v v-attente" title="En cours">${label}</span>`).join('') + (r.selection === 'reserve' ? '' : variantesOption.filter(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html'))).map(([v, label]) => `<a class="v v-${v}" href="/${r.slug}/${v}/">${label}</a>`).join(''));
   return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || r.sous_titre || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
 };
+const rawFait = (r) => existsSync(join(racine, 'dist', r.slug, 'raw-skills', 'index.html'));
 const complet = (r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')));
 const faits = restos.filter((r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')))).length;
 const html = `<!doctype html>
@@ -81,7 +84,7 @@ footer{max-width:1100px;margin:0 auto;padding:1rem 1rem 3rem;font-size:.8rem;col
 <p>Pour chaque restaurant : son site actuel, puis trois propositions. <strong>Portfolio</strong> adapte un gabarit de notre collection, <strong>Awwwards</strong> est une direction artistique libre au niveau des sites primés, <strong>Inspi legacy</strong> garde l'approche du site actuel et la refond entièrement. Depuis le 27/12/2026, une quatrième, <strong>Raw skills</strong>, construit le site de zéro à partir d'un objet réel du lieu (déjà faite pour une partie des restaurants). Maquettes : certaines données (plats, prix, équipe) sont illustratives.</p></header>
 <main>
 <p class="etat">${restos.length} restaurants lancés · ${faits} avec leurs 3 variantes publiées · mis à jour le ${esc(process.env.KYW_DATE || new Date().toISOString().slice(0, 10))}</p>
-<div class="onglets" role="tablist" aria-label="Lots">${LOTS.map((l, i) => `<button role="tab" id="t-${l.id}" aria-controls="${l.id}" aria-selected="${i === 0}" class="lot-${(i % 3) + 1}"><b>${esc(l.titre)}</b><span>${esc(l.run)}</span><small>${l.restos.filter(complet).length} / ${l.restos.length} restaurants publiés</small></button>`).join('')}</div>
+<div class="onglets" role="tablist" aria-label="Lots">${LOTS.map((l, i) => `<button role="tab" id="t-${l.id}" aria-controls="${l.id}" aria-selected="${i === 0}" class="lot-${(i % 3) + 1}"><b>${esc(l.titre)}</b><span>${esc(l.run)}</span><small>${l.restos.filter(complet).length} / ${l.restos.length} restaurants publiés${l.restos.some(rawFait) ? ` · raw skills ${l.restos.filter(rawFait).length} / ${l.restos.length}` : ''}</small></button>`).join('')}</div>
 ${LOTS.map((l, i) => `<section id="${l.id}" role="tabpanel" aria-labelledby="t-${l.id}" class="lot lot-${(i % 3) + 1}"${i ? ' hidden' : ''}>
 <p class="lot-note"><span class="pastille">${esc(l.titre)} · ${esc(l.run)}</span> ${esc(l.note)}</p>
 <table><thead><tr><th>#</th><th>Restaurant</th><th>Site actuel</th><th>Propositions KYW</th></tr></thead><tbody>
