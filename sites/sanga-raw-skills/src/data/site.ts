@@ -94,5 +94,5 @@ export const bouillons = ['Miso', 'Shio', 'Shoyu'];
 // Extraits d'avis réels (seul l'accent de « à emporter » est rétabli).
 export const avis = [0, 3, 4].map((i) => brut.extraits_avis[i]).map((a) => ({
   texte: a.texte.replace('a emporter', 'à emporter'),
-  auteur: /blog/.test(a.source) ? 'Une fille sans chichis, blog' : a.source.split(',').pop()!.trim() + ', client Takeaway.com',
+  auteur: /blog/.test(a.source) ? 'Une fille sans chichis, blog' : a.source.split(',').pop()!.trim() + ', avis sur Takeaway.com',
 }));

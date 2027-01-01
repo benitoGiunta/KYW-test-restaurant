@@ -69,6 +69,10 @@ if (liensRubriques.length && 'IntersectionObserver' in window) {
   // De retour au-dessus de la première rubrique, aucune n'est « en cours ».
   const premiere = document.getElementById(parId.keys().next().value);
   if (premiere) addEventListener('scroll', () => {
-    if (premiere.getBoundingClientRect().top > innerHeight * 0.45) liensRubriques.forEach((a) => a.removeAttribute('aria-current'));
+    if (premiere.getBoundingClientRect().top > innerHeight * 0.45) {
+      liensRubriques.forEach((a) => a.removeAttribute('aria-current'));
+      const ul = liensRubriques[0].closest('ul');
+      if (ul && ul.scrollLeft) ul.scrollTo({ left: 0 });
+    }
   }, { passive: true });
 }
