@@ -17,7 +17,7 @@ typography:
     fontFamily: Oswald
     fontSize: 112px
     fontWeight: '600'
-    lineHeight: '0.92'
+    lineHeight: '1.04'
     letterSpacing: -0.01em
   titre:
     fontFamily: Oswald
@@ -110,7 +110,7 @@ Deux formes seulement : le disque (sceau, fenêtre ronde) et le rectangle d'affi
 
 ## Components
 Composants du système de l'objet (R1) :
-1. **Sceau** (`Sceau.astro`) : pastille orange fort, comme le rond du logo, qui tamponne un prix, une étape (一 二 三 四) ou un numéro. Pages : accueil (3,49 € les 100 g, gestes), carte (pesée), le malatang (quatre gestes), infos (plan), 404.
+1. **Sceau** (`Sceau.astro`) : pastille orange fort, comme le rond du logo, qui tamponne un prix, une étape (一 二 三 四) ou un numéro. Pages : accueil (3,49 € les 100 g, gestes), carte (pesée), le malatang (quatre gestes), infos, 404.
 2. **Pavage** (`.pavage`, motif SVG en CSS) : le motif géométrique ton sur ton de l'affiche, en fond des bandeaux orange. Pages : accueil (héros et menus), carte (en-tête de rubrique vedette), le malatang (ouverture), infos (bandeau horaire), 404.
 3. **Colonne** (`Colonne.astro`) : bande verticale bilingue (`writing-mode: vertical-rl`) « 楊國福 · <titre de page> », comme la colonne de l'affiche. Pages : ouverture de chaque page.
 4. **Fenêtre ronde** (`.fenetre`) : photo de bol en masque circulaire, décalée hors de la grille comme le bol qui sort de l'affiche. Pages : accueil, carte (bouillons), le malatang.
@@ -127,7 +127,7 @@ Ratios : 3:2 (héros), 1:1 (fenêtres rondes). Traitement commun : aucun (visuel
 | 5-8 | 05, 06, 07, 08 (bouillons) | 645×645 | 430 px | Fenêtres rondes des 4 bouillons, carte |
 | 9 | 09-logo.png | 200×75 | 133 px | Logo réel de l'en-tête (120 px) |
 | 10 | 10-sauce-classique.png | 200×200 | 133 px | Vignette de la sauce classique, carte (120 px) |
-Aucune photo écartée. Aucune photo de salle ni de façade : l'infos s'ouvre sur un système typographique (adresse en affiche + sceau-plan), stratégie R7 « système typographique fort ».
+Aucune photo écartée. Aucune photo de salle ni de façade : l'infos s'ouvre sur un système typographique (adresse en affiche, sans plan dessiné : révision 1), stratégie R7 « système typographique fort ».
 
 ## Outils raw-skills
 Retenus (4) :
@@ -147,7 +147,7 @@ Retenus (4) :
 
 ## Do's and Don'ts
 - R1 Do : sceau, pavage, colonne et fenêtre ronde sur chaque page ; l'affiche visible en entier sur « Le malatang ». Don't : un site qui tiendrait pour un autre comptoir en changeant les textes.
-- R2 Don't : la charpente héros/moitié-moitié/liste/bande-numéro/pied. Do : une ouverture propre et une forme exclusive par page (accueil : scène-affiche ; carte : ticket de pesée ; malatang : colonne des quatre gestes ; infos : frise de 24 h + sceau-plan) ; au plus 2 sections photo/texte par page, jamais de suite.
+- R2 Don't : la charpente héros/moitié-moitié/liste/bande-numéro/pied. Do : une ouverture propre et une forme exclusive par page (accueil : scène-affiche ; carte : ticket de pesée ; malatang : colonne des quatre gestes ; infos : frise de 24 h) ; au plus 2 sections photo/texte par page, jamais de suite.
 - R3 Do : premier écran plein à 1440×900, titre en surimpression de la photo. Don't : colonne vide de plus de 200 px.
 - R4 Do : h1 « quoi + où », le plus gros du premier écran, ≥ 88 px à 1440.
 - R5 Do : photos classées (table ci-dessus), affichage ≤ source/1,5, srcset jusqu'à la largeur native. Don't : filet autour d'une photo, même photo en héros sur deux pages.

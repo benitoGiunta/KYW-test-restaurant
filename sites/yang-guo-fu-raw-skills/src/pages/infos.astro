@@ -1,12 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Sceau from '../components/Sceau.astro';
 import Colonne from '../components/Colonne.astro';
 import LienExterne from '../components/LienExterne.astro';
-import { nom, adresse, geo, tel, telHref, horaires, commande, osm } from '../data.js';
+import { nom, adresse, tel, telHref, horaires, commande, osm } from '../data.js';
 const pct = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return ((h + m / 60) / 24) * 100; };
-const lat = geo.lat.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
-const lon = geo.lon.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
 ---
 <Base titre={`Venir, commander · ${nom}, ${adresse.rue} ${adresse.numero} à Namur`} description={`${nom} : ${adresse.rue} ${adresse.numero}, ${adresse.cp} ${adresse.commune}. Horaires, téléphone et commande en ligne.`} og="infos" page="infos">
   <section class="ouverture creme" aria-labelledby="titre-infos">
@@ -17,11 +14,6 @@ const lon = geo.lon.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
       <p class="chapeau">{adresse.cp} {adresse.commune}</p>
       <p><LienExterne class="lien" href={osm}>Ouvrir le plan</LienExterne></p>
     </div>
-    <div class="plan" aria-hidden="true">
-      <div class="plan__cercle pavage"></div>
-      <Sceau zh="楊" taille="l" class="plan__sceau" />
-      <p class="plan__coord">{lat}&nbsp;N · {lon}&nbsp;E</p>
-    </div>
   </section>
 
   <section class="section pavage horaires" aria-labelledby="titre-horaires">
@@ -29,7 +21,7 @@ const lon = geo.lon.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
     {horaires.phrase ? <p class="horaires__phrase">{horaires.phrase}</p> : (
       <ul>{horaires.table.filter((j) => j.valeur).map((j) => <li>{j.jour} : {j.valeur}</li>)}</ul>
     )}
-    {horaires.inconnus.length > 0 && <p class="horaires__note">Le {horaires.inconnus.join(' et le ')}, appelez avant de passer.</p>}
+    {horaires.inconnus.length > 0 && <p class="horaires__note">{horaires.inconnus.map((j) => j[0].toUpperCase() + j.slice(1)).join(' et ')} : horaire non communiqué.</p>}
     {horaires.memes && (
       <div class="frise" role="img" aria-label={`Frise de la journée : service ${horaires.services.map((s) => s.texte).join(' et service ')}`}>
         <div class="frise__piste">
@@ -52,19 +44,11 @@ const lon = geo.lon.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
 </Base>
 
 <style>
-  .ouverture { display: grid; grid-template-columns: auto minmax(0, 7fr) minmax(0, 5fr); gap: var(--s4); align-items: center; padding: var(--s3) var(--marge) var(--s4); }
+  .ouverture { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; padding: var(--s3) var(--marge) var(--s4); }
   .ouverture__colonne { align-self: stretch; }
-  .ouverture h1 { font-size: var(--t-affiche); line-height: 0.92; margin-bottom: var(--s2); }
+  .ouverture h1 { font-size: var(--t-affiche); line-height: 1.04; margin-bottom: var(--s2); }
   .ouverture__num { color: var(--orange-fort); }
   .ouverture .chapeau { font: 600 1.75rem/1 var(--f-affiche); text-transform: uppercase; letter-spacing: 0.04em; }
-  .plan { position: relative; aspect-ratio: 1; width: min(100%, 440px); justify-self: end; display: grid; place-items: center; }
-  .plan__cercle { position: absolute; inset: 0; border-radius: 50%; }
-  .plan__cercle::before, .plan__cercle::after { content: ''; position: absolute; background: var(--creme); }
-  .plan__cercle::before { left: 0; right: 0; top: 46%; height: 14px; transform: rotate(-18deg); }
-  .plan__cercle::after { top: 0; bottom: 0; left: 52%; width: 10px; transform: rotate(12deg); }
-  .plan__sceau { position: relative; z-index: 1; box-shadow: 0 0 0 10px var(--creme); }
-  .plan__coord { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); margin: 0; background: var(--ardoise); color: var(--creme); padding: 6px 14px; font: 600 0.9375rem/1.2 var(--f-affiche); letter-spacing: 0.08em; white-space: nowrap; }
-
   .horaires h2 { margin-bottom: var(--s2); }
   .horaires__phrase { font-size: 1.5rem; line-height: 1.4; color: var(--blanc); max-width: 30ch; }
   .horaires__note { color: var(--blanc); }
@@ -85,7 +69,6 @@ const lon = geo.lon.toLocaleString('fr-BE', { maximumFractionDigits: 4 });
     .ouverture { grid-template-columns: auto minmax(0, 1fr); gap: var(--s3) var(--s2); }
     .ouverture__colonne { padding: 14px 8px; font-size: 0.9375rem; }
     .ouverture h1 { font-size: clamp(2.6rem, 11vw, 3.4rem); }
-    .plan { grid-column: 1 / -1; justify-self: center; width: min(78vw, 320px); }
     .frise__heures span:nth-child(4), .frise__heures span:nth-child(5), .frise__heures span:last-child { display: none; }
     .horaires__phrase { font-size: 1.25rem; }
   }
