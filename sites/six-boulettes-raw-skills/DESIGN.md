@@ -39,10 +39,10 @@ Matière : grain de bois en dégradés répétés sur la scène d'accueil, et om
 | Composant | Forme | Pages |
 |---|---|---|
 | **Bol** (`Bol.astro`) | Photo dans un masque rond, cernée d'un bord de pulpe avec une ombre | accueil (héros, affiche), carte (tête, bols, desserts, sous vide), maison (portrait, brochette) |
-| **Rangée de six** (`Six.astro`) | Six boulettes en séparateur, une allumée en tomate (la position change selon la page) | accueil, carte, maison, infos, 404, pied |
+| **Rangée de six** (`Six.astro`) | Six billes de tailles différentes, la dernière manquante (pointillé) : un seul emploi, la boulette qui manque | 404 |
 | **Pastille d'étape** (`Etape.astro`) | Numéro 1–4 dans un bol rempli au quart, à la moitié, aux trois quarts puis en entier | accueil, carte |
 | **Bol en quatre quarts** | Grille 2×2 arrondie en cercle, une photo par étape | accueil (exclusif) |
-| **Bord de bol** | Haut de section bombé (`border-radius` elliptique) : bande des chiffres, bloc d'appel des infos, cartes de seuil de la maison | accueil, infos, maison |
+| **Bord de bol** | Haut de section bombé (`border-radius` elliptique) : bloc d'appel des infos, cartes de seuil de la maison | infos, maison |
 | **Plan-bol** | Plan stylisé dans un bol (SVG) | infos |
 
 ## Photos (R5, R6, R7) : inventaire et emplacements
@@ -88,7 +88,7 @@ Courbes : `--sortie` (.22,1,.36,1) pour ce qui arrive, `--dans-sortie` (.65,0,.3
 
 ## Outils raw-skills
 - **Retenu O1**, nom en affiche : « 6Boulettes », nom court, sans logo, seule identité écrite.
-- **Retenu O4**, bandeau de chiffres réels : 6 recettes, 4 étapes, 600 g, 2,5 km, tous tirés de donnees.json.
+- **O4 retiré (révision 1)** : le bandeau de chiffres répétait la section des quatre étapes ; la livraison est passée dans l’appel final de l’accueil.
 - **Retenu O7**, plats en affiche : trois bols « tout choisi » en grand corps sur l'accueil.
 - **Retenu O8**, horaires en image : les jours diffèrent (week-end fermé), d'où une grille jours × services, sans statut.
 - **Retenu O10**, côte à côte : la maison (portrait) et la carte.
@@ -99,3 +99,7 @@ Courbes : `--sortie` (.22,1,.36,1) pour ce qui arrive, `--dans-sortie` (.65,0,.3
 - Écarté O6 : les prix en chiffres d'affiche contrediraient R8 (prix plus petit que le nom).
 - Écarté O9 : direction d'objet, pas éditoriale.
 - Écarté O11 : aucun espace photographié.
+
+
+## Révision 1
+Rangées de points retirées des sections et du pied (lues comme une pagination de carrousel). Titre du héros tenu dans sa colonne, sans halo. En-tête sous 52 rem : la navigation défile, le rang nom + Commander reste collé (`--h-entete`). Desserts : liste compacte et quatre photos à part.
