@@ -1,0 +1,110 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/design-tokens.css';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import Fleche from '../components/Fleche.astro';
+import Tablier from '../components/Tablier.astro';
+import { R, nom, rue, localite, telAffiche, telLien, reserver, facebook, horairesLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; piedDe?: 'creme' | 'pierre' | 'bordeaux' | 'nuit' }
+const { title, description, page, piedDe = 'creme' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-ponti.webp',
+  'public/fonts/cormorant-garamond-var.woff2', 'public/fonts/figtree-var.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const DAY: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: ['Italienne', 'Pizza'],
+  telephone: '+32 81 30 40 75',
+  email: R.email,
+  address: { '@type': 'PostalAddress', streetAddress: rue, postalCode: String(R.adresse.cp), addressLocality: 'Jambes', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  image: og,
+  hasMenu: new URL(`${b}carte/`, Astro.site).href,
+  acceptsReservations: R.reservation.url,
+  sameAs: [R.reseaux.facebook],
+  openingHoursSpecification: Object.entries(R.horaires as Record<string, string>).filter(([, v]) => !/ferm/i.test(v)).flatMap(([j, v]) =>
+    v.split(',').map((p) => { const [opens, closes] = p.trim().split('-'); return { '@type': 'OpeningHoursSpecification', dayOfWeek: DAY[j], opens, closes }; })),
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE" data-page={page}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo du Ponti 2, un pont à trois arches, à côté d'une assiette de pâtes dans une arche" />
+  <meta name="theme-color" content="#fcf8ee" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/cormorant-garamond-var.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/figtree-var.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={`
+@font-face{font-family:"Cormorant Garamond";src:url(${b}fonts/cormorant-garamond-var.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url(${b}fonts/figtree-var.woff2) format("woff2");font-weight:300 900;font-style:normal;font-display:swap}`} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={b} aria-label={`${nom}, accueil`}>
+      <img src={`${b}logo-ponti.webp`} width="639" height="96" alt="" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={reserver} target="_blank" rel="noopener">Réserver<Fleche externe /></a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="pied" aria-label="Le Ponti 2 en bref">
+    <Tablier de={piedDe} />
+    <div class="pied__grille">
+      <p class="pied__nom"><img class="pied__logo" src={`${b}logo-ponti.webp`} width="639" height="96" alt={nom} loading="lazy" /></p>
+      <p><a href={`${b}infos/#acces`}>{rue}<br />{localite}</a></p>
+      <p>{horairesLigne}.</p>
+      <p><a href={telLien}>{telAffiche}</a><br /><a href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a><br /><a href={facebook} target="_blank" rel="noopener">Facebook<Fleche externe /></a></p>
+      <nav aria-label="Pages (pied)"><a href={b}>Accueil</a>{nav.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+  <script>import '../scripts/mouvement';</script>
+</body>
+</html>
