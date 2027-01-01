@@ -1,0 +1,106 @@
+/* Mouvement signé (R10, phase 2), d'après Emil Kowalski (emil-design-eng, choreograph, improve-animations).
+   Une seule idée : le trait oblique des accents du É. Il se trace, il tombe sur la lettre, il s'ouvre en fenêtre.
+   - Entrée (accueil) : la façade s'ouvre depuis une fente oblique, le titre monte, ses trois accents s'y posent.
+   - Révélation au défilement : chaque groupe d'accents se trace trait par trait ; les Fenêtres-accents s'ouvrent ;
+     sur le E géant, les trois accents tombent sur la lettre.
+   - Signature « compter les moments » : au survol ou au focus d'une formule, ses accents se retracent un à un.
+   - Transition de page : le titre (h1) est l'élément partagé (view-transition-name: titre), 560 ms.
+   Tout est sous prefers-reduced-motion: no-preference ; les états cachés ne s'appliquent que sous html.motion
+   (posé par un script en tête) : sans JS ou en mouvement réduit, tout est peint, rien n'est masqué. */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Fentes obliques : la Fenêtre-accent fermée n'est plus qu'un trait à la pente des accents. */
+  --fente: polygon(var(--pente) 0, calc(var(--pente) + 1.5%) 0, 1.5% 100%, 0 100%);
+  --fente-inverse: polygon(0 0, 1.5% 0, calc(var(--pente) + 1.5%) 100%, var(--pente) 100%);
+}
+
+/* Les traits des accents ont pathLength="1" : un tiret couvre tout le trait, décalé de 1,05 il disparaît
+   (à 1 pile, le bout arrondi laisse un point). */
+.accents path { stroke-dasharray: 1 1.1; stroke-dashoffset: 0; }
+
+/* Formule de l'accueil : la ligne entière est un lien vers sa place sur la carte. */
+.compteur__liste li { display: block; padding: 0; }
+.compteur__ligne { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) auto; gap: 16px; align-items: baseline;
+  padding: 18px 0; color: inherit; text-decoration: none; min-height: 44px; }
+.compteur__ligne:hover .compteur__prix, .compteur__ligne:focus-visible .compteur__prix { color: var(--lin); }
+.compteur__ligne:hover .compteur__nom, .compteur__ligne:focus-visible .compteur__nom { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--corail-clair); text-underline-offset: .18em; }
+
+/* Survols : au moins deux propriétés, dont une de forme ; la forme reprend la pente des accents. */
+.entete__cta:hover { clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%); }
+.entete__logo:hover { opacity: .86; }
+.lien--texte:hover .fleche, .lien--trait:hover .fleche { color: var(--corail); }
+.fond-aubergine .lien--texte:hover .fleche, .fond-aubergine .lien--trait:hover .fleche { color: var(--corail-clair); }
+.contact__tel:hover { text-decoration-color: var(--corail-clair); }
+
+@media (hover: hover) and (pointer: fine) {
+  .entete__nav a:hover { transform: skewX(-7deg); }
+  .entete__logo:hover { transform: translateY(-1px) rotate(-1.5deg); }
+  .lien:hover .fleche { transform: translateX(3px); }
+  .lien[target="_blank"]:hover .fleche { transform: translate(2px, -2px); }
+  .pied__adresse a:hover, .pied__nav a:hover { transform: translateX(4px); }
+  .compteur__ligne:hover .compteur__nom { transform: translateX(.3em); }
+  .partition__ligne:hover .partition__nom { transform: translateX(.3em); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Retours de survol : courts (200 ms), ease-out fort. */
+  .lien, .lien .fleche, .entete__nav a, .entete__cta, .entete__logo, .pied a, .contact__tel,
+  .compteur__nom, .compteur__prix, .partition__nom {
+    transition-property: color, background-color, border-color, text-decoration-color, text-decoration-thickness, clip-path, transform, opacity, padding;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .lien--plein:active, .entete__cta:active { transform: scale(.97); transition-duration: 120ms; }
+
+  /* 1. Séquence d'entrée de l'accueil (CSS seul : joue aussi sans JS et finit toujours peinte). */
+  .scene__photo img { animation: ouvre-fenetre 900ms var(--ease-in-out) both; }
+  .scene h1 { animation: monte 640ms var(--ease-out) 180ms both; }
+  .scene .e-accent::before { animation: pose-accents 420ms var(--ease-out) 620ms both; }
+  .scene__chapeau { animation: monte-peu 520ms var(--ease-out) 360ms both; }
+  .scene__actions { animation: monte-peu 520ms var(--ease-out) 460ms both; }
+  /* Photos de tête des pages intérieures : même ouverture, plus courte (le titre arrive par la transition). */
+  .photo--prioritaire:not(.scene__photo).photo--fenetre img { animation: ouvre-fenetre 760ms var(--ease-in-out) 80ms both; }
+  .photo--prioritaire.photo--fenetre-inverse img { animation: ouvre-fenetre-inverse 760ms var(--ease-in-out) 80ms both; }
+
+  /* 2. Révélation au défilement liée à l'objet (classe .vu posée une fois par IntersectionObserver). */
+  .accents path { transition: stroke-dashoffset 340ms var(--ease-out); transition-delay: calc(60ms + var(--i) * 90ms - var(--i) * var(--i) * 5ms); }
+  html.motion .accents:not(.vu) path { stroke-dashoffset: 1.05; }
+  .photo--fenetre:not(.photo--prioritaire) img, .photo--fenetre-inverse:not(.photo--prioritaire) img { transition: clip-path 900ms var(--ease-in-out); }
+  html.motion .photo--fenetre:not(.photo--prioritaire):not(.vu) img { clip-path: var(--fente); }
+  html.motion .photo--fenetre-inverse:not(.photo--prioritaire):not(.vu) img { clip-path: var(--fente-inverse); }
+  /* Le E géant : les trois accents tombent sur la lettre, l'un après l'autre (pas de délai uniforme). */
+  .e-geant__accents path { transform-box: fill-box; transform-origin: 50% 100%;
+    transition: stroke-dashoffset 380ms var(--ease-out), transform 620ms var(--ease-out), opacity 300ms var(--ease-out);
+    transition-delay: calc(120ms + var(--i) * 160ms - var(--i) * var(--i) * 20ms); }
+  html.motion .e-geant__accents:not(.vu) path { transform: translateY(-70%) rotate(-14deg); opacity: 0; }
+
+  /* 3. Signature « compter les moments » : un accent par temps du repas, retracé dans l'ordre. */
+  .compteur__ligne:hover .accents path, .compteur__ligne:focus-visible .accents path,
+  .partition__ligne:hover .accents path { animation: compte 260ms var(--ease-out) calc(var(--i) * 70ms) both; }
+}
+
+@keyframes ouvre-fenetre { from { clip-path: var(--fente); } }
+@keyframes ouvre-fenetre-inverse { from { clip-path: var(--fente-inverse); } }
+@keyframes monte { from { opacity: 0; transform: translateY(28px); } }
+@keyframes monte-peu { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pose-accents { from { opacity: 0; transform: translate(-.08em, -.35em) rotate(-10deg); } }
+@keyframes compte { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+
+/* 4. Transition de page avec élément partagé : le h1 glisse d'une page à l'autre ; l'ancien titre s'efface
+   avant que le nouveau n'apparaisse (jamais deux textes lisibles superposés). L'en-tête ne bouge pas. */
+@view-transition { navigation: auto; }
+.scene h1, .titre-page { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(titre) { animation: vt-sort 200ms var(--ease-out) both; }
+::view-transition-new(titre) { animation: vt-entre 320ms var(--ease-out) 240ms both; }
+::view-transition-old(root) { animation: vt-sort 240ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entre 380ms var(--ease-out) 160ms both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -9,6 +9,7 @@ colors:
   brique: "#B8917F"
   corail: "#A8482A"
   corail-clair: "#E48A66"
+  primary: "#A8482A"
 typography:
   affiche:
     fontFamily: Young Serif
@@ -94,13 +95,14 @@ Ratios : 5:2 (natif), 5:3 / 4:3, 1:1 et 4:5 pour les petits formats. Un héros p
 | 13 cuisine ouverte | la ferme, engagements | 1 333 px |
 | 01 salle du soir | la ferme, convives | 1 333 px |
 | 16 dessert | fin la ferme | 533 px |
+| 08 tartelette | héros carte (R17 : une image au premier écran mobile) | 620 px |
 | 17 plateau | carte, lunch | 660 px |
 | 20, 24, 23, 25 assiettes | carte, bande | 340 px |
 | 21 cocktail sour | carte, boissons | 400 px |
 | 07 vitrine | héros venir | 1 333 px |
 | 26 logo | en-tête de chaque page (objet directeur entier) | 116 px |
 
-Écartées : 03 (cocktail, doublon de 21), 04 (ruban, direction 3 écartée), 05 et 06 (salle vide, redondantes avec 01), 08 et 10 (assiettes, la bande en garde quatre), 11, 18, 19 (portraits : personnes non identifiées avec certitude), 22 (recadrage trop serré).
+Écartées : 03 (cocktail, doublon de 21), 04 (ruban, direction 3 écartée), 05 et 06 (salle vide, redondantes avec 01), 10 (assiette, la bande en garde quatre), 11, 18, 19 (portraits : personnes non identifiées avec certitude), 22 (recadrage trop serré).
 R7 sans objet : photos de plats et du lieu disponibles.
 
 ## Do's and Don'ts (socle R1 à R22)

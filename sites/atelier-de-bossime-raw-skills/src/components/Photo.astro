@@ -8,9 +8,12 @@ interface Props {
   forme?: 'fenetre' | 'fenetre-inverse' | 'droite'; prioritaire?: boolean; class?: string; sizes?: string;
 }
 const { src, alt, max, ratio = '5 / 2', pos = '50% 50%', forme = 'droite', prioritaire = false, class: cls = '', sizes } = Astro.props;
-const larg = [480, 768, 1024, 1400, 2000].filter((w) => w < src.width).concat(src.width);
+// Lire les dimensions sur le clone : tout accès direct à une propriété du proxy ImageMetadata
+// marque l'original comme référencé et Astro copie le JPG dans _astro/ (R19).
+const meta = (src as any).clone ?? src;
+const larg = [480, 768, 1024, 1400, 2000].filter((w) => w < meta.width).concat(meta.width);
 ---
-<figure class:list={['photo', `photo--${forme}`, cls]} style={`--ratio:${ratio};--pos:${pos};--max:${max}px`}>
+<figure class:list={['photo', `photo--${forme}`, prioritaire && 'photo--prioritaire', cls]} style={`--ratio:${ratio};--pos:${pos};--max:${max}px`}>
   <Image src={src} alt={alt} format="webp" quality={78} widths={larg}
     sizes={sizes ?? `(max-width: ${max}px) 100vw, ${max}px`}
     loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
