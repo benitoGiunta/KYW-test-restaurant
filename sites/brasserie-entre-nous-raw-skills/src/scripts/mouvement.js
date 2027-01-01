@@ -55,4 +55,13 @@ if (index) {
     }
   }, { rootMargin: '-35% 0px -60% 0px' });
   liens.forEach((_, id) => { const s = document.getElementById(id); if (s) lecture.observe(s); });
+  // Au-dessus de la première rubrique, aucune n'est en cours de lecture.
+  const premiere = document.getElementById(liens.keys().next().value);
+  addEventListener('scroll', () => {
+    if (!premiere || premiere.getBoundingClientRect().top <= innerHeight * 0.4) return;
+    const a = index.querySelector('a[aria-current]');
+    if (!a) return;
+    a.removeAttribute('aria-current');
+    a.closest('ul').scrollTo({ left: 0 });
+  }, { passive: true });
 }
