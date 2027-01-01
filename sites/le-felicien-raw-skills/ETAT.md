@@ -12,3 +12,7 @@
 ## Pièges
 - `.appel p` colore aussi le Bandeau (un `p`) : garder `:not(.bandeau)`.
 - Carte mobile à 5 979 px : peu de marge sous 6 000.
+
+## Publication (2027-01-01)
+- Build raw-skills OK, footer présent, lien dans dist/index.html. Poussé sur la branche de travail ; non publié sur `publication` (réservé à la session de correction).
+- Pièges : dist/index.html en conflit à chaque rebase (régénérer avec `scripts/q.sh index node scripts/index.mjs`) ; dist/suivi, cdm.json et data/suivi.html modifiés par d autres sessions.

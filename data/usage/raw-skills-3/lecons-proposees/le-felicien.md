@@ -1,2 +1,3 @@
 - 2027-01-01 recherche (le-felicien) : un dossier existant « complet » peut être périmé ; re-télécharger les pages du site client et comparer images et PDF (ici refonte en décembre : 6 photos nouvelles) ; les fichiers répondent 301 en http (curl -L).
 - 01/01/2027 (le-felicien, raw-skills phase 1) : `<Picture formats={['avif','webp']}>` d'astro:assets émet un repli JPEG dans dist/ que `verifier-livraison.mjs` refuse (R19) ; écrire `formats={['avif']} fallbackFormat="webp"`. Le lint `@google/design.md` refuse les unités % (rounded) et avertit sans couleur `primary`.
+- 2027-01-01 (publication) : rebase bloqué par les dist/ générés d autres sessions ; utiliser `git stash push -- <fichiers>` puis régénérer dist/index.html au lieu de le résoudre à la main.
