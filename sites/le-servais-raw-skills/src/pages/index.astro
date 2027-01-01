@@ -1,0 +1,89 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Arc from '../components/Arc.astro';
+import Filet from '../components/Filet.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import bar from '../assets/photos/01-bar-comptoir.jpg';
+import terrasse from '../assets/photos/02-terrasse-facade.jpg';
+import { trouve, menus, reservation, adresse, tel, telHref } from '../data.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const signatures = ['Boulet(s) liégeois', 'Croquettes à la Houppe', 'Spycroc', 'Pancakes Servais'].map(trouve);
+const bolo = menus.find((m) => /bolo/i.test(m.nom));
+const cocktails = menus.find((m) => /cocktails/i.test(m.nom));
+---
+<Base titre="Le Servais · Bar-brasserie à Namur, au départ du téléphérique" description="Bar-brasserie ouvert 7 jours sur 7 dès 9 h, rue des Fossés Fleuris à Namur : petits-déjeuners, plats brasserie, sharing food et cocktails." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__photo">
+      <Picture src={bar} alt="Le comptoir du Servais : bar en bois et marbre sous les gaines apparentes, bouteilles alignées." widths={[640, 960, 1280, 1600]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="scene__panneau">
+      <Assiette class="scene__assiette">
+        <Arc id="arc-accueil" texte="Namur · Depuis 2025" class="scene__arc" />
+        <h1 id="titre-accueil"><span>Bar-brasserie</span>Le Servais</h1>
+      </Assiette>
+      <p class="scene__lieu">{adresse.rue} {adresse.numero}, au départ du téléphérique</p>
+      <div class="scene__actions">
+        <LienExterne href={reservation} class="bouton bouton--plein">Réserver une table</LienExterne>
+        <a class="lien-simple" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tour" aria-labelledby="titre-tour">
+    <div class="wrap tour__grille">
+      <div>
+        <h2 id="titre-tour">Des boulets, des croquettes et des pancakes</h2>
+        <p class="chapeau">La cuisine tourne sans pause dès 11 h 30, avec des plats de brasserie belge et du finger food à partager. Le week-end, petit-déjeuner de 9 h 30 à 11 h 30.</p>
+        <a class="lien-simple" href={`${base}carte/`}>Toute la carte<Fleche /></a>
+      </div>
+      <ul class="tour__plats" data-revele-liste>
+        {signatures.map((p) => (
+          <li>
+            <span class="tour__nom">{p.nom}</span>
+            {p.prix && <span class="tour__prix">{p.prix}</span>}
+            {p.description && <p class="tour__desc">{p.description}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="journee nuit bord-haut" aria-labelledby="titre-journee">
+    <div class="wrap">
+      <h2 id="titre-journee">La journée au Servais</h2>
+      <ol class="journee__frise" data-revele-liste>
+        <li><span class="journee__heure">9 h</span><p><strong>On ouvre</strong>Café dès l'ouverture, petit-déjeuner le samedi et le dimanche.</p></li>
+        <li><span class="journee__heure">11 h 30</span><p><strong>La cuisine démarre</strong>Plats brasserie et sharing food jusqu'à 22 h, minuit le vendredi et le samedi.</p></li>
+        {cocktails && <li><span class="journee__heure">18 h</span><p><strong>{cocktails.nom}</strong>{cocktails.description}.</p></li>}
+        <li><span class="journee__heure">1 h</span><p><strong>On ferme</strong>Et 2 h le vendredi et le samedi.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="terrasse" aria-labelledby="titre-terrasse">
+    <div class="wrap terrasse__grille">
+      <figure class="terrasse__photo">
+        <Picture src={terrasse} alt="Clients attablés en terrasse devant la façade en pierre du Servais." widths={[480, 772]} sizes="(max-width: 767px) 90vw, 30rem" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </figure>
+      <div>
+        <h2 id="titre-terrasse">Une terrasse devant la pierre, au pied du téléphérique</h2>
+        <p>Le Servais a ouvert au printemps 2025, rue des Fossés Fleuris. La pression se prend aussi en terrasse, et les grandes tablées ont la Verrière.</p>
+        {bolo && <p><em>Mardi spaghetti</em> : tous les mardis, la bolo à 12 €.</p>}
+        <a class="lien-simple" href={`${base}lieu/`}>Voir le lieu et la Verrière<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel granito" aria-labelledby="titre-appel">
+    <div class="wrap">
+      <Filet />
+      <h2 id="titre-appel" style="margin-top:3rem">Réserver une table</h2>
+      <p>Réservez en ligne ou appelez le <a href={telHref} style="display:inline-block;padding-block:.35rem;white-space:nowrap">{tel}</a>.</p>
+      <LienExterne href={reservation} class="bouton bouton--plein">Réserver</LienExterne>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,15 @@
+---
+// Composant « Bord d'assiette » : disque crème cerclé du double filet turquoise de l'assiette Le Servais.
+// Sert de masque d'image (photo dans le creux) ou de fond de titre (slot).
+import { Picture } from 'astro:assets';
+interface Props { src?: ImageMetadata; alt?: string; largeur?: number; position?: string; class?: string; prioritaire?: boolean; sizes?: string; revele?: boolean }
+const { src, alt = '', largeur = 700, position = '50% 50%', class: classe, prioritaire = false, sizes = '(max-width: 767px) 80vw, 40vw', revele = false } = Astro.props;
+const widths = [360, 540, largeur].filter((w, i, a) => w <= (src?.width || 0) && a.indexOf(w) === i);
+---
+<div class:list={['assiette', classe]} data-revele={revele ? '' : undefined}>
+  {src && (
+    <Picture src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp"
+      class="assiette__img" style={`object-position:${position}`} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} />
+  )}
+  <div class="assiette__creux"><slot /></div>
+</div>

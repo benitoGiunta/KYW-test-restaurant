@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Arc from '../components/Arc.astro';
+import LienExterne from '../components/LienExterne.astro';
+import plat from '../assets/photos/03-plat-spaghetti-bolognaise.jpg';
+import dej from '../assets/photos/04-petit-dejeuner-cafe.jpg';
+import bar from '../assets/photos/01-bar-comptoir.jpg';
+import { carte, nbLignes, trouve, menus, reservation, cuisineLigne } from '../data.js';
+
+const bolo = menus.find((m) => /bolo/i.test(m.nom));
+const spag = trouve('Spaghetti bolognaise');
+const cocktails = menus.find((m) => /cocktails/i.test(m.nom));
+const groupes = [
+  { id: 'cuisine', titre: 'En cuisine', note: cuisineLigne + '.' },
+  { id: 'bar', titre: 'Au bar', note: 'Cocktails, bières belges, vins et boissons chaudes, toute la journée.' },
+];
+---
+<Base titre="La carte · Le Servais, Namur" description={`La carte complète du Servais : ${nbLignes} plats et boissons, du petit-déjeuner aux cocktails, avec leurs prix.`} og="carte" page="carte">
+  <div class="wrap">
+    <header class="ouverture">
+      <div>
+        <h1>La carte du Servais</h1>
+        <p class="chapeau">Les plats et les boissons servis au comptoir et en salle, avec leurs prix en euros.</p>
+      </div>
+      <div class="lettree ouverture__plat">
+        <Arc id="arc-carte" texte="Cuisine · Bar" />
+        <Assiette src={plat} alt="Spaghetti à la sauce tomate dans l'assiette à filet turquoise du Servais, une Duvel à la main." largeur={711} position="50% 62%" class="ouverture__assiette" prioritaire sizes="(max-width: 767px) 70vw, 24rem" />
+      </div>
+    </header>
+
+    <section aria-labelledby="titre-selection">
+      <h2 id="titre-selection" class="etiquette">Les rendez-vous de la semaine</h2>
+      <div class="selection">
+        <figure>
+          <Assiette src={plat} alt="" largeur={540} revele position="50% 60%" sizes="(max-width: 767px) 70vw, 18rem" />
+          <figcaption><h3>{bolo ? 'Mardi spaghetti' : spag.nom}</h3><p class="prix">{bolo ? bolo.prix : spag.prix}</p><p>{bolo ? 'Tous les mardis, la bolo à 12 €.' : spag.description}</p></figcaption>
+        </figure>
+        <figure>
+          <Assiette src={dej} alt="Café dans une tasse turquoise, jus d'orange et viennoiserie sur une table en marbre." largeur={540} revele position="55% 60%" sizes="(max-width: 767px) 70vw, 18rem" />
+          <figcaption><h3>Petit-déjeuner du week-end</h3><p class="prix">9 h 30 à 11 h 30</p><p>Le samedi et le dimanche matin.</p></figcaption>
+        </figure>
+        {cocktails && (
+          <figure>
+            <Assiette src={bar} alt="Le comptoir du bar et ses bouteilles." largeur={540} revele position="48% 50%" sizes="(max-width: 767px) 70vw, 18rem" />
+            <figcaption><h3>Cocktails 3 + 1</h3><p class="prix">De 18 h à 20 h</p><p>{cocktails.nom}, {cocktails.description.charAt(0).toLowerCase() + cocktails.description.slice(1)}.</p></figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap carte">
+    <nav class="index" aria-label="Rubriques de la carte">
+      {groupes.map((g) => (
+        <>
+          <h2>{g.titre}</h2>
+          <ul>{carte.filter((r) => r.menu === g.id).map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}</ul>
+        </>
+      ))}
+    </nav>
+    <div>
+      {groupes.map((g, gi) => (
+        <section class="menu-bloc" aria-labelledby={`menu-${g.id}`}>
+          <h2 class="menu-titre" id={`menu-${g.id}`}>{g.titre}</h2>
+          <p>{g.note}</p>
+          {carte.filter((r) => r.menu === g.id).map((r, i) => (
+            <details class="rubrique" id={r.id} open={gi === 0 && i < 3}>
+              <summary><h3>{r.titre}</h3>{r.note && <span class="rubrique__note">{r.note}</span>}<span class="rubrique__signe" aria-hidden="true"></span></summary>
+              <ul class="plats">
+                {r.plats.map((p) => (
+                  <li><span class="n">{p.nom}</span><span class="p">{p.prix || 'Prix sur place'}</span>{p.description && <span class="d">{p.description}</span>}</li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </section>
+      ))}
+      <p style="margin-top:3rem"><LienExterne href={reservation} class="bouton bouton--plein">Réserver une table</LienExterne></p>
+    </div>
+  </div>
+  <script>
+    // La rubrique visée (clic dans l'index ou adresse avec ancre) s'ouvre avant d'être montrée.
+    const ouvrir = (hash) => {
+      const cible = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!(cible instanceof HTMLDetailsElement)) return null;
+      cible.open = true;
+      return cible;
+    };
+    const suivre = () => ouvrir(location.hash)?.scrollIntoView();
+    addEventListener('hashchange', suivre);
+    addEventListener('load', suivre);
+    document.querySelectorAll('.index a').forEach((a) => a.addEventListener('click', () => ouvrir(a.hash)));
+  </script>
+</Base>
