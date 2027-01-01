@@ -27,3 +27,6 @@ Capture après correction (planche infos, carte, maison ; desktop et mobile), re
 | Dessert « Chescesake » | a_verifier | carte relevée |
 
 Photos Anthony Florio (4) : crédit affiché sous chacune, aucun filigrane ; gardées.
+
+## Reprise (mentions « à confirmer »)
+Les mentions 01 à 03 (pied, /carte/, /infos/) sont absentes des sources, du `dist/` local et du `dist/` de la branche `publication` (site en ligne non consulté). Horaires (fiche Google via agrégateurs) et prix (carte PDF du restaurant) ont une source : affichés sans mention, toujours « à vérifier » ci-dessus. Retiré en plus : « (à confirmer) » dans les horaires de `src/data/donnees.json` (non affiché, `dist/` inchangé, aucune capture à refaire). Build OK, scan brouillon 0, `verifier-livraison.mjs` OK (R19), Impeccable 1/1. Marqueur refusé (hook non chargé), les 4 planches ont été ouvertes.
