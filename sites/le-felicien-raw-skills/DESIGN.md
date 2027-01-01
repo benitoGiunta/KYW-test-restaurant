@@ -81,7 +81,7 @@ Traitement commun : aucune retouche lourde ; léger voile chaud sous le texte se
 - R7 : sans objet (photos disponibles) ; le croquis n'est jamais une icône agrandie.
 - R8 Do : Caslon + Space Mono, corps ≥ 15 px, un seul effet > 100 px par page.
 - R9 Do : papier / vert / lavis, accent cognac, grain papier, changements de section dessinés (cadre, chevauchement).
-- R10 (phase 2) : entrée, révélation liée au cadre, interaction signature, transition de page avec `view-transition-name` sur le h1 ; survols à 2 propriétés ; coupé sous reduced-motion.
+- R10 (fait en phase 2, `src/styles/mouvement.css`) : entrée (photo qui se pose, filets du Bandeau qui s'étirent, h1 qui monte, cascade 80 ms) ; révélation : le Cadre-couverture se trace à l'entrée dans l'écran (filet extérieur depuis le coin haut gauche, intérieur depuis le bas droit, puis œillets) ; signature « le cadre suit la lecture » (index de la carte : la rubrique lue reçoit le double filet, œillet cognac) ; transition de page entre documents (`@view-transition`, h1 `view-transition-name: titre`, 600 ms, ancien titre effacé avant l'apparition du nouveau, en-tête fixe) ; survols à 2 propriétés sur 102/102 liens ; tout coupé sous reduced-motion (classe `html.motion` absente, `@view-transition { navigation: none }`).
 - R11 Do : carte de 68 lignes → familles repliables, index collant (mobile compris), sélection illustrée en tête, grille régulière, rubriques insécables.
 - R12 Do : chaque prix de donnees.json sur la ligne de son plat.
 - R13 Do : 5 plats nommés avec prix sur l'accueil.
@@ -110,3 +110,10 @@ Traitement commun : aucune retouche lourde ; léger voile chaud sous le texte se
 | O10 Côte à côte | écarté comme outil général ; utilisé une fois sur infos avec l'objet 04 |
 | O11 Une section par espace | écarté | un seul espace photographié (salle) ; premier étage sans photo propre |
 | O12 Index de carte enrichi | **retenu** | 68 lignes en 14 familles ; marqueur = œillet du cadre |
+
+## Révision 1 (revue passe 1)
+Ces points priment sur les sections ci-dessus.
+- Surtitre (Bandeau espacé) : réservé à l'ouverture de page (et « Par téléphone », qui tient lieu de titre).
+- Croquis : accueil (dessin seul, `04-dessin-salle.jpg`), ouverture de la carte (couverture entière), 404. Retiré d'infos ; faux plan supprimé, deux liens d'itinéraire.
+- Photos : recadrages dédiés (salle en portrait sous 640 px, panorama et jambonneau en 4:3). Panorama réservé à « La maison » ; bandeau de l'accueil = table des fêtes (11) ; tartare à l'accueil seulement.
+- Carte : entrées et plats ouverts au chargement, sans compteur de lignes. Voile de la scène d'accueil renforcé.

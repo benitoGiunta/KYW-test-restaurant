@@ -3,6 +3,7 @@ import { existsSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/global.css';
+import '../styles/mouvement.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, tel, adresse, geo, email, reservation, reseaux, donnees } from '../data';
@@ -72,6 +73,14 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/libre-caslon-display-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/space-mono-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    // R10 : les états « avant » des animations ne sont posés que si le mouvement est permis (sans JS : tout est peint).
+    (function () {
+      var h = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) h.classList.add('motion');
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) h.classList.add('vt'); });
+    })();
+  </script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 </head>
 <body data-page={page}>
@@ -82,5 +91,15 @@ const fontes = `
   </main>
   <Pied />
   <KywFooter base={base} />
+  <script>
+    // Révélation au défilement (une fois) : le Cadre-couverture se trace, les photos s'ouvrent.
+    const cibles = document.querySelectorAll('.cadre, main figure');
+    if (document.documentElement.classList.contains('motion') && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entrees) => {
+        for (const e of entrees) if (e.isIntersecting) { e.target.classList.add('est-vu'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+      cibles.forEach((c) => io.observe(c));
+    } else cibles.forEach((c) => c.classList.add('est-vu'));
+  </script>
 </body>
 </html>

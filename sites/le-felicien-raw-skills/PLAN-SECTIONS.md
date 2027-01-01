@@ -14,7 +14,7 @@ Fonds : papier → papier → photo → vert → papier (2+ changements, R9).
 1. **Ouverture** en « couverture de carte » : Cadre-couverture en portrait, « Carte d'automne · 2026 », h1 « La carte d'automne du Félicien », Mention d'édition.
 2. **Vedette** : l'ardoise des suggestions (mardi-vendredi midi 25 € / 18 €, lundi midi marché), forme exclusive : fiche encadrée double filet.
 3. **Signatures avec photo** : tartare (08) et jambonneau (10), nom + prix.
-4. **IX** : index latéral collant (barre défilante en mobile) par familles, rubriques en `<details>` repliables (Entrées et Viandes ouvertes), grille régulière 2 colonnes à 1440 (rubriques insécables). Filtre (végé, enfants) prévu en phase 2.
+4. **IX** : index latéral collant (barre défilante en mobile) par familles, rubriques en `<details>` repliables (seule « Plats · viandes » ouverte, pour tenir sous 6 000 px en mobile), grille régulière 2 colonnes à 1440 (rubriques insécables). Filtre (végé, enfants) prévu en phase 2.
 5. **CT** « Réserver pour goûter la carte ».
 « Prix sur place » : non utilisé (tous les prix sont connus).
 

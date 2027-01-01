@@ -15,7 +15,7 @@ export const adresseLigne = `${d.adresse.rue} ${d.adresse.numero}, ${d.adresse.c
 
 // « 3,5 € » → « 3,50 € » (format fr-BE) ; le reste est laissé tel quel.
 export const prix = (p: string | null) =>
-  p ? p.replace(/(\d+),(\d)(?!\d)/g, '$1,$20').replace(/\s*€/g, '\u00a0€') : '';
+  p ? p.replace(/(\d+),(\d)(?!\d)/g, '$1,$20').replace(/\s*€/g, '\u00a0€').replace(/(\d) pièces/g, '$1\u00a0pièces').replace(/ en plat/g, '\u00a0en\u00a0plat') : '';
 
 // « 12:00-14:00 » → « 12 h – 14 h » ; « 21:30 » → « 21 h 30 ».
 export const heure = (h: string) => {

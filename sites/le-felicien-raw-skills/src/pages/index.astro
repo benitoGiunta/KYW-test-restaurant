@@ -1,5 +1,5 @@
 ---
-import { Picture, Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Cadre from '../components/Cadre.astro';
 import Bandeau from '../components/Bandeau.astro';
@@ -8,12 +8,16 @@ import Fleche from '../components/Fleche.astro';
 import { adresseLigne, trouve, prix } from '../data';
 import salle from '../assets/photos/07-salle-bar-table-ronde.jpg';
 import tartare from '../assets/photos/08-plat-tartare-frites.jpg';
-import panorama from '../assets/photos/09-salle-panorama.jpg';
-import croquis from '../assets/photos/04-illustration-couverture-carte.jpg';
+import fetes from '../assets/photos/11-table-fetes-dessus.jpg';
+import croquis from '../assets/photos/04-dessin-salle.jpg';
+import sallePortrait from '../assets/photos/07-salle-portrait.jpg';
+const portrait = await getImage({ src: sallePortrait, format: 'avif', widths: [480, 685], sizes: '100vw' });
+const large = await getImage({ src: salle, format: 'avif', widths: [640, 1024, 1600, 2560], sizes: '100vw' });
+const repli = await getImage({ src: salle, format: 'webp', width: 1600 });
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const classiques = [
   { p: trouve('Croquette de crevettes grises'), note: 'en entrée ou en plat' },
-  { p: trouve('Boulets à la liégeoise'), note: 'maison, avec frites' },
+  { p: trouve('Boulets à la liégeoise'), note: 'avec frites' },
   { p: trouve('Vol-au-vent maison'), note: 'boulettes de veau, feuilleté' },
   { p: trouve('Le Féliburger'), note: 'Black Angus, mozzarella filante' },
   { p: trouve('Os à moelle'), note: 'persillade, focaccia grillée' },
@@ -21,12 +25,16 @@ const classiques = [
 ---
 <Base titre="Le Félicien, une brasserie pour tous à Suarlée" description="Brasserie belge et française au Business Village Ecolys, à Suarlée (Namur) : croquettes, boulets à la liégeoise, vol-au-vent maison. Midi et soir, 7 jours sur 7." og="accueil" page="accueil">
   <section class="scene" aria-labelledby="titre">
-    <Picture src={salle} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600, 2560]} sizes="100vw" alt="La salle du Félicien en journée : table ronde en bois, fauteuils cognac et long bar" class="scene__photo" loading="eager" fetchpriority="high" />
+    <picture>
+      <source media="(max-width: 640px)" type="image/avif" srcset={portrait.srcSet.attribute} sizes="100vw" />
+      <source type="image/avif" srcset={large.srcSet.attribute} sizes="100vw" />
+      <img src={repli.src} width={repli.attributes.width} height={repli.attributes.height} alt="La salle du Félicien en journée : table ronde en bois, fauteuils cognac et long bar" class="scene__photo" loading="eager" fetchpriority="high" decoding="async" />
+    </picture>
     <Cadre encre="papier" class="scene__cadre">
       <div class="scene__texte">
         <Bandeau>Suarlée · Namur</Bandeau>
         <h1 id="titre">Une brasserie pour tous, à&nbsp;Suarlée</h1>
-        <p class="scene__ligne">Au cœur du Business Village Ecolys, midi et soir, sept jours sur sept.</p>
+        <p class="scene__ligne">Au Business Village Ecolys, midi et soir, sept jours sur sept.</p>
         <div class="scene__actions">
           <Reserver />
           <a class="lien" href={`${base}carte/`}>Lire la carte<Fleche /></a>
@@ -39,18 +47,17 @@ const classiques = [
   <section class="section classiques" aria-labelledby="t-classiques">
     <div class="contenu classiques__grille">
       <div>
-        <Bandeau>Les grands classiques</Bandeau>
-        <h2 id="t-classiques" class="titre-section">Ce qu'on vient manger au Félicien</h2>
+        <h2 id="t-classiques" class="titre-section">Les classiques de la maison</h2>
         <ol class="affiche">
           {classiques.map(({ p, note }) => (
             <li>
               <span class="affiche__nom">{p.nom}</span>
               <span class="affiche__note">{note}</span>
-              <span class="affiche__prix">{prix(p.prix)}</span>
+              <span class:list={["affiche__prix", { "affiche__prix--long": prix(p.prix).length > 10 }]}>{prix(p.prix)}</span>
             </li>
           ))}
         </ol>
-        <p class="classiques__frites">Et partout, des frites fraîches cuites à la graisse de bœuf.</p>
+        <p class="classiques__frites">Les frites sont fraîches et cuites à la graisse de bœuf.</p>
         <a class="lien" href={`${base}carte/`}>Toute la carte d'automne<Fleche /></a>
       </div>
       <figure class="classiques__photo">
@@ -60,19 +67,18 @@ const classiques = [
   </section>
 
   <figure class="bandeau-photo">
-    <Image src={panorama} widths={[800, 1600, 2560]} sizes="100vw" alt="Vue large de la salle avec son horloge murale et ses tables en fin de journée" />
-    <figcaption>La salle en fin de journée, sous l'horloge.</figcaption>
+    <Image src={fetes} widths={[800, 1600, 2560]} sizes="100vw" alt="Table dressée pour les fêtes vue du dessus : couverts, verres, bougies rouges et branches de sapin" />
+    <figcaption>La table dressée pour les fêtes.</figcaption>
   </figure>
 
   <section class="section fond-lavis renouveau" aria-labelledby="t-renouveau">
     <div class="contenu renouveau__grille">
       <div class="renouveau__croquis" aria-hidden="true">
-        <Image src={croquis} widths={[800, 1600]} sizes="(min-width: 900px) 50vw, 100vw" alt="" />
+        <Image src={croquis} widths={[620, 1240]} sizes="(min-width: 900px) 50vw, 100vw" alt="" />
       </div>
       <div>
-        <Bandeau>Business Village Ecolys</Bandeau>
         <h2 id="t-renouveau" class="titre-section">Rouverte le 22 janvier 2026</h2>
-        <p class="chapeau">Une équipe nouvelle, une cuisine lisible et généreuse, et la même grande salle. La couverture de la carte dessine le lieu tel qu'il est : le bar, les tonneaux, le casier à bouteilles.</p>
+        <p class="chapeau">Une nouvelle équipe cuisine et sert dans la même grande salle. La couverture de la carte en montre le bar, les tonneaux et le casier à bouteilles.</p>
         <p style="margin-top:24px"><a class="lien" href={`${base}maison/`}>L'histoire de la maison<Fleche /></a></p>
       </div>
     </div>
@@ -80,9 +86,8 @@ const classiques = [
 
   <section class="appel fond-vert" aria-labelledby="t-appel">
     <Cadre encre="papier">
-      <Bandeau class="bandeau--centre">Midi ou soir</Bandeau>
-      <h2 id="t-appel" style="color:var(--papier)">Une table ce midi ou ce soir&nbsp;?</h2>
-      <p style="color:var(--papier)">Réservation en ligne, confirmée par la brasserie.</p>
+      <h2 id="t-appel" style="color:var(--papier)">Réserver pour ce midi ou ce soir</h2>
+      <p style="color:var(--papier)">Réservation en ligne, ou par téléphone à la brasserie.</p>
       <Reserver class="bouton--clair" />
     </Cadre>
   </section>
@@ -91,7 +96,7 @@ const classiques = [
 <style>
   .scene { position: relative; height: calc(100svh - 75px); min-height: 620px; max-height: 1000px; color: var(--papier); overflow: clip; }
   .scene :global(.scene__photo img), .scene :global(img.scene__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%; }
-  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 36 25 / .15) 0%, rgb(20 36 25 / .25) 40%, rgb(20 36 25 / .78) 100%); }
+  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 36 25 / .2) 0%, rgb(20 36 25 / .42) 30%, rgb(20 36 25 / .66) 50%, rgb(20 36 25 / .84) 100%); }
   .scene :global(.scene__cadre) { position: absolute; inset: clamp(12px, 2vw, 28px); z-index: 1; display: flex; align-items: flex-end; }
   .scene__texte { padding: clamp(8px, 2vw, 32px); max-width: 1120px; }
   .scene h1 { font-size: clamp(50px, 8.4vw, 132px); margin: 18px 0 16px; text-shadow: 0 2px 24px rgb(0 0 0 / .35); }
@@ -100,28 +105,31 @@ const classiques = [
   .scene__adresse { margin-top: 20px; font-size: 15px; opacity: .92; }
   @media (max-width: 640px) {
     .scene { height: calc(100svh - 104px); min-height: 600px; }
-    .scene :global(.scene__photo img), .scene :global(img.scene__photo) { object-position: 60% 50%; }
+    .scene :global(.scene__photo img), .scene :global(img.scene__photo) { object-position: 50% 60%; }
+    .scene::after { background: linear-gradient(180deg, rgb(20 36 25 / .25) 0%, rgb(20 36 25 / .62) 25%, rgb(20 36 25 / .74) 45%, rgb(20 36 25 / .88) 100%); }
   }
 
   .classiques__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
   .affiche { list-style: none; margin: 0 0 28px; padding: 0; border-top: 3px solid var(--vert); }
-  .affiche li { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; padding: 18px 0 16px; border-bottom: 1px solid rgb(46 87 53 / .35); }
+  .affiche li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; padding: 18px 0 16px; border-bottom: 1px solid rgb(46 87 53 / .35); }
   .affiche__nom { font: 400 clamp(30px, 4vw, 58px)/1.05 var(--affiche); }
   .affiche__note { grid-column: 1; color: var(--doux); font-size: 15px; margin-top: 6px; }
   .affiche__prix { grid-column: 2; grid-row: 1; align-self: center; font-weight: 700; font-size: clamp(17px, 1.6vw, 22px); color: var(--cognac); white-space: nowrap; }
+  .affiche__prix--long { grid-column: 1; grid-row: auto; justify-self: start; white-space: normal; margin-top: 8px; }
   .classiques__frites { margin-bottom: 20px; font-size: 17px; }
   .classiques__photo { margin: 0; position: sticky; top: 110px; }
   .classiques__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 62% 60%; }
-  @media (max-width: 900px) { .classiques__grille { grid-template-columns: 1fr; } .classiques__photo { position: static; } .classiques__photo :global(img) { aspect-ratio: 4 / 3; } }
+  @media (max-width: 900px) { .classiques__grille { grid-template-columns: minmax(0, 1fr); } .classiques__photo { position: static; } .classiques__photo :global(img) { aspect-ratio: 4 / 3; } }
 
-  .bandeau-photo { margin: 0; position: relative; }
-  .bandeau-photo :global(img) { width: 100%; aspect-ratio: 32 / 9; object-fit: cover; object-position: 30% 50%; }
+  .bandeau-photo { margin: 0; position: relative; overflow: clip; }
+  .bandeau-photo :global(img) { width: 100%; aspect-ratio: 32 / 9; object-fit: cover; object-position: 50% 55%; }
   .bandeau-photo figcaption { position: absolute; left: var(--marge); bottom: 18px; background: var(--papier); padding: 6px 12px; font-size: 15px; }
-  @media (max-width: 640px) { .bandeau-photo :global(img) { aspect-ratio: 4 / 3; object-position: 20% 50%; } }
+  @media (max-width: 640px) { .bandeau-photo :global(img) { aspect-ratio: 4 / 3; object-position: 50% 50%; } }
 
   .renouveau__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-  .renouveau__croquis { aspect-ratio: 5 / 4; overflow: hidden; mix-blend-mode: multiply; }
-  .renouveau__croquis :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-  @media (max-width: 900px) { .renouveau__grille { grid-template-columns: 1fr; } }
+  .renouveau__croquis { aspect-ratio: 124 / 113; overflow: hidden; mix-blend-mode: multiply; }
+  .renouveau__croquis :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  @media (max-width: 900px) { .renouveau__grille { grid-template-columns: minmax(0, 1fr); } }
   :global(.bouton--clair) { background: var(--papier) !important; color: var(--vert) !important; }
+  :global(.bouton--clair:hover) { background: #fff !important; }
 </style>

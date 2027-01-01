@@ -1,21 +1,23 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Cadre from '../components/Cadre.astro';
 import Bandeau from '../components/Bandeau.astro';
 import Reserver from '../components/Reserver.astro';
+import Externe from '../components/Externe.astro';
 import { carte, prix, trouve, suggestions, lundi, nbLignes } from '../data';
 import croquis from '../assets/photos/04-illustration-couverture-carte.jpg';
-import tartare from '../assets/photos/08-plat-tartare-frites.jpg';
 import jambonneau from '../assets/photos/10-plat-jambonneau.jpg';
-const ouvertes = new Set(['entrees-a-savourer', 'plats-viandes']);
-const filet = trouve('Filet américain');
+import jambonneau43 from '../assets/photos/10-plat-jambonneau-4x3.jpg';
+const ouverte = (c: string) => /^(Entrées|Plats)/.test(c);
+const jambonMobile = await getImage({ src: jambonneau43, format: 'webp', widths: [480, 948], sizes: '92vw' });
 const jambon = trouve('Jambonneau en croûte');
 // « entrée + plat 25 € ; plat seul 18 € » → deux lignes
 const formules = (suggestions.prix ?? '').split(';').map((s) => {
   const m = s.trim().match(/^(.*?)\s(\d+\s?€)$/);
   return m ? { label: m[1].charAt(0).toUpperCase() + m[1].slice(1), prix: prix(m[2]) } : { label: s.trim(), prix: '' };
 });
+const famille = (c: string) => c.startsWith('Bar') ? 'bar' : c.startsWith('Vegan') ? 'vegetal' : /bambins/i.test(c) ? 'bambins' : 'cuisine';
 const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(/ \(extraits\)/, '');
 ---
 <Base titre="La carte d'automne, Le Félicien à Suarlée" description={`La carte d'automne 2026 du Félicien : ${nbLignes} plats et boissons, croquettes, boulets à la liégeoise, viandes grillées, desserts, avec tous les prix.`} og="carte" page="carte">
@@ -36,9 +38,9 @@ const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(
   <section class="section ardoise-section" aria-labelledby="t-ardoise">
     <div class="contenu ardoise">
       <div>
-        <Bandeau>Du mardi au vendredi, à midi</Bandeau>
         <h2 id="t-ardoise" class="titre-section">Les suggestions de la semaine</h2>
         <p class="chapeau">Renouvelées chaque semaine, du mardi au vendredi midi. Le lundi midi, la cuisine du marché est décidée le jour même.</p>
+        <p class="ardoise__lien"><Externe class="lien" href="https://www.lefelicien.be/suggestions-de-la-semaine">Voir les plats de la semaine</Externe></p>
       </div>
       <dl class="ardoise__formules">
         {formules.map((f) => (<div><dt>{f.label}</dt><dd>{f.prix}</dd></div>))}
@@ -46,14 +48,13 @@ const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(
     </div>
   </section>
 
-  <section class="section signatures" aria-label="Deux assiettes de la carte">
-    <div class="contenu signatures__grille">
+  <section class="section signatures" aria-label="Une assiette de la carte">
+    <div class="contenu">
       <figure>
-        <Image src={tartare} widths={[480, 888, 1333]} sizes="(min-width: 900px) 45vw, 92vw" alt="Filet américain, frites et condiments" />
-        <figcaption><span>{filet.nom}</span><span class="prix">{prix(filet.prix)}</span></figcaption>
-      </figure>
-      <figure class="signatures__decale">
-        <Image src={jambonneau} widths={[800, 1600, 2560]} sizes="(min-width: 900px) 45vw, 92vw" alt="Jambonneau en croûte, saucière et salade" />
+        <picture>
+          <source media="(max-width: 640px)" srcset={jambonMobile.srcSet.attribute} sizes="92vw" />
+          <Image src={jambonneau} widths={[800, 1600, 2560]} sizes="(min-width: 1360px) 1280px, 92vw" alt="Jambonneau en croûte, saucière et salade" />
+        </picture>
         <figcaption><span>{jambon.nom}</span><span class="prix">{prix(jambon.prix)}</span></figcaption>
       </figure>
     </div>
@@ -61,21 +62,34 @@ const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(
 
   <section class="section livre" aria-labelledby="t-livre">
     <div class="contenu livre__grille">
+      <div class="index-col">
+  <div class="filtre" data-filtre hidden>
+    <p class="filtre__titre" id="t-filtre">Afficher</p>
+    <div class="filtre__boutons" role="group" aria-labelledby="t-filtre">
+      <button type="button" data-f="tout" aria-pressed="true">Tout</button>
+      <button type="button" data-f="cuisine" aria-pressed="false">Cuisine</button>
+      <button type="button" data-f="vegetal" aria-pressed="false">Végétal</button>
+      <button type="button" data-f="bambins" aria-pressed="false">Bambins</button>
+      <button type="button" data-f="bar" aria-pressed="false">Bar</button>
+    </div>
+    <p class="sr" aria-live="polite" data-filtre-etat></p>
+  </div>
       <nav class="index" aria-labelledby="t-livre">
         <h2 id="t-livre" class="index__titre">Les rubriques</h2>
         <ul>
-          {carte.map((r) => <li><a href={`#${r.id}`}>{court(r.categorie)}</a></li>)}
+          {carte.map((r) => <li data-famille={famille(r.categorie)}><a href={`#${r.id}`}>{court(r.categorie)}</a></li>)}
         </ul>
       </nav>
+      </div>
       <div class="rubriques">
         {carte.map((r) => (
-          <details class="rubrique" id={r.id} open={ouvertes.has(r.id) || undefined}>
-            <summary><h3>{r.categorie}</h3><span class="rubrique__nb">{r.plats.length} {r.plats.length > 1 ? 'lignes' : 'ligne'}</span></summary>
+          <details class="rubrique" id={r.id} data-famille={famille(r.categorie)} open={ouverte(r.categorie) || undefined}>
+            <summary><h3>{r.categorie}</h3></summary>
             <ul class="plats">
               {r.plats.map((p) => (
                 <li>
                   <span class="plat__nom">{p.nom}</span>
-                  <span class="plat__prix">{prix(p.prix)}</span>
+                  <span class:list={["plat__prix", { "plat__prix--long": prix(p.prix).length > 10 }]}>{prix(p.prix)}</span>
                   {p.description && <span class="plat__desc">{p.description}</span>}
                 </li>
               ))}
@@ -88,7 +102,6 @@ const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(
 
   <section class="appel" aria-labelledby="t-appel">
     <Cadre>
-      <Bandeau class="bandeau--centre">À table</Bandeau>
       <h2 id="t-appel">Réserver pour goûter la carte d'automne</h2>
       <p>Corbeille de pain frais offerte à la demande.</p>
       <Reserver />
@@ -96,60 +109,140 @@ const court = (c: string) => c.replace(/^(Plats|Bar|Entrées) · /, '').replace(
   </section>
 </Base>
 
+<script>
+  // Signature « le cadre suit la lecture » : la rubrique lue reçoit dans l'index le double filet à œillet de la couverture.
+  // Filtre progressif (R11) : sans JS, toute la carte reste lisible et le filtre n'est pas affiché.
+  const index = document.querySelector<HTMLElement>('.index');
+  const rubriques = [...document.querySelectorAll<HTMLDetailsElement>('.rubrique')];
+  if (index && rubriques.length) {
+    const liens = new Map(rubriques.map((r) => [r.id, index.querySelector<HTMLAnchorElement>(`a[href="#${r.id}"]`)!]));
+    const liste = index.querySelector('ul')!;
+    let actif = '';
+    const marque = (id: string) => {
+      if (id === actif) return;
+      actif = id;
+      liens.forEach((a, k) => { a.classList.toggle('est-lu', k === id); if (k === id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      const a = liens.get(id);
+      if (a && liste.scrollWidth > liste.clientWidth) {
+        const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        liste.scrollTo({ left: Math.max(0, a.parentElement!.offsetLeft - 24), behavior: reduit ? 'auto' : 'smooth' });
+      }
+    };
+    const visibles = new Set<string>();
+    const io = new IntersectionObserver((entrees) => {
+      for (const e of entrees) e.isIntersecting ? visibles.add(e.target.id) : visibles.delete(e.target.id);
+      const premier = rubriques.find((r) => visibles.has(r.id) && !r.hidden);
+      if (premier) marque(premier.id);
+    }, { rootMargin: '-28% 0px -62% 0px' });
+    rubriques.forEach((r) => io.observe(r));
+    // Un clic dans l'index ouvre la rubrique visée.
+    index.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      const r = a && document.getElementById(a.hash.slice(1));
+      if (r instanceof HTMLDetailsElement) r.open = true;
+    });
+
+    const filtre = document.querySelector<HTMLElement>('[data-filtre]');
+    const etat = document.querySelector<HTMLElement>('[data-filtre-etat]');
+    if (filtre && etat) {
+      filtre.hidden = false;
+      filtre.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>('button[data-f]');
+        if (!b) return;
+        const f = b.dataset.f!;
+        filtre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        let n = 0;
+        for (const r of rubriques) {
+          const garde = f === 'tout' || r.dataset.famille === f;
+          r.hidden = !garde;
+          liens.get(r.id)!.parentElement!.hidden = !garde;
+          if (garde) { n++; if (f !== 'tout') r.open = true; }
+        }
+        etat.textContent = `${n} rubrique${n > 1 ? 's affichées' : ' affichée'}.`;
+        actif = '';
+        const premier = rubriques.find((r) => !r.hidden);
+        if (premier) marque(premier.id);
+        const haut = index.closest('.livre')!.getBoundingClientRect().top;
+        if (haut < 0) index.closest('.livre')!.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+</script>
+
 <style>
+  .ardoise__lien { margin-top: 18px; }
+  .signatures figure { margin: 0; }
+  .signatures picture { display: block; }
+  .signatures figure img { width: 100%; height: auto; aspect-ratio: 18 / 5; object-fit: cover; }
+  @media (max-width: 640px) { .signatures figure img { aspect-ratio: 4 / 3; } }
   .ouverture { padding: clamp(20px, 3vw, 40px) var(--marge) 0; }
   .ouverture :global(.ouverture__cadre) { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px; align-items: center; background: var(--papier); }
   .ouverture__texte { padding: clamp(8px, 2vw, 32px); color: var(--encre); }
   .ouverture h1 { font-size: clamp(46px, 7vw, 104px); margin: 18px 0 14px; }
   .ouverture .edition { color: var(--vert); margin-bottom: 18px; }
   .ouverture__croquis { aspect-ratio: 4 / 5; overflow: hidden; mix-blend-mode: multiply; }
-  .ouverture__croquis :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  @media (max-width: 900px) { .ouverture :global(.ouverture__cadre) { grid-template-columns: 1fr; } .ouverture__croquis { aspect-ratio: 16 / 9; } }
+  .ouverture__croquis :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  @media (max-width: 900px) { .ouverture :global(.ouverture__cadre) { grid-template-columns: minmax(0, 1fr); } .ouverture__croquis { aspect-ratio: 16 / 9; } }
 
   .ardoise { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(28px, 5vw, 72px); align-items: end; }
   .ardoise__formules { margin: 0; border-top: 3px solid var(--vert); box-shadow: inset 0 4px 0 -3px var(--vert); padding-top: 8px; }
   .ardoise__formules div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid rgb(46 87 53 / .35); }
   .ardoise__formules dt { font: 400 clamp(26px, 2.6vw, 36px)/1.1 var(--affiche); }
   .ardoise__formules dd { margin: 0; font-weight: 700; font-size: 22px; color: var(--cognac); }
-  @media (max-width: 900px) { .ardoise { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .ardoise { grid-template-columns: minmax(0, 1fr); } }
 
   .signatures { background: var(--lavis); }
-  .signatures__grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: start; }
   .signatures figure { margin: 0; }
-  .signatures :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 60% 60%; }
-  .signatures__decale { margin-top: clamp(0px, 8vw, 120px) !important; }
-  .signatures__decale :global(img) { object-position: 45% 50%; }
   .signatures figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; font: 400 clamp(24px, 2.4vw, 34px)/1.1 var(--affiche); }
   .signatures .prix { font: 700 18px var(--lecture); color: var(--cognac); white-space: nowrap; }
-  @media (max-width: 640px) { .signatures__grille { grid-template-columns: 1fr; } }
 
   .livre__grille { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
-  .index { position: sticky; top: 96px; }
-  .index__titre { font: 700 13px var(--lecture); letter-spacing: .3em; text-transform: uppercase; margin-bottom: 14px; }
+  .index-col { position: sticky; top: 96px; align-self: start; }
+  @media (max-width: 640px) { .livre { --haut-entete: 90px; } }
+  .index__titre { font: 700 15px var(--lecture); margin-bottom: 14px; }
   .index ul { list-style: none; margin: 0; padding: 0; }
   .index a { display: flex; align-items: center; gap: 12px; padding: 7px 0; text-decoration: none; font-size: 15px; transition: gap .2s, color .2s; }
   .index a::before { content: ''; width: 9px; height: 9px; border: 1px solid var(--vert); border-radius: 50%; flex: none; transition: background-color .2s, transform .2s; }
-  .index a:hover { gap: 16px; color: var(--cognac); }
+  .index a:hover, .index a.est-lu:hover { gap: 16px; color: var(--cognac); }
+
+  /* Filtre et signature de l'index */
+  .filtre { margin-bottom: 18px; }
+  .filtre__titre { font: 700 15px var(--lecture); margin-bottom: 8px; color: var(--doux); }
+  .filtre__boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filtre button { font: 700 15px/1 var(--lecture); color: var(--vert); background: transparent; border: 1px solid var(--vert); border-radius: 0; min-height: 40px; padding: 8px 12px; cursor: pointer; transition: border-radius .2s, background-color .2s, color .2s; }
+  .filtre button:hover { border-radius: 20px; background: var(--lavis); }
+  .filtre button[aria-pressed='true'] { background: var(--vert); color: var(--papier); }
+  .index li[hidden], .rubrique[hidden] { display: none; }
+  .index a { position: relative; }
+  .index a::after { content: ''; position: absolute; inset: 1px -10px 1px -8px; border: 3px double var(--vert); pointer-events: none; clip-path: inset(0 100% 0 0); transition: clip-path .45s cubic-bezier(.65, 0, .35, 1); }
+  .index a.est-lu { color: var(--encre); font-weight: 700; }
+  .index a.est-lu::after { clip-path: inset(0); }
+  .index a.est-lu::before { background: var(--cognac); border-color: var(--cognac); }
+  @media (prefers-reduced-motion: reduce) { .index a::after { transition: none; } }
   .index a:hover::before { background: var(--vert); transform: scale(1.2); }
   .rubrique { border-top: 3px solid var(--vert); box-shadow: inset 0 4px 0 -3px var(--vert); margin-bottom: 20px; scroll-margin-top: 150px; }
   .rubrique summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0 14px; cursor: pointer; list-style: none; }
   .rubrique summary::-webkit-details-marker { display: none; }
   .rubrique summary h3 { font-size: clamp(28px, 3vw, 42px); }
-  .rubrique__nb { font-size: 14px; color: var(--doux); white-space: nowrap; }
   .rubrique summary::after { content: ''; width: 12px; height: 12px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s; flex: none; align-self: center; }
   .rubrique[open] summary::after { transform: rotate(225deg); }
-  .plats { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-  .plats li { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding: 12px 0; border-bottom: 1px solid rgb(46 87 53 / .2); break-inside: avoid; }
+  .plats { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  .plats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-content: start; padding: 12px 0; border-bottom: 1px solid rgb(46 87 53 / .2); break-inside: avoid; }
   .plat__nom { font-weight: 700; }
-  .plat__prix { color: var(--cognac); font-weight: 700; white-space: nowrap; text-align: right; }
+  .plat__prix { color: var(--cognac); font-weight: 700; max-width: 13ch; text-align: right; }
   .plat__desc { grid-column: 1 / -1; color: var(--doux); font-size: 15px; }
   @media (max-width: 900px) {
-    .livre__grille { grid-template-columns: 1fr; }
-    .index { top: 104px; z-index: 5; background: var(--papier); margin: 0 calc(var(--marge) * -1); padding: 10px var(--marge); border-bottom: 1px solid rgb(46 87 53 / .25); }
+    .livre__grille { grid-template-columns: minmax(0, 1fr); }
+    .index-col { display: contents; }
+    .filtre { margin-bottom: 8px; }
+    .index ul { padding-left: 10px !important; }
+    .index { position: sticky; top: var(--haut-entete, 66px); z-index: 5; background: var(--papier); margin: 0 calc(var(--marge) * -1); padding: 10px var(--marge); border-bottom: 1px solid rgb(46 87 53 / .25); }
     .index__titre { display: none; }
     .index ul { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: thin; mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 40px; }
     .index a { white-space: nowrap; }
-    .plats { grid-template-columns: 1fr; }
+    .plats { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 640px) { .plat__prix { max-width: 11ch; white-space: normal; } }
+  @media (max-width: 640px) { .plat__prix { max-width: 11ch; white-space: normal; } .plats li { padding: 9px 0; } }
+  /* Prix long : sa propre ligne sous le nom (comme sur l'accueil). */
+  .plats .plat__prix--long { grid-column: 1 / -1; max-width: none; text-align: left; }
 </style>
