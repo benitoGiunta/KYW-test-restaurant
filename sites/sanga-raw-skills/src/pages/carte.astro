@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Bol from '../components/Bol.astro';
+import Damier from '../components/Damier.astro';
+import Colonne from '../components/Colonne.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { Image } from 'astro:assets';
+import chashu from '../assets/photos/02-ramen-chashu-gyoza.jpg';
+import udon from '../assets/photos/01-udon-tempura.jpg';
+import don from '../assets/photos/04-teriyaki-don.jpg';
+import gyoza from '../assets/photos/03-gyoza.jpg';
+import edamame from '../assets/photos/06-edamame.jpg';
+import { carte, plat, prix, prixMin, prixMax, nbPlats, commandePrincipale, bouillons } from '../data/site';
+const vedette = plat('Chashu ramen');
+const photos: Record<string, { src: any; alt: string; pos: string }> = {
+  'Udon tempura scampi': { src: udon, alt: 'Udon aux crevettes tempura dans le bol à damier', pos: '40% 55%' },
+  'Teriyaki-don': { src: don, alt: 'Donburi au poulet teriyaki', pos: '60% 50%' },
+  'Gyoza grillés': { src: gyoza, alt: 'Gyoza grillés et leur sauce', pos: '50% 50%' },
+  'Edamame': { src: edamame, alt: 'Edamame au sel dans un bol blanc', pos: '50% 50%' },
+};
+---
+<Base titre="La carte" page="carte" og="carte" description={`La carte de Sanga : ${nbPlats} plats et boissons, ramen, udon, soba, donburi, de ${prix(prixMin)} à ${prix(prixMax)} le plat.`}>
+  <div class="conteneur carte-tete">
+    <div>
+      <h1>La carte</h1>
+      <p class="chapeau">Ramen, udon et soba, donburi : de {prix(prixMin)} à {prix(prixMax)} le plat. Bouillon au choix pour chaque ramen : {bouillons.join(', ').toLowerCase()}.</p>
+    </div>
+    <Colonne n="02" texte="la carte" />
+  </div>
+  <nav class="rubriques-nav" aria-label="Rubriques de la carte">
+    <ul>{carte.map((c) => <li><a href={`#${c.id}`}>{c.categorie}</a></li>)}</ul>
+  </nav>
+
+  <section class="section fond-cobalt" aria-labelledby="t-vedette">
+    <div class="conteneur vedette">
+      <Bol src={chashu} alt="Chashu ramen et gyoza sur table en bois, louche en bois" widths={[360, 480, 720]} sizes="(max-width: 800px) 86vw, 480px" pos="50% 60%" priorite />
+      <div class="vedette__texte">
+        <p class="etiquette">Le ramen de la maison</p>
+        <h2 id="t-vedette">{vedette.nom}</h2>
+        <p class="chapeau">{vedette.description}</p>
+        <p>Bouillon au choix : {bouillons.join(', ').toLowerCase()}.</p>
+        <p class="vedette__prix">{prix(vedette.prix)}</p>
+      </div>
+    </div>
+  </section>
+  <Damier sens="porcelaine" />
+
+  <section class="fond-porcelaine" aria-label="Toute la carte">
+    <div class="grille-cases">
+      {carte.map((c) => (
+        <section class="rubrique" id={c.id} aria-labelledby={`t-${c.id}`}>
+          <div class="rubrique__tete">
+            <h2 id={`t-${c.id}`} style="font-size:var(--t-h3)">{c.categorie}</h2>
+            <span class="rubrique__compte">{c.plats.length} choix</span>
+          </div>
+          {c.categorie === 'Ramen' && <p class="note-bouillon">Tous les ramen : bouillon miso, shio ou shoyu, au choix.</p>}
+          <ul class="plats">
+            {c.plats.map((p) => photos[p.nom] ? (
+              <li class="plat plat--photo">
+                <Image src={photos[p.nom].src} alt={photos[p.nom].alt} widths={[112, 224]} sizes="112px" format="webp" class="plat__vignette" style={`object-position:${photos[p.nom].pos}`} />
+                <span class="plat__nom">{p.nom}</span><span class="plat__prix">{prix(p.prix)}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ) : (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span><span class="plat__prix">{prix(p.prix)}</span>
+                {p.nom === vedette.nom
+                  ? <span class="plat__desc"><a class="lien" href="#t-vedette">En vedette, en haut de la carte</a></span>
+                  : p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section fond-cobalt" aria-labelledby="t-appel">
+    <div class="conteneur appel">
+      <h2 id="t-appel">Votre bol choisi&nbsp;? Commandez-le en ligne.</h2>
+      <div class="appel__actions">
+        <LienExterne href={commandePrincipale.url} class="bouton">{commandePrincipale.court}</LienExterne>
+      </div>
+    </div>
+  </section>
+</Base>
