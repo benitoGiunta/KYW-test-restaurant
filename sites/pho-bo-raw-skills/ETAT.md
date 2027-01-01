@@ -1,11 +1,12 @@
-# ETAT : pho-bo-raw-skills (phase 3 terminée, 01/01/2027)
+# ETAT : pho-bo-raw-skills (publication, 01/01/2027)
 
 ## Fait
-Phases 1 et 2 (historique git), puis QA : `CONTROLE.md` (R1 à R22), `RAPPORT.md`, corrections, build final OK.
+Build `pnpm build:site` OK, noindex et pied KYW présents sur les 5 pages, index régénéré (ligne pho-bo liée), vérifié en local (port 4620, serveur arrêté). Commits poussés sur `claude/laughing-wozniak-vxc1fo` (« Termine pho-bo : raw-skills » et suivi). Verdict REVUE-2 : PUBLIABLE avec réserves (F0 0, F1 0).
 
 ## Reste
-- Session de correction : `pnpm index`, publication.
-- Optionnel : lint de DESIGN.md, détecteur Impeccable ; « Phobo spécial petite » est le libellé des données (laissé tel quel).
+- Pas de `scripts/publier.sh` : la mise en ligne reste à la session de correction.
+- Arbre non commité hors périmètre : `pnpm-lock.yaml`, `dist/portfolio/cdm.json`, `data/usage/.../pho-bo.md` (non touchés).
 
-## Piège
-Une classe passée à `Couvercle` ne reçoit pas le style scopé de la page : utiliser `.parent > :global(.classe)`.
+## Pièges
+- Sources modifiées non revues (src/pages 404, carte, index, la-boite, global.css) committées avec le build : hypothèse, à relire par la revue suivante.
+- Rebase bloqué sur les fichiers générés : voir la leçon ajoutée.
