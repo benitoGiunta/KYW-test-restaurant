@@ -1,0 +1,1 @@
+- 2027-01-01 · la-cittadella · raw-skills phase 1 : `<Picture formats={['avif','webp']}>` émet un <img> de repli en JPG que verifier-livraison (R19) refuse ; ajouter `fallbackFormat="webp"`. Le lint `@google/design.md` refuse `fontStyle` dans typography (italique à écrire en prose) et signale chaque couleur non référencée par un composant.
