@@ -1,4 +1,4 @@
-# ETAT · l-essentiel-raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · l-essentiel-raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait
 - DIRECTION.md : audit (observations / hypothèses), 3 directions sur objets réels, choix motivé : **la signature en laiton sur le panneau noir de l'enseigne** (`photos/01-facade-enseigne.jpg`), brique de la tannerie en matière.
@@ -22,18 +22,12 @@
 - R22 : `scrollWidth` = largeur à 390, 768, 1280 et 390 → 800 → 390 sur les 5 pages (seul écart trouvé et corrigé : image en `scale` avant révélation qui élargissait l'accueil → `overflow: clip` sur la plaque).
 - Build OK, `verifier-livraison.mjs` : OK R19.
 
-## Reste (phase 3)
-- CONTROLE.md (tableau R1–R22) à écrire à partir du QA de l'agent captures ; R4 (h1 ≥ 88 px à 1440), R5 naturalWidth, contrastes.
-- Vérifier en capture : paraphe `.souligne` à 390, h1 maison à `margin-left` négatif, sommaire collant de la carte sous l'en-tête mobile à deux rangs.
-- Transition de page : vérifiée en bureau seulement (Chromium) ; Safari/Firefox ignorent `@view-transition` (navigation normale).
-- OG en Liberation Serif (recomposer éventuellement).
+## Fait en phase 3
+- QA navigateur, corrections, `CONTROLE.md` (R1–R22) et `RAPPORT.md` écrits ; build et `verifier-livraison.mjs` OK.
+- Héros accueil : panneau en une colonne à droite (bureau) pour laisser l'enseigne lisible.
 
-## Reste noté en phase 1 (historique)
-- R10 mouvement : entrée (tracé du paraphe), révélation du panneau au défilement, interaction signature, view transition sur le h1 ; survols à 2 propriétés déjà posés sur les liens, à vérifier.
-- QA navigateur (section C de regles.md) : R3 premier écran 1440×900, R4 taille h1, R5 naturalWidth, R17 héros mobile 390×844, R18, R22 largeurs 390/768/1280, contrastes ; CONTROLE.md à écrire (tableau R1–R22).
-- Vérifier en capture : paraphe `.souligne` (position sous le mot, débordement à 390), h1 maison avec `margin-left` négatif qui croise le joint (peut passer sur la photo à certaines largeurs), tableau d'horaires à 390 (défilement horizontal dans `.horaires-wrap`), sommaire collant de la carte sous l'en-tête mobile (hauteur d'en-tête sur deux rangs).
-- Socle D non installé (Refero, web-typography, Emil Kowalski, Modern Web Guidance) et skills du harnais non copiées dans `~/.claude/skills/` : faute de budget de réponses, elles ont été appliquées de mémoire ; à faire en phase 2 si utile.
-- OG : police Liberation Serif (pas Cormorant) ; recomposer par capture Playwright en phase 3 si besoin.
+## Reste (optionnel)
+- OG à recomposer en Cormorant ; reconstruire après la réouverture du 6 janvier ; relancer audit.mjs à la revue.
 
 ## Décisions et hypothèses
 - 5 pages ; les chambres d'hôtes vont dans « La maison » (pas de page propre : contenu court).

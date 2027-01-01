@@ -71,7 +71,8 @@ Classement par qualité puis emplacement. Affichage maximal = largeur source / 1
 | 03-salle-brique-chaises (1601 portrait) | 4 | 1067 px | accueil, plaque photo à côté des plats |
 | 07-salle-table-ronde (1601 portrait) | 4 | 1067 px | héros carte (portrait dans la plaque droite du panneau) |
 | 09 à 13 plats (≈1490 bandeaux) | 4 | 993 px | carte, un bandeau par rubrique ; traitement commun : recadrage serré, légère désaturation (filter: saturate(.9) contrast(1.05)) |
-| 08-table-dressee (1417) | 4 | 945 px | infos, bandeau réservation |
+| 08-table-dressee (1417) | 4 | 945 px | écartée en QA : un bandeau plein écran à 1440 l'agrandissait (R5) |
+| 02-salle-rideaux (2400) | — | 1600 px | aussi en bandeau de la page infos |
 | 16-chambre-bois-ancien (1500) | 3 | 1000 px | maison, chambres (petit format) |
 | 18-maison-hotes-jardin (700) | 4 | 466 px | maison, chambres |
 | 14, 15, 17, 19, 20 | 3 | — | **écartées** : doublons de chambres en 430 px de haut, qualité 3 ; 20 montre un bon cadeau que donnees.json ne prouve pas |
