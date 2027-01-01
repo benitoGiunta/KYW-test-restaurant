@@ -24,8 +24,8 @@ R11 : 75 lignes (> 60) → sélection illustrée en tête, index collant (mobile
 | # | Section | Forme | Motif | Fond |
 |---|---|---|---|---|
 | 1 | Ouverture : h1 + histoire (pied du pont du Luxembourg) + salle vitrée | casier-baie | C | ivoire |
-| 2 | Quatre espaces | salle, terrasse chauffée, bar, cave : casier + étiquette + phrase | O11 alterné (rayonnage 2×2 décalé) | nuit |
-| 3 | Mur des niches | hibou et machine à écrire, niches entières (l'objet directeur) | M (exclusive) | chêne |
+| 2 | Trois espaces | terrasse chauffée, bar, cave : casier + étiquette + phrase | O11 alterné (rayonnage 2×2 décalé) | nuit |
+| 3 | Mur des niches | titre dans une niche, machine à écrire et hibou, niches entières (l'objet directeur), pleine largeur | M (exclusive) | chêne |
 | 4 | La cuisine | Martin et Rémy (depuis juillet 2026), fait maison (croquettes, fondus, mayonnaise, frites à la graisse de bœuf) | C | ivoire |
 | 5 | Appel de fin | voir la carte | A | nuit |
 

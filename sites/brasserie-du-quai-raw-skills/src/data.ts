@@ -19,7 +19,7 @@ export const histoire = d.histoire.split(' (site actuel).')[0].replace(/, grande
 export const reprise = /départ à la retraite du chef de longue date/.test(d.histoire) ? 'après le départ à la retraite du chef de longue date' : null;
 
 // Heures « 12:00-14:30 » → « 12 h – 14 h 30 »
-const h = (t: string) => t.replace(/^0/, '').replace(/:00$/, ' h').replace(':', ' h ');
+const h = (t: string) => t.replace(/^0/, '').replace(/:00$/, '\u00a0h').replace(':', '\u00a0h\u00a0');
 const plage = (p: string) => p.split(',').map((s) => s.trim().split('-').map(h).join(' à ')).join(' et de ');
 export const saisons = [
   { id: 'hiver', label: 'De novembre à avril', services: plage(d.horaires.novembre_a_avril), mois: [10, 11, 0, 1, 2, 3] },
@@ -49,7 +49,7 @@ const ligne = (p: { nom: string; description: string | null; prix: string | null
   if (precision) precision = precision.replace(/(\d+),(\d\d) €/g, (_, a, b) => (b === '00' ? a : `${a},${b}`) + '\u00a0€');
   return { nom: p.nom.replace(/\s+/g, ' ').replace(/’/g, '\u2019'), precision, prix };
 };
-const titreFamille = (c: string) => c.replace(/\s*\(relevé[^)]*\)/, '').replace(/^Les plats : /, 'Plats : ');
+const titreFamille = (c: string) => c.replace(/\s*\(relevé[^)]*\)/, '').replace(/^Les plats : /, 'Plats : ').replace(/ :/g, '\u00a0:');
 const idFamille = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const familles = d.carte.map((c: any) => ({
   id: idFamille(titreFamille(c.categorie)),

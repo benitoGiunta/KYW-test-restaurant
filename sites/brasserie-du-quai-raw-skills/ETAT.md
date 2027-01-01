@@ -1,4 +1,4 @@
-# ETAT · brasserie-du-quai-raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · brasserie-du-quai-raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait (phase 1)
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (casier du bar, baie vitrée, plateau de l'écailler), choix « le casier » (`11-bar.jpg`, `16-deco-machine-a-ecrire.jpg`) sur critères écrits.
@@ -22,16 +22,15 @@
 - R21 : 0 glyphe d'icône dans dist/ (compté en Python ; un `grep` sans locale UTF-8 donne de faux positifs sur € et ·).
 - Build OK, `verifier-livraison.mjs` OK (polices 55,1 Ko).
 
-## Reste (phase 3)
-- QA navigateur complète par l'agent « captures » : R3 vides du premier écran, R20 relecture composant par composant, contraste des étiquettes laiton, chevauchement du h1 sur le casier photo.
-- `CONTROLE.md` (tableau R1–R22) et relecture R20.
-- Transition de page : vérifiée accueil → carte (pagereveal.viewTransition = true, 4 images) ; la photo de tête passe au-dessus du contenu pendant ~300 ms (opaque, pas de texte superposé) ; à regarder sur maison ↔ infos.
-- Socle D : seul Emil Kowalski téléchargé (emil-design-eng, choreograph lus) ; Refero, design.md lint, web-typography, Modern Web Guidance non faits.
-- Plan d'accès stylisé (infos) : positions illustratives à vérifier ou simplifier.
+## Fait (phase 3)
+- QA R1 à R22 (`CONTROLE.md`), relecture R20 et corrections (`RAPPORT.md`). Build final et vérificateur OK.
+
+## Reste
+- Rien de bloquant. Points connus dans `RAPPORT.md` (plan d'accès illustratif, titre et meta longs, Socle D partiel).
 
 ## Décisions et hypothèses
 - Photos : héros accueil 05 (terrasse Meuse), maison 07 (salle vitrée), carte 02 (tartare), infos 06 (terrasse portrait) : un héros différent par page. 03-plat-viande non utilisé (plat non identifiable sur la carte) ; les trois classiques de l'accueil montrent seulement la sole en photo, croquettes et vol-au-vent en casiers texte.
-- Plan d'accès stylisé : positions relatives du pont, de la rue et de la brasserie illustratives (aucune donnée de plan) ; à vérifier ou simplifier en phase 3.
+- Plan d'accès stylisé : positions relatives du pont, de la rue et de la brasserie illustratives (aucune donnée de plan) ; gardé tel quel, signalé dans RAPPORT.md.
 - Avis : seuls les chiffres publiés (Google 4,3 / 1 832 ; Resto.be 9,3/10 / 2 752) ; paraphrases Tripadvisor et Gault&Millau (non confirmé) écartées ; propriétaires (non confirmés) omis.
 - Fêtes 2026-2027 (passées) et carte à emporter : non affichées.
 - Horaires : identiques tous les jours → phrase ; saison courante marquée « En ce moment » selon le mois de build (R14).
