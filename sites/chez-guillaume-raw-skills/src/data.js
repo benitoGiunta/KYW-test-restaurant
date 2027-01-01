@@ -39,7 +39,7 @@ export const horairesLigne = horaires.map((h) => `${h.jours.replace(/^du /, 'Du 
 const m = d.menus;
 export const menu3 = { nom: '3 services', prix: m[0].prix };
 export const menu4 = { nom: '4 services', prix: m[1].prix };
-export const brunch = { prix: '35 €', enfant: '15 € pour les moins de 12 ans', heures: '11 h 30 – 14 h', buffet: m[2].description.split(', ') };
+export const brunch = { prix: '35 €', enfant: '15 € pour les moins de 12 ans', heures: '11 h 30 à 14 h', buffet: m[2].description.split(' ; ') };
 export const lundi = { nom: 'Croque-monsieur et boisson', prix: m[3].prix, note: m[3].description };
 export const ticketDimanche = { prix: m[4].prix, heure: '15 h' };
 

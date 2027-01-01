@@ -163,3 +163,10 @@ Retenus (4) :
 - O8 Horaires en image : deux plages seulement (lun.–sam. / dim.), une phrase suffit.
 - O11 Une section par espace : une seule salle, photographiée sous deux angles.
 - O12 Index de carte : carte de 8 lignes.
+
+## Révision passe 1 (01/01/2027)
+
+- Sous 60rem, semaine et presse : listes verticales avec une lampe par ligne (la rampe ne disparaît plus sans équivalent).
+- Les sept lampes sont allumées : lundi et mardi ne sont pas des jours fermés.
+- Plan stylisé remplacé par un panneau adresse et repère (pas de géométrie de rues inventée).
+- Vignettes café et humoristes retirées ; fondu du héros raccourci.

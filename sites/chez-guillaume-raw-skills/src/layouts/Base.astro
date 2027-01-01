@@ -1,4 +1,6 @@
 ---
+import donnees from '../donnees.json';
+const horaires = donnees.horaires;
 import { existsSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
@@ -14,7 +16,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
 
-// R19 : livraison bloquante, le build échoue s'il manque un élément.
+// R19 : livraison bloquante, le build échoue s’il manque un élément.
 const racines = [join(process.cwd(), 'sites/chez-guillaume-raw-skills'), process.cwd()];
 const racine = racines.find((r) => existsSync(join(r, 'public/og')));
 if (!racine) throw new Error('R19 : dossier public/og introuvable');
@@ -27,10 +29,12 @@ if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 
 if (!titre || !description) manque.push('titre ou description');
 if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
 
-// JSON-LD : seulement des champs sûrs de donnees.json (horaires non publiés : contradictions notées au dossier).
+// JSON-LD : champs de donnees.json ; les horaires sont ceux affichés sur le site (FAQ du client).
+const jourEN = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href,
   telephone: '+32 ' + tel.replace(/^0/, ''), email, servesCuisine: 'Brasserie', acceptsReservations: billetterie,
+  openingHoursSpecification: Object.entries(horaires).filter(([, v]) => v).map(([j, v]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/' + jourEN[j], opens: v.split('-')[0], closes: v.split('-')[1] })),
   hasMenu: new URL(`${base}carte/`, Astro.site).href,
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
