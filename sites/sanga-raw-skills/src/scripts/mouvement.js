@@ -31,7 +31,7 @@ if (choix && boutons.length) {
     if (actif) { choix.textContent = texteInitial; return; }
     b.setAttribute('aria-pressed', 'true');
     const nom = b.dataset.bouillon;
-    choix.textContent = `Bouillon ${nom} : à demander avec chacun des trois ramen ci-dessous.`;
+    choix.textContent = `Bouillon ${nom}, au choix pour les cinq ramen.`;
   }));
 }
 
@@ -66,4 +66,9 @@ if (liensRubriques.length && 'IntersectionObserver' in window) {
     }
   }, { rootMargin: '-35% 0px -55% 0px' });
   parId.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  // De retour au-dessus de la première rubrique, aucune n'est « en cours ».
+  const premiere = document.getElementById(parId.keys().next().value);
+  if (premiere) addEventListener('scroll', () => {
+    if (premiere.getBoundingClientRect().top > innerHeight * 0.45) liensRubriques.forEach((a) => a.removeAttribute('aria-current'));
+  }, { passive: true });
 }

@@ -85,9 +85,9 @@ Contrastes : soja sur porcelaine 16,4:1 ; porcelaine sur cobalt 12,3:1 ; bouillo
 | Composant | Forme | Pages |
 |---|---|---|
 | **Damier** (`Damier.astro`) | Bande de cases cobalt / porcelaine (conic-gradient), 2 rangs, aux changements de fond. | accueil, carte, esprit, infos, 404 |
-| **Bol** (`Bol.astro`) | Photo recadrée en cercle, anneau de damier autour (le bord du bol vu de dessus). | accueil (héros 05), carte (vedette 02), esprit (héros 03), 404 |
+| **Bol** (`Bol.astro`) | Photo recadrée en cercle, anneau de damier autour (le bord du bol vu de dessus). | accueil (héros 02), carte (vedette 02), esprit (héros 03), 404 |
 | **Case** | Bloc carré de la trame, fond porcelaine ou cobalt alterné en damier ; loge un plat, une famille, un jour. | accueil (trois bouillons), carte (toutes les rubriques), esprit (familles), infos (horaires) |
-| **Colonne** | Étiquette verticale (writing-mode vertical-rl), comme « sanga » dans le logo, qui numérote les sections. | toutes les pages |
+| **Colonne** | Étiquette verticale (writing-mode vertical-rl), comme « sanga » dans le logo, sans numéro (révision 1 : la suite n'avait pas de sens page par page). | toutes les pages |
 
 ## Photos (design-imagery-photography, R5 à R7)
 Classement (qualité, largeur) : 05 (4, 1980 px) > 03 (4, 1024) > 04 (4, 1024) > 02 (3, 720) > 01 (3, 720) > 06 (3, 600).
@@ -154,3 +154,8 @@ Jetons : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées, UI), `--ease-in
 | Survols | Tous les liens | nav et index de carte : fond + rayon + couleur ; boutons : rayon + fond + `scale(.97)` à l'appui ; liens texte : décalage + épaisseur du soulignement ; logo : rotation + saturation ; numéro : interlettrage + couleur ; pied : couleur + décalage. Pied KYW intact. |
 | CTA unique par écran (R16) | En-tête | « Commander » de l'en-tête s'efface (opacité + translation, 160 ms) tant qu'un bouton principal de la page est visible ; en mobile, l'en-tête collant porte le CTA de commande. |
 Reduced motion : pas de classe `motion`, `@view-transition` hors media `no-preference`, et règle globale `animation/transition: none`.
+
+## Révision 1
+- Héros accueil : photo 02 (cuisine du lieu) au lieu de la 05 (aspect banque d'images, nappe blanche, bols coupés) ; le bol est borné à la hauteur utile. La 02 sert aussi à la vedette Chashu de la carte : entorse assumée à « une photo en héros par page » (R5, R6).
+- Colonnes sans numéros. Sur mobile, l'en-tête de la carte n'est plus collant : seule la barre des rubriques le reste.
+- Infos : bloc Livraison et paiement (dossier § Pratique).

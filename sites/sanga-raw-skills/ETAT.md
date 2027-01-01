@@ -1,4 +1,4 @@
-# Sanga · raw-skills · ETAT (fin de phase 2 sur 3)
+# Sanga · raw-skills · ETAT (fin de phase 3 sur 3)
 
 ## Fait en phase 1
 - Direction (`DIRECTION.md`), objet directeur : le **bol à damier bleu cobalt** (`photos/01-udon-tempura.jpg`). Système `DESIGN.md` (Damier, Bol, Case, Colonne), `PLAN-SECTIONS.md`, 5 pages (accueil, carte, esprit, infos, 404), livraison R19, polices 33,6 Ko.
@@ -19,11 +19,12 @@
 - **Reliquats phase 1** : horaires mobiles regroupés par jour (liste de 7 jours, tableau caché sous 800 px, « Lundi · Fermé » une fois) ; carte : la ligne Chashu ramen de la rubrique Ramen renvoie à la vedette au lieu de répéter la description (R15).
 - Build OK (`scripts/q.sh sanga-raw-skills-build node scripts/build-site.mjs sites/sanga-raw-skills`) ; `node sites/sanga-raw-skills/verifier-livraison.mjs` (depuis la racine du dépôt) : OK R19. Contrôle Playwright ciblé : scrollWidth = largeur sur les 5 pages à 390 et 1440, 0 erreur console, tous les damiers et bols révélés après défilement.
 
-## Reste (phase 3)
-- `CONTROLE.md` (tableau R1 à R22 avec preuves) et relecture R20 sur les captures de l'agent « captures » (1440 et 390, R22 à 768 et 1280).
-- Vérifier sur capture le survol des liens par `shoot.mjs` (`hover.noHoverChange`, `colorOnly`) et la 404 ouverte directement (`/sanga/raw-skills/404.html`).
-- Infos : h1 à 86 px (le numéro domine, voulu) ; R4 ne vise que l'accueil.
-- Optionnel : Refero, web-typography et Modern Web Guidance du socle D non consultés (non bloquants pour la phase 2).
+## Fait en phase 3
+- QA R1 à R22 (`CONTROLE.md`), corrections vérifiées par capture, `RAPPORT.md`, build final OK.
+- Horaires affichés en « de 12 h à 14 h » (sans tiret).
+
+## Reste
+- Réserves de `RAPPORT.md` seulement.
 
 ## Décisions et hypothèses
 - Action principale « Commander en ligne » (sanganamur.be) : `reservation` est null. Takeaway.com second canal. Téléphone en grand sur infos seulement.

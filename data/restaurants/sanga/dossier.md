@@ -66,11 +66,11 @@ Catégories « Menu » et « Bento » : vides sur le site. Pas de menu du jour n
 - Horaires : lundi fermé ; mardi à dimanche 12:00-14:00 et 18:00-22:00 (site).
 - Livraison : 5000, 5004, 5002, 5003, 5001 dès 25 € ; 5100, 5020 dès 35 € ; livraison gratuite ; rayon de 6 km dès 35 € (site). Commande à emporter et en ligne (Order & Eat ; sangaramennamur.be via Takeaway.com).
 - Paiement : Bancontact, Maestro, MasterCard, Visa, cash à la livraison (site).
-- Salle : petite, réservation conseillée selon un résumé en ligne (wanderboat, à confirmer). Capacité, parking, privatisation : inconnu.
+- Salle : petite, réservation conseillée selon un résumé en ligne (wanderboat, à confirmer). Jusqu'à 30 personnes (Wanderlog, à confirmer) ; terrasse mentionnée par Rankeat (fiche générée par IA, à confirmer). Parking, privatisation : inconnu.
 
 ## Réputation
 - Google : 4,6/5 sur 892 avis (Rankeat 04/03/2026, repris de data/restaurants.json, non revérifié).
-- Takeaway.com : 4,5/5 sur 70 avis (sangaramennamur.be/review). Menuweb : 4,4/5 sur 916 avis (WebSearch, à confirmer). Tripadvisor : inaccessible (fiche existante, d10766012).
+- Takeaway.com : 4,5/5 sur 70 avis (sangaramennamur.be/review). Menuweb : 4,4/5 sur 916 avis (WebSearch, à confirmer). Tripadvisor : 4,4/5 sur 121 avis (Wanderlog, agrégateur non daté, à confirmer ; fiche d10766012 non consultée). Wanderlog donne aussi Google 4,6 sur 945 avis (à confirmer).
 - Extraits (voir donnees.json) : « Un vrai régal ! Autant a emporter que sur place ! » (Takeaway, 01/11/2026) ; « délicieux, mais un peu onéreux » (18/08/2026) ; « Excellent et délai respecté. Juste du réchauffer un peu les gyosa » (16/08/2026) ; « incroyable » (13/08/2026) ; « ce fut vraiment une bonne surprise! » (blog, 2018).
 - Réserves récurrentes (résumé WebSearch, paraphrase, à confirmer) : décoration spartiate, bruit, attente aux heures de pointe.
 
@@ -81,13 +81,15 @@ Facebook, Instagram, TikTok : non trouvés, abonnés inconnus.
 Aucun article ni récompense trouvé.
 
 ## Concurrence
-Non recherchée dans ce passage (budget sobriété) : inconnu.
+- Yummy Ramen, rue de Bruxelles 26 : menus ramen à 15,80 €, Google 4,4/5 sur 266 avis (Rankeat, consulté le 01/01/2027, à confirmer).
+- Kaiju Ramen : décor néon « kaiju », Google 4,7/5 sur 229 avis ; une fiche Rankeat le dit fermé (à confirmer).
+- Yayami : sushi bar, cuisine japonaise (classement Rankeat Namur).
 
 ## Ce qui manque
 - Histoire, date d'ouverture, équipe : inconnus
 - E-mail professionnel : Un Gmail apparaît sur le site (personnel, non repris)
 - Facebook, Instagram, TikTok : non trouvés
-- TripAdvisor note/nombre : inaccessible (403)
+- TripAdvisor : chiffre tiré d'un agrégateur, à confirmer
 - Note Google 4,6/892 reprise de data/restaurants.json (Rankeat 04/03/2026), non revérifiée
 - Pas de photo de salle ni de façade ; 4 photos de plats exploitables, 1 logo minuscule
 - Menus Bento et Menu (catégories vides sur le site)
@@ -105,3 +107,6 @@ Non recherchée dans ce passage (budget sobriété) : inconnu.
 9. Le restaurant est fermé le lundi et ouvert midi et soir du mardi au dimanche (site).
 10. La livraison est gratuite à Namur dès 25 € en 5000 (site).
 Trous à combler avec données fictives marquées « illustratif » : histoire, équipe, photos de salle et de façade, réseaux sociaux, presse, capacité.
+
+## Vérification du 01/01/2027
+Site en ligne consulté : horaires inchangés, 33 prix sur 33 identiques à donnees.json ; dimensions des 7 photos conformes à index.json. Une image de saké du site (150 x 150) est écartée (original refusé, 403) ; bg.jpg est une texture. Le dépôt ne contient pas page.html ni site-actuel/pages/ cités plus haut.

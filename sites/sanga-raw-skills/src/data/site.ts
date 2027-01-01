@@ -41,7 +41,7 @@ export const horaires = jours.map((j) => {
 });
 export const joursOuverts = horaires.filter((j) => !j.ferme);
 const s0 = joursOuverts[0]?.services ?? [];
-export const horairesLigne = `Du mardi au dimanche, ${s0.map((s) => `${s.de}–${s.a}`).join(' et ')}. Fermé le lundi.`;
+export const horairesLigne = `Du mardi au dimanche, ${s0.map((s) => `de\u00a0${s.de} à\u00a0${s.a}`).join(' et ')}. Fermé le lundi.`;
 
 // Carte normalisée (casse, œ, mentions « taste » retirées : le choix du bouillon est dit une fois).
 const propre = (t: string | null) =>
@@ -51,6 +51,7 @@ const propre = (t: string | null) =>
         .replace(/Goût du ramen au choix ?/i, '')
         .replace(/Bouillon au choix : Miso taste, Shio taste, Shoyu taste\.?/i, '')
         .replace(/\bdu salade\b/g, 'de la salade')
+        .replace(/\bde unagi\b/g, 'd’unagi')
         .replace(/poulet frits de la viande/, 'poulet frit')
         .replace(/oignons vert\b/, 'oignons verts')
         .replace(/\bBoeuf\b/, 'Bœuf')
@@ -58,6 +59,7 @@ const propre = (t: string | null) =>
         .trim()
         .replace(/\s+\.$/, '.')
         .replace(/^\.$/, '')
+        .replace(/([^.!?])$/, '$1.')
     : '';
 export type Plat = { nom: string; prix: number; description: string; bouillon: boolean; id: string };
 const slug = (t: string) =>
