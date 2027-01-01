@@ -24,16 +24,24 @@ Voir donnees.json (6 catégories : entrées 9,90 à 13,90 € ; salades 12,90 à
 - E-mail : brasserie.entrenous@outlook.fr (site et restaurants.json).
 
 ## Réputation
-- Google : 4,4/5 sur 301 avis (Rankeat). TripAdvisor, TheFork : non consultables. Extraits d'avis : aucun cité (Wanderlog résume terrasse agréable, service attentif, plats bien préparés, paraphrase non datée).
+- Google : 4,4/5 sur 301 avis (Rankeat). Tripadvisor : 4,2/5 sur 43 avis selon Wanderlog (01/01/2027, à confirmer) ; TheFork : non consultable. Extraits d'avis : aucun cité (Wanderlog résume terrasse agréable, service attentif, plats bien préparés, paraphrase non datée).
 
 ## Réseaux
 - Facebook : Brasserie-Entre-nous-1411828805747762 ; Instagram : brasserie_entre_nous (liens du site). Abonnés et dates de posts : inconnus.
+
+## Vérification du 01/01/2027
+- Carte relue sur les 6 vignettes : conforme. Tagliatelles pesto-roquette sans prix sur l'image ; entrecôte irlandaise 23,00 € ; penne Tartufatta : scampis, tomates cerises, copeaux de parmesan.
+- Wanderlog donne une troisième adresse (Passage de la Gare) et des horaires proches du site (à confirmer).
+- Facebook (page de connexion) et Instagram (429) : aucune photo ni abonné récupérables.
 
 ## Presse
 - Aucune trouvée.
 
 ## Concurrence
-- Non étudiée en profondeur (budget sobriété) : inconnu.
+- Adresses namuroises du même segment (WebSearch, 01/01/2027 ; positionnement non vérifié sur place) :
+- Bistro Belgo Belge, rue Saint-Joseph : boulettes en spécialité (Mapstr).
+- Brasserie François : brasserie, bar et terrasse (Mapstr).
+- Brasserie du Quai, rue du Quai : croquettes aux crevettes, vol-au-vent, terrasse (Guide Michelin, Namur Tourisme).
 
 ## Ce qui manque
 Voir `manques` de donnees.json.
