@@ -147,7 +147,7 @@ menu unique.
   subliment ainsi des cerises noires et griottes en les associant à un crumble de cacao et de la glace vanille au lait
   cru. Un restaurant décontracté qui swingue sur tous les plans. Le plaisir déborde de l'assiette ! »
   (https://guide.michelin.com/fr/fr/namur/namur/restaurant/les-potes-au-feu)
-- Google : note et nombre inconnus (Google Maps non lisible depuis la session). TripAdvisor : 403. TheFork : 403.
+- Google : 4,8/5 pour 212 avis (Rankeat, 22/08/2025, à confirmer ; Google Maps non lisible). TripAdvisor : 403. TheFork : 403.
   Gault&Millau : 503 / certificat expiré. Restaurant Guru : 503.
 - Les « 11 avis 5/5 » affichés sur le site concernent l'agence E-net Business (textes sur des devis et des projets web),
   **ne pas les réutiliser** comme avis clients du restaurant.
@@ -176,7 +176,7 @@ menu unique.
 
 ## Ce qui manque
 
-- Avis Google (note, nombre, extraits), TripAdvisor, TheFork : aucun accès.
+- Avis Google : note 4,8/5 (212 avis) via Rankeat seulement (à confirmer), aucun extrait ; TripAdvisor, TheFork : aucun accès.
 - Abonnés et activité Facebook/Instagram ; photos récentes des réseaux.
 - Adresse e-mail, nombre de couverts, terrasse, parking, accessibilité.
 - Carte des boissons / vins ; composition du lunch et de la formule midi ; menus de fêtes.
@@ -200,7 +200,7 @@ Phrases vraies et réutilisables telles quelles :
 9. Le samedi, le restaurant se privatise : mariages, événements, ou chef à domicile.
 10. Avenue de la Plante 4, au bord de la Meuse, à Namur — réservation en ligne via Zenchef ou au +32 (0)81 64 04 44 ; bons cadeaux de 50 à 150 €.
 
-Trous à combler avec des données fictives marquées « illustratif » : note Google et extraits d'avis clients, nombre
+Trous à combler avec des données fictives marquées « illustratif » : extraits d'avis clients (note Google : 4,8/212 via Rankeat, à confirmer), nombre
 d'abonnés Instagram/Facebook, e-mail de contact, nombre de couverts, carte des vins/cocktails, composition du lunch,
 menus de fêtes, parking.
 

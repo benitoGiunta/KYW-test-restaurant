@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Marli from '../components/Marli.astro';
+import Trait from '../components/Trait.astro';
+import Service from '../components/Service.astro';
+import Reserver from '../components/Reserver.astro';
+import Externe from '../components/Externe.astro';
+import Fleche from '../components/Fleche.astro';
+import { Image } from 'astro:assets';
+import { site, menu, formules } from '../data/site';
+import boeuf from '../assets/25-plat-boeuf-confit-michelin.jpg';
+import stJacques from '../assets/07-plat-saint-jacques-assiette-bleue.jpg';
+import dressage from '../assets/17-cuisine-chefs-dressage.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const services = menu.temps.filter((t) => t.service);
+---
+<Base title="Les Potes au Feu · bistronomie à quatre mains, Namur" description="Bistronomie à quatre mains à Namur : un menu unique de saison en 4 services, servi par les deux chefs. Réservation en ligne." page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__assiette">
+      <Assiette src={boeuf} alt="Bœuf confit, carottes et cromesquis dans l'assiette rouge, vue du dessus" couleur="rouge" prio sizes="(min-width: 900px) 62vw, 118vw" widths={[480, 720, 1000, 1280, 1600]} />
+    </div>
+    <Trait class="scene__trait" />
+    <div class="scene__texte">
+      <p class="etiquette">{site.baseline} · Namur</p>
+      <h1 id="titre-accueil" class="affiche-xl">Bistronomie à quatre mains, à Namur</h1>
+      <p class="scene__chapeau">Un seul menu, quatre services de saison, servis à table par les deux chefs.</p>
+      <div class="scene__actions">
+        <Reserver />
+        <a class="lien-fleche" href={`${base}carte/`}>Voir le menu<Fleche /></a>
+      </div>
+      <p class="scene__distinction"><Externe href={site.michelin.url}>{site.michelin.libelle}</Externe> · sélection</p>
+    </div>
+  </section>
+
+  <section class="rangee fond-creme" aria-labelledby="titre-rangee">
+    <div class="rangee__tete">
+      <h2 id="titre-rangee" class="affiche-l">Le menu des Potes arrive en quatre assiettes</h2>
+      <p>{menu.nom}, {menu.quand} : <strong class="prix">{menu.prix}</strong></p>
+    </div>
+    <ol class="rangee__assiettes">
+      {services.map((t) => (
+        <li class={`rangee__item rangee__item--${t.couleur}`}>
+          {t.couleur === 'bleu' ? (
+            <Assiette src={stJacques} alt="Saint-Jacques snackées dans l'assiette bleue" couleur="bleu" sizes="(min-width: 900px) 22vw, 60vw" widths={[240, 366, 550]} />
+          ) : (
+            <Assiette couleur={t.couleur}><span class="rangee__initiale" aria-hidden="true">{t.nom.charAt(0)}</span></Assiette>
+          )}
+          <Service n={t.service} />
+          <p class="rangee__plat">{t.nom}</p>
+        </li>
+      ))}
+    </ol>
+    <ul class="rangee__formules">
+      {formules.slice(0, 2).map((f) => <li><span>{f.nom}, {f.quand}</span> <strong class="prix">{f.prix}</strong></li>)}
+      <li><a class="lien-fleche" href={`${base}carte/`}>Toute la carte<Fleche /></a></li>
+    </ul>
+  </section>
+
+  <section class="passe fond-lambris" aria-labelledby="titre-passe">
+    <figure class="passe__photo">
+      <Image src={dressage} alt="Les deux chefs concentrés au dressage sous les lampes chauffantes" widths={[480, 760, 1140]} sizes="(min-width: 900px) 52vw, 100vw" format="webp" quality={78} />
+    </figure>
+    <div class="passe__texte">
+      <Service n="En cuisine" />
+      <h2 id="titre-passe" class="affiche-l">Deux potes au passe, puis à votre table</h2>
+      <p>{site.chefs[1]} et {site.chefs[0]} cuisinent à quatre mains un menu unique de saison, fait maison, avec les producteurs du coin. Ils servent eux-mêmes leurs plats et racontent ce qu'il y a dans l'assiette.</p>
+      <a class="lien-fleche" href={`${base}les-potes/`}>L'histoire d'une rencontre<Fleche /></a>
+    </div>
+    <Trait class="passe__trait" />
+  </section>
+
+  <section class="citation fond-ardoise" aria-label="Avis du Guide MICHELIN">
+    <Marli couleur="rouge" cote="gauche" />
+    <blockquote>
+      <p class="affiche-l">« {site.michelin.citation} »</p>
+      <p class="citation__source"><Externe href={site.michelin.url}>{site.michelin.libelle}</Externe></p>
+    </blockquote>
+  </section>
+
+  <section class="fin fond-creme" aria-labelledby="titre-fin">
+    <Assiette couleur="creme" class="fin__assiette"><span class="fin__couverts" aria-hidden="true"></span></Assiette>
+    <div class="fin__texte">
+      <h2 id="titre-fin" class="affiche-m">Une table chez les Potes, le soir en semaine ou le midi du mercredi et du vendredi</h2>
+      <Reserver />
+      <p class="fin__cadeau">Envie d'offrir ? Bons cadeaux de {formules[2].prix}, <a href={`${base}carte/#bons`}>voir les formules</a>.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,2 @@
+- 2027-01-01 recherche-client : les photos reprises du Guide MICHELIN (source tierce, sans filigrane) doivent porter « droits à confirmer » dans usage_conseille ; le prompt ne le prévoit pas.
+- 01/01/2027 (variante-raw-skills, construction-1) : `font.mjs google "Jost" 400,500` télécharge deux fois le même fichier variable (2 × 26,5 Ko, budget R19 dépassé) : ne garder qu'un woff2 déclaré `font-weight: 300 600`. L'export design.md (`export --format css-vars`) doit passer par q.sh (hook) : récupérer les variables dans `.logs/<nom>.log`.
