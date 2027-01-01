@@ -1,0 +1,1 @@
+- 01/01/2027 (raw-skills, construction-1) : le champ `histoire` de donnees.json peut mêler la phrase sûre et des notes de méthode (« synthèse de recherche, à confirmer », « Année d'ouverture : inconnu ») ; ne jamais l'afficher tel quel : garder la phrase sourcée et grep « confirmer|inconnu|synthèse » sur le texte rendu de dist/.

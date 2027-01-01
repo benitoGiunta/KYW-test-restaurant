@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Casier from '../components/Casier.astro';
+import Rayonnage from '../components/Rayonnage.astro';
+import Tablette from '../components/Tablette.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import tartarePhoto from '../assets/photos/02-plat-tartare-saumon.jpg';
+import solePhoto from '../assets/photos/23-service-sole.jpg';
+import huitresPhoto from '../assets/photos/01-huitres.jpg';
+import { nom, familles, tartare, sole, huitres, ecaillerJours, valeurs } from '../data';
+const selection = [
+  { photo: tartarePhoto, alt: 'Tartare de saumon dressé, finition au siphon', ligne: tartare, pos: '50% 60%' },
+  { photo: solePhoto, alt: 'Sole meunière servie en salle', ligne: sole, pos: '50% 60%' },
+  { photo: huitresPhoto, alt: 'Huîtres sur glace pilée', ligne: { nom: huitres[0].nom, precision: huitres[0].precision, prix: null }, pos: '50% 50%' },
+];
+const allergenes = valeurs.find((v: string) => /allerg/i.test(v))!.replace(/^allergènes : /, '');
+---
+<Base titre={`La carte · ${nom}, Namur`} description="La carte de la Brasserie du Quai : entrées, poissons, viandes, banc d'écailler (huîtres, produits de la mer, plateaux) et suggestions de saison, avec leurs prix." page="carte">
+  <section class="section ouverture" aria-labelledby="titre-carte">
+    <div class="conteneur ouverture__grille">
+      <div class="ouverture__tete">
+        <h1 id="titre-carte" class="titre-page">La carte, casier par casier</h1>
+        <p class="chapeau">Cuisine de brasserie selon les produits du marché, banc d'écailler {ecaillerJours}, suggestions de saison.</p>
+      </div>
+      <ul class="selection">
+        {selection.map((s) => (
+          <li>
+            <Casier class="selection__casier">
+              <Photo src={s.photo} alt={s.alt} sizes="(min-width: 861px) 22vw, 80vw" ratio="4 / 5" position={s.pos} prioritaire={s.photo === tartarePhoto} />
+            </Casier>
+            <p class="selection__nom">{s.ligne.nom}</p>
+            {s.ligne.prix && <p class="prix">{s.ligne.prix}</p>}
+            {!s.ligne.prix && s.ligne.precision && <p class="selection__precision">{s.ligne.precision}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <nav class="index sur-nuit" aria-label="Familles de la carte">
+    <Rayonnage as="ul" class="index__rayon">
+      {familles.map((f) => <li><a href={`#${f.id}`}>{f.titre}</a></li>)}
+    </Rayonnage>
+  </nav>
+
+  <section class="section familles" aria-label="La carte complète">
+    <div class="conteneur familles__grille">
+      {familles.map((f, i) => (
+        <details class:list={['famille', { 'famille--ecailler': f.ecailler, 'famille--suggestion': f.suggestion }]} id={f.id} open={i === 0}>
+          <summary>
+            <h2 class="famille__titre">{f.titre}</h2>
+            <span class="famille__compte">{f.lignes.length} {f.lignes.length > 1 ? 'lignes' : 'ligne'}</span>
+          </summary>
+          {f.ecailler && i === familles.findIndex((x) => x.ecailler) && <p class="famille__note"><Etiquette>{ecaillerJours}</Etiquette></p>}
+          {f.suggestion && <p class="famille__note">Suggestions de saison, renouvelées chaque semaine.</p>}
+          <ul class="famille__lignes">
+            {f.lignes.map((l) => (
+              <li class="plat">
+                <span class="plat__nom">{l.nom}</span>
+                {l.prix && <span class="prix">{l.prix}</span>}
+                {l.precision && <span class="plat__precision">{l.precision}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </section>
+  <Tablette />
+
+  <section class="section section--chene fin" aria-labelledby="titre-fin-carte">
+    <div class="conteneur fin__bloc">
+      <h2 id="titre-fin-carte" class="titre-section">Une allergie, une question sur un plat ?</h2>
+      <p class="chapeau">Allergènes : le {allergenes}.</p>
+      <Reserver />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-bottom: 3rem; }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 4vw, 4rem); align-items: end; }
+  .ouverture__tete .chapeau { margin-top: 1.25rem; }
+  .selection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .selection li:nth-child(2) { transform: translateY(-2.5rem); }
+  .selection__casier { margin-bottom: .75rem; }
+  .selection__nom { font: 500 1.25rem/1.2 var(--affiche); margin: 0 0 .25rem; }
+  .selection__precision { font-size: .9375rem; margin: 0; }
+  .selection .prix { margin: 0; color: var(--fauve); }
+  @media (max-width: 860px) {
+    .ouverture__grille { grid-template-columns: 1fr; }
+    .selection { grid-template-columns: repeat(3, minmax(13rem, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+    .selection li { scroll-snap-align: start; }
+    .selection li:nth-child(2) { transform: none; }
+  }
+
+  .index { position: sticky; top: var(--entete); z-index: 20; background: var(--nuit-profond); }
+  .index__rayon { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: thin; margin: 0; list-style: none; }
+  .index__rayon li { display: flex; }
+  .index__rayon li::after { box-shadow: inset 0 10px 12px -8px rgb(0 0 0 / .55); }
+  .index__rayon a { display: block; padding: .7rem 1rem; font: 600 .9375rem/1.2 var(--lecture); letter-spacing: .06em; text-decoration: none; white-space: nowrap; position: relative; z-index: 1; }
+  .index__rayon a:hover { color: var(--chene); text-decoration: underline; text-underline-offset: .3em; }
+  @media (min-width: 1200px) { .index__rayon { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-columns: auto; } .index__rayon a { white-space: normal; } }
+  @media (max-width: 1199px) { .index { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); } }
+
+  .familles__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 5rem); align-items: start; }
+  .famille { break-inside: avoid; border-bottom: 10px solid transparent; border-image: var(--fil) 10; padding: 1.25rem 0 1rem; }
+  .famille--ecailler { grid-column: span 1; }
+  summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding: .25rem 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; width: .7rem; height: .7rem; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); align-self: center; }
+  details[open] summary::after { transform: rotate(-135deg); }
+  .famille__titre { font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2.375rem); }
+  .famille__compte { margin-left: auto; font-size: .9375rem; color: #5b4a35; }
+  .famille__note { margin: .75rem 0 0; font-size: 1rem; }
+  .famille__lignes { margin-top: 1rem; }
+  .plat { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1.5rem; padding: .7rem 0; border-bottom: 1px dashed rgb(21 33 44 / .25); }
+  .plat:last-child { border-bottom: 0; }
+  .plat__nom { font: 500 1.1875rem/1.3 var(--affiche); }
+  .plat__precision { grid-column: 1; font-size: 1rem; color: #3b4651; }
+  .plat .prix { grid-column: 2; grid-row: 1; text-align: right; }
+  @media (max-width: 860px) { .familles__grille { grid-template-columns: 1fr; } }
+  .fin__bloc { display: grid; gap: 1rem; justify-items: start; }
+</style>
