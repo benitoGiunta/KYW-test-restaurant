@@ -1,1 +1,1 @@
-- 01/01/2027 (construction-1) : une police manuscrite (Caveat) pèse ~48 Ko même en sous-ensemble latin : avec deux graisses de lecture, la limite R19 de 60 Ko impose une manuscrite légère (Kalam 700, 21 Ko) ; comparer les poids par script avant de choisir.
+- 01/01/2027 (raw-skills phase 2) : un `.souligne` en `white-space: nowrap` dans un h1 de 48 px déborde à 390 px (carte 428, infos 413) sans que la phase 1 le voie ; mesurer `scrollWidth` à 390 dès le premier build, et poser le corps mobile du h1 en `min(3rem, 10.6vw)` plutôt qu'un plancher fixe de clamp.

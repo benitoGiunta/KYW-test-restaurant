@@ -1,22 +1,29 @@
-# ETAT · brasserie-entre-nous-raw-skills · construction-1 (phase 1 sur 3), 01/01/2027
+# ETAT · brasserie-entre-nous-raw-skills · construction-2 (phase 2 sur 3), 01/01/2027
 
-## Fait
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels, choix A « la vignette de carte manuscrite » (`carte-img/le-coin-du-boucher.png`).
-- `DESIGN.md` : front matter design.md (lint : 0 erreur, 3 avertissements « orphaned-tokens » sans effet), export `css-vars` → `src/styles/tokens.css` ; implementation principles, palette relevée (#3f3f3f, #ff0000 ajusté AA), deux voix (Kalam 700 / Barlow Semi Condensed 400-600), 4 composants R1 (bandeau de rubrique, points de suite, vignette, trait de feutre), table photo, R1–R22, outils retenus O2 O5 O7 O8 O12.
-- `PLAN-SECTIONS.md` : sections par page, motif, fond, forme exclusive par page.
-- Pages : accueil, carte, maison, infos, 404 ; `src/data.js` lit `src/donnees.json` (copie de donnees.json), aucun fait ajouté.
-- Polices auto-hébergées en sous-ensemble (58,4 Ko), préchargées. og 1200×630 ×4, favicon svg/ico, apple-touch-icon (`generer-visuels.mjs`).
-- Build OK (`scripts/q.sh brasserie-entre-nous-raw-skills-build node scripts/build-site.mjs sites/brasserie-entre-nous-raw-skills`) ; `verifier-livraison.mjs` : OK R19 ; 45/45 prix sur la carte (R12) ; « Prix sur place » 1 fois ; numéro géant 1 fois (infos).
+## Fait (phase 1)
+- `DIRECTION.md`, `DESIGN.md`, `PLAN-SECTIONS.md` ; objet directeur : la vignette de carte manuscrite (`carte-img/le-coin-du-boucher.png`).
+- Pages accueil, carte, maison, infos, 404 ; faits limités à `donnees.json` ; polices 58,4 Ko ; og ×4, favicon, apple-touch-icon ; 45/45 prix (R12).
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement R10 (entrée, points de suite qui se tracent au défilement, trait de feutre qui s'écrit, transition de page à élément partagé sur le h1, survols à 2 propriétés partout, pied compris ; tout coupé en reduced motion).
-- Phase 3 : contrôle C (captures 1440/390 de chaque page, R3, R4, R5 naturalWidth, R17 héros mobile, R22 largeurs), `CONTROLE.md`, relecture R20.
-- À vérifier en navigateur : hauteur de l'en-tête mobile (nav sur 2 lignes) contre `top` de l'index collant de la carte (5,6 rem supposés) ; h1 de l'accueil ≥ 88 px et plus gros élément ; `.suite--deux` (column-count limité à la vedette, rubriques insécables) ; contraste du texte sur la photo.
-- Refero, web-typography et Emil Kowalski non téléchargés dans cette passe (budget de réponses) : à charger en phase 2 si utile.
+## Fait (phase 2)
+- **Mouvement R10** (`src/styles/mouvement.css`, `src/scripts/mouvement.js`, tableau de chorégraphie dans `DESIGN.md` § Mouvement signé) :
+  - entrée : h1 qui se pose, trait de feutre qui s'écrit, action qui suit, photo d'accueil qui recule (CSS, état final = repos) ;
+  - révélation liée à l'objet : les points de suite de chaque vignette se tracent à l'entrée à l'écran (écarts décroissants) ; sauces écrites une à une ; repli au défilement rapide (une vignette sautée est écrite aussi) ;
+  - signature : survol (souris) ou toucher (doigt) d'une ligne de carte = cercle de feutre autour du prix + points rouges (carte et vignette de l'accueil, `data-entourer`) ;
+  - transition de page cross-document (`@view-transition`) avec élément partagé `titre-page` sur chaque h1, 550 ms, ancien titre éteint avant l'allumage du nouveau ; en-tête nommé (immobile) ; arrivée par VT = pas de 2e entrée du h1 (`pagereveal` → `html.par-vt`) ;
+  - survols : 5 pages contrôlées par script, 0 lien sous 2 propriétés ou sans propriété de forme (pied KYW exclu et intact).
+- **États** : index collant de la carte qui marque la rubrique lue (`aria-current`) et la recentre ; cercle au toucher (un seul à la fois).
+- **Reduced motion** : 0 animation (`getAnimations()`), pas de `html.motion`, h1 opaque, points de suite tracés ; `@view-transition` seulement sous `no-preference`.
+- **Mobile** : h1 intérieurs `min(3rem, 10.6vw)` sous 40 rem (le souligné insécable débordait : carte 428 px, infos 413 px) ; index collant à 5 rem (collé à l'en-tête de 81 px). À 390×844, accueil : en-tête (marque) 0-81, h1 472-620, CTA 644-698, image en fond : R17 tenu. Aucun débordement à 390, 768, 1280 sur les 5 pages.
+- Restaurant de réservation (pas de commande) : pas de CTA collant mobile (R16).
+- Build OK (`scripts/q.sh brasserie-entre-nous-raw-skills-build node scripts/build-site.mjs sites/brasserie-entre-nous-raw-skills`) ; `verifier-livraison.mjs` : OK R19 ; 0 erreur console.
+- Contrôle ciblé : script `/tmp/claude-0/s/391675288253/scratchpad/ben-raw2-controle.mjs` (survols, h1, 390, tap, VT, reduced) et `ben-raw2-deborde.mjs` (largeurs) ; scratchpad non durable.
+
+## Reste (phase 3)
+- Contrôle C complet après les captures de l'agent « captures » : R3 (vides du premier écran 1440), R4 (h1 accueil 135 px, le plus gros ?), R5 naturalWidth, R8 contrastes, R9 fonds, R11 hauteur mobile de la carte, R20 relecture, R22 recadrages ; `CONTROLE.md`.
+- Vérifier à l'œil la transition accueil → carte image par image (captures à 120 et 320 ms lisibles : ancienne page en fondu, nouvelle page nette, pas de double texte).
+- `index aria-current` vide tant que la première rubrique n'atteint pas la bande centrale (normal en haut de page).
 
 ## Décisions et hypothèses
-- Aucune photo du lieu : stratégie R7 « système typographique fort » + la seule image de banque (viande grillée) en héros de l'accueil, marquée « Photo d'illustration ». Aucune autre photo nulle part.
-- Faits limités à donnees.json : services, paiements et accompagnements (présents au dossier seulement) omis ; Tripadvisor omis (non confirmé) ; aucun statut « ouvert maintenant ».
-- Adresse et horaires : ceux de donnees.json (site officiel), malgré les autres sources contradictoires.
-- « +/- 250 g » normalisé en « ± 250 g ».
-- Kalam retenue (21 Ko) plutôt que Caveat (48 Ko même en sous-ensemble) pour tenir 60 Ko avec deux graisses de lecture.
+- Phase 1 : voir `DESIGN.md` et `DIRECTION.md` (aucune photo du lieu, R7 typographique + une photo d'illustration marquée ; adresse et horaires du site officiel ; Kalam plutôt que Caveat pour le poids).
+- Phase 2 : skills Emil Kowalski téléchargées @3ee2f06 dans `~/.claude/skills/` (emil-design-eng, choreograph, improve-animations, fix-layout-shift) ; courbes reprises telles quelles. Transition de page native (cross-document), sans ClientRouter ni dépendance.
+- Le lien de la page en cours garde l'état actif ; son survol n'ajoute que le soulèvement (faux positif « survol faible » évité par un soulèvement + épaississement).

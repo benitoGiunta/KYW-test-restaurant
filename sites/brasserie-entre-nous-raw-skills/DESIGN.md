@@ -142,3 +142,22 @@ Stratégie R7 (aucune photo réelle du lieu ni des plats) : **système typograph
 | O9 Contraste d'échelle des titres | écarté | l'échelle extrême est réservée au h1 (R8). |
 | O10 Pages intérieures côte à côte | écarté | aucune photo pour la page maison. |
 | O11 Une section par espace | écarté | aucun espace photographié. |
+
+## Mouvement signé (R10, phase 2 · emil-design-eng, choreograph, fix-layout-shift)
+Fichiers : `src/styles/mouvement.css`, `src/scripts/mouvement.js`, classe `html.motion` posée en tête (inline) seulement si JS + IntersectionObserver et hors `prefers-reduced-motion`. Courbes : `--ease-out cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-in-out cubic-bezier(0.77, 0, 0.175, 1)` (morph), `ease` (survols). Propriétés animées : transform, opacity, translate, rotate, stroke-dashoffset, background-size (aucun décalage de mise en page). Aucune boucle infinie.
+
+| Moment | Élément | Rôle | Départ | Durée | Mouvement |
+|---|---|---|---|---|---|
+| Entrée | photo de scène (accueil) | décor | 0 | 1,6 s | recul scale 1,06 → 1 |
+| Entrée | h1 | meneur | 60 ms | 600 ms | fondu + montée 16 px |
+| Entrée | trait de feutre du h1 (R1) | accent | 420 ms | 750 ms | le trait s'écrit (stroke-dashoffset) |
+| Entrée | action / chapeau | soutien | 180 ms | 500 ms | fondu + montée 8 px |
+| Défilement | points de suite de chaque vignette (R1) | objet | à l'entrée | 600 ms | tracé gauche → droite, écarts décroissants 110·log2(i+1,6) ms, 12 lignes au plus |
+| Défilement | sauces (accueil) | objet | à l'entrée | 500 ms | écrites une à une |
+| Signature | ligne de carte (carte, vignette de l'accueil) | interaction | survol souris / toucher | 450 ms (sortie 200 ms) | un cercle de feutre entoure le prix, les points passent au rouge |
+| Lecture | index collant de la carte | état | rubrique au centre | — | rubrique lue soulignée (`aria-current`) et recentrée dans l'index |
+| Page | h1 (`view-transition-name: titre-page`) | élément partagé | clic | 550 ms | le titre vole d'une page à l'autre ; ancien titre éteint en 200 ms, nouveau allumé à 250 ms : jamais deux textes lisibles superposés ; en-tête nommé, donc immobile |
+
+Sans mouvement (choix) : en-tête et navigation (usage fréquent), vignettes elles-mêmes (une seule entrée par conteneur : ce sont leurs points qui s'écrivent), pied KYW (intact), horaires (lecture utilitaire).
+Survols : chaque lien change au moins deux propriétés dont une de forme (souligné qui pousse + couleur, rotation « feutre » du nom et du bouton Appeler, bouton qui se soulève avec ombre, flèche qui glisse, épaisseur et décalage du soulignement dans le pied du restaurant, rotation du numéro géant). Le lien de la page en cours (`aria-current`) garde son état actif et ne gagne que le soulèvement.
+Reduced motion : `@view-transition` et toutes les animations sont sous `prefers-reduced-motion: no-preference` ; la règle globale coupe transitions et animations ; `html.motion` n'est jamais posé : tout est écrit, le cercle de feutre apparaît sans tracé.

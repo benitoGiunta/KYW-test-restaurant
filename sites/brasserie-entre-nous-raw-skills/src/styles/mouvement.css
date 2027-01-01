@@ -1,0 +1,76 @@
+/* Mouvement signé (R10) · phase 2. Courbes et durées : emil-design-eng (ease-out fort à l'entrée, ease pour les survols,
+   jamais de scale(0), transform / opacity / stroke-dashoffset seulement : aucun décalage de mise en page).
+   Concept : la carte s'écrit à la main. L'entrée trace le trait de feutre, le défilement trace les points de suite,
+   l'interaction signature entoure un prix au feutre, la transition de page fait voler le titre manuscrit.
+   Tout le contenu est visible sans JS : les états cachés n'existent que sous html.motion (posé par JS hors reduced motion). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* R1 · cercle de feutre autour d'un prix (composant Points de suite) : invisible au repos. */
+.suite__valeur { position: relative; }
+.suite__cercle { position: absolute; left: -.55em; right: -.55em; top: -.38em; bottom: -.32em; width: calc(100% + 1.1em); height: calc(100% + .7em); max-width: none; color: var(--color-rouge); pointer-events: none; overflow: visible; }
+.suite__cercle path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+.suite--clair .suite__cercle { color: var(--color-rouge-clair); }
+
+/* Interaction signature : survoler (souris) ou toucher (doigt, via JS) une ligne de la carte l'entoure au feutre,
+   comme on coche son plat sur l'ardoise ; les points de suite passent au rouge. */
+[data-entourer] .suite__ligne .suite__points { transition: border-color .25s ease, opacity .25s ease; }
+[data-entourer] .suite__ligne.entoure .suite__cercle path { stroke-dashoffset: 0; }
+[data-entourer] .suite__ligne.entoure .suite__points { border-color: var(--color-rouge); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  [data-entourer] .suite__ligne:hover .suite__cercle path { stroke-dashoffset: 0; }
+  [data-entourer] .suite__ligne:hover .suite__points { border-color: var(--color-rouge); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1 · Séquence d'entrée (CSS : l'état final est l'état de repos). Le titre mène, le trait de feutre s'écrit
+     pendant qu'il se pose, l'action suit ; la photo recule une seule fois. */
+  @keyframes monte { from { opacity: 0; transform: translateY(var(--de, 16px)); } }
+  @keyframes fondu { from { opacity: 0; } }
+  @keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+  @keyframes recul { from { transform: scale(1.06); } }
+  .scene__photo { animation: recul 1.6s var(--ease-out) both; }
+  .scene__lieu { animation: fondu .45s ease-out both; }
+  h1.affiche { animation: monte .6s var(--ease-out) .06s both; }
+  h1 .souligne__trait path { stroke-dasharray: 1 1.1; animation: trace .75s var(--ease-out) .42s both; }
+  .scene__action, .ouverture .chapeau { --de: 8px; animation: monte .5s var(--ease-out) .18s both; }
+  .scene__credit { animation: fondu .4s ease-out .5s both; }
+  /* Arrivée par la transition de page : le titre est déjà porté par l'élément partagé. */
+  .par-vt h1.affiche { animation: none; }
+
+  /* 2 · Révélation au défilement liée à l'objet : les points de suite de chaque vignette se tracent de gauche à
+     droite quand elle entre à l'écran, ligne après ligne, écarts décroissants (délais posés par JS dans --d). */
+  .motion .vignette .suite__points { transform-origin: 0 50%; transition: transform .6s var(--ease-out) var(--d, 0ms), border-color .25s ease, opacity .25s ease; }
+  .motion .vignette:not(.est-vue) .suite__points { transform: translateY(-.3em) scaleX(0); }
+  /* Les sauces s'écrivent une à une sur le tableau. */
+  .motion .sauces__liste li { transition: opacity .5s var(--ease-out) var(--d, 0ms), translate .5s var(--ease-out) var(--d, 0ms); }
+  .motion .sauces__liste:not(.est-vue) li { opacity: 0; translate: 0 12px; }
+
+  /* Le cercle de feutre se trace (et s'efface plus vite : une sortie est plus courte qu'une entrée). */
+  .suite__cercle path { transition: stroke-dashoffset .2s ease-out; }
+  [data-entourer] .suite__ligne.entoure .suite__cercle path { transition-duration: .45s; }
+  @media (hover: hover) and (pointer: fine) {
+    [data-entourer] .suite__ligne:hover .suite__cercle path { transition-duration: .45s; }
+  }
+
+  /* 4 · Transition de page à élément partagé : le titre manuscrit vole d'une page à l'autre (550 ms). L'ancien titre
+     s'efface avant que le nouveau n'apparaisse : jamais deux textes superposés lisibles à la fois. */
+  @view-transition { navigation: auto; }
+  h1.affiche { view-transition-name: titre-page; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre-page) { animation-duration: .55s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre-page) { animation: vt-sort .2s ease-out both; }
+  ::view-transition-new(titre-page) { animation: vt-entre .3s ease-out .25s both; }
+  ::view-transition-old(root) { animation: vt-sort .22s ease-out both; }
+  ::view-transition-new(root) { animation: vt-entre .33s var(--ease-out) .17s both; }
+  @keyframes vt-sort { to { opacity: 0; } }
+  @keyframes vt-entre { from { opacity: 0; } }
+}
+
+/* Survols : au moins deux propriétés dont une de forme, sur tous les liens du site (le pied KYW n'est pas touché). */
+@media (hover: hover) {
+  .lien-externe .fleche { transition: translate .2s var(--ease-out); }
+  .lien-externe:hover .fleche { translate: 2px -2px; }
+}
