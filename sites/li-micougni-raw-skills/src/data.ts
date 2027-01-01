@@ -14,7 +14,7 @@ export const telIntl = d.telephone.replace(/\s/g, '');
 export const tel = d.telephone.replace(/^\+32\s?/, '0');
 
 // Horaires : seuls lundi (fermé), mardi dès 17 h et dimanche jusqu'à 17 h sont sûrs ; une phrase (R14, R15).
-export const horaires = 'Du mardi 17 h au dimanche 17 h, fermé le lundi';
+export const horaires = 'Ouvert à partir du mardi 17 h, jusqu’au dimanche 17 h. Fermé le lundi. Pour les heures de service, appelez-nous.';
 
 // Normalisation : espace insécable avant €, minuscule initiale des descriptions, guillemets fr.
 const nb = (s: string) => s.replace(/ €/g, '\u00a0€').replace(/(\d) g\b/g, '$1\u00a0g').replace(/ %/g, '\u00a0%');

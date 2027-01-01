@@ -35,3 +35,8 @@ Mesures Playwright (script hors dépôt) à 1440, 1280, 768 et 390 px sur les 5 
 - Carte : erreur console « Transition was aborted » : promesses de la transition interceptées.
 
 Tableaux, grilles, boutons, ornements au repos : rien d'autre à reprendre.
+
+## Révision 1
+- Mise en ligne : remplacer le lien « Formulaire sur limicougni.com » (Infos, `reservation.url`), qui pointe vers l'ancien site Webador.
+- JSON-LD sans `openingHours` : une seule borne connue pour mardi et dimanche, le reste à confirmer.
+- « Magret de canard » : 30,90 € (plats) et 28,50 € (grillades), conforme à la source, à faire confirmer par le client.

@@ -85,7 +85,7 @@ Ratios : 3/2 (paysage), 4/5 (portrait), 1/1 (bande d'assiettes). Un héros par p
 - R11 Do : carte de 53 lignes = grille régulière de rubriques insécables + index collant qui suit la lecture ; 3 niveaux (ardoises en vedette, signatures avec photo, reste) ; « Prix sur place » une fois.
 - R12 Do : tous les prix de donnees.json sur la ligne de leur plat.
 - R13 Do : l'accueil nomme les 3 ardoises et 3 grillades avec prix.
-- R14 Don't : horaires détaillés non sûrs ; une phrase (« du mardi 17 h au dimanche 17 h, fermé le lundi »), aucun statut ouvert/fermé.
+- R14 Don't : horaires détaillés non sûrs ; une phrase (« ouvert à partir du mardi 17 h, jusqu’au dimanche 17 h ; fermé le lundi ; heures de service par téléphone »), aucun statut ouvert/fermé.
 - R15 Do : chaque fait à un seul endroit (terrasse sur infos, histoire sur la maison, horaires complets sur infos, pied en une ligne) ; format fr-BE.
 - R16 Do : bouton plein orange « Réserver », numéro en très grand une seule fois (infos), en-tête sticky avec le logo réel, liens externes signalés, pied du restaurant complet au-dessus du pied KYW.
 - R17 Do : héros mobile composé (object-position explicite), marque + image + CTA dans 390×844.
@@ -110,3 +110,9 @@ Ratios : 3/2 (paysage), 4/5 (portrait), 1/1 (bande d'assiettes). Un héros par p
 | O10 Pages intérieures côte à côte | **retenu** | la maison : h1 à gauche, salle `03` jusqu'au bord droit |
 | O11 Une section par espace | écarté | la salle et la terrasse sont traitées chacune une fois (R15), pas assez d'espaces |
 | O12 Index de carte enrichi | **retenu** | 10 rubriques : index collant, marqueur « trois traits » sur la rubrique lue |
+
+## Révision 1 (revue passe 1)
+- « Réserver » : appel direct sous 48 rem, ancre `/infos/#reserver` au-delà (composant `Reserver.astro`).
+- Conduites « trois traits » : largeur fixe devant le prix (grille), masquées sous 30 rem.
+- Index de carte : retour à la ligne permis dès 64 rem, fondu de bord en dessous ; les traits de survol passent sous le libellé.
+- La maison : trois points concrets sans numéros (au lieu de quatre valeurs), section « Privatisation et menus sur mesure ».
