@@ -6,7 +6,7 @@ Motifs : SC scène, PH photo/texte, LT liste typographique, GR grille de prix, A
 | # | Section | Forme du contenu | Motif | Fond |
 |---|---|---|---|---|
 | 1 | La coupe (scène pleine page, exclusive) | h1 manuscrit posé en travers d'une grande Coupe (photo 11), baseline, CTA saumon « Commander en ligne », lien « Voir la carte » | SC | nori + grain de riz |
-| 2 | « Huit pièces par roll » | 4 rolls signatures réels (French Kiss, Chicken Nikkeï, Crazy Tempura, Spicy Fuji) en grandes lignes manuscrites, prix, Compteur de pièces (R13, O7) | LT | riz |
+| 2 | « Quatre rolls de huit pièces » | 4 rolls signatures réels (French Kiss, Chicken Nikkeï, Crazy Tempura, Spicy Fuji) en grandes lignes manuscrites, prix, Compteur de pièces (R13, O7) | LT | riz |
 | 3 | « Votre roll, couche par couche » | Anneaux de composition de Create.Your.Roll (5 couches, prix d'entrée) + lien vers la carte | AN | rose |
 | 4 | Poké bowls | photo 15 en Bande de nori + 5 bowls et prix | PH | riz |
 | 5 | Les boxes | 2 boxes à prix fixe (Fast Box, Creative Box) sur photo 14 | GR | nori |

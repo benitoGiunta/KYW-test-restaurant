@@ -40,7 +40,9 @@ for c in d['carte']:
     note2=re.sub(r'(\d+)[.,](\d\d)',r'\1,\2',note) if note else None
     out.append({'titre':titre,'note':note2,'plats':items})
 menus=[{'nom':m['nom'],'desc':m['description'],'prix':prixfr(m['prix'])} for m in d['menus']]
-json.dump({'familles':out,'menus':menus},open(S+'src/data/carte.json','w'),ensure_ascii=False,indent=1)
+txt=json.dumps({'familles':out,'menus':menus},ensure_ascii=False,indent=1)
+# Espaces insécables à l'intérieur des guillemets et avant %.
+open(S+'src/data/carte.json','w').write(txt.replace('« ','«\u00a0').replace(' »','\u00a0»').replace('100 %','100\u00a0%'))
 print('lignes',sum(len(f['plats']) for f in out),'variantes anomalies',anom)
 print([ (f['titre'],f['note']) for f in out])
 # favicons / og
