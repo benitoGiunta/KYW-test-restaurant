@@ -15,7 +15,7 @@ export const reservation = d.reservation.url; // lien existant du site actuel
 export const instagram = d.reseaux.instagram;
 export const facebook = d.reseaux.facebook;
 // Première phrase seulement (le reste de donnees.json est non confirmé ou méthodologique).
-export const histoire = d.histoire.split(' (site actuel).')[0].replace(/, grandes/, ' : grandes') + '.';
+export const histoire = d.histoire.split(' (site actuel).')[0].replace(/, grandes/, '. Grandes') + '.';
 export const reprise = /départ à la retraite du chef de longue date/.test(d.histoire) ? 'après le départ à la retraite du chef de longue date' : null;
 
 // Heures « 12:00-14:30 » → « 12 h – 14 h 30 »
