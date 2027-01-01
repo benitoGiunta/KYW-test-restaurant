@@ -40,3 +40,9 @@
 - Horaires identiques 7 j/7 → une phrase (R15) ; JSON-LD avec openingHours issus de donnees.json.
 - Vin du patron sorti de la liste de familles et présenté une seule fois en grille (R15, O6).
 - Lien itinéraire Google Maps construit depuis `geo` de donnees.json.
+
+## Publication (agent publication, test de phase)
+- Variante raw-skills : REVUE-3 PUBLIABLE (F0/F1/F2 : 0). Build de contrôle OK (noindex, pied KYW).
+- Index régénéré (dist/index.html : lien /le-royal/raw-skills/ présent). Vérification locale OK (port 4620, serveur arrêté).
+- Poussé sur la branche de travail, pas sur « publication » : la mise en ligne reste à faire par la session de correction (scripts/publier.sh).
+- Non publié : aucune variante.
