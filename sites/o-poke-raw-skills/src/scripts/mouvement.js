@@ -67,6 +67,10 @@ if (index && 'IntersectionObserver' in window) {
     if (vue) marquer(vue.target.id);
   }, { rootMargin: '-25% 0px -65% 0px' });
   cibles.forEach((c) => lecture.observe(c));
+  // Au-dessus de la première famille, aucune n'est en cours.
+  addEventListener('scroll', () => {
+    if (cibles[0].getBoundingClientRect().top > innerHeight * .35 && index.querySelector('[aria-current]')) { marquer(''); bande.scrollTo({ left: 0 }); }
+  }, { passive: true });
 }
 
 // 4. Le CTA collant (mobile) et le CTA d'en-tête (bureau) s'effacent tant qu'un autre bouton Commander est à l'écran (une action principale par écran).
