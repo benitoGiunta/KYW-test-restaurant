@@ -1,6 +1,6 @@
 # Dossier client : 6Boulettes (Namur)
 
-Recherche du 01/12/2026. Règle : rien d'inventé, `inconnu` ou `(à confirmer)` sinon. Données structurées : `donnees.json`.
+Recherche du 01/12/2026, vérifiée le 01/01/2027 (site toujours en ligne). Règle : rien d'inventé, `inconnu` ou `(à confirmer)` sinon. Données structurées : `donnees.json`.
 
 ## Site actuel
 - https://6boulettes.be (redirige vers /fr), plateforme MimP (mimp.app) ; titre « 6Boulettes, Fast-food artisanal, Namur » (infos.json). 0 erreur console.
@@ -37,6 +37,8 @@ Recherche du 01/12/2026. Règle : rien d'inventé, `inconnu` ou `(à confirmer)`
 - Événements : comptoir mobile à partir de 75 personnes (site).
 - Paiements : espèces, Visa, Mastercard, Bancontact, Payconiq, chèques-repas (site). Parking, transports, nombre de couverts : inconnu.
 
+- GPS : 50.4669237, 4.8810442 (OpenStreetMap Nominatim, 01/01/2027).
+
 ## Réputation
 - Google : note et nombre null (non affichés par le site). TripAdvisor, TheFork : inconnu.
 - Résultats de recherche : Uber Eats 4,9 sur plus de 210 notes ; Bottin.be 5,0 sur plus de 110 votes ; Facebook 100 % de recommandations sur 30 avis (à confirmer, plateformes tierces).
@@ -49,10 +51,13 @@ Facebook : https://www.facebook.com/6boulettesNamur (lien du site ; page non lis
 Aucune trouvée. Récompenses : aucune.
 
 ## Concurrence
-Non recherchée (quota de sobriété) : inconnu. À défaut, concurrents directs à Namur dans le segment plat à emporter rapide : à documenter.
+Repérée par une recherche web du 01/01/2027, offres non vérifiées auprès des établissements (à confirmer) :
+- Bistro Belgo Belge (rue Saint-Joseph) : brasserie, boulettes maison à la viande ou végétariennes, plusieurs sauces (mapstr.com/place/ZUr2vh0HQJg) ; à emporter non vérifié.
+- La Rue de Demain : fast-food gastronomique tout fait maison, plutôt sur place (parismatch.be, 26/03/2025).
+- Le Fief de Namur : boulettes à la bière, cité dans un classement de plats à emporter (rankeat.fr).
 
 ## Ce qui manque
-Voir `manques` de donnees.json : avis texte, abonnés, logo, GPS, date d'ouverture, photos réelles, concurrents.
+Voir `manques` de donnees.json : avis texte, abonnés, logo, date d'ouverture, photos réelles.
 
 ## Matière à site
 1. Chez 6Boulettes, on compose son plat en 4 étapes : une boulette, un légume, un féculent, une sauce.
@@ -66,4 +71,4 @@ Voir `manques` de donnees.json : avis texte, abonnés, logo, GPS, date d'ouvertu
 9. Desserts faits maison, préparés dans l'atelier en dehors des heures d'ouverture du comptoir.
 10. Boulettes et sauces sous vide à emporter, par tranche de 200 g, conservation de 8 jours minimum au frais.
 
-Trous à combler avec données fictives marquées « illustratif » : avis clients, logo, photos réelles du lieu, histoire détaillée, concurrents.
+Trous à combler avec données fictives marquées « illustratif » : avis clients, logo, photos réelles du lieu, histoire détaillée.
