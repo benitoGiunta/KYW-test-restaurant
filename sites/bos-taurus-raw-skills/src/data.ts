@@ -16,6 +16,7 @@ export const telAffiche = brut.telephone;
 export const telLien = `tel:+32${brut.telephone.replace(/\s/g, '').replace(/^0/, '')}`;
 export const email = brut.email;
 export const reservation = brut.reservation.url;
+export const bonsCadeaux = `${brut.site_actuel}/bons-d-achats/`;
 export const facebook = brut.reseaux.facebook;
 export const instagram = brut.reseaux.instagram;
 export const adresse = `${brut.adresse.rue} ${brut.adresse.numero}`;
@@ -52,7 +53,8 @@ export const rubriques = brut.carte.map((c, i) => {
   const [base, sous] = c.categorie.split(' - ');
   return {
     id: ['partager', 'plats', 'sauces', 'suggestions-partager', 'exception', 'chef'][i] ?? `rubrique-${i}`,
-    titre: typo(sous ? sous.replace('À partager… ou pas', 'À partager… ou pas') : base),
+    // Le sous-titre client « À partager… ou pas » doublonne la première rubrique.
+    titre: typo(sous ? sous.replace('À partager… ou pas', 'Charcuteries et entrées') : base),
     surtitre: sous ? typo(base) : null,
     plats: c.plats.map((p) => ({ nom: typo(p.nom), description: p.description ? typo(p.description) : null, prix: p.prix })) as Plat[],
   };
@@ -75,6 +77,7 @@ export const provenances = rubriques
     const m = p.nom.match(/\(([^)]+)\)/) || (p.description ?? '').match(/\(origine ([^)]+)\)/);
     if (!m) return null;
     const lieu = m[1].replace(/^origine /, '');
+    if (!/^\p{Lu}/u.test(lieu)) return null; // parenthèse d'ingrédients, pas une provenance
     const piece = p.nom.replace(/\s*\([^)]+\)/, '').replace(/,.*$/, '').replace(/\s\d+\sg$/, '');
     return { lieu, piece };
   })

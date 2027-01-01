@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Carreau from '../components/Carreau.astro';
+import Rubrique from '../components/Rubrique.astro';
 import { FLECHE } from '../lib/fleche';
 import { reservation, rubriques, plats, prix } from '../data';
 import pieces from '../assets/24-pieces-boeuf-planche.jpg';
@@ -19,11 +20,10 @@ const vedetteIds = new Set(cotes.map((p) => p.nom));
   <section class="ouverture ouverture--carte mur mur--bande" aria-labelledby="titre">
     <div class="enveloppe ouverture__grille">
       <div class="inscription">
-        <p class="surtitre">Carte du moment</p>
         <h1 id="titre" class="affiche affiche--page">La carte</h1>
-        <p>Une carte courte, renouvelée « du moment », et des pièces d’exception.</p>
+        <p>La carte du moment est courte et compte des pièces d’exception.</p>
       </div>
-      <Carreau src={pieces} alt="Trois pièces de bœuf crues sur une planche ronde" largeur={560} pos="45% 50%" prioritaire />
+      <Carreau src={pieces} alt="Trois pièces de bœuf crues sur une planche ronde" largeur={600} pos="45% 50%" prioritaire />
     </div>
   </section>
 
@@ -35,9 +35,20 @@ const vedetteIds = new Set(cotes.map((p) => p.nom));
     </nav>
 
     <div class="carte__corps">
+      <section class="savoir" aria-labelledby="t-savoir">
+        <h2 id="t-savoir" class="surtitre">Avant de commander</h2>
+        <ul>
+          <li>Nos viandes sont cuites bleues ou saignantes.</li>
+          <li>Au moins un plat principal par personne.</li>
+          <li>Les viandes sont accompagnées de crudités et de frites.</li>
+          <li>En cas d’allergie, merci de nous le signaler.</li>
+          <li>Un seul paiement par table.</li>
+          <li>Les additions sont déposées à table au plus tard à 23 h 30.</li>
+        </ul>
+      </section>
       <section class="cotes" aria-labelledby="t-cotes">
-        <p class="surtitre">Sélection du chef · au kilo</p>
         <h2 id="t-cotes" class="titre-section">Les côtes à l’os</h2>
+        <p class="surtitre cotes__selection">Sélection du chef, prix au kilo</p>
         <div class="cotes__duo">
           {cotes.map((p) => (
             <div class="cotes__cote">
@@ -49,28 +60,21 @@ const vedetteIds = new Set(cotes.map((p) => p.nom));
         </div>
       </section>
 
-      {rubriques.map((r) => (
-        <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
-          {r.surtitre && <p class="surtitre">{r.surtitre}</p>}
-          <h2 id={`t-${r.id}`} class="rubrique__titre">{r.titre}</h2>
-          {illus[r.id] && <Carreau src={illus[r.id].src} alt={illus[r.id].alt} largeur={300} pos={illus[r.id].pos} classe="rubrique__photo" />}
-          <ul class="plats">
-            {r.plats.map((p) => (
-              <li class:list={['plat', vedetteIds.has(p.nom) && 'plat--vedette']}>
-                <p class="plat__ligne"><span class="plat__nom">{p.nom}</span>{p.prix != null && <span class="prix">{prix(p.prix)}</span>}</p>
-                {p.description && <p class="plat__desc">{p.description}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {rubriques.filter((r) => !r.surtitre).map((r) => <Rubrique r={r} Titre="h2" illu={illus[r.id]} exclus={vedetteIds} />)}
+
+      <section class="suggestions" aria-labelledby="t-suggestions">
+        <h2 id="t-suggestions" class="titre-section">Suggestions du moment</h2>
+        <div class="suggestions__grille">
+          {rubriques.filter((r) => r.surtitre).map((r) => <Rubrique r={r} Titre="h3" illu={illus[r.id]} exclus={vedetteIds} />)}
+        </div>
+      </section>
     </div>
   </div>
 
   <section class="appel mur mur--bande arete arete--sombre" aria-labelledby="t-appel">
     <div class="inscription inscription--centre">
-      <h2 id="t-appel" class="titre-section">Votre pièce vous attend</h2>
-      <p>Réservez votre table en ligne.</p>
+      <h2 id="t-appel" class="titre-section">Réserver une table</h2>
+      <p>Réservation en ligne, du mardi au samedi.</p>
       <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver<Fragment set:html={FLECHE} /><span class="sr">(nouvel onglet)</span></a>
     </div>
   </section>

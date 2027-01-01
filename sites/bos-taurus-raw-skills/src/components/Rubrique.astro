@@ -1,0 +1,19 @@
+---
+import Carreau from './Carreau.astro';
+import type { ImageMetadata } from 'astro';
+import { prix, type rubriques } from '../data';
+interface Props { r: (typeof rubriques)[number]; Titre: 'h2' | 'h3'; illu?: { src: ImageMetadata; alt: string; pos: string }; exclus: Set<string> }
+const { r, Titre, illu, exclus } = Astro.props;
+---
+        <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+          <Titre id={`t-${r.id}`} class="rubrique__titre">{r.titre}</Titre>
+          {illu && <Carreau src={illu.src} alt={illu.alt} largeur={300} pos={illu.pos} classe="rubrique__photo" />}
+          <ul class="plats">
+            {r.plats.filter((p) => !exclus.has(p.nom)).map((p) => (
+              <li class="plat">
+                <p class="plat__ligne"><span class="plat__nom">{p.nom}</span>{p.prix != null && <span class="prix">{prix(p.prix)}</span>}</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>

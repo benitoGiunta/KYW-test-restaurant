@@ -1,0 +1,111 @@
+/* Bos Taurus · raw-skills · phase 2 : mouvement (R10), survols, états. Courbes d'Emil Kowalski (emil-design-eng).
+   Règle : tout ce qui bouge est gardé par html.motion (posée par le script de tête hors reduced motion) ;
+   sans JS ou en reduced motion, l'état statique est l'état final, rien n'est caché. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hexa-petit: polygon(42.5% 35%, 57.5% 35%, 65% 50%, 57.5% 65%, 42.5% 65%, 35% 50%);
+  --losange-petit: polygon(50% 35%, 65% 50%, 50% 65%, 35% 50%);
+}
+
+/* ---------- Transition de page : élément partagé (titre h1 + carreau de tête), 560 ms ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.entete { view-transition-name: entete; }
+#titre { view-transition-name: titre; }
+.carreau[data-tete] { view-transition-name: carreau-tete; }
+::view-transition-group(titre),
+::view-transition-group(carreau-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-group(entete) { animation: none; }
+::view-transition-old(entete) { display: none; }
+::view-transition-new(entete) { animation: none; }
+/* Le carreau de tête garde un fondu enchaîné (deux photos, aucune lecture gênée) ; le titre ne se superpose
+   presque pas : l'ancien sort en 200 ms, le nouveau entre à 180 ms ; la page sort avant que la suivante n'entre. */
+::view-transition-old(root) { animation: 150ms ease-out both vt-sort; }
+::view-transition-new(root) { animation: 320ms 120ms var(--ease-out) both vt-entre; }
+::view-transition-old(titre) { animation: 120ms ease-out both vt-sort; }
+::view-transition-new(titre) { animation: 360ms 180ms var(--ease-out) both vt-entre; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* ---------- Séquence d'entrée (accueil) : le carreau se pose dans le mur, puis l'Inscription s'y colle ---------- */
+@keyframes carreau-pose { from { clip-path: var(--hexa-petit); } to { clip-path: var(--hexa); } }
+@keyframes photo-pose { from { scale: 1.1; } to { scale: 1; } }
+@keyframes inscription-colle { from { opacity: 0; translate: 0 1.75rem; rotate: -5deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+html.motion:not(.arrivee-vt) .scene__photo { animation: carreau-pose 760ms var(--ease-out) both; }
+html.motion:not(.arrivee-vt) .scene__photo img { animation: photo-pose 900ms var(--ease-out) both; }
+html.motion:not(.arrivee-vt) .scene__texte { animation: inscription-colle 560ms 200ms var(--ease-out) both; }
+/* Pages intérieures chargées directement : seule l'Inscription de l'ouverture se colle (un seul mouvement). */
+html.motion:not(.arrivee-vt) .ouverture .inscription,
+html.motion:not(.arrivee-vt) .perdu .inscription { animation: inscription-colle 520ms 80ms var(--ease-out) both; }
+
+/* ---------- Révélation au défilement : chaque Carreau s'ouvre comme un cube posé dans le mur ---------- */
+html.motion .carreau[data-revele] { transition: clip-path 820ms var(--ease-out); }
+html.motion .carreau[data-revele] img { transition: scale 1000ms var(--ease-out); }
+html.motion .carreau--hexa[data-revele]:not(.vu) { clip-path: var(--hexa-petit); }
+html.motion .carreau--losange[data-revele]:not(.vu) { clip-path: var(--losange-petit); }
+html.motion .carreau--rect[data-revele] { clip-path: inset(0 0 0 0); }
+html.motion .carreau--rect[data-revele]:not(.vu) { clip-path: inset(100% 0 0 0); }
+html.motion .carreau[data-revele]:not(.vu) img { scale: 1.12; }
+/* Le nid des provenances se remplit alvéole par alvéole, à rythme inégal (choreograph : pas de stagger uniforme). */
+html.motion .nid__alveole { transition: opacity 420ms var(--ease-out), scale 520ms var(--ease-out); }
+html.motion .nid:not(.vu) .nid__alveole { opacity: 0; scale: .88; }
+html.motion .nid__alveole:nth-child(2) { transition-delay: 70ms; }
+html.motion .nid__alveole:nth-child(3) { transition-delay: 160ms; }
+html.motion .nid__alveole:nth-child(4) { transition-delay: 200ms; }
+html.motion .nid__alveole:nth-child(5) { transition-delay: 290ms; }
+html.motion .nid__alveole:nth-child(n+6) { transition-delay: 340ms; }
+
+/* ---------- Interaction signature : le mur se signe (script src/scripts/mur.ts) ---------- */
+.mur { position: relative; }
+.mur > * { position: relative; z-index: 1; }
+.mur > .mur__lumiere { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mur.arete::before { z-index: 1; }
+.mur__cube { position: absolute; width: 64px; height: 73.9px; translate: -50% -50%; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: conic-gradient(from -60deg, #fbf5ee 0 120deg, #eadccb 120deg 240deg, #d6c2ab 240deg 360deg); }
+.mur__cube--passe { animation: cube-passe 900ms ease-out both; }
+.mur__cube--signe { animation: cube-signe 220ms var(--ease-out) both; }
+.mur__cube--signe::after { content: ''; position: absolute; inset: 22% 18% 52%; border-bottom: 2px solid var(--cuivre); border-radius: 0 0 60% 40%; rotate: -12deg; }
+@keyframes cube-passe { from { opacity: .75; } to { opacity: 0; } }
+@keyframes cube-signe { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+
+/* ---------- Survols : au moins deux propriétés, dont la forme, sur tous les liens (pied du restaurant compris) ---------- */
+.bouton { --deb: -8px; clip-path: polygon(var(--deb) var(--deb), calc(100% - var(--deb)) var(--deb), calc(100% - var(--deb)) 50%, calc(100% - var(--deb)) calc(100% - var(--deb)), var(--deb) calc(100% - var(--deb)), var(--deb) 50%);
+  transition: clip-path 240ms var(--ease-out), background-color 180ms ease, color 180ms ease, scale 140ms var(--ease-out); }
+.bouton .ext, .lien-fleche svg, .pied a svg, .contact__liste a svg { transition: translate 220ms var(--ease-out); }
+.bouton--filet { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 1.5px var(--creme); }
+main a:not(.bouton), .pied a:not(.bouton), .entete__nav a {
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: .32em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 180ms ease, text-underline-offset 220ms var(--ease-out), text-decoration-thickness 180ms ease, color 180ms ease; }
+.entete .entete__nav a, main .carte__index a, main .numero__tel { text-decoration-color: transparent; }
+.entete .entete__nav a[aria-current='page'] { text-decoration-color: currentColor; }
+.entete__cube, .petit-cube { transition: rotate 420ms var(--ease-in-out), scale 220ms var(--ease-out); }
+.entete__nom { transition: color 180ms ease; }
+.bouton:active { scale: .97; }
+
+@media (hover: hover) and (pointer: fine) {
+  .bouton:hover { clip-path: polygon(.75em 0, calc(100% - .75em) 0, 100% 50%, calc(100% - .75em) 100%, .75em 100%, 0 50%); }
+  .bouton--plein:hover { background-color: #7c3a14; }
+  .bouton--creme:hover { background-color: var(--cuivre-clair); }
+  .bouton--filet:hover { background-color: var(--creme); color: var(--sombre); }
+  .bouton:hover .ext { translate: 2px -2px; }
+  main a:not(.bouton):hover, .pied a:not(.bouton):hover, .entete__nav a:hover {
+    text-decoration-color: currentColor; text-underline-offset: .14em; text-decoration-thickness: 2px; }
+  .lien-fleche:hover svg, .contact__liste a:hover svg, .pied a:hover svg { translate: 3px 0; }
+  .pied a[target]:hover svg, .contact__liste a[target]:hover svg { translate: 2px -2px; }
+  .entete__nav a:hover { color: var(--cuivre-clair); }
+  .entete__nom:hover .entete__cube, .carte__index a:hover .petit-cube { rotate: 60deg; scale: 1.12; }
+  .entete__nom:hover { color: var(--cuivre-clair); }
+  .numero__tel:hover { color: var(--cuivre); }
+}
+/* Même retour au clavier que la souris (sans le mouvement de forme du bouton, pour ne pas couper l'anneau de focus). */
+main a:not(.bouton):focus-visible, .pied a:not(.bouton):focus-visible, .entete__nav a:focus-visible { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.entete__nom:focus-visible .entete__cube { rotate: 60deg; }
+
+/* ---------- Reduced motion : tout se coupe, états finaux ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+  .mur__lumiere { display: none; }
+}

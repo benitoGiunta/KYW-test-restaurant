@@ -137,7 +137,7 @@ Do (socle R1 à R22, `agents/variante-raw-skills/regles.md`) :
 - R7 : sans objet, aucune icône primitive agrandie.
 - R8 : deux voix (Cormorant / Work Sans), texte ≥ 15 px, AA, un seul effet > 100 px par page.
 - R9 : 3 fonds (crème, anthracite, ardoise), 1 accent cuivre, motif de cubes comme matière, changements dessinés par l'Arête.
-- R10 : phase 2 (entrée, révélation, interaction, transition partagée), coupé sous reduced motion.
+- R10 : entrée (Carreau qui se pose + Inscription qui se colle), révélation des Carreaux en cube qui s'ouvre, interaction « le mur se signe », transition MPA à élément partagé (#titre, carreau de tête, 560 ms) ; survols à 2 propriétés dont la forme ; tout coupé sous reduced motion (`src/styles/mouvement.css`, `src/scripts/mur.ts`).
 - R11 : carte de 24 lignes : grille régulière, navigation collante, 3 niveaux (vedette, signatures avec photo, reste), rubriques insécables.
 - R12 : chaque prix de donnees.json sur la ligne de son plat.
 - R13 : l'accueil nomme au moins 3 plats avec prix.
@@ -169,3 +169,10 @@ Don't :
 | O10 Pages intérieures côte à côte | retenu | page maison : h1 à gauche, Carreau à droite. |
 | O11 Une section par espace | écarté | une seule salle photographiée sous plusieurs angles. |
 | O12 Index de carte enrichi | retenu | 6 rubriques : index collant marqué d'un petit cube. |
+
+## Révision 1 (revue raw-skills passe 1)
+- Accueil, trio : un plat sans photo prouvée reçoit un carreau typographique plein (ardoise ou sombre, mot-clé et prix), jamais un emplacement vide.
+- Mobile : la navigation passe au-dessus de la marque et défile ; marque et « Réserver » restent collants (environ 56 px).
+- Carte : index horizontal et deux colonnes jusqu'à 64rem ; les trois suggestions sous un seul titre « Suggestions du moment » ; encart « Avant de commander ».
+- Maison : provenances en 4 + 4 à partir de 64rem.
+- Infos : plan à une seule rue, légendé « Plan schématique ».

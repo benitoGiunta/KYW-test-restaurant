@@ -29,6 +29,15 @@ const imgs = [];
 const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(jpe?g)$/i.test(e.name) && !p.includes('/kyw/')) imgs.push(p); } };
 walk(dist);
 ok(imgs.length === 0, `images non AVIF/WebP : ${imgs.join(', ')}`);
+// R21 : aucune icône en caractère Unicode ; R10 : transition de page et coupure reduced motion présentes.
+const textes = [];
+const lire = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) lire(p); else if (/\.(html|css|js)$/.test(e.name)) textes.push(readFileSync(p, 'utf8')); } };
+lire(dist);
+const tout = textes.join('\n');
+const glyphes = tout.match(/[\u2197\u2192\u279C\u2713\u2714\u260E\u2709\u2605]|\\2197/g) || [];
+ok(glyphes.length === 0, `R21 : ${glyphes.length} glyphe(s) d'icône Unicode`);
+ok(/@view-transition\s*\{\s*navigation:\s*auto/.test(tout) && /view-transition-name:\s*titre/.test(tout), 'R10 : transition de page à élément partagé absente');
+ok(/prefers-reduced-motion:\s*reduce/.test(tout), 'R10 : coupure reduced motion absente');
 console.log(`polices : ${fonts.length} fichiers, ${(poids / 1024).toFixed(1)} Ko`);
 if (echecs.length) { console.error('✗ R19 :\n- ' + echecs.join('\n- ')); process.exit(1); }
 console.log('✓ R19 : liste de livraison complète');
