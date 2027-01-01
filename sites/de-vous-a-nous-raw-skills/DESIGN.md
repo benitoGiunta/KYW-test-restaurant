@@ -130,3 +130,18 @@ Retenus (5)
 - O9 Contraste d'échelle des titres : l'échelle extrême est réservée au h1.
 - O11 Une section par espace : limiterait R2 (sections photo/texte alternées) ; remplacé par l'enfilade en carrousel sur Maison.
 - O12 Index de carte enrichi : carte courte (4 rubriques + menu), une navigation collante suffit.
+
+## Mouvement (R10, phase 2, d'après emil-design-eng / choreograph / improve-animations / fix-layout-shift)
+Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (entrées), `--ease-io: cubic-bezier(0.77, 0, 0.175, 1)` (déplacements à l'écran). Tout est sous `@media (prefers-reduced-motion: no-preference)` ; sans JS, rien n'est caché (états cachés scopés par `.trace-on`, posé par le script). Aucune boucle.
+| Moment | Élément | Délai / durée | Traitement |
+|---|---|---|---|
+| Entrée accueil | photo (décor de tête) | 0 / 950 ms | `clip-path inset(0 0 0 32%)` → 0 + scale 1,05 → 1 (jamais entièrement masquée : LCP) |
+| | cartouche (meneur) | 120 / 850 ms | se pose : rotation 0 → -8°, 28 px de montée, fondu |
+| | filet or (composant 1) | 350 / 1000 ms | tracé par `::after` (`@property --tx/--ty`) |
+| | sous-titre, fil, actions | 550 et 700 / 500 ms | fondu + 8 px |
+| Entrée pages intérieures | cartouche droit + h1 | 100 / 900 ms | filet tracé, h1 monte |
+| Défilement | angle d'or, cartouches bas de page, page intérieure | à l'entrée | équerre qui se trace, filet qui se trace, panneau crème qui se pose (un seul niveau d'entrée par conteneur) |
+| Signature | cartouche de biais de l'accueil | 600 ms ease-io | la couverture se redresse (survol / focus, et au défilement du héros : `--defil`) |
+| Transition de page | `view-transition-name: cartouche` (cartouche du h1) + `entete` fixe | groupe 600 ms ; ancien contenu sort en 220 ms, nouveau entre à 280 ms | pas de superposition de deux titres |
+| Carte | index collant | — | suit la lecture (`aria-current`), défile horizontalement en mobile |
+Survols : boutons (fond, encre, interlettrage, pression `scale .97`), liens (soulignement décalé + couleur), nav (filet, interlettrage, couleur, 2 px), logo (opacité + 2 px), index de la carte (couleur + interlettrage).
