@@ -25,10 +25,17 @@ Facebook : https://www.facebook.com/pages/De-Vous-A-Nous/1677848235798758 (inacc
 Michelin : Bib Gourmand, édition belge 2024 (recherche web, à confirmer). Gault&Millau : 13,5/20 (recherche web ; page 503 à la lecture, à confirmer).
 
 ## Concurrence
-Non recherchée (budget de sobriété) : inconnu.
+- Le Val d'Heure, rue de la Station 25, Montigny-le-Tilleul : cuisine française créative, Gault&Millau 14/20 en 2024 (DH, 27/11/2023 ; fiche Michelin ; recherche web du 01/01/2027).
+- Le Bel enCas, Montigny-le-Tilleul : Gault&Millau 12/20 en 2024 (même source).
+- Troisième concurrent : inconnu.
+
+## Compléments (vérification du 01/01/2027)
+- Michelin : fiche « De Vous à Nous », Bib Gourmand, cuisine française moderne, €€, terrasse, climatisation ; fermé lundi et mardi, midi et soir du mercredi au vendredi, samedi soir, dimanche midi (guide.michelin.com, extrait de recherche web, non daté). La Bib Gourmand peut avoir changé depuis : à confirmer.
+- Ardoise (photo 20, site du client) : champagnes Christian Muller 69 et 89 €, Chant d'Éole 49 et 55 €, Genoels-Elderen Perle Rosé 55 €, Ruffus Chardonnay 49 €, Éole Belgian Spritz 12 € (date inconnue).
+- Carte et menu relus contre le texte du site : prix et intitulés conformes.
 
 ## Ce qui manque
-Voir `donnees.json` champ manques : extraits d'avis fiables, Instagram, baseline, horaires officiels, fournisseurs, concurrents.
+Voir `donnees.json` champ manques : extraits d'avis fiables, Instagram, baseline, heures officielles, fournisseurs.
 
 ## Matière à site
 1. François Duvivier est installé à Montigny-le-Tilleul depuis 2005.
