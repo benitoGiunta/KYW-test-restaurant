@@ -1,0 +1,203 @@
+/* Le Royal · raw-skills · système de la couronne (Crenelage, MasqueCouronne, FriseCouronnes, RepereCouronne, Sceau). */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+body { margin: 0; background: var(--creme); color: var(--encre); font: 400 var(--t-corps)/1.6 var(--sans); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 0.98; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--t-page); }
+h2 { font-size: var(--t-section); }
+h3 { font-size: var(--t-inter); font-family: var(--sans); font-weight: 650; line-height: 1.25; letter-spacing: 0; }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cadre { width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
+.etiquette { font: 650 var(--t-petit)/1.3 var(--sans); }
+.chapeau { font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem); max-width: 36rem; }
+.fond-creme { background: var(--creme); color: var(--encre); }
+.fond-brique { background: var(--brique); color: var(--creme); }
+.fond-parasol { background: var(--parasol); color: var(--creme); }
+.section { padding-block: clamp(4rem, 8vw, 7.5rem); }
+:focus-visible { outline: 3px solid var(--brique); outline-offset: 3px; }
+.fond-brique :focus-visible, .fond-parasol :focus-visible, .entete :focus-visible { outline-color: var(--creme); }
+.evitement { position: absolute; left: 1rem; top: 0; transform: translateY(-120%); background: var(--parasol); color: var(--creme); padding: 0.6rem 1rem; z-index: 60; }
+.evitement:focus { transform: none; }
+
+/* Icône unique (R21) */
+.fleche { width: 0.85em; height: 0.85em; flex: none; vertical-align: -0.08em; margin-left: 0.45em; transition: transform 0.25s ease; }
+
+/* Couronne (géométrie unique) */
+.couronne { display: inline-block; width: 1.3em; height: auto; aspect-ratio: 4 / 3; flex: none; }
+
+/* Boutons : plein brique (R16) ; survol = forme + couleur */
+.bouton { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.8rem 1.5rem; background: var(--brique); color: var(--creme); font: 650 var(--t-corps)/1.2 var(--sans); text-decoration: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transition: background-color 0.25s ease, clip-path 0.3s ease; }
+.bouton:hover { background: var(--brique-profond); clip-path: polygon(0 8px, 12.5% 0, 25% 8px, 37.5% 0, 50% 8px, 62.5% 0, 75% 8px, 87.5% 0, 100% 8px, 100% 100%, 0 100%); }
+.bouton:hover .fleche, .lien:hover .fleche { transform: translate(2px, -2px); }
+.bouton--clair { background: var(--creme); color: var(--brique); }
+.bouton--clair:hover { background: var(--pierre); }
+.lien { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: text-underline-offset 0.2s ease, color 0.2s ease; }
+.lien:hover { text-underline-offset: 0.12em; color: var(--brique); }
+.fond-brique .lien:hover, .fond-parasol .lien:hover { color: var(--pierre); }
+
+/* En-tête sticky, logo réel */
+.entete { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 2.5rem); padding: 0.5rem var(--marge); background: var(--parasol); color: var(--creme); }
+.entete__logo { display: block; flex: none; }
+.entete__logo img { width: clamp(76px, 7vw, 112px); height: auto; }
+.entete__nav { margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.entete__nav ul { display: flex; gap: clamp(0.5rem, 2vw, 2rem); }
+.entete__nav a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; transition: border-color 0.2s ease, color 0.2s ease; }
+.entete__nav a:hover { border-bottom-color: currentColor; color: var(--pierre); }
+.entete__nav .repere { width: 0.9em; color: var(--brique); opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.entete__nav a[aria-current='page'] .repere, .entete__nav a:hover .repere { opacity: 1; transform: none; color: #D9743F; }
+.entete__cta { min-height: 2.75rem; padding: 0.6rem 1.1rem; }
+@media (max-width: 640px) { .entete__cta { display: none; } .entete__nav ul { gap: 0.9rem; } }
+/* Sous 390 px : les trois liens tiennent sans défiler ; la page active est soulignée au lieu du repère. */
+@media (max-width: 389px) {
+  .entete__logo img { width: 60px; }
+  .entete__nav ul { gap: 0.75rem; }
+  .entete__nav .repere { display: none; }
+  .entete__nav a[aria-current='page'] { border-bottom-color: currentColor; }
+}
+
+/* Composant R1 : Crenelage (dents de couronne répétées) */
+.crenelage { height: var(--dent); position: relative; margin-bottom: -1px; }
+.crenelage__dents { position: absolute; inset: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M0 30V0l10 11L20 0l10 11L40 0v30z'/%3E%3C/svg%3E") repeat-x left bottom / 38px var(--dent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M0 30V0l10 11L20 0l10 11L40 0v30z'/%3E%3C/svg%3E") repeat-x left bottom / 38px var(--dent); }
+.teinte-creme { background: var(--creme); } .teinte-brique { background: var(--brique); } .teinte-parasol { background: var(--parasol); }
+
+/* Composant R1 : MasqueCouronne */
+.photo { width: 100%; height: auto; object-fit: cover; }
+.masque-couronne { clip-path: polygon(0 0, 25% 7%, 50% 0, 75% 7%, 100% 0, 100% 100%, 0 100%); }
+.photo-cadre { display: block; }
+.traite { filter: saturate(0.9) contrast(1.05); }
+
+/* Composant R1 : FriseCouronnes */
+.frise { display: flex; gap: 0.9rem; color: var(--brique); }
+.frise .couronne { width: 26px; }
+.fond-brique .frise, .fond-parasol .frise { color: #D9743F; }
+
+/* Grain de brique (matière, R9) */
+.grain { position: relative; isolation: isolate; }
+.grain::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0.14; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+
+/* ---------- Accueil ---------- */
+.scene { min-height: calc(100svh - 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 800px); align-items: end; padding: clamp(1.5rem, 3vw, 2.5rem) 0 0 var(--marge); gap: 0; }
+.scene__texte { position: relative; z-index: 2; padding-bottom: clamp(2rem, 5vw, 4rem); display: grid; gap: 1.5rem; }
+.scene h1 { font-size: clamp(3.5rem, 1.2rem + 6.4vw, 7.5rem); margin-right: -40%; text-shadow: 0 2px 24px rgb(30 27 26 / 0.35); }
+.scene__note { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 600; }
+.scene__note strong { font-size: 1.5rem; }
+.scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+.scene__photo { align-self: stretch; display: flex; position: relative; }
+@media (min-width: 821px) { .scene__photo::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; z-index: 1; background: linear-gradient(90deg, rgb(30 27 26 / 0.72), rgb(30 27 26 / 0.45) 55%, transparent); } }
+.scene__photo .photo-cadre { width: 100%; display: flex; }
+.scene__photo img { height: 100%; max-height: calc(100svh - 6.5rem); aspect-ratio: auto !important; }
+@media (max-width: 820px) {
+  .scene { grid-template-columns: 1fr; padding: 0; min-height: auto; }
+  .scene__photo { order: -1; }
+  .scene__photo img { max-height: 46svh; aspect-ratio: 4 / 3 !important; }
+  .scene__texte { padding: 0 var(--marge) 2.5rem; margin-top: -1.6rem; }
+  .scene h1 { margin-right: 0; font-size: clamp(2.9rem, 11vw, 4rem); }
+}
+
+.couvert { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.couvert__liste { display: grid; gap: 2rem; margin-top: 2.5rem; }
+.couvert__plat { display: grid; gap: 0.3rem; }
+.couvert__nom { font: 400 clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem)/1 var(--serif); }
+.couvert__prix { font-weight: 650; color: var(--brique); font-size: 1.25rem; }
+.couvert__desc { color: var(--encre-douce); max-width: 34rem; }
+.couvert .photo-cadre { max-width: 480px; justify-self: end; width: 100%; position: sticky; top: 6rem; }
+@media (max-width: 820px) { .couvert { grid-template-columns: 1fr; } .couvert .photo-cadre { position: static; justify-self: start; max-width: 360px; } }
+
+.ardoise { display: grid; justify-items: center; text-align: center; gap: 1.5rem; }
+.ardoise__tableau { width: min(100%, 44rem); padding: clamp(2rem, 5vw, 3.5rem); background: #2B2826; border: 10px solid #3A302A; clip-path: polygon(0 18px, 25% 0, 50% 18px, 75% 0, 100% 18px, 100% 100%, 0 100%); padding-top: clamp(3rem, 6vw, 4.5rem); display: grid; gap: 1rem; }
+.ardoise__tableau h2, .ardoise__prix { font: 400 clamp(2.25rem, 1.6rem + 2vw, 3.25rem)/1.05 var(--serif); }
+.ardoise__prix { color: #F2C9A8; }
+
+.bande { padding-block: clamp(3rem, 6vw, 5rem); }
+.bande figure { margin: 0 auto; width: min(100% - 2 * var(--marge), 1280px); }
+.bande figcaption { margin-top: 0.9rem; color: var(--encre-douce); }
+
+.appel { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem; }
+
+/* ---------- Carte ---------- */
+.ouverture { padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3rem); display: grid; gap: 1.25rem; }
+.selection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); }
+.selection__carte { display: grid; gap: 0.6rem; }
+.selection__carte .photo-cadre { max-width: 400px; }
+.selection__titre { font: 400 2rem/1 var(--serif); }
+@media (max-width: 760px) { .selection { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; } .selection__carte { scroll-snap-align: start; } }
+
+.menu { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+.index { position: sticky; top: 5.5rem; display: grid; gap: 0.75rem; }
+.index ul { display: grid; gap: 0.15rem; }
+.index a { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; text-decoration: none; font-weight: 550; transition: color 0.2s ease, padding-left 0.2s ease; }
+.index a .couronne { width: 0.9em; color: var(--brique); opacity: 0.25; transition: opacity 0.2s ease; }
+.index a:hover { color: var(--brique); padding-left: 0.25rem; }
+.index a:hover .couronne, .index a[aria-current='true'] .couronne { opacity: 1; }
+.filtre { display: grid; gap: 0.35rem; font-weight: 600; }
+.filtre input { font: inherit; font-weight: 400; padding: 0.65rem 0.8rem; border: 2px solid var(--encre); background: #fff; border-radius: 0; min-height: 2.75rem; }
+.familles { display: grid; gap: 1rem; }
+.famille { break-inside: avoid; background: #fff; padding: 0 clamp(1rem, 2.5vw, 2rem); }
+.famille summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; cursor: pointer; list-style: none; }
+.famille summary::-webkit-details-marker { display: none; }
+.famille summary h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
+.famille summary .couronne { width: 1.4rem; color: var(--brique); transition: transform 0.25s ease; }
+.famille[open] summary .couronne { transform: rotate(180deg); }
+.famille summary:hover h2 { color: var(--brique); }
+.lignes { padding-bottom: 1.5rem; display: grid; gap: 0.9rem; }
+.ligne[hidden], .vin[hidden] { display: none; }
+.ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.5rem; }
+.ligne__nom { font-weight: 600; }
+.ligne__prix { font-weight: 650; color: var(--brique); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ligne__desc { grid-column: 1 / -1; color: var(--encre-douce); font-size: var(--t-petit); max-width: 40rem; }
+.famille__note { padding-bottom: 1.5rem; color: var(--encre-douce); font-size: var(--t-petit); max-width: 44rem; }
+.vins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 2rem; }
+.vin { background: var(--brique); color: var(--creme); padding: 2.75rem 1.25rem 1.5rem; display: grid; gap: 0.5rem; clip-path: polygon(0 0, 25% 22px, 50% 0, 75% 22px, 100% 0, 100% 100%, 0 100%); }
+.vin__nom, .vin__prix { font: 400 clamp(2.25rem, 1.5rem + 2vw, 3rem)/1 var(--serif); }
+@media (max-width: 900px) {
+  .menu { grid-template-columns: 1fr; }
+  .index { top: 4rem; z-index: 5; background: var(--creme); padding-block: 0.5rem; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); }
+  .index ul { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.4rem; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .index a { white-space: nowrap; }
+  .vins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- La place ---------- */
+.place-ouverture { display: grid; grid-template-columns: minmax(min(22rem, 50%), 1fr) minmax(0, 560px); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem); }
+.place-ouverture h1 { display: grid; }
+@media (min-width: 821px) { .place-ouverture { align-items: start; } .place-ouverture > div { padding-top: 1rem; } }
+.place-ouverture .treize { font-size: var(--t-echelle); line-height: 0.8; }
+.faits { margin-top: 2rem; max-width: 56rem; }
+.faits > div { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 0.5rem 2rem; padding-block: 1.25rem; border-top: 1px solid var(--pierre); align-items: baseline; }
+.faits dt { display: flex; align-items: center; gap: 0.75rem; font: 400 2rem/1.05 var(--serif); }
+.faits .couronne { width: 1.5rem; flex: none; color: var(--brique); }
+@media (max-width: 820px) { .place-ouverture { grid-template-columns: 1fr; } .faits > div { grid-template-columns: 1fr; } }
+.terrasse { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.futs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; font: 400 1.75rem/1.2 var(--serif); }
+@media (max-width: 820px) { .terrasse { grid-template-columns: 1fr; } .terrasse .photo-cadre { max-width: 360px; } }
+
+/* ---------- Infos ---------- */
+.infos-ouverture { display: grid; grid-template-columns: minmax(min(22rem, 45%), 1fr) minmax(0, 800px); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
+.numero { display: grid; gap: 1.25rem; justify-items: start; }
+.numero__grand { font: 400 var(--t-echelle)/0.9 var(--serif); text-decoration: none; letter-spacing: -0.02em; transition: color 0.2s ease, letter-spacing 0.3s ease; }
+.numero__grand:hover { color: var(--pierre); letter-spacing: 0; }
+.pratique { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.pratique h2 { font-size: 2rem; margin-bottom: 0.6rem; }
+.plan { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+@media (max-width: 820px) { .infos-ouverture, .pratique, .plan { grid-template-columns: 1fr; } }
+
+/* ---------- Pied ---------- */
+.pied { padding-block: 3.5rem 3rem; }
+.pied__grille { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem; }
+.pied__marque, .pied__contact { display: grid; gap: 0.5rem; align-content: start; justify-items: start; }
+.pied__couronne { width: 2.25rem; color: #D9743F; }
+.pied__nom { font: 400 2rem/1 var(--serif); }
+.pied__nav ul { display: grid; gap: 0.5rem; }
+@media (max-width: 760px) { .pied__grille { grid-template-columns: 1fr; } }
+
+/* 404 */
+.perdu { min-height: calc(100svh - 5rem); display: grid; align-content: center; gap: 1.5rem; padding-block: 4rem; grid-template-columns: minmax(0, 1fr); }
+.perdu .frise .couronne { flex: 0 1 26px; min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+.infos-ouverture__texte { padding-bottom: 2rem; }
+@media (min-width: 821px) { .infos-ouverture__texte { padding-bottom: 6rem; } }

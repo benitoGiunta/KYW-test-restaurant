@@ -1,0 +1,105 @@
+/* Le Royal · raw-skills · mouvement signé (R10), phase 2.
+   Courbes : emil-design-eng (ease-out fort pour ce qui entre, ease-in-out pour ce qui se déplace à l'écran).
+   Tout est coupé sous prefers-reduced-motion ; aucune boucle infinie ; rien n'est caché sans JS. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+
+/* ---------- Survols et appuis (forme + couleur, R10) ---------- */
+.bouton { transition: background-color 0.22s ease, clip-path 0.3s var(--ease-out), transform 0.16s var(--ease-out); }
+.bouton:active { transform: scale(0.97); }
+.lien { transition: text-underline-offset 0.22s var(--ease-out), text-decoration-thickness 0.22s ease, color 0.2s ease; }
+.lien:hover { text-decoration-thickness: 2px; }
+.entete__logo img { transition: transform 0.25s var(--ease-out), filter 0.25s ease; }
+.entete__logo:hover img { transform: translateY(-2px) rotate(-2deg); filter: brightness(1.12); }
+.famille summary .couronne { transition: transform 0.25s var(--ease-out), translate 0.2s var(--ease-out); }
+.famille summary:hover .couronne { translate: 0 -3px; }
+.famille summary h2 { transition: color 0.2s ease, translate 0.22s var(--ease-out); }
+.famille summary:hover h2 { translate: 0.25rem 0; }
+.selection__carte .photo { transition: clip-path 0.5s var(--ease-out), filter 0.3s ease; }
+.selection__carte:has(.selection__titre:hover) .photo { filter: saturate(1.05) contrast(1.08); clip-path: polygon(0 0, 25% 11%, 50% 0, 75% 11%, 100% 0, 100% 100%, 0 100%); }
+
+/* ---------- États ---------- */
+.filtre__vide { margin-top: 0.5rem; font-weight: 400; color: var(--encre-douce); font-size: var(--t-petit); }
+.filtre__vide:empty { display: none; }
+.famille summary { transition: background-color 0.2s ease; }
+.famille[open] > summary { border-bottom: 1px solid rgb(30 27 26 / 0.12); }
+
+/* ---------- Barre d'action mobile (R16, R17) : visible sous 640 px, masquée quand une autre action est à l'écran ---------- */
+.barre-mobile { display: none; }
+@media (max-width: 640px) {
+  body { padding-bottom: 4.75rem; }
+  .barre-mobile { display: flex; position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 0.6rem var(--marge) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--parasol); transition: transform 0.24s var(--ease-out), visibility 0s linear 0s; }
+  .barre-mobile .bouton { flex: 1; justify-content: center; }
+  .barre-mobile.cache { transform: translateY(110%); visibility: hidden; transition: transform 0.2s var(--ease-out), visibility 0s linear 0.2s; }
+}
+
+/* En-tête : le bouton Réserver laisse la place à l'action de la page quand elle est à l'écran. */
+.entete__cta { transition: opacity 0.2s ease, transform 0.24s var(--ease-out), visibility 0s linear 0s, background-color 0.22s ease, clip-path 0.3s var(--ease-out); }
+.autre-action .entete__cta { opacity: 0; transform: translateY(-6px); visibility: hidden; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s; }
+
+/* ---------- Transition de page à élément partagé (R10) : le titre glisse d'une page à l'autre ---------- */
+main h1 { view-transition-name: titre-page; }
+.entete { view-transition-name: entete; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(titre-page) { animation-duration: 480ms; animation-timing-function: var(--ease-in-out); }
+  /* Le titre sortant s'efface avant que l'entrant n'apparaisse : aucune superposition de deux textes. */
+  ::view-transition-old(titre-page) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(titre-page) { animation: vt-entre 300ms var(--ease-out) 220ms both; }
+  ::view-transition-old(root) { animation: vt-sort 220ms ease both; }
+  ::view-transition-new(root) { animation: vt-entre 300ms var(--ease-out) 360ms both; }
+  ::view-transition-group(entete) { animation-duration: 0s; }
+}
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Séquence d'entrée : la couronne se lève, puis le titre, puis l'action ----------
+     0 ms photo (inset qui remonte, 700 ms) · 80–260 ms couronnes de la frise (délais qui rétrécissent) ·
+     160 ms titre (620 ms) · 340 ms chapeau, note, actions (420 ms). Pas rejouée après une transition de page. */
+  html:not(.arrivee-vt) .scene__photo .photo-cadre { animation: leve-photo 700ms var(--ease-in-out) both; }
+  html:not(.arrivee-vt) main > section:first-child .frise .couronne { animation: leve-couronne 460ms var(--ease-out) both; }
+  main > section:first-child .frise .couronne:nth-child(1) { animation-delay: 80ms; }
+  main > section:first-child .frise .couronne:nth-child(2) { animation-delay: 150ms; }
+  main > section:first-child .frise .couronne:nth-child(3) { animation-delay: 205ms; }
+  main > section:first-child .frise .couronne:nth-child(4) { animation-delay: 245ms; }
+  main > section:first-child .frise .couronne:nth-child(n+5) { animation-delay: 270ms; }
+  html:not(.arrivee-vt) main > section:first-child h1 { animation: entre-titre 620ms var(--ease-out) 160ms both; }
+  html:not(.arrivee-vt) .scene .chapeau, html:not(.arrivee-vt) .scene__note, html:not(.arrivee-vt) .scene__actions { animation: entre-doux 420ms var(--ease-out) 340ms both; }
+  html:not(.arrivee-vt) .scene__note { animation-delay: 380ms; }
+  html:not(.arrivee-vt) .scene__actions { animation-delay: 420ms; }
+
+  /* ---------- Révélation au défilement liée à l'objet : les dents de la couronne se lèvent ---------- */
+  .mv .crenelage__dents { transform: scaleY(0.2); transform-origin: 50% 100%; transition: transform 650ms var(--ease-out); }
+  .mv .crenelage.vu .crenelage__dents { transform: none; }
+  .mv .masque-couronne { clip-path: polygon(0 7%, 25% 7%, 50% 7%, 75% 7%, 100% 7%, 100% 100%, 0 100%); transition: clip-path 750ms var(--ease-out), filter 0.3s ease; }
+  .mv .vu .masque-couronne, .mv .masque-couronne.vu { clip-path: polygon(0 0, 25% 7%, 50% 0, 75% 7%, 100% 0, 100% 100%, 0 100%); }
+  .mv .vin { transition: clip-path 600ms var(--ease-out); clip-path: polygon(0 22px, 25% 22px, 50% 22px, 75% 22px, 100% 22px, 100% 100%, 0 100%); }
+  .mv .vins.vu .vin { clip-path: polygon(0 0, 25% 22px, 50% 0, 75% 22px, 100% 0, 100% 100%, 0 100%); }
+  .mv .vins.vu .vin:nth-child(2) { transition-delay: 60ms; }
+  .mv .vins.vu .vin:nth-child(3) { transition-delay: 110ms; }
+  .mv .vins.vu .vin:nth-child(4) { transition-delay: 150ms; }
+
+  /* ---------- Interaction signature : la couronne suit la lecture de la carte ---------- */
+  .index__couronne { transition: translate 480ms var(--ease-in-out); }
+  .index__couronne.saute svg { animation: saut 480ms var(--ease-in-out); }
+}
+@keyframes leve-photo { from { clip-path: inset(38% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes leve-couronne { from { opacity: 0; transform: translateY(70%) scale(0.92); } }
+@keyframes entre-titre { from { opacity: 0; transform: translateY(28px); } }
+@keyframes entre-doux { from { opacity: 0; transform: translateY(12px); } }
+@keyframes saut { 45% { transform: translateY(-7px) rotate(-8deg); } }
+
+/* Couronne glissante de l'index (posée par le script ; sans JS, chaque lien garde sa petite couronne). */
+.index ul { position: relative; }
+.index__couronne { position: absolute; left: 0; top: 0; width: 0.9em; pointer-events: none; color: var(--brique); translate: var(--x, 0) var(--y, 0); opacity: 0; }
+.index__couronne svg { display: block; width: 100%; height: auto; }
+.index.glisse .index__couronne.pret { opacity: 1; }
+.index.glisse a .couronne { opacity: 0.18; }
+.index.glisse a:hover .couronne { opacity: 0.55; }
+.index.glisse a[aria-current='location'] { color: var(--brique); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton:active { transform: none; }
+  .entete__logo:hover img, .famille summary:hover h2, .famille summary:hover .couronne { transform: none; translate: none; }
+}
+.index a[aria-current='location']:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }

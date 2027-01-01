@@ -1,0 +1,17 @@
+---
+// Photo AVIF/WebP (R5, R22) : largeur d'affichage max = largeur source / 1,5 ; srcset jusqu'à la largeur native.
+// `couronne` applique le composant R1 « MasqueCouronne » (bord supérieur taillé en couronne).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; sizes: string; pos?: string; ratio?: string; couronne?: boolean; eager?: boolean; class?: string; quality?: number }
+const { src, alt, sizes, pos = '50% 50%', ratio = '3 / 4', couronne = false, eager = false, class: classe = '', quality } = Astro.props;
+const larges = [360, 540, 720, 960, 1200, 1600, 1920].filter((w) => w <= src.width);
+if (!larges.includes(src.width)) larges.push(src.width);
+---
+<Picture
+  src={src} alt={alt} widths={larges} sizes={sizes} formats={['avif', 'webp']} quality={quality} fallbackFormat="webp"
+  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined}
+  class={`photo ${couronne ? 'masque-couronne' : ''} ${classe}`}
+  style={`object-position:${pos};aspect-ratio:${ratio}`}
+  pictureAttributes={{ class: `photo-cadre ${classe ? classe + '-cadre' : ''}` }}
+/>
