@@ -87,7 +87,16 @@ Do
 - R22 : aspect-ratio + object-position explicites sur chaque photo recadrée ; aucun `vw` qui casse, pas d'`overflow-x` sur html/body.
 Don't
 - Pas de charpente commune (R2), pas d'icône en formes primitives (R7), pas de numéro géant répété (R16), pas de « à confirmer » visible (R14), pas d'avis paraphrasés présentés comme citations.
-- R10 (mouvement signé) et R20 (relecture visuelle) : phases 2 et 3.
+- R20 (relecture visuelle) : phase 3.
+
+## Mouvement (R10, phase 2 · Emil Kowalski : emil-design-eng, choreograph)
+Jetons : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`, survols 200 ms. Fichiers : `src/styles/mouvement.css`, `src/scripts/mouvement.js`, `src/scripts/carte.js`.
+- Entrée (accueil) : « le casier s'éclaire » : la photo de la Meuse passe d'une niche sombre et resserrée (clip-path, luminosité 0,45) à pleine lumière en 900 ms ; le h1 (meneur) monte en deux lignes (120 puis 220 ms), lieu et étiquettes en fondu seul (décor), texte et bouton ensuite (560 ms). CSS pur, aucun contenu caché sans animation.
+- Révélation au défilement : les casiers hors premier écran s'allument (photo de 0,4 à 1 de luminosité, échelle 1,08 → 1), les planches de l'étagère et les cellules de rayonnage se posent (14 px), les tablettes se posent (échelle 0,9 → 1) ; décalage 70 ms par voisin, 5 au plus ; une fois seulement (IntersectionObserver), rien n'est masqué dans le premier écran.
+- Signature « tirer le casier » (carte) : un clic sur une plaque de l'index ouvre la famille (`<details>`), le casier s'avance puis se range (620 ms), la plaque courante s'allume et l'index suit la lecture (défilement horizontal en mobile). Filtre « Chercher un plat » avec état vide. Ouverture des `<details>` animée par `::details-content` + `interpolate-size`.
+- Transition de page à élément partagé : `@view-transition` entre documents ; `photo-tete` (photo de tête de chaque page) et `titre` (h1 des pages intérieures) en 520 ms ; l'ancien titre sort en 160 ms avant que le nouveau entre (240 ms) : jamais deux titres lisibles superposés. En-tête fixe (`entete`).
+- Survols : nav = plaque de laiton qui se glisse (background-size) + couleur ; liens = épaisseur et écart du soulignement + couleur, flèche qui avance ; boutons = fond + ombre de planche + 2 px de levée, `scale(.97)` à l'appui ; logo = rotation du médaillon + couleur ; index = fond de niche + plaque. Transformations seulement sous `(hover: hover)` et sans reduced motion.
+- `prefers-reduced-motion: reduce` : aucune animation, aucune transition de page, aucun état caché.
 
 ## Outils raw-skills
 | Outil | Décision | Raison |
