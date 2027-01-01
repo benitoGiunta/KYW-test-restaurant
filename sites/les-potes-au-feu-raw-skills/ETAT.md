@@ -1,26 +1,30 @@
-# ETAT · les-potes-au-feu · raw-skills · fin de phase 1 (01/01/2027)
+# ETAT · les-potes-au-feu · raw-skills · fin de phase 2 (01/01/2027)
 
-## Fait
-- Harnais lu et appliqué : skills `website-art-direction`, `design-imagery-photography`, `section-layout-systems` copiées dans `~/.claude/skills/` ; socle D téléchargé (Refero, design.md, web-typography ; Emil Kowalski réservé à la phase 2).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (assiettes de couleur, lampes du passe, navet du logo), ampoules éliminées, choix motivé : **les assiettes de couleur**, objet directeur `25-plat-boeuf-confit-michelin.jpg`.
-- `DESIGN.md` : front matter design.md (lint : 0 erreur, 5 avertissements « couleur non référencée par un composant »), export `css-vars` → `src/styles/tokens.css` ; palette mesurée sur les photos ; Young Serif + Jost ; composants R1 (Assiette, Marli, Trait, Service) ; table photo → emplacement avec écartées justifiées ; R1 à R22 en Do's and Don'ts ; « Outils raw-skills » (O2, O7, O8, O10 retenus, autres écartés avec raison).
-- `PLAN-SECTIONS.md` : 4 pages + 404, motifs par section, R11 (carte < 15 lignes = une composition), R13, R15, R16.
-- Pages statiques : `/`, `/carte/`, `/les-potes/`, `/infos/`, `404`. Données dans `src/data/site.ts` (tirées de donnees.json seulement). En-tête sticky (logo réel), pied restaurant complet + `@kyw/footer` (mention unique).
-- Build OK (`scripts/q.sh les-potes-au-feu-raw-skills-build node scripts/build-site.mjs …`) ; `verifier-livraison.mjs` : OK R19/R21 (polices 52,3 Ko, og 1200×630, favicon, apple-touch, canonical, JSON-LD, noindex, aucune image JPEG, aucun glyphe d'icône).
+## Fait en phase 1 (rappel)
+Direction « les assiettes de couleur » (objet directeur `25-plat-boeuf-confit-michelin.jpg`), DIRECTION.md, DESIGN.md (lint design.md OK, tokens exportés), PLAN-SECTIONS.md, 4 pages + 404 statiques, pied restaurant + `@kyw/footer`, R19/R21 vérifiés par `verifier-livraison.mjs`.
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée (assiette qui glisse dans la scène), révélation au défilement liée à l'assiette (rotation / marli qui se dessine), interaction signature (les 4 assiettes de la rangée qui se servent au survol/clic), transition de page avec élément partagé (`view-transition-name` sur l'assiette de tête et le h1), reduced-motion.
-- QA navigateur (jamais faite en phase 1) : R3 premier écran 1440×900 (vides), R4 taille du h1 (≥ 88 px attendu : 8vw = 115 px), R5 ratio naturalWidth, R17 héros mobile 390×844 (assiette coupée en haut par `margin-top: -18vw`, vérifier marque + CTA dans le pli), R18 h1 intérieurs, R22 largeurs 390/768/1280 (traits et marlis en `vw` : vérifier qu'aucun ne crée de débordement ; sections en `overflow: clip`).
-- Points à vérifier en priorité : lisibilité du h1 sur la photo de l'assiette à 960–1200 px ; contraste des étiquettes dorées (#e39a2d) sur ardoise (≈ 7:1, OK) et du texte-doux (#b9ad9c) sur ardoise ; duo de portraits en mobile (chevauchement 112 %) ; tableau horaire à 390 px (3 colonnes).
-- `CONTROLE.md` (tableau R1–R22 + relecture R20) : à écrire après la QA.
-- `pnpm index` non lancé (laissé à la session mère du lot).
+## Fait en phase 2
+- Skills Emil Kowalski (emil-design-eng, improve-animations, choreograph, fix-layout-shift @ 3ee2f06) dans `~/.claude/skills/` ; courbes reprises : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` ; survols sous `(hover: hover) and (pointer: fine)` ; `:active` à `scale(.97)` ; décalages non uniformes ; jamais `scale(0)`.
+- `src/styles/mouvement.css` + `src/scripts/service.js` (vanilla, aucune dépendance) ; classe `html.motion` posée dans `<head>` seulement si `prefers-reduced-motion: no-preference`.
+- **R10 mouvement signé** :
+  - séquence d'entrée (accueil) : l'assiette rouge est « servie » (glisse de la droite en tournant, sans fondu pour ne pas retarder le LCP), puis étiquette, h1, chapeau, actions décalés (250 / 340 / 520 / 640 ms), puis trait doré tracé. Pages intérieures : assiette de tête servie, traits d'ouverture tracés ; carte : les 4 assiettes du menu servies une à une (nouvel élément `.ouverture__assiettes`, décoratif, `aria-hidden`).
+  - révélation au défilement liée à l'objet : `.a-servir` → `.servi` (IntersectionObserver, une fois) : assiettes qui arrivent en tournant (70°), traits qui se tracent, marlis qui pivotent, lignes du menu / horaires / frise qui montent ; décalage `70 ms × rang + 14 ms × rang²`. Rien n'est caché si l'élément est déjà à l'écran au chargement, ni sans JS.
+  - interaction signature « tourner l'assiette » : l'assiette du héros suit le pointeur (±9°, lissée rAF) ; au survol, les assiettes de la rangée, des signatures et du duo tournent de -24° (angle du trait de l'assiette 25), montent et reçoivent le trait doré (`::after`) ; lignes du menu : la petite assiette tourne. Mobile : dans les rangées horizontales, chaque assiette tourne en passant (`animation-timeline: view(inline)`, CSS seul).
+  - transition de page à élément partagé (`@view-transition { navigation: auto }`, cross-document) : `view-transition-name: titre` sur le h1, `assiette-tete` sur l'assiette de tête (accueil → duo des Potes → salle d'infos → 404), en-tête fixe ; 560 ms ; ancien titre effacé en 160 ms avant l'arrivée du nouveau (220 ms) ; racine : sortie 180 ms puis entrée à 160 ms ; canevas `html` en ardoise pour éviter un éclair crème. Vérifié image par image (120 / 260 / 420 ms) : aucune superposition de textes.
+  - survols : mesure Playwright sur tous les liens de l'en-tête, du contenu et du pied restaurant (84 liens, 5 pages) : 0 lien à moins de 2 propriétés changées (nav : soulignement + montée, aussi sur la page courante ; logo : rotation + échelle ; liens de texte : épaisseur + décalage + couleur). Pied KYW non touché.
+  - reduced-motion : tout coupé (règle globale + blocs `no-preference`, pas de VT) ; mesure : 0 élément caché dans `main` après défilement.
+- **R16 états** : un seul bouton plein par écran : le « Réserver » de l'en-tête passe en contour quand un bouton « Réserver » de la page est visible (IntersectionObserver), redevient plein sinon ; ombre de l'en-tête collant au défilement. Numéro en très grand : une seule fois (infos). Pas de CTA collant mobile (restaurant à réservation, pas de commande) : le CTA de l'en-tête collant est toujours dans l'écran.
+- **Mesures (1440×900, 390×844, 768, 1280)** : h1 112 px sur les 4 pages (404 : 56 px, affiche-l) ; h1 intérieurs à 219–311 px du haut (R18 < 500) ; aucun débordement horizontal à 390 / 768 / 1280 ; à 390×844 : logo (bas 69 px), CTA d'en-tête (bas 60 px), h1 entier (bas 687 px accueil, 303–559 ailleurs), image du héros dès 65 px (accueil), 429 px (Potes), 450 px (infos) ; carte : pas de photo en tête (R5, pas de héros photo sur deux pages), les 4 assiettes du menu servent d'image d'objet.
+- Finitions : trait doré du héros déplacé (ne barre plus « Voir le menu ») ; « à Namur » insécable dans le h1.
+- Build OK ; `verifier-livraison.mjs` : OK R19/R21 (polices 52,3 Ko).
 
-## Décisions et hypothèses
-- Note Google 4,8/212 non affichée (source agrégateur, R14) ; seule la sélection Guide MICHELIN 2026 et sa citation sont montrées.
-- Rôles de Sara et Jordan non précisés (« épaulés par Sara et Jordan ») ; alt de la photo 03 neutre (personne non confirmée).
-- Dates de la frise : hiver 2019, 2020 (clés / société DAMFRA créée le 14/01/2020), 2026 (Michelin) ; « il y a quatorze ans » non repris.
-- « Cromesquis de pdt » normalisé en « cromesquis de pomme de terre » ; « Boeuf » → « Bœuf ».
-- Photos d'assiettes nommées uniquement par leur `sujet` (index.json) ou par `specialites` (tartare aux tuiles, rosace de pommes).
-- Jost livré en un seul fichier variable (les deux graisses téléchargées étaient identiques) : 52,3 Ko au total.
-- Plan d'accès stylisé abstrait (cercles et repère rouge), sans rue dessinée (aucune donnée de plan sûre), avec liens OpenStreetMap et Google Maps.
-- 4 pages (pas de page « bon cadeau » : bons traités dans la carte, ancre `#bons`).
+## Reste (phase 3)
+- `CONTROLE.md` : tableau R1–R22 (tenu / échec + preuve) et relecture R20 sur les captures complètes de l'agent « captures ».
+- À regarder sur ces captures : rangée d'assiettes à 390 (rotation au défilement horizontal), duo de portraits en mobile (chevauchement), tableau horaire à 390, lisibilité du h1 sur l'assiette entre 960 et 1200 px, R22 390 → 800 → 390.
+- `pnpm index` non lancé (session mère).
+
+## Décisions et hypothèses (phase 2)
+- Pas de GSAP ni de bibliothèque : CSS (keyframes, transitions, scroll-driven) + 60 lignes de JS.
+- Transition de page cross-document native (Chrome/Edge ; les autres navigateurs naviguent sans transition, contenu intact).
+- L'assiette du héros n'est pas animée en opacité (LCP) ; seules translation et rotation.
+- Voir aussi les décisions de phase 1 (note Google non affichée, frise 2019 / 2020 / 2026, Jost variable unique, plan d'accès abstrait).
