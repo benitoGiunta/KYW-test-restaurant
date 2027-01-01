@@ -15,7 +15,10 @@
 - Mesures Playwright (script de la passe, serveur tué) : scrollWidth = largeur sur 5 pages à 390 et 1440 ; survols faibles : 0 ; mouvement réduit : pas de `html.motion`, 0 animation, 0 élément caché ; 0 erreur console ; cases : note affichée quand les 3 (390) ou 6 (1440) cases visibles sont cochées. R17 accueil 390×844 : logo, photo (90-461), h1 (447-657), CTA bas à 825 px. R4 h1 accueil 109 px à 1440. Glyphes R21 dans dist : 0.
 - Build : OK ; `verifier-livraison.mjs` : OK R19 (5 pages, polices 46,4 Ko).
 
-## Reste (phase 3)
+## Fait en phase 3 (construction-3, 01/01/2027)
+- QA et corrections : CONTROLE.md, RAPPORT.md. Reste possible : ouverture propre à Gwen (R2), vignettes mobiles (R20).
+
+## Ancien « reste » de phase 2 (traité)
 - Contrôle C complet en navigateur (R3, R5 naturalWidth, R8 contrastes, R9, R11, R12, R20, R22 390 → 800 → 390), `CONTROLE.md`, relecture R20. Captures complètes : agent « captures ».
 - À regarder : CTA d'accueil mobile à 19 px du pli (825/844) : ne rien ajouter au-dessus ; la note « Tout y est » s'insère sous la liste après interaction (décalage voulu, hors CLS) ; numéros des étapes dans le carrousel mobile révélés seulement quand on les fait glisser (IO sur la fenêtre).
 - Transition de page : vérifiée sur 3 images (accueil → ateliers), aucune superposition des deux titres ; le morph du h1 se voit surtout en fin de groupe (textes éteints au milieu, choix de lisibilité).
