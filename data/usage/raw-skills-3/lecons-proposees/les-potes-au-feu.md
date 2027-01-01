@@ -1,0 +1,1 @@
+- 2027-01-01 recherche-client : les photos reprises du Guide MICHELIN (source tierce, sans filigrane) doivent porter « droits à confirmer » dans usage_conseille ; le prompt ne le prévoit pas.
