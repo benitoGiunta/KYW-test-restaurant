@@ -135,7 +135,7 @@ Aucun plat n'est nommé d'après une photo : alt = champ `sujet` de `photos/inde
 - R7 Don't : icône SVG agrandie en héros ; ≤ 6 pictos du même gabarit.
 - R8 Do : Alfa Slab One + Figtree, ≥ 15 px, 5 niveaux, un seul effet > 100 px par page.
 - R9 Do : farine / braise / sole, un accent brique, matière briques + lueur, fonds alternés.
-- R10 (phase 2) : entrée, révélation liée à la voûte, interaction signature (la voûte s'ouvre), transition de page à élément partagé ; survols à 2 propriétés ; reduced motion.
+- R10 (fait en phase 2, `src/styles/mouvement.css`) : entrée « le four s'allume », briques posées au défilement, lueur qui suit la main, voûte de tête partagée entre les pages ; survols à 2 propriétés ; tout coupé sous reduced motion.
 - R11 Do : 68 lignes → familles repliables, sélection illustrée en tête, index collant mobile, < 6 000 px mobile à l'ouverture, 3 niveaux (vedette Treviglio / spécialités / reste).
 - R12 Do : les 68 prix sur leur ligne.
 - R13 Do : 5 pizzas nommées avec prix sur l'accueil.
@@ -164,3 +164,13 @@ Aucun plat n'est nommé d'après une photo : alt = champ `sujet` de `photos/inde
 | O10 Pages intérieures côte à côte | **retenu** | page « Le four » : h1 à gauche, voûte de 14 à droite |
 | O11 Une section par espace | **retenu (réduit)** | salle principale (17), véranda briques (16), bar (18) photographiés |
 | O12 Index de carte enrichi | **retenu** | 6 familles, 68 lignes ; marqueur « pelle » |
+
+## Mouvement (R10) — skills Emil Kowalski (emil-design-eng, choreograph, improve-animations, fix-layout-shift)
+| Moment | Éléments et rôle | Ingrédients |
+|---|---|---|
+| Entrée « le four s'allume » (chaque ouverture) | Lead : image de la voûte de tête (`scale 1.07 → 1`) ; support : h1 (+120 ms) puis actions (+260 ms) ; décoration : devise en fondu (+380 ms), sole posée de gauche à droite, lueur qui s'allume | 520–900 ms, `cubic-bezier(.23,1,.32,1)` ; h1 jamais à opacité 0 (LCP) ; transform/opacity seulement |
+| Révélation au défilement | Rang de briques : les briques se posent une à une (clip-path en `steps`) ; voûtes de la séquence, arcs des spécialités, plan, photo de salle : l'arc monte depuis la sole ; disques des 5 pizzas : glissent sur la pelle en tournant | CSS `animation-timeline: view()` sous `@supports`, aucun JS ; sans support : état final |
+| Interaction signature | La lueur du four (`--lx/--ly`, `@property`) suit le pointeur dans la scène d'ouverture, l'image glisse de quelques px à l'opposé | pointeur fin seulement, transition 500 ms ease-out, script inline de 15 lignes |
+| Transition de page | `@view-transition` cross-document ; `view-transition-name: voute-tete` (élément partagé) + `titre-tete` ; racine : sortie 200 ms puis entrée 340 ms décalée de 140 ms | groupe 560 ms `cubic-bezier(.77,0,.175,1)` ; en-tête nommé seulement au-dessus de 760 px (en mobile la barre de pages fixe est dans l'en-tête) |
+| États | bouton : rayon + fond + lift, `:active scale(.97)` ; lien : décalage + épaisseur du soulignement + couleur ; logo : rotation + saturation ; famille de carte : titre glisse, hauteur animée (`::details-content` + `interpolate-size`) | 160–320 ms |
+Reduced motion : `@view-transition`, entrées, révélations et signature sont tous dans `prefers-reduced-motion: no-preference` ; la règle globale de `global.css` coupe le reste (0 animation mesurée).
