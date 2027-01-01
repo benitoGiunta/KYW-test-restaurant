@@ -19,7 +19,7 @@ Recherche du 10/11/2026. Un fait non trouvé est `inconnu`. Données structurée
 - Histoire, fondateurs, chef, équipe : inconnus.
 
 ## Offre et carte
-Carte complète 2026 transcrite dans `donnees.json` (menu 2026 PDF, lu à l'œil sur 26 pages) : Sushi Rolls (12 recettes + choix de la protéine), Nigiri (saumon 11 €, saumon snacké teriyaki 12 €), Create.Your.Roll, Poké Bowls (14,50 à 16 €) et Create.Your.Bowl, Fast Box 16 € et Creative Box 18 € (16 pièces), accompagnements (4 à 8 €), desserts, softs, cocktails (apéritif maison 8,50 €, cocktails 11 €), saké, soju, whisky, thés. Marqueurs : étoile = recommandation du chef, V = végétarien.
+Carte complète 2026 transcrite dans `donnees.json` (menu 2026 PDF, lu à l'œil sur 26 pages) : Sushi Rolls (21 recettes : 9 à huit protéines au choix, 4 à protéine au choix parmi 5 ou 6, 8 fixes), Nigiri (saumon 11 €, saumon snacké teriyaki 12 €), Create.Your.Roll, Poké Bowls (14,50 à 16 €) et Create.Your.Bowl, Fast Box 16 € et Creative Box 18 € (16 pièces), accompagnements (4 à 8 €), desserts, softs, cocktails (apéritif maison 8,50 €, cocktails 11 €), saké, soju, whisky, thés. Marqueurs : étoile = recommandation du chef, V = végétarien.
 Prix moyen par personne : 20-30 € (Google via Restaurant Guru).
 
 ## Pratique
@@ -35,6 +35,8 @@ Prix moyen par personne : 20-30 € (Google via Restaurant Guru).
 - Livraison : 3,8/5 sur 154 avis (menukaart.menu) avec plaintes sur plats tièdes et attente d'une heure.
 - Extraits : voir `donnees.json` (3 avis Google via Restaurant Guru). TripAdvisor : produits frais ; « le menu manque de petits plats autres que les maki » (paraphrase).
 
+Vérification du 01/01/2027 : les agrégateurs louent poke bowls, gyoza, rolls maison et portions ; reproches récurrents sur l'attente en salle, l'emporter passant avant (paraphrases ; wanderlog.com et résumé WebSearch). TripAdvisor 4,6 sur 19-21 = probablement l'ancienne fiche Miss Maki, ne pas afficher (à confirmer).
+
 ## Réseaux
 Facebook https://www.facebook.com/MakimonoNamur/ ; Instagram https://www.instagram.com/makimono_namur/ (liens du site). Abonnés, fréquence : inconnus. TikTok : aucun trouvé.
 
@@ -42,7 +44,9 @@ Facebook https://www.facebook.com/MakimonoNamur/ ; Instagram https://www.instagr
 Aucune trouvée.
 
 ## Concurrence
-Sushi à Namur : Sanga (devant Makimono dans le classement Rankeat de septembre 2026), Maki'm Sushi Bar (Wierde), autres adresses sushi à confirmer.
+- Ogawa : sushi bar à environ 1 km du centre, Google 4,5/5 sur 479 avis (rankeat.fr, consulté le 01/01/2027).
+- Maki'M Sushi Bar (Bouge) : Google 4,5/5 sur 143 avis (rankeat.fr, consulté le 01/01/2027).
+- Sushi Shop Namur : chaîne surtout livraison/emporter, Google 4,4/5 sur 1 451 avis (rankeat.fr, consulté le 01/01/2027).
 
 ## Ce qui manque
 Histoire, équipe, presse, abonnés, couverts, privatisation ; avis non vérifiés à la source ; Korean Futo 10,50 ou 11,00 €.
@@ -50,7 +54,7 @@ Histoire, équipe, presse, abonnés, couverts, privatisation ; avis non vérifi�
 ## Matière à site
 1. Makimono sert des uramaki créatifs, « made with love », Rue Saint-Loup à Namur.
 2. Les rolls se composent soi-même : base, protéine, fillings, toppings, sauces (« Create.Your.Roll »).
-3. Douze rolls signatures, chacun proposé avec huit protéines, du yam tempura au foie gras.
+3. Vingt et un rolls à la carte ; neuf d'entre eux se déclinent avec huit protéines, du yam tempura au thon snacké.
 4. Les nigiri de saumon sont flambés au chalumeau.
 5. Cinq poké bowls, de 14,50 € (Veggie) à 16 € (Tuna).
 6. Fast Box de 16 pièces à 16 €, Creative Box imaginée par le chef à 18 €.
