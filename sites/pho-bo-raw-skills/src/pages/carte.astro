@@ -17,7 +17,7 @@ const photos: Record<string, { src: any; alt: string }> = {
   thai: { src: thai, alt: 'Plat thaï au curry avec riz' },
   extras: { src: extra, alt: 'Tempura de crevettes en panier, sauce' },
 };
-const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, '') || 'B';
+const lettre = (r: (typeof carte)[number]) => (r.id === 'extras' ? 'E' : r.plats[0]?.code.replace(/\d.*$/, '') || 'B');
 ---
 <Base titre="La carte" page="carte" og="carte" description={`La carte de Phở Bo à Namur : ${nbPlats} références à emporter, phở, bobun, rice paper rolls, pâtes de riz, spécialités thaïes et extras, avec leurs prix.`}>
   <section class="ouverture f-creme trame ticket" aria-labelledby="h1">
@@ -25,8 +25,8 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
       <div>
         <p class="meta">{nbPlats} références · à emporter</p>
         <h1 id="h1">La carte, code par code</h1>
-        <p>Chaque plat porte un code : c'est lui qu'on note sur la boîte. Les versions végétariennes sont signalées.</p>
-        <p class="js-seul" hidden>Touchez un code pour le noter sur votre boîte, puis commandez en ligne.</p>
+        <p>Les plats ont un numéro de carte (S1, N1, R3), pratique pour les retrouver. Les versions végétariennes sont signalées.</p>
+        <p class="js-seul" hidden>Touchez un numéro pour le garder en aide-mémoire, puis reprenez ces plats dans la boutique en ligne.</p>
       </div>
       <Image src={rolls} alt="Rice paper rolls aux crevettes, coupés en deux" widths={[480, 720, 1024, 1536]} sizes="(max-width: 760px) 80vw, 40vw" format="webp" loading="eager" fetchpriority="high" class="ouverture__photo" />
     </div>
@@ -63,9 +63,10 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
   <aside id="boite-note" class="boite-note ticket" hidden aria-labelledby="boite-note-titre">
     <p id="boite-note-titre" class="boite-note__titre">Votre boîte <span data-nombre></span></p>
     <ul class="boite-note__codes" aria-live="polite"></ul>
+    <p class="boite-note__avis">Aide-mémoire : rien n’est envoyé d’ici. À reprendre dans la boutique en ligne.</p>
     <p class="boite-note__total">Total indicatif <strong data-total></strong></p>
     <div class="boite-note__actions">
-      <Externe href={commandeUrl} class="bouton bouton--petit">Commander en ligne</Externe>
+      <Externe href={commandeUrl} class="bouton bouton--petit">Ouvrir la boutique</Externe>
       <button type="button" class="boite-note__vider">Vider</button>
     </div>
   </aside>
@@ -94,7 +95,7 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
   .index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
   .index a { display: flex; gap: .8rem; align-items: center; text-decoration: none; font: 400 1.0625rem/1.1 var(--affiche); letter-spacing: .03em; text-transform: uppercase; padding: .45rem 0; }
   .index .etiquette { min-width: 2.2em; font-size: .95rem; }
-  .rubriques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .rubriques { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
   .rubrique { break-inside: avoid; background: #fffaf2; padding: clamp(1.25rem, 2.5vw, 2rem); border-radius: 6px; box-shadow: 0 1px 0 rgb(43 27 16 / .12); scroll-margin-top: 6rem; }
   .rubrique--vedette { grid-column: 1 / -1; background: var(--kraft) var(--trame); }
   .rubrique--vedette .plat__nom { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
@@ -132,6 +133,8 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
   .boite-note__titre span { font: 400 1rem/1 var(--lecture); text-transform: none; letter-spacing: 0; }
   .boite-note__codes { list-style: none; margin: 0 0 .8rem; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem .35rem; max-height: 6.5rem; overflow-y: auto; }
   .boite-note__codes :global(.neuf .etiquette) { animation: tampon 340ms var(--ease-out) both; }
+  .boite-note__avis { margin: 0 0 .6rem; font-size: .875rem; line-height: 1.35; }
+  :global(body.a-note) { padding-bottom: var(--note-h, 0px); }
   .boite-note__total { margin-bottom: .8rem; font-size: 1rem; }
   .boite-note__total strong { font-weight: 400; font-family: var(--affiche); font-size: 1.25rem; letter-spacing: .02em; margin-left: .3em; }
   .boite-note__actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -140,7 +143,7 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
   @keyframes note-entre { from { opacity: 0; transform: translateY(14px); } }
   @media (max-width: 760px) {
     .boite-note { right: 0; left: 0; bottom: 0; width: auto; padding: .8rem var(--g) calc(1.6rem + env(safe-area-inset-bottom)); }
-    .boite-note__codes { max-height: 4.2rem; }
+    .boite-note__codes { max-height: 2.1rem; margin-bottom: .5rem; }
   }
   @media (prefers-reduced-motion: reduce) { .boite-note:not([hidden]), .boite-note__codes :global(.neuf .etiquette) { animation: none; } }
 </style>
@@ -163,10 +166,10 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) marquer(e.target.id); }); }, { rootMargin: '-30% 0px -62% 0px' });
       document.querySelectorAll('.rubrique').forEach(function (r) { io.observe(r); });
     }
-    /* Noter les codes sur la boîte */
+    /* Aide-mémoire des numéros, conservé pour la session */
     var note = document.getElementById('boite-note');
     var liste = note.querySelector('ul'), total = note.querySelector('[data-total]'), nombre = note.querySelector('[data-nombre]');
-    var choisis = [];
+    var choisis = [], tous = {};
     function euros(n) { return n.toFixed(2).replace('.', ',') + '\u00a0€'; }
     function maj(neuf) {
       liste.replaceChildren.apply(liste, choisis.map(function (c) {
@@ -180,6 +183,7 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
       nombre.textContent = '· ' + choisis.length + (choisis.length > 1 ? ' codes' : ' code');
       note.hidden = choisis.length === 0;
       document.body.classList.toggle('a-note', choisis.length > 0);
+      try { sessionStorage.setItem('phobo-codes', JSON.stringify(choisis.map(function (c) { return c.code; }))); } catch (e) {}
     }
     document.querySelectorAll('.plat').forEach(function (li) {
       var s = li.querySelector('.plat__code'); if (!s) return;
@@ -187,9 +191,10 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
       Array.prototype.forEach.call(s.attributes, function (a) { b.setAttribute(a.name, a.value); });
       b.type = 'button'; b.textContent = s.textContent;
       b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', 'Noter ' + s.textContent + ' : ' + li.dataset.nom);
+      b.setAttribute('aria-label', s.textContent + ' : ' + li.dataset.nom + ', garder en aide-mémoire');
       var c = { code: s.textContent, nom: li.dataset.nom, prix: parseFloat(li.dataset.prix) || 0, b: b };
       s.replaceWith(b);
+      tous[c.code] = c;
       b.addEventListener('click', function () {
         var on = b.getAttribute('aria-pressed') !== 'true';
         b.setAttribute('aria-pressed', String(on));
@@ -197,6 +202,18 @@ const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, 
         maj(on ? c : null);
       });
     });
+    /* Place réservée sous le pied : hauteur réelle de la note */
+    function reserver() { document.body.style.setProperty('--note-h', note.hidden ? '0px' : Math.ceil(innerHeight - note.offsetTop) + 'px'); }
+    if ('ResizeObserver' in window) new ResizeObserver(reserver).observe(note);
+    addEventListener('resize', reserver);
+    function relire() {
+      var codes = []; try { codes = JSON.parse(sessionStorage.getItem('phobo-codes')) || []; } catch (e) {}
+      choisis = codes.map(function (k) { return tous[k]; }).filter(Boolean);
+      Object.keys(tous).forEach(function (k) { tous[k].b.setAttribute('aria-pressed', String(choisis.indexOf(tous[k]) > -1)); });
+      maj(null);
+    }
+    relire();
+    addEventListener('pageshow', relire);
     note.querySelector('.boite-note__vider').addEventListener('click', function () {
       choisis.forEach(function (c) { c.b.setAttribute('aria-pressed', 'false'); });
       choisis = []; maj(null);

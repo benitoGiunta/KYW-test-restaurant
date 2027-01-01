@@ -34,20 +34,33 @@ const corr: [RegExp, string][] = [
   [/au légumes/g, 'aux légumes'], [/au crevettes/g, 'aux crevettes'], [/Soup Wan Tan/g, 'Soupe wan tan'],
   [/salé au porc/g, 'salées au porc'], [/ciboulette salé/g, 'ciboulette salées'], [/Pâte de riz sauté/g, 'Pâtes de riz sautées'],
   [/légumes saison/g, 'légumes de saison'], [/concombre fraîche/gi, 'concombre frais'], [/pomme vert/g, 'pomme verte'],
-  [/menthe fraîche perils fraîche/g, 'menthe fraîche'], [/\s+\./g, '.'], [/\.\s*(?=[a-zà-ü])/g, ', '], [/\s{2,}/g, ' '],
+  [/menthe fraîche perils fraîche/g, 'menthe fraîche'], [/arachide concassées/g, 'arachides concassées'], [/ciboulette salées végétarien\b/g, 'ciboulette salées végétariennes'], [/oignons frite\b/g, 'oignons frits'],
+  [/Riz et crudité au bœuf Loc-lac/gi, 'Loc-lac de bœuf, riz et crudités'], [/Wok de bœuf au sauté et citronnelle/gi, 'Bobun au bœuf sauté à la citronnelle'],
+  [/\s+\./g, '.'], [/\.\s*(?=[a-zà-ü])/g, ', '], [/\s{2,}/g, ' '],
 ];
 const norm = (s: string) => corr.reduce((t, [a, b]) => t.replace(a, b), s).trim();
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Descriptions : la phrase du phở spécial est reformulée sans le superlatif non vérifiable ;
 // les sauces entre tirets deviennent « sauce : … ».
-const desc = (s: string | null) => {
+// Énumérations de la carte en ligne : mêmes ingrédients, virgules et accords rétablis.
+const bobunBase = 'Vermicelles de riz froids, carotte, concombre, salade, pousses de soja, oignon, coriandre, menthe fraîche, cacahuète et son délicieux nem';
+const enumerations: Record<string, string> = {
+  R1: 'Avocat, pomme, oignons frits, salade fraîche mix saison, spicy mayonnaise',
+  R2: 'Concombre frais, pomme verte, oignons immergés, sauce satay, oignons frits',
+  R3: 'Ananas, pomme verte, feuilles de citronnelle fraîche, oignons frits, curry mayonnaise',
+  R4: 'Concombre, carotte marinée, menthe fraîche, oignons frits',
+  R5: 'Ananas, arachides concassées, menthe fraîche, miso mayonnaise',
+  R6: 'Pomme, arachides concassées, menthe fraîche, coriandre fraîche, spicy mayonnaise',
+  N1: bobunBase, N2: bobunBase, N3: bobunBase, N4: bobunBase,
+};
+const desc = (s: string | null, code: string) => {
   if (!s) return null;
   if (s.startsWith('Bœuf charale')) return 'Émincés de bœuf cru, bœuf mijoté, boulettes de bœuf, pâtes de riz, légumes aromatiques';
   let t = s.replace(/^\((veggie)\)\s*/i, '');
   const sauce = t.match(/-\s*([^-]+?)\s*-\s*$/);
   t = t.replace(/-\s*[^-]+?\s*-\s*$/, '').replace(/[.\s]+$/, '');
-  t = cap(norm(t.toLowerCase()).replace(/\.$/, ''));
+  t = enumerations[code] ?? cap(norm(t.toLowerCase()).replace(/\.$/, ''));
   return sauce ? `${t}. Sauce\u00a0: ${norm(sauce[1].toLowerCase()).replace(/^sauce\s+|\s+sauce$/g, '')}` : t;
 };
 
@@ -67,7 +80,7 @@ export const carte: Rubrique[] = (d.carte as any[]).map((r) => ({
     return {
       code: m ? m[1] : '',
       nom: cap(norm(brut.replace(/^L’eau/, 'Eau'))),
-      description: desc(p.description),
+      description: desc(p.description, m ? m[1] : ''),
       prix: p.prix,
       veggie: /🍃|veggie|vegi/i.test(`${p.nom} ${p.description ?? ''}`) && !/veggie|vegi/i.test(String(p.nom)),
     } as Plat;

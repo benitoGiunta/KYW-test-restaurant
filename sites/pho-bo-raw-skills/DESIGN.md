@@ -109,3 +109,5 @@ Un seul héros par page, jamais le même. Aucun filet autour d'une photo.
 | O6 Grille des tarifs | écarté | pas de formules ni buffet |
 | O10 Intérieures côte à côte | écarté | pas de photo d'histoire |
 | O11 Une section par espace | écarté | pas d'espaces photographiés |
+
+- Révision 1 : numéros de carte présentés comme aide-mémoire (rien n'est transmis, sessionStorage) ; h1 de l'accueil borné par la hauteur (svh) ; PNG de couvercle rognés.
