@@ -1,4 +1,4 @@
-# Partage · raw-skills · ÉTAT (fin de phase 2 sur 3, 01/01/2027)
+# Partage · raw-skills · ÉTAT (fin de phase 3 sur 3, 01/01/2027)
 
 ## Fait en phase 1
 Direction, DESIGN.md (palette, deux voix, R1 à R22, composants Lame / Demi-lune / Emboîtement / Signe), PLAN-SECTIONS.md, données (118 lignes de carte, tous les prix), 5 pages, livraison R19 (og PIL, favicon, JSON-LD, canonical, 404 de marque). Détail dans l'historique git (commit 1352662).
@@ -17,12 +17,12 @@ Direction, DESIGN.md (palette, deux voix, R1 à R22, composants Lame / Demi-lune
 - h1 : 164 px (accueil), 107 px (pages) à 1440 ; h1 des pages à 261–464 px (R18).
 - Build OK, `verifier-livraison.mjs` : OK R19 (polices 38 Ko).
 
-## Reste (phase 3)
-- Captures complètes (agent captures), `CONTROLE.md` (tableau R1 à R22), relecture R20.
-- og:image encore composées par PIL avec DejaVu : les recomposer en Syncopate par capture navigateur (1200×630).
-- Vérifier la séquence d'entrée et la révélation image par image (vidéo ou captures à 100 / 300 / 600 ms) ; vérifier le filtre à 390 (clavier mobile).
-- `dist/partage/raw-skills/_astro/*.jpg` (originaux émis par le build, référencés nulle part) : non commités ; à laisser hors commit ou à supprimer par le build.
-- `pnpm index` à la fin de la variante.
+## Fait en phase 3
+QA et corrections (voir CONTROLE.md et RAPPORT.md). Build et `verifier-livraison.mjs` OK.
+
+## Reste
+- Rien de bloquant. Pistes : familles de cuisine repliables en mobile, matière plus présente, essai sur iPhone.
+- Publication non faite (session de correction).
 
 ## Décisions et hypothèses
 - Transition de page par l'API cross-document native (pas de ClientRouter Astro) : aucun JS de routeur, rien à casser sans JS ; navigateurs sans support : navigation normale.

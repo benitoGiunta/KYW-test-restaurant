@@ -31,6 +31,8 @@ Aucun motif trois fois de suite ; au plus 2 P par page, jamais consécutifs.
 | 5 | L'équipe | 3 noms + rôles, photos 16, 11, 13 | G | chaux |
 | 6 | Fin | réserver | C | ardoise |
 
+Rendu : « Ils en ont parlé » (liens presse + photo 13) suit l'équipe, dans la même section.
+
 ## Infos
 | # | Section | Forme | Motif | Fond |
 |---|---|---|---|---|
