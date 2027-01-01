@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Niveau from '../components/Niveau.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, fondateur, huiles, huilePersil, citation, presse } from '../data.js';
+import oliveraie from '../assets/photos/16-oliveraie.webp';
+import presseHuile from '../assets/photos/08-detail-presse-huile.webp';
+import etageres from '../assets/photos/14-boutique-etageres.webp';
+import flacons from '../assets/photos/15-boutique-flacons-oco.webp';
+const rangee = [...huiles, huilePersil].filter(Boolean);
+const auteur = citation?.source?.split(',')[0];
+---
+<Base titre="La maison" description={`${nom} : une cuisine née dans les Pouilles, une boutique d’huiles Oliviers & Co, rue de Marchovelette à Namur depuis 2005.`} og="maison" page="maison">
+  <section class="ouverture ouverture--maison fond-papier" aria-labelledby="titre-maison">
+    <div class="ouverture__texte">
+      <h1 id="titre-maison" class="affiche affiche--page">Des Pouilles à Namur</h1>
+      <p class="chapeau">Un restaurant et une boutique d’huiles sous la même arche de pierre, rue de Marchovelette.</p>
+    </div>
+    <Arche src={oliveraie} alt="Oliveraie au soleil couchant" max={1060} sizes="(min-width: 900px) 52vw, 92vw" ratio="4 / 4.6" position="55% 50%" prioritaire class="ouverture__arche ouverture__arche--bord" />
+  </section>
+
+  <Niveau de="papier" vers="bordeaux" />
+  <section class="recit fond-bordeaux grain" aria-labelledby="titre-recit">
+    <div class="recit__texte">
+      <h2 id="titre-recit" class="titre">Une enfance dans les Pouilles</h2>
+      <p>{fondateur} a grandi dans les Pouilles. En 2005, il ouvre {nom} rue de Marchovelette, à Namur.</p>
+      <p>Sa cuisine part de produits simples et de peu de gestes. Les pâtes fraîches sont faites maison, les huiles d’olive sont choisies plat par plat et la carte suit les saisons.</p>
+    </div>
+    <Arche src={presseHuile} alt="Détail d’une presse à huile et brins séchés sur un mur ocre" max={480} sizes="(min-width: 900px) 30vw, 80vw" ratio="4 / 5" position="70% 50%" class="recit__photo" />
+  </section>
+
+  <Niveau de="bordeaux" vers="ocre" />
+  <section class="rangee fond-ocre" aria-labelledby="titre-rangee">
+    <div class="enveloppe">
+      <h2 id="titre-rangee" class="titre">Les huiles de la carte</h2>
+      <p class="chapeau">Sous chaque flacon, un plat où l’huile entre, avec son prix.</p>
+      <p class="glisse" aria-hidden="true">Faites glisser pour voir les autres flacons <Fleche /></p>
+    </div>
+    <ul class="rangee__flacons" role="list" tabindex="0" aria-label="Flacons et leurs plats, liste défilante">
+      {rangee.map((h) => (
+        <li class="flacon">
+          <span class="flacon__goulot" aria-hidden="true"></span>
+          <span class="flacon__corps">
+            <span class="flacon__huile">{h.huile}</span>
+          </span>
+          <Etiquette titre={h.plat} prix={h.prix} taille="s" class={h.huile === 'Persil plat' ? 'flacon__etiquette etiquette--long' : 'flacon__etiquette'} />
+        </li>
+      ))}
+    </ul>
+    <div class="etagere-planche" aria-hidden="true"></div>
+  </section>
+
+  <Niveau de="ocre" vers="papier" />
+  <section class="boutique fond-papier" aria-labelledby="titre-boutique">
+    <Arche src={etageres} alt="Étagères de la boutique, huiles et conserves" max={1060} sizes="(min-width: 900px) 60vw, 92vw" ratio="16 / 9" position="50% 50%" forme="droit" class="boutique__large" />
+    <div class="boutique__texte">
+      <h2 id="titre-boutique" class="titre">La boutique Oliviers&nbsp;&amp;&nbsp;Co</h2>
+      <p>Les huiles d’olive de la cuisine viennent d’Oliviers & Co. On les retrouve en flacons sur les étagères de la boutique, avec les produits italiens.</p>
+    </div>
+    <Arche src={flacons} alt="Flacons d’huile et coffrets Oliviers & Co sur une table" max={960} sizes="(min-width: 900px) 30vw, 80vw" ratio="4 / 5" position="55% 60%" class="boutique__flacons" />
+  </section>
+
+  {citation && (
+    <>
+      <Niveau de="papier" vers="bordeaux" />
+      <section class="citation fond-bordeaux grain" aria-label="Un avis de client">
+        <figure>
+          <blockquote><p>« {citation.texte} »</p></blockquote>
+          <figcaption>{auteur}</figcaption>
+        </figure>
+      </section>
+    </>
+  )}
+
+  <section class="appel appel--clair fond-papier" aria-labelledby="titre-appel-maison">
+    <h2 id="titre-appel-maison" class="titre">Venez goûter l’huile à table</h2>
+    <Reserver />
+    {presse.length > 0 && <p class="appel__presse">Lire la fiche du restaurant dans {presse.map((p) => <LienExterne href={p.url}>{p.media}</LienExterne>)}</p>}
+  </section>
+</Base>

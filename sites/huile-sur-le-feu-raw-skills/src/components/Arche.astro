@@ -1,0 +1,12 @@
+---
+// Composant « Arche de vitrine » (R1) : masque en plein cintre tiré de la vitrine de pierre et de l'épaule du flacon.
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; max: number; sizes: string; ratio?: string; position?: string; positionMobile?: string; prioritaire?: boolean; forme?: 'arche' | 'droit'; class?: string }
+const { src, alt, max, sizes, ratio = '4 / 5', position = '50% 50%', positionMobile, prioritaire = false, forme = 'arche', class: classe } = Astro.props;
+const larges = [360, 540, 720, 960, 1200, 1600].filter((w) => w < src.width);
+larges.push(src.width);
+---
+<figure class:list={['arche', `arche--${forme}`, classe]} style={`--ratio:${ratio};--pos:${position};--pos-m:${positionMobile ?? position};--max:${max}px`}>
+  <Picture src={src} alt={alt} widths={larges} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp" loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding={prioritaire ? 'sync' : 'async'} />
+  <slot />
+</figure>
