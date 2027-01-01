@@ -1,0 +1,96 @@
+---
+import { existsSync, statSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/mouvement.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { nom, telIntl, adresse, geo, commander, facebook } from '../data.js';
+
+interface Props { titre: string; description: string; og: string; page?: string }
+const { titre, description, og, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+
+// R19 : livraison bloquante, le build échoue s'il manque un élément.
+const racines = [join(process.cwd(), 'sites/pizza-mania-florennes-raw-skills'), process.cwd()];
+const racine = racines.find((r) => existsSync(join(r, 'public/og')));
+if (!racine) throw new Error('R19 : dossier public/og introuvable');
+const manque = [];
+for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', `og/${og}.jpg`]) if (!existsSync(join(racine, 'public', f))) manque.push(f);
+if (!existsSync(join(racine, 'src/pages/404.astro'))) manque.push('404.astro');
+const polices = readdirSync(join(racine, 'public/fonts')).filter((f) => f.endsWith('.woff2'));
+const poids = polices.reduce((t, f) => t + statSync(join(racine, 'public/fonts', f)).size, 0);
+if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 Ko`);
+if (!titre || !description) manque.push('titre ou description');
+if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
+
+// JSON-LD : seulement des champs sûrs (pas d'horaires : jours divergents entre sources).
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href,
+  telephone: telIntl, servesCuisine: ['Pizza', 'Pâtes'], priceRange: '€',
+  hasMenu: new URL(`${base}carte/`, Astro.site).href, acceptsReservations: false,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  potentialAction: { '@type': 'OrderAction', target: commander },
+  sameAs: [facebook],
+};
+const fontes = `
+@font-face{font-family:'Kaushan Script';src:url('${base}fonts/kaushan-script-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Figtree';src:url('${base}fonts/figtree-400_700-normal.woff2') format('woff2');font-weight:400 700;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#151311" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/kaushan-script-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/figtree-400_700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (function () {
+      var h = document.documentElement;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('motion');
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) h.classList.add('vt'); });
+    })();
+  </script>
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <Entete page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+  <div class="cta-mobile"><LienExterne href={commander} class="bouton bouton--tomate">Commander en ligne</LienExterne><a class="bouton bouton--encre" href={`tel:${telIntl}`}>Appeler</a></div>
+  <script>
+    import { demarrer } from '../scripts/mouvement.js';
+    demarrer();
+  </script>
+</body>
+</html>

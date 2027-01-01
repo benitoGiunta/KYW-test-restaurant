@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Toque from '../components/Toque.astro';
+import Fleche from '../components/Fleche.astro';
+import { extraits, avis, nbPizzas, familles, prix, trouver, miniMania } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const [grande, ...petites] = [extraits.find((e) => /garnies/.test(e.texte)), ...extraits.filter((e) => !/garnies/.test(e.texte))].filter(Boolean);
+const monde = familles.find((f) => f.id === 'pizzas-del-mondo');
+const pates = familles.find((f) => f.id === 'pasta');
+const pain = trouver("Pain maison à l'ail");
+---
+<Base titre="La maison Pizza Mania, Florennes" description={`Ce que prépare Pizza Mania : ${nbPizzas} pizzas, des recettes del mondo, du Maredsous, des pâtes et du pain maison à l'ail. Avis de clients Takeaway.com.`} og="maison" page="maison">
+  <section class="ouverture ouverture--maison">
+    <h1 class="titre-page titre-page--geant">La pizzeria <span>place Baurain</span></h1>
+    <Toque class="ouverture__toque" />
+    <p class="ouverture__chapeau">Pizza Mania prépare des pizzas et des pâtes à Florennes, à emporter ou en livraison, le soir.</p>
+  </section>
+
+  <section class="cuisine" aria-labelledby="titre-cuisine">
+    <Toque forme="coup" class="coup coup--haut" />
+    <h2 id="titre-cuisine" class="titre-script">Ce qui sort du four</h2>
+    <div class="cuisine__texte">
+      <p>{nbPizzas} pizzas, de la Margherita aux prestigieuses. Parmi elles, la tartiflette au reblochon, la campagnarde au chèvre et la forestière.</p>
+      <p>Dans les pizzas del mondo : {monde.plats.slice(0, 5).map((p) => p.nom).join(', ')}. Le Maredsous, fromage belge, garnit deux recettes.</p>
+      <p>À côté : {pates.plats.length} plats de pâtes et lasagnes, dès {prix(pates.min)}, et un pain maison à l'ail à {prix(pain.prix)}.</p>
+      <p>Pour les enfants, le Mini Mania à {prix(familles.find((f) => f.id === 'mini-mania').min)} : {miniMania.description.charAt(0).toLowerCase() + miniMania.description.slice(1)}.</p>
+    </div>
+  </section>
+
+  <section class="mur" aria-labelledby="titre-mur">
+    <h2 id="titre-mur" class="titre-script">Ce qu'en disent les clients</h2>
+    <p class="mur__note"><strong>{avis.note.toLocaleString('fr-BE')}/5</strong> sur {avis.nombre} avis laissés sur Takeaway.com</p>
+    <blockquote class="mur__grande"><Toque forme="plis" class="mur__pli" /><p><span class="guillemet">«</span> {grande.texte} <span class="guillemet">»</span></p><footer>{grande.prenom}</footer></blockquote>
+    <ul class="mur__petites">
+      {petites.slice(0, 4).map((e) => <li><blockquote><p>« {e.texte} »</p><footer>{e.prenom}</footer></blockquote></li>)}
+    </ul>
+  </section>
+
+  <section class="appel appel--encre" aria-labelledby="titre-appel-maison">
+    <h2 id="titre-appel-maison" class="titre-script">Toutes les pizzas et leurs prix</h2>
+    <a class="bouton bouton--tomate bouton--grand" href={`${base}carte/`}>Voir la carte <Fleche /></a>
+  </section>
+</Base>

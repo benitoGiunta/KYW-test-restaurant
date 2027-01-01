@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Toque from '../components/Toque.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import { commander, telIntl, signatures, familles, extraits, avis, prix, nbPizzas, plage, adresse } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const citation = extraits.find((e) => /garnies/.test(e.texte)) || extraits[0];
+---
+<Base titre="Pizza Mania, pizzeria place Baurain à Florennes" description={`${nbPizzas} pizzas, pâtes et lasagnes à emporter ou en livraison, place Baurain à Florennes. Commande en ligne chaque soir de service.`} og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <Toque class="scene__toque" titre="La toque du logo Pizza Mania" />
+    <div class="scene__texte">
+      <h1 id="titre-accueil" class="scene__titre">Pizza Mania, <span>place Baurain</span></h1>
+      <p class="scene__chapeau">{nbPizzas} pizzas, des pâtes et des lasagnes, à emporter ou en livraison à {adresse.commune}.</p>
+      <div class="scene__actions">
+        <LienExterne href={commander} class="bouton bouton--tomate bouton--grand">Commander en ligne</LienExterne>
+        <a class="bouton bouton--contour" href={`tel:${telIntl}`}>Appeler la pizzeria</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="affiche" aria-labelledby="titre-affiche">
+    <Toque forme="coup" class="coup coup--haut" />
+    <div class="affiche__tete">
+      <h2 id="titre-affiche" class="titre-script">Cinq pizzas de la carte</h2>
+      <p>Toutes sur base sauce tomate et mozzarella{signatures.some((s) => s.baseAutre) ? ', sauf la Chicago, sur base curry' : ''}.</p>
+    </div>
+    <Toque class="affiche__suiveur" />
+    <ol class="affiche__liste">
+      {signatures.map((p) => (
+        <li class="affiche__plat">
+          <Toque forme="plis" class="affiche__pli" />
+          <span class="affiche__nom">{p.nom}</span>
+          <span class="affiche__garniture">{p.garniture}</span>
+          <span class="affiche__prix">{prix(p.prix)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="familles" aria-labelledby="titre-familles">
+    <h2 id="titre-familles" class="titre-script">Dix rayons sur la carte</h2>
+    <ul class="familles__rang" tabindex="0" aria-label="Familles de la carte">
+      {familles.map((f) => (
+        <li><a href={`${base}carte/#${f.id}`}><Toque class="repere" /><span class="familles__nom">{f.titre}</span><span class="familles__px">{f.plats.length} {f.plats.length > 1 ? 'choix' : 'choix'} · {f.min === f.max ? prix(f.min) : `${prix(f.min)} à ${prix(f.max)}`}</span></a></li>
+      ))}
+    </ul>
+    <a class="lien-fleche" href={`${base}carte/`}>Toute la carte <Fleche /></a>
+  </section>
+
+  <section class="avis-court" aria-labelledby="titre-avis">
+    <h2 id="titre-avis" class="sr">Un avis client</h2>
+    <blockquote><p><span class="guillemet">«</span> {citation.texte} <span class="guillemet">»</span></p><footer>{citation.prenom}, avis Takeaway · note {avis.note.toLocaleString('fr-BE')}/5 sur {avis.nombre} avis</footer></blockquote>
+  </section>
+
+  <section class="appel appel--tomate" aria-labelledby="titre-appel">
+    <Toque forme="coup" class="coup coup--haut coup--tomate" />
+    <h2 id="titre-appel" class="titre-script">Votre pizza de ce soir</h2>
+    <LienExterne href={commander} class="bouton bouton--encre bouton--grand">Commander en ligne</LienExterne>
+  </section>
+</Base>
