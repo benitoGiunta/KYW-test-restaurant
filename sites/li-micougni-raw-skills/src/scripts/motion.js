@@ -24,6 +24,15 @@ if (index && 'IntersectionObserver' in window) {
     for (const e of entrees) if (e.isIntersecting) marquer(e.target.id);
   }, { rootMargin: '-35% 0px -60% 0px' });
   for (const id of liens.keys()) { const s = document.getElementById(id); if (s) espion.observe(s); }
+  // Revenu au-dessus de la première rubrique : plus rien n'est lu, la barre repart du début.
+  const premiere = document.getElementById(liens.keys().next().value);
+  if (premiere) addEventListener('scroll', () => {
+    if (!courant || premiere.getBoundingClientRect().top <= innerHeight * 0.4) return;
+    courant.classList.remove('est-lue');
+    courant.removeAttribute('aria-current');
+    courant = null;
+    index.scrollTo({ left: 0 });
+  }, { passive: true });
 }
 
 if (motion) {
