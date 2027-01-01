@@ -137,7 +137,7 @@ Ratios : 16:7 (accueil), 4:3 (maison), 16:9 (carte). Un héros par page, aucune 
 - R7 Do : infos sans photo, plan stylisé. Don't : icône SVG primitive agrandie en héros.
 - R8 Do : Bodoni italique + Figtree ; 5 niveaux ; un seul corps > 100 px par page. Don't : prix plus grand que le nom.
 - R9 Do : kraft, crème, bois ; accent rouge tomate ; matière fibres de carton. Don't : plus de 3 fonds, filet systématique.
-- R10 Do (phase 2) : entrée « ouverture du couvercle », révélation des étiquettes, interaction signature, transition de page avec élément partagé ; tout coupé sous reduced-motion.
+- R10 Do : entrée « ouverture du couvercle » (charnière tracée 0,5 s, photo soulevée par clip-path 0,8 s, titre monté 0,7 s), étiquettes qui se collent au défilement (IO, une fois), interaction signature « Décoller le code » (ticket ECO-10 copié, états survol / pression / copié / échec), tranche qui glisse au défilement (`animation-timeline: view()`), transition de page native (`@view-transition`) avec le h1 partagé (`view-transition-name: titre`, 560 ms, ancien titre sorti avant l'entrée du nouveau), survols à 2 propriétés et plus sur tous les liens ; easings `--sortie` cubic-bezier(.23,1,.32,1) et `--bascule` cubic-bezier(.77,0,.175,1) (principes Emil Kowalski). Don't : boucle infinie, animation sous reduced-motion, opacité 0 sur le h1 ou l'image LCP.
 - R11 Do : carte de 87 lignes → familles repliables, filtre, sélection illustrée en tête, index collant, < 6 000 px mobile à l'ouverture. Don't : column-count sur toute la carte.
 - R12 Do : chaque prix de donnees.json sur la ligne de son plat.
 - R13 Do : 3 plats réels avec prix sur l'accueil, en étiquettes.

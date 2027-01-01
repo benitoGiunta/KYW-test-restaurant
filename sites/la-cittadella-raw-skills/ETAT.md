@@ -1,25 +1,28 @@
-# ETAT · la-cittadella-raw-skills · fin de phase 1 (01/01/2027)
+# ETAT · la-cittadella-raw-skills · fin de phase 2 (01/01/2027)
 
-## Fait
-- DIRECTION.md : audit (observations / hypothèses), 3 directions, choix « Le couvercle » (boîte à pizza au logo, photos 07 et 03).
-- DESIGN.md : principes, palette du lieu avec fichiers, deux voix (Bodoni Moda 600 italique + Figtree 400/600), composants R1 (Couvercle, Onglet, Tranche, Étiquette), table photo → emplacement, R1 à R22 en Do's and Don'ts, Outils raw-skills (O2, O7, O8, O12 retenus). Lint `@google/design.md` : 0 erreur, 2 avertissements (jetons de texte non référencés) ; export `css-vars` → `src/styles/tokens.css`, branché dans `site.css`.
-- PLAN-SECTIONS.md : 4 pages + 404, motifs sans triplet, formes exclusives.
-- Pages statiques : accueil, carte (87 lignes, filtre CSS sans JS, index collant, rubriques repliables), maison (citation du site), infos (plan stylisé SVG, grille horaire, 3 zones, téléphone géant unique), 404 de marque.
-- Données : `src/lib/donnees.mjs` importe `data/restaurants/la-cittadella/donnees.json` (prix fr-BE, « dès » pour « à partir de », horaires, zones, code ECO-10).
-- R19 : og 1200×630 (PIL, provisoires), favicon svg/ico, apple-touch-icon, canonical, JSON-LD Restaurant, polices 37,7 Ko préchargées, images AVIF/WebP (fallback webp). `verifier-livraison.mjs` : OK.
-- Build : `scripts/q.sh la-cittadella-raw-skills-build node scripts/build-site.mjs sites/la-cittadella-raw-skills` passe.
+## Fait en phase 1 (voir historique)
+DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; 4 pages + 404 ; données depuis donnees.json ; R19 de base ; build OK.
 
-## Reste (phases 2 et 3)
-- Phase 2 : R10 (entrée « ouverture du couvercle », révélation des étiquettes, interaction signature, transition de page avec `view-transition-name` sur h1/photo de tête, survols à 2 propriétés partout y compris pied), reduced-motion.
-- Phase 3 : captures 1440/390 de chaque page, mesures R3, R4, R5 (naturalWidth), R8, R11 (hauteur mobile carte < 6 000 px), R17, R18, R22 ; relecture R20 ; CONTROLE.md complet.
-- OG : recomposer avec le titre en Bodoni (Playwright) ; actuelles = photo + drapeau sur kraft, sans texte.
-- À vérifier sur capture : chevauchement du h1 accueil (`margin-right: -22%`) sur la pizza en multiply ; logo d'en-tête (détouré depuis 05, transparence calculée) net à 150 px ; filtre d'inversion du logo dans le pied ; `ouverture__texte--pose` de la maison (marge négative -120 px).
-- Skills Socle D non téléchargées (Refero, web-typography, Emil Kowalski) ; Modern Web Guidance non consulté : à faire en phase 2 si le budget le permet.
+## Fait en phase 2
+- **R10 mouvement** (`src/styles/site.css` bloc « Phase 2 », `src/scripts/mouvement.js`, script inline du head dans `Base.astro`) :
+  - entrée « ouverture du couvercle » : charnière pointillée tracée, photo de tête soulevée (clip-path de haut en bas), onglet et drapeau, h1 monté (translate seul, pas d'opacité sur le LCP), actions ; ≤ 0,85 s ; sautée quand on arrive par transition de page (`pagereveal` → `html.arrivee`) ;
+  - révélation liée à l'objet : les étiquettes « tombent et se collent » sur la boîte (IntersectionObserver, une fois ; état de départ lisible, opacité 1, donc pas de page vide en capture pleine page) ; la tranche glisse avec le défilement (`animation-timeline: view()`, Chromium) ;
+  - interaction signature « Décoller le code » sur le ticket ECO-10 de l'accueil : copie presse-papiers, ticket décollé (-3°), bouton « Code copié » vert, statut `role=status` ; repli = code sélectionné ; bouton `hidden` sans JS ;
+  - transition de page native `@view-transition { navigation: auto }` : h1 partagé (`view-transition-name: titre`, groupe 560 ms, ancien titre éteint en 220 ms avant l'entrée du nouveau), en-tête fixe (`entete`), page qui sort vers le haut puis entre ; mesurée : `viewTransition=true`, group(titre) 560 ms ;
+  - survols : 99 liens / boutons contrôlés à 1440, 0 sous 2 propriétés (nav : barre scaleX + lift ; logo : rotation + filtre ; boutons : chanfrein clip-path interpolable à 8 points + couleur + pression scale .97 ; liens-flèche : gap + soulignement ; pied : épaisseur, décalage, gap, couleur ; étiquettes : coin décollé + redressement). Pied KYW intact.
+  - reduced-motion : `html.motion` absent, 0 animation, VT coupée, étiquettes à leur inclinaison.
+- **Corrections** : débordement horizontal de la carte en 390 (scrollWidth 1510 → 390 : `.menu` en `minmax(0,1fr)`) ; fond blanc de la photo 01 visible dans le héros (z-index de `.scene__pizza` isolait le multiply) + fondu radial des bords en bureau.
+- **R16 mobile** : CTA collant « Commander en ligne » = action principale ; boutons pleins d'ouverture (Itinéraire, 404) passés au trait sous 720 px.
+- **R17** (390×844, mesuré) : accueil, carte, maison, infos : h1 entier au-dessus du CTA, image dans le 1er écran, CTA à 784 px, aucun débordement. 404 sans image (voulu : boîte vide).
+- **R19** : og:image recomposées (couvercle kraft, drapeau, titre en Bodoni, photo du dossier) par `og-composer.mjs` ; `verifier-livraison.mjs` OK ; build OK.
+
+## Reste (phase 3)
+- Captures complètes 1440/390 (agent captures), relecture R20, CONTROLE.md R1 à R22 complet.
+- Mesures R3 (vide du premier écran bureau : la photo 01 est petite dans le héros, ~500 px de large ; envisager de l'agrandir), R4, R5, R8, R11 (hauteur mobile carte), R18, R22 (768 / 1280, 390 → 800 → 390).
+- Vérifier la transition de page image par image dans un vrai Chromium (les captures Playwright headless ne montrent pas l'état intermédiaire).
+- Skills Emil Kowalski / Refero / web-typography non téléchargées (budget) : principes appliqués de mémoire (easings, durées < 0,9 s, survols sous `hover: hover`, pression .97).
 
 ## Décisions et hypothèses
-- Photos 03 et 04 écartées (faux bouton « Commander » et curseur dans l'image), 05 et 06 écartées (graphiques ; 06 contredit les horaires) ; 05 sert seulement à détourer le logo manuscrit de l'en-tête (R16 « logo réel »).
-- Lien de commande = `site_actuel` + `/menu` (page « menu & commander » listée dans `site_actuel_analyse.pages`) ; réservation = `reservation.url`.
-- Téléphone affiché en national « 081 51 27 04 » (même numéro que `+32 81 51 27 04`).
-- Horaires : ceux de `donnees.json` (page contact), sans statut ouvert/fermé.
-- « à partir de » rendu « dès » sans expliquer pourquoi (aucune donnée sur les tailles).
-- Noms de plats gardés tels que la carte les écrit (Proscuito, Quattro fromaggi) ; descriptions normalisées (casse, « fraîche »).
+- Voir phase 1 (photos, liens de commande et réservation, téléphone national, « dès »).
+- Pas d'Astro ClientRouter : transition native cross-document (aucune dépendance, pas de JS de routage) ; navigateurs sans support = navigation normale.
+- Le ticket du code est la seule interaction à état ; le texte « 10 % de réduction » vient de `livraison.promo`.
