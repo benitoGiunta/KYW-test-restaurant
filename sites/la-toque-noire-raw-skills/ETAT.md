@@ -1,26 +1,31 @@
-# ETAT · la-toque-noire-raw-skills · fin de phase 1 (construction-1, 01/01/2027)
+# ETAT · la-toque-noire-raw-skills · fin de phase 2 (construction-2, 01/01/2027)
 
-## Fait
-- Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules) ; socle D téléchargé (refero, design.md, web-typography). `npx @google/design.md lint DESIGN.md` : 0 erreur, 3 avertissements (jetons orphelins, sans effet).
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur le logo réel (toque, liseré, paraphe), choix « la toque posée sur son liseré ».
-- `DESIGN.md` : principes, palette tirée de `05-logo.png`, deux voix (Bodoni Moda 600 + italique, Karla variable), composants R1 (Toque, Liseré, Paraphe, Plissé, Logo entier), direction photo (aucune photo utilisée, R7 « système typographique »), R1 à R22, « Outils raw-skills » (O1, O5, O7, O8, O12 retenus).
-- `PLAN-SECTIONS.md` : 4 pages + 404, forme exclusive par page.
-- Logo vectorisé (OpenCV findContours sur le PNG agrandi ×6, `src/assets/logo-paths.json`) : toque et logo nets à toute taille, sans redessin.
-- Pages : accueil (scène toque, sept assiettes, bande plissée des avis, appel), carte (index collant, vedette + 3 signatures sur plissé, 10 familles en `<details>`, vins sur fond papier), maison (ouverture plissée, trois engagements, carnet de 6 avis), infos (grille jours × services, plan stylisé SVG, téléphone en très grand une seule fois), 404 de marque.
-- Données : `src/donnees.json` (copie filtrée de donnees.json) + `src/data.js` (normalisation casse, apostrophes, « 6scampis », « buratta », « d œuf »).
-- Build OK (`scripts/q.sh ltn-build node scripts/build-site.mjs sites/la-toque-noire-raw-skills`), `verifier-livraison.mjs` OK (R19/R21, polices 55 Ko). 66 prix sur 66 lignes de carte (+ vedette et signatures).
+## Fait en phase 1 (rappel)
+Direction « la toque posée sur son liseré », DESIGN.md, PLAN-SECTIONS.md, logo vectorisé, 4 pages + 404, données normalisées, R19 (`verifier-livraison.mjs`). Détail : historique git (commit 2daa8a705).
 
-## Reste (phases 2 et 3)
-- R10 : séquence d'entrée (toque qui se pose sur le paraphe), révélation au défilement liée à la toque, interaction signature (filtre de carte par mots-clés : truffe, scampis, burrata), transition de page avec élément partagé (h1), tout coupé en reduced-motion.
-- Filtre de carte (R11) : en amélioration progressive, au-dessus des familles.
-- QA navigateur (section C de regles.md) : R3 (vides du premier écran 1440), R4 (h1 ≥ 88 px, attendu ~179 px), R17 (héros mobile 390×844 : toque + titre + CTA), R22 (toque débordante coupée par `.scene { overflow: hidden }`), contrastes, hauteur mobile de la carte (< 6 000 px attendu, seule la 1re famille ouverte).
-- `CONTROLE.md` (tableau R1 à R22) et relecture R20.
-- `pnpm index` non lancé (dist/index.html partagé) : à faire à la clôture du site.
+## Fait en phase 2
+- Skills Emil Kowalski (emil-design-eng, improve-animations, choreograph, fix-layout-shift @ 3ee2f06) copiées dans `~/.claude/skills/` ; courbes `--ease-out` / `--ease-in-out` et durées reprises de emil-design-eng (survols et pressions < 300 ms).
+- **Séquence d'entrée** (CSS, sans JS) : le liseré se trace depuis le mot (0 ms), le h1 monte (0 à 700 ms), la toque se pose en pivotant (120 ms), le chapeau puis les actions montent (250 et 350 ms), le paraphe s'écrit (400 ms). Même principe sur les ouvertures intérieures (liseré + paraphe, toque de la maison).
+- **Révélation au défilement liée à l'objet** : chaque liseré de section et du pied trace ses deux filets vert et rouge depuis le mot (`animation-timeline: view()`, variable enregistrée `--trace`, repos = tracé complet) ; la toque du plan (infos) se pose en entrant.
+- **Interaction signature** (carte) : filtre « Une envie, un ingrédient » (Toute la carte, Truffe 8, Scampis 6, Burrata 6, Gorgonzola 3, Ricotta 5) ; la toque se pose sur l'ingrédient choisi, la carte ne garde que ses lignes, ouvre les familles concernées, masque les autres (index compris) et annonce le résultat (`aria-live`). Filtre masqué sans JS (`hidden`).
+- **Transition de page à élément partagé** : `@view-transition` + `view-transition-name: titre` sur chaque h1 (550 ms, ease-in-out) ; l'ancien titre s'efface en 160 ms avant que le nouveau n'apparaisse (200 ms) : aucune superposition (vérifié image par image au ralenti ×0,1). En-tête nommé (`entete`) : il ne clignote pas. Entrée du h1 annulée quand la page arrive par une transition (`pagereveal` → `html.vt`).
+- **Survols** : logo d'en-tête et de pied (la toque se soulève et rougit : transform + fill), boutons (forme + fond, pression `scale .97`), filtres (forme + déplacement), barre mobile (soulignement + couleur) ; liens existants déjà à 2 propriétés ou plus. Pied KYW intact.
+- **États** : index de carte qui suit la lecture (`aria-current="location"`, bande ramenée sur la famille en cours), famille ouverte au clic sur l'index ou par l'ancre d'arrivée, ouverture des familles en hauteur réelle (`::details-content`, `interpolate-size`), `[hidden]` forcé.
+- **Mobile (R16, R17)** : restaurant de commande (Takeaway) → barre collante « Réserver | Commander » sous 640 px, repliée tant qu'un bouton principal de la page est à l'écran (un seul CTA par écran) ; CTA d'en-tête retiré sous 640 px, navigation sur une ligne. À 390×844 : toque, h1 (270-471) et CTA (636-688) dans le premier écran ; `scrollWidth` = 390 sur les 5 pages.
+- **Héros 1440 recomposé** : la toque se pose sur le paraphe à droite du titre, comme dans le logo (tailles en em du titre, `.scene__titrage`), sans recouvrir le texte noir ; CTA dans le premier écran 1440×900 (bas à 897 px, serré). viewBox de la toque recadré sur la toque seule (`160 0 98 116`, l'éclat de paraphe exclu) ; tailles de la toque ajustées (maison, plan, filtre).
+- **Reduced motion** : aucune animation (`getAnimations()` = 0), transitions à 0 s, pas de `@view-transition`, pas de défilement doux. Aucune boucle infinie.
+- Italique Bodoni préchargée sur l'accueil (le h1 l'utilise : moins de décalage au chargement).
+- Build OK (`scripts/q.sh ltn-build node scripts/build-site.mjs sites/la-toque-noire-raw-skills`), `verifier-livraison.mjs` OK (polices 55 Ko), 0 erreur console, hauteur mobile de la carte 5 748 px (< 6 000).
+
+## Reste (phase 3)
+- R3 à 1440 sur les pages intérieures : l'ouverture de la carte (et celle d'infos) laisse la moitié droite vide au premier écran ; à composer (toque ou index en colonne).
+- CTA de l'accueil à 897 px sur 900 : gagner 30 à 40 px si la revue le juge trop serré (marge du chapeau, interlignage du h1).
+- Mobile : la toque au-dessus du titre laisse un vide à gauche ; envisager de la poser sur le paraphe aussi en 390.
+- `CONTROLE.md` (tableau R1 à R22 avec preuves) et relecture R20 sur les captures de l'agent « captures ».
+- `pnpm index` à la clôture du site.
 
 ## Décisions et hypothèses
-- La seule photo fournie (raviolis Takeaway) est une banque d'images : écartée (R6). Aucune photo libre ajoutée (commun.md : photos du dossier seulement).
-- Horaires : champ `horaires` de donnees.json (fermeture 22 h 30) retenu tel quel ; aucun statut « ouvert » calculé (R14).
-- Réservation : téléphone (action principale), lien eatbu et commande Takeaway en liens externes.
-- Histoire : seule la phrase réelle (« né de l'amour… ») est reprise ; déménagement, région d'inspiration et équipe non affichés (incertains).
-- Vins : noms gardés tels que donnees.json (« Grecco di tufo »), casse normalisée seulement.
-- Rouge d'accent assombri à #B3242A pour AA ; le rouge d'origine #BD282C reste dans le liseré.
+- Phase 1 inchangée (photos, horaires, réservation, histoire, vins) : voir le commit de phase 1.
+- Barre mobile : « Commander » renvoie vers la page Takeaway (`site_actuel` de donnees.json), signalée comme lien externe.
+- Ingrédients du filtre tirés des mots les plus fréquents de la carte ; les comptes sont calculés au build.
+- Sans JS : barre mobile toujours visible, filtre absent, familles en `<details>` natifs.
