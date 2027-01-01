@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Arcs from '../components/Arcs.astro';
+import Niche from '../components/Niche.astro';
+import Rampe from '../components/Rampe.astro';
+import Cta from '../components/Cta.astro';
+import plat from '../assets/photos/03-plat-boudin-puree.jpg';
+import dessert from '../assets/photos/02-brunch-dessert.jpg';
+import cocktails from '../assets/photos/06-cocktails-shaker.jpg';
+import { menu3, menu4, brunch, lundi, ticketDimanche, carte, titreMenu, specialites, telHref, tel, email } from '../data.js';
+const formules = [
+  { nom: `Menu ${menu3.nom}`, prix: menu3.prix, quand: 'Repas-spectacle, du mercredi au samedi' },
+  { nom: `Menu ${menu4.nom}`, prix: menu4.prix, quand: 'Repas-spectacle, du mercredi au samedi' },
+  { nom: 'Brunch du dimanche', prix: brunch.prix, quand: `Buffet à volonté, ${brunch.heures} ; ${brunch.enfant}` },
+  { nom: 'Lundi « face à la crise »', prix: lundi.prix, quand: `${lundi.nom}. ${lundi.note}` },
+  { nom: 'Spectacle du dimanche', prix: ticketDimanche.prix, quand: `Ticket seul, spectacle à ${ticketDimanche.heure}` },
+];
+---
+<Base titre="La carte · Chez Guillaume, Namur" description="Le menu du soir de la cheffe en 3 ou 4 services, le brunch à volonté du dimanche et le bar de Chez Guillaume, à Namur." og="carte" page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <Arcs class="ouverture__arcs" n={5} />
+      <h1 id="titre-carte" class="titre-page">La carte du mois</h1>
+      <p class="chapeau">{specialites.cheffe}. Le soir, on choisit son menu en 3 ou 4 services avant le spectacle.</p>
+    </div>
+    <Niche src={plat} alt="Assiette à liseré rouge que l'on nappe de sauce en salle, verre de vin rouge" largeurs={[400, 560, 840, 1000]} sizes="(max-width: 48rem) 80vw, 30rem" pos="50% 55%" prioritaire class="ouverture__niche" />
+  </section>
+
+  <section class="formules wrap" aria-labelledby="titre-formules">
+    <h2 id="titre-formules" class="titre-section">Cinq prix, pas une surprise</h2>
+    <ul class="formules__grille">
+      {formules.map((f) => (
+        <li class="formule">
+          <p class="formule__nom">{f.nom}</p>
+          <p class="formule__prix">{f.prix}</p>
+          <p class="formule__quand">{f.quand}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ardoise" aria-labelledby="titre-ardoise">
+    <div class="wrap">
+      <h2 id="titre-ardoise" class="titre-section">{titreMenu}</h2>
+      <Rampe n={3} allumes={[0, 1, 2]} class="ardoise__rampe">
+        <div class="ardoise__services">
+          {carte.map((r) => (
+            <div class="service">
+              <h3 class="service__titre">{r.rubrique}</h3>
+              <ul>
+                {r.plats.map((p) => (
+                  <li class="plat">
+                    <p class="plat__nom">{p.nom}{p.supplement && <span class="plat__sup">supplément {p.supplement.replace('+ ', '')}</span>}</p>
+                    {p.description && <p class="plat__desc">{p.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Rampe>
+      <p class="ardoise__note">Prix du menu selon le nombre de services ({menu3.prix} ou {menu4.prix}) ; le supplément s'ajoute au menu.</p>
+    </div>
+  </section>
+
+  <section class="brunch wrap" aria-labelledby="titre-brunch">
+    <div class="brunch__texte">
+      <h2 id="titre-brunch" class="titre-section">Le dimanche, le buffet passe avant le stand-up</h2>
+      <p>À volonté de {brunch.heures}, {brunch.prix} ({brunch.enfant}).</p>
+      <ul class="brunch__buffet">
+        {brunch.buffet.map((b) => <li>{b.replace(/^./, (c) => c.toUpperCase())}</li>)}
+      </ul>
+      <p>Réservation du brunch par e-mail (<a href={`mailto:${email}`}>{email}</a>) ou au <a href={telHref}>{tel}</a>.</p>
+    </div>
+    <Niche src={dessert} alt="Tartelette au citron meringuée sur assiette à liseré rouge, latte en arrière-plan" largeurs={[360, 480, 720, 1000]} sizes="(max-width: 48rem) 70vw, 26rem" pos="50% 60%" class="brunch__niche" />
+  </section>
+
+  <section class="bar rideau-d" aria-labelledby="titre-bar">
+    <div class="bar__grille wrap">
+      <Niche src={cocktails} alt="Cocktail versé à travers une passoire dans une coupe, au bar" largeurs={[320, 480, 720]} sizes="(max-width: 48rem) 70vw, 24rem" pos="50% 45%" arche={false} class="bar__photo" />
+      <div>
+        <h2 id="titre-bar" class="titre-section">Au bar, entre deux rires</h2>
+        <ul class="liste-trait">
+          <li>{specialites.bar}.</li>
+          <li>Un vin rouge et un vin blanc bio à la carte.</li>
+          <li>Cuisine et bar maison.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-section">Le soir, la table vient avec le ticket</h2>
+    <div class="appel__actions"><Cta /></div>
+  </section>
+</Base>

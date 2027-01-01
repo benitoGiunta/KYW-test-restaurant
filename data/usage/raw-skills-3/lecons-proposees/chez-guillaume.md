@@ -1,1 +1,1 @@
-- 01/01/2027 (recherche) : un dossier déjà « complet » peut avoir une carte périmée (menus mensuels) ; recapturer la page carte et comparer le mois avant de le valider.
+- 01/01/2027 · chez-guillaume · raw-skills phase 1 : des images importées dans une page et passées en prop à un composant <Picture> laissent les JPG originaux dans dist/_astro (échec R19 « images non AVIF/WebP ») ; prévoir dans le socle un composant photo qui importe lui-même ses images (comme Pose.astro de bayti) ou un nettoyage vérifié.
