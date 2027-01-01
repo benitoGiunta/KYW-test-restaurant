@@ -89,7 +89,7 @@ Ratios : 3/2 (paysage), 2/3 (portrait), 24/7 (bandeaux). Un héros par page, jam
 - **R7** Sans objet (photos de lieu suffisantes) ; aucune icône primitive agrandie.
 - **R8** Do : Cormorant / Jost, ≥ 15 px, 5 niveaux. Don't : un prix plus grand que son plat.
 - **R9** Do : 3 fonds (panneau, chaux, brique), 1 accent laiton, matière brique. Don't : filets systématiques entre sections.
-- **R10** (phase 2) entrée du paraphe tracé, révélation du panneau, signature interactive, view transition sur le h1.
+- **R10** (`src/styles/mouvement.css`, tout sous `html.motion`, posée seulement si `prefers-reduced-motion: no-preference`) : entrée = photo qui se pose (scale 1,07 → 1), joint laiton tracé puis fondu, paraphe du h1 écrit par `clip-path` ; défilement = chaque panneau se pose sur son joint (photo dévoilée depuis le joint, joint laiton), chaque paraphe séparateur s'écrit, une seule fois (IntersectionObserver) ; signature = le laiton prend la lumière (lueur radiale qui suit le pointeur sur chaque panneau noir, pointeur fin seulement) ; transition de page = `@view-transition` avec `view-transition-name: titre` sur le h1 (groupe 560 ms, ancien titre fondu en 150 ms, nouveau après 260 ms), en-tête figé ; survols à 2 propriétés mesurés sur tous les liens (pied KYW exclu).
 - **R11** Carte de 16 lignes (12 plats + 4 menus) : grille régulière, navigation collante (3 rubriques + menus), vedette (les deux assiettes 90 €), signatures avec photo (bandeaux), reste. Rubriques insécables.
 - **R12** Tous les prix de donnees.json sur leur ligne (suppléments compris).
 - **R13** Accueil : trois menus et deux plats nommés avec prix.
