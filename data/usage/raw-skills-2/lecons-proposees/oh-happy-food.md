@@ -1,0 +1,1 @@
+- 2027-01-01 recherche-client : la sélection peut contenir une activité sans salle, carte ni horaires (oh-happy-food : ateliers et traiteur) ; lire les pages de services avant de lancer les variantes « restaurant » et chercher les tarifs sur chaque page (un tarif d'atelier avait été omis).

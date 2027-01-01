@@ -22,6 +22,7 @@ L'adresse de restaurants.json (« Chemin de la Sablonnière(WP) 8 ») est celle 
 - Ateliers culinaires à thème ou menu 3 services avec vins/eaux ; tablier et matériel fournis ; groupe privé dès 8 personnes (/ateliers).
 - Teambuilding : sur le lieu du client ou à Wépion / La Plante ; formules à partir de 75 € HTVA par personne (/teambuilding).
 - Ateliers enfants extrascolaires pour l'asbl Les Epicurieux (6-12 ans, mardis après l'école) ; stage « Cuisine de fêtes et de partage » les 21 et 22 décembre 2026, 6-12 ans (/agenda).
+- Atelier parent-enfant(s) : 65 € pour un parent et un enfant, 25 € par enfant supplémentaire, boissons comprises (/ateliers).
 - Service traiteur : formules famille et lunchs d'entreprise (/our-services). Pas de carte ni de prix de plats.
 - Partenaires affichés (logos) : Paysans Artisans, Notre-Dame au Bois (fraises de Wépion), Jardin animé (à confirmer, noms lus sur logos).
 - Recherche web : séance enfants le 8/10/2025 à Cuisine Sauvage (La Plante) dans la campagne Sweet Revolution (résultat de recherche, passé).
@@ -36,7 +37,7 @@ L'adresse de restaurants.json (« Chemin de la Sablonnière(WP) 8 ») est celle 
 Avis Google, TripAdvisor, abonnés : inconnu (non cherchés, non affichés par le site). Facebook/Instagram du site = liens Odoo génériques non renseignés. Presse : aucune trouvée. Concurrence namuroise dans le même segment : inconnu (non vérifié).
 
 ## Ce qui manque
-Horaires, carte, avis, réseaux propres, géolocalisation, année de création, tarifs hors teambuilding.
+Horaires, carte, avis, réseaux propres, géolocalisation, année de création, tarifs hors teambuilding et atelier parent-enfant.
 
 ## Matière à site
 1. « Parce que manger, c'est la santé ! » est la philosophie affichée par Gwen.
@@ -50,3 +51,8 @@ Horaires, carte, avis, réseaux propres, géolocalisation, année de création, 
 9. Stages enfants de 6 à 12 ans, dont celui des 21 et 22 décembre 2026.
 10. Anti-gaspillage et production locale sont des engagements affichés.
 Trous à combler en fictif marqué : carte, horaires, avis, photos de lieu.
+
+## Vérification du 01/01/2027
+- Recherche web « Oh Happy Food » / Gwenaëlle Evrard / Facebook : aucun résultat sur l'activité.
+- Géolocalisation : Nominatim sans résultat pour la rue ; `geo` reste vide.
+- Le stage des 21 et 22 décembre 2026 est passé : ne pas l'annoncer comme à venir.
