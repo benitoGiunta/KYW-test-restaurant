@@ -1,6 +1,6 @@
 # Dossier Phở Bo (Phobo), Namur
 
-Recherche du 01/12/2026. Sources : site actuel (capture du 01/12/2026), BCE (kbopub, 01/12/2026), Nominatim/OpenStreetMap. Un fait non trouvé est écrit `inconnu`.
+Recherche du 01/12/2026, vérifiée le 01/01/2027. Sources : site actuel (capture du 01/12/2026), BCE (kbopub, 01/12/2026), Nominatim/OpenStreetMap. Un fait non trouvé est écrit `inconnu`.
 
 ## Site actuel
 - https://www.phobo.be, WordPress/WooCommerce thème Flatsome, plateforme Order & Eat (pied de page « Member of Order & Eat »). Pas de redirection.
@@ -8,6 +8,7 @@ Recherche du 01/12/2026. Sources : site actuel (capture du 01/12/2026), BCE (kbo
 - Palette : rouge cerise (logo, titres) sur crème/beige ; titres en condensée grasse, logo en script. Flocons de neige animés (saison), bandeau bas « nous sommes fermés maintenant » (hors horaires).
 - Pas de réservation de table. Commande en ligne à emporter ; « pas encore de service de livraison à domicile » (pied de page).
 - Paiements affichés : espèces, Bancontact, Maestro, MasterCard, Visa.
+- La meta description du site annonce « disponibles en livraison à domicile ou à déguster sur place », ce que contredit son pied de page (à emporter seulement, pas de livraison) : ne pas reprendre la mention ; consommation sur place à confirmer.
 - Points faibles : fautes (« maintenat », « spécialistés », « pâte de riz »), plats sans photo, aucune histoire. Mobile correct (menu burger, panier).
 
 ## Photos
@@ -30,10 +31,13 @@ Recherche du 01/12/2026. Sources : site actuel (capture du 01/12/2026), BCE (kbo
 - Take-away uniquement, livraison non proposée. Privatisation, parking, couverts : inconnu.
 
 ## Réputation, réseaux, presse
-Avis Google, TripAdvisor, TheFork : inconnu (deux WebSearch sans aucune mention du restaurant). Facebook, Instagram, TikTok : aucun lien sur le site. Presse, guides, récompenses : aucun résultat.
+Avis Google, TripAdvisor, TheFork : inconnu (WebSearch du 01/12/2026 et du 01/01/2027 sans aucune mention du restaurant). Facebook, Instagram, TikTok : aucun lien sur le site. Presse, guides, récompenses : aucun résultat.
 
 ## Concurrence
-Non recherchée (aucune source locale trouvée dans le budget de sobriété) : à confirmer.
+Une WebSearch le 01/01/2027, informations non vérifiées sur les sites des concernés (à confirmer) :
+- Gecko Thai Kitchen & Take-Away : thaï à emporter et traiteur, vieille ville de Namur (https://www.namurtourisme.be/en/ou-manger-sortir/restaurants/gecko/).
+- Chez Sothy : cuisine cambodgienne et thaïe à Namur (classement https://rankeat.fr/trouver-le-meilleur-restaurant-de/belgique/namur/pour/plats-a-emporter).
+- Troisième concurrent direct (vietnamien à Namur) : inconnu.
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json`.
@@ -50,4 +54,4 @@ Voir `manques` dans `donnees.json`.
 9. Ouvert du lundi au samedi dès 11 h, fermé le dimanche ; le vendredi jusqu'à 18 h.
 10. Paiement par espèces, Bancontact, Maestro, MasterCard ou Visa.
 
-Trous à combler par des données fictives marquées : histoire, équipe, avis, photos de salle et de façade, réseaux sociaux, e-mail, concurrents.
+Trous à combler par des données fictives marquées : histoire, équipe, avis, photos de salle et de façade, réseaux sociaux, e-mail, un troisième concurrent.
