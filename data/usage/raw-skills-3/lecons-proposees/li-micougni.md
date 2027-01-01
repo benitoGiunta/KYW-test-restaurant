@@ -1,0 +1,2 @@
+- 2027-01-01 recherche (li-micougni) : `scripts/planche.py` lit les valeurs de `--colonnes`/`--largeur` comme des images (avertissements « ignoré 6/300 », sans effet sur la sortie) ; à filtrer dans le script.
+- 2027-01-01 variante-raw-skills (construction-1) : dans un remplacement `sed`, un `&` du texte de remplacement (entité `&#8239;`) reinsère le motif trouvé (titre « Une ardoise pour deuxUne ardoise… ») ; faire les remplacements contenant des entités HTML par Python, puis grep du texte rendu dans dist/.
