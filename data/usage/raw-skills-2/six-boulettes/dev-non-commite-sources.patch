@@ -1,0 +1,345 @@
+diff --git a/sites/six-boulettes-raw-skills/ANTISLOP.md b/sites/six-boulettes-raw-skills/ANTISLOP.md
+new file mode 100644
+index 000000000..94b556290
+--- /dev/null
++++ b/sites/six-boulettes-raw-skills/ANTISLOP.md
+@@ -0,0 +1,23 @@
++# Anti-slop · six-boulettes · raw-skills (01/01/2027)
++
++## Mesure Impeccable 4.13.20 (`dist/six-boulettes/raw-skills/`)
++| | total | slop | quality | distincts |
++|---|---|---|---|---|
++| avant | 14 | 14 | 0 | 6 |
++| après | 11 | 11 | 0 | 3 |
++
++## Changements
++- UI : trois surtitres retirés (accueil x2, maison) ; libellés en casse de phrase (adresse du héros, étiquettes « végétarien » et « suggestion », seuils de groupe, intro d'appel, en-têtes des horaires, nom de rue du plan) ; pastilles 1 à 4 décoratives des engagements remplacées par une liste à filets ; CSS inutilisé retiré (`.surtitre`, `.grain`, `.engagements__n`).
++- Texte : triade, slogans et questions remplacés dans les titres (accueil, maison, carte, infos) ; « Et aussi » devient « Potage et bon cadeau », « Bon à savoir » devient « En pratique » ; chapeau de la maison et phrase des plateformes réécrits sans deux-points. Aucun prix, horaire ni service modifié.
++- Faux contenu : aucun trouvé. Qualité : rien à corriger côté Impeccable ; pas de débordement en 390 → 800 → 390 sur les 5 pages.
++
++## Signalements gardés
++- `cream-palette` (5) : fond « pulpe », palette du DESIGN.md.
++- `repeating-stripes-gradient` (5) : grain de bois de la scène d'accueil, matière déclarée au DESIGN.md.
++- `dark-glow` (1, carte) : ombre portée brune des bols, signature déclarée (ce n'est pas une lueur).
++
++## Gardés en cas de doute
++- Capitales des boutons, liens forts et navigation (voix Josefin du site) ; flèches SVG des CTA et liens (décision du 30/12/2026).
++- Pastilles d'étape 1 à 4 (vraie suite d'étapes) ; « Il manque une boulette » (concept de la 404).
++
++Contrôle : captures 1440 et 390 des 5 pages, mise en page et concept inchangés.
+diff --git a/sites/six-boulettes-raw-skills/QA-revue3.md b/sites/six-boulettes-raw-skills/QA-revue3.md
+new file mode 100644
+index 000000000..6e55fc656
+--- /dev/null
++++ b/sites/six-boulettes-raw-skills/QA-revue3.md
+@@ -0,0 +1,51 @@
++# QA revue 3 — six-boulettes / raw-skills (phase test)
++
++Build : `sites/six-boulettes-raw-skills` → `dist/six-boulettes/raw-skills/` (exit 0, 5 pages). Serveur local port 4504, arrêté après captures.
++
++## Captures et planches
++
++Dossiers de captures (`report.json` dans chacun) et planches (`planche.png`, 4 colonnes, 480 px) :
++
++| Page | Dossier | Planche |
++|---|---|---|
++| Accueil | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/home/` | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/home/planche.png` |
++| Carte (`carte/`) | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/six-boulettes-item/` | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/six-boulettes-item/planche.png` |
++| 404 | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/404/` | `/home/user/KYW-test-restaurant/.shots-six-boulettes-raw-skills-revue3/404/planche.png` |
++
++Écarts constatés :
++- La capture (`shoot.mjs --crawl --nav`) ne couvre que 3 pages : accueil, carte, 404. Les pages `maison/` et `infos/` ne sont pas capturées, alors que l'audit les parcourt.
++- Une première tentative de capture a échoué (serveur non démarré, `ERR_CONNECTION_REFUSED`) ; elle a été refaite après démarrage du serveur. Les captures retenues sont celles de la seconde passe.
++- `planche.py` a reçu `--colonnes` et `--largeur` sans les prendre en compte : il a ignoré `4` et `480` comme fichiers. Les planches produites font quand même 1920 px de large (4 × 480), 19 images chacune.
++
++## Chiffres par page (report.json)
++
++| Indicateur | Accueil | Carte | 404 |
++|---|---|---|---|
++| Erreurs console | 0 | 0 | 0 |
++| Requêtes en échec | 0 | 0 | 0 |
++| Violations axe (toutes) | 0 | 0 | 1 (`color-contrast`, sérieux, 2 nœuds) |
++| Violations axe sérieuses | 0 | 0 | 1 |
++| Contrastes à revoir (axe, needs review) | 10 | 4 | 0 |
++| CLS mobile / desktop | 0 / 0 | 0 / 0 | 0 / 0 |
++| LCP mobile / desktop (ms) | 1220 / 224 | 1120 / 116 | 244 / 56 |
++| Élément LCP | img / img | img / img | p / p |
++| Débordement horizontal mobile / desktop | non / non | non / non | non / non |
++| Cibles tactiles petites (mobile / desktop) | 0 / 0 | 0 / 0 | 1 / 1 (« la page d'accueil », 128×20) |
++| Éléments hors-texte réduits (hiddenTextReduced) | 1 | 0 | n.d. |
++| Focus clavier sans indicateur visible | 0 | 0 | 0 |
++| Focus invisible | 0 | 0 | 0 |
++| Survol sans changement | 0 | 0 | n.d. |
++| Ordre clavier | lien « Aller au contenu » en premier : non (skipLinkFirst false) | n.d. | « la page d'accueil », « Réalisé par », focus sorti de la page |
++
++Détail des violations axe sur 404 : `.kyw-footer__note` et un `span`, couleur `#6b787d` sur `#fbfaf8`, contraste 4,36:1 (seuil 4,5:1).
++
++## Audit (audit.mjs)
++
++Résultat : **0 FAIL, 6 WARN**. 4 pages crawlées, poids le plus lourd : `/carte/` (~557 Ko).
++
++WARN :
++- Tirets cadratin/demi-cadratin dans le texte visible : `/` (2), `/carte/` (2), `/maison/` (2), `/infos/` (10).
++- Site : pas de `robots.txt`.
++- Site : pas de `sitemap`.
++
++Note : le `sitemap-index.xml` est bien produit par le build (`@astrojs/sitemap`) ; l'audit ne le trouve pas à l'URL attendue.
+diff --git a/sites/six-boulettes-raw-skills/REVUE-3.md b/sites/six-boulettes-raw-skills/REVUE-3.md
+new file mode 100644
+index 000000000..08ea70b91
+--- /dev/null
++++ b/sites/six-boulettes-raw-skills/REVUE-3.md
+@@ -0,0 +1,49 @@
++# Revue raw-skills · 6Boulettes · passe 3
++
++Verdict : PUBLIABLE (0 F0, 0 F1, 1 F2, 6 F3)
++
++Lecture en une ligne de l'idée du site : le bol rond est la forme de tout le site (photos rondes, plat en quatre quarts) et on « compose » son plat étape par étape.
++
++## Scores /10
++
++- Design : 7. Les 5 pages tiennent de 320 à 1920 px sans chevauchement de texte ; à 1440, La maison garde un h1 sur trois lignes et la carte des rangées orphelines (bols 5 + 2, desserts 2 + 1).
++- Usabilité : 7. Ancres de la carte sous l'en-tête, téléphone cliquable partout ; le numéro est coupé en deux dans les boutons d'appel sur petit écran.
++- Créativité : 6. Le plat en quatre quarts porte le site ; le reste est sage.
++- Contenu : 7. Prix de la carte conformes à `donnees.json`, potage et bon cadeau sortis de la liste des desserts.
++- Technique : 8. Build OK, `dist/` inchangé ; 0 erreur console, 0 requête en échec, 59 liens dont 0 mort, 0 débordement ; LCP mobile 1,2 s et CLS 0 (QA).
++
++## Corrections annoncées par REVISION-2
++
++| id | état | preuve |
++|---|---|---|
++| F1.1 nom sur prix (accueil) | vérifié | rectangles nom / prix sans intersection à 320, 340, 360, 375, 384, 385, 390, 430, 768, 1024, 1440, 1920 ; prix sous le nom jusqu'à 384 px, à droite dès 385 px (écart minimal 19 px) ; aucun mot coupé |
++| F1.2 potage et bon cadeau sous « Desserts » | vérifié | la liste « Desserts faits maison » compte 6 desserts ; « Et aussi » (h3) : potage 3,90 € et bon cadeau, photo du potage à côté (390 et 1440) |
++
++Pas de régression constatée : 5 pages x 12 largeurs, 0 chevauchement de texte visible, 0 image réduite ou absente ; `h1` unique, `noindex`, mention et logo KYW partout.
++
++## Findings
++
++### F2
++
++1. **Numéro de téléphone coupé dans les boutons d'appel** (« 0496 49 07 / 89 »). `src/pages/index.astro:38` et `:107` à 320, 340, 360 et 375 px ; `src/pages/maison.astro:52` à 320 px. Preuve : captures des deux boutons de l'accueil à 375 px, et rectangles du numéro sur deux lignes. Le lien `tel:` reste juste. Correction : espaces insécables dans `telLocal` (`src/data/site.ts:11`), ou `white-space: nowrap` comme déjà fait dans `carte.astro:125` ; vérifier à 320 et 375.
++
++### F3 (restes de la passe 2, hors révision, sauf la rangée des desserts)
++
++2. Carte au téléphone : la barre des rubriques ne suit pas la section lue (à 390 px, « Boissons » commence à x = 472, hors cadre).
++3. La maison à 1440 : « Chez les / frères / Marteleur » sur trois lignes.
++4. axe `landmark-no-duplicate-contentinfo` (modéré), 5 pages à 390 et 1440 : `.pied` et `kyw-footer` sont deux `<footer>` de premier niveau.
++5. Français : « boulettes (…) composées en quatre étapes » (`index.astro:35`, c'est le plat qui se compose) ; « Chèques-repas » avec majuscule au milieu de l'énumération (`site.ts:109`).
++6. Accueil au chargement à 1440 : le bouton d'en-tête masqué garde sa place, la navigation s'arrête avant le bord droit.
++7. Carte : bols en 5 puis 2 à 1440 ; trois photos de desserts en 2 puis 1 à 390 et 1440.
++
++## Ce qui est bien (à ne pas casser)
++
++1. Le repli de la liste des bols sous 24 rem : lisible dès 320 px, inchangé au-delà.
++2. La carte : barre des rubriques collée, ancres qui tombent sous l'en-tête (h2 à 162 px, barre à 107 à 114 px).
++3. Faits et mentions : téléphone, horaires et prix justes, `noindex`, mention et logo KYW sur les 5 pages.
++
++## Limites
++
++- Planches QA : accueil, carte et 404 brute de `serve.mjs`. Sa violation `color-contrast` (QA-revue3) vient de cette 404 racine, pas de celle du site (`/404.html` : seule la violation modérée du point 4). La maison, Infos et `/404.html` : captures de cette revue.
++- Non remesurés ici (inchangés par la révision) : survol des quatre quarts, mouvement réduit, clavier, LCP et CLS (chiffres du QA).
++- Avertissements de l'audit écartés : les tirets demi-cadratins sont ceux des plages horaires (0 tiret cadratin), `sitemap-index.xml` est bien produit.
+diff --git a/sites/six-boulettes-raw-skills/src/pages/carte.astro b/sites/six-boulettes-raw-skills/src/pages/carte.astro
+index 063ff8ea7..a049d6541 100644
+--- a/sites/six-boulettes-raw-skills/src/pages/carte.astro
++++ b/sites/six-boulettes-raw-skills/src/pages/carte.astro
+@@ -86,7 +86,7 @@ const rubriques = [
+     </div>
+     <div class="desserts__corps desserts__corps--autres">
+       <div class="desserts__liste">
+-        <h3 class="desserts__h">Et aussi</h3>
++        <h3 class="desserts__h">Potage et bon cadeau</h3>
+         <ul class="lignes" role="list">
+           {horsCategorie.map((h) => <li class="ligne"><span class="ligne__nom">{h.nom}</span>{h.prix && <span class="ligne__prix">{h.prix}</span>}</li>)}
+         </ul>
+@@ -121,7 +121,7 @@ const rubriques = [
+   </section>
+ 
+   <section class="fin-page" aria-label="Commander">
+-    <p class="fin-page__t">Votre combinaison est prête ?</p>
++    <p class="fin-page__t">Commandez votre combinaison par téléphone.</p>
+     <a class="bouton bouton--plein" href={telHref}>Commander au <span style="white-space:nowrap">{telLocal}</span><Fleche /></a>
+   </section>
+ </Base>
+diff --git a/sites/six-boulettes-raw-skills/src/pages/index.astro b/sites/six-boulettes-raw-skills/src/pages/index.astro
+index 86a2b8456..420fd3c15 100644
+--- a/sites/six-boulettes-raw-skills/src/pages/index.astro
++++ b/sites/six-boulettes-raw-skills/src/pages/index.astro
+@@ -44,8 +44,7 @@ const affiche = [
+ 
+   <section class="quatre" aria-labelledby="titre-quatre">
+     <div class="quatre__tete">
+-      <p class="surtitre">Le principe</p>
+-      <h2 id="titre-quatre" class="titre-section">Un bol, quatre choix, un plat de plus de 600&nbsp;g</h2>
++      <h2 id="titre-quatre" class="titre-section">Quatre choix pour un plat de plus de 600&nbsp;g</h2>
+     </div>
+     <div class="quatre__corps">
+       <div class="quatre__bol" aria-hidden="true">
+@@ -79,8 +78,7 @@ const affiche = [
+ 
+   <section class="affiche" aria-labelledby="titre-affiche">
+     <div class="affiche__tete">
+-      <p class="surtitre">Pas envie de choisir ?</p>
+-      <h2 id="titre-affiche" class="titre-section">Sept bols déjà composés, dont ces trois-là</h2>
++      <h2 id="titre-affiche" class="titre-section">Trois des sept bols déjà composés</h2>
+     </div>
+     <ul class="affiche__liste" role="list">
+       {affiche.map((b) => (
+@@ -101,7 +99,7 @@ const affiche = [
+       <p><a class="lien lien--clair" href={`${base}maison/`}>Chez les frères Marteleur<Fleche /></a></p>
+     </div>
+     <div class="cuisine__appel">
+-      <p class="cuisine__question">Pour ce midi ou ce soir ?</p>
++      <p class="cuisine__question">Commander pour midi ou pour le soir</p>
+       <p>Appelez, envoyez un SMS ou un message WhatsApp. Dès 5 personnes, commandez à l’avance. Livraison par {livraison.plateformes.join(' ou ')} dans un rayon d’{livraison.rayon}.</p>
+       <p class="cuisine__actions">
+         <a class="bouton bouton--plein" href={telHref}>Appeler le {telLocal}<Fleche /></a>
+diff --git a/sites/six-boulettes-raw-skills/src/pages/infos.astro b/sites/six-boulettes-raw-skills/src/pages/infos.astro
+index ead2a1124..13bbab6ba 100644
+--- a/sites/six-boulettes-raw-skills/src/pages/infos.astro
++++ b/sites/six-boulettes-raw-skills/src/pages/infos.astro
+@@ -8,7 +8,7 @@ import retrait from '../assets/photos/39-retrait-comptoir.jpg';
+ <Base titre="Infos & commande" page="infos" description="6Boulettes, avenue Albert 1er 71 à Namur : ouvert du lundi au vendredi, midi et soir. Commande par téléphone, SMS ou WhatsApp, livraison.">
+   <section class="infos-tete" aria-labelledby="titre-infos">
+     <div class="infos-tete__texte">
+-      <h1 id="titre-infos" class="titre-page">Commander, passer, se faire livrer</h1>
++      <h1 id="titre-infos" class="titre-page">Commander à emporter ou en livraison</h1>
+       <p class="chapeau">Au comptoir de l’avenue Albert 1er, à emporter, ou livré dans un rayon d’{livraison.rayon}.</p>
+     </div>
+     <figure class="infos-tete__photo">
+@@ -69,9 +69,9 @@ import retrait from '../assets/photos/39-retrait-comptoir.jpg';
+   </section>
+ 
+   <section class="pratique" aria-labelledby="titre-pratique">
+-    <h2 id="titre-pratique" class="titre-rubrique">Bon à savoir</h2>
++    <h2 id="titre-pratique" class="titre-rubrique">En pratique</h2>
+     <dl class="pratique__liste">
+-      <div><dt>Livraison</dt><dd>Par {livraison.plateformes.join(' et ')}, dans un rayon d’{livraison.rayon}. Les plateformes prélèvent environ 30 % du montant : nos tarifs y sont adaptés.</dd></div>
++      <div><dt>Livraison</dt><dd>Par {livraison.plateformes.join(' et ')}, dans un rayon d’{livraison.rayon}. Les plateformes prélèvent environ 30 % du montant, et nos tarifs y sont adaptés.</dd></div>
+       <div><dt>Paiement</dt><dd>{paiements.join(', ')}.</dd></div>
+       <div><dt>Bon cadeau</dt><dd>Disponible.</dd></div>
+       <div><dt>Contact</dt><dd><a class="lien" href={`mailto:${email}`}>{email}</a> · <a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="masque"> (nouvel onglet)</span><Fleche externe /></a></dd></div>
+diff --git a/sites/six-boulettes-raw-skills/src/pages/maison.astro b/sites/six-boulettes-raw-skills/src/pages/maison.astro
+index e2db7dd4b..6018fb3c2 100644
+--- a/sites/six-boulettes-raw-skills/src/pages/maison.astro
++++ b/sites/six-boulettes-raw-skills/src/pages/maison.astro
+@@ -11,23 +11,22 @@ import comptoir from '../assets/photos/40-evenement-comptoir-mobile.jpg';
+ <Base titre="La maison" page="maison" description="6Boulettes, l’idée des frères Marteleur à Namur : mini-boulettes faites maison, plat composé à votre goût, commandes de groupe et comptoir mobile.">
+   <section class="maison-tete" aria-labelledby="titre-maison">
+     <div class="maison-tete__texte">
+-      <p class="surtitre">La maison</p>
+       <h1 id="titre-maison" class="titre-page">Chez les frères Marteleur</h1>
+-      <p class="chapeau">Stéphane et Mickaël ont imaginé 6Boulettes : un plat complet que vous composez vous-même, boulette, sauce, féculent et légume, et qui sort tout entier de leur cuisine.</p>
++      <p class="chapeau">Stéphane et Mickaël ont imaginé 6Boulettes. Vous composez votre plat (boulette, sauce, féculent et légume) et il est préparé dans leur cuisine.</p>
+     </div>
+     <Bol src={portrait} alt="Portrait en noir et blanc de Stéphane et Mickaël" taille={400} prioritaire classe="maison-tete__bol" sizes="(max-width: 40rem) 72vw, 400px" />
+   </section>
+ 
+   <section class="engagements" aria-labelledby="titre-engagements">
+-    <h2 id="titre-engagements" class="titre-section">Restauration rapide, cuisine faite maison</h2>
+-    <ol class="engagements__liste" role="list">
+-      {valeurs.map((v, i) => <li><span class="engagements__n" aria-hidden="true">{i + 1}</span><p>{v}</p></li>)}
+-    </ol>
++    <h2 id="titre-engagements" class="titre-section">Ce qui est fait sur place</h2>
++    <ul class="engagements__liste" role="list">
++      {valeurs.map((v) => <li><p>{v}</p></li>)}
++    </ul>
+     <Bol src={brochette} alt="Brochette de mini-boulettes sur une planche, ciboulette" taille={320} sizes="(max-width: 40rem) 60vw, 320px" classe="engagements__bol" />
+   </section>
+ 
+   <section class="groupes" aria-labelledby="titre-groupes">
+-    <h2 id="titre-groupes" class="titre-section">Du bureau à la fête</h2>
++    <h2 id="titre-groupes" class="titre-section">Commandes de groupe et événements</h2>
+     <div class="groupes__grille">
+       <article class="groupes__carte groupes__carte--5">
+         <p class="groupes__seuil"><span>5</span> personnes et plus</p>
+diff --git a/sites/six-boulettes-raw-skills/src/styles/global.css b/sites/six-boulettes-raw-skills/src/styles/global.css
+index b6fe737a2..942800145 100644
+--- a/sites/six-boulettes-raw-skills/src/styles/global.css
++++ b/sites/six-boulettes-raw-skills/src/styles/global.css
+@@ -15,8 +15,6 @@ ul[role='list'], ol[role='list'] { list-style: none; margin: 0; padding: 0; }
+ .evitement:focus { transform: none; }
+ main > section { padding-inline: var(--gouttiere); }
+ 
+-/* Matière : grain de la table en bois, en dégradés (aucune image) */
+-.grain { background-image: repeating-linear-gradient(94deg, rgb(58 26 14 / .025) 0 2px, transparent 2px 9px), repeating-linear-gradient(88deg, rgb(255 255 255 / .18) 0 1px, transparent 1px 23px); }
+ 
+ /* Fleche (R21) */
+ .fleche { width: .85em; height: .85em; flex: none; transition: transform .2s ease; }
+@@ -36,8 +34,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .titre-page { font-size: var(--t-xl); }
+ .titre-section { font-size: var(--t-l); max-width: 18ch; }
+ .titre-rubrique { font-size: var(--t-l); margin-bottom: 1.5rem; }
+-.titre-rubrique__note { font-size: max(.4em, .94rem); font-weight: 400; letter-spacing: .06em; vertical-align: middle; color: var(--encre-douce); }
+-.surtitre { font: 600 .95rem/1.2 var(--f-affiche); letter-spacing: .12em; text-transform: uppercase; color: var(--tomate); margin-bottom: .8rem; }
++.titre-rubrique__note { font-size: max(.4em, .94rem); font-weight: 400; vertical-align: middle; color: var(--encre-douce); }
+ .chapeau { font-size: var(--t-m); line-height: 1.45; max-width: 34em; }
+ .six { color: var(--tomate); }
+ 
+@@ -95,7 +92,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .scene__titre { grid-column: 1; grid-row: 1; min-width: 0; z-index: 2; font-size: calc((100cqi - 2rem) / 2 / 5.2); line-height: .85; letter-spacing: -.035em; color: var(--sauce); align-self: end; padding-top: .12em; }
+ .scene__texte { grid-column: 1; grid-row: 2; z-index: 2; align-self: start; padding-top: clamp(1rem, 3vw, 2.5rem); max-width: 30rem; }
+ .scene__chapeau { font-size: var(--t-m); line-height: 1.35; }
+-.scene__adresse { font: 600 1rem/1.4 var(--f-affiche); letter-spacing: .04em; text-transform: uppercase; color: var(--encre-douce); }
++.scene__adresse { font: 600 1rem/1.4 var(--f-affiche); color: var(--encre-douce); }
+ .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+ @media (max-width: 48rem) {
+   .scene { min-height: 0; }
+@@ -170,7 +167,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .ligne__nom { flex: 1; min-width: 0; }
+ .ligne__prix { font: 600 1.05rem/1 var(--f-affiche); color: var(--tomate); white-space: nowrap; }
+ .lignes--simples li { padding-block: .45rem; border-bottom: 1px dashed var(--ligne); }
+-.vg, .etiquette { display: inline-block; margin-left: .5rem; font: 600 .94rem/1 var(--f-affiche); letter-spacing: .06em; text-transform: uppercase; padding: .3rem .5rem .2rem; border-radius: 999px; background: var(--bois); color: var(--encre); vertical-align: .1em; }
++.vg, .etiquette { display: inline-block; margin-left: .5rem; font: 600 .94rem/1 var(--f-affiche); padding: .3rem .5rem .2rem; border-radius: 999px; background: var(--bois); color: var(--encre); vertical-align: .1em; }
+ .etiquette { background: var(--tomate); color: #fff; }
+ .etapes__plus { display: flex; gap: 1rem; align-items: baseline; justify-content: flex-start; margin-top: 2rem; font-style: italic; }
+ @media (max-width: 60rem) { .etapes__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .etapes__col--prix { grid-column: 1 / -1; } }
+@@ -209,10 +206,9 @@ main > section { padding-inline: var(--gouttiere); }
+ .engagements { background: var(--bois); padding-block: clamp(3rem, 7vw, 6rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); grid-template-areas: 't bol' 'l bol'; gap: 1.5rem 3rem; }
+ .engagements > * { min-width: 0; }
+ .engagements .titre-section { grid-area: t; }
+-.engagements__liste { grid-area: l; counter-reset: e; display: grid; gap: 1.2rem; }
+-.engagements__liste li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 1rem; align-items: start; }
++.engagements__liste { grid-area: l; display: grid; align-content: start; }
++.engagements__liste li { border-top: 1px solid rgb(58 26 14 / .3); padding-block: 1rem; }
+ .engagements__liste p { margin: 0; font-size: var(--t-m); line-height: 1.4; }
+-.engagements__n { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--sauce); color: var(--sur-sauce); display: grid; place-items: center; font: 700 1.3rem/1 var(--f-affiche); padding-top: .15rem; }
+ .engagements__bol { grid-area: bol; width: 100%; align-self: center; }
+ @media (max-width: 48rem) { .engagements { grid-template-columns: minmax(0, 1fr); grid-template-areas: 't' 'bol' 'l'; } .engagements__bol { width: min(15rem, 70%); justify-self: center; } }
+ .groupes { padding-block: clamp(3rem, 7vw, 6rem); }
+@@ -222,7 +218,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .groupes__carte { background: var(--sauce); color: var(--sur-sauce); border-radius: 50% 50% 1.5rem 1.5rem / 7rem 7rem 1.5rem 1.5rem; padding: 3.5rem 1.6rem 1.8rem; text-align: center; }
+ .groupes__carte .lien--fort { color: var(--sur-sauce); }
+ .groupes__carte h3 { font-size: 1.6rem; margin-bottom: .8rem; }
+-.groupes__seuil { font: 600 .95rem/1.2 var(--f-affiche); letter-spacing: .08em; text-transform: uppercase; }
++.groupes__seuil { font: 600 .95rem/1.2 var(--f-affiche); }
+ .groupes__seuil span { display: block; font-size: 4.5rem; line-height: 1; color: #FFB39F; }
+ .groupes__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; border-radius: 1.5rem; aspect-ratio: 16 / 10; }
+ @media (max-width: 60rem) { .groupes__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .groupes__photo { grid-column: 1 / -1; } }
+@@ -233,7 +229,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .infos-tete__photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 55% 45%; border-radius: 50% 0 0 50% / 100% 0 0 100%; }
+ .infos-tete .chapeau { margin-top: 1.5rem; }
+ .appel { background: var(--tomate); color: #fff; text-align: center; padding-block: clamp(3rem, 6vw, 5rem); border-radius: 50% 50% 0 0 / 3rem 3rem 0 0; }
+-.appel__intro { font: 600 1rem/1.2 var(--f-affiche); letter-spacing: .1em; text-transform: uppercase; }
++.appel__intro { font: 600 1rem/1.2 var(--f-affiche); }
+ .appel__numero { display: inline-block; font: 700 clamp(2.75rem, 1rem + 8vw, 8.5rem)/1 var(--f-affiche); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; padding-top: .1em; transition: letter-spacing .25s ease, opacity .25s; }
+ .appel__numero:hover { letter-spacing: 0; opacity: .9; }
+ .appel__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.6rem; margin-top: 1.5rem; }
+@@ -243,7 +239,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .horaires { padding-block: clamp(3rem, 6vw, 5rem); max-width: calc(48rem + 2 * var(--gouttiere)); margin-inline: auto; }
+ .horaires__table { width: 100%; border-collapse: separate; border-spacing: 0 .4rem; font-size: 1.05rem; }
+ .horaires__table th, .horaires__table td { padding: .85rem 1rem; text-align: left; }
+-.horaires__table thead th { font: 600 .94rem/1 var(--f-affiche); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-douce); padding-block: .4rem; }
++.horaires__table thead th { font: 600 .94rem/1 var(--f-affiche); color: var(--encre-douce); padding-block: .4rem; }
+ .horaires__table tbody th { font: 700 1.1rem/1 var(--f-affiche); padding-top: 1rem; }
+ .horaires__table tbody tr { background: var(--bois); }
+ .horaires__table tbody tr > :first-child { border-radius: 999px 0 0 999px; }
+@@ -256,7 +252,7 @@ main > section { padding-inline: var(--gouttiere); }
+ .plan__bol { fill: var(--pulpe); }
+ .plan__fond { fill: #ddc9b6; }
+ .plan__rue { stroke: var(--pulpe); stroke-width: 26; stroke-linecap: round; }
+-.plan__nom { font: 700 16px var(--f-affiche); fill: var(--encre); letter-spacing: .06em; text-transform: uppercase; }
++.plan__nom { font: 700 16px var(--f-affiche); fill: var(--encre); }
+ .plan__point { fill: var(--tomate); }
+ .plan__n { font: 700 15px var(--f-affiche); fill: #fff; text-anchor: middle; }
+ .acces__adresse { font: 700 var(--t-m)/1.3 var(--f-affiche); font-style: normal; margin-bottom: 1rem; }
