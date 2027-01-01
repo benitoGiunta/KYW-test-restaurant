@@ -44,7 +44,18 @@ for (const bouton of document.querySelectorAll('[data-copier]')) {
     }
     minuterie = setTimeout(() => {
       ticket.classList.remove('est-decolle');
-      bouton.textContent = 'Décoller le code';
+      bouton.textContent = 'Copier le code';
     }, 2600);
   });
 }
+
+// 3. Index de la carte : ouvrir la rubrique visée (clic et arrivée avec ancre).
+const ouvrir = (hash) => {
+  const cible = hash.length > 1 && document.getElementById(hash.slice(1));
+  if (!cible || !cible.matches('details.rubrique')) return;
+  cible.open = true;
+  requestAnimationFrame(() => cible.scrollIntoView());
+};
+for (const a of document.querySelectorAll('.index-carte a')) a.addEventListener('click', () => ouvrir(a.hash));
+addEventListener('hashchange', () => ouvrir(location.hash));
+ouvrir(location.hash);

@@ -1,4 +1,4 @@
-# ETAT · la-cittadella-raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · la-cittadella-raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait en phase 1 (voir historique)
 DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; 4 pages + 404 ; données depuis donnees.json ; R19 de base ; build OK.
@@ -16,11 +16,11 @@ DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; 4 pages + 404 ; données depuis donn
 - **R17** (390×844, mesuré) : accueil, carte, maison, infos : h1 entier au-dessus du CTA, image dans le 1er écran, CTA à 784 px, aucun débordement. 404 sans image (voulu : boîte vide).
 - **R19** : og:image recomposées (couvercle kraft, drapeau, titre en Bodoni, photo du dossier) par `og-composer.mjs` ; `verifier-livraison.mjs` OK ; build OK.
 
-## Reste (phase 3)
-- Captures complètes 1440/390 (agent captures), relecture R20, CONTROLE.md R1 à R22 complet.
-- Mesures R3 (vide du premier écran bureau : la photo 01 est petite dans le héros, ~500 px de large ; envisager de l'agrandir), R4, R5, R8, R11 (hauteur mobile carte), R18, R22 (768 / 1280, 390 → 800 → 390).
-- Vérifier la transition de page image par image dans un vrai Chromium (les captures Playwright headless ne montrent pas l'état intermédiaire).
-- Skills Emil Kowalski / Refero / web-typography non téléchargées (budget) : principes appliqués de mémoire (easings, durées < 0,9 s, survols sous `hover: hover`, pression .97).
+## Phase 3 (QA) faite
+Corrections, CONTROLE.md et RAPPORT.md ; build et verifier OK. Correctifs CSS en fin de `site.css`.
+
+## Reste
+- Voir « Limites » de RAPPORT.md.
 
 ## Décisions et hypothèses
 - Voir phase 1 (photos, liens de commande et réservation, téléphone national, « dès »).

@@ -5,15 +5,15 @@ import Onglet from '../components/Onglet.astro';
 import Tranche from '../components/Tranche.astro';
 import Etiquette from '../components/Etiquette.astro';
 import Fleche from '../components/Fleche.astro';
-import { nom, adresse, adresseLigne, geo, horaires, livraison, euro, codePromo, telHref, telLocal, reservationUrl, commandeUrl, reseaux } from '../lib/donnees.mjs';
-const carteUrl = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=17/${geo.lat}/${geo.lon}`;
-const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${geo.lat},${geo.lon}`;
+import { nom, adresse, adresseLigne, horaires, livraison, euro, codePromo, telHref, telLocal, reservationUrl, commandeUrl, reseaux } from '../lib/donnees.mjs';
+const destination = encodeURIComponent(`${adresseLigne}, Belgique`);
+const carteUrl = `https://www.openstreetmap.org/search?query=${destination}`;
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
 const J = (j) => j.charAt(0).toUpperCase() + j.slice(1);
 ---
 <Base titre={`Infos, horaires et livraison · ${nom}`} description={`${nom}, ${adresseLigne} : horaires, zones de livraison, téléphone et réservation de table.`} og="infos" page="infos">
   <section class="ouverture ouverture--infos" aria-labelledby="titre-infos">
     <div class="ouverture__texte">
-      <Onglet texte="Infos pratiques" />
       <h1 id="titre-infos" class="ouverture__titre">Avenue des Combattants&nbsp;2, à Namur</h1>
       <p class="chapeau">{adresse.cp} {adresse.commune}. À emporter, en livraison ou à table sur réservation.</p>
       <div class="ouverture__actions">
@@ -22,27 +22,15 @@ const J = (j) => j.charAt(0).toUpperCase() + j.slice(1);
       </div>
     </div>
     <Couvercle ton="creme" grand class="plan">
-      <svg class="plan__svg" viewBox="0 0 600 420" role="img" aria-labelledby="plan-titre">
-        <title id="plan-titre">Plan stylisé : La Cittadella au 2, avenue des Combattants, à Namur</title>
-        <g class="plan__rues" fill="none" stroke-linecap="round">
-          <path d="M-20 300 C 140 270, 300 250, 620 180" class="plan__rue plan__rue--principale" />
-          <path d="M120 -20 C 170 120, 200 260, 230 440" class="plan__rue" />
-          <path d="M380 -20 C 360 100, 350 200, 360 440" class="plan__rue" />
-          <path d="M-20 120 C 160 110, 420 90, 620 60" class="plan__rue" />
-        </g>
-        <text x="420" y="232" class="plan__nom" transform="rotate(-13 420 232)">Avenue des Combattants</text>
-        <g transform="translate(300 252)">
-          <path d="M-22 -22h44l0 0v44h-44z" class="plan__boite" />
-          <path d="M-22 -8h44" class="plan__pli" />
-          <rect x="-9" y="-3" width="6" height="16" fill="#008C45" /><rect x="-3" y="-3" width="6" height="16" fill="#fff" /><rect x="3" y="-3" width="6" height="16" fill="#B3261E" />
-        </g>
-        <text x="300" y="312" text-anchor="middle" class="plan__repere">La Cittadella · n° 2</text>
-      </svg>
+      <address class="plan__adresse">
+        <span class="plan__rue">{adresse.rue}</span>
+        <span class="plan__numero">n°&nbsp;{adresse.numero}</span>
+        <span>{adresse.cp} {adresse.commune}</span>
+      </address>
     </Couvercle>
   </section>
 
   <section class="horaires" aria-labelledby="titre-horaires">
-    <Onglet texte="Horaires" />
     <h2 id="titre-horaires" class="titre-section">Midi et soir, sauf le mercredi</h2>
     <table class="horaires__grille">
       <caption class="sr">Horaires d'ouverture par jour et par service</caption>

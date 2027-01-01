@@ -166,3 +166,9 @@ Retenus (4)
 - O9 Contraste d'échelle des titres : concurrencerait le h1 unique > 100 px (R8).
 - O10 Pages intérieures côte à côte : une seule photo utile pour maison, traitée en couvercle.
 - O11 Une section par espace : aucun espace photographié.
+
+## Révision 1 (revue du site)
+- Le plan stylisé aux rues inventées est remplacé par un bloc adresse typographique.
+- Accueil : les trois plats sont des tickets kraft à bord franc, sans inclinaison (l'inclinaison ne se lisait pas sur fond crème).
+- Photos : les visuels promo (-10 %, faux bouton) ne servent plus que recadrés sur la garniture.
+- Surtitres réduits de moitié environ ; la tranche porte horaires et téléphone ; barre mobile Commander + Appeler.
