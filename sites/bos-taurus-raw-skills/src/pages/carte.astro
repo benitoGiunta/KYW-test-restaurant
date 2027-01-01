@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Carreau from '../components/Carreau.astro';
+import { FLECHE } from '../lib/fleche';
+import { reservation, rubriques, plats, prix } from '../data';
+import pieces from '../assets/24-pieces-boeuf-planche.jpg';
+import croquettes from '../assets/05-croquettes-boeuf.jpg';
+import partage from '../assets/23-table-partage.jpg';
+import cote from '../assets/03-cote-presentee.jpg';
+// Photos rattachées à une rubrique seulement quand le sujet de la photo correspond (photos/index.json).
+const illus: Record<string, { src: ImageMetadata; alt: string; pos: string }> = {
+  partager: { src: croquettes, alt: 'Croquettes de bœuf dans une assiette bleutée', pos: '50% 55%' },
+  'suggestions-partager': { src: partage, alt: 'Table garnie : croquettes, carpaccio, pâté en croûte et pain', pos: '50% 50%' },
+};
+const cotes = [plats.himmerland, plats.rubia];
+const vedetteIds = new Set(cotes.map((p) => p.nom));
+---
+<Base page="carte" title="La carte du moment · Bos Taurus, Namur" description="La carte du moment de Bos Taurus à Namur : croquettes de bœuf, burger de Wagyu A5, filet pur de Salers, ribeyes et côtes à l’os maturées, avec tous les prix.">
+  <section class="ouverture ouverture--carte mur mur--bande" aria-labelledby="titre">
+    <div class="enveloppe ouverture__grille">
+      <div class="inscription">
+        <p class="surtitre">Carte du moment</p>
+        <h1 id="titre" class="affiche affiche--page">La carte</h1>
+        <p>Une carte courte, renouvelée « du moment », et des pièces d’exception.</p>
+      </div>
+      <Carreau src={pieces} alt="Trois pièces de bœuf crues sur une planche ronde" largeur={560} pos="45% 50%" prioritaire />
+    </div>
+  </section>
+
+  <div class="carte arete arete--creme">
+    <nav class="carte__index" aria-label="Rubriques de la carte">
+      <ul>
+        {rubriques.map((r) => <li><a href={`#${r.id}`}><span class="petit-cube" aria-hidden="true"></span>{r.titre}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="carte__corps">
+      <section class="cotes" aria-labelledby="t-cotes">
+        <p class="surtitre">Sélection du chef · au kilo</p>
+        <h2 id="t-cotes" class="titre-section">Les côtes à l’os</h2>
+        <div class="cotes__duo">
+          {cotes.map((p) => (
+            <div class="cotes__cote">
+              <div class="cube-prix"><span>{prix(p.prix!)}</span><small>le kg</small></div>
+              <p class="cotes__nom">{p.nom.replace(/, prix au kg$/, '')}</p>
+            </div>
+          ))}
+          <Carreau src={cote} alt="Côte de bœuf crue présentée sur une assiette devant un tablier brodé Bos Taurus" largeur={420} pos="62% 55%" classe="cotes__photo" />
+        </div>
+      </section>
+
+      {rubriques.map((r) => (
+        <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+          {r.surtitre && <p class="surtitre">{r.surtitre}</p>}
+          <h2 id={`t-${r.id}`} class="rubrique__titre">{r.titre}</h2>
+          {illus[r.id] && <Carreau src={illus[r.id].src} alt={illus[r.id].alt} largeur={300} pos={illus[r.id].pos} classe="rubrique__photo" />}
+          <ul class="plats">
+            {r.plats.map((p) => (
+              <li class:list={['plat', vedetteIds.has(p.nom) && 'plat--vedette']}>
+                <p class="plat__ligne"><span class="plat__nom">{p.nom}</span>{p.prix != null && <span class="prix">{prix(p.prix)}</span>}</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="appel mur mur--bande arete arete--sombre" aria-labelledby="t-appel">
+    <div class="inscription inscription--centre">
+      <h2 id="t-appel" class="titre-section">Votre pièce vous attend</h2>
+      <p>Réservez votre table en ligne.</p>
+      <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver<Fragment set:html={FLECHE} /><span class="sr">(nouvel onglet)</span></a>
+    </div>
+  </section>
+</Base>

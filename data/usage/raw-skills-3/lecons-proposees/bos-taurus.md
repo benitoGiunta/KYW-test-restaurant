@@ -1,0 +1,1 @@
+- 01/01/2027 construction raw-skills (bos-taurus) : Astro copie la photo JPG d'origine dans _astro/ dès qu'un composant lit `src.width` de l'ImageMetadata (R19 « images non AVIF/WebP » échoue) ; fixer les largeurs du srcset en dur au lieu de les filtrer sur src.width.
