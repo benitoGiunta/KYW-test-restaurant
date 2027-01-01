@@ -3,7 +3,7 @@ version: alpha
 name: Chez Guillaume · le mur aux arcs
 description: Système graphique tiré du mur de scène aux arcs de lumière du comedy club Chez Guillaume (Namur).
 colors:
-  primary: "#cd3b08"
+  primary: "#c13505"
   on-primary: "#ffffff"
   primary-text: "#a52e05"
   wall: "#f1ede6"
@@ -81,7 +81,7 @@ Palette relevée sur les photos (R9) :
 - `wall` #f1ede6 : plâtre éclairé du mur de scène (`09-salle-rideaux-rouges.jpg`, zone sous les arcs), réchauffé vers la crème du site actuel.
 - `curtain` #531213 : velours des rideaux (`05-scene-humoriste.jpg`, bord gauche) : fond de bandeau.
 - `house` #14100d : la salle plongée dans le noir pendant le spectacle (`05-scene-humoriste.jpg`, bas) : fond de la scène d'ouverture de l'accueil.
-- `primary` #cd3b08 : rouille du logo réel (`12-logo.svg`) et des rideaux de `04` : accent unique (bouton plein, texte blanc 4,97:1). En texte sur le mur : `primary-text` #a52e05 (≥ 5,5:1).
+- `primary` #c13505 : rouille du logo réel (`12-logo.svg`) et des rideaux de `04` : accent unique (bouton plein, texte blanc 4,97:1). En texte sur le mur : `primary-text` #a52e05 (≥ 5,5:1).
 - `glow` #fffaf0 : le trait lumineux des arcs.
 Fonds de section : wall, curtain, house (3 au plus). Matière : le velours (plis en dégradé répété) et le grain léger du plâtre.
 

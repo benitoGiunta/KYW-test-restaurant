@@ -1,4 +1,6 @@
-# ETAT · chez-guillaume · raw-skills · phase 2 (construction-2, 01/01/2027)
+# ETAT · chez-guillaume · raw-skills · phase 3 terminée (construction-3, 01/01/2027)
+
+Phase 3 (QA) faite : voir CONTROLE.md et RAPPORT.md. Reste : rien de bloquant (réserves R8, R9, R15). La section « Reste (phase 3) » ci-dessous est historique.
 
 ## Fait (phase 1)
 - DIRECTION.md, DESIGN.md (lint OK, export tokens.css), PLAN-SECTIONS.md, 5 pages statiques (accueil, carte, maison, infos, 404), OG 1200×630, favicon, apple-touch-icon. Objet directeur : le mur de scène aux arcs de lumière (`photos/05-scene-humoriste.jpg`). Composants R1 : Arcs, Niche, Rideau, Rampe.
