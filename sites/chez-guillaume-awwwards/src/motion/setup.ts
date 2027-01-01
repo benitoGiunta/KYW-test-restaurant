@@ -18,3 +18,9 @@ export function setupMotion() {
   startConduite();
   menuMobile();
 }
+
+// Après l'envoi du formulaire mailto, rien ne change à l'écran : dire quoi faire si la messagerie ne s'ouvre pas.
+document.addEventListener('submit', (e) => {
+  const retour = (e.target as HTMLElement).querySelector<HTMLElement>('[data-retour]');
+  if (retour) retour.textContent = retour.dataset.texte ?? '';
+});
