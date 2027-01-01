@@ -6,6 +6,7 @@ import Fleche from '../components/Fleche.astro';
 import Externe from '../components/Externe.astro';
 import { nom, baseline, adresse, adresseLigne, telephone, telHref, commandeUrl, horairesLigne, geo, horaires } from '../data/site';
 import '../styles/global.css';
+import '../styles/motion.css';
 
 interface Props { titre: string; description: string; og: 'accueil' | 'carte' | 'la-boite' | 'infos'; page?: string }
 const { titre, description, og, page } = Astro.props;
@@ -60,6 +61,7 @@ const fontes = `@font-face{font-family:'Anton';src:url('${base}fonts/anton-400.w
   <link rel="preload" href={`${base}fonts/literata-400.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+  <script is:inline>(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&'IntersectionObserver' in window)d.classList.add('motion');addEventListener('pagereveal',function(e){if(e.viewTransition)d.classList.add('vt')});})();</script>
   <slot name="head" />
 </head>
 <body>
@@ -103,6 +105,27 @@ const fontes = `@font-face{font-family:'Anton';src:url('${base}fonts/anton-400.w
       </div>
     </div>
   </footer>
+  <div class="cta-mobile"><Externe href={commandeUrl} class="bouton">Commander en ligne</Externe></div>
   <KywFooter base={base} />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement;
+      if (d.classList.contains('motion')) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.2 });
+        document.querySelectorAll('main > :not(:first-child) :is(.couvercle, .etiquette--grande)').forEach(function (c) { io.observe(c); });
+      }
+      var cta = document.querySelector('.cta-mobile');
+      if (cta && 'IntersectionObserver' in window) {
+        var vus = new Set();
+        var io2 = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { e.isIntersecting ? vus.add(e.target) : vus.delete(e.target); });
+          cta.classList.toggle('cache', vus.size > 0);
+        });
+        document.querySelectorAll('main .bouton').forEach(function (b) { io2.observe(b); });
+      }
+    })();
+  </script>
 </body>
 </html>

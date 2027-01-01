@@ -1,0 +1,102 @@
+/* Phase 2 : mouvement signé (R10), survols, CTA collant mobile, états.
+   Courbes et durées : skill emil-design-eng (ease-out fort pour ce qui entre, ease-in-out pour ce qui se déplace à l'écran).
+   Tout le contenu est visible sans JS : les états « avant » ne s'appliquent que sous html.motion (posé en tête si le mouvement est permis). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-survol: 180ms;
+  --t-appui: 110ms;
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme ---------- */
+.nav__liens a { transition: color var(--t-survol) var(--ease-out), border-color var(--t-survol) var(--ease-out), transform var(--t-survol) var(--ease-out); }
+.bouton { transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out); box-shadow: 0 0 0 rgb(43 27 16 / 0); }
+.lien, main p a:not([class]), .numero { transition: gap var(--t-survol) var(--ease-out), text-decoration-thickness var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out); }
+.pied a { transition: background-color var(--t-survol) var(--ease-out), text-underline-offset var(--t-survol) var(--ease-out), box-shadow var(--t-survol) var(--ease-out); border-radius: 2px; }
+.entete__logo img { transition: transform 240ms var(--ease-out), filter 240ms var(--ease-out); }
+.index a span:last-child { transition: transform var(--t-survol) var(--ease-out), color var(--t-survol) var(--ease-out); }
+.etiquette { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out), color 220ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__liens a:hover { color: var(--rouge); border-color: currentColor; transform: translateY(-2px); }
+  .nav__liens a[aria-current='page']:hover { color: var(--encre); border-color: var(--encre); }
+  .bouton:hover { background-color: #A00A1E; transform: translateY(-3px) rotate(-1deg); box-shadow: 0 5px 0 rgb(43 27 16 / .35); }
+  .bouton--creme:hover { background-color: #fff; }
+  .lien:hover { gap: .75em; text-decoration-thickness: 3px; text-underline-offset: .4em; }
+  main p a:not([class]):hover { text-decoration-thickness: 3px; text-underline-offset: .3em; color: var(--rouge); }
+  .numero:hover { text-decoration-thickness: 4px; text-underline-offset: .18em; color: var(--rouge); }
+  .pied a:hover { background-color: var(--creme); box-shadow: 0 0 0 .2em var(--creme); text-underline-offset: .4em; }
+  .entete__logo:hover img { transform: rotate(-3deg) scale(1.04); filter: drop-shadow(0 4px 0 rgb(190 13 36 / .25)); }
+  .index a:hover span:last-child { transform: translateX(4px); color: var(--rouge); }
+  /* Interaction signature, premier temps : l'étiquette se décolle (coin levé, ombre plus longue). */
+  .index a:hover .etiquette, .etiquettes__liste li:hover .etiquette, .plat:hover .etiquette, button.etiquette:hover {
+    transform: rotate(3deg) scale(1.08) translateY(-2px); box-shadow: 0 6px 0 rgb(43 27 16 / .22);
+  }
+}
+.bouton:active { transform: scale(.97); transition-duration: var(--t-appui); }
+
+/* ---------- Interaction signature : noter les codes sur la boîte (carte) ---------- */
+button.etiquette { border: 0; cursor: pointer; font: inherit; font-family: var(--affiche); }
+button.etiquette:focus-visible { outline-offset: 2px; }
+button.etiquette[aria-pressed='true'] { background: var(--encre); color: var(--creme); transform: rotate(2deg); box-shadow: 0 0 0 2px var(--creme), 0 0 0 4px var(--encre); }
+.plat__code.etiquette { font-size: .9rem; }
+
+/* ---------- CTA collant mobile (restaurant de commande) ---------- */
+.cta-mobile { display: none; }
+@media (max-width: 760px) {
+  .cta-mobile { display: block; position: fixed; inset: auto 0 0; z-index: 12; padding: .6rem var(--g) calc(.6rem + env(safe-area-inset-bottom)); background: rgb(246 239 227 / .97); border-top: 1px solid rgb(43 27 16 / .15); view-transition-name: cta; transition: transform 260ms var(--ease-out), visibility 0s linear 0s; }
+  .cta-mobile .bouton { width: 100%; justify-content: center; }
+  .cta-mobile.cache { transform: translateY(110%); visibility: hidden; transition: transform 220ms var(--ease-out), visibility 0s linear 220ms; }
+  body { padding-bottom: 4.75rem; }
+  body.a-note .cta-mobile { display: none; }
+}
+
+/* ---------- Séquence d'entrée (chargement direct, pas après une transition de page) ---------- */
+@keyframes pose-couvercle { from { opacity: 0; transform: translateY(28px) scale(.94); } }
+/* Le couvercle ne tourne pas (sa boîte déborderait) : c'est le plat qui se visse dedans. */
+@keyframes plat-monte { from { opacity: 0; transform: translateY(6%) scale(.96) rotate(-14deg); } }
+@keyframes titre-monte { from { opacity: 0; transform: translateY(.3em); } }
+@keyframes apparait { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tampon { from { opacity: 0; transform: rotate(-16deg) scale(1.4); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+@keyframes tampon-droit { from { opacity: 0; transform: rotate(-12deg) scale(1.4); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.vt) main > section:first-of-type .couvercle,
+  html:not(.vt) main > section:first-of-type .ouverture__boite,
+  html:not(.vt) main > section:first-of-type .ouverture__photo { animation: pose-couvercle 720ms var(--ease-out) both; }
+  html:not(.vt) main > section:first-of-type .couvercle img { animation: plat-monte 640ms var(--ease-out) 140ms both; }
+  html:not(.vt) main > section:first-of-type h1 { animation: titre-monte 600ms var(--ease-out) 120ms both; }
+  html:not(.vt) main > section:first-of-type .meta .etiquette,
+  html:not(.vt) main > section:first-of-type .couvercle > .etiquette { animation: tampon 420ms var(--ease-out) 420ms both; }
+  html:not(.vt) main > section:first-of-type h1 ~ :is(p, a),
+  html:not(.vt) main > section:first-of-type .ouverture__tel { animation: apparait 480ms var(--ease-out) 300ms both; }
+  html:not(.vt) main > section:first-of-type h1 ~ a { animation-delay: 380ms; }
+
+  /* ---------- Révélation au défilement : les couvercles se posent, puis l'étiquette est tamponnée ---------- */
+  html.motion main > :not(:first-child) .couvercle { transition: opacity 560ms var(--ease-out), transform 720ms var(--ease-out); }
+  html.motion main > :not(:first-child) .couvercle img { transition: rotate 760ms var(--ease-out); }
+  html.motion main > :not(:first-child) .couvercle:not(.vu) { opacity: 0; transform: translateY(32px) scale(.9); }
+  html.motion main > :not(:first-child) .couvercle:not(.vu) img { rotate: -22deg; }
+  html.motion main > :not(:first-child) .etiquette--grande:not(.vu) { opacity: 0; transform: rotate(-16deg) scale(1.35); }
+  html.motion main > :not(:first-child) .etiquette--grande.vu { transition-delay: 180ms; }
+  html.motion main > :not(:first-child) .etiquette--grande.vu:hover { transition-delay: 0s; }
+
+  /* ---------- Transition de page avec élément partagé : le titre ---------- */
+  @view-transition { navigation: auto; }
+  main > section:first-of-type h1 { view-transition-name: titre; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  /* L'ancien titre sort avant que le nouveau n'entre : jamais deux textes superposés. */
+  ::view-transition-old(titre) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entre 300ms var(--ease-out) 260ms both; }
+  ::view-transition-old(root) { animation: vt-sort 220ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-monte 440ms var(--ease-out) 120ms both; }
+  ::view-transition-group(entete), ::view-transition-group(cta) { animation-duration: 0s; }
+}
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes vt-monte { from { opacity: 0; transform: translateY(18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; scroll-behavior: auto !important; }
+}

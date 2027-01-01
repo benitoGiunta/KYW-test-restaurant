@@ -98,6 +98,7 @@ Un seul héros par page, jamais le même. Aucun filet autour d'une photo.
 |---|---|---|
 | O7 Plats signatures en affiche | retenu | la carte a des codes et 6 familles identifiées : accueil en étiquettes + couvercles |
 | O12 Index de carte enrichi | retenu | 8 rubriques, ~44 lignes : index collant marqué par l'étiquette-code |
+| Emil Kowalski (phase 2) | retenu | emil-design-eng, choreograph, improve-animations, fix-layout-shift : courbes, durées, séquence d'entrée à délais variables ; voir `src/styles/motion.css` |
 | O9 Contraste d'échelle des titres | retenu | direction d'affiche condensée (titres du site actuel) |
 | O8 Horaires en image | retenu (sans statut) | horaires différents selon les jours (lundi, vendredi) : grille jours × heures ; pas de statut (R14) |
 | O1 Nom en affiche | écarté | le nom est porté par le logo script réel, pas par une grotesque |
