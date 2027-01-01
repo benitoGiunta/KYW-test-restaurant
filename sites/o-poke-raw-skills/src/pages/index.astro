@@ -8,7 +8,7 @@ import LienExterne from '../components/LienExterne.astro';
 import bandeau from '../assets/photos/bandeau.jpg';
 import bolCentre from '../assets/photos/bol-centre.jpg';
 import bolRouge from '../assets/photos/bol-rouge.jpg';
-import { bowls, bento, famille, avis, avisAuteur, adresseLigne, itineraire } from '../data.js';
+import { bowls, bento, famille, avis, avisAuteur, adresseLigne, itineraire, horairesAccueil } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const entrees = famille('Entrées').plats;
 const gyoza = entrees.filter((p) => p.nom.startsWith('Gyoza'));
@@ -16,20 +16,21 @@ const karaage = entrees.find((p) => p.nom.startsWith('Karaage'));
 const takoyaki = entrees.find((p) => p.nom.startsWith('Takoyaki'));
 const [petit, grand] = bowls;
 ---
-<Base titre="O'Poké, poké bowls au marché Saint-Rémy à Namur" description="Poké bowls, bentos et entrées japonaises à emporter et en livraison, au 4 Marché Saint-Rémy à Namur. Commande en ligne." og="accueil">
+<Base titre="O'Poké, poké bowls au marché Saint-Rémy à Namur" description="Poké bowls, bentos et entrées japonaises au 4 Marché Saint-Rémy à Namur. Commande en ligne sur Takeaway.com." og="accueil">
   <section class="scene fond-beton" aria-labelledby="titre">
     <h1 id="titre"><span class="h1-nom"><span class="h1-o">O</span>'Poké</span><span class="h1-suite">poké bowls au marché Saint-Rémy, Namur</span></h1>
-    <p class="scene-intro">Poké bowls, bentos et entrées japonaises : gyoza, karaage, takoyaki. À emporter et en livraison.</p>
+    <p class="scene-intro">Poké bowls, bentos et entrées japonaises : gyoza, karaage, takoyaki. Commande en ligne sur Takeaway.com.</p>
     <figure class="scene-bandeau" style="margin:0">
-      <Image src={bandeau} alt="Trois poké bowls vus du dessus sur un plan de travail gris" widths={[640, 1067, 1600]} sizes="(max-width: 860px) 0px, min(1067px, 72vw)" loading="eager" fetchpriority="high" />
+      <Image src={bandeau} alt="Trois poké bowls vus du dessus sur un plan de travail gris" widths={[640, 1067, 1600]} sizes="(max-width: 600px) 1px, (max-width: 860px) 95vw, min(1067px, 72vw)" loading="eager" fetchpriority="high" />
       <span class="anneau-pose" aria-hidden="true"></span>
       <figcaption class="legende">Photo d'illustration</figcaption>
     </figure>
     <div class="scene-bol">
       <Anneau taille="17rem" plein><Image src={bolCentre} alt="Poké bowl vu du dessus (photo d'illustration)" widths={[240, 360]} sizes="216px" loading="eager" /></Anneau>
+      <p class="legende">Photo d'illustration</p>
     </div>
     <div class="scene-action">
-      <p>{adresseLigne}</p>
+      <p>{adresseLigne}<span class="scene-horaires">{horairesAccueil}</span></p>
       <Commander />
     </div>
   </section>
@@ -37,8 +38,7 @@ const [petit, grand] = bowls;
   <section class="tailles" aria-labelledby="t-tailles">
     <div class="cadre">
       <header>
-        <h2 id="t-tailles">Petit ou grand : le O change de taille, pas de fraîcheur</h2>
-        <p>Deux tailles de poké bowl, et un bento pour les grandes faims.</p>
+        <h2 id="t-tailles">Deux tailles de poké bowl, et un bento</h2>
       </header>
       <div class="taille">
         <Anneau taille="14rem"><span class="taille-nom">Poké bowl</span><span>{petit.precision}</span><span class="taille-prix">{petit.prix}</span></Anneau>
@@ -46,11 +46,10 @@ const [petit, grand] = bowls;
       <div class="taille">
         <Anneau taille="19rem"><span class="taille-nom">Poké bowl</span><span>{grand.precision}</span><span class="taille-prix">{grand.prix}</span></Anneau>
       </div>
-      <div class="bento">
-        <p>Bento</p>
-        <div class="ligne"><span class="plat">Un bento</span><span class="prix">{bento.prix}</span></div>
-        <a href={`${base}carte/`}>Toute la carte</a>
+      <div class="taille">
+        <Anneau taille="14rem"><span class="taille-nom">Bento</span><span class="taille-prix">{bento.prix}</span></Anneau>
       </div>
+      <p class="tailles-lien"><a href={`${base}carte/`}>Toute la carte</a></p>
     </div>
   </section>
 
@@ -64,7 +63,10 @@ const [petit, grand] = bowls;
           <li class="ligne"><span class="plat">Takoyaki<span class="precision">5 pièces</span></span><span class="prix">{takoyaki.prix}</span></li>
         </ul>
       </div>
-      <Anneau taille="15rem" plein><Image src={bolRouge} alt="Poké bowl au poulet frit dans un bol rouge (photo d'illustration)" widths={[240, 360]} sizes="240px" /></Anneau>
+      <figure class="illustration">
+        <Anneau taille="15rem" plein><Image src={bolRouge} alt="Poké bowl au poulet frit dans un bol rouge (photo d'illustration)" widths={[240, 360]} sizes="240px" /></Anneau>
+        <figcaption class="legende">Photo d'illustration</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -76,13 +78,14 @@ const [petit, grand] = bowls;
           <p><span class="guill">«&nbsp;</span>{avis.texte}<span class="guill">&nbsp;»</span></p>
           <footer>{avisAuteur}, sur Takeaway.com</footer>
         </blockquote>
+        <p class="note-avis">5 étoiles sur 276 avis Takeaway.com, note affichée sur o-poke.be (relevée le 1er janvier 2027).</p>
       </div>
     </section>
   )}
 
   <section class="appel fond-beton" aria-labelledby="t-appel">
     <div class="cadre">
-      <h2 id="t-appel">Le O rouge vous attend au 4, Marché Saint-Rémy</h2>
+      <h2 id="t-appel">Au 4, Marché Saint-Rémy, à Namur</h2>
       <div class="actions">
         <Commander />
         <LienExterne href={itineraire} class="bouton-second">Itinéraire</LienExterne>

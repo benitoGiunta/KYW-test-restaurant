@@ -14,7 +14,7 @@ export const typeCuisine = d.type_cuisine;
 export const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${d.geo.lat},${d.geo.lon}`;
 
 // Horaires : « 11:30-14:15, 17:30-21:15 » → [['11 h 30', '14 h 15'], …]
-const h = (t) => t.replace(/^0/, '').replace(':', ' h ').replace(' h 00', ' h');
+const h = (t) => t.replace(/^0/, '').replace(':', ' h ').replace(' h 00', ' h').replace(/ /g, '\u00a0');
 export const jours = Object.entries(d.horaires).map(([jour, v]) => ({
   jour,
   ferme: /ferm/i.test(v),
@@ -22,9 +22,15 @@ export const jours = Object.entries(d.horaires).map(([jour, v]) => ({
 }));
 const ouverts = jours.filter((j) => !j.ferme);
 const memes = ouverts.every((j) => JSON.stringify(j.services) === JSON.stringify(ouverts[0].services));
-export const horairesLigne = memes && ouverts.length
-  ? `Du ${ouverts[0].jour} au ${ouverts.at(-1).jour}, ${ouverts[0].services.map(([a, b]) => `${a}–${b}`).join(' et ')}`.replace(/ /g, (m, i, s) => m)
+const regulier = memes && ouverts.length;
+const Maj = (t) => t.replace(/^./, (c) => c.toUpperCase());
+// U+2060 (jointure) : aucune coupure à l'intérieur d'une plage
+export const horairesLigne = regulier
+  ? `Du ${ouverts[0].jour} au ${ouverts.at(-1).jour}, ${ouverts[0].services.map(([a, b]) => `${a}\u2060–\u2060${b}`).join(' et ')}`
   : 'Horaires sur la page infos';
+export const horairesAccueil = regulier
+  ? `${Maj(ouverts[0].jour)} à ${ouverts.at(-1).jour}, ${ouverts[0].services.map(([a, b]) => `${a}\u00a0à\u00a0${b}`).join(' et ')}`
+  : horairesLigne;
 
 // Carte normalisée
 const prix = (p) => (p ? p.replace(/\s*€/, `${nbsp}€`) : null);

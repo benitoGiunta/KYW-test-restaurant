@@ -12,7 +12,7 @@ Build et contrôle de livraison : OK, 5 pages (`dist/o-poke/raw-skills/`). Déta
 - Accord « Nems végétariens ».
 
 ## Illustratif ou placeholders
-- Photos de bols (bandeau et trois recadrages) : image générique, marquée « Photo d'illustration » sur l'accueil et dans les textes alternatifs.
+- Photos de bols (bandeau et trois recadrages) : image générique, marquée « Photo d'illustration » à l'écran (accueil, carte, sauces) et dans les textes alternatifs.
 - Mention « Maquette KYW, certaines données sont illustratives » (pied KYW).
 - Aucun texte de remplissage.
 
@@ -20,6 +20,8 @@ Build et contrôle de livraison : OK, 5 pages (`dist/o-poke/raw-skills/`). Déta
 - Photos de vos bols et de votre comptoir.
 - La composition des poké bowls.
 - La réservation, si vous en prenez.
+- Le prix de l'« Arizona original thé vert et miel 50 cl » : 3,90 € (Boissons) et 3,80 € (Boissons asiatiques) sur la carte actuelle ; marqué « prix à confirmer ».
+- Vente à emporter, livraison et repas sur place : signalés par une source tierce ou non confirmés ; le site ne mentionne que la commande en ligne sur Takeaway.com.
 
 ## Restes connus (hors site)
 - `@kyw/footer` : note en #6b787d sur #fbfaf8, contraste 4,36 (seuil 4,5), signalé par axe. Non surchargé (règle du dépôt).

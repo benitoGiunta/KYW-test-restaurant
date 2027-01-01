@@ -83,7 +83,7 @@ Stratégie R7 (photos insuffisantes) : **système typographique fort** + recadra
 
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : anneau, bol, baguettes, tiret sur chaque page ; logo entier dans l'en-tête.
-- R2 Don't : aucune charpente commune ; chaque page a son ouverture et une forme exclusive (accueil : scène table de bols ; carte : anneaux de tailles + grille à tirets ; esprit : roue des sauces ; infos : plan anneau + grille horaires).
+- R2 Don't : aucune charpente commune ; chaque page a son ouverture et une forme exclusive (accueil : scène table de bols ; carte : anneaux de tailles + grille à tirets ; esprit : roue des sauces ; infos : adresse en titre + grille horaires ; le « plan » en anneau a été retiré en révision 1, il se lisait comme une carte non chargée).
 - R3 Do : premier écran 1440×900 plein ; titre et bandeau se chevauchent.
 - R4 Do : h1 d'accueil ≥ 88 px, « quoi + où ».
 - R5 Do : meilleure image au plus grand emplacement ; ≤ source/1,5 ; jamais de filet photo ; photo héros une seule fois.
