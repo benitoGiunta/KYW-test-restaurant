@@ -421,9 +421,9 @@ export const site: Restaurant = {
     { nom: 'Pierre-Alexandre et son équipe', role: 'L’équipe de la maison', placeholder: false },
   ],
   avis: [
-    { texte: 'Une spécialité d’écailler délicieuse, une vraie brasserie et un service attentionné.', auteur: 'Client', source: 'Tripadvisor, avis résumé', date: '', placeholder: false },
-    { texte: 'Un plateau de fruits de mer très frais et savoureux.', auteur: 'Client', source: 'Tripadvisor, avis résumé', date: '', placeholder: false },
-    { texte: 'Une terrasse très calme, avec vue sur la Meuse.', auteur: 'Client', source: 'Tripadvisor, avis résumé', date: '', placeholder: false },
+    { texte: 'Une spécialité d’écailler délicieuse, une brasserie et un service attentionné.', auteur: 'Client', source: 'Tripadvisor, résumé d’avis', date: '', placeholder: false },
+    { texte: 'Un plateau de fruits de mer très frais et savoureux.', auteur: 'Client', source: 'Tripadvisor, résumé d’avis', date: '', placeholder: false },
+    { texte: 'Une terrasse très calme, avec vue sur la Meuse.', auteur: 'Client', source: 'Tripadvisor, résumé d’avis', date: '', placeholder: false },
   ],
   photos: [
     photo('/photos/terrasse-meuse.webp', 'La terrasse sous les parasols verts, tables en bois face à la Meuse et à la rive de Jambes', 1500, 1001),
@@ -490,7 +490,9 @@ export const horaireTexte = (h: Horaire) =>
 /** Jours aux horaires identiques regroupés (« lundi, jeudi à samedi ») : évite sept lignes presque identiques. */
 export const horairesGroupes = (r: Restaurant = site) => {
   const groupes: { idx: number[]; texte: string }[] = [];
-  r.horaires.forEach((h, i) => {
+  const semaine: Jour[] = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  r.horaires.forEach((h) => {
+    const i = semaine.indexOf(h.jour); // rang dans la semaine : « à » ne couvre que des jours qui se suivent
     const texte = horaireTexte(h);
     const g = groupes.find((x) => x.texte === texte);
     g ? g.idx.push(i) : groupes.push({ idx: [i], texte });
@@ -499,7 +501,7 @@ export const horairesGroupes = (r: Restaurant = site) => {
     const plages: string[] = [];
     for (let k = 0; k < idx.length; ) {
       let j = k; while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
-      const a = r.horaires[idx[k]].jour, b = r.horaires[idx[j]].jour;
+      const a = semaine[idx[k]], b = semaine[idx[j]];
       plages.push(j - k >= 2 ? `${a} à ${b}` : j > k ? `${a}, ${b}` : a);
       k = j + 1;
     }

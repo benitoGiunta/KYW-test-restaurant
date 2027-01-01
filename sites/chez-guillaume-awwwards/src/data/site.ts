@@ -44,7 +44,7 @@ export const tops = {
 
 /** Horaires de la FAQ du site (2026). Jours au format schema.org pour le JSON-LD. */
 export const horaires = [
-  { jour: 'Lundi', en: 'Monday', ouverture: '18:00', fermeture: '00:00', lisible: '18 h à minuit', note: 'Lundi « face à la crise »' },
+  { jour: 'Lundi', en: 'Monday', ouverture: '18:00', fermeture: '00:00', lisible: '18 h à minuit', note: 'Lundi « face à la crise »' },
   { jour: 'Mardi', en: 'Tuesday', ouverture: '18:00', fermeture: '00:00', lisible: '18 h à minuit', note: '' },
   { jour: 'Mercredi', en: 'Wednesday', ouverture: '18:00', fermeture: '00:00', lisible: '18 h à minuit', note: 'Repas-spectacle' },
   { jour: 'Jeudi', en: 'Thursday', ouverture: '18:00', fermeture: '00:00', lisible: '18 h à minuit', note: 'Repas-spectacle' },
@@ -100,7 +100,7 @@ export const brunch = {
   ],
 };
 
-export const lundi = { nom: 'Lundi « face à la crise »', contenu: 'Croque-monsieur et boisson', prix: 12 };
+export const lundi = { nom: 'Lundi « face à la crise »', contenu: 'Croque-monsieur et boisson', prix: 12 };
 
 export const bar = [
   'Cocktails maison',
@@ -112,7 +112,7 @@ export const bar = [
 export const histoire = [
   { date: 'Janvier 2025', texte: 'Semaine d’ouverture les 9, 10 et 11 janvier, première soirée stand-up.', source: 'L’Avenir, 10/01/2025' },
   { date: 'Été 2025', texte: 'Complet sur complet jusqu’au 30 juin, salle remplie à environ 80 % l’été.', source: 'L’Avenir, 11/09/2025' },
-  { date: 'Octobre 2026', texte: 'Trois menus par mois, brunch stand-up le dimanche, lundis « face à la crise ».', source: 'chezguillaume.be' },
+  { date: 'Octobre 2026', texte: 'Trois menus par mois, brunch stand-up le dimanche, lundis « face à la crise ».', source: 'chezguillaume.be' },
 ];
 
 export const equipe = [
