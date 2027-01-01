@@ -12,7 +12,7 @@ Recherche du 2026-10-31. Fait non trouvé : `inconnu`. Douteux : `(à confirmer)
 - Captures : `site-actuel/` (accueil) et `site-actuel/pages/{carte,cuisine,reservation,contact}/`. Le bandeau cookies couvre le bas de chaque capture desktop.
 
 ## Photos
-26 fichiers dans `photos/` (25 photos + logo), index dans `photos/index.json`. Sources : sliders du site (2000x800 recadrées, ou 1140x641). Le logo ne fait que 270 px (qualité 2). Le portrait 18 est probablement le chef (à confirmer, pas de légende). Facebook/Instagram non téléchargeables.
+26 fichiers dans `photos/` (25 photos + logo), index dans `photos/index.json`. Sources : sliders du site (2000x800 recadrées, ou 1140x641). Le logo ne fait que 270 px (qualité 2). Le portrait 18 est probablement le chef (à confirmer, pas de légende). Facebook/Instagram non téléchargeables. Contrôle visuel du 2027-01-01 : aucun filigrane de tiers ; les photos 01-21 sont des bandeaux panoramiques (environ 2,4-2,5 : 1), à recadrer avec `object-position` pour un usage vertical.
 
 ## Identité
 - Nom public : L'Atelier de Bossimé ; logo « Bossimé – Restaurant – Ferme gastronomique » (site).
@@ -54,7 +54,10 @@ Facebook : https://www.facebook.com/atelierdebossime/ (lien du site, abonnés et
 - L'Avenir, 22/01/2024 et DH, 23/01/2024 : portrait du chef. CCI France Belgique, 06/05/2022 : 10 ans.
 
 ## Concurrence
-Concurrents namurois à qualifier : inconnu (non recherché, quota). Michelin cite à proximité Epices et Nous (Erpent, €€), L'Espièglerie (Namur, €€), Brasserie du Quai (Namur, €€€) : segments différents (à confirmer).
+Relevé du 2027-01-01 par résultats de recherche (fiches tierces, pages non ouvertes ; prix à confirmer).
+- Les Potes au Feu, avenue de la Plante (Namur) : bistronomie, cuisine française moderne €€, menus 45-60 € (Guide MICHELIN https://guide.michelin.com/en/namur/namur/restaurant/les-potes-au-feu ; Mapstr https://mapstr.com/place/iIJJ87yqJ0).
+- Pré de chez vous, Namur : table gastronomique, midi 2 services 28 €, soir 4 services 52 € (Mapstr https://mapstr.com/place/1gbqmSBo1Tg, prix saisis par des utilisateurs).
+- Deuzio (ex-Épicure), vieille ville de Namur : circuit court depuis 2016, cuisine régionale d'influence slave (L'Avenir 07/03/2026 https://www.lavenir.net/lifestyle/2026/03/07/on-a-teste-le-resto-epicure-a-namur-ou-lon-sert-un-des-meilleurs-americain-frites-de-belgique-recette-en-video-EB3NUDJD2ZCPNAUMS2YUS6DRTE/).
 
 ## Ce qui manque
 Voir le champ `manques` de `donnees.json`.
@@ -70,4 +73,4 @@ Voir le champ `manques` de `donnees.json`.
 8. Le guide Michelin a distingué Bossimé d'une étoile verte pour sa démarche durable.
 9. Le logo porte trois accents sur le E, un par pilier de la durabilité.
 10. « Remettre la ferme au milieu du village » est la devise de la maison.
-Trous à combler en données fictives marquées : noms des plats, avis Google, abonnés, parking, noms de concurrents.
+Trous à combler en données fictives marquées : noms des plats, avis Google, abonnés, parking.
