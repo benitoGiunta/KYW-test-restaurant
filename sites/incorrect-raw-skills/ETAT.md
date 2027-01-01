@@ -15,7 +15,7 @@
 - Index collant de la carte : `aria-current` à poser en JS (IntersectionObserver) ; en mobile, barre horizontale collante sous l'en-tête (top 6,4 rem à vérifier contre la hauteur réelle de l'en-tête replié).
 - Hauteur mobile de la carte (R11 : < 6 000 px n'est exigé qu'au-delà de 60 lignes ; 56 lignes ici).
 - `CONTROLE.md` (tableau R1–R22 avec preuves) et relecture R20 : phase 3.
-- Commit non fait dans cette phase (mode test) : à faire avec les seuls chemins `sites/incorrect-raw-skills` et `dist/incorrect/raw-skills` (jamais pnpm-lock.yaml).
+- Phase 1 commitée (4a4e5ad4b, chemins du site, de dist/incorrect/raw-skills et de la leçon proposée seulement).
 
 ## Décisions et hypothèses
 - Horaires (R14) : donnees.json marque tous les jours « à confirmer » et `manques` signale une contradiction (communiqué : « mardi au samedi soir »). Seule la partie concordante est affichée en phrase (« Du mardi au samedi, le soir de 18 h à 21 h. Fermé le dimanche et le lundi. ») ; le midi renvoie à la réservation en ligne ; ni tableau, ni statut ouvert/fermé, ni horaires dans le JSON-LD.
