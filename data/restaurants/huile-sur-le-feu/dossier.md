@@ -13,6 +13,8 @@ Recherche du 10/11/2026. Détail structuré dans `donnees.json` ; photos dans `p
 ## Photos
 20 fichiers (17 images, 3 logos/visuels) téléchargés du stockage du site ; 16 exploitables de 1 000 à 1 600 px. Une seule photo semble prise au téléphone (01). Façade (02), salle (03), flambage (04), boutique (13-15), oliveraie (16). Sujets exacts dans `photos/index.json`. Le portrait (05) n'est pas identifié : ne pas nommer.
 
+La façade (02) montre une enseigne tierce (ERA) à gauche : recadrer. Les SVG du logo et l'image de partage portent un manifeste C2PA indiquant un fichier fourni par Claude (origine inconnue) ; rien de tel dans les photos.
+
 ## Identité
 - Nom : L'Huile sur le Feu ; raison sociale Sous l'Olivier srl, BE0892.858.175 (site, pied de page).
 - Fondateur : Giuseppe Santamaria, grandi dans les Pouilles, ouvre en 2005 rue de Marchovelette (site /restaurant). Yelp indique 2002 et Kompass 2007 : à confirmer.
@@ -28,6 +30,8 @@ Rue de Marchovelette 19, 5000 Namur (GPS 50.4625484, 4.8669053, Mapstr). +32 81 
 ## Réputation
 Aucune note affichée par le site. Tiers non vérifiés : Tripadvisor 4,3 (377 avis), LaCarte.Menu 4,4 (2014), Rankeat 4,5 (741, 22/08/2025). Extraits Mapstr : « Délicieux du début à la fin (faim) » (@monalnr23, 01/07/2026) ; « Service incroyable, très bon. Un peu cher et attente + » (@paulinepee, 09/09/2025). Réserves récurrentes : prix, attente, desserts.
 
+Vérification du 01/01/2027 : Rankeat affiche Google 4,5/5 sur 741 avis, données du 22/08/2025 (à confirmer, https://rankeat.fr/restaurants/lhuile-sur-le-feu-namur).
+
 ## Réseaux
 Facebook https://www.facebook.com/lhuilesurlefeu/ et Instagram https://www.instagram.com/lhuilesurlefeu/ (liens du site) ; abonnés et fréquence : inconnu (inaccessibles).
 
@@ -35,10 +39,12 @@ Facebook https://www.facebook.com/lhuilesurlefeu/ et Instagram https://www.insta
 Le Vif Weekend, fiche restaurant (https://weekend.levif.be/culinaire/restaurants/lhuile-sur-le-feu/). Guides et récompenses : inconnu.
 
 ## Concurrence
-Non recherchée (inconnu).
+- Vivo Restaurant : italien-méditerranéen, Rue du Président 13, vieille ville ; pâtes fraîches (rankeat.fr, mapstr.com (consultés le 01/01/2027)).
+- Vino Vino : bar à vin italien avec petites assiettes, quartier des Brasseurs (ouvert en 2023) (mapstr.com (consulté le 01/01/2027)).
+- Mauro Tritto : italien en centre-ville ; activité actuelle à confirmer (L'Avenir, 07/08/2015).
 
 ## Ce qui manque
-Voir `manques` dans `donnees.json` : note Google, abonnés, couverts, privatisation, concurrents, authenticité des photos.
+Voir `manques` dans `donnees.json` : note Google, abonnés, couverts, privatisation, authenticité des photos.
 
 ## Matière à site
 1. Giuseppe Santamaria a grandi dans les Pouilles, là où l'olivier fait partie du paysage autant que de la table.
@@ -52,4 +58,4 @@ Voir `manques` dans `donnees.json` : note Google, abonnés, couverts, privatisat
 9. Carte de gins italiens et de vins des Pouilles et de Sicile, dont des références bio.
 10. Réservation en ligne ou par téléphone au +32 81 24 19 03.
 
-Trous à combler par des données fictives marquées : note et avis Google, couverts, équipe en cuisine, concurrents, prix de la boutique.
+Trous à combler par des données fictives marquées : note et avis Google, couverts, équipe en cuisine, prix de la boutique.
