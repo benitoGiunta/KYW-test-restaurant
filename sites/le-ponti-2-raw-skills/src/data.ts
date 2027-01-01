@@ -1,5 +1,6 @@
 // Toutes les données viennent de data/restaurants/le-ponti-2/donnees.json (aucune invention).
 import R from '../../../data/restaurants/le-ponti-2/donnees.json';
+import G from '../../../data/restaurants/le-ponti-2/site-actuel/pages/repas-de-groupe/infos.json';
 
 export { R };
 export const nom = R.nom;
@@ -57,7 +58,8 @@ export const piles = menu3.description.split(/\.\s*(?=Plat|Dessert)/).map((s) =>
   const [t, ...r] = s.split(':');
   return { titre: t.trim(), texte: r.join(':').trim().replace(/\.$/, '') };
 });
-export const groupe = R.menus[1];
+// Repas de groupe : absent de donnees.json, repris de la page « Repas de groupe » du site actuel (relevé dans site-actuel/).
+export const groupe = { description: R.menus[1]?.description ?? 'Anniversaires, fêtes de famille, repas d’entreprise et événements privés : menus personnalisés sur demande selon les envies et le budget' };
 export const espaces = ['Salle principale', 'Véranda', 'Pergola', 'Terrasse couverte', 'Jardin Magnolia'];
-if (!espaces.every((e) => groupe.description.toLowerCase().includes(e.toLowerCase()))) throw new Error('Espaces non trouvés dans donnees.json');
+if (!espaces.every((e) => G.texte.toLowerCase().includes(e.toLowerCase()))) throw new Error('Espaces non trouvés dans la page repas de groupe');
 export const nbLignes = rubriques.reduce((s, r) => s + r.plats.length, 0);
