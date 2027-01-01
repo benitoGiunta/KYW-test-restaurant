@@ -101,12 +101,13 @@ function ligneDeTemps() {
       else {
         let prochain: typeof tous[number] | undefined;
         let dans = '';
-        for (let i = 0; i < 7 && !prochain; i++) {
+        const connu = tous.some((s) => s.jour === jour);
+        for (let i = 0; i < 2 && connu && !prochain; i++) {
           const j = jours[(now.getDay() + i) % 7];
           prochain = tous.find((s) => s.jour === j && (i > 0 || m < min(s.debut)));
-          if (prochain) dans = i === 0 ? 'ce ' + prochain.nom : i === 1 ? 'demain' : j;
+          if (prochain) dans = i === 0 ? 'ce ' + prochain.nom : 'demain';
         }
-        badge.textContent = prochain ? `Prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : 'Horaires de saison ci-dessous';
+        badge.textContent = prochain ? `Prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : connu ? 'Horaires de saison ci-dessous' : 'Aujourd’hui : appelez la maison';
       }
       badge.classList.toggle('is-ouvert', !!encours);
     }
