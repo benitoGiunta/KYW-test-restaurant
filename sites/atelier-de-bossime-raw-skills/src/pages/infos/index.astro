@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Accents from '../../components/Accents.astro';
+import Lien from '../../components/Lien.astro';
+import vitrine from '../../assets/photos/07-vitrine-salle-jardin.jpg';
+import { adresse, tel, telHref, email, horaires, reservationUrl, reseaux } from '../../data.js';
+const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${adresse.rue} ${adresse.numero}, ${adresse.cp} ${adresse.commune}`)}`;
+---
+<Base titre="Venir · L'Atelier de Bossimé, rue Bossimé 2B à Loyers"
+  description="Horaires, adresse, téléphone et réservation de L'Atelier de Bossimé, rue Bossimé 2B, 5101 Loyers (Namur). Midi du lundi au vendredi, soir du lundi au samedi."
+  og="infos" page="infos">
+
+  <header class="ouverture ouverture--infos fond-aubergine">
+    <div>
+      <p class="surtitre"><Accents n={3} /> Venir</p>
+      <h1 class="titre-page">Rue Bossimé 2B, à Loyers</h1>
+      <p class="chapeau">{adresse.cp} {adresse.commune} ({adresse.ville})</p>
+    </div>
+    <Photo src={vitrine} alt="La salle vue à travers la baie vitrée, avec les reflets du jardin" max={1333} ratio="5 / 2" pos="40% 50%" forme="fenetre" prioritaire class="ouverture__photo" />
+  </header>
+
+  <!-- Forme exclusive : la grille des services, un accent par service ouvert. -->
+  <section class="services fond-lin" aria-labelledby="t-horaires">
+    <h2 id="t-horaires">Deux services, six jours sur sept</h2>
+    <table class="services__table">
+      <caption class="sr">Heures d’ouverture par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((h) => (
+          <tr class:list={{ ferme: !h.midi && !h.soir }}>
+            <th scope="row">{h.jour}</th>
+            <td>{h.midi ? <span><Accents n={1} />dès {h.midi}</span> : <span class="services__non">fermé</span>}</td>
+            <td>{h.soir ? <span><Accents n={1} />dès {h.soir}</span> : <span class="services__non">fermé</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="services__note">Le lunch est servi du lundi au vendredi à midi ; le Menu 7 Moments se réserve deux jours avant.</p>
+  </section>
+
+  <!-- Le numéro en très grand : une seule fois sur tout le site (R16). -->
+  <section class="contact fond-brique bord-oblique" aria-labelledby="t-contact">
+    <h2 id="t-contact">Réserver une table</h2>
+    <a class="contact__tel" href={telHref}>{tel}</a>
+    <div class="contact__actions">
+      <Lien href={reservationUrl} externe variante="plein">Réserver en ligne</Lien>
+      <Lien href={`mailto:${email}`} variante="trait">{email}</Lien>
+    </div>
+  </section>
+
+  <!-- Bloc d'accès visuel : plan stylisé (Namur, Loyers, la ferme). -->
+  <section class="acces fond-lin" aria-labelledby="t-acces">
+    <div class="acces__texte">
+      <h2 id="t-acces">À Loyers, à l’est de Namur</h2>
+      <p>La ferme se trouve rue Bossimé, à Loyers, sur la commune de Namur.</p>
+      <Lien href={maps} externe variante="trait">Ouvrir l’itinéraire</Lien>
+      <Lien href={reseaux.facebook} externe variante="texte">Suivre la ferme sur Facebook</Lien>
+    </div>
+    <svg class="acces__plan" viewBox="0 0 600 380" role="img" aria-label="Plan stylisé : la ferme de Bossimé, à Loyers, à l’est du centre de Namur">
+      <path class="plan__route" d="M120 262 C220 200 330 170 470 130" />
+      <circle class="plan__ville" cx="120" cy="262" r="10" />
+      <text x="96" y="306" class="plan__txt">Namur</text>
+      <g class="plan__ferme" transform="translate(470 130)">
+        <path d="M-6 8 L2 -10 M5 8 L13 -10 M16 8 L24 -10" />
+        <circle cx="9" cy="22" r="7" />
+      </g>
+      <text x="420" y="186" class="plan__txt plan__txt--fort">Bossimé</text>
+      <text x="420" y="208" class="plan__txt">Loyers</text>
+    </svg>
+  </section>
+</Base>

@@ -1,0 +1,1 @@
+- 01/01/2027 construction : dans un site raw-skills, des ImageMetadata passées en props à un composant <Image>/<Picture> laissent les JPG originaux dans dist/_astro (R19 en échec) ; bayti, qui importe les photos dans le composant, n'en a pas : importer les photos dans le composant photo (registre par nom).

@@ -1,0 +1,95 @@
+---
+// Carte : 14 lignes (R11, moins de 15) → une seule composition, sans sous-navigation.
+// Trois niveaux : vedette (partition des Moments), signature avec photo (lunch), reste (boissons).
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Accents from '../../components/Accents.astro';
+import Lien from '../../components/Lien.astro';
+import plateau from '../../assets/photos/17-plateau-plats.jpg';
+import concombre from '../../assets/photos/20-plat-concombre.jpg';
+import canard from '../../assets/photos/23-plat-canard-pain.jpg';
+import poireau from '../../assets/photos/24-plat-poireau-galette.jpg';
+import sauce from '../../assets/photos/25-plat-sauce-rouge.jpg';
+import sour from '../../assets/photos/21-cocktail-sour.jpg';
+import { menus, lunch, boissons, reservationUrl } from '../../data.js';
+const assiettes = [
+  { src: concombre, alt: 'Concombre sauté, sésame et noisettes dans une assiette claire', pos: '45% 55%' },
+  { src: poireau, alt: 'Poireau grillé, herbes et galette brune sur une assiette claire', pos: '50% 50%' },
+  { src: canard, alt: 'Canard rosé sur assiette ronde, pain maison et crème en ramequin', pos: '55% 50%' },
+  { src: sauce, alt: 'Trois pièces sur une sauce rouge intense, vues du dessus', pos: '50% 50%' },
+];
+---
+<Base titre="La carte · L'Atelier de Bossimé, Loyers (Namur)"
+  description="Lunch 2 ou 3 services à 42 € et 52 €, menus de 3 à 7 Moments de 68 € à 130 €, au choix sur le livret ou carte blanche. Boissons et carte des vins."
+  og="carte" page="carte">
+
+  <header class="ouverture ouverture--carte fond-lin">
+    <p class="surtitre"><Accents n={3} /> La carte</p>
+    <h1 class="titre-page">Le repas se compte en moments</h1>
+    <p class="chapeau">Chaque menu se compose sur le livret remis à table, ou se laisse en carte blanche à la cuisine.</p>
+  </header>
+
+  <!-- Vedette, forme exclusive de la page : la partition des Moments (chaque accent = un temps du repas). -->
+  <section class="partition fond-lin" aria-labelledby="t-menus">
+    <h2 id="t-menus" class="sr">Les menus gastronomiques</h2>
+    <p class="partition__quand">Le soir du lundi au samedi, et à midi</p>
+    <ol class="partition__liste">
+      {menus.map((m) => (
+        <li class="partition__ligne" style={`--n:${m.moments}`}>
+          <span class="partition__temps"><Accents n={m.moments} label={`${m.moments} temps`} /></span>
+          <span class="partition__nom">{m.nom}</span>
+          <span class="partition__note">{m.note}</span>
+          <span class="partition__prix">{m.prix}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Signature avec photo : le lunch. -->
+  <section class="lunch fond-aubergine bord-oblique" aria-labelledby="t-lunch">
+    <Photo src={plateau} alt="Un serveur en tablier Bossimé porte un plateau de deux assiettes" max={660} ratio="5 / 4" pos="52% 40%" forme="fenetre" class="lunch__photo" sizes="(max-width: 700px) 100vw, 560px" />
+    <div class="lunch__texte">
+      <h2 id="t-lunch">{lunch.titre}, {lunch.quand.toLowerCase()}</h2>
+      <ul class="lignes">
+        {lunch.lignes.map((l) => (
+          <li><span class="lignes__nom">{l.nom}</span><span class="lignes__prix">{l.prix}</span><span class="lignes__note">{l.note}</span></li>
+        ))}
+      </ul>
+      <p class="lunch__service"><Accents n={1} /> {lunch.service}</p>
+      <h3>En plus</h3>
+      <ul class="lignes lignes--petites">
+        {lunch.options.map((l) => (
+          <li><span class="lignes__nom">{l.nom}</span><span class="lignes__prix">{l.prix}</span><span class="lignes__note">{l.note}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Bande d'assiettes : les plats changent, le livret les nomme à table. -->
+  <section class="assiettes fond-lin" aria-labelledby="t-assiettes">
+    <h2 id="t-assiettes">Quelques assiettes de la maison</h2>
+    <ul class="assiettes__bande">
+      {assiettes.map((a) => (
+        <li><Photo src={a.src} alt={a.alt} max={340} ratio="4 / 5" pos={a.pos} forme="fenetre" sizes="(max-width: 700px) 75vw, 320px" /></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Le reste : boissons. -->
+  <section class="boissons fond-brique bord-oblique" aria-labelledby="t-boissons">
+    <div class="boissons__texte">
+      <h2 id="t-boissons">Au verre, à la bouteille</h2>
+      <ul class="lignes">
+        {boissons.map((l) => (
+          <li><span class="lignes__nom">{l.nom}</span><span class="lignes__prix">{l.prix}</span></li>
+        ))}
+      </ul>
+    </div>
+    <Photo src={sour} alt="Cocktail sour mousseux au zeste séché, à côté d’une pochette de cuir terracotta" max={400} ratio="1 / 1" pos="40% 50%" forme="fenetre-inverse" class="boissons__photo" sizes="(max-width: 600px) 100vw, 400px" />
+  </section>
+
+  <section class="fin fond-lin" aria-labelledby="t-fin">
+    <h2 id="t-fin">Le Menu 7 Moments se réserve deux jours avant</h2>
+    <Lien href={reservationUrl} externe variante="plein">Réserver une table</Lien>
+  </section>
+</Base>
