@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Anneau from '../components/Anneau.astro';
+import Fleche from '../components/Fleche.astro';
+import wok from '../assets/photos/12-wok-scampis.jpg';
+import tableRonde from '../assets/photos/10-table-ronde.jpg';
+import { rubriques, menuDecouverte, plateaux, signatures, pratique, telHref, anneauNoms } from '../data/site';
+const index = [
+  { id: 'partager', label: 'À partager' },
+  ...rubriques.map((r) => ({ id: r.id, label: r.titre.replace(/^Les /, '') })),
+];
+const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole];
+---
+<Base titre="La carte" page="carte" og="carte" description="La carte de La Ferme Blanche d’Asie à Malonne : potages, dim sum, scampis, canard laqué, nouilles, menu découverte 5 services à 29 € par personne.">
+  <header class="ouverture cadre">
+    <div>
+      <p class="etiquette">Carte et prix</p>
+      <h1 id="haut">La carte</h1>
+    </div>
+    <p class="ouverture__chapo">Potages, entrées, plats sautés au wok, canard et scampis. Les plats sont numérotés comme sur la carte du restaurant.</p>
+  </header>
+
+  <nav class="index" aria-label="Rubriques de la carte">
+    <ol class="cadre">
+      {index.map((r, i) => <li><a href={`#${r.id}`}><span class="pastille">{i + 1}</span>{r.label}</a></li>)}
+    </ol>
+  </nav>
+
+  <!-- Niveau 1 : vedette. À partager, au centre de la table -->
+  <section id="partager" class="section fond-wenge sur-sombre vedette" aria-labelledby="partager-titre">
+    <div class="cadre vedette__grille">
+      <div class="vedette__plateau">
+        <Plateau src={tableRonde} alt="Table ronde dressée avec son plateau tournant" sizes="(max-width: 760px) 80vw, 460px" position="45% 70%" vt="plateau-tete">
+          <Anneau noms={anneauNoms} id="anneau-carte" />
+        </Plateau>
+      </div>
+      <div>
+        <h2 id="partager-titre">À partager, au centre de la table</h2>
+        <article class="vedette__offre">
+          <h3><span class="pastille">{menuDecouverte.ligne.n}</span> {menuDecouverte.ligne.nom}</h3>
+          <p class="vedette__prix">{menuDecouverte.ligne.prixTexte} <small>par personne</small></p>
+          <ol class="vedette__services">{menuDecouverte.services.map((s) => <li>{s}</li>)}</ol>
+          <p class="note">À partir de 2 personnes.</p>
+        </article>
+        <article class="vedette__offre">
+          <h3><span class="pastille">{plateaux.n}</span> {plateaux.nom}</h3>
+          <p class="vedette__prix">{plateaux.prixTexte} <small>par personne</small></p>
+          <p class="note">{plateaux.detail}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Niveau 2 : signatures avec photo -->
+  <section class="section fond-miel arc signatures" aria-labelledby="sig-titre">
+    <div class="cadre signatures__grille">
+      <div>
+        <h2 id="sig-titre">Les plats que l’on se passe d’un bout à l’autre du plateau</h2>
+        <ul class="signatures__liste">
+          {sig.map((p) => <li><span class="pastille">{p.n}</span><span class="sig__nom">{p.nom}</span><span class="sig__prix">{p.prixTexte}</span></li>)}
+        </ul>
+      </div>
+      <Plateau src={wok} alt="Wok de crevettes sautées, main du cuisinier" sizes="(max-width: 760px) 70vw, 380px" position="55% 60%" class="signatures__photo plateau--eclairci" />
+    </div>
+  </section>
+
+  <!-- Niveau 3 : la carte complète, rubriques insécables -->
+  {rubriques.map((r, ri) => (
+    <section id={r.id} class:list={['section', 'rubrique', ri % 2 ? 'fond-miel' : 'fond-chaux', ri > 0 && 'arc']} aria-labelledby={`${r.id}-titre`}>
+      <div class="cadre">
+        <h2 id={`${r.id}-titre`}><span class="pastille">{ri + 2}</span> {r.titre}</h2>
+        <div class:list={['rubrique__grille', r.sous.length > 1 && 'rubrique__grille--multi']}>
+          {r.sous.map((s) => (
+            <div class="sous">
+              {s.titre && <h3>{s.titre}</h3>}
+              <ul>
+                {s.plats.map((p) => (
+                  <li class="ligne">
+                    <span class="ligne__n">{p.n}</span>
+                    <span class="ligne__nom">{p.nom}{p.detail && <span class="ligne__detail">{p.detail}</span>}{p.allergenes && <span class="ligne__detail">Allergènes : {p.allergenes}</span>}</span>
+                    <span class="ligne__prix">{p.prixTexte}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section fond-wenge sur-sombre arc fin" aria-labelledby="emporter-titre">
+    <div class="cadre fin__in">
+      <h2 id="emporter-titre">Plats à emporter : −10 %</h2>
+      <p>Commandez par téléphone, passez prendre vos plats au restaurant.</p>
+      <a class="bouton" href={telHref}>Commander par téléphone<Fleche /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 4rem; align-items: end; padding-block: clamp(2rem, 5vw, 4rem) 2rem; }
+  h1 { font-size: var(--t-grand); }
+  .ouverture__chapo { font-size: var(--t-moyen); line-height: 1.4; margin: 0; }
+  .index { position: sticky; top: 72px; z-index: 10; background: var(--chaux); border-block: 1px solid var(--chaux-doux); }
+  .index ol { list-style: none; display: flex; gap: .5rem 2rem; padding: .6rem 0; margin-block: 0; overflow-x: auto; scrollbar-width: thin; }
+  .index a { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; text-decoration: none; font-weight: 700; padding: .25rem 0; transition: color .2s, gap .2s; }
+  .index a:hover { color: var(--laque); gap: .9rem; }
+  .index .pastille { min-width: 2em; height: 2em; font-size: .9375rem; }
+  @media (max-width: 760px) {
+    .ouverture { grid-template-columns: 1fr; }
+    .index { top: 110px; }
+    .index ol { mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 2rem; }
+  }
+
+  .vedette__grille { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .vedette__plateau { position: relative; color: var(--miel); }
+  .vedette h2 { margin-bottom: 2rem; }
+  .vedette__offre { padding-block: 1.25rem; border-top: 1px solid rgba(234, 219, 190, .35); }
+  .vedette__offre h3 { display: flex; align-items: center; gap: .8rem; font-size: var(--t-moyen); }
+  .vedette__prix { font: 600 var(--t-moyen)/1.1 var(--affiche); color: var(--miel); margin: .5rem 0; }
+  .vedette__prix small { font: 400 var(--t-corps) var(--lecture); color: var(--chaux); }
+  .vedette__services { columns: 2; gap: 2rem; padding-left: 1.2rem; margin: 0 0 .5rem; }
+  .note { color: var(--chaux-doux); margin: 0; }
+  @media (max-width: 760px) { .vedette__grille { grid-template-columns: 1fr; } .vedette__plateau { width: min(78vw, 340px); justify-self: center; } .vedette__services { columns: 1; } }
+
+  .signatures__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 3rem; align-items: center; }
+  .signatures h2 { max-width: 20ch; margin-bottom: 1.5rem; }
+  .signatures__liste { list-style: none; padding: 0; margin: 0; }
+  .signatures__liste li { display: flex; align-items: center; gap: 1rem; padding-block: .9rem; font-size: var(--t-moyen); }
+  .sig__nom { font: 600 var(--t-moyen)/1.2 var(--affiche); }
+  .sig__prix { margin-left: auto; font-size: var(--t-corps); font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) { .signatures__grille { grid-template-columns: 1fr; } :global(.signatures__photo) { width: min(70vw, 300px); justify-self: center; } .signatures__liste li { font-size: 1.0625rem; } }
+
+  .rubrique h2 { display: flex; align-items: center; gap: 1rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+  .rubrique h2 .pastille { font-size: 1rem; }
+  .rubrique__grille ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem; }
+  .rubrique__grille--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 3.5rem; }
+  .rubrique__grille--multi ul { grid-template-columns: 1fr; }
+  .sous { break-inside: avoid; }
+  .sous h3 { color: var(--laque); margin-bottom: .5rem; }
+  .ligne { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: .75rem; align-items: baseline; padding-block: .7rem; border-bottom: 1px dotted var(--chaux-doux); }
+  .ligne__n { font-weight: 700; color: var(--laque); font-variant-numeric: tabular-nums; }
+  .ligne__nom { font-weight: 700; }
+  .ligne__detail { display: block; font-weight: 400; color: var(--ardoise); font-size: .9375rem; margin-top: .2rem; }
+  .ligne__prix { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 760px) { .rubrique__grille ul, .rubrique__grille--multi { grid-template-columns: 1fr; } }
+
+  .fin__in { max-width: 52rem; }
+  .fin h2 { margin-bottom: 1rem; }
+</style>

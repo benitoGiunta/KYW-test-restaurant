@@ -1,0 +1,109 @@
+/* La Ferme Blanche d'Asie · raw-skills · système « plateau tournant » (voir DESIGN.md) */
+:root {
+  --chaux: #f6f2ea;      /* murs blancs de la ferme (04-facade-jardin) */
+  --miel: #eadbbe;       /* carrelage et murs dorés de la grande salle (01-salle-principale) */
+  --wenge: #2a1e17;      /* poutres et boiseries sombres (08-salle-poutres) */
+  --laque: #9e2a22;      /* médaillons rouges du sol (09-salle-ronde) : accent unique */
+  --ardoise: #4a4f57;    /* toit d'ardoise (05-facade-kiosque) : texte secondaire */
+  --encre: #22170f;
+  --chaux-doux: #d9cdb8;
+  --affiche: 'Cinzel', 'Times New Roman', serif;
+  --lecture: 'Karla', system-ui, sans-serif;
+  /* échelle à 5 niveaux (R8) */
+  --t-corps: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --t-moyen: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --t-titre: clamp(2rem, 1.5rem + 2.2vw, 3.5rem);
+  --t-grand: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+  --t-affiche: clamp(3rem, 1.4rem + 7vw, 7.5rem);
+  --gouttiere: clamp(1.25rem, 4vw, 4rem);
+  --arc: clamp(28px, 5vw, 88px);
+  --ligne: min(100% - 2 * var(--gouttiere), 1280px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 7rem; }
+body { margin: 0; background: var(--chaux); color: var(--encre); font: 400 var(--t-corps)/1.6 var(--lecture); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--affiche); font-weight: 600; line-height: 1.05; margin: 0; letter-spacing: 0.01em; }
+h2 { font-size: var(--t-titre); }
+h3 { font-size: var(--t-moyen); line-height: 1.2; }
+p { margin: 0 0 1em; }
+.cadre { width: var(--ligne); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evitement { position: absolute; left: 1rem; top: 0; transform: translateY(-120%); background: var(--laque); color: #fff; padding: .75rem 1rem; z-index: 50; }
+.evitement:focus { transform: none; }
+:focus-visible { outline: 3px solid var(--laque); outline-offset: 3px; }
+.sur-sombre :focus-visible { outline-color: var(--miel); }
+.etiquette { font: 700 0.9375rem/1.3 var(--lecture); letter-spacing: .14em; text-transform: uppercase; color: var(--laque); margin: 0 0 .75rem; }
+.sur-sombre .etiquette { color: var(--miel); }
+
+/* ---------- Boutons et liens (R16, R10 : 2 propriétés au survol) ---------- */
+.bouton { display: inline-flex; align-items: center; gap: .6em; min-height: 48px; padding: .8rem 1.5rem; border-radius: 999px; background: var(--laque); color: #fff; font: 700 1rem/1 var(--lecture); text-decoration: none; border: 2px solid var(--laque); transition: border-radius .25s, background-color .25s, color .25s; }
+.bouton:hover { border-radius: 12px; background: var(--wenge); border-color: var(--wenge); }
+.sur-sombre .bouton:hover { background: var(--chaux); color: var(--wenge); border-color: var(--chaux); }
+.bouton--creux { background: transparent; color: currentColor; border-color: currentColor; }
+.bouton--creux:hover { background: transparent; border-radius: 12px; color: var(--laque); }
+.lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; transition: text-underline-offset .2s, color .2s; }
+.lien:hover { text-underline-offset: .4em; color: var(--laque); }
+.sur-sombre .lien:hover { color: var(--miel); }
+.fleche { width: .85em; height: .85em; flex: none; vertical-align: -0.1em; }
+
+/* ---------- En-tête sticky ---------- */
+.entete { position: sticky; top: 0; z-index: 20; background: var(--wenge); color: var(--chaux); }
+.entete__in { display: flex; align-items: center; gap: 1rem 2rem; width: var(--ligne); margin-inline: auto; min-height: 72px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: .75rem; text-decoration: none; margin-right: auto; }
+.marque img { width: 52px; height: 52px; }
+.marque span { font: 600 1.0625rem/1.1 var(--affiche); letter-spacing: .04em; }
+.nav { display: flex; gap: .25rem 1.5rem; }
+.nav a { text-decoration: none; font-weight: 700; padding: .5rem 0; border-bottom: 2px solid transparent; transition: border-color .2s, color .2s; }
+.nav a:hover, .nav a[aria-current='page'] { border-color: var(--laque); color: var(--miel); }
+.entete .bouton { min-height: 44px; padding: .6rem 1.2rem; }
+@media (max-width: 760px) {
+  .entete__in { gap: .25rem 1rem; padding-block: .5rem; }
+  .marque img { width: 40px; height: 40px; }
+  .marque span { font-size: .9375rem; max-width: 9.5em; line-height: 1.15; }
+  .nav { order: 3; width: 100%; overflow-x: auto; gap: 1.25rem; padding-bottom: .25rem; }
+}
+
+/* ---------- Composant 1 : le Plateau (disque-masque + anneau de verre) ---------- */
+.plateau { position: relative; margin: 0; aspect-ratio: 1; border-radius: 50%; }
+.plateau__img, .plateau picture, .plateau img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.plateau::after { content: ''; position: absolute; inset: calc(-1 * var(--verre, 14px)); border-radius: 50%; border: 2px solid var(--laque); pointer-events: none; }
+.plateau::before { content: ''; position: absolute; z-index: 1; width: 14px; height: 14px; border-radius: 50%; background: var(--laque); top: 50%; right: calc(-1 * var(--verre, 14px) - 6px); transform: translateY(-50%); }
+.sur-sombre .plateau::after { border-color: var(--miel); }
+.sur-sombre .plateau::before { background: var(--miel); }
+
+/* ---------- Composant 2 : l'Anneau (noms de plats en cercle, décoratif) ---------- */
+.anneau { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.anneau text { font: 600 7px var(--affiche); letter-spacing: .12em; fill: currentColor; }
+
+/* ---------- Composant 3 : l'Arc (bord de table qui ouvre une section) ---------- */
+.arc { position: relative; border-radius: 50% 50% 0 0 / var(--arc) var(--arc) 0 0; margin-top: calc(-1 * var(--arc)); padding-top: calc(var(--arc) + clamp(2.5rem, 6vw, 6rem)); }
+.section { padding-block: clamp(3.5rem, 8vw, 7.5rem); }
+.fond-chaux { background: var(--chaux); }
+.fond-miel { background: var(--miel); }
+.fond-wenge { background: var(--wenge); color: var(--chaux); }
+
+/* ---------- Composant 4 : la Pastille (numéro de la carte ou jour, dans un petit disque) ---------- */
+.pastille { display: inline-grid; place-items: center; min-width: 2.4em; height: 2.4em; padding: 0 .3em; border-radius: 999px; border: 1.5px solid currentColor; font: 700 .9375rem/1 var(--lecture); font-variant-numeric: tabular-nums; flex: none; }
+
+/* ---------- Pied du restaurant ---------- */
+.pied { background: var(--wenge); color: var(--chaux); padding-bottom: 2.5rem; }
+.pied__grille { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem 3rem; }
+.pied h2 { font-size: var(--t-moyen); margin-bottom: .75rem; }
+.pied ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.pied p { margin-bottom: .5rem; }
+@media (max-width: 860px) { .pied__grille { grid-template-columns: 1fr; } }
+
+/* ---------- Citation ---------- */
+.citation { margin: 0; }
+.citation blockquote { margin: 0; font: 600 var(--t-moyen)/1.35 var(--affiche); }
+.citation figcaption { margin-top: .75rem; font-weight: 700; color: var(--ardoise); }
+.sur-sombre .citation figcaption { color: var(--chaux-doux); }
+
+/* Photos de plat sombres à la source : éclaircies sans retoucher le fichier. */
+.plateau--eclairci img { filter: brightness(2.1) contrast(.95) saturate(1.15); }
+/* Anneau posé sur une photo claire : halo wengé derrière les lettres pour le garder lisible. */
+.vedette__plateau .anneau text { paint-order: stroke; stroke: var(--wenge); stroke-width: 5px; stroke-linejoin: round; }
+/* Matière (R9) : les cernes du plateau tournant, très discrets sur le wengé. */
+.fond-wenge { background-image: repeating-radial-gradient(circle at 100% 0, rgba(234, 219, 190, .06) 0 1px, transparent 1px 22px); }

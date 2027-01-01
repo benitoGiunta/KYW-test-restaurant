@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Anneau from '../components/Anneau.astro';
+import Fleche from '../components/Fleche.astro';
+import salleRonde from '../assets/photos/09-salle-ronde.jpg';
+import tableRonde from '../assets/photos/10-table-ronde.jpg';
+import { nomAffiche, adresseLigne, telHref, telephone, menuDecouverte, signatures, anneauNoms, avis } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const autour = [signatures.canardLaque, signatures.casserole, signatures.platRoyal, signatures.dimSum];
+const trois = avis.slice(0, 3);
+---
+<Base titre="Accueil" page="accueil" og="accueil" description="La Ferme Blanche d’Asie, restaurant chinois à Malonne : tables rondes à plateau tournant, menu découverte 5 services, parking privé. Ouvert 7 jours sur 7, midi et soir.">
+  <!-- 1. Scène pleine page : le plateau tournant de la salle ronde -->
+  <section class="scene" aria-labelledby="titre">
+    <div class="scene__texte">
+      <p class="etiquette">Cuisine chinoise · Malonne, Namur</p>
+      <h1 id="titre"><span>La Ferme</span> <span>Blanche</span> <span>d’Asie</span></h1>
+      <p class="scene__chapo">Autour des grandes tables rondes, le plateau tourne : chacun se sert, tout le monde goûte à tout.</p>
+      <div class="scene__actions">
+        <a class="bouton" href={telHref}>Réserver une table<Fleche /></a>
+        <a class="lien" href={`${base}carte/`}>Voir la carte</a>
+      </div>
+      <p class="scene__adresse">{adresseLigne} · parking privé</p>
+    </div>
+    <div class="scene__plateau">
+      <Plateau src={salleRonde} alt="Salle à table ronde dressée, plateau tournant au centre, lustre et rideaux" sizes="(max-width: 760px) 92vw, min(58vw, 860px)" position="45% 60%" prioritaire verre="clamp(12px, 1.6vw, 24px)" vt="plateau-tete">
+        <Anneau noms={anneauNoms} id="anneau-accueil" />
+      </Plateau>
+    </div>
+  </section>
+
+  <!-- 2. Forme exclusive de l'accueil : le menu découverte posé en plateau -->
+  <section class="section fond-wenge sur-sombre tour arc" aria-labelledby="tour-titre">
+    <div class="cadre tour__grille">
+      <div class="tour__intro">
+        <p class="etiquette">Le menu découverte</p>
+        <h2 id="tour-titre">Cinq plats au centre de la table</h2>
+        <p>{menuDecouverte.ligne.detail}</p>
+        <p class="tour__prix"><span>{menuDecouverte.ligne.prixTexte}</span> par personne</p>
+      </div>
+      <div class="tour__table" role="group" aria-label="Les cinq services du menu découverte">
+        <div class="tour__centre" aria-hidden="true"><span class="tour__pion"></span></div>
+        <ol class="tour__services">
+          {menuDecouverte.services.map((s, i) => (
+            <li style={`--i:${i}`}><span class="pastille">{i + 1}</span><span>{s}</span></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+    <div class="cadre autour">
+      <h3>Et aussi, sur le plateau</h3>
+      <ul>
+        {autour.map((p) => <li><span class="pastille">{p.n}</span><span class="autour__nom">{p.nom}</span><span class="autour__prix">{p.prixTexte}</span></li>)}
+      </ul>
+      <a class="bouton bouton--creux" href={`${base}carte/`}>Toute la carte<Fleche /></a>
+    </div>
+  </section>
+
+  <!-- 3. Avis posés sur le bord du plateau -->
+  <section class="section fond-miel arc avis" aria-labelledby="avis-titre">
+    <div class="cadre">
+      <h2 id="avis-titre" class="avis__titre">Ce qu’en disent ceux qui sont passés à table</h2>
+      <div class="avis__arc">
+        {trois.map((a) => (
+          <figure class="citation"><blockquote><p>« {a.texte} »</p></blockquote><figcaption>{a.auteur}</figcaption></figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Les salles pour les fêtes, puis l'appel de fin de page -->
+  <section class="section fond-chaux arc fetes" aria-labelledby="fetes-titre">
+    <div class="cadre fetes__grille">
+      <Plateau src={tableRonde} alt="Table ronde à plateau tournant dressée, salle voisine à poutres" sizes="(max-width: 760px) 80vw, 480px" position="50% 55%" class="fetes__plateau" />
+      <div>
+        <p class="etiquette">Salles privées</p>
+        <h2 id="fetes-titre">Une salle VIP et une grande salle pour vos fêtes</h2>
+        <p>Les salles se réservent par téléphone ou sur place. Le détail des capacités et de la terrasse est sur la page du domaine.</p>
+        <div class="scene__actions">
+          <a class="bouton" href={telHref}>Réserver au {telephone}</a>
+          <a class="lien" href={`${base}domaine/`}>Découvrir le domaine</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; min-height: calc(100svh - 72px); padding: clamp(1.5rem, 4vw, 3rem) 0 calc(var(--arc) + 2rem) var(--gouttiere); overflow: clip; }
+  .scene__texte { position: relative; z-index: 2; }
+  h1 { font-size: var(--t-affiche); line-height: .98; margin: 0 0 1.5rem; }
+  h1 span { display: inline-block; background: var(--chaux); padding-right: .15em; }
+  h1 span:nth-child(2) { margin-right: -2.5em; }
+  .scene__chapo { font-size: var(--t-moyen); line-height: 1.4; max-width: 30ch; }
+  .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 1.5rem 0; }
+  .scene__adresse { color: var(--ardoise); font-weight: 700; }
+  .scene__plateau { position: relative; width: min(58vw, 860px); justify-self: end; margin-right: calc(-1 * clamp(2rem, 6vw, 7rem)); color: var(--laque); }
+  @media (max-width: 760px) {
+    .scene { grid-template-columns: 1fr; min-height: auto; padding: 1rem var(--gouttiere) calc(var(--arc) + 1.5rem); }
+    .scene__plateau { order: -1; width: min(86vw, 420px); justify-self: center; margin: .5rem 0 -2.5rem; }
+    h1 { font-size: clamp(2.6rem, 12.5vw, 3.6rem); }
+    h1 span:nth-child(2) { margin-right: 0; }
+    .scene .etiquette { display: none; }
+    .scene__chapo { font-size: 1.0625rem; }
+  }
+
+  .tour__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: center; }
+  .tour__prix { font: 600 var(--t-moyen)/1 var(--affiche); color: var(--miel); margin-top: 1.5rem; }
+  .tour__prix span { font-size: var(--t-titre); }
+  .tour__table { position: relative; aspect-ratio: 1; width: min(100%, 560px); justify-self: center; }
+  .tour__centre { position: absolute; inset: 22%; border-radius: 50%; border: 2px solid var(--miel); background: radial-gradient(circle, #3a2a20 0 60%, transparent 61%); }
+  .tour__centre::after { content: ''; position: absolute; inset: -30%; border-radius: 50%; border: 1px dashed rgba(234, 219, 190, .45); }
+  .tour__services { list-style: none; margin: 0; padding: 0; }
+  .tour__services li { position: absolute; left: 50%; top: 50%; width: 11rem; display: flex; flex-direction: column; align-items: center; gap: .4rem; text-align: center; font-weight: 700; line-height: 1.25;
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 72deg - 90deg + var(--tour))) translate(min(14rem, 40vw)) rotate(calc(var(--i) * -72deg + 90deg - var(--tour))); }
+  .tour__services .pastille { background: var(--laque); border-color: var(--laque); color: #fff; }
+  .autour { margin-top: clamp(3rem, 6vw, 5rem); }
+  .autour h3 { margin-bottom: 1rem; }
+  .autour ul { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 3rem; }
+  .autour li { display: flex; align-items: center; gap: 1rem; padding-block: .5rem; }
+  .autour__nom { font-weight: 700; }
+  .autour__prix { margin-left: auto; font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) {
+    .tour__grille { grid-template-columns: 1fr; }
+    .tour__table { aspect-ratio: auto; }
+    .tour__centre { display: none; }
+    .tour__services { display: grid; gap: .75rem; }
+    .tour__services li { position: static; transform: none; width: auto; flex-direction: row; text-align: left; }
+    .autour ul { grid-template-columns: 1fr; }
+  }
+
+  .avis__titre { max-width: 22ch; margin-bottom: clamp(2rem, 5vw, 4rem); }
+  .avis__arc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; align-items: start; }
+  .avis__arc .citation:nth-child(2) { margin-top: clamp(0rem, 5vw, 5rem); }
+  .avis__arc .citation blockquote { font: 400 clamp(1.125rem, 1rem + .35vw, 1.25rem)/1.5 var(--lecture); }
+  .avis__arc .citation { border-top: 0; padding-top: 1.25rem; background: radial-gradient(circle at 0 0, var(--laque) 0 5px, transparent 6px) no-repeat; }
+  @media (max-width: 860px) { .avis__arc { grid-template-columns: 1fr; } .avis__arc .citation:nth-child(2) { margin-top: 0; } }
+
+  .fetes__grille { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .fetes__grille h2 { margin-bottom: 1rem; }
+  :global(.fetes__plateau) { width: min(100%, 480px); }
+  @media (max-width: 760px) { .fetes__grille { grid-template-columns: 1fr; } :global(.fetes__plateau) { width: min(78vw, 360px); justify-self: center; } }
+</style>

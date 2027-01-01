@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Fleche from '../components/Fleche.astro';
+import { Picture } from 'astro:assets';
+import jardin from '../assets/photos/04-facade-jardin.jpg';
+import grande from '../assets/photos/01-salle-principale.jpg';
+import poutres from '../assets/photos/08-salle-poutres.jpg';
+import longue from '../assets/photos/03-salle-longue.jpg';
+import terrasse from '../assets/photos/06-terrasse.jpg';
+import { telHref, pratique } from '../data/site';
+const espaces = [
+  { img: grande, titre: 'La grande salle', texte: 'Tables dressées sous les lustres, carrelage clair et frise au sol.', alt: 'Salle principale, tables dressées sous lustres', pos: '35% 60%' },
+  { img: poutres, titre: 'La salle aux poutres', texte: 'Poutres sombres, lanternes et tables nappées.', alt: 'Salle à poutres sombres, tables dressées avec verres', pos: '40% 55%' },
+  { img: longue, titre: 'La salle des baies', texte: 'Une longue tablée le long des baies vitrées.', alt: 'Salle en longueur le long des baies vitrées, longue tablée', pos: '30% 60%' },
+  { img: terrasse, titre: 'La terrasse', texte: 'Parasols et bambous devant la façade blanche.', alt: 'Terrasse avec parasols et bambous devant le bâtiment', pos: '45% 55%' },
+];
+---
+<Base titre="Le domaine" page="domaine" og="domaine" description="Le domaine de La Ferme Blanche d’Asie à Malonne : une ferme blanche au toit d’ardoise, un jardin, un kiosque, plusieurs salles, une salle VIP et une grande salle privée.">
+  <section class="tete" aria-labelledby="titre">
+    <div class="tete__texte">
+      <p class="etiquette">Le domaine</p>
+      <h1 id="titre">Une ferme blanche, un jardin, un kiosque</h1>
+      <p class="tete__chapo">Au bout de l’allée de la Maison Blanche, le bâtiment blanc au toit d’ardoise s’ouvre sur une pelouse et un kiosque de bois.</p>
+    </div>
+    <div class="tete__photo">
+      <Picture src={jardin} alt="Bâtiment vu du jardin, kiosque en bois et pelouse" widths={[560, 900, 1400]} sizes="(max-width: 760px) 100vw, 60vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" style="object-position: 60% 45%" />
+    </div>
+  </section>
+
+  <!-- Forme exclusive de la page : le tour de table des espaces -->
+  <section class="section fond-miel arc tour" aria-labelledby="tour-titre">
+    <div class="cadre">
+      <h2 id="tour-titre">Faire le tour de la maison</h2>
+      <p class="tour__aide">Quatre espaces, un plateau chacun.</p>
+    </div>
+    <ol class="tour__rail cadre">
+      {espaces.map((e, i) => (
+        <li>
+          <Plateau src={e.img} alt={e.alt} sizes="(max-width: 760px) 66vw, 280px" position={e.pos} verre="10px" />
+          <h3><span class="pastille">{i + 1}</span> {e.titre}</h3>
+          <p>{e.texte}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section fond-wenge sur-sombre arc salles" aria-labelledby="salles-titre">
+    <div class="cadre salles__grille">
+      <div>
+        <p class="etiquette">Salles privées</p>
+        <h2 id="salles-titre">Pour les fêtes de famille comme pour les grands repas</h2>
+        <p>Les salles se réservent par téléphone ou sur place ; un acompte est demandé.</p>
+      </div>
+      <dl class="salles__chiffres">
+        <div><dt>Salle VIP</dt><dd><span>26</span> personnes au plus</dd><dd class="salles__plus">Toilette privée, accès à la terrasse</dd></div>
+        <div><dt>Grande salle privée</dt><dd><span>300</span> personnes environ</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section fond-chaux arc atouts" aria-labelledby="atouts-titre">
+    <div class="cadre">
+      <h2 id="atouts-titre">Sur place</h2>
+      <ul class="atouts__liste">
+        {pratique.atouts.map((a) => <li>{a}</li>)}
+        <li>{pratique.commande}</li>
+        <li>Langues : {pratique.langues.toLowerCase()}</li>
+      </ul>
+      <div class="atouts__actions">
+        <a class="bouton" href={telHref}>Réserver une salle<Fleche /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 54%); align-items: stretch; min-height: min(78svh, 720px); }
+  .tete__texte { align-self: center; padding: 2rem clamp(1.5rem, 4vw, 4rem) calc(var(--arc) + 2rem) var(--gouttiere); }
+  h1 { font-size: clamp(2.5rem, 4.4vw, 4rem); margin-bottom: 1.25rem; text-wrap: balance; }
+  .tete__chapo { font-size: var(--t-moyen); line-height: 1.4; max-width: 32ch; }
+  .tete__photo { position: relative; overflow: hidden; border-bottom-left-radius: 50% var(--arc); }
+  .tete__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 760px) {
+    .tete { grid-template-columns: 1fr; min-height: auto; }
+    .tete__photo { order: -1; aspect-ratio: 3 / 2; border-bottom-left-radius: 0; }
+    .tete__texte { padding: 1.5rem var(--gouttiere) calc(var(--arc) + 1.5rem); }
+    h1 { font-size: clamp(2.25rem, 10vw, 3rem); }
+  }
+
+  .tour__aide { color: var(--ardoise); }
+  .tour__rail { list-style: none; padding: 1.5rem 0 1rem; margin-block: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; }
+  .tour__rail li:nth-child(even) { margin-top: 3rem; }
+  .tour__rail :global(.plateau) { width: min(100%, 280px); margin: 12px auto 1.5rem; }
+  .tour__rail h3 { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+  @media (max-width: 900px) {
+    .tour__rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1.5rem; padding-right: 20vw; }
+    .tour__rail li { flex: 0 0 min(66vw, 280px); scroll-snap-align: start; }
+    .tour__rail li:nth-child(even) { margin-top: 0; }
+  }
+
+  .salles__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .salles h2 { margin-bottom: 1rem; }
+  .salles__chiffres { margin: 0; display: grid; gap: 2rem; }
+  .salles__chiffres dt { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--miel); font-size: .9375rem; }
+  .salles__chiffres dd { margin: .25rem 0 0; font-size: var(--t-moyen); }
+  .salles__chiffres dd span { font: 600 var(--t-grand)/1 var(--affiche); margin-right: .4rem; }
+  .salles__plus { font-size: var(--t-corps) !important; color: var(--chaux-doux); }
+  @media (max-width: 760px) { .salles__grille { grid-template-columns: 1fr; } }
+
+  .atouts__liste { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+  .atouts__liste li { border: 1.5px solid var(--wenge); border-radius: 999px; padding: .6rem 1.2rem; font-weight: 700; }
+</style>

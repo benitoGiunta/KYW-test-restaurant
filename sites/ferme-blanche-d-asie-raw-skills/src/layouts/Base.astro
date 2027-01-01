@@ -1,0 +1,117 @@
+---
+// Gabarit de page : <head> complet (R19), en-tête sticky avec le logo réel, pied du restaurant, pied KYW.
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/13-logo.png';
+import Fleche from '../components/Fleche.astro';
+import { nom, nomAffiche, adresse, adresseLigne, telephone, telHref, email, facebook, horairesLigne, geo, horaires } from '../data/site';
+import '../styles/global.css';
+import '../styles/motion.css';
+import d from '../data/donnees.json';
+
+interface Props { titre: string; description: string; og: 'accueil' | 'carte' | 'domaine' | 'infos'; page: 'accueil' | 'carte' | 'domaine' | 'infos' | '404' }
+const { titre, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const titreComplet = page === 'accueil' ? `${nom} · restaurant chinois à Malonne (Namur)` : `${titre} · ${nom}, Malonne`;
+const jourSchema: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const ohs = Object.entries(d.horaires as Record<string, string>).flatMap(([j, v]) =>
+  v.split(',').map((p) => { const [o, c] = p.trim().split('-'); return { '@type': 'OpeningHoursSpecification', dayOfWeek: jourSchema[j], opens: o, closes: c === '00:00' ? '23:59' : c }; }));
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  servesCuisine: ['Chinoise', 'Asiatique'],
+  telephone: '+32 81 44 64 89',
+  email,
+  url: new URL(base, Astro.site).href,
+  image: new URL(`${base}og/accueil.jpg`, Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: 'Malonne', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: ohs,
+  paymentAccepted: 'Cash, Visa, Mastercard, Maestro, Bancontact',
+  sameAs: [facebook],
+};
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}domaine/`, label: 'Le domaine', id: 'domaine' },
+  { href: `${base}infos/`, label: 'Venir', id: 'infos' },
+];
+const fontes = `
+@font-face{font-family:'Cinzel';src:url('${base}fonts/cinzel-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Karla';src:url('${base}fonts/karla-var.woff2') format('woff2');font-weight:200 800;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('mv');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#2a1e17" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/cinzel-600-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/karla-var.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete sur-sombre">
+    <div class="entete__in">
+      <a class="marque" href={base} aria-label={`${nomAffiche}, accueil`}>
+        <Image src={logo} alt="" width={52} height={52} densities={[1, 2, 3]} loading="eager" />
+        <span>{nomAffiche}</span>
+      </a>
+      <nav class="nav" aria-label="Pages">
+        {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+      <a class="bouton" href={telHref}>Réserver<span class="sr"> au {telephone}</span></a>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied sur-sombre arc">
+    <div class="cadre pied__grille">
+      <div>
+        <h2>{nomAffiche}</h2>
+        <p>{adresseLigne}</p>
+        <p>{horairesLigne}</p>
+        <p><a class="lien" href={telHref}>{telephone}</a> · <a class="lien" href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a class="lien" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Réserver une table</h2>
+        <p>Par téléphone ou sur place.</p>
+        <p><a class="bouton" href={telHref}>Appeler le restaurant<Fleche /></a></p>
+        <p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<Fleche externe /></a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script src="../scripts/mouvement.js"></script>
+</body>
+</html>
