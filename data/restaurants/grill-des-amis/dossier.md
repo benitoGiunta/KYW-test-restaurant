@@ -13,11 +13,12 @@ Recherche du 10/11/2026. Règle : rien d'inventé, `inconnu` = non trouvé, `(à
 - Points faibles : voir `donnees.json` > site_actuel_analyse (témoignages en texte d'exemple Wix, carte non HTML, coquille « Jeudredi », « Votre texte de paragraphe » dans le PDF, horaires ambigus).
 
 ## Photos
-21 fichiers dans `photos/` (17 photos + 4 logos/médaillons), listés dans `photos/index.json`. Sources : médias Wix du site (originaux 1080 px à 5568 px, réduits à 2400 px). Plusieurs photos de viande du site portent le bandeau « GS Le Grill des amiS » incrusté par le client : ne retenues que celles sans incrustation. Photos libres placeholder inutiles (qualité 3 à 5). Photo d'équipe (15) : identité à confirmer.
+21 fichiers dans `photos/` (17 photos + 4 logos/médaillons), listés dans `photos/index.json` (03 redressée le 01/01/2027 ; 12 et 17 portent le bandeau du client). Sources : médias Wix du site (originaux 1080 px à 5568 px, réduits à 2400 px). Plusieurs photos de viande du site portent le bandeau « GS Le Grill des amiS » incrusté par le client : ne retenues que celles sans incrustation. Photos libres placeholder inutiles (qualité 3 à 5). Photo d'équipe (15) : identité à confirmer.
 
 ## Identité
 - Nom public : « Le Grill des amiS » (graphie du logo, S final majuscule). BCE 0767625831, dénomination LE GRILL DES AMIS (restaurants.json).
 - Baseline : « Le spécialiste viandes, maturation et grillades à Namur » ; devise : « Cuisine et Grillades pour le plaisir de nos clients, nos amis » (signée Elise & Gaëtan, /about).
+- BCE : entreprise active, date de début 29/04/2021 (kbopub, consulté le 01/01/2027) ; n'établit pas l'année d'ouverture.
 - Histoire : année d'ouverture inconnue. Gaëtan (chef) choisit et découpe les viandes ; « passionné de vin » ; nom Gaëtan Batteux sur la carte PDF (citation « La cuisine est un art, l'art est science et la science est patience »).
 - ADN (site, /about) : produits frais, sauces préparées sur place, frites maison, suggestions renouvelées chaque semaine, poissons, volailles, accords mets et vins, accueil.
 - Viandes (/viandes) : achat de grosses pièces brutes auprès de fournisseurs sélectionnés, découpe sur place, maturation dans « les 2 chambres du restaurant » (post du 15 mai). Mention de Rungis (entrecôte du moment) et « Black Angus », « Duroc d'Olive », « agneau des Pyrénées », « porc ibérique » sur la carte.
@@ -42,7 +43,9 @@ Aucun lien Facebook, Instagram ni TikTok sur le site. Rankeat n'en liste pas. Ab
 Aucune trouvée. Récompenses : aucune trouvée.
 
 ## Concurrence
-Non recherchée dans ce passage (3 noms à documenter si besoin) : inconnu.
+- Le Grill des Tanneurs, rue des Tanneries 13 : viandes au grill et au feu de bois (namurtourisme.be, Mapstr).
+- Épicure : adresse à viande, américain-frites de bœuf limousin (L'Avenir, 07/03/2026).
+- Bistro Belgo Belge, Rue Saint-Joseph 20 : voisin de rue, cuisine belge, Google 4,6 sur 936 avis via Rankeat (à confirmer).
 
 ## Ce qui manque
 Voir `donnees.json` > manques (année d'ouverture, e-mail, réseaux, vrais avis, horaires mardi/mercredi/dimanche, couverts, presse, menus de fêtes).
