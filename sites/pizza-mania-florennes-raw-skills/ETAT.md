@@ -37,3 +37,9 @@
 - Extraits d'avis : seulement les positifs, coquilles corrigées (casse, accords), prénom seul.
 - Pas de commit : le dossier de travail n'est pas un dépôt git dans cette session.
 - Phase 2 : transition de page en CSS natif (pas de ClientRouter, pas de dépendance) ; navigateurs sans View Transitions : navigation normale. Interaction signature désactivée au tactile (les plis statiques restent).
+
+## Publication (phase test, agent publication)
+- Build de contrôle OK (`sites/pizza-mania-florennes-raw-skills` → `dist/pizza-mania-florennes/raw-skills/`), index régénéré (135 restaurants), footer KYW présent.
+- Commit poussé sur `claude/laughing-wozniak-vxc1fo`. Vérification locale (port 4620) : footer présent, lien dans l'index présent. Serveur arrêté.
+- Reste : corrections F2 de REVUE-2 (annonce partielle : F1-2, F1-3 à 901-947 px et dès 1700 px), non bloquantes selon la gate (0 F0 / 0 F1).
+- Piège : rebase sur la branche distante en conflit sur les fichiers générés (data/suivi.html, dist/index.html, dist/suivi/index.html) ; rebase bloqué « must edit all merge conflicts ». Résolu par `git reset --mixed origin/<branche>`, régénération de l'index, re-staging des seuls chemins du site.

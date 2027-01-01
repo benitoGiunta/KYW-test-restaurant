@@ -29,7 +29,14 @@ Carte complète dans `donnees.json` (10 catégories, 75 lignes) : pizzas classiq
 Facebook : https://www.facebook.com/profile.php?id=61556262104429 (abonnés et dernier post : inconnu). Instagram, TikTok : aucun trouvé.
 
 ## Presse / Concurrence
-Presse, récompenses : aucune trouvée. Concurrents à Florennes : non étudiés (hors budget, à confirmer).
+Presse, récompenses : aucune trouvée. Concurrents à Florennes (recherche web, 01/01/2027) :
+- Tutti A Tavola, Rue de Mettet 9 : pizzeria/restaurant italien, le plus commenté (nonoresto.be, lacarte.menu).
+- Sole d'Italia : restaurant italien à l'ambiance jugée chaleureuse, 4,4/5 sur 182 avis (fr.restaurantguru.com).
+- Pizzeria Chez Marco : pizzas à emporter, jugées généreuses et bon marché (restaurantguru.com).
+
+## Vérification du 01/01/2027
+- Horaires /contact inchangés : 17:30-22:00, 7 jours sur 7. /review : toujours 4,5/5 sur 92 avis (un agrégat Takeaway indique 101, à confirmer) ; 4 extraits de décembre 2026 ajoutés à `donnees.json` ; les délais restent la critique récurrente.
+- koifaire.com liste à la même adresse une enseigne « Herbiet » (tél. 071 68 98 90) : probablement ancienne ou distincte (à confirmer), à ne pas utiliser.
 
 ## Ce qui manque
 Photos réelles, histoire, équipe, e-mail, note Google, zone et frais de livraison, horaires du dimanche à confirmer.
@@ -41,7 +48,7 @@ Photos réelles, histoire, équipe, e-mail, note Google, zone et frais de livrai
 4. Des pizzas del mondo : Miami, Chicago, Texane, India, Hawaï.
 5. La Pizza la Mania : jambon, roquette, tomate fraîche, parmesan, crème balsamique.
 6. Pizzas au Maredsous, pizza tartiflette au reblochon, pizza scampis.
-7. Penne et lasagnes à partir de 11 €, tiramisu et mousse au chocolat maison (à confirmer : « maison » non prouvé).
+7. Penne et lasagnes à partir de 11 €, tiramisu et mousse au chocolat en dessert.
 8. Le Mini Mania à 8,90 € : pizza, Capri-Sun et surprise pour les enfants.
 9. Commande en ligne via Takeaway, livraison à domicile et à emporter.
 10. Les clients Takeaway la notent 4,5/5 sur 92 avis, en saluant des pizzas bien garnies.
