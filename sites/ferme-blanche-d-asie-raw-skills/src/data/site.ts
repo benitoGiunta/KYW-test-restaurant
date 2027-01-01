@@ -22,6 +22,10 @@ const typo = (s: string) =>
     .replace(/\s+,/g, ',')
     .replace(/\b([dlDL]) (?=[aeiouyéèêhAEIOUYÉ])/g, "$1’")
     .replace(/'/g, '’')
+    .replace(/\bthai\b/g, 'thaï')
+    .replace(/\btipan\b/g, 'ti-pan')
+    .replace(/\bSt-Jacques\b/g, 'Saint-Jacques')
+    .replace(/\b([Rr]aviolis) au crevettes?\b/g, '$1 aux crevettes')
     .replace(/Boeuf/g, 'Bœuf')
     .replace(/boeuf/g, 'bœuf')
     .replace(/Oeuf/g, 'Œuf')
@@ -35,7 +39,7 @@ export const prix = (n: number) =>
 const corrections: Record<number, string> = {
   2: 'Potage crème nid d’hirondelle',
   17: 'Tofu sauté au beurre à l’ail',
-  39: 'St-Jacques sautées à l’ail',
+  39: 'Saint-Jacques sautées à l’ail',
   40: 'Calamars sautés basilic thaï',
   50: 'Assortiment de plateaux',
   107: 'Nouilles sautées au poulet',
@@ -77,7 +81,7 @@ const trouve = (n: number) => toutesLesLignes.find((p) => p.n === n)!;
 const plats = familles.find((f) => f.titre === 'Les plats')!.plats;
 const groupe = (re: RegExp) => plats.filter((p) => re.test(p.nom));
 const platsGroupes = [
-  { titre: 'Fruits de mer et poisson', plats: groupe(/fruits de mer|sole|scampi/i) },
+  { titre: 'Fruits de mer et poisson', plats: groupe(/fruits de mer|sole|scampi/i).filter((p) => !/^(riz|nouille|légumes|tofu)/i.test(p.nom)) },
   { titre: 'Poulet', plats: groupe(/^poulet/i) },
   { titre: 'Canard', plats: groupe(/canard/i) },
   { titre: 'Bœuf', plats: groupe(/^bœuf/i) },
@@ -108,7 +112,7 @@ export const signatures = {
 };
 
 // Noms de plats pour l'anneau décoratif (aria-hidden).
-export const anneauNoms = [81, 57, 22, 48, 106, 41, 78, 30].map((n) => trouve(n).nom);
+export const anneauNoms = [...new Set([81, 57, 22, 48, 106, 41, 78, 30].map((n) => trouve(n).nom))];
 
 // ---------- Horaires ----------
 const heure = (h: string) => {

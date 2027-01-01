@@ -8,7 +8,7 @@ import tableRonde from '../assets/photos/10-table-ronde.jpg';
 import { rubriques, menuDecouverte, plateaux, signatures, pratique, telHref, anneauNoms } from '../data/site';
 const index = [
   { id: 'partager', label: 'À partager' },
-  ...rubriques.map((r) => ({ id: r.id, label: r.titre.replace(/^Les /, '') })),
+  ...rubriques.map((r) => ({ id: r.id, label: r.titre.replace(/^Les (.)/, (_, c) => c.toUpperCase()) })),
 ];
 const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole];
 ---
@@ -23,7 +23,7 @@ const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole
 
   <nav class="index" aria-label="Rubriques de la carte">
     <ol class="cadre">
-      {index.map((r, i) => <li><a href={`#${r.id}`}><span class="pastille">{i + 1}</span>{r.label}</a></li>)}
+      {index.map((r, i) => <li><a href={`#${r.id}`}>{r.label}</a></li>)}
     </ol>
   </nav>
 
@@ -56,12 +56,12 @@ const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole
   <section class="section fond-miel arc signatures" aria-labelledby="sig-titre">
     <div class="cadre signatures__grille">
       <div>
-        <h2 id="sig-titre">Les plats que l’on se passe d’un bout à l’autre du plateau</h2>
+        <h2 id="sig-titre">Canard, scampis et casserole</h2>
         <ul class="signatures__liste">
           {sig.map((p) => <li><span class="pastille">{p.n}</span><span class="sig__nom">{p.nom}</span><span class="sig__prix">{p.prixTexte}</span></li>)}
         </ul>
       </div>
-      <Plateau src={wok} alt="Wok de crevettes sautées, main du cuisinier" sizes="(max-width: 760px) 70vw, 380px" position="55% 60%" class="signatures__photo plateau--eclairci" />
+      <Plateau src={wok} alt="Wok de crevettes sautées, main du cuisinier" sizes="(max-width: 760px) 70vw, 380px" position="88% 60%" class="signatures__photo plateau--wok" />
     </div>
   </section>
 
@@ -69,7 +69,7 @@ const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole
   {rubriques.map((r, ri) => (
     <section id={r.id} class:list={['section', 'rubrique', ri % 2 ? 'fond-miel' : 'fond-chaux', ri > 0 && 'arc']} aria-labelledby={`${r.id}-titre`}>
       <div class="cadre">
-        <h2 id={`${r.id}-titre`}><span class="pastille">{ri + 2}</span> {r.titre}</h2>
+        <h2 id={`${r.id}-titre`}>{r.titre}</h2>
         <div class:list={['rubrique__grille', r.sous.length > 1 && 'rubrique__grille--multi']}>
           {r.sous.map((s) => (
             <div class="sous">
@@ -107,13 +107,13 @@ const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole
   .index ol { list-style: none; display: flex; gap: .5rem 2rem; padding: .6rem 0; margin-block: 0; overflow-x: auto; scrollbar-width: thin; }
   .index a { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; text-decoration: none; font-weight: 700; padding: .25rem 0; transition: color .2s, gap .2s; }
   .index a:hover { color: var(--laque); gap: .9rem; }
-  .index .pastille { min-width: 2em; height: 2em; font-size: .9375rem; }
   @media (max-width: 760px) {
     .ouverture { grid-template-columns: 1fr; }
-    .index { top: 110px; }
+    .index { top: 5.25rem; }
     .index ol { mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 2rem; }
   }
 
+  .vedette { overflow: clip; }
   .vedette__grille { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
   .vedette__plateau { position: relative; color: var(--miel); }
   .vedette h2 { margin-bottom: 2rem; }
@@ -129,12 +129,14 @@ const sig = [signatures.canardLaque, signatures.scampisAil, signatures.casserole
   .signatures h2 { max-width: 20ch; margin-bottom: 1.5rem; }
   .signatures__liste { list-style: none; padding: 0; margin: 0; }
   .signatures__liste li { display: flex; align-items: center; gap: 1rem; padding-block: .9rem; font-size: var(--t-moyen); }
+  :global(.signatures__photo.plateau--wok) { overflow: visible; }
+  :global(.plateau--wok picture) { display: block; overflow: hidden; border-radius: 50%; }
+  :global(.plateau--wok img) { filter: brightness(2.8) contrast(.92) saturate(1.15); scale: 1.25; transform-origin: 75% 60%; }
   .sig__nom { font: 600 var(--t-moyen)/1.2 var(--affiche); }
   .sig__prix { margin-left: auto; font-size: var(--t-corps); font-weight: 700; font-variant-numeric: tabular-nums; }
   @media (max-width: 760px) { .signatures__grille { grid-template-columns: 1fr; } :global(.signatures__photo) { width: min(70vw, 300px); justify-self: center; } .signatures__liste li { font-size: 1.0625rem; } }
 
   .rubrique h2 { display: flex; align-items: center; gap: 1rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
-  .rubrique h2 .pastille { font-size: 1rem; }
   .rubrique__grille ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem; }
   .rubrique__grille--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 3.5rem; }
   .rubrique__grille--multi ul { grid-template-columns: 1fr; }

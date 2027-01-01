@@ -118,3 +118,9 @@ Skills du socle D (Refero, DESIGN.md lint/export, web-typography, Modern Web Gui
 - Signature : au survol d'un service, le plateau central tourne (600 ms, chemin le plus court) et son pion désigne le plat ; l'Anneau de noms de plats tourne avec le défilement (0,06° par pixel, rAF), jamais en boucle.
 - Transition de page : `@view-transition { navigation: auto }`, `plateau-tete` (accueil ↔ carte) et `titre-page` (h1 de chaque page) en groupes de 560 ms ; ancien contenu sorti en 180 ms, nouveau entré après 160–220 ms ; en-tête `entete` fixe pendant la transition.
 - Garde-fous : états cachés seulement sous `html.mv` (posé en tête si pas de reduced motion) ; en `prefers-reduced-motion: reduce`, aucune animation, aucune transition, pas de transition de page.
+
+## Révision 1
+- Tour de table en cercle à partir de 1101 px seulement (liste en dessous) ; le prix et « dès 2 personnes » occupent le centre du plateau.
+- L'Anneau de noms repose sur une couronne pleine (`.anneau__fond`, chaux ou wengé) pour rester lisible sur les photos.
+- Rubriques de la carte sans numéro : les pastilles chiffrées sont réservées aux plats et aux services.
+- Photo du wok recadrée sur les scampis et éclaircie.
