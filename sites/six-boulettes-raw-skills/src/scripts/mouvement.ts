@@ -37,7 +37,7 @@ if (corps) {
 }
 
 // 3. Accueil : le bouton de l'en-tête s'efface tant que l'appel principal du héros est à l'écran (un seul CTA par écran).
-const ctaHeros = document.querySelector('.scene__actions .bouton--plein');
+const ctaHeros = document.querySelector('.scene__actions .bouton--plein, .appel__actions .bouton');
 if (ctaHeros && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => document.body.classList.toggle('cta-cache', e.isIntersecting)).observe(ctaHeros);
 }

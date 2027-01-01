@@ -1,4 +1,4 @@
-# ETAT · six-boulettes raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · six-boulettes raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait (phase 1)
 - DIRECTION.md, DESIGN.md, PLAN-SECTIONS.md ; contenu `src/data/site.ts` tiré de donnees.json (58 lignes de carte, tous les prix).
@@ -16,10 +16,14 @@
 - R22 : scrollWidth = largeur à 390, 768, 1280 sur les 5 pages, et 390 → 800 → 390.
 - R19 : og:image des 4 pages recomposées en Josefin Sans + Serif Texte avec le bol (Playwright, 1200×630). Build OK, `verifier-livraison.mjs` OK.
 
-## Reste (phase 3)
-- R20/C : captures complètes (agent captures), CONTROLE.md (tableau R1–R22), mesures contrastes, hauteur mobile de la carte.
-- Socle D non installé (Refero, design.md lint/export, web-typography, Modern Web Guidance, Emil) : le mouvement suit les principes d'Emil appliqués de mémoire (ease-out pour les entrées, ease-in-out pour les déplacements, < 300 ms pour l'interface, transform/opacity seulement, pas de boucle).
-- Transition de page : Chromium seulement (Firefox/Safari anciens : navigation normale, sans effet). La page infos n'a pas de bol de tête : le bol sortant s'y fond.
+## Phase 3 (faite)
+- QA et corrections, CONTROLE.md et RAPPORT.md écrits ; build et verifier-livraison OK.
+
+## Reste / limites
+- R20 : vignettes mobiles sous 200 px. R9 : deux sections de même fond sur la carte.
+- Socle D non installé (Refero, design.md lint/export, web-typography, Modern Web Guidance, Emil) : mouvement selon les principes d'Emil de mémoire.
+- Transition de page : Chromium seulement.
+- Piège : `padding: x%` sur `.bol` se calcule sur le parent ; donner un padding fixe aux petites vignettes.
 
 ## Décisions / hypothèses
 - Rien de « à confirmer » repris : ni mercredi Uber Eats, ni congés d'août, ni date de création, ni avis tiers ; pas de statut ouvert/fermé.
