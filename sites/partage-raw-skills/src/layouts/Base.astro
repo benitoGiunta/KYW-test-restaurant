@@ -1,0 +1,109 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import Signe from '../components/Signe.astro';
+import Reserver from '../components/Reserver.astro';
+import logo from '../assets/logo-partage.png';
+import { nom, accroche, adresse, adresseLigne, telephone, telHref, telLocal, instagram, facebook, horairesLigne, geo, reservation, avisGoogle } from '../data/site';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const og = page === '404' ? 'accueil' : page;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = (Astro.site?.toString() || 'https://kyw-test-restaurant.vercel.app/').replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogUrl = new URL(`${base}og/${og}.jpg`, site).toString();
+const titreComplet = page === 'accueil' ? `${nom} · bistro à partager, Namur` : `${titre} · ${nom}, Namur`;
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos', id: 'infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  description: 'Bistro à plats à partager de Charles Jeandrain, dans le piétonnier de Namur.',
+  servesCuisine: 'Cuisine locale à partager',
+  telephone,
+  url: site,
+  acceptsReservations: reservation,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: 4.7, reviewCount: avisGoogle.nombre, bestRating: 5 },
+  sameAs: [instagram, facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#EFE8DC" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/syncopate-700.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/spectral-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Syncopate';src:url('${base}fonts/syncopate-700.woff2') format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Spectral';src:url('${base}fonts/spectral-400.woff2') format('woff2');font-weight:400;font-display:swap}`}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={base} aria-label={`${nom}, accueil`}>
+      <Image src={logo} alt="" width={150} widths={[150, 300]} sizes="150px" formats={['webp']} format="webp" loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <Reserver libelle="Réserver" class="entete__cta" />
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label="Coordonnées de Partage">
+    <div class="pied__grille">
+      <div class="pied__marque">
+        <Signe class="pied__signe" />
+        <p class="pied__nom">Partage</p>
+        <p class="pied__accroche">{accroche}.</p>
+      </div>
+      <div>
+        <h2 class="pied__titre">Nous trouver</h2>
+        <address>{adresseLigne}<br /><a class="lien" href={telHref}>{telLocal}</a></address>
+        <p>{horairesLigne}.</p>
+      </div>
+      <div>
+        <h2 class="pied__titre">Réserver</h2>
+        <p><a class="lien" href={reservation} target="_blank" rel="noopener">Table en ligne<span class="masque"> (nouvel onglet)</span><Fleche externe /></a></p>
+        <p><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram<span class="masque"> (nouvel onglet)</span><Fleche externe /></a></p>
+        <p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="masque"> (nouvel onglet)</span><Fleche externe /></a></p>
+      </div>
+      <nav aria-label="Pied de page">
+        <h2 class="pied__titre">Pages</h2>
+        <a class="lien" href={base}>Accueil</a>
+        {liens.map((l) => <a class="lien" href={l.href}>{l.label}</a>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>

@@ -1,0 +1,13 @@
+---
+// Composant « Demi-lune » (R1) : photo taillée comme les lames 2 et 3 du signe.
+// forme="convexe" : bas arrondi en demi-lune ; forme="concave" : haut creusé de la même courbe.
+// Affichage max = largeur source / 1,5 (R5) : `max` fixe la largeur CSS maximale.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; forme?: 'convexe' | 'concave' | 'franche'; ratio?: string; position?: string; max?: number; prioritaire?: boolean; class?: string; sizes?: string }
+const { src, alt, forme = 'convexe', ratio = '2 / 3', position = '50% 50%', max = Math.round(src.width / 1.5), prioritaire = false, class: cls = '', sizes } = Astro.props;
+const largeurs = [320, 480, 640, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+---
+<figure class={`demi-lune demi-lune--${forme} ${cls}`} style={`--ratio:${ratio};--pos:${position};--max:${max}px`}>
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={largeurs} sizes={sizes ?? `(max-width: 700px) 88vw, ${max}px`} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : undefined} />
+</figure>
