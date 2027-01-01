@@ -34,7 +34,7 @@ export const formules = [
   {
     id: 'teambuilding', nom: 'Teambuilding culinaire', prix: '75 € HTVA', prixDetail: 'par personne, à partir de',
     extra: 'Dès 8 personnes', texte: 'Un atelier cuisine en équipe, sur place ou chez le client.',
-    compris: ['Cuisiner en équipe', 'Sur place ou chez vous', 'Dès 8 personnes'], photo: '16',
+    photo: '16',
   },
 ];
 
@@ -42,7 +42,7 @@ export const formules = [
 export const specialites = [
   { id: 'ateliers', nom: 'Ateliers culinaires à thème', texte: 'Collations saines, zéro déchet, petit déjeuner équilibré ou menu 3 services avec vins.', photo: '02', alt: 'Fouets, verres et couverts sur une table d\'atelier' },
   { id: 'teambuilding', nom: 'Teambuilding culinaire', texte: 'Cuisiner en équipe, dès 8 personnes.', prix: 'dès 75 € HTVA par personne', photo: '14', alt: 'Salade composée sur une table dressée' },
-  { id: 'enfants', nom: 'Stages et cours pour enfants', texte: 'De 6 à 12 ans, et des ateliers parent-enfant(s).', prix: '65 € le duo parent-enfant', photo: '25', alt: 'Toasts découpés en forme d\'animaux sur une assiette fleurie' },
+  { id: 'enfants', nom: 'Stages et cours pour enfants', texte: 'De 6 à 12 ans, et des ateliers parent-enfant(s).', prix: 'Atelier parent-enfant : 65 € le duo', photo: '25', alt: 'Toasts découpés en forme d\'animaux sur une assiette fleurie' },
   { id: 'traiteur', nom: 'Service traiteur', texte: 'Formules famille et lunchs d\'entreprise.', photo: '06', alt: 'Rouleaux de printemps sur une ardoise' },
   { id: 'recettes', nom: 'Partage de recettes', texte: 'Un e-book et des fiches recettes.', photo: '12', alt: 'Croissants apéritifs à côté d\'une fiche recette dessinée' },
 ];
@@ -63,5 +63,5 @@ export const pages = [
   { href: '', label: 'Accueil', id: 'accueil' },
   { href: 'ateliers/', label: 'Ateliers et tarifs', id: 'ateliers' },
   { href: 'gwen/', label: 'Gwen', id: 'gwen' },
-  { href: 'infos/', label: 'Infos et réservation', id: 'infos' },
+  { href: 'infos/', label: 'Réserver', id: 'infos' },
 ];

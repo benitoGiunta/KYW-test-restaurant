@@ -82,7 +82,7 @@ Deux voix (R8) : **Kalam 700** (feutre manuscrit, tiré de l'écriture de la fic
 ## Composants du système de l'objet (R1)
 | Composant | Forme | Pages |
 |---|---|---|
-| **Fiche** (`.fiche`) | carte papier de biais (± 1,5°), ombre portée courte, coin supérieur marqué d'un trait de ruban adhésif translucide ; contient titres et listes | accueil (scène, appel), ateliers (fiches chiffrées), Gwen (recette de la maison), infos (plan), 404 |
+| **Fiche** (`.fiche`) | carte papier de biais (± 1,5°), ombre portée courte, coin supérieur marqué d'un trait de ruban adhésif translucide ; contient titres et listes | accueil (scène, appel), ateliers (fiches chiffrées), Gwen (recette de la maison), infos (adresse), 404 |
 | **Numéro surligné** (`.num`) | chiffre Kalam « 1. » posé sur une tache jaune irrégulière (border-radius asymétrique) | accueil (étapes), ateliers (étapes des fiches), Gwen (valeurs), infos (étapes de réservation) |
 | **Surligneur** (`.surligne`) | bande bleu pâle inclinée sous un mot du titre, comme sur la fiche | h1 de chaque page |
 | **Papier sulfurisé** (`.sulfurise`) | fond beige à grain (SVG turbulence en data-URI, opacité 0,18) : la matière du lieu | accueil, ateliers, Gwen, infos |
@@ -100,11 +100,11 @@ Classement (qualité index.json + examen) : 30 (5) > 14, 15, 16, 03, 04, 05, 06,
 | 15, 16 | 1920×1280 | fiches chiffrées (ateliers) | 560 px |
 | 12 fiche recette | 1920×1501 | Gwen, entière, non recadrée | 900 px |
 | 22, 23, 27 bocaux | 1920 / 1440 | Gwen, rangée de bocaux | 400 px |
-Écartées : 01 et 29 (bandeaux avec logo incrusté), 07 (décor, qualité 2), 17-19 (logos de tiers), 20 (identité non confirmée), 21 (mineur identifiable), 26 (doublon de 28, qualité 3), 10 (qualité 3, galette sans contexte), 08 (doublon de 13). Traitement commun : légère chaleur (filtre CSS `saturate(1.05) contrast(1.02)`), recadrage serré, aucun filet. Un héros par page, jamais deux fois le même. Infos : pas de photo héros, le plan stylisé tient lieu d'image (R7 : croquis d'auteur au trait, une seule technique, pas de formes primitives agrandies).
+Écartées : 01 et 29 (bandeaux avec logo incrusté), 07 (décor, qualité 2), 17-19 (logos de tiers), 20 (identité non confirmée), 21 (mineur identifiable), 26 (doublon de 28, qualité 3), 10 (qualité 3, galette sans contexte), 08 (doublon de 13). Traitement commun : légère chaleur (filtre CSS `saturate(1.05) contrast(1.02)`), recadrage serré, aucun filet. Un héros par page, jamais deux fois le même. Infos : pas de photo héros ni de plan (révision 1 : le plan stylisé situait mal l'adresse et `geo` est null ; adresse et lien « Itinéraire » suffisent).
 
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : fiche, numéro surligné, surligneur, papier sulfurisé et trait de feutre sur chaque page. Don't : un site vert et blanc « healthy » interchangeable.
-- R2 Don't : la charpente héros géant / liste à filets / photo-texte / numéro géant / pied en colonnes. Do : scène de fiche en pleine page à l'accueil, une forme exclusive par page (plaque, fiches chiffrées, recette de la maison, plan).
+- R2 Don't : la charpente héros géant / liste à filets / photo-texte / numéro géant / pied en colonnes. Do : scène de fiche en pleine page à l'accueil, une forme exclusive par page (plaque, fiches chiffrées, recette de la maison, fiche d'adresse).
 - R3 Do : premier écran plein à 1440×900, fiche qui chevauche la photo. Don't : colonne vide de plus de 200 px.
 - R4 Do : h1 « Des ateliers de cuisine saine à Wépion », ≥ 88 px à 1440, plus gros texte de l'écran.
 - R5 Do : table ci-dessus ; srcset jusqu'à la largeur native. Don't : filet autour d'une photo.
@@ -118,7 +118,7 @@ Classement (qualité index.json + examen) : 30 (5) > 14, 15, 16, 03, 04, 05, 06,
 - R13 Do : 5 formules nommées sur l'accueil, 2 prix.
 - R14 Don't : horaires, statut ouvert/fermé, stage daté (décembre 2026 passé), avis, année de création.
 - R15 Do : horaires en une phrase sur Infos, une ligne dans le pied ; format fr-BE (75 €, +32 498 57 73 21).
-- R16 Do : bouton plein jaune « Demander une date » ; numéro géant une seule fois (Infos) ; logo réel dans l'en-tête sticky ; liens externes signalés ; plan stylisé sur Infos ; pied complet au-dessus du pied KYW.
+- R16 Do : bouton plein jaune « Demander une date » ; numéro géant une seule fois (Infos) ; logo réel dans l'en-tête sticky ; liens externes signalés ; lien d'itinéraire sur Infos (pas de plan) ; pied complet au-dessus du pied KYW.
 - R17 Do : héros mobile composé à part (photo en haut, fiche qui la chevauche, CTA dans 844 px).
 - R18 Do : h1 des pages intérieures dans les 500 premiers pixels.
 - R19 Do : og 1200×630 composée, favicon, apple-touch-icon, canonical, JSON-LD (LocalBusiness sûr), 404 de marque ; `verifier-livraison.mjs`.
