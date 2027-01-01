@@ -62,6 +62,8 @@ if (crans) {
     cibles.forEach((c, k) => { const t = c.getBoundingClientRect().top; if (t <= ligne && t > haut + 4) { i = k; haut = t; } });
     const fin = cibles.length ? cibles[cibles.length - 1].closest('section')!.getBoundingClientRect().bottom < ligne * 0.5 : true;
     active(i >= 0 && !fin ? liens[i] : null);
+    // Revenu en haut de page : la barre repart du premier cran.
+    if (i < 0 && liste.scrollLeft > 0) liste.scrollTo({ left: 0 });
   };
   addEventListener('scroll', () => { if (!image) image = requestAnimationFrame(lit); }, { passive: true });
   new ResizeObserver(() => { if (actif) place(actif); }).observe(liste);

@@ -1,4 +1,4 @@
-# ETAT · atelier-terroirs · raw-skills · phases 1 et 2 sur 3 (construction-2, 01/01/2027)
+# ETAT · atelier-terroirs · raw-skills · phases 1 à 3 terminées (construction-3, 01/01/2027)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions (moulin à poivre, comptoir de carreaux verts, étiquette de barquette), choix motivé : **le moulin à poivre** (mascotte du logo + moulins de bois sur les tables, `02-terrasse.jpg`, `16-logo.png`).
@@ -19,14 +19,13 @@
 - R16 : pas de CTA collant mobile (restaurant-bar à réservation, pas un restaurant de commande) ; le bouton « Réserver » de l'en-tête sticky reste visible en mobile.
 - Build OK, `verifier-livraison.mjs` : OK R19.
 
-## Reste (phase 3)
-- Contrôle C complet, `CONTROLE.md`, relecture R20 (captures faites par l'agent « captures »).
-- À juger sur capture : chevauchement du h1 accueil sur le fût (142 px à 1440, 105 px à 1024 : « Terroirs » passe sur la photo) ; h1 de l'Atelier posé à côté du fût (écart 48 à 89 px, pas de chevauchement : R3 ne vise que le héros de l'accueil, à trancher) ; rendu du plan SVG ; contraste accent sur bois clair au survol (4,19:1).
-- Premier écran de l'Atelier à 390 : fût 493–871, déborde de 27 px sous le pli (page intérieure, acceptable).
+## Fait en phase 3 (construction-3)
+- QA et contrôle D5 : `CONTROLE.md`, `RAPPORT.md`. Build final OK, `verifier-livraison.mjs` OK.
+- Corrections : voir RAPPORT.md.
 
-## Reste (ancien, phase 1)
-- Phase 3 : contrôle C complet (captures 1440/390 de chaque page, R3/R4 mesurés, naturalWidth R5, R17 premier écran mobile, R22 390/768/1280), `CONTROLE.md`, relecture R20.
-- Points à vérifier en capture : chevauchement du h1 sur le fût (`margin-right: -30%`) à 1024–1280 ; hauteur de l'en-tête mobile (crans collants à `top: 92px`, valeur supposée) ; rendu du plan SVG ; contraste accent sur bois clair au survol (4,19:1, survol seulement).
+## Reste
+- Rien de bloquant. Réserves : voir CONTROLE.md (R10, R15, R20).
+- Piège : un fond sur un `span` en ligne dans un titre serré recouvre les lettres de la ligne précédente (utiliser `::before` en z-index -1).
 
 ## Décisions et hypothèses
 - Faits : seulement `donnees.json`. Maison Delahaut, Blanche de Namur, quatre vignerons, produits locaux : champ `valeurs`. Noms des vignerons, salles (capacités, prix), Suarlée, « cocktails maison » : dans dossier.md seulement, donc omis.
