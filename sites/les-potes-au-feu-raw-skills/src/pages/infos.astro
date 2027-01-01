@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Marli from '../components/Marli.astro';
+import Trait from '../components/Trait.astro';
+import Reserver from '../components/Reserver.astro';
+import Externe from '../components/Externe.astro';
+import { site, horaires, plage } from '../data/site';
+import salle from '../assets/23-salle-banquette-michelin.jpg';
+const itineraire = `https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=17/${site.geo.lat}/${site.geo.lon}`;
+const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.nom}, ${site.rue}, ${site.cp} ${site.commune}`)}`;
+---
+<Base title="Infos et réservation · Les Potes au Feu, Avenue de la Plante, Namur" description="Horaires, adresse (Avenue de la Plante 4, 5000 Namur), téléphone et réservation en ligne des Potes au Feu." page="infos">
+  <section class="adresse fond-creme" aria-labelledby="titre-infos">
+    <div class="adresse__texte">
+      <p class="etiquette">Infos pratiques</p>
+      <h1 id="titre-infos" class="affiche-xl">Avenue de la Plante, à table</h1>
+      <p class="adresse__ligne">{site.rue}, {site.cp} {site.commune}</p>
+      <Trait class="adresse__trait" />
+    </div>
+    <Assiette class="adresse__salle" src={salle} alt="La salle de jour : banquette, coussins moutarde, lambris vert-gris et tables en chêne" couleur="noir" prio sizes="(min-width: 900px) 44vw, 86vw" widths={[360, 600, 800, 1066, 1600]} pos="50% 55%" />
+  </section>
+
+  <section class="grille-horaire fond-ardoise" aria-labelledby="titre-horaires">
+    <Marli couleur="bleu" cote="gauche" />
+    <h2 id="titre-horaires" class="affiche-l">Quand passer à table</h2>
+    <table class="horaires">
+      <caption class="sr">Horaires par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((h) => (
+          <tr class={!h.midi && !h.soir ? 'ferme' : ''}>
+            <th scope="row">{h.jour}</th>
+            {!h.midi && !h.soir ? (
+              <td colspan="2" class="horaires__ferme">{h.note ? `Fermé · ${h.note.toLowerCase()}` : 'Fermé'}</td>
+            ) : (
+              <>
+                <td class={h.midi ? 'ouvert' : 'vide'}>{h.midi ? plage(h.midi) : '—'}</td>
+                <td class={h.soir ? 'ouvert' : 'vide'}>{plage(h.soir)}</td>
+              </>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="acces fond-lambris" aria-labelledby="titre-acces">
+    <div class="acces__plan" aria-hidden="true">
+      <span class="acces__cercle acces__cercle--1"></span>
+      <span class="acces__cercle acces__cercle--2"></span>
+      <span class="acces__repere"></span>
+      <span class="acces__nord">N</span>
+    </div>
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="affiche-m">Trouver l'assiette rouge</h2>
+      <address>{site.nom}<br />{site.rue}<br />{site.cp} {site.commune}, Belgique</address>
+      <ul class="acces__liens">
+        <li><Externe href={itineraire}>Plan OpenStreetMap</Externe></li>
+        <li><Externe href={gmaps}>Itinéraire Google Maps</Externe></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="reserver fond-creme" aria-labelledby="titre-reserver">
+    <h2 id="titre-reserver" class="affiche-m">Réserver en ligne ou par téléphone</h2>
+    <a class="reserver__numero" href={site.telLien}>{site.tel}</a>
+    <Reserver libelle="Réserver en ligne" />
+    <p class="reserver__note">Allergies, intolérances ou menu végétarien : dites-le lors de la réservation. Samedi : privatisation possible.</p>
+    <ul class="reseaux">
+      <li><Externe href={site.facebook}>Facebook</Externe></li>
+      <li><Externe href={site.youtube}>La vidéo des Potes sur YouTube</Externe></li>
+    </ul>
+  </section>
+</Base>

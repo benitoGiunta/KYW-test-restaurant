@@ -1,0 +1,16 @@
+---
+// Composant R1 « Assiette » : masque rond à marli coloré. Image (astro:assets) ou contenu texte.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Couleur } from '../data/site';
+interface Props { src?: ImageMetadata; alt?: string; couleur?: Couleur; sizes?: string; widths?: number[]; prio?: boolean; pos?: string; class?: string; tag?: string }
+const { src, alt = '', couleur = 'rouge', sizes = '(min-width: 900px) 40vw, 80vw', widths, prio = false, pos = '50% 50%', class: cls } = Astro.props;
+const w = widths ?? (src ? [360, 540, 720, 1000, src.width].filter((x, i, a) => x <= src.width && a.indexOf(x) === i) : []);
+---
+<div class:list={['assiette', `assiette--${couleur}`, cls]}>
+  {src ? (
+    <Image src={src} alt={alt} widths={w} sizes={sizes} format="webp" quality={78} loading={prio ? 'eager' : 'lazy'} fetchpriority={prio ? 'high' : 'auto'} style={`object-position:${pos}`} />
+  ) : (
+    <div class="assiette__fond"><slot /></div>
+  )}
+</div>
