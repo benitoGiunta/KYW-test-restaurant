@@ -1,0 +1,127 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cadre from '../components/Cadre.astro';
+import Bandeau from '../components/Bandeau.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { adresseLigne, trouve, prix } from '../data';
+import salle from '../assets/photos/07-salle-bar-table-ronde.jpg';
+import tartare from '../assets/photos/08-plat-tartare-frites.jpg';
+import panorama from '../assets/photos/09-salle-panorama.jpg';
+import croquis from '../assets/photos/04-illustration-couverture-carte.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const classiques = [
+  { p: trouve('Croquette de crevettes grises'), note: 'en entrée ou en plat' },
+  { p: trouve('Boulets à la liégeoise'), note: 'maison, avec frites' },
+  { p: trouve('Vol-au-vent maison'), note: 'boulettes de veau, feuilleté' },
+  { p: trouve('Le Féliburger'), note: 'Black Angus, mozzarella filante' },
+  { p: trouve('Os à moelle'), note: 'persillade, focaccia grillée' },
+];
+---
+<Base titre="Le Félicien, une brasserie pour tous à Suarlée" description="Brasserie belge et française au Business Village Ecolys, à Suarlée (Namur) : croquettes, boulets à la liégeoise, vol-au-vent maison. Midi et soir, 7 jours sur 7." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre">
+    <Picture src={salle} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600, 2560]} sizes="100vw" alt="La salle du Félicien en journée : table ronde en bois, fauteuils cognac et long bar" class="scene__photo" loading="eager" fetchpriority="high" />
+    <Cadre encre="papier" class="scene__cadre">
+      <div class="scene__texte">
+        <Bandeau>Suarlée · Namur</Bandeau>
+        <h1 id="titre">Une brasserie pour tous, à&nbsp;Suarlée</h1>
+        <p class="scene__ligne">Au cœur du Business Village Ecolys, midi et soir, sept jours sur sept.</p>
+        <div class="scene__actions">
+          <Reserver />
+          <a class="lien" href={`${base}carte/`}>Lire la carte<Fleche /></a>
+        </div>
+        <p class="scene__adresse">{adresseLigne}</p>
+      </div>
+    </Cadre>
+  </section>
+
+  <section class="section classiques" aria-labelledby="t-classiques">
+    <div class="contenu classiques__grille">
+      <div>
+        <Bandeau>Les grands classiques</Bandeau>
+        <h2 id="t-classiques" class="titre-section">Ce qu'on vient manger au Félicien</h2>
+        <ol class="affiche">
+          {classiques.map(({ p, note }) => (
+            <li>
+              <span class="affiche__nom">{p.nom}</span>
+              <span class="affiche__note">{note}</span>
+              <span class="affiche__prix">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="classiques__frites">Et partout, des frites fraîches cuites à la graisse de bœuf.</p>
+        <a class="lien" href={`${base}carte/`}>Toute la carte d'automne<Fleche /></a>
+      </div>
+      <figure class="classiques__photo">
+        <Image src={tartare} widths={[480, 888, 1333]} sizes="(min-width: 900px) 40vw, 90vw" alt="Filet américain, frites et condiments sur une table en bois, verre de vin" />
+      </figure>
+    </div>
+  </section>
+
+  <figure class="bandeau-photo">
+    <Image src={panorama} widths={[800, 1600, 2560]} sizes="100vw" alt="Vue large de la salle avec son horloge murale et ses tables en fin de journée" />
+    <figcaption>La salle en fin de journée, sous l'horloge.</figcaption>
+  </figure>
+
+  <section class="section fond-lavis renouveau" aria-labelledby="t-renouveau">
+    <div class="contenu renouveau__grille">
+      <div class="renouveau__croquis" aria-hidden="true">
+        <Image src={croquis} widths={[800, 1600]} sizes="(min-width: 900px) 50vw, 100vw" alt="" />
+      </div>
+      <div>
+        <Bandeau>Business Village Ecolys</Bandeau>
+        <h2 id="t-renouveau" class="titre-section">Rouverte le 22 janvier 2026</h2>
+        <p class="chapeau">Une équipe nouvelle, une cuisine lisible et généreuse, et la même grande salle. La couverture de la carte dessine le lieu tel qu'il est : le bar, les tonneaux, le casier à bouteilles.</p>
+        <p style="margin-top:24px"><a class="lien" href={`${base}maison/`}>L'histoire de la maison<Fleche /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel fond-vert" aria-labelledby="t-appel">
+    <Cadre encre="papier">
+      <Bandeau class="bandeau--centre">Midi ou soir</Bandeau>
+      <h2 id="t-appel" style="color:var(--papier)">Une table ce midi ou ce soir&nbsp;?</h2>
+      <p style="color:var(--papier)">Réservation en ligne, confirmée par la brasserie.</p>
+      <Reserver class="bouton--clair" />
+    </Cadre>
+  </section>
+</Base>
+
+<style>
+  .scene { position: relative; height: calc(100svh - 75px); min-height: 620px; max-height: 1000px; color: var(--papier); overflow: clip; }
+  .scene :global(.scene__photo img), .scene :global(img.scene__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%; }
+  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 36 25 / .15) 0%, rgb(20 36 25 / .25) 40%, rgb(20 36 25 / .78) 100%); }
+  .scene :global(.scene__cadre) { position: absolute; inset: clamp(12px, 2vw, 28px); z-index: 1; display: flex; align-items: flex-end; }
+  .scene__texte { padding: clamp(8px, 2vw, 32px); max-width: 1120px; }
+  .scene h1 { font-size: clamp(50px, 8.4vw, 132px); margin: 18px 0 16px; text-shadow: 0 2px 24px rgb(0 0 0 / .35); }
+  .scene__ligne { font-size: clamp(15px, 1.3vw, 18px); max-width: 46ch; margin-bottom: 24px; }
+  .scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+  .scene__adresse { margin-top: 20px; font-size: 15px; opacity: .92; }
+  @media (max-width: 640px) {
+    .scene { height: calc(100svh - 104px); min-height: 600px; }
+    .scene :global(.scene__photo img), .scene :global(img.scene__photo) { object-position: 60% 50%; }
+  }
+
+  .classiques__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .affiche { list-style: none; margin: 0 0 28px; padding: 0; border-top: 3px solid var(--vert); }
+  .affiche li { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; padding: 18px 0 16px; border-bottom: 1px solid rgb(46 87 53 / .35); }
+  .affiche__nom { font: 400 clamp(30px, 4vw, 58px)/1.05 var(--affiche); }
+  .affiche__note { grid-column: 1; color: var(--doux); font-size: 15px; margin-top: 6px; }
+  .affiche__prix { grid-column: 2; grid-row: 1; align-self: center; font-weight: 700; font-size: clamp(17px, 1.6vw, 22px); color: var(--cognac); white-space: nowrap; }
+  .classiques__frites { margin-bottom: 20px; font-size: 17px; }
+  .classiques__photo { margin: 0; position: sticky; top: 110px; }
+  .classiques__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 62% 60%; }
+  @media (max-width: 900px) { .classiques__grille { grid-template-columns: 1fr; } .classiques__photo { position: static; } .classiques__photo :global(img) { aspect-ratio: 4 / 3; } }
+
+  .bandeau-photo { margin: 0; position: relative; }
+  .bandeau-photo :global(img) { width: 100%; aspect-ratio: 32 / 9; object-fit: cover; object-position: 30% 50%; }
+  .bandeau-photo figcaption { position: absolute; left: var(--marge); bottom: 18px; background: var(--papier); padding: 6px 12px; font-size: 15px; }
+  @media (max-width: 640px) { .bandeau-photo :global(img) { aspect-ratio: 4 / 3; object-position: 20% 50%; } }
+
+  .renouveau__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .renouveau__croquis { aspect-ratio: 5 / 4; overflow: hidden; mix-blend-mode: multiply; }
+  .renouveau__croquis :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  @media (max-width: 900px) { .renouveau__grille { grid-template-columns: 1fr; } }
+  :global(.bouton--clair) { background: var(--papier) !important; color: var(--vert) !important; }
+</style>

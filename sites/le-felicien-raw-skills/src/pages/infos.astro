@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cadre from '../components/Cadre.astro';
+import Bandeau from '../components/Bandeau.astro';
+import Reserver from '../components/Reserver.astro';
+import Externe from '../components/Externe.astro';
+import { adresse, adresseLigne, horaires, tel, telHref, email, emailEvenements, reseaux, geo } from '../data';
+import couverture from '../assets/photos/04-illustration-couverture-carte.jpg';
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=17/${geo.lat}/${geo.lon}`;
+const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne)}`;
+---
+<Base titre="Infos pratiques, Le Félicien à Suarlée" description="Horaires de la cuisine, adresse au Business Village Ecolys (Suarlée), téléphone, réservation en ligne et contact du Félicien." og="infos" page="infos">
+  <section class="tete">
+    <div class="tete__texte">
+      <Bandeau>Infos pratiques</Bandeau>
+      <h1>Avenue d'Ecolys, midi et soir</h1>
+      <p class="tete__adresse">{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</p>
+      <Reserver />
+    </div>
+    <figure class="tete__objet">
+      <Image src={couverture} widths={[533, 1066, 1600]} sizes="(min-width: 900px) 34vw, 80vw" alt="Couverture illustrée de la carte d'automne 2026 du Félicien : le logo, le dessin de la salle et du bar à l'encre verte, l'adresse avenue d'Ecolys" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="section fond-lavis" aria-labelledby="t-horaires">
+    <div class="contenu">
+      <Bandeau>Heures de cuisine</Bandeau>
+      <h2 id="t-horaires" class="titre-section">Deux services, tous les jours</h2>
+      <table class="horaires">
+        <caption class="sr">Horaires de la cuisine, par jour</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (<tr><th scope="row">{h.jour.charAt(0).toUpperCase() + h.jour.slice(1)}</th><td>{h.midi}</td><td class={h.soir.includes('22') ? 'tard' : ''}>{h.soir}</td></tr>))}
+        </tbody>
+      </table>
+      <p class="horaires__note">La veille d'un jour férié, le soir se prolonge jusqu'à 22 h. Pendant les ventes de la Salle de Ventes Rops, petite restauration de 14 h à 18 h.</p>
+    </div>
+  </section>
+
+  <section class="section telephone" aria-labelledby="t-tel">
+    <div class="contenu">
+      <Bandeau>Par téléphone</Bandeau>
+      <h2 id="t-tel" class="sr">Téléphone</h2>
+      <a class="telephone__numero" href={telHref}>{tel}</a>
+      <p class="chapeau">Ou réservez en ligne, à toute heure.</p>
+    </div>
+  </section>
+
+  <section class="section acces" aria-labelledby="t-acces">
+    <div class="contenu acces__grille">
+      <Cadre class="plan">
+        <div class="plan__fond" aria-hidden="true"></div>
+        <div class="plan__repere" aria-hidden="true"><span></span></div>
+        <p class="plan__lieu">Business Village Ecolys</p>
+        <p class="plan__coord">{geo.lat.toFixed(4).replace('.', ',')}° N · {geo.lon.toFixed(4).replace('.', ',')}° E</p>
+      </Cadre>
+      <div>
+        <Bandeau>Accès</Bandeau>
+        <h2 id="t-acces" class="titre-section">Dans le Business Village Ecolys</h2>
+        <p class="chapeau">{adresseLigne}</p>
+        <p class="acces__liens"><Externe class="lien" href={gmaps}>Itinéraire Google Maps</Externe><Externe class="lien" href={osm}>OpenStreetMap</Externe></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" aria-labelledby="t-contact">
+    <div class="contenu">
+      <Bandeau>Écrire</Bandeau>
+      <h2 id="t-contact" class="titre-section">Une question, un groupe, une candidature</h2>
+      <dl class="contact__liste">
+        <div><dt>Brasserie</dt><dd><a class="lien" href={`mailto:${email}`}>{email}</a></dd></div>
+        <div><dt>Banquets et réceptions</dt><dd><a class="lien" href={`mailto:${emailEvenements}`}>{emailEvenements}</a></dd></div>
+        <div><dt>Emplois</dt><dd><Externe class="lien" href={reseaux.autre!}>Page de recrutement</Externe></dd></div>
+        <div><dt>Réseaux</dt><dd><Externe class="lien" href={reseaux.instagram}>Instagram</Externe> <Externe class="lien" href={reseaux.facebook}>Facebook</Externe></dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { max-width: 1360px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--marge); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .tete h1 { font-size: clamp(46px, 7vw, 104px); margin: 18px 0 24px; max-width: 12ch; }
+  .tete__adresse { font-size: 18px; margin-bottom: 28px; }
+  .tete__objet { margin: 0; justify-self: end; width: min(100%, 480px); }
+  .tete__objet :global(img) { width: 100%; box-shadow: 0 18px 40px -22px rgb(31 58 39 / .45); }
+  @media (max-width: 900px) { .tete { grid-template-columns: 1fr; } .tete__objet { justify-self: center; width: min(100%, 340px); } }
+
+  .horaires { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 17px; border-top: 3px solid var(--vert); }
+  .horaires th, .horaires td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid rgb(46 87 53 / .3); }
+  .horaires thead th { font-size: 13px; letter-spacing: .24em; text-transform: uppercase; }
+  .horaires tbody th { font: 400 24px/1.1 var(--affiche); }
+  .horaires .tard { color: var(--cognac); font-weight: 700; }
+  .horaires__note { margin-top: 22px; max-width: 62ch; }
+
+  .telephone { text-align: center; }
+  .telephone .bandeau { justify-content: center; }
+  .telephone__numero { display: block; font: 400 clamp(52px, 11vw, 168px)/1 var(--affiche); text-decoration: none; margin: 24px 0 18px; white-space: nowrap; transition: letter-spacing .25s, color .25s; }
+  .telephone__numero:hover { color: var(--cognac); letter-spacing: 0.01em; }
+  .telephone .chapeau { margin: 0 auto; }
+
+  .acces { background: var(--vert) var(--grain); color: var(--papier); }
+  .acces .chapeau { color: var(--papier); }
+  .acces__grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .acces :global(.plan) { color: var(--papier); aspect-ratio: 4 / 3; overflow: visible; }
+  .acces :global(.plan .cadre__oeil) { background: var(--vert); }
+  .plan__fond { position: absolute; inset: 24px; background-image: linear-gradient(rgb(246 241 230 / .18) 1px, transparent 1px), linear-gradient(90deg, rgb(246 241 230 / .18) 1px, transparent 1px); background-size: 48px 48px; }
+  .plan__repere { position: absolute; left: 50%; top: 46%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 1.5px solid var(--papier); border-radius: 50%; }
+  .plan__repere span { position: absolute; inset: 18px; border-radius: 50%; background: var(--papier); }
+  .plan__lieu { position: absolute; left: 50%; top: calc(46% + 44px); transform: translateX(-50%); font: 400 clamp(22px, 2.4vw, 30px)/1.1 var(--affiche); white-space: nowrap; background: var(--vert); padding: 2px 10px; }
+  .plan__coord { position: absolute; left: 28px; bottom: 26px; font-size: 14px; background: var(--vert); padding: 2px 6px; }
+  .acces__liens { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 22px; }
+  @media (max-width: 900px) { .acces__grille { grid-template-columns: 1fr; } }
+
+  .contact__liste { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+  .contact__liste dt { font-size: 13px; letter-spacing: .24em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .contact__liste dd { margin: 0; overflow-wrap: anywhere; }
+  .contact__liste dd :global(a) { margin-right: 16px; }
+</style>
