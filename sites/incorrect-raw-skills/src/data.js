@@ -42,15 +42,15 @@ export const carte = d.carte.map((c) => ({
 export const nbLignes = carte.reduce((n, c) => n + c.plats.length, 0);
 export const plat = (n) => carte.flatMap((c) => c.plats).find((p) => p.nom.startsWith(n));
 
-// Horaires : plages de donnees.json, affichées avec la mention « à confirmer ».
+// Horaires : plages de donnees.json, sans étiquette (à vérifier : voir CORRECTION-1.md).
 const h = d.horaires;
 const jours = ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const plages = (j) => [...h[j].matchAll(/(\d\d:\d\d)-(\d\d:\d\d)/g)].map((m) => [m[1], m[2]]);
 const texte = (j) => plages(j).map(([a, b]) => `de ${Number(a.slice(0, 2))}${nbsp}h à ${Number(b.slice(0, 2))}${nbsp}h`).join(' et ');
 export const horairesPhrase = `Mardi ${texte('mardi')}. Du mercredi au samedi ${texte('mercredi')}. Fermé le dimanche et le lundi.`;
-export const horairesCourt = `Mar. ${texte('mardi')}. Mer. au sam. ${texte('mercredi')} (à confirmer).`;
+export const horairesCourt = `Mar. ${texte('mardi')}. Mer. au sam. ${texte('mercredi')}.`;
 export const horairesSchema = jours.flatMap((j, i) => plages(j).map(([opens, closes]) => ({
-  '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], opens, closes, description: 'À confirmer',
+  '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], opens, closes,
 })));
 
 // Faits de la maison (donnees.json : histoire, valeurs, specialites)
