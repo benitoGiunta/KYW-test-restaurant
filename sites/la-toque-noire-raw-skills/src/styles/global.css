@@ -1,4 +1,4 @@
-/* La Toque Noire · raw-skills · phase 1 : mise en page statique. Jetons issus de DESIGN.md. */
+/* La Toque Noire · raw-skills · phases 1 et 2 : mise en page, puis mouvement et états (fin de fichier). Jetons issus de DESIGN.md. */
 :root {
   --noir: #0E0D0C;
   --creme: #F6F2EA;
@@ -231,13 +231,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 @media (max-width: 640px) {
   :root { --entete: 64px; }
-  .entete { flex-wrap: wrap; gap: .25rem 1rem; padding-block: .4rem; }
+  .entete { gap: 1rem; padding-block: .4rem; }
   .entete__logo { width: 64px; }
-  .entete__nav { order: 3; width: 100%; margin: 0; }
-  .entete__nav ul { justify-content: space-between; }
-  .entete__cta { margin-left: auto; }
+  .entete__nav ul { gap: 1.1rem; }
+  .entete__nav a { font-size: .9375rem; }
+  .entete__cta { display: none; }
   .scene { display: block; min-height: auto; padding-top: 0; }
-  .scene__toque { position: relative; top: auto; right: auto; translate: none; width: 62vw; margin: 0 0 -10vw auto; }
+  .scene__toque { position: relative; top: auto; right: auto; translate: none; width: 56vw; margin: 0 0 .5rem auto; }
   .scene__titre { font-size: clamp(3.25rem, 15vw, 4.5rem); }
   .scene__titre em { -webkit-text-stroke: 1.5px var(--noir); }
   .scene__actions { margin-top: 1.5rem; }
@@ -248,6 +248,104 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .plan__repere svg { width: 44px; }
   .lisere { letter-spacing: .3em; }
 }
+
+
+/* =====================================================================
+   Phase 2 · mouvement signé (R10), états, barre mobile (R16)
+   Courbes et durées d'emil-design-eng : ease-out fort pour entrer, ease-in-out pour déplacer,
+   survols et pressions sous 300 ms. Tout est coupé sous prefers-reduced-motion (fin de fichier).
+   ===================================================================== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+[hidden] { display: none !important; }
+@property --trace { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+/* Liseré : les deux filets partent du mot (état de repos = tracé complet) */
+.lisere::before { transform-origin: right center; transform: scaleX(var(--trace)); }
+.lisere::after { transform-origin: left center; transform: scaleX(var(--trace)); }
+
+/* Logo d'en-tête et de pied : au survol, la toque se soulève (salut du chef) et rougit */
+.entete__logo path:first-child, .pied__logo path:first-child { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .25s var(--ease-out), fill .25s ease; }
+.entete__marque:hover .entete__logo path:first-child, .entete__marque:focus-visible .entete__logo path:first-child,
+.pied__logo:hover path:first-child, .pied__logo:focus-visible path:first-child { transform: translateY(-9%) rotate(-5deg); fill: var(--rouge-vif); }
+
+/* Pression des boutons */
+.bouton { transition: border-radius .25s ease, background-color .25s ease, scale .12s var(--ease-out); }
+.bouton:active { scale: .97; }
+
+/* Carte · index qui suit la lecture */
+.index__lien[aria-current] { border-color: var(--rouge-vif); color: var(--rouge); }
+
+/* Carte · interaction signature : la toque se pose sur l'ingrédient choisi */
+.filtre { padding: var(--section) var(--gouttiere) 0; }
+.filtre__titre { font: 700 .9375rem/1 var(--lecture); letter-spacing: .42em; text-transform: uppercase; }
+.filtre__choix { display: flex; flex-wrap: wrap; gap: 2.25rem .75rem; margin-top: 2.5rem; }
+.filtre__bouton { position: relative; display: inline-flex; align-items: baseline; gap: .5rem; min-height: 48px; padding: .8rem 1.2rem; border: 2px solid var(--noir); border-radius: 0; background: transparent; color: var(--noir); font: 700 1.0625rem/1 var(--lecture); cursor: pointer; transition: border-radius .25s var(--ease-out), translate .2s var(--ease-out), background-color .2s ease, color .2s ease; }
+.filtre__bouton small { font-size: .9375rem; font-weight: 400; }
+.filtre__bouton:hover { border-radius: 0 0 14px 0; translate: 0 -2px; }
+.filtre__bouton[aria-pressed='true'] { background: var(--noir); color: var(--creme); border-radius: 0 0 14px 0; }
+.filtre__toque { position: absolute; left: 50%; bottom: calc(100% - 4px); width: 46px; height: 28px; margin-left: -23px; color: var(--noir); opacity: 0; transform-origin: 50% 100%; pointer-events: none; }
+.filtre__bouton[aria-pressed='true'] .filtre__toque { opacity: 1; }
+.filtre__etat { min-height: 1.55em; margin-top: 1.25rem; font-size: 1rem; color: var(--encre-douce); }
+.filtre + .familles { padding-top: 2rem; }
+
+/* Barre d'action mobile (restaurant de commande et de livraison, R16) */
+.barre { display: none; }
+@media (max-width: 640px) {
+  .barre { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1.25rem; padding: .6rem var(--gouttiere) calc(.6rem + env(safe-area-inset-bottom)); background: var(--noir); color: var(--creme); view-transition-name: barre; transition: translate .3s var(--ease-out), visibility 0s linear 0s; }
+  .barre--repliee { translate: 0 110%; visibility: hidden; transition: translate .25s var(--ease-out), visibility 0s linear .25s; }
+  .barre__principal { flex: 1; justify-content: center; min-height: 48px; }
+  .barre__second { display: inline-flex; align-items: center; gap: .4em; min-height: 48px; color: var(--creme); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; transition: text-underline-offset .2s ease, color .2s ease; }
+  .barre__second:hover { color: var(--papier); text-underline-offset: .4em; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+/* Transition de page à élément partagé : le titre (h1) glisse d'une page à l'autre */
+.scene__titre, .h1-int { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+::view-transition-group(titre) { animation-duration: .55s; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(titre) { animation: vt-sort .16s ease-out both; }
+::view-transition-new(titre) { animation: vt-entre .32s var(--ease-out) .2s both; }
+::view-transition-old(root) { animation: vt-sort .2s ease-out both; }
+::view-transition-new(root) { animation: vt-entre .35s var(--ease-out) .15s both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+@keyframes monte { from { opacity: 0; transform: translateY(.18em); } }
+@keyframes monte-court { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pose { from { opacity: 0; transform: translateY(-16%) rotate(-7deg); } }
+@keyframes pose-toque { from { opacity: 0; transform: translateY(-12px) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes paraphe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes trace { from { --trace: 0; } to { --trace: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html { scroll-behavior: smooth; }
+
+  /* Séquence d'entrée : le liseré se trace, le titre monte, la toque se pose, le paraphe s'écrit */
+  .scene .lisere, .ouverture .lisere, .ouverture-plisse .lisere, .perdu .lisere { animation: trace .6s var(--ease-out) both; }
+  html:not(.vt) .scene__titre { animation: monte .7s var(--ease-out) both; }
+  .scene__toque { transform-origin: 60% 100%; animation: pose .9s var(--ease-out) .12s both; }
+  .ouverture-plisse__toque { transform-origin: 60% 100%; animation: pose .9s var(--ease-out) .25s both; }
+  .scene__chapeau { animation: monte-court .6s var(--ease-out) .25s both; }
+  .scene__actions { animation: monte-court .6s var(--ease-out) .35s both; }
+  .scene__paraphe, .ouverture__paraphe, .ouverture-plisse .paraphe { animation: paraphe .7s var(--ease-out) .4s both; }
+
+  /* Révélation au défilement : chaque liseré se trace en entrant, la toque du plan se pose */
+  @supports (animation-timeline: view()) {
+    main section:not(.scene, .perdu) .lisere, .pied .lisere { animation: trace linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .plan__repere svg { transform-origin: 50% 100%; animation: pose linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  }
+
+  /* La toque se pose sur le filtre choisi */
+  .filtre__bouton[aria-pressed='true'] .filtre__toque { animation: pose-toque .35s var(--ease-out) both; }
+
+  /* Familles de la carte : ouverture en hauteur réelle */
+  @supports selector(::details-content) {
+    .famille { interpolate-size: allow-keywords; }
+    .famille::details-content { block-size: 0; overflow-y: clip; transition: block-size .35s var(--ease-out), content-visibility .35s allow-discrete; }
+    .famille[open]::details-content { block-size: auto; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; scroll-behavior: auto !important; }
 }

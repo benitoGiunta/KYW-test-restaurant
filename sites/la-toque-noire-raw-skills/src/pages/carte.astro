@@ -4,7 +4,13 @@ import Lisere from '../components/Lisere.astro';
 import Paraphe from '../components/Paraphe.astro';
 import Fleche from '../components/Fleche.astro';
 import LienExterne from '../components/LienExterne.astro';
-import { carte, plat, euros, telHref, commande, nbLignes } from '../data.js';
+import paths from '../assets/logo-paths.json';
+import { carte, plat, euros, telHref, commande, nbLignes, slug } from '../data.js';
+// Interaction signature (R10, R11) : la toque se pose sur l'ingrédient choisi et la carte ne garde que ses lignes.
+const texte = (p) => slug(`${p.nom} ${p.description}`).replace(/-/g, ' ');
+const ingredients = [['truffe', 'Truffe', 'truff'], ['scampis', 'Scampis', 'scampi'], ['burrata', 'Burrata', 'burrat'], ['gorgonzola', 'Gorgonzola', 'gorgonzola'], ['ricotta', 'Ricotta', 'ricotta']]
+  .map(([id, label, cle]) => ({ id, label, cle, n: carte.flatMap((c) => c.plats).filter((p) => texte(p).includes(cle)).length }))
+  .filter((i) => i.n > 0);
 const vedette = plat('Noix de Saint-Jacques');
 const signatures = [plat('Tagliata di manzo au gorgonzola'), plat('Tortellini ricotta truffée'), plat('Scampis burrata')];
 ---
@@ -41,6 +47,18 @@ const signatures = [plat('Tagliata di manzo au gorgonzola'), plat('Tortellini ri
     </ul>
   </section>
 
+  <div class="filtre" data-filtre hidden>
+    <svg class="sr" aria-hidden="true" focusable="false"><symbol id="toque-filtre" viewBox="160 0 196 116"><path fill="currentColor" fill-rule="evenodd" d={paths.toque} /></symbol></svg>
+    <p class="filtre__titre" id="filtre-titre"><span class="lisere__mot">Une envie, un ingrédient</span></p>
+    <div class="filtre__choix" role="group" aria-labelledby="filtre-titre">
+      <button type="button" class="filtre__bouton" aria-pressed="true" data-mot=""><svg class="filtre__toque" aria-hidden="true" focusable="false"><use href="#toque-filtre" /></svg>Toute la carte <small>{nbLignes}</small></button>
+      {ingredients.map((i) => (
+        <button type="button" class="filtre__bouton" aria-pressed="false" data-mot={i.cle} data-label={i.label.toLowerCase()}><svg class="filtre__toque" aria-hidden="true" focusable="false"><use href="#toque-filtre" /></svg>{i.label} <small>{i.n}</small></button>
+      ))}
+    </div>
+    <p class="filtre__etat" aria-live="polite" data-etat></p>
+  </div>
+
   <div class="familles">
     {carte.map((c, i) => (
       <details class:list={['famille', { 'famille--vins': c.vins }]} id={c.id} open={i === 0}>
@@ -51,7 +69,7 @@ const signatures = [plat('Tagliata di manzo au gorgonzola'), plat('Tortellini ri
         </summary>
         <ul class="famille__plats">
           {c.plats.map((p) => (
-            <li class="ligne">
+            <li class="ligne" data-txt={texte(p)}>
               <span class="ligne__nom">{p.nom}</span>
               <span class="ligne__prix">{euros(p.prix)}</span>
               {p.description && <span class="ligne__desc">{p.description}</span>}
