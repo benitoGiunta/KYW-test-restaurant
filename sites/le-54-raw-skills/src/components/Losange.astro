@@ -1,0 +1,14 @@
+---
+// Composant R1 « losange-photo » : la photo est masquée par le losange du logo,
+// un second losange doré au trait, décalé, rappelle le cadre de l'enseigne.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; sizes: string; pos?: string; class?: string; eager?: boolean; cadre?: 'droite' | 'gauche' }
+const { src, alt, sizes, pos = '50% 50%', class: cls = '', eager = false, cadre = 'droite' } = Astro.props;
+const max = Math.round(src.width);
+const widths = [400, 640, 900, 1200, 1600, 2000, 2400].filter((w) => w < max).concat(max);
+---
+<figure class={`losange losange--${cadre} ${cls}`}>
+  <span class="losange__cadre" aria-hidden="true"></span>
+  <Picture class="losange__img" src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp" style={`object-position:${pos}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+</figure>
