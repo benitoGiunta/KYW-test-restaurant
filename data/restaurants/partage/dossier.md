@@ -7,7 +7,7 @@ Recherche du 01/11/2026. Fait non trouvé = `inconnu`, douteux = `(à confirmer)
 - Structure : one-page (hero plein écran du chef en cuisine, texte de présentation, galerie « En images », bloc adresse/fermetures/réservation) ; pages `/carte/`, `/bon-cadeau/`, `/politique-de-confidentialite`. Nav : Partage · Menus et Carte · Bon Cadeau · bouton « Réserver une table ».
 - Palette : noir, crème, or/ocre (#d99a1e environ, observé sur la nav active). Polices : sans-serif géométrique pour la nav, serif (Cormorant) sur les visuels de carte.
 - Carte : **5 images GIF** (lunch, carte, vins au verre, boissons, digestifs), aucun texte HTML. Transcrite dans `donnees.json`. Images dans `site-actuel/carte-images/`.
-- Réservation : bouton vers l'ancre `#reservation` (outil tiers non identifié). Téléphone cliquable.
+- Réservation : boutons « Réserver une table » ouvrant Zenchef (https://bookings.zenchef.com/results?rid=371394&pid=1001&fullscreen=1, HTML du site, 01/01/2027). Téléphone cliquable.
 - Points faibles : carte en images illisibles mobile, aucun horaire d'ouverture, bandeau cookies envahissant, pas d'e-mail ni d'avis. Points forts : photos récentes de qualité (janvier 2026), identité sobre, parkings et privatisation indiqués.
 
 ## Photos
@@ -38,7 +38,17 @@ Facebook (profile.php?id=61566994066332) et Instagram @restaurant_partage_namur 
 DH 19/11/2024 ; La Libre 31/05/2025 (« On a testé Partage ») ; Le Vif Weekend (date inconnue, page non lue) ; Le Fooding ; fiche Michelin (non consultée). Aucune récompense propre à Partage.
 
 ## Concurrence (Namur, même segment)
-Non recherchée faute de budget de réponses : à compléter (inconnu).
+Voisins proposés par la fiche Michelin de Partage (01/01/2027) :
+- L'Espièglerie : cuisine moderne, €€, centre de Namur (Bib Gourmand selon info-lux 2026, à confirmer).
+- Brasserie du Quai : cuisine traditionnelle, €€€ (Michelin).
+- La table du Royal Snail : cuisine moderne, €€€ (Michelin).
+
+## Compléments du 01/01/2027
+- Michelin : Partage est référencé (cuisine moderne, €€), aucune distinction relevée sur la fiche (guide.michelin.com).
+- Horaires : 12:00-14:00 et 19:00-21:00 selon Le Fooding, Pearl, Foodle (à confirmer, non publiés sur le site) ; le site ferme dimanche, lundi et mardi midi.
+- Téléphone à utiliser : 081 81 00 98 (site officiel, Pearl, Foodle).
+- Le Fooding (date inconnue) : décor sauge, blanc et noir ; lunch 34 € (le site affiche 38 €, qui fait foi) ; vente à emporter (à confirmer).
+- Avis : Naboo affiche 4,8 sur 65 (à confirmer) ; aucun extrait client trouvé.
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json`.

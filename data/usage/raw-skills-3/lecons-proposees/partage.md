@@ -1,0 +1,1 @@
+- 2027-01-01 recherche-client : le bouton « Réserver » d'un site Divi peut pointer une ancre alors que Zenchef est chargé au rendu : grep « bookings.zenchef.com » dans le page.html de capture-site.mjs avant de noter « outil non identifié ».
