@@ -37,6 +37,13 @@ if ('IntersectionObserver' in window && familles.length) {
     if (vus.length) marquer(vus[0].target.id);
   }, { rootMargin: '-25% 0px -65% 0px' });
   familles.forEach((f) => io.observe(f));
+  // Revenu en tête de page, l'index repart de son début.
+  const tete = document.querySelector('h1')?.closest('section');
+  if (tete) new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    liens.forEach((a) => a.classList.remove('est-courant'));
+    rayon.scrollTo({ left: 0 });
+  }, { threshold: 0.6 }).observe(tete);
 }
 
 // Filtre : ouvre les casiers qui contiennent le plat cherché, masque les autres.
