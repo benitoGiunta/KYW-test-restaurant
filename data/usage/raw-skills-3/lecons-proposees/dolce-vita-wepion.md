@@ -7,3 +7,4 @@
 - 2027-01-01 reviseur-site : avant d'appliquer une valeur chiffrée proposée par la revue, la confronter aux règles chiffrées de DESIGN.md (ici 5,6vw cassait « h1 >= 88 px à 1440 »).
 - 2027-01-01 relecteur-site : un héros à taille liée à la hauteur (svh) se mesure aussi à des fenêtres basses (1280×720, 901×600) et un filtre de carte se teste sur TOUS les liens d'ancre (index et tuiles du haut), pas seulement sur ceux que la correction cite.
 - 2027-01-01 · anti-slop (dolce-vita-wepion raw-skills) : quand DESIGN.md déclare un composant « libellé en capitales » comme signature, il sert aussi de surtitre générique ; le prompt devrait dire lesquels des deux l'emportent (ici : gardé au héros, pied et numéro, retiré ailleurs).
+- 01/01/2027 : en locale C, `grep -E 'fid[ée]lit'` ne trouve rien (é sur deux octets) et fait croire à tort à un texte sans source ; chercher avec `fid.{1,2}lit` avant de retirer une mention.
