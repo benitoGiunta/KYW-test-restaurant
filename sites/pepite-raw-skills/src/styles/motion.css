@@ -1,0 +1,104 @@
+/* Pépite · mouvement signé (R10), phase 2.
+   Entrée : la voûte s'ouvre. Révélation : les claveaux montent, les images sortent de leur arc, les niches se posent.
+   Signature : la lueur de bougie suit la main sous la voûte. Transition : la voûte de tête passe d'une page à l'autre.
+   Tout est coupé sous prefers-reduced-motion ; aucune boucle infinie ; le contenu reste visible sans JS ni animation. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+@property --lx { syntax: '<percentage>'; inherits: true; initial-value: 72%; }
+@property --ly { syntax: '<percentage>'; inherits: true; initial-value: 22%; }
+
+/* ---------- Survols : au moins deux propriétés, dont la forme (le cintre de la voûte) ---------- */
+.entete__logo img { transform-origin: 50% 80%; }
+.entete__logo:hover img, .entete__logo:focus-visible img { rotate: -3deg; scale: 1.05; }
+.entete__nav a { padding-inline: .55rem; margin-inline: -.55rem; border-radius: .3rem; }
+.entete__nav a:hover, .entete__nav a:focus-visible { color: var(--cuivre); background: var(--mortier); border-radius: 1.4rem 1.4rem .3rem .3rem; }
+.entete__cta:hover, .entete__cta:focus-visible { border-radius: .4rem .4rem 0 0; background: #74401f; }
+[data-page='accueil'] .entete__cta { background: transparent; color: var(--cuivre); box-shadow: inset 0 0 0 2px var(--cuivre); }
+[data-page='accueil'] .entete__cta:hover, [data-page='accueil'] .entete__cta:focus-visible { background: var(--cuivre); color: #fff8f0; }
+.bouton:hover, .bouton:focus-visible { border-radius: 1rem 1rem .25rem .25rem; background: #74401f; }
+.bouton--clair:hover, .bouton--clair:focus-visible { background: var(--lait); }
+.bouton:hover .fleche, .bouton:focus-visible .fleche, .entete__cta:hover .fleche, .lien:hover .fleche, .porte:hover .fleche { translate: .2rem -.05rem; }
+.lien:hover, .lien:focus-visible { color: var(--cuivre); text-underline-offset: .55em; text-decoration-thickness: 3px; }
+.sombre .lien:hover, .entree .lien:hover, .entree .lien:focus-visible { color: var(--cuivre-clair); }
+.pied__liens a { text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.pied__liens a:hover, .pied__liens a:focus-visible { color: var(--cuivre-clair); text-decoration-thickness: 3px; text-underline-offset: .5em; translate: 0 -2px; }
+.porte .voute { transition-property: border-radius; }
+.porte:hover .voute, .porte:focus-visible .voute { border-radius: 50% 50% 0 0 / 62% 62% 0 0; }
+.porte img { transform-origin: 50% 100%; }
+.porte:hover img, .porte:focus-visible img { scale: 1.04; }
+.porte:hover h3, .porte:focus-visible h3 { color: var(--cuivre); translate: .25rem 0; }
+.entree__tel:hover, .entree__tel:focus-visible { color: var(--cuivre-clair); translate: 0 -.25rem; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .18em; }
+.bouton:active, .entete__cta:active { scale: .97; }
+
+/* ---------- Lueur (signature) : halo de bougie posé sur la pierre, qui suit le pointeur ---------- */
+.scene, .lueur, .entree { position: relative; isolation: isolate; }
+.scene::after, .lueur::after, .entree::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle 24rem at var(--lx) var(--ly), rgb(214 146 95 / .36), rgb(214 146 95 / .1) 45%, transparent 72%);
+}
+.entree::after { border-radius: inherit; }
+.lueur > *, .entree > * { position: relative; z-index: 2; }
+.scene__texte { z-index: 2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  a, .bouton, .entete__cta, .entete__logo img, .porte img, .porte .voute, .fleche {
+    transition: color 200ms ease, background-color 200ms ease, border-radius 260ms var(--ease-out), translate 200ms var(--ease-out),
+      rotate 260ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 200ms ease, text-underline-offset 200ms ease, text-decoration-thickness 200ms ease;
+  }
+  .porte img { transition: scale 500ms var(--ease-out); }
+  .scene::after, .lueur::after, .entree::after { transition: --lx 700ms var(--ease-out), --ly 700ms var(--ease-out); }
+
+  /* ---------- Entrée : la voûte s'ouvre, puis le titre monte, puis l'action (accueil) ---------- */
+  .scene__voute { animation: voute-ouvre 1100ms var(--ease-out) both; }
+  .scene__voute img { animation: voute-recule 1400ms var(--ease-out) both; }
+  .scene h1 { animation: monte 800ms var(--ease-out) 260ms both; }
+  .scene__bas { animation: monte 600ms var(--ease-out) 520ms both; }
+  /* Pages intérieures : la voûte de tête s'ouvre, le titre la suit de près */
+  .ouverture .voute { animation: voute-ouvre 900ms var(--ease-out) both; }
+  .ouverture__texte { animation: monte 700ms var(--ease-out) 120ms both; }
+  .perdu h1 { animation: monte 700ms var(--ease-out) both; }
+
+  /* Arrivée par transition de page : pas de seconde entrée par-dessus la transition */
+  .vt .scene__voute, .vt .scene__voute img, .vt .scene h1, .vt .scene__bas, .vt .ouverture .voute, .vt .ouverture__texte { animation: none; }
+
+  /* ---------- Révélation au défilement : les claveaux montent comme un arc qu'on cintre ---------- */
+  @supports (animation-timeline: view()) {
+    /* La timeline est portée par la section (un pseudo-élément n'est pas un sujet fiable de view()). */
+    .claveau, .pied { view-timeline-name: --arc-section; }
+    .frise { view-timeline-name: --arc-frise; }
+    .claveau::before, .pied__arc { transform-origin: 50% 100%; animation: cintre linear both; animation-timeline: --arc-section; animation-range: entry 0% entry 35%; }
+    .section .voute:not(.scene__voute) { animation: sort-de-l-arc linear both; animation-timeline: view(); animation-range: entry 5% cover 40%; }
+    .casier .niche, .rayon .niche { animation: se-pose linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    .casier .niche:nth-child(2), .rayon .niche:nth-child(2) { animation-range: entry 8% entry 90%; }
+    .casier .niche:nth-child(3), .rayon .niche:nth-child(3) { animation-range: entry 18% entry 100%; }
+    .casier .niche:nth-child(n+4) { animation-range: entry 24% cover 30%; }
+    .frise::before { transform-origin: 50% 100%; animation: cintre linear both; animation-timeline: --arc-frise; animation-range: entry 10% entry 70%; }
+  }
+
+  /* ---------- Transition de page : la voûte de tête est l'élément partagé ---------- */
+  @view-transition { navigation: auto; }
+  .scene__voute, .ouverture .voute { view-transition-name: voute-tete; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(voute-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(voute-tete), ::view-transition-new(voute-tete) { height: 100%; object-fit: cover; animation-duration: 560ms; }
+  ::view-transition-old(root) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre 380ms var(--ease-out) 180ms both; }
+  ::view-transition-group(entete) { animation-duration: 0s; }
+}
+
+@keyframes voute-ouvre {
+  from { clip-path: inset(16% 24% 0 24% round 50% 50% 0 0 / 60% 60% 0 0); }
+  to { clip-path: inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0); }
+}
+@keyframes voute-recule { from { scale: 1.1; } to { scale: 1; } }
+@keyframes monte { from { opacity: 0; translate: 0 1.5rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes cintre { from { scale: 1 .15; } to { scale: 1 1; } }
+@keyframes sort-de-l-arc {
+  from { clip-path: inset(12% 10% 0 10% round 50% 50% 0 0 / 40% 40% 0 0); }
+  to { clip-path: inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0); }
+}
+@keyframes se-pose { from { translate: 0 2.5rem; } to { translate: 0 0; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; translate: 0 .75rem; } }
