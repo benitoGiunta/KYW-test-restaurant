@@ -22,11 +22,11 @@ Direction « l'affiche orange de l'enseigne » (DIRECTION.md), DESIGN.md (4 comp
   - 0 erreur console.
 - Build OK, `verifier-livraison.mjs` OK (R19/R21).
 
-## Reste (phase 3)
-- Captures complètes (agent « captures »), dont une capture image par image de la transition de page (R10) et les largeurs 768 / 1280 / 390 → 800 → 390 (R22).
-- CONTROLE.md : tableau R1 à R22 et relecture R20 ; contrastes réels ; lisibilité des noms chinois.
-- Mobile : vérifier sur capture le premier écran de malatang (h1 131-303, image à partir de 536) et de infos.
-- `pnpm index` non lancé (dist/index.html partagé entre agents parallèles) : à faire à la clôture.
+## Phase 3 (QA) : terminée
+CONTROLE.md et RAPPORT.md écrits, build et verifier-livraison OK.
+
+## Reste
+- `pnpm index`, commit et publication : à la clôture du restaurant (hors de cette passe).
 
 ## Décisions et hypothèses
 - La colonne de l'accueil dit « 楊國福 · Namur » : « 麻辣燙 » dans la partie latine de la colonne se rendait tassé (police de secours). 麻辣燙 reste dans le surtitre.
