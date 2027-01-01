@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Angle from '../components/Angle.astro';
+import Externe from '../components/Externe.astro';
+import { nom, commune, adresse, adresseComplete, telAffiche, telLien, email, facebook, maps, horaires, R } from '../data';
+import facade from '../assets/01-facade.jpg';
+const fmt = ['avif', 'webp'] as const;
+---
+<Base title={`Infos et réservation · ${nom}`} description={`${adresseComplete}. Réservation au ${telAffiche}. Jours et services d’ouverture de ${nom}.`} page="infos">
+  <section class="ouverture creme" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <Cartouche ton="creme" fil={`${R.adresse.cp} · ${commune}`}>
+        <h1 id="titre">Venir rue de Grand Bry</h1>
+      </Cartouche>
+      <p class="chapeau"><strong>{adresse}</strong>, {R.adresse.cp} {commune}. La villa au bout de l’allée gravillonnée.</p>
+    </div>
+    <div class="ouverture__image">
+      <Picture fallbackFormat="webp" src={facade} formats={fmt} widths={[480, 767, 1151]} sizes="(max-width: 899px) 100vw, 58vw" alt="Façade blanche du restaurant au toit de tuiles, allée gravillonnée et haies" class="photo" loading="eager" fetchpriority="high" style="object-position:38% 45%" />
+    </div>
+  </section>
+
+  <section class="section laque numero" aria-labelledby="t-num">
+    <h2 id="t-num" class="fil-courant" style="margin-bottom:32px">Réserver par téléphone</h2>
+    <Cartouche fil="Réservation">
+      <a class="numero__tel" href={telLien}>{telAffiche}</a>
+    </Cartouche>
+    <div class="numero__autres">
+      <a class="lien" href={`mailto:${email}`}>{email}</a>
+      {facebook && <Externe class="lien" href={facebook}>{nom} sur Facebook</Externe>}
+    </div>
+  </section>
+
+  <section class="section creme" aria-labelledby="t-jours">
+    <div class="grille-h">
+      <Angle n="01" label="Jours et services" />
+      <h2 id="t-jours" style="margin-bottom:.6em">Ouvert du mercredi au dimanche</h2>
+      <table>
+        <caption class="sr">Services par jour</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((j) => (
+            <tr>
+              <th scope="row">{j.jour}</th>
+              <td>{j.midi ? <span class="servi">Ouvert</span> : <span class="ferme">Fermé</span>}</td>
+              <td>{j.soir ? <span class="servi">Ouvert</span> : <span class="ferme">Fermé</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:20px">Heures de service précises au {telAffiche}.</p>
+    </div>
+  </section>
+
+  <section class="section fresque" aria-labelledby="t-acces">
+    <div class="acces">
+      <svg class="plan" viewBox="0 0 640 420" role="img" aria-labelledby="plan-t">
+        <title id="plan-t">Plan stylisé : {nom} au numéro 42 de la rue de Grand Bry, {commune}</title>
+        <rect width="640" height="420" fill="#121414" />
+        <path d="M-10 300 C 140 280, 260 250, 380 215 S 560 150, 650 120" stroke="#f4efe4" stroke-opacity=".9" stroke-width="22" fill="none" />
+        <path d="M-10 300 C 140 280, 260 250, 380 215 S 560 150, 650 120" stroke="#121414" stroke-width="1.5" stroke-dasharray="10 10" fill="none" />
+        <path d="M120 420 C 150 360, 170 320, 190 287" stroke="#f4efe4" stroke-opacity=".45" stroke-width="12" fill="none" />
+        <path d="M352 222 L 330 150" stroke="#c9a24a" stroke-width="1.5" stroke-dasharray="4 5" />
+        <g transform="rotate(-8 330 110)">
+          <rect x="262" y="62" width="136" height="96" fill="#121414" stroke="#c9a24a" stroke-width="1.5" />
+          <text x="330" y="100" text-anchor="middle" fill="#c9a24a" font-family="Josefin Sans, sans-serif" font-size="15" letter-spacing="3">DE VOUS</text>
+          <text x="330" y="124" text-anchor="middle" fill="#c9a24a" font-family="Josefin Sans, sans-serif" font-size="15" letter-spacing="3">À NOUS</text>
+        </g>
+        <circle cx="352" cy="222" r="7" fill="#c9a24a" />
+        <text x="470" y="215" fill="#f4efe4" font-family="Josefin Sans, sans-serif" font-size="15" letter-spacing="2.5" transform="rotate(-14 470 215)">RUE DE GRAND BRY</text>
+        <text x="32" y="392" fill="#d9d3c4" font-family="Josefin Sans, sans-serif" font-size="14" letter-spacing="2.5">{commune.toUpperCase()} · N° 42</text>
+      </svg>
+      <div>
+        <Angle n="02" label="Accès" />
+        <h2 id="t-acces" style="margin-bottom:.6em">Au 42, côté jardin</h2>
+        <p>{adresseComplete}.</p>
+        <p><Externe class="bouton bouton--trait" href={maps}>Itinéraire sur Google Maps</Externe></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel laque" aria-labelledby="t-resa">
+    <h2 id="t-resa">À bientôt à table</h2>
+    <p>Réservation par téléphone, du mercredi au dimanche.</p>
+    <a class="bouton bouton--plein" href={telLien}>Appeler le restaurant</a>
+  </section>
+</Base>

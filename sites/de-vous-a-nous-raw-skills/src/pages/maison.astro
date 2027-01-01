@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Angle from '../components/Angle.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, commune, chef, telLien } from '../data';
+import dressage from '../assets/04-chef-dressage-nb.jpg';
+import couverture from '../assets/19-menu-couverture.jpg';
+import fresque from '../assets/11-salle-fresque.jpg';
+import parquet from '../assets/13-salle-parquet-murs-sombres.jpg';
+import veranda from '../assets/14-salle-veranda-table-ronde.jpg';
+import terrasse from '../assets/15-terrasse-parasols-olivier.jpg';
+import vigne from '../assets/16-terrasse-tables-vigne.jpg';
+import fontaine from '../assets/17-terrasse-fontaine.jpg';
+const fmt = ['avif', 'webp'] as const;
+const espaces = [
+  { src: fresque, label: 'La salle', alt: 'Salle intérieure, grande fresque florale murale et tables en bois', pos: '30% 50%' },
+  { src: parquet, label: 'Parquet et lattes sombres', alt: 'Salle au parquet, mur sombre en lattes, tables dressées', pos: '50% 50%' },
+  { src: veranda, label: 'Près des stores', alt: 'Table ronde dressée près des stores, fauteuils bruns', pos: '45% 50%' },
+  { src: terrasse, label: 'La terrasse', alt: 'Terrasse pavée, parasols, olivier et tables dressées', pos: '35% 50%' },
+  { src: vigne, label: 'Sous la vigne', alt: 'Terrasse ombragée, tables en bois et vigne', pos: '50% 50%' },
+  { src: fontaine, label: 'Le bassin', alt: 'Coin de terrasse : chaise en bois, bassin de pierre et vigne', pos: '55% 50%' },
+];
+---
+<Base title={`La maison · ${nom}`} description={`${chef.nom}, chef-patron, installé à ${commune} depuis 2005. Produits frais de Rungis, salle à la fresque et terrasse.`} page="maison">
+  <section class="ouverture creme" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <Cartouche ton="creme" fil={`${chef.role} · ${chef.nom}`}>
+        <h1 id="titre">Une maison de chef depuis 2005</h1>
+      </Cartouche>
+      <p class="chapeau">{chef.nom} cuisine à {commune}, rue de Grand Bry, une cuisine française de produits frais.</p>
+    </div>
+    <div class="ouverture__image">
+      <Picture fallbackFormat="webp" src={dressage} formats={fmt} widths={[640, 960, 1400, 2000, 2400]} sizes="(max-width: 899px) 100vw, 58vw" alt="Main d’un cuisinier qui dresse une assiette creuse, en noir et blanc" class="photo" loading="eager" fetchpriority="high" style="object-position:55% 50%" />
+    </div>
+  </section>
+
+  <section class="section laque" aria-labelledby="t-dates">
+    <h2 id="t-dates" class="sr">Deux dates</h2>
+    <div class="dates">
+      <Cartouche fil="Fleurus">
+        <span class="date__an">2000</span>
+        <p style="margin:0">{chef.nom} sort diplômé de cuisine de l’Institut Notre-Dame, à Fleurus.</p>
+      </Cartouche>
+      <Cartouche fil={commune}>
+        <span class="date__an">2005</span>
+        <p style="margin:0">Il s’installe à {commune}, où il cuisine depuis.</p>
+      </Cartouche>
+    </div>
+  </section>
+
+  <section class="section creme" aria-labelledby="t-objet">
+    <div class="objet">
+      <Picture fallbackFormat="webp" src={couverture} formats={fmt} widths={[640, 1000, 1500]} sizes="(max-width: 899px) 100vw, 46vw" alt="Couverture noire du menu, cartouche doré « De Vous à Nous Restaurant »" class="photo" />
+      <div>
+        <Angle n="01" label="La carte noire" />
+        <h2 id="t-objet">Ce qui arrive, ce qui se sert</h2>
+        <p>Les produits frais sont livrés de Rungis-Paris. La carte change selon la disponibilité des marchandises ; seul le Menu Dégustation garde sa forme, en trois ou quatre temps.</p>
+        <a class="lien" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}carte/`}>Lire la carte du moment</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fresque" style="padding-inline:0" aria-labelledby="t-espaces">
+    <div class="enfilade__tete" style="padding-inline:var(--g)">
+      <div>
+        <Angle n="02" label="Salle, véranda, terrasse" />
+        <h2 id="t-espaces">Six coins où s’attabler</h2>
+      </div>
+      <p class="indice">Faites défiler les espaces</p>
+    </div>
+    <div class="enfilade" role="region" aria-label="Espaces du restaurant" tabindex="0">
+      {espaces.map((e) => (
+        <figure>
+          <Picture fallbackFormat="webp" src={e.src} formats={fmt} widths={[400, 640, 880]} sizes="(max-width: 760px) 80vw, 34vw" alt={e.alt} class="photo" style={`object-position:${e.pos}`} />
+          <figcaption class="fil-courant">{e.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="appel laque" aria-labelledby="t-resa">
+    <h2 id="t-resa">En salle ou en terrasse</h2>
+    <p>Réservation par téléphone.</p>
+    <a class="bouton bouton--plein" href={telLien}>Réserver une table<Fleche /></a>
+  </section>
+</Base>

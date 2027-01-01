@@ -1,0 +1,112 @@
+---
+import KywFooter from '@kyw/footer';
+import Fleche from '../components/Fleche.astro';
+import Externe from '../components/Externe.astro';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { R, nom, telAffiche, telLien, facebook, adresse, commune, email, horairesLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// R19 : liste de livraison bloquante, le build échoue si un élément manque.
+const racine = new URL('../../', import.meta.url);
+for (const f of ['public/og.png', 'public/favicon.svg', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/logo-or.webp',
+  'public/fonts/josefin-sans-var.woff2', 'public/fonts/newsreader-400.woff2', 'src/pages/404.astro']) {
+  if (!existsSync(fileURLToPath(new URL(f, racine)))) throw new Error(`Livraison incomplète (R19) : ${f} manque`);
+}
+if (!title || !description) throw new Error('Livraison incomplète (R19) : titre ou description manquant');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  url: new URL(b, Astro.site).href,
+  servesCuisine: 'Cuisine française',
+  telephone: telLien.replace('tel:', ''),
+  email,
+  address: { '@type': 'PostalAddress', streetAddress: adresse, postalCode: R.adresse.cp, addressLocality: commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  acceptsReservations: true,
+  sameAs: [facebook].filter(Boolean),
+  image: og,
+};
+const nav = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/josefin-sans-var.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/newsreader-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Le cartouche doré De Vous à Nous à côté d’une assiette de foie gras" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta name="theme-color" content="#121414" />
+  <style set:html={`@font-face{font-family:'Josefin Sans';src:url('${b}fonts/josefin-sans-var.woff2') format('woff2');font-weight:100 700;font-display:swap}@font-face{font-family:'Newsreader';src:url('${b}fonts/newsreader-400.woff2') format('woff2');font-weight:400;font-display:swap}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={b} aria-label={`${nom}, accueil`}>
+      <img src={`${b}logo-or.webp`} width="305" height="74" alt={`Restaurant ${nom}`} />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telLien}>Réserver<span class="entete__tel"> · {telAffiche}</span></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="pied__grille">
+      <div class="pied__marque">
+        <img src={`${b}logo-or.webp`} width="305" height="74" alt={`Restaurant ${nom}`} loading="lazy" />
+        <p class="fil-courant">Restaurant · {commune}</p>
+      </div>
+      <div>
+        <p class="pied__titre">Adresse</p>
+        <p>{adresse}<br />{R.adresse.cp} {commune}</p>
+      </div>
+      <div>
+        <p class="pied__titre">Service</p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div>
+        <p class="pied__titre">Réserver</p>
+        <p><a class="lien" href={telLien}>{telAffiche}</a><br /><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        {facebook && <p><Externe class="lien" href={facebook}>Facebook</Externe></p>}
+      </div>
+      <nav class="pied__nav" aria-label="Pages du pied">
+        <a class="lien" href={b}>Accueil</a>
+        {nav.map((n) => <a class="lien" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+</body>
+</html>

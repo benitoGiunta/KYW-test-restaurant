@@ -1,0 +1,92 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Angle from '../components/Angle.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, telLien, menu, carte } from '../data';
+import foieGras from '../assets/05-plat-foie-gras-fruits-rouges.jpg';
+import gibier from '../assets/09-plat-gibier-gaufre.jpg';
+import verres from '../assets/18-couvert-verres.jpg';
+const fmt = ['avif', 'webp'] as const;
+const [entrees, plats, desserts, bulles] = carte;
+const signatures = ['Foie gras de canard au torchon maison', 'Filet de biche'];
+const nav = [
+  { id: 'menu', label: 'Menu' }, { id: entrees.id, label: entrees.titre }, { id: plats.id, label: plats.titre },
+  { id: desserts.id, label: 'Desserts' }, { id: bulles.id, label: 'Bulles' },
+];
+---
+<Base title={`La carte · ${nom}`} description={`Menu Dégustation à ${menu.uneEntree} ou ${menu.deuxEntrees}, entrées, plats, desserts et bulles de ${nom}, avec leurs prix.`} page="carte">
+  <section class="ouverture laque" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <Cartouche fil="La carte du moment">
+        <h1 id="titre">La carte, au fil des arrivages</h1>
+      </Cartouche>
+      <p class="chapeau">Suggestions selon la disponibilité des marchandises, et un Menu Dégustation en trois ou quatre temps.</p>
+    </div>
+    <div class="ouverture__image">
+      <Picture fallbackFormat="webp" src={foieGras} formats={fmt} widths={[640, 960, 1400, 2000, 2400]} sizes="(max-width: 899px) 100vw, 58vw" alt="Foie gras poêlé, oignon et fruits rouges" class="photo" loading="eager" fetchpriority="high" style="object-position:42% 50%" />
+    </div>
+  </section>
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ol>{nav.map((n, i) => <li><a href={`#${n.id}`}><span class="angle"><span class="angle__n">{String(i + 1).padStart(2, '0')}</span><span>{n.label}</span></span></a></li>)}</ol>
+  </nav>
+
+  <section id="menu" class="section creme" aria-labelledby="t-menu" style="scroll-margin-top:140px">
+    <Cartouche ton="creme" class="vedette" fil="Vedette">
+      <div>
+        <h2 id="t-menu">Menu Dégustation</h2>
+        <p style="margin:.8em 0 0">{menu.temps.map((t) => t.choix.join(' ou ')).join(' · ')}.</p>
+        <p class="note" style="margin-top:.8em">Sélection de vins : {menu.vinsUne} (une entrée) ou {menu.vinsDeux} (deux entrées). Fromages en remplacement du dessert : {menu.fromages}.</p>
+      </div>
+      <div class="vedette__prix">
+        <div><span>Une entrée</span><strong>{menu.uneEntree}</strong></div>
+        <div><span>Deux entrées</span><strong>{menu.deuxEntrees}</strong></div>
+      </div>
+    </Cartouche>
+  </section>
+
+  <div class="section creme" style="padding-top:0">
+    {[entrees, plats, desserts].map((r, i) => (
+      <section id={r.id} class="rubrique" aria-labelledby={`t-${r.id}`}>
+        <div class="rubrique__tete">
+          <Angle n={String(i + 2).padStart(2, '0')} label={i === 2 ? 'Pour finir' : 'Suggestions'} />
+          <h2 id={`t-${r.id}`}>{r.titre}</h2>
+          {i === 2 && <p class="note">Compris dans le Menu Dégustation.</p>}
+          {i === 1 && <Picture fallbackFormat="webp" src={gibier} formats={fmt} widths={[480, 800, 1000]} sizes="(max-width: 899px) 90vw, 30vw" alt="Viande rouge, gaufre et chou de Bruxelles" class="photo" style="object-position:62% 50%" />}
+        </div>
+        <ul class="plats">
+          {r.plats.map((p) => (
+            <li class:list={['plat', { 'plat--signature': signatures.includes(p.nom) }]}>
+              <h3>{p.nom}</h3>
+              {p.prix && <span class="plat__prix">{p.prix}</span>}
+              {p.description && <p>{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section id={bulles.id} class="section laque" aria-labelledby="t-bulles" style="scroll-margin-top:140px">
+    <div class="ardoise">
+      <div>
+        <Angle n="05" label="À l’ardoise" />
+        <h2 id="t-bulles">{bulles.titre}</h2>
+        <ul class="plats" style="margin-top:32px">
+          {bulles.plats.map((p) => (
+            <li class="plat"><h3>{p.nom}</h3>{p.prix && <span class="plat__prix">{p.prix}</span>}{p.description && <p>{p.description}</p>}</li>
+          ))}
+        </ul>
+      </div>
+      <Picture fallbackFormat="webp" src={verres} formats={fmt} widths={[480, 767, 1151]} sizes="(max-width: 899px) 90vw, 36vw" alt="Verres, couverts et serviette bleue sur une table dressée" class="photo" />
+    </div>
+  </section>
+
+  <section class="appel creme" aria-labelledby="t-resa">
+    <h2 id="t-resa">Une envie sur cette carte ?</h2>
+    <p>La carte suit les arrivages. Réservation par téléphone.</p>
+    <a class="bouton bouton--plein" href={telLien}>Réserver une table<Fleche /></a>
+  </section>
+</Base>

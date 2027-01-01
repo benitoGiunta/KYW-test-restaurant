@@ -1,0 +1,2 @@
+2027-01-01 · recherche-client · de-vous-a-nous : zoomer sur les photos d'ardoise ou de menu (recadrage PIL) avant de les noter « illisibles » : elles peuvent contenir des prix réels.
+- 2027-01-01 (construction-1, raw-skills) : <Picture> d'astro:assets émet un repli JPEG (et l'original) qui fait échouer le contrôle R19 « images AVIF/WebP » ; poser fallbackFormat="webp" sur chaque Picture dès la phase 1.
