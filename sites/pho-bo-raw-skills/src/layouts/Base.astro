@@ -1,0 +1,108 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/21-logo.png';
+import Fleche from '../components/Fleche.astro';
+import Externe from '../components/Externe.astro';
+import { nom, baseline, adresse, adresseLigne, telephone, telHref, commandeUrl, horairesLigne, geo, horaires } from '../data/site';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; og: 'accueil' | 'carte' | 'la-boite' | 'infos'; page?: string }
+const { titre, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const titreComplet = page === 'accueil' ? `${nom} · street food vietnamienne à emporter, Namur` : `${titre} · ${nom}, Namur`;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: canonical,
+  servesCuisine: ['Vietnamienne', 'Thaïe'], telephone: '+32 81 40 06 28', priceRange: '3–20 €',
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horaires.filter((j) => !j.ferme).map((j) => ({
+    '@type': 'OpeningHoursSpecification', dayOfWeek: ({ lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday' } as Record<string, string>)[j.jour],
+    opens: (j as any).debut.replace(/\u00a0h\u00a0?/, ':').replace(/:$/, ':00').padStart(5, '0'), closes: (j as any).fin.replace(/\u00a0h\u00a0?/, ':').replace(/:$/, ':00').padStart(5, '0'),
+  })),
+  hasMenu: new URL(`${base}carte/`, Astro.site).href,
+};
+const liens = [
+  { href: base, label: 'Accueil', id: 'accueil' },
+  { href: `${base}carte/`, label: 'Carte', id: 'carte' },
+  { href: `${base}la-boite/`, label: 'La boîte', id: 'la-boite' },
+  { href: `${base}infos/`, label: 'Infos', id: 'infos' },
+];
+const fontes = `@font-face{font-family:'Anton';src:url('${base}fonts/anton-400.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Literata';src:url('${base}fonts/literata-400.woff2') format('woff2');font-weight:400;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#BE0D24" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/anton-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/literata-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="wrap">
+      <a class="entete__logo" href={base} aria-label={`${nom}, accueil`}>
+        <Image src={logo} alt="" widths={[150, 300]} sizes="150px" format="webp" loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Pages">
+        <div class="nav__liens">
+          {liens.map((l) => <a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a>)}
+        </div>
+        <Externe href={commandeUrl} class="bouton bouton--petit">Commander</Externe>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied f-kraft" aria-label={nom}>
+    <div class="wrap pied__grille">
+      <div>
+        <p class="pied__logo"><Image src={logo} alt={nom} widths={[160, 320]} sizes="160px" format="webp" /></p>
+        <p>{baseline}</p>
+      </div>
+      <div>
+        <h2>Rue du Président</h2>
+        <p>{adresseLigne}</p>
+        <p><a href={telHref}>{telephone}</a></p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div>
+        <h2>Emporter</h2>
+        <p>Commande en ligne, retrait sur place. Pas de livraison.</p>
+        <p><Externe href={commandeUrl} class="lien">Commander en ligne</Externe></p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>{liens.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>

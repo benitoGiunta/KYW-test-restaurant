@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Couvercle from '../components/Couvercle.astro';
+import Externe from '../components/Externe.astro';
+import { Image } from 'astro:assets';
+import rolls from '../assets/photos/17-categorie-rice-paper-roll.webp';
+import bobun from '../assets/photos/11-bobun-boeuf.png';
+import pates from '../assets/photos/16-categorie-pate-riz.png';
+import thai from '../assets/photos/14-categorie-thai.png';
+import loclac from '../assets/photos/08-loc-lac-riz-oeuf.png';
+import extra from '../assets/photos/20-categorie-extra.png';
+import { carte, prix, commandeUrl, nbPlats } from '../data/site';
+const photos: Record<string, { src: any; alt: string }> = {
+  maison: { src: loclac, alt: 'Loc-lac de bœuf, riz, œuf et crudités' },
+  bobun: { src: bobun, alt: 'Bobun au bœuf, vermicelles et crudités' },
+  pates: { src: pates, alt: 'Pâtes de riz sautées aux crevettes' },
+  thai: { src: thai, alt: 'Plat thaï au curry avec riz' },
+  extras: { src: extra, alt: 'Tempura de crevettes en panier, sauce' },
+};
+const lettre = (r: (typeof carte)[number]) => r.plats[0]?.code.replace(/\d.*$/, '') || 'B';
+---
+<Base titre="La carte" page="carte" og="carte" description={`La carte de Phở Bo à Namur : ${nbPlats} références à emporter, phở, bobun, rice paper rolls, pâtes de riz, spécialités thaïes et extras, avec leurs prix.`}>
+  <section class="ouverture f-creme trame ticket" aria-labelledby="h1">
+    <div class="wrap ouverture__grille">
+      <div>
+        <p class="meta">{nbPlats} références · à emporter</p>
+        <h1 id="h1">La carte, code par code</h1>
+        <p>Chaque plat porte un code : c'est lui qu'on note sur la boîte. Les versions végétariennes sont signalées.</p>
+      </div>
+      <Image src={rolls} alt="Rice paper rolls aux crevettes, coupés en deux" widths={[480, 720, 1024, 1536]} sizes="(max-width: 760px) 80vw, 40vw" format="webp" loading="eager" fetchpriority="high" class="ouverture__photo" />
+    </div>
+  </section>
+
+  <div class="bon wrap">
+    <nav class="index" aria-label="Rubriques de la carte">
+      <ol>
+        {carte.map((r) => <li><a href={`#${r.id}`}><span class="etiquette">{lettre(r)}</span><span>{r.titre}</span></a></li>)}
+      </ol>
+    </nav>
+    <div class="rubriques">
+      {carte.map((r, i) => (
+        <section id={r.id} class:list={['rubrique', { 'rubrique--vedette': i === 0, 'rubrique--photo': photos[r.id] }]} aria-labelledby={`t-${r.id}`}>
+          <header class="rubrique__tete">
+            <h2 id={`t-${r.id}`}>{r.titre}</h2>
+            {photos[r.id] && <Couvercle src={photos[r.id].src} alt={photos[r.id].alt} taille={240} sizes="(max-width: 760px) 34vw, 180px" class="rubrique__couvercle" />}
+          </header>
+          <ul class="plats">
+            {r.plats.map((p) => (
+              <li class="plat">
+                {p.code && <span class="etiquette plat__code">{p.code}</span>}
+                <span class="plat__nom">{p.nom}{p.veggie && <span class="plat__veg"> végétarien</span>}</span>
+                <span class="plat__prix">{prix(p.prix)}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="fin f-rouge section" aria-labelledby="h-fin">
+    <div class="wrap fin__grille">
+      <h2 id="h-fin" class="titre-section">Vos codes sont prêts ?</h2>
+      <div>
+        <p>Commande en ligne, retrait rue du Président. Pas de livraison pour le moment.</p>
+        <Externe href={commandeUrl} class="bouton bouton--creme">Commander en ligne</Externe>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem); }
+  .ouverture__grille { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
+  .ouverture h1 { font-size: clamp(3.2rem, 7.2vw, 7rem); color: var(--rouge); margin: .4rem 0 1rem; }
+  .ouverture__photo { width: 100%; max-width: 560px; justify-self: end; aspect-ratio: 1; object-fit: contain; object-position: 50% 50%; filter: var(--ombre); }
+  @media (max-width: 760px) { .ouverture__grille { grid-template-columns: 1fr; } .ouverture__photo { max-width: 72%; justify-self: center; margin-top: -1rem; } }
+
+  .bon { display: grid; grid-template-columns: 15rem 1fr; gap: clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2.5rem, 5vw, 4rem); align-items: start; }
+  .index { position: sticky; top: 5rem; }
+  .index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  .index a { display: flex; gap: .8rem; align-items: center; text-decoration: none; font: 400 1.0625rem/1.1 var(--affiche); letter-spacing: .03em; text-transform: uppercase; padding: .45rem 0; }
+  .index .etiquette { min-width: 2.2em; font-size: .95rem; }
+  .rubriques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .rubrique { break-inside: avoid; background: #fffaf2; padding: clamp(1.25rem, 2.5vw, 2rem); border-radius: 6px; box-shadow: 0 1px 0 rgb(43 27 16 / .12); scroll-margin-top: 6rem; }
+  .rubrique--vedette { grid-column: 1 / -1; background: var(--kraft) var(--trame); }
+  .rubrique--vedette .plat__nom { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+  .rubrique__tete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .rubrique h2 { font-size: clamp(2rem, 3.2vw, 3rem); }
+  .rubrique__couvercle { width: clamp(110px, 12vw, 160px); flex: none; margin: -2.5rem -1rem -.5rem 0; }
+  .plats { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .plat { display: grid; grid-template-columns: auto 1fr auto; column-gap: .9rem; align-items: baseline; padding-bottom: .9rem; background: linear-gradient(90deg, rgb(43 27 16 / .45) 50%, transparent 0) bottom / 8px 1px repeat-x; }
+  .plat:last-child { background: none; padding-bottom: 0; }
+  .plat__code { font-size: .9rem; min-width: 2.6em; }
+  .plat__nom { font: 400 1.3rem/1.15 var(--affiche); letter-spacing: .01em; }
+  .plat__veg { font: 400 .95rem/1 var(--lecture); font-style: italic; color: #2f6b2a; white-space: nowrap; }
+  .plat__prix { font-size: 1.0625rem; white-space: nowrap; }
+  .plat__desc { grid-column: 2 / -1; font-size: .95rem; line-height: 1.45; margin-top: .35rem; color: #4a3626; }
+  @media (max-width: 1100px) { .rubriques { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .bon { grid-template-columns: 1fr; padding-top: 0; }
+    .index { top: 7.2rem; z-index: 5; margin-inline: calc(-1 * var(--g)); padding: .5rem var(--g); background: rgb(246 239 227 / .97); border-bottom: 1px solid rgb(43 27 16 / .12); }
+    .index ol { display: flex; overflow-x: auto; gap: 1.1rem; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .index li { flex: none; }
+    .rubrique { scroll-margin-top: 11rem; }
+    .plat { grid-template-columns: 1fr auto; }
+    .plat__code { grid-column: 1 / -1; justify-self: start; margin-bottom: .35rem; }
+    .plat__desc { grid-column: 1 / -1; }
+  }
+  .fin__grille { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }
+  @media (max-width: 760px) { .fin__grille { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,1 @@
+- 2027-01-01 construction (pho-bo) : font.mjs ne télécharge que le sous-ensemble latin (pas le « ở » vietnamien) ; le paramètre text= de l'API css2 Google Fonts donne un woff2 sur mesure (Anton + Literata 400 : 41 Ko) qui couvre le français et le vietnamien du nom, sous la limite R19 de 60 Ko.
