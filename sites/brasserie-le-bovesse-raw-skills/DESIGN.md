@@ -159,7 +159,7 @@ Ratios du site : 1:1 (assiettes), 4:3 et 16:9 (espaces), 21:9 pour la seule band
 | R7 | Sans objet (photos de plats disponibles) ; aucun picto agrandi. |
 | R8 | Do : Zodiak / Switzer, contenu ≥ 15 px, 5 niveaux, prix jamais plus grands que le nom. |
 | R9 | Do : 3 fonds alternés (encre → nappe → rose → nappe → encre sur l'accueil), accent ambre unique, grain sur les noirs, changements dessinés par la Virgule. |
-| R10 | Phase 2 : entrée, révélation liée au plateau, interaction signature, transition à élément partagé (Cartouche / h1). Survols déjà à 2 propriétés (forme + couleur ou décalage). |
+| R10 | Entrée (accueil) : la Cartouche se lève (lead, 700 ms), l'assiette est posée sur le Plateau (rotation −12° → 0, sans fondu pour le LCP), chapeau et actions suivent. Révélation unique : chaque Plateau est posé (rotation −14°, 800 ms), les lignes du Rail glissent sur le plateau penché (décalages non uniformes 0/60/110/150/180 ms), le trait de la Virgule se trace. Signature : le Plateau s'équilibre sous le pointeur (rotateX/Y ±4,5°, pointeur fin seulement). Transition de page : la Cartouche du h1 est l'élément partagé `plaque` (560 ms, ease-in-out fort). Survols : 2 propriétés au moins (forme + couleur ou décalage) sur tous les liens. Tout coupé sous reduced motion ; aucune boucle. |
 | R11 | Do : 108 lignes → familles repliables, index collant (aussi en mobile), sélection illustrée en tête (plateau garni), suggestion du mois en vedette ; rubriques insécables ; « Prix sur place » inutile (tous les prix sont connus). |
 | R12 | Do : chaque prix de donnees.json sur la ligne de son plat (carte générée depuis donnees.json). |
 | R13 | Do : accueil = 5 assiettes nommées avec prix (rail). |
@@ -191,3 +191,8 @@ Ratios du site : 1:1 (assiettes), 4:3 et 16:9 (espaces), 21:9 pour la seule band
 | O12 Index de carte enrichi | écarté pour l'instant | l'index collant simple suffit ; le marqueur Plateau sur la rubrique ouverte tient lieu de repère. |
 
 Socle D : DESIGN.md linté par `npx @google/design.md lint` puis exporté en variables CSS (`css-vars`) ; Refero, web-typography et les skills d'Emil Kowalski non téléchargés en phase 1 (voir ETAT.md).
+
+## Mouvement (phase 2)
+
+Socle D : skills d'Emil Kowalski (`emilkowalski/skills` @ 3ee2f06 : emil-design-eng, improve-animations, choreograph, fix-layout-shift) copiées dans `~/.claude/skills/`. Appliqué : courbes `--ease-out` (0.23, 1, 0.32, 1) et `--ease-in-out` (0.77, 0, 0.175, 1) ; jamais `transition: all` ; pression `scale: .97` à 160 ms sur les boutons ; une seule entrée par conteneur (choreograph : plaque = lead, assiette = support, chapeau/actions = suite courte) ; décalages non uniformes ; propriétés de transform individuelles (`rotate`, `scale`, `translate`) pour la révélation, `transform` réservé à l'équilibre du plateau, pour qu'elles ne se contrarient pas ; l'assiette de tête ne fond pas (pas de retard de LCP, fix-layout-shift). Fichier : `src/styles/mouvement.css` ; scripts en fin de `Base.astro`.
+

@@ -2,6 +2,7 @@
 import KywFooter from '@kyw/footer';
 import { Image } from 'astro:assets';
 import '../styles/global.css';
+import '../styles/mouvement.css';
 import logo from '../assets/photos/00-logo.png';
 import Fleche from '../components/Fleche.astro';
 import Virgule from '../components/Virgule.astro';
@@ -59,6 +60,12 @@ const fontes = `@font-face{font-family:'Zodiak';src:url('${base}fonts/zodiak-700
   <link rel="preload" href={`${base}fonts/zodiak-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    // Mouvement (R10) : état de départ seulement si le visiteur accepte le mouvement et si la révélation peut se déclencher.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('motion');
+    // Arrivée par transition de page : la plaque partagée suffit, pas de seconde entrée.
+    addEventListener('pagereveal', (e) => { if (e.viewTransition) document.documentElement.classList.add('vt'); });
+  </script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
 </head>
 <body data-page={page}>
@@ -110,6 +117,26 @@ const fontes = `@font-face{font-family:'Zodiak';src:url('${base}fonts/zodiak-700
       const d = document.getElementById(a.getAttribute('href').slice(1));
       if (d && d.tagName === 'DETAILS') d.open = true;
     }));
+    // Révélation au défilement, une seule fois (plateaux, rail, virgules).
+    if (document.documentElement.classList.contains('motion')) {
+      const io = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        // Un plateau dans la rangée défilante de la carte (mobile) est servi avec sa rangée, même hors champ horizontal.
+        [e.target, ...e.target.querySelectorAll('.plateau')].forEach((el) => el.classList.add('servi'));
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+      document.querySelectorAll('.plateau:not(.scene__plateau):not(.service .plateau), .service, .rail, .virgule').forEach((el) => io.observe(el));
+      addEventListener('beforeprint', () => document.querySelectorAll('.plateau, .rail, .virgule').forEach((el) => el.classList.add('servi')));
+      // Interaction signature : le plateau s'équilibre sous le pointeur, comme sur la main du garçon.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.plateau').forEach((p) => {
+        p.addEventListener('pointermove', (e) => {
+          const r = p.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          p.style.transform = `perspective(60rem) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-6px)`;
+        });
+        p.addEventListener('pointerleave', () => { p.style.transform = ''; });
+      });
+    }
   </script>
 </body>
 </html>
