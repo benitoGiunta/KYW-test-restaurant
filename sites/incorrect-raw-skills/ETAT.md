@@ -40,3 +40,8 @@
 - Avis : citation anglaise de Yolann Sabaux (`lang="en"`), notes Google 4,8 (281) et Tripadvisor 4,7 (20), sélection HIP Gault&Millau.
 - Photos écartées : 04, 05 (150 px), 07 (logo incrusté). Aucune photo en héros deux fois (03 accueil, 02 carte, 01 maison, 11 infos en petit format entier).
 - Outils : O2, O5, O7, O10, O12 (raisons dans DESIGN.md).
+
+## Publication (agent publication, 01/01/2027)
+- REVUE-3 PUBLIABLE (aucun F0/F1). Build de contrôle OK, `scripts/index.mjs` relancé, commit 77a241aa4 poussé sur claude/laughing-wozniak-vxc1fo.
+- Vérification locale (port 4620, serveur arrêté) : kyw-footer présent, lien dans l'index : OK.
+- Reste : horaires à confirmer avec le restaurant (donnees.json « à confirmer ») avant mise en ligne réelle ; mise en ligne uniquement via la correction du restaurant.
