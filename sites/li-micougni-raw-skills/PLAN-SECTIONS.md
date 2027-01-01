@@ -9,7 +9,7 @@ Règle : la forme suit le contenu ; aucun motif trois fois de suite ; une scène
 | 2 | Les trois ardoises (R13, O7) | 3 plats + descriptions + prix | liste gravée en grand corps, conduite « trois traits » jusqu'au prix | crème |
 | 3 | Les braises | texte court + 3 grillades avec prix + photo `02` | photo/texte n° 1 (photo portrait à gauche, texte à droite) | crème → bord en arches |
 | 4 | À l'assiette | 3 photos de plats sans nom | bande de 3 assiettes en décalé (défilement horizontal en mobile) | brique |
-| 5 | Appel de page | phrase + horaires en une ligne + CTA vers infos | bandeau centré sur ardoise étroite | schiste |
+| 5 | Appel de page | phrase + CTA vers infos (horaires dans le pied seulement, R15) | bandeau centré sur ardoise étroite | schiste |
 
 ## Carte `/carte/`
 R11 : 53 lignes, entre 15 et 60 → grille régulière, rubriques insécables, index collant qui suit la lecture (O12).
@@ -35,7 +35,7 @@ R11 : 53 lignes, entre 15 et 60 → grille régulière, rubriques insécables, i
 ## Infos `/infos/`
 | # | Section | Forme | Motif | Fond |
 |---|---|---|---|---|
-| 1 | Ouverture | h1 « Rue des Brasseurs 110 » + horaires en phrase | titre + ardoise d'adresse dans l'arc gravé, lien plan (OSM) ★ bloc d'accès | crème |
+| 1 | Ouverture | h1 « Où et quand nous trouver » + horaires en phrase | titre + ardoise d'adresse dans l'arc gravé, lien plan (OSM) ★ bloc d'accès | crème |
 | 2 | Réserver | numéro en très grand (unique sur le site, R16), formulaire du site, e-mail | ardoise large | schiste |
 | 3 | La cour | terrasse 30 couverts, toute l'année, photo `06` | photo/texte n° 1 | crème |
 | 4 | Nous suivre | Instagram, Facebook | liens en ligne gravée | brique |
@@ -43,4 +43,4 @@ R11 : 53 lignes, entre 15 et 60 → grille régulière, rubriques insécables, i
 ## 404
 Arc gravé + « Cette ardoise est vide » + retour accueil et carte.
 
-Pied du restaurant (toutes pages) : adresse, horaires en une ligne, téléphone (corps normal), Réserver, réseaux, pages — puis pied KYW.
+Pied du restaurant : adresse, horaires en une ligne, téléphone, e-mail, pages, réseaux, puis pied KYW. Sur infos : nom, pages et réseaux seulement (R15).

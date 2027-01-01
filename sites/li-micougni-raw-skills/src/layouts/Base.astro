@@ -3,6 +3,7 @@ import { existsSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, telIntl, adresse, geo, email, reseaux, reservationUrl } from '../data';
@@ -44,6 +45,10 @@ const fontes = `
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');
+    // Une transition abandonnée par le navigateur (page cible sans opt-in, onglet masqué) ne doit pas lever d'erreur.
+    for (const t of ['pageswap', 'pagereveal']) addEventListener(t, (e) => { const v = e.viewTransition; if (v) for (const p of ['ready', 'finished', 'updateCallbackDone']) v[p]?.catch(() => {}); });</script>
   <title>{titre}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
@@ -73,7 +78,8 @@ const fontes = `
   <main id="contenu">
     <slot />
   </main>
-  <Pied />
+  <Pied page={page} />
   <KywFooter base={base} />
+  <script src="../scripts/motion.js"></script>
 </body>
 </html>
