@@ -1,0 +1,20 @@
+---
+// Composant « Nappe » : une photo (ou un contenu) posée comme la nappe blanche décalée sur la nappe bleue.
+import { Picture } from 'astro:assets';
+interface Props { src?: ImageMetadata; alt?: string; ratio?: string; position?: string; largeur?: number; tourne?: number; class?: string; prioritaire?: boolean; sizes?: string }
+const { src, alt = '', ratio = '4 / 3', position = '50% 50%', largeur = 533, tourne = 0, class: cls, prioritaire = false, sizes } = Astro.props;
+const larg = src ? Math.min(largeur, Math.round(src.width / 1.5)) : largeur;
+const widths = src ? [Math.round(larg / 2), larg, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i) : [];
+---
+<figure class:list={['nappe', cls]} style={`--tourne:${tourne}deg;--larg:${larg}px`}>
+  <div class="nappe__bleue" aria-hidden="true"></div>
+  <div class="nappe__blanche">
+    {src ? (
+      <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={widths} sizes={sizes || `(max-width: 700px) 86vw, ${larg}px`}
+        loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'}
+        style={`aspect-ratio:${ratio};object-position:${position}`} class="nappe__img" />
+    ) : <slot />}
+  </div>
+  <span class="serviette serviette--bleu nappe__serviette" aria-hidden="true"></span>
+  {Astro.slots.has('legende') && <figcaption><slot name="legende" /></figcaption>}
+</figure>

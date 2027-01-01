@@ -1,0 +1,1 @@
+- 2027-01-01 (raw-skills construction-1, le-myconos) : avec <Picture> d'astro:assets sur des sources .jpg, Astro copie aussi les JPEG originaux dans _astro/ et verifier-livraison.mjs échoue (images non AVIF/WebP) même avec fallbackFormat="webp" ; convertir les photos de src/assets/photos en .webp (PIL, qualité 92) avant le premier build.
