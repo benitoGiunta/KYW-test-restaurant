@@ -1,0 +1,88 @@
+/* INCORЯECT raw-skills — mouvement signé (R10), d'après emil-design-eng et choreograph.
+   Le concept : la lettre se retourne. Tout état « avant » vit sous html.motion (posé dans <head> avant le premier rendu,
+   seulement sans reduced motion) ou dans une @media no-preference : sans JS ni animation, tout est visible et à sa place. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Jambe du Я : coupe finale (identique à .photo--jambe) et coupe de départ (un mince biseau à gauche). */
+  --coupe-fin: polygon(0 0, 100% 0, 100% 100%, var(--jambe) 100%, 0 calc(100% - var(--jambe)));
+  --coupe-debut: polygon(0 0, 18% 0, 0 100%, 0 100%, 0 calc(100% - var(--jambe)));
+}
+
+/* ——— 1. Lettre retournée : transition de base (révélation au défilement + interaction signature) ——— */
+.retourne { transition: transform 700ms var(--ease-in-out), color 300ms ease; }
+html.motion :is(h2, .plaque) .retourne:not(.vu) { transform: scaleX(1); }
+
+/* ——— 2. Révélation des photos « jambe » : la diagonale balaie l'image, une seule fois ——— */
+.photo--jambe[data-revele] { transition: clip-path 900ms var(--ease-out); }
+html.motion .photo--jambe[data-revele]:not(.vu) { clip-path: var(--coupe-debut); }
+
+/* ——— 3. Séquence d'entrée (une fois par visite, coupée si la page arrive par une transition de vue) ——— */
+@keyframes entre-coupe { from { clip-path: polygon(0 0, 45% 0, 30% 100%, 0 100%, 0 calc(100% - var(--jambe))); } to { clip-path: var(--coupe-fin); } }
+@keyframes entre-monte { from { opacity: 0; transform: translateY(0.18em); } to { opacity: 1; transform: none; } }
+@keyframes entre-retourne { 0%, 35% { transform: scaleX(1); color: inherit; } 100% { transform: scaleX(-1); } }
+@keyframes entre-pose { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.vt) :is(.scene__photo, .ouverture__photo) .photo--jambe { animation: entre-coupe 1000ms var(--ease-out) both; }
+  html:not(.vt) :is(.scene__titre, .ouverture__texte) h1 { animation: entre-monte 650ms var(--ease-out) 120ms both; }
+  html:not(.vt) :is(.scene__titre, .ouverture__texte) h1 .retourne { animation: entre-retourne 900ms var(--ease-in-out) 380ms both; }
+  html:not(.vt) .scene__pied, html:not(.vt) .ouverture__texte > :not(h1) { animation: entre-pose 500ms var(--ease-out) 420ms both; }
+  html:not(.vt) .ouverture__texte > :not(h1) ~ :not(h1) { animation-delay: 500ms; }
+}
+
+/* ——— 4. Transition de page avec élément partagé : le titre de tête (550 ms) ——— */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+h1 { view-transition-name: titre; }
+.entete__marque { view-transition-name: marque; }
+::view-transition-group(titre) { animation-duration: 500ms; animation-timing-function: var(--ease-in-out); }
+/* Le titre garde sa taille réelle (pas d'étirement) et ne se lit jamais sur un autre texte :
+   l'ancien sort (0-150 ms), le nouveau entre presque posé (200-500 ms), la page arrive derrière lui (300-600 ms). */
+::view-transition-old(titre), ::view-transition-new(titre) { height: 100%; object-fit: none; object-position: left top; }
+::view-transition-old(titre) { animation: vt-sort 150ms ease-out both; }
+::view-transition-new(titre) { animation: vt-entre 300ms var(--ease-out) 200ms both; }
+::view-transition-old(root) { animation: vt-sort 200ms ease-out both; }
+::view-transition-new(root) { animation: vt-entre 300ms var(--ease-out) 300ms both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* ——— 5. Survols : au moins deux propriétés, dont une forme (tous les liens du restaurant ; pied KYW intact) ——— */
+.entete__nav a, .pied li a, .pied__grille p a, .index a, .frise a, .lien {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 260ms var(--ease-out), color 200ms ease, transform 200ms var(--ease-out);
+}
+.entete__nav a { text-decoration: none; }
+.entete__nav a[aria-current='page'] { background-size: 100% 2px; }
+.lien { text-decoration: none; background-size: 100% 1px; }
+.lien .fleche, .bouton .fleche, .lien-externe .fleche { transition: transform 220ms var(--ease-out); }
+.entete__marque { transition: transform 450ms var(--ease-in-out), color 200ms ease; }
+.pied .logo { transition: transform 450ms var(--ease-in-out), color 200ms ease; }
+.bouton { transition: clip-path 220ms var(--ease-out), background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 100%); }
+.appel__numero { display: inline-block; transition: transform 260ms var(--ease-out), color 200ms ease; transform-origin: 0 100%; }
+.index a .puce { transition: opacity 200ms ease, transform 220ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .entete__nav a:hover, .pied li a:hover, .pied__grille p a:hover, .frise a:hover, .lien:hover { background-size: 100% 2px; color: var(--ambre); }
+  .lien:hover { background-size: 100% 3px; }
+  .clair .lien:hover, .ambre .lien:hover, .clair .frise a:hover { color: var(--nuit); transform: translateX(0.2em); }
+  .lien:hover .fleche, .bouton:hover .fleche, .lien-externe:hover .fleche { transform: translate(0.15em, -0.15em); }
+  /* Interaction signature : survoler la marque la retourne en entier, le Я redevient un R. */
+  .entete__marque:hover, .pied__marque:hover .logo { transform: scaleX(-1); color: var(--ambre); }
+  /* Un titre survolé remet sa lettre à l'endroit. */
+  :is(h1, h2):hover .retourne { transform: scaleX(1); }
+  .bouton:hover { clip-path: polygon(0 0, 100% 0, 100% 100%, 0.9em 100%, 0 calc(100% - 0.9em)); background-color: var(--papier); color: var(--nuit); }
+  .ambre .bouton:hover, .bouton--nuit:hover { background-color: var(--ambre); color: var(--nuit); border-color: var(--nuit); }
+  .index a:hover { color: var(--nuit); background-size: 100% 2px; transform: translateX(0.25em); }
+  .index a:hover .puce { transform: translateX(0.15em) scaleX(-1); }
+  .appel__numero:hover { transform: skewX(-8deg); color: var(--ambre); }
+}
+/* Clavier : mêmes changements au focus visible. */
+.entete__nav a:focus-visible, .pied li a:focus-visible, .pied__grille p a:focus-visible, .frise a:focus-visible, .lien:focus-visible, .index a:focus-visible { background-size: 100% 2px; }
+.bouton:focus-visible { clip-path: none; }
+.bouton:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .retourne, .photo--jambe[data-revele] { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
