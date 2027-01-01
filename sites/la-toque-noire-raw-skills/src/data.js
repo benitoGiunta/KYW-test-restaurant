@@ -3,6 +3,9 @@
 import d from './donnees.json';
 
 const apos = (s) => s.replace(/'/g, '\u2019');
+// Fautes de la carte source corrigées à l’affichage (orthographe seulement).
+const fautes = [[/Grecco di tufo/g, 'Greco di Tufo'], [/de tufo\b/g, 'de Tufo'], [/\(sicile\)/g, '(Sicile)'], [/al café/g, 'al caffè'], [/Sambucca/g, 'Sambuca'], [/sambucca/g, 'sambuca'], [/Gambas poêlés/g, 'Gambas poêlées'], [/gambas entiers/g, 'gambas entières']];
+const corriger = (s) => fautes.reduce((t, [a, b]) => t.replace(a, b), s).replace(/([.!?] )(\p{Ll})/gu, (_, p, l) => p + l.toUpperCase());
 const propre = (s = '') => {
   let t = s.trim()
     .replace(/(\d)(scampis)/gi, '$1 $2')
@@ -11,12 +14,12 @@ const propre = (s = '') => {
     .replace(/buratta/g, 'burrata')
     .replace(/d œuf/g, 'd\'œuf')
     .replace(/\s{2,}/g, ' ');
-  t = apos(t);
+  t = apos(corriger(t));
   if (!t) return '';
   t = t[0].toUpperCase() + t.slice(1);
   return /[.!?]$/.test(t) ? t : t + '.';
 };
-const nomPropre = (s) => { const t = apos(s.trim()); return t[0].toUpperCase() + t.slice(1); };
+const nomPropre = (s) => { const t = apos(corriger(s.trim())); return t[0].toUpperCase() + t.slice(1); };
 export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const euros = (p) => `${p}\u00a0€`;
 
@@ -27,7 +30,6 @@ export const geo = d.geo;
 export const telAffiche = '081\u00a030\u00a087\u00a005';
 export const telHref = 'tel:' + d.telephone.replace(/\s/g, '');
 export const telInternational = d.telephone;
-export const reservationEnLigne = d.reservation.url;
 export const commande = d.site_actuel; // page de commande Takeaway du restaurant
 export const facebook = d.reseaux.facebook;
 export const avis = d.avis;
@@ -52,6 +54,7 @@ export const carte = d.carte.map((c) => ({
   titre: nomPropre(c.categorie),
   id: slug(c.categorie.replace(/^Nos |^Notre /, '')),
   vins: /vin/i.test(c.categorie),
+  unite: /vin/i.test(c.categorie) ? ['vin', 'vins'] : /café|digestif/i.test(c.categorie) ? ['boisson', 'boissons'] : ['plat', 'plats'],
   plats: c.plats.map((p) => ({ nom: nomPropre(p.nom), description: propre(p.description || ''), prix: p.prix })),
 }));
 export const nbLignes = carte.reduce((t, c) => t + c.plats.length, 0);
@@ -79,7 +82,7 @@ export const extraits = d.extraits_avis.map((a) => {
   const m = a.source.match(/^(.*?)\s*\((.*)\)$/);
   const date = a.date ? (([y, mo]) => `${mois[+mo - 1]} ${y}`)(a.date.split('-')) : null;
   return {
-    texte: apos(a.texte), plateforme: m ? m[1] : a.source, auteur: m ? m[2] : null, date,
+    texte: apos(a.texte), plateforme: (m ? m[1] : a.source).replace(/ via .*$/, ''), auteur: m ? m[2] : null, date,
     lang: /^Really|^Absolutely/.test(a.texte) ? 'en' : 'fr',
   };
 });

@@ -62,13 +62,19 @@ if (filtre) {
         if (garde) n++;
       });
       f.hidden = n === 0;
+      const total = f.querySelectorAll('.ligne').length;
+      const affiche = mot ? n : total;
+      f.querySelector('.famille__nb').textContent = `${affiche} ${affiche > 1 ? f.dataset.des : f.dataset.un}`;
       f.open = mot ? n > 0 : ouvertes[i];
       const lien = liens.get(f.id);
-      if (lien) lien.parentElement.hidden = n === 0;
+      if (lien) {
+        lien.parentElement.hidden = n === 0;
+        lien.querySelector('small').textContent = affiche;
+      }
       if (n) { lignes += n; nbFamilles++; }
     });
     etat.textContent = mot
-      ? `${lignes} ${lignes > 1 ? 'lignes' : 'ligne'} avec ${bouton.dataset.label}, dans ${nbFamilles} ${nbFamilles > 1 ? 'familles' : 'famille'}.`
+      ? `${lignes} ${lignes > 1 ? 'plats' : 'plat'} avec ${bouton.dataset.label}, dans ${nbFamilles} ${nbFamilles > 1 ? 'familles' : 'famille'}.`
       : '';
   };
   boutons.forEach((b) => b.addEventListener('click', () => appliquer(b)));

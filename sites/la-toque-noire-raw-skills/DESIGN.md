@@ -114,3 +114,5 @@ Stratégie R7 retenue : **système typographique fort** + logo vectorisé. Aucun
 | O9 Contraste d'échelle des titres | écarté | déjà porté par O1 ; éviter deux effets géants par page |
 | O10 Côte à côte | écarté | pas de photo |
 | O11 Une section par espace | écarté | aucun espace photographié |
+
+Révision 1 : les colonnes du pied ont un titre simple (sans liseré) ; le liseré reste aux sur-titres de section. Les assiettes et les bons ne sont plus numérotés.
