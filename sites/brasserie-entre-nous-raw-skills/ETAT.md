@@ -1,4 +1,4 @@
-# ETAT · brasserie-entre-nous-raw-skills · construction-2 (phase 2 sur 3), 01/01/2027
+# ETAT · brasserie-entre-nous-raw-skills · construction-3 (phase 3 sur 3), 01/01/2027
 
 ## Fait (phase 1)
 - `DIRECTION.md`, `DESIGN.md`, `PLAN-SECTIONS.md` ; objet directeur : la vignette de carte manuscrite (`carte-img/le-coin-du-boucher.png`).
@@ -18,10 +18,12 @@
 - Build OK (`scripts/q.sh brasserie-entre-nous-raw-skills-build node scripts/build-site.mjs sites/brasserie-entre-nous-raw-skills`) ; `verifier-livraison.mjs` : OK R19 ; 0 erreur console.
 - Contrôle ciblé : script `/tmp/claude-0/s/391675288253/scratchpad/ben-raw2-controle.mjs` (survols, h1, 390, tap, VT, reduced) et `ben-raw2-deborde.mjs` (largeurs) ; scratchpad non durable.
 
-## Reste (phase 3)
-- Contrôle C complet après les captures de l'agent « captures » : R3 (vides du premier écran 1440), R4 (h1 accueil 135 px, le plus gros ?), R5 naturalWidth, R8 contrastes, R9 fonds, R11 hauteur mobile de la carte, R20 relecture, R22 recadrages ; `CONTROLE.md`.
-- Vérifier à l'œil la transition accueil → carte image par image (captures à 120 et 320 ms lisibles : ancienne page en fondu, nouvelle page nette, pas de double texte).
-- `index aria-current` vide tant que la première rubrique n'atteint pas la bande centrale (normal en haut de page).
+## Fait (phase 3, QA)
+- Contrôle C : `CONTROLE.md` ; corrections et restes : `RAPPORT.md`. Build et `verifier-livraison.mjs` OK.
+- Piège : `columns` ne répartissait pas les listes « points de suite » (grille à la place) ; `pathLength` + tirets + `vector-effect` ne se combinent pas.
+
+## Reste
+- Rien de bloquant ; voir « Restes connus » dans `RAPPORT.md`.
 
 ## Décisions et hypothèses
 - Phase 1 : voir `DESIGN.md` et `DIRECTION.md` (aucune photo du lieu, R7 typographique + une photo d'illustration marquée ; adresse et horaires du site officiel ; Kalam plutôt que Caveat pour le poids).

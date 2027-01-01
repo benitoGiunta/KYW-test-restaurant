@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Génère favicon.svg, favicon.ico (PNG 32 encapsulé), apple-touch-icon.png et les og/*.jpg 1200×630 (R19).
 // Usage : node sites/brasserie-entre-nous-raw-skills/generer-visuels.mjs (depuis la racine du dépôt).
+import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,13 +17,21 @@ const ico = Buffer.alloc(22); ico.writeUInt16LE(0, 0); ico.writeUInt16LE(1, 2); 
 ico.writeUInt8(32, 6); ico.writeUInt8(32, 7); ico.writeUInt16LE(1, 10); ico.writeUInt16LE(32, 12); ico.writeUInt32LE(png32.length, 14); ico.writeUInt32LE(22, 18);
 writeFileSync(join(pub, 'favicon.ico'), Buffer.concat([ico, png32]));
 
-const pages = { accueil: 'Une brasserie entre nous, rue des Carmes', carte: 'La carte, écrite comme au comptoir', maison: 'Une brasserie de quartier, à Namur', infos: 'Rue des Carmes 83, du lundi au samedi' };
-const fond = await sharp('data/restaurants/brasserie-entre-nous/photos/hero-stock.jpg').resize(1200, 630, { fit: 'cover', position: 'bottom' }).modulate({ brightness: 0.55 }).toBuffer();
+const pages = { accueil: 'Une brasserie entre nous, rue des Carmes', carte: 'La carte de la maison', maison: 'Une brasserie belge, à Namur', infos: 'Venir, du lundi au samedi' };
+const fond = (await sharp('data/restaurants/brasserie-entre-nous/photos/hero-stock.jpg').resize(1200, 630, { fit: 'cover', position: 'bottom' }).modulate({ brightness: 0.55 }).jpeg({ quality: 90 }).toBuffer()).toString('base64');
+// Rendu par Chromium : librsvg (sharp) ignore la police embarquée et foreignObject (titres absents).
+const navigateur = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const page = await navigateur.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [id, titre] of Object.entries(pages)) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><style>@font-face{font-family:K;src:url(data:font/woff2;base64,${kalam})}</style>
-  <rect x="0" y="0" width="1200" height="96" fill="#3f3f3f"/><text x="60" y="66" font-family="K, cursive" font-weight="700" font-size="44" fill="#ff6a5c">Brasserie Entre Nous</text>
-  <text x="60" y="520" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="30" fill="#faf8f3">Rue des Carmes 83 · 5000 Namur</text>
-  <foreignObject x="60" y="180" width="1080" height="300"><div xmlns="http://www.w3.org/1999/xhtml" style="font:700 78px/1.05 K, cursive;color:#faf8f3">${titre}</div></foreignObject></svg>`;
-  await sharp(fond).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 82 }).toFile(join(pub, 'og', `${id}.jpg`));
+  await page.setContent(`<style>@font-face{font-family:K;src:url(data:font/woff2;base64,${kalam});font-weight:700}
+  body{margin:0;width:1200px;height:630px;background:url(data:image/jpeg;base64,${fond});color:#faf8f3;font:700 30px 'Arial Narrow',Arial,sans-serif}
+  div{position:absolute;left:60px;right:60px}</style>
+  <div style="left:0;right:0;top:0;padding:14px 60px;background:#3f3f3f;color:#ff6a5c;font:700 44px/1.5 K">Brasserie Entre Nous</div>
+  <div style="top:180px;font:700 78px/1.15 K">${titre}</div>
+  <div style="top:500px">Rue des Carmes 83 · 5000 Namur</div>
+  <div style="top:580px;text-align:right;font-size:20px">Photo d'illustration</div>`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(pub, 'og', `${id}.jpg`), type: 'jpeg', quality: 82 });
 }
+await navigateur.close();
 console.log('visuels : favicon.svg, favicon.ico, apple-touch-icon.png, og ×', Object.keys(pages).length);

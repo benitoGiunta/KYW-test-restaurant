@@ -119,7 +119,7 @@ Stratégie R7 (aucune photo réelle du lieu ni des plats) : **système typograph
 - R13 Do : l'accueil nomme au moins 3 plats avec prix (vignette du boucher).
 - R14 Do : aucun statut « ouvert maintenant » ; Tripadvisor (non confirmé) omis ; seule l'adresse et les horaires de donnees.json. Don't : « à confirmer », « source ».
 - R15 Do : horaires complets sur infos seulement (tableau, les jours diffèrent), une ligne dans le pied ; formats fr-BE (9 h 30, 13,50 €).
-- R16 Do : bouton principal rouge « Réserver par téléphone » ; numéro en très grand une seule fois (infos) ; en-tête collant au nom en texte HTML ; liens externes signalés ; plan stylisé sur infos ; pied complet au-dessus du pied KYW.
+- R16 Do : bouton principal rouge « Réserver par téléphone » ; numéro en très grand une seule fois (infos) ; en-tête collant au nom en texte HTML ; liens externes signalés ; adresse et lien Google Maps sur infos (plan dessiné retiré en révision 1 : tracé sans source) ; pied complet au-dessus du pied KYW.
 - R17 Do : héros mobile composé à part (object-position explicite), nom, image et bouton dans 390×844.
 - R18 Do : h1 des pages intérieures dans les 500 premiers pixels.
 - R19 Do : og 1200×630 composées, favicon, apple-touch-icon, canonical, JSON-LD Restaurant, 404 de marque, polices ≤ 60 Ko préchargées ; contrôle `verifier-livraison.mjs`.
@@ -161,3 +161,9 @@ Fichiers : `src/styles/mouvement.css`, `src/scripts/mouvement.js`, classe `html.
 Sans mouvement (choix) : en-tête et navigation (usage fréquent), vignettes elles-mêmes (une seule entrée par conteneur : ce sont leurs points qui s'écrivent), pied KYW (intact), horaires (lecture utilitaire).
 Survols : chaque lien change au moins deux propriétés dont une de forme (souligné qui pousse + couleur, rotation « feutre » du nom et du bouton Appeler, bouton qui se soulève avec ombre, flèche qui glisse, épaisseur et décalage du soulignement dans le pied du restaurant, rotation du numéro géant). Le lien de la page en cours (`aria-current`) garde son état actif et ne gagne que le soulèvement.
 Reduced motion : `@view-transition` et toutes les animations sont sous `prefers-reduced-motion: no-preference` ; la règle globale coupe transitions et animations ; `html.motion` n'est jamais posé : tout est écrit, le cercle de feutre apparaît sans tracé.
+
+## Révision 1 (01/01/2027)
+- Lignes signature (tartares, scampis) : trait de feutre continu sous le nom, plus de soulignement ondulé (lu comme une faute d'orthographe).
+- `/infos/` : plus de plan ni de coordonnées GPS (non confirmés) ; vignette « Sur place » à côté des horaires ; bloc adresse du pied masqué sur cette page.
+- `/maison/` : listes limitées aux tartares et aux pièces au poids ; accompagnements et une phrase « Sur place » (terrasse, événements privés ; la liste des services reste sur « Venir ») à la place des boulettes et scampis.
+- Téléphone : nom, points et prix sur une ligne tant qu'ils tiennent.

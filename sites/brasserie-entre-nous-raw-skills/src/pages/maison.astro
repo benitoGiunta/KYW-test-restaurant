@@ -4,24 +4,22 @@ import PointsDeSuite from '../components/PointsDeSuite.astro';
 import Souligne from '../components/Souligne.astro';
 import Reserver from '../components/Reserver.astro';
 import Fleche from '../components/Fleche.astro';
-import { nom, adresse, plats, rubrique } from '../data.js';
+import { nom, adresse, plats, accompagnements } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const tartares = plats((p) => /tartare|américain/i.test(p.nom));
 const pieces = plats((p) => /±/.test(p.nom));
-const boulettes = rubrique('brasserie').plats.filter((p) => /^Boulettes/.test(p.nom));
-const scampis = plats((p) => /^Scampis/.test(p.nom));
 const enLettres = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit'];
 ---
-<Base titre={`La maison · ${nom}, Namur`} description={`L'esprit de la ${nom} : une brasserie belge de quartier, ses tartares, ses pièces du boucher et ses boulettes.`} og="maison" page="maison">
+<Base titre={`La maison · ${nom}, Namur`} description={`Les tartares, les pièces au poids et les accompagnements de la ${nom}, à ${adresse.commune}.`} og="maison" page="maison">
   <section class="ouverture ouverture--maison" aria-labelledby="titre-maison">
-    <h1 id="titre-maison" class="affiche affiche--page">Une brasserie <Souligne>de quartier</Souligne>, à {adresse.commune}</h1>
-    <p class="chapeau">Une brasserie belge traditionnelle du centre historique : des viandes, des tartares, des scampis et des pâtes, à des prix de brasserie.</p>
+    <h1 id="titre-maison" class="affiche affiche--page">Une brasserie <span class="colle"><Souligne>belge</Souligne>,</span> <span class="insecable">à&nbsp;{adresse.commune}</span></h1>
+    <p class="chapeau">La brasserie du centre historique sert des viandes, des tartares, des scampis et des pâtes.</p>
   </section>
 
   <section class="decompte" aria-labelledby="titre-tartares">
     <p class="decompte__chiffre" aria-hidden="true">{tartares.length}</p>
     <div class="decompte__texte">
-      <h2 id="titre-tartares" class="titre">Le tartare, {enLettres[tartares.length] ?? tartares.length} façons</h2>
+      <h2 id="titre-tartares" class="titre">Le tartare en {enLettres[tartares.length] ?? tartares.length} façons</h2>
       <ul class="suite suite--clair">
         {tartares.map((p) => <PointsDeSuite libelle={p.nom} valeur={p.prix} />)}
       </ul>
@@ -33,24 +31,25 @@ const enLettres = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'se
     <ul class="pieces__liste">
       {pieces.map((p) => {
         const m = p.nom.match(/^(.*?)\s*\(±\s*(.+?)\)$/);
-        return <li class="etiquette"><span class="etiquette__poids">{m ? m[2] : ''}</span><span class="etiquette__nom">{m ? m[1] : p.nom}</span><span class="etiquette__prix">{p.prix}</span></li>;
+        return <li class="etiquette"><span class="etiquette__poids">{m ? `±\u00a0${m[2].replace(/^±\s*/, '')}` : ''}</span><span class="etiquette__nom">{m ? m[1] : p.nom}</span><span class="etiquette__prix">{p.prix}</span></li>;
       })}
     </ul>
   </section>
 
-  <section class="duo" aria-label="Boulettes et scampis">
-    <article class="vignette">
-      <h2 class="bandeau">Boulettes, {enLettres[boulettes.length]} sauces</h2>
-      <ul class="suite">{boulettes.map((p) => <PointsDeSuite libelle={p.nom.replace(/^Boulettes\s*/, '')} valeur={p.prix} />)}</ul>
-    </article>
-    <article class="vignette">
-      <h2 class="bandeau">Scampis, entrée ou plat</h2>
-      <ul class="suite">{scampis.map((p) => <PointsDeSuite libelle={p.nom} valeur={p.prix} detail={p.description} />)}</ul>
-    </article>
+  <section class="duo" aria-label="Sur place et accompagnements">
+    <div class="duo__texte">
+      <h2 class="titre">Avec les viandes</h2>
+      <p>Au choix : {accompagnements}.</p>
+    </div>
+    <div class="duo__texte">
+      <h2 class="titre">Sur place</h2>
+      <p>La brasserie a une terrasse et accueille les événements privés.</p>
+      <a class="lien lien--clair" href={`${base}infos/`}>Tous les services<Fleche /></a>
+    </div>
   </section>
 
   <section class="fin" aria-labelledby="titre-fin-maison">
-    <h2 id="titre-fin-maison" class="titre">Le reste est sur la carte</h2>
+    <h2 id="titre-fin-maison" class="titre">La carte complète</h2>
     <div class="fin__actions">
       <Reserver />
       <a class="lien" href={`${base}carte/`}>Lire la carte<Fleche /></a>

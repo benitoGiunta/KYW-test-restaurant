@@ -11,16 +11,17 @@
 /* R1 · cercle de feutre autour d'un prix (composant Points de suite) : invisible au repos. */
 .suite__valeur { position: relative; }
 .suite__cercle { position: absolute; left: -.55em; right: -.55em; top: -.38em; bottom: -.32em; width: calc(100% + 1.1em); height: calc(100% + .7em); max-width: none; color: var(--color-rouge); pointer-events: none; overflow: visible; }
-.suite__cercle path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+/* Tracé par découpe : les tirets SVG sont faussés par vector-effect (arcs visibles au repos). */
+.suite__cercle { clip-path: inset(-40% 115% -40% -15%); }
 .suite--clair .suite__cercle { color: var(--color-rouge-clair); }
 
 /* Interaction signature : survoler (souris) ou toucher (doigt, via JS) une ligne de la carte l'entoure au feutre,
    comme on coche son plat sur l'ardoise ; les points de suite passent au rouge. */
 [data-entourer] .suite__ligne .suite__points { transition: border-color .25s ease, opacity .25s ease; }
-[data-entourer] .suite__ligne.entoure .suite__cercle path { stroke-dashoffset: 0; }
+[data-entourer] .suite__ligne.entoure .suite__cercle { clip-path: inset(-40% -15% -40% -15%); }
 [data-entourer] .suite__ligne.entoure .suite__points { border-color: var(--color-rouge); opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  [data-entourer] .suite__ligne:hover .suite__cercle path { stroke-dashoffset: 0; }
+  [data-entourer] .suite__ligne:hover .suite__cercle { clip-path: inset(-40% -15% -40% -15%); }
   [data-entourer] .suite__ligne:hover .suite__points { border-color: var(--color-rouge); opacity: 1; }
 }
 
@@ -29,12 +30,12 @@
      pendant qu'il se pose, l'action suit ; la photo recule une seule fois. */
   @keyframes monte { from { opacity: 0; transform: translateY(var(--de, 16px)); } }
   @keyframes fondu { from { opacity: 0; } }
-  @keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+  @keyframes trace { from { clip-path: inset(-100% 103% -100% -3%); } to { clip-path: inset(-100% -3% -100% -3%); } }
   @keyframes recul { from { transform: scale(1.06); } }
   .scene__photo { animation: recul 1.6s var(--ease-out) both; }
   .scene__lieu { animation: fondu .45s ease-out both; }
   h1.affiche { animation: monte .6s var(--ease-out) .06s both; }
-  h1 .souligne__trait path { stroke-dasharray: 1 1.1; animation: trace .75s var(--ease-out) .42s both; }
+  h1 .souligne__trait { animation: trace .75s var(--ease-out) .42s both; }
   .scene__action, .ouverture .chapeau { --de: 8px; animation: monte .5s var(--ease-out) .18s both; }
   .scene__credit { animation: fondu .4s ease-out .5s both; }
   /* Arrivée par la transition de page : le titre est déjà porté par l'élément partagé. */
@@ -49,10 +50,10 @@
   .motion .sauces__liste:not(.est-vue) li { opacity: 0; translate: 0 12px; }
 
   /* Le cercle de feutre se trace (et s'efface plus vite : une sortie est plus courte qu'une entrée). */
-  .suite__cercle path { transition: stroke-dashoffset .2s ease-out; }
-  [data-entourer] .suite__ligne.entoure .suite__cercle path { transition-duration: .45s; }
+  .suite__cercle { transition: clip-path .2s ease-out; }
+  [data-entourer] .suite__ligne.entoure .suite__cercle { transition-duration: .45s; }
   @media (hover: hover) and (pointer: fine) {
-    [data-entourer] .suite__ligne:hover .suite__cercle path { transition-duration: .45s; }
+    [data-entourer] .suite__ligne:hover .suite__cercle { transition-duration: .45s; }
   }
 
   /* 4 · Transition de page à élément partagé : le titre manuscrit vole d'une page à l'autre (550 ms). L'ancien titre
@@ -64,7 +65,7 @@
   ::view-transition-old(titre-page) { animation: vt-sort .2s ease-out both; }
   ::view-transition-new(titre-page) { animation: vt-entre .3s ease-out .25s both; }
   ::view-transition-old(root) { animation: vt-sort .22s ease-out both; }
-  ::view-transition-new(root) { animation: vt-entre .33s var(--ease-out) .17s both; }
+  ::view-transition-new(root) { animation: vt-entre .33s var(--ease-out) .22s both; }
   @keyframes vt-sort { to { opacity: 0; } }
   @keyframes vt-entre { from { opacity: 0; } }
 }

@@ -73,3 +73,11 @@ export const horairesLd = horaires.filter((h) => h.texte).map((h) => {
 const sauces = plat('sauces maison');
 export const saucesListe = sauces.description.split(',').map((s) => s.trim());
 export const saucesPrix = sauces.prix;
+
+// Source : data/restaurants/brasserie-entre-nous/dossier.md (« Offre et carte », « Pratique », relevés sur le site du restaurant).
+export const accompagnements = 'frites, croquettes, pomme au four, pâtes ou gratin dauphinois';
+export const services = [
+  ['Terrasse', 'oui'], ['Climatisation', 'oui'], ['Coin fumeurs', 'oui'], ['Plats à emporter', 'oui'],
+  ['Événements privés', 'oui'], ['Animaux', 'acceptés'], ['Espèces et sans contact', 'acceptés'],
+  ['Visa, MasterCard, Maestro, débit', 'acceptées'], ['Ticket Restaurant', 'accepté'],
+];
