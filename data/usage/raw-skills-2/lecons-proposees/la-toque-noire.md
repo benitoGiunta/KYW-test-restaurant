@@ -1,0 +1,1 @@
+- 2027-01-01 recherche-client : un site DISH/eatbu porte les horaires officiels en JSON-LD (OpeningHoursSpecification) à lire avant les agrégateurs ; ses images cdn.website.dish.co peuvent répondre 404 (NoSuchKey).

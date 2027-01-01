@@ -7,6 +7,7 @@
 - Carte : 66 lignes en texte HTML, extraites dans `site-actuel/carte.json` et `donnees.json`.
 
 ## Photos
+- Les visuels de latoquenoire.eatbu.com (« IMG-1096 ») renvoient 404 sur le serveur DISH (01/01/2027) ; seule une vignette du logo de 150x100 répond.
 - Aucune photo du restaurant récupérable (Facebook/Instagram non tentés au-delà d'une recherche, inaccessibles sans connexion). Logo PNG 465x320 (Takeaway). Le hero (1600x360) est une photo de banque d'images de la plateforme : à écarter. Les agents de production utiliseront des photos libres marquées placeholder.
 
 ## Identité
@@ -96,7 +97,9 @@
 ## Pratique
 - Adresse : Chaussée de Nivelles 338, 5020 Namur (Temploux) (site, eatbu.com).
 - Téléphone : +32 81 30 87 05 (eatbu.com, Restaurant Guru, Wanderlog). E-mail : inconnu (celui d'eatbu appartient à un tiers).
-- Horaires : lun-ven 12:00-14:30 et 18:30-22:00, sam 18:30-22:00, dim fermé (Restaurant Guru, Wanderlog) ; le site Takeaway indique 18:30-22:00 lun-sam, dim fermé : à confirmer.
+- Horaires : lun-ven 12:00-14:30 et 18:30-22:30, sam 18:30-22:30, dim fermé (données structurées de latoquenoire.eatbu.com, relevé le 01/01/2027). Restaurant Guru et Wanderlog donnent 22:00 ; Takeaway 18:30-22:00 lun-sam (commande) : à confirmer.
+- GPS : 50.4865501, 4.7570505 (Nominatim/OpenStreetMap, 01/01/2027).
+- « Notre philosophie ici pas de pizza à la carte mais une cuisine italienne du sud de l’Italie » ; « Notre carte évolue au fil des saisons » (eatbu.com).
 - Réservation : par téléphone (eatbu.com) ; commande en ligne livraison/emporter Takeaway.com. Privatisation, parking : inconnu.
 - Prix moyen : 30 à 70 € par personne (Restaurant Guru).
 
@@ -111,14 +114,15 @@
 - inconnu.
 
 ## Concurrence
-- Non investiguée (budget sobriété) : inconnu.
+- La Villa Clara, Temploux : italien, pizza, français (en.resto.be, à confirmer).
+- San Marino, Namur : italien (WebSearch 01/01/2027, à confirmer).
+- Sapori d’Italia, Namur : italien (WebSearch 01/01/2027, à confirmer).
 
 ## Ce qui manque
 - Photos du restaurant et des plats (aucune récupérable : hero Takeaway = banque d'images)
 - Histoire, chef, équipe, couverts, ambiance (voûtes et ornements éclectiques selon Wanderlog, à confirmer)
-- Coordonnées GPS
 - E-mail (celui d'eatbu.com appartient à un tiers, non repris)
-- Horaires du midi à confirmer : site Takeaway indique 18:30-22:00 lun-sam, agrégateurs ajoutent 12:00-14:30 lun-ven
+- Heure de fermeture à confirmer (22:30 eatbu, 22:00 agrégateurs)
 - Instagram, abonnés Facebook, presse, récompenses, fournisseurs
 - Menus du jour/formules : inconnu
 
@@ -134,4 +138,4 @@
 9. Les desserts maison comprennent le tiramisu et la mousse au chocolat au lait.
 10. Le restaurant affiche 4,3/5 sur Google pour près de 300 avis (Restaurant Guru) ; fermé le dimanche.
 
-Trous à combler avec données fictives marquées : photos, histoire, équipe, horaires du midi, e-mail, GPS, menus/formules.
+Trous à combler avec données fictives marquées : photos, histoire, équipe, e-mail, menus/formules.
