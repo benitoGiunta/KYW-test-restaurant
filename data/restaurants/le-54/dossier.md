@@ -36,7 +36,16 @@
 - Gault&Millau Belgique : 13/20 sur la fiche officielle, 13,5/20 sur le site du restaurant et resto.be (à confirmer). Autres presse et récompenses : inconnu.
 
 ## Concurrence
-- Non vérifiée sur place (hypothèses à confirmer) : Les Sens du Goût (Namur, 3,8 km, resto.be) ; les deux autres : inconnu.
+- Le Beau Rivage by Curtis, rue du Rivage 8, Dave : chef Curtis Maquet, cuisine française moderne, 1 étoile (guide.michelin.com via WebSearch, 2027-01-01 ; G&M 14/20, à confirmer).
+- Carré d'Herbes, Wépion : français, gastronomique et saisonnier, G&M 14/20 (extrait WebSearch, 2027-01-01, à confirmer).
+- Les Sens du Goût, Namur, à 3,8 km (resto.be, à confirmer).
+
+## Vérification du 2027-01-01
+- Carte, prix et horaires de /lacarte et /contact relus : conformes à donnees.json. La page /reservations est toujours vide.
+- resto.be : 9,2/10 sur 251 avis et G&M 13,5/20 confirmés ; avis critique relevé par WebSearch (paraphrase) : plats arrivant souvent tièdes.
+- Un agrégateur (lacarte.menu) affiche 4,5/5 sur 2203 avis sans source : non repris.
+- Horaires du lundi, notes Google/TripAdvisor : toujours introuvables.
+- Photo 15 (caviar d'une marque tierce) : à ne pas utiliser.
 
 ## Ce qui manque
 Voir `manques` dans donnees.json.

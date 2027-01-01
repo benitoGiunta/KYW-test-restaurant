@@ -29,7 +29,7 @@ export const services = [
     ou: 'Et/ou crevettes nobashi en raviole au curry et juste raidie, crème de dashi.',
     prix: null,
   },
-  { nom: 'Bœuf wagyu A5', description: 'Véritable bœuf wagyu A5 (100 g), sel au charbon.', ou: null, prix: 'supplément 40 €' },
+  { nom: 'Bœuf wagyu A5', description: '100 g, sel au charbon.', ou: null, prix: 'supplément 40 €' },
   {
     nom: 'Cochon de lait ou zarzuela',
     description: 'Cochon de lait légèrement saumuré, garniture estivale, pimentos, pommes de terre confites à l’huile d’olive.',
@@ -56,7 +56,7 @@ export const jours = [
   { jour: 'Dimanche', midi: true, soir: true, note: null },
 ];
 export const dernieresCommandes = 'Dernières commandes à 13 h le midi et à 20 h le soir';
-export const horairesLigne = 'Fermé mardi, mercredi et samedi midi · dernières commandes 13 h et 20 h';
+export const horairesLigne = 'Fermé le mardi et le mercredi toute la journée, et le samedi midi · dernières commandes 13 h et 20 h';
 
 export const avis = { note: '9,2/10', nombre: 251, site: 'resto.be' };
 export const citations = [

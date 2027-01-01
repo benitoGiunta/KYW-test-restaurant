@@ -56,7 +56,7 @@ Bouton principal : fond or, texte encre (contraste 7,4:1). Trois fonds de sectio
 | **Touche** (`Touche.astro`) | bandeau de pinceau bleu ardoise, bords irréguliers en SVG + grain feTurbulence, qui passe derrière un titre | accueil, carte, maison, infos |
 | **Filet losange** (`.filet`) | trait doré horizontal portant un petit losange au centre ; sépare menus, services, horaires | toutes |
 | **Bord en pointe** (`.pointe`) | bas de section découpé en pointe de losange (clip-path) : transitions dessinées sans filet | accueil, carte, maison, infos |
-| **Repère de service** (`.repere`) | petit losange doré numéroté (1 à 4) : services du menu, étapes de l'histoire, jours servis | carte, maison, infos |
+| **Repère de service** (`.repere`) | petit losange doré ; toujours vide, sans numéro (ordre des services du menu et chronologie de la formation inconnus) | accueil, carte, maison |
 
 ## Direction photo (skill design-imagery-photography, R5 à R7)
 Ratios : losange sur carré 1:1, paysage 3:2, portrait 2:3. Traitement commun des photos amateurs : aucune photo amateur gardée en grand ; les photos de plats restent naturelles (lumière du jour), la salle N&B reste N&B. Affichage max = largeur source / 1,5.
@@ -97,7 +97,7 @@ Aucune photo n'est nommée comme un plat : les alts suivent le champ `sujet` de 
 - R13 Do : accueil nomme veau tonnato, wagyu A5 (supplément 40 €), cochon de lait ou zarzuela et les deux menus.
 - R14 Don't : horaires du lundi, heures de fin de service, menu 2 services, note Gault&Millau chiffrée, statut « ouvert ». Do : « Lundi : appelez-nous ».
 - R15 Do : horaires complets sur infos seulement, une ligne dans le pied ; fr-BE (13 h, 48 €).
-- R16 Do : un bouton principal or « Réserver : 081 58 04 40 » ; numéro en très grand une seule fois (page infos) ; logo réel dans l'en-tête sticky ; liens externes signalés ; plan stylisé sur infos.
+- R16 Do : un bouton principal or « Réserver : 081 58 04 40 » ; numéro en très grand une seule fois (page infos) ; logo réel dans l'en-tête sticky ; liens externes signalés ; bloc d’accès en losange sur infos (sans géographie dessinée : seul le GPS est connu).
 - R17 Do : héros mobile composé à part (losange au-dessus du titre, CTA dans le premier écran).
 - R18 Do : h1 intérieur dans les 500 premiers px.
 - R19 Do : og 1200×630 composées, favicon, apple-touch-icon, canonical, JSON-LD Restaurant, 404 de marque, polices ≤ 60 Ko ; contrôlé par `verifier-livraison.mjs`.
@@ -120,3 +120,6 @@ Aucune photo n'est nommée comme un plat : les alts suivent le champ `sujet` de 
 | O9 Titres géants | écarté | l'échelle extrême est réservée au h1 de l'accueil |
 | O11 Une section par espace | écarté | une seule salle photographiée deux fois |
 | O12 Index de carte | écarté | carte courte (< 15 lignes, R11) |
+
+## Mouvement (R10, phase 2, skills Emil Kowalski)
+- Entrée : touche balayée, losange-photo ouvert depuis un petit losange, cadre doré posé à son décalage de logo, texte en vague (0-440 ms). Révélation : losanges, filets, repères carrés qui pivotent en losange. Signature : le cadre doré suit le pointeur et se cale d'aplomb au centre. Transition : `losange-tete` partagé entre pages (550 ms). Courbes `--ease-out` / `--ease-in-out` (motion.css). Tout sous `html.motion`, absent en reduced-motion ; aucune boucle.

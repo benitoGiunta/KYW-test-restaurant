@@ -30,7 +30,7 @@ Forme choisie selon la forme du contenu. Motifs codés : S scène, L losange-pho
 5. **A Appel** : Instagram / Facebook.
 
 ## 404
-Losange vide au trait doré, « Cette assiette n'est pas à la carte », liens accueil / carte.
+Petit losange-photo (10, bol noir), « Cette assiette n'est pas à la carte », liens accueil / carte.
 
 ## Pied du restaurant (toutes pages)
 Logo, adresse, horaires en une ligne, téléphone, bouton réserver, réseaux, pages ; puis pied KYW inchangé.

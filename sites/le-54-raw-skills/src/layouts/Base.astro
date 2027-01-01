@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, tel, adresse, geo, email, contactUrl, reseaux } from '../data';
@@ -54,6 +55,14 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/jost.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/newsreader.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    (function () {
+      var d = document.documentElement;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+      // Arrivée par transition de page : le losange vole déjà, on saute la séquence d'entrée.
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) { d.classList.add('vt'); } });
+    })();
+  </script>
   <meta property="og:type" content="restaurant" />
   <meta property="og:locale" content="fr_BE" />
   <meta property="og:site_name" content={nom} />
@@ -74,5 +83,38 @@ const fontes = `
   </main>
   <Pied />
   <KywFooter base={base} />
+  <script>
+    const d = document.documentElement;
+    if (d.classList.contains('motion')) {
+      // Révélation au défilement : seulement ce qui est sous le pli au chargement (pas de clignotement).
+      const cibles = document.querySelectorAll('main .losange:not(.scene__losange):not(.ouverture__losange), main .filet, main .repere, main .frise, main .touche:not(.scene__touche)');
+      const io = new IntersectionObserver((entrees) => {
+        for (const e of entrees) if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      cibles.forEach((el, i) => {
+        if (el.getBoundingClientRect().top < innerHeight * 0.9) return;
+        if (el.classList.contains('repere')) el.style.setProperty('--d', `${[0, 90, 160, 220][Array.from(el.closest('ol,ul')?.children || []).indexOf(el.closest('li'))] || 0}ms`);
+        el.classList.add('revele');
+        io.observe(el);
+      });
+      // Signature : le cadre doré suit la main et se cale d'aplomb au centre de la photo.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.losange').forEach((fig) => {
+          const cadre = fig.querySelector('.losange__cadre');
+          if (!cadre) return;
+          fig.addEventListener('pointermove', (ev) => {
+            const r = fig.getBoundingClientRect();
+            const x = (ev.clientX - r.left) / r.width - 0.5;
+            const y = (ev.clientY - r.top) / r.height - 0.5;
+            const cale = Math.abs(x) + Math.abs(y) < 0.14;
+            fig.classList.add('survol');
+            fig.classList.toggle('cale', cale);
+            cadre.style.transform = cale ? 'translate(0, 0)' : `translate(${(x * 12).toFixed(2)}%, ${(y * 12).toFixed(2)}%)`;
+          });
+          fig.addEventListener('pointerleave', () => { fig.classList.remove('survol', 'cale'); cadre.style.transform = ''; });
+        });
+      }
+    }
+  </script>
 </body>
 </html>
