@@ -27,7 +27,11 @@ Horaires (o-poke.be/contact) : lundi et mardi fermé ; mercredi à dimanche 11:3
 - Tiers (extraits de recherche, à confirmer) : Nonoresto 9,2/10 sur 473 avis ; Restaurant Guru 4,7/5 sur 375 avis ; Tripadvisor 4,0 sur 12 avis ; réserves récurrentes sur le prix et les portions. Note Google : null.
 
 ## Réseaux, Presse, Concurrence
-Réseaux : non trouvés sur le site (inconnu). Presse : aucune trouvée. Concurrence à Namur : non recherchée (budget sobriété), Restaurant Guru liste un « Top 5 poke bowl Namur » à consulter.
+Réseaux : non trouvés sur le site ni par recherche web du 01/01/2027 (inconnu). Presse : aucune trouvée. GPS : 50.4627358, 4.8678513 (Nominatim/OpenStreetMap, 01/01/2027).
+Concurrence à Namur (WebSearch, 01/01/2027, à confirmer) :
+- Surfside Poké, rue Émile Cuvelier 56 : poké bowls au centre (brugesvegan.com, Deliveroo).
+- Hawaiian Poké Bowl, avenue de la Gare 4 : poké bowls près de la gare (tripaligner.com, rankeat.fr).
+- Poké House, rue de Fer 74 : poké bowls (toogoodtogo.com).
 
 ## Ce qui manque
 Voir `manques` de donnees.json.

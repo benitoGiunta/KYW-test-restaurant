@@ -1,4 +1,5 @@
-# ETAT recherche-client o-poke (01/12/2026)
-Fait : capture site (+ pages review/contact/colofon en pg-*.html), donnees.json, dossier.md, photos/index.json (2 fichiers), 1 WebSearch.
-Reste : réseaux sociaux, note Google, GPS, concurrents, vraies photos (aucune propre trouvée). Hypothèse : sur place/emporter non confirmé.
-Pièges : site = Takeaway.com white-label ; bandeau = image générique.
+# ETAT recherche-client o-poke (vérifié le 01/01/2027)
+Fait : capture du site, donnees.json (carte, horaires, GPS), dossier.md (dont concurrents), photos/index.json (logo + bandeau générique).
+Manque : photos propres (aucune : photos libres marquées placeholder), composition des bowls, histoire, équipe, réseaux, note Google.
+Hypothèses : sur place/emporter non confirmé.
+Pièges : site = Takeaway.com en marque blanche ; bandeau = image générique.
