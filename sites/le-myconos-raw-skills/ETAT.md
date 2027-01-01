@@ -1,4 +1,4 @@
-# ETAT · le-myconos-raw-skills · fin de phase 1 sur 3
+# ETAT · le-myconos-raw-skills · fin de phase 2 sur 3
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions (nappe double, store à lettrage, fronton éliminé), choix motivé. Objet directeur : la nappe blanche posée sur la nappe bleue, `photos/01-facade-terrasse.jpg`.
@@ -10,10 +10,33 @@
 - Livraison : favicon SVG/ICO, apple-touch-icon, 5 og:image 1200×630 composées (PIL), JSON-LD Restaurant avec horaires, canonical, noindex, polices woff2 auto-hébergées (38 Ko), photos sources converties en WebP (évite l'émission des JPEG originaux dans `_astro/`).
 - Build OK (`scripts/q.sh le-myconos-raw-skills-build node scripts/build-site.mjs sites/le-myconos-raw-skills`) ; `verifier-livraison.mjs` : OK R19 (6 pages). Prix : 80/80 sur la carte (83 avec la sélection), 5 plats avec prix sur l'accueil.
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement R10 (entrée, révélation liée à la nappe qui se pose sur la bleue, serviette qui se plie en interaction signature, transition de page à élément partagé `view-transition-name` sur la nappe de tête), survols à 2 propriétés partout (pied compris, à vérifier), reduced motion.
-- Phase 3 : QA navigateur (aucune capture faite en phase 1, par consigne) : R3 premier écran 1440×900 sans vide, R4 taille du h1 (clamp max 7rem = 112 px), R17 héros mobile 390×844 (CTA dans le premier écran ?), R11 hauteur mobile de la carte < 6000 px, R22 débordements (nav mobile défilante, table des horaires à 390, téléphone géant `white-space: nowrap` à 390), contraste de `.plat__desc` (#3b4466 sur blanc), `CONTROLE.md` (tableau R1 à R22) et relecture R20.
-- Points à surveiller : la scène d'accueil (rangée en bas + nappe pivotée) n'a jamais été vue ; l'index mobile de la carte est collant sous un en-tête de hauteur variable (`top: 6.2rem` à ajuster).
+## Fait en phase 2 (01/01/2027)
+- Skills Emil Kowalski (emilkowalski/skills @ 3ee2f06) dans `~/.claude/skills/` : emil-design-eng (courbes `--ease-out` 0.23,1,0.32,1 et `--ease-in-out` 0.77,0,0.175,1, survols < 300 ms, pas de `transition: all`, pas d'ease-in), choreograph (une entrée par bloc, décalages décroissants), improve-animations (pas d'opacité 0 sur le contenu, interruptible : transitions et non keyframes pour les survols).
+- `src/styles/mouvement.css` (importé après global.css) :
+  - entrée : le sol bleu monte (clip-path), la nappe de tête se pose de loin pendant que sa nappe bleue glisse dessous, titre et CTA suivent en chevauchement, les 30 nappes de la rangée se posent à intervalles décroissants (`--d` = 160 + 900·√(i/n) ms, calculé dans `Rangee.astro`), la serviette se plie en dernier ;
+  - révélation au défilement (timeline native `view()`, sous `@supports`) : chaque nappe blanche (photos, familles de la carte, menus, fiches, coupure) descend se poser sur sa bleue ; les serviettes des intertitres se plient ; les nappes de la rangée du pied se posent une à une. Transformations seules : sans support, l'état posé s'affiche ;
+  - signature « la serviette se plie » : triangle au repos (`--plie`, 4 points), carré déplié (`--deplie`) au survol des plats, de l'index, des intertitres, des photos ; dépliée tant qu'une famille de la carte est ouverte (remplace la rotation de la phase 1) ;
+  - transition de page : `@view-transition { navigation: auto }` (cross-document, sans JS), `view-transition-name: nappe-tete` sur la photo de tête de chaque page, groupe 560 ms ease-in-out ; racine : sortie 200 ms puis entrée à 200 ms (aucun texte superposé) ; en-tête nommé `store`, immobile ;
+  - survols à 2 propriétés mesurés (Playwright) : store__nom (couleur + soulignement), nav (bordure + translate), appel d'en-tête (fond + clip-path), bouton (fond + clip-path, flèche qui avance, pression scale 0.97), liens et pied (offset + couleur du soulignement), index (translate), filtres (clip-path), liens sans classe et liens externes ;
+  - reduced motion : `@view-transition` seulement sous `no-preference`, toutes les animations sous `no-preference`, plus le verrou global de global.css ; mesuré : 0 animation en reduce.
+- R16 : appel d'en-tête passé en contour ambre (le bouton plein de la page reste l'unique primaire de l'écran) ; un bouton plein « Réserver par téléphone » (groupes : « Réserver la tablée ») ajouté dans l'ouverture de carte, groupes, maison, infos. Pas de CTA collant mobile (restaurant à table, pas de commande) : l'appel d'en-tête collant suffit.
+- R17 mesuré à 390×844 (reduce) : en-tête ≤ 91 px, image, h1 et bouton plein dans le premier écran sur les 6 pages (bas du bouton entre 428 et 633 px ; image de maison jusqu'à 806 px).
+- Corrections trouvées à la mesure :
+  - **fond marine/bleu absent partout** (bug phase 1) : `background: var(--marine) var(--tissage)` invalide (couleur hors dernière couche) → `var(--tissage) var(--marine)` ; en-tête, sections, pied, nappes bleues réapparaissent ;
+  - carte à 390 : page élargie à 1560 px par le `fieldset` du filtre (`min-inline-size: 0`, `.carte > * { min-width: 0 }`) ; `main { overflow-x: clip }` contre la serviette de la photo (2 px) ; index collant calé sous l'en-tête (`top: 5.65rem`, mesuré 90 px contre 91) ;
+  - accueil : le sol bleu passait sous l'adresse (texte marine sur bleu) : hauteur bornée (`clamp(8rem, 24%, 14rem)`, 6,5rem en mobile), pente qui part à 55 % ; mesuré sans recouvrement à 1440 et 390.
+- Build OK, `verifier-livraison.mjs` (à lancer depuis la racine du dépôt) : OK R19.
+
+## Reste (phase 3)
+- QA navigateur complète par l'agent captures : R3 premier écran 1440, R4, R11 hauteur mobile de la carte, R22 (768, 1280, 390 → 800 → 390), contraste `.plat__desc` (#3b4466), table des horaires et téléphone géant à 390/360.
+- Vérifier la transition de page en vrai (Chrome ≥ 126, clic accueil → carte) : la nappe de tête doit voler sans flash ; l'en-tête nommé `store` ne doit pas clignoter.
+- Vérifier les révélations au défilement sur la carte (familles ouvertes, très hautes) et le pied (rangée qui se pose).
+- `CONTROLE.md` (tableau R1 à R22) et relecture R20 ; og:image à recomposer en Cinzel si possible.
+
+## Pièges
+- `verifier-livraison.mjs` lit des chemins relatifs à la racine : `scripts/q.sh … node sites/le-myconos-raw-skills/verifier-livraison.mjs` depuis la racine.
+- `background` avec `--tissage` : toujours `var(--tissage) var(--couleur)`.
+- Les photos 07, 08, 09 restent dans `src/assets/photos/` mais ne sont importées nulle part (non émises).
 
 ## Décisions et hypothèses
 - 5 pages : groupes séparée de la carte (offre réelle distincte, O6).
@@ -23,5 +46,5 @@
 - Photos écartées : 07 (visages), 08 et 09 (doublons horodatés de 2005) ; 10 recadrée au-dessus de l'horodatage (16:9, position 50 % 30 %).
 - Aucune photo de plat : stratégie R7 = système typographique fort (capitales Cinzel sur nappes).
 - Police de l'og:image : DejaVu Serif (PIL ne lit pas le woff2) ; à recomposer en Cinzel en phase 3 si le temps le permet.
-- Skills : les 3 skills du harnais copiées dans `~/.claude/skills/` ; `website-art-direction` appliquée (étape « stop for approval » remplacée par la consigne : décider sans question). Socle D : seul DESIGN.md (`npx @google/design.md` lint + export) utilisé ; Refero, web-typography, Modern Web Guidance et Emil Kowalski non téléchargés dans cette passe (budget de 40 réponses) : à reprendre en phase 2 (Emil Kowalski pour le mouvement).
+- Skills : les 3 skills du harnais copiées dans `~/.claude/skills/` ; `website-art-direction` appliquée (étape « stop for approval » remplacée par la consigne : décider sans question). Socle D : seul DESIGN.md (`npx @google/design.md` lint + export) utilisé ; Refero, web-typography et Modern Web Guidance non téléchargés (budget) ; Emil Kowalski téléchargé et appliqué en phase 2.
 - Alegreya Sans 700 retirée pour tenir sous 60 Ko (pas de fontTools pour sous-ensembler) : les accents de graisse passent par Cinzel.
