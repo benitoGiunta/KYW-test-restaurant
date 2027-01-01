@@ -196,3 +196,7 @@ Socle D : DESIGN.md linté par `npx @google/design.md lint` puis exporté en var
 
 Socle D : skills d'Emil Kowalski (`emilkowalski/skills` @ 3ee2f06 : emil-design-eng, improve-animations, choreograph, fix-layout-shift) copiées dans `~/.claude/skills/`. Appliqué : courbes `--ease-out` (0.23, 1, 0.32, 1) et `--ease-in-out` (0.77, 0, 0.175, 1) ; jamais `transition: all` ; pression `scale: .97` à 160 ms sur les boutons ; une seule entrée par conteneur (choreograph : plaque = lead, assiette = support, chapeau/actions = suite courte) ; décalages non uniformes ; propriétés de transform individuelles (`rotate`, `scale`, `translate`) pour la révélation, `transform` réservé à l'équilibre du plateau, pour qu'elles ne se contrarient pas ; l'assiette de tête ne fond pas (pas de retard de LCP, fix-layout-shift). Fichier : `src/styles/mouvement.css` ; scripts en fin de `Base.astro`.
 
+
+## Révision 1
+- Photos 01, 02, 04, 05, 09 : visages floutés à la source (dossier § Photos).
+- Sous 64 rem : navigation à libellés courts sans défilement ; assiettes de la carte en grille 2 × 2 (au lieu du rail défilant).
