@@ -7,6 +7,8 @@
 - Technos : Elementor, Swiper, Lottie, jQuery, OGL. Bouton flottant « Réserver une table » (module Zenchef probable, à confirmer).
 - Points faibles : pas de desserts/boissons/formules, Bon cadeau et Galerie sans texte, jours de fermeture absents, nombreux « prix du jour ».
 
+- Mise à jour du 01/01/2027 : nouvelles entrées de navigation « Fêtes 26-27 » et « les suggestions » ; prix de la carte inchangés.
+
 ## Photos
 24 photos + logo SVG dans `photos/` (index.json). Salle, terrasse sur la Meuse, bar, cave, plats, banc d'écailler, équipe (Instagram). Aucune photo de façade de jour ; plats de qualité moyenne à bonne. Suffisant (> 8 exploitables).
 
@@ -18,11 +20,11 @@
 - Ouverture : inconnu.
 
 ## Offre et carte
-Voir `donnees.json` (49 lignes : entrées 19 à 24 €, poissons 28 à 34 €, viandes 26 à 42 €, tortellini 25 €, enfants 14 €, huîtres 15 à 55,20 €, plateaux 45 à 195 €) (site, /la-carte/ et /lecailler/). Frites à la graisse de bœuf. Pas de desserts ni boissons publiés.
+Voir `donnees.json` (49 lignes : entrées 19 à 24 €, poissons 28 à 34 €, viandes 26 à 42 €, tortellini 25 €, enfants 14 €, huîtres 15 à 55,20 €, plateaux 45 à 195 €) (site, /la-carte/ et /lecailler/). Frites à la graisse de bœuf. Pas de desserts ni boissons publiés. Suggestions de saison avec prix sur /menu-suggestions/ (relevé du 01/01/2027, dans `donnees.json`). Carte des fêtes 2026-2027 à emporter (`site-actuel/carte-fetes-26-27.pdf`), terminée au 01/01/2027.
 
 ## Pratique
 - 9 rue du Quai, 5000 Namur ; 081 65 70 03 ; info@brasserieduquai.be ; GPS 50.46563, 4.87950 (lien Google Maps du site).
-- Horaires : nov.-avril 12:00-14:30 et 18:00-21:30 ; mai-octobre 12:00-14:30 et 18:00-22:00 (site, /reservation/). Banc d'écailler jeudi-lundi (site). Fermeture hebdomadaire : inconnu.
+- Horaires : nov.-avril 12:00-14:30 et 18:00-21:30 ; mai-octobre 12:00-14:30 et 18:00-22:00 (site, /reservation/). Banc d'écailler jeudi-lundi (site). Ouvert 7j/7, 12:00-14:30 et 18:00-21:30 (Michelin, consulté le 01/01/2027).
 - Terrasse chauffée à l'abri du vent, ouverte tard dans la saison (site). Bon cadeau en ligne. Animaux admis, take-away (Gault&Millau, à confirmer).
 
 ## Réputation
@@ -35,10 +37,12 @@ Facebook https://www.facebook.com/brasserieduquai/ ; Instagram https://www.insta
 Michelin Belgique 2026, sélection, €€ (guide.michelin.com). Gault&Millau : fiche présente ; 13/20 et 2 toques selon une source, non confirmé.
 
 ## Concurrence
-Non recherchée (hors budget de la tâche).
+- Brasserie François, rue du Président : brasserie-bar (mapstr.com, à confirmer).
+- Brasserie Entre Nous, centre historique : brasserie wallonne, budget modeste (rankeat.fr, à confirmer).
+- Le Roi de Trèfle : cuisine française classique, €€€, cité à proximité (guide.michelin.com).
 
 ## Ce qui manque
-Voir `manques` dans donnees.json : ouverture, jours de fermeture, desserts/vins/menus, couverts, abonnés, avis mot à mot, concurrents.
+Voir `manques` dans donnees.json : ouverture, desserts/vins/menus, couverts, abonnés, avis mot à mot.
 
 ## Matière à site
 1. C'est au pied du pont du Luxembourg, sur les berges de la Meuse, que s'est posée la Brasserie du Quai.
@@ -51,4 +55,5 @@ Voir `manques` dans donnees.json : ouverture, jours de fermeture, desserts/vins/
 8. Chaque semaine, une sélection de suggestions de saison complète la carte.
 9. Les frites sont cuites à la graisse de bœuf.
 10. Depuis juillet 2026, Martin et Rémy mènent la cuisine.
+Citation Michelin (à attribuer) : « La Meuse est la grande star de cet établissement contemporain, et quelle vue ! »
 Trous à combler avec des données fictives marquées : desserts, vins, formules, couverts, histoire d'ouverture.
