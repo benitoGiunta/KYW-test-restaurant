@@ -8,6 +8,14 @@ export const telephone = d.telephone;
 export const telHref = 'tel:' + d.telephone.replace(/\s/g, '');
 export const email = d.email;
 export const reservationUrl = d.reservation.url;
+// Carte-cadeau : lien relevé sur le site actuel (site-actuel/infos.json).
+export const carteCadeauUrl = 'https://www.atelierterroirs.be/shop/carte-cadeau-23';
+// Salles : page /salles-de-reunions du site actuel (capture site-actuel/pages/salles), prix HTVA.
+export const salles = [
+  { nom: 'Sel&Poivre', pers: '40 à 45 personnes', demi: '350\u00a0€', jour: '500\u00a0€' },
+  { nom: 'Sel', pers: '20 à 25 personnes', demi: '180\u00a0€', jour: '300\u00a0€' },
+  { nom: 'Poivre', pers: '20 à 25 personnes', demi: '180\u00a0€', jour: '300\u00a0€' },
+];
 export const reseaux = { instagram: d.reseaux.instagram, facebook: d.reseaux.facebook };
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${geo.lat},${geo.lon}`;
 
@@ -45,7 +53,10 @@ const fetes = d.menus.find((m) => m.nom.startsWith('Menu des Fêtes'))!;
 export const menuFetes = apres('2026-12-31') ? null : { prix: fr(fetes.prix), description: fr(fetes.description) };
 
 // Plats à emporter : semaine du 11/12/2026, comptoir de 10 h à 16 h.
-export const emporter = { periode: 'semaine du 11 décembre 2026', plats: plats('Plats à emporter'), expire: apres('2026-12-17') };
+const aEmporter = plats('Plats à emporter');
+const nb = aEmporter.map((p) => parseFloat(p.prix!.replace(',', '.')));
+const eur = (n: number) => n.toFixed(2).replace('.', ',') + '\u00a0€';
+export const emporter = { plats: aEmporter, min: eur(Math.min(...nb)), max: eur(Math.max(...nb)), expire: apres('2026-12-17') };
 
 // Spécialités nommées sur l'accueil (R13), prix repris de la carte.
 const tous = d.carte.flatMap((c) => c.plats);
