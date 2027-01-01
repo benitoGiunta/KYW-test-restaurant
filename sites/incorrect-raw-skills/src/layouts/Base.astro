@@ -7,7 +7,7 @@ import '../styles/global.css';
 import '../styles/mouvement.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
-import { nomStyle, tel, adresse, geo, reservation, reseaux } from '../data.js';
+import { nomStyle, tel, adresse, geo, reservation, reseaux, horairesSchema } from '../data.js';
 
 interface Props { titre: string; description: string; og: string; page?: string }
 const { titre, description, og, page = '' } = Astro.props;
@@ -28,7 +28,7 @@ if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 
 if (!titre || !description) manque.push('titre ou description');
 if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
 
-// JSON-LD : seulement des champs sûrs de donnees.json (horaires « à confirmer » : non déclarés).
+// JSON-LD : champs de donnees.json ; les horaires portent la mention « À confirmer ».
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'Restaurant', name: nomStyle, url: new URL(base, Astro.site).href,
   telephone: '+32 ' + tel.replace(/^0/, ''), servesCuisine: 'Pizza au levain', acceptsReservations: reservation,
@@ -36,6 +36,7 @@ const jsonld = {
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
   sameAs: [reseaux.instagram, reseaux.facebook],
+  openingHoursSpecification: horairesSchema,
 };
 const fontes = `
 @font-face{font-family:'Big Shoulders Display';src:url('${base}fonts/big-shoulders-display-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}

@@ -125,3 +125,16 @@ Retenus :
 - O6 Grille des tarifs : pas de formule ni de prix fixe.
 - O8 Horaires en image : horaires contradictoires (R14).
 - O9 Contraste d'échelle des titres : un seul effet > 100 px par page.
+
+## Révision 1
+
+- En-tête sous 768 px : navigation au-dessus du logo, seule la rangée logo et réservation reste collée (56 px).
+- Venir : plus de dessin de plan, un bouton vers la carte en ligne.
+- La maison : parcours non numéroté, valeurs en liste à côté du polaroïd, presse sans les annonces du restaurant.
+- Hero à partir de 768 px : voile sombre latéral sous le titre.
+- Logo : viewBox recadré sur le mot, sans l’adresse incrustée.
+
+## Révision 2
+
+- Hero : le bord de la photo qui traversait le titre est fondu dans le fond (bas sous 768 px et tablette portrait, gauche ailleurs).
+- En-tête sous 768 px : il revient entier quand un de ses éléments a le focus.

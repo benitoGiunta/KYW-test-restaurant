@@ -7,11 +7,12 @@ import LienExterne from '../components/LienExterne.astro';
 import Fleche from '../components/Fleche.astro';
 import { faits, parcours, presse, dateFr } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const valeurs = [faits.levain, faits.farine, faits.local, faits.fermentation, faits.saison, faits.vegetal];
-const frise = [
-  { date: '2024-06-04', titre: 'Ouverture', texte: 'Rue Haute Marcelle, Namur' },
-  ...presse.filter((p) => p.date).sort((a, b) => a.date.localeCompare(b.date)).map((p) => ({ date: p.date, titre: p.media.replace('Communiqué officiel', 'Carte printanière'), texte: p.titre.replace('INCORЯECT', 'INCORRECT'), url: p.url })),
-];
+const valeurs = [faits.local, faits.saison, faits.vegetal];
+// Médias seuls (ni l’ouverture ni le communiqué du restaurant).
+const medias = presse
+  .filter((p) => p.media !== 'Communiqué officiel')
+  .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'))
+  .map((p) => ({ date: p.date, titre: p.media, texte: p.titre.replace('INCORЯECT', 'INCORRECT'), url: p.url }));
 ---
 <Base titre="La maison · INCORЯECT, Alex et Estelle à Namur" description="Alex au four, Estelle en salle : l’histoire d’INCORЯECT, pizzeria au levain ouverte le 4 juin 2024 rue Haute Marcelle à Namur." og="maison" page="maison">
   <section class="nuit grain" aria-labelledby="titre-maison">
@@ -30,10 +31,9 @@ const frise = [
     <div class="enveloppe duo">
       <figure><Photo photo="p09" alt="Alex et Estelle, assis côte à côte, éclatent de rire" sizes="(max-width: 767px) 80vw, 26rem" /></figure>
       <div>
-        <p class="etiquette">Le duo</p>
         <h2 id="titre-duo">Deux <span class="mot">pe<R />sonnes,</span> un four</h2>
         <p>Estelle tient l’accueil et la salle. Alexandre Hocquet est en cuisine : ancien boulanger, diplômé de l’école hôtelière de Namur, il a choisi la pizza au levain pour sa propre maison.</p>
-        <p>Ici, pas de nappe ni de cérémonie : du rock dans les enceintes, des produits locaux dans l’assiette.</p>
+        <p>Du rock dans les enceintes, des produits locaux dans l’assiette.</p>
       </div>
     </div>
   </section>
@@ -41,23 +41,27 @@ const frise = [
   <section class="section nuit jambe-haut grain" aria-labelledby="titre-setlist">
     <div class="enveloppe setlist">
       <div>
-        <p class="etiquette">Parcours du chef</p>
         <h2 id="titre-setlist">La setlist <span class="mot">d’Alexand<R />e</span></h2>
+        <p style="margin-block:0.75rem 1rem">Le parcours du chef, de la boulangerie à la rue Haute Marcelle.</p>
         <ol>
           {parcours.map((p) => <li><h3>{p.piste}</h3><p>{p.detail}</p></li>)}
         </ol>
       </div>
-      <figure><Photo photo="p14" alt="Le chef façonne les pâtons dans la cuisine" sizes="(max-width: 767px) 80vw, 24rem" ratio="2 / 3" position="50% 45%" jambe /></figure>
+      <figure><Photo photo="p14" alt="Le chef façonne les pâtons dans la cuisine" sizes="(max-width: 767px) 80vw, 24rem" ratio="2 / 3" position="50% 45%" jambe /><figcaption class="credit">Photo : Anthony Florio</figcaption></figure>
     </div>
   </section>
 
   <section class="section clair jambe-haut" aria-labelledby="titre-valeurs">
     <div class="enveloppe">
-      <h2 id="titre-valeurs">Ce qui <span class="mot">fe<R />mente</span> ici</h2>
-      <ul class="plaques">
-        {valeurs.map((v) => <li><Puce /><span>{v}</span></li>)}
-      </ul>
-      <figure style="max-width:26rem;margin:3rem 1rem 0 auto;transform:rotate(1.5deg)"><Photo photo="p10" alt="Une table garnie d’assiettes et de verres, des mains qui partagent" sizes="(max-width: 767px) 80vw, 26rem" /></figure>
+      <div class="valeurs">
+        <div>
+          <h2 id="titre-valeurs">La <span class="mot"><R />ecette</span> maison</h2>
+          <ul class="liste-valeurs">
+            {valeurs.map((v) => <li><Puce /><span>{v}</span></li>)}
+          </ul>
+        </div>
+        <figure><Photo photo="p10" alt="Une table garnie d’assiettes et de verres, des mains qui partagent" sizes="(max-width: 767px) 80vw, 26rem" /></figure>
+      </div>
     </div>
   </section>
 
@@ -65,9 +69,9 @@ const frise = [
     <div class="enveloppe">
       <h2 id="titre-presse">On en <span class="mot">pa<R />le</span></h2>
       <ol class="frise">
-        {frise.map((f) => (
+        {medias.map((f) => (
           <li>
-            <time datetime={f.date}>{dateFr(f.date)}</time>
+            {f.date ? <time datetime={f.date}>{dateFr(f.date)}</time> : <span class="frise__sansdate">Guide</span>}
             <strong>{f.titre}</strong>
             {f.url ? <LienExterne href={f.url}>{f.texte}</LienExterne> : <span>{f.texte}</span>}
           </li>

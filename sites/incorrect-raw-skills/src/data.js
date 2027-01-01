@@ -42,15 +42,16 @@ export const carte = d.carte.map((c) => ({
 export const nbLignes = carte.reduce((n, c) => n + c.plats.length, 0);
 export const plat = (n) => carte.flatMap((c) => c.plats).find((p) => p.nom.startsWith(n));
 
-// Horaires (R14) : donnees.json marque les jours « à confirmer » ; seule la partie concordante
-// (fermé dimanche et lundi, service du soir du mardi au samedi de 18 h à 21 h) devient une phrase.
+// Horaires : plages de donnees.json, affichées avec la mention « à confirmer ».
 const h = d.horaires;
-const soir = ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].every((j) => /18:00-21:00/.test(h[j]));
-export const horairesPhrase = soir && h.lundi === 'fermé' && h.dimanche === 'fermé'
-  ? 'Du mardi au samedi, le soir de 18 h à 21 h. Fermé le dimanche et le lundi.'
-  : 'Horaires du moment sur la réservation en ligne.';
-export const horairesCourt = soir ? 'Mar. au sam. soir, 18 h à 21 h' : 'Horaires sur la réservation en ligne';
-export const horairesMidi = 'Pour un midi, les tables disponibles sont sur la réservation en ligne.';
+const jours = ['mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const plages = (j) => [...h[j].matchAll(/(\d\d:\d\d)-(\d\d:\d\d)/g)].map((m) => [m[1], m[2]]);
+const texte = (j) => plages(j).map(([a, b]) => `de ${Number(a.slice(0, 2))}${nbsp}h à ${Number(b.slice(0, 2))}${nbsp}h`).join(' et ');
+export const horairesPhrase = `Mardi ${texte('mardi')}. Du mercredi au samedi ${texte('mercredi')}. Fermé le dimanche et le lundi.`;
+export const horairesCourt = `Mar. ${texte('mardi')}. Mer. au sam. ${texte('mercredi')} (à confirmer).`;
+export const horairesSchema = jours.flatMap((j, i) => plages(j).map(([opens, closes]) => ({
+  '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], opens, closes, description: 'À confirmer',
+})));
 
 // Faits de la maison (donnees.json : histoire, valeurs, specialites)
 export const faits = {
@@ -64,7 +65,7 @@ export const faits = {
 };
 export const parcours = [
   { piste: 'Ancien boulanger', detail: 'Le levain vient de là.' },
-  { piste: 'École hôtelière de Namur', detail: 'Diplômé, comme beaucoup de cuisiniers de la ville.' },
+  { piste: 'École hôtelière de Namur', detail: 'Diplômé.' },
   { piste: 'L\u2019Air du Temps', detail: 'Liernu' },
   { piste: 'Bon-Bon', detail: 'Bruxelles' },
   { piste: 'Les Terres d\u2019ici', detail: 'La Hulpe' },
