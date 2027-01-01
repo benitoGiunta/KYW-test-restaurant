@@ -1,0 +1,1 @@
+- 2027-01-01 recherche (yang-guo-fu) : un module « commande en ligne » (online_order/) noté « sans texte exploitable » contenait la carte complète avec prix ; toujours le passer dans capture-site.mjs et parser page.html avant de conclure.
