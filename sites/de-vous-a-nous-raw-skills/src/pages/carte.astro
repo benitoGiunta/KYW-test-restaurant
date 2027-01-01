@@ -10,7 +10,6 @@ import gibier from '../assets/09-plat-gibier-gaufre.jpg';
 import verres from '../assets/18-couvert-verres.jpg';
 const fmt = ['avif', 'webp'] as const;
 const [entrees, plats, desserts, bulles] = carte;
-const signatures = ['Foie gras de canard au torchon maison', 'Filet de biche'];
 const nav = [
   { id: 'menu', label: 'Menu' }, { id: entrees.id, label: entrees.titre }, { id: plats.id, label: plats.titre },
   { id: desserts.id, label: 'Desserts' }, { id: bulles.id, label: 'Bulles' },
@@ -19,7 +18,7 @@ const nav = [
 <Base title={`La carte · ${nom}`} description={`Menu Dégustation à ${menu.uneEntree} ou ${menu.deuxEntrees}, entrées, plats, desserts et bulles de ${nom}, avec leurs prix.`} page="carte">
   <section class="ouverture laque" aria-labelledby="titre">
     <div class="ouverture__texte">
-      <Cartouche fil="La carte du moment">
+      <Cartouche>
         <h1 id="titre">La carte, au fil des arrivages</h1>
       </Cartouche>
       <p class="chapeau">Suggestions selon la disponibilité des marchandises, et un Menu Dégustation en trois ou quatre temps.</p>
@@ -34,16 +33,20 @@ const nav = [
   </nav>
 
   <section id="menu" class="section creme" aria-labelledby="t-menu" style="scroll-margin-top:140px">
-    <Cartouche ton="creme" class="vedette" fil="Vedette">
+    <Cartouche ton="creme" class="vedette">
       <div>
         <h2 id="t-menu">Menu Dégustation</h2>
-        <p style="margin:.8em 0 0">{menu.temps.map((t) => t.choix.join(' ou ')).join(' · ')}.</p>
-        <p class="note" style="margin-top:.8em">Sélection de vins : {menu.vinsUne} (une entrée) ou {menu.vinsDeux} (deux entrées). Fromages en remplacement du dessert : {menu.fromages}.</p>
+        <p class="note" style="margin-top:.8em">Sélection de vins : + {menu.vinsUne} (une entrée) ou + {menu.vinsDeux} (deux entrées). Fromages en remplacement du dessert : {menu.fromages}.</p>
       </div>
       <div class="vedette__prix">
         <div><span>Une entrée</span><strong>{menu.uneEntree}</strong></div>
         <div><span>Deux entrées</span><strong>{menu.deuxEntrees}</strong></div>
       </div>
+      <ul class="temps vedette__temps">
+        {menu.temps.map((t) => (
+          <li><h3>{t.titre}</h3><ul>{t.choix.map((c) => <li>{c}</li>)}</ul></li>
+        ))}
+      </ul>
     </Cartouche>
   </section>
 
@@ -51,14 +54,14 @@ const nav = [
     {[entrees, plats, desserts].map((r, i) => (
       <section id={r.id} class="rubrique" aria-labelledby={`t-${r.id}`}>
         <div class="rubrique__tete">
-          <Angle n={String(i + 2).padStart(2, '0')} label={i === 2 ? 'Pour finir' : 'Suggestions'} />
+          <Angle />
           <h2 id={`t-${r.id}`}>{r.titre}</h2>
           {i === 2 && <p class="note">Compris dans le Menu Dégustation.</p>}
           {i === 1 && <Picture fallbackFormat="webp" src={gibier} formats={fmt} widths={[480, 800, 1000]} sizes="(max-width: 899px) 420px, 55vw" alt="Viande rouge, gaufre et chou de Bruxelles" class="photo" style="object-position:62% 50%" />}
         </div>
         <ul class="plats">
           {r.plats.map((p) => (
-            <li class:list={['plat', { 'plat--signature': signatures.includes(p.nom) }]}>
+            <li class="plat">
               <h3>{p.nom}</h3>
               {p.prix && <span class="plat__prix">{p.prix}</span>}
               {p.description && <p>{p.description}</p>}
@@ -72,8 +75,9 @@ const nav = [
   <section id={bulles.id} class="section laque" aria-labelledby="t-bulles" style="scroll-margin-top:140px">
     <div class="ardoise">
       <div>
-        <Angle n="05" label="À l’ardoise" />
+        <Angle />
         <h2 id="t-bulles">{bulles.titre}</h2>
+        <p class="note note--ardoise">Prix relevés à l’ardoise, à confirmer.</p>
         <ul class="plats" style="margin-top:32px">
           {bulles.plats.map((p) => (
             <li class="plat"><h3>{p.nom}</h3>{p.prix && <span class="plat__prix">{p.prix}</span>}{p.description && <p>{p.description}</p>}</li>
@@ -85,8 +89,8 @@ const nav = [
   </section>
 
   <section class="appel creme" aria-labelledby="t-resa">
-    <h2 id="t-resa">Une envie sur cette carte ?</h2>
-    <p>La carte suit les arrivages. Réservation par téléphone.</p>
+    <h2 id="t-resa">Réserver par téléphone</h2>
+    <p>La carte suit les arrivages.</p>
     <a class="bouton bouton--plein" href={telLien}>Réserver une table<Fleche /></a>
   </section>
 </Base>

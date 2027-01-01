@@ -65,8 +65,8 @@ Contrastes : crème sur laque 16:1 ; or sur laque 8,4:1 ; laque sur or 8,4:1 ; e
 | Composant | Forme | Pages |
 |---|---|---|
 | **Cartouche** | rectangle à filet or 1,5 px, texte Josefin capitales dedans ; de biais sur l'accueil, droit ailleurs ; vide sur la 404 | accueil (héros), carte (titre + vedette), maison (titre), infos (numéro), 404 |
-| **Fil courant** | légende en capitales espacées posée sur l'arête extérieure d'un cartouche ou d'une image (rotation 90° en bureau, horizontale en mobile) | toutes les pages |
-| **Angle d'or** | équerre de deux traits or (coin de cartouche) qui numérote les rubriques et marque les changements de section | accueil, carte (index), maison, infos |
+| **Fil courant** | légende en capitales espacées posée sur l'arête extérieure d'un cartouche ou d'une image (rotation 90° en bureau sur fond plein, horizontale en mobile et sous le cartouche des ouvertures ; jamais à nu sur une photo, jamais pour répéter le contexte ; révision 1) | accueil (« Restaurant »), maison (chef), bande et galerie |
+| **Angle d'or** | équerre de deux traits or (coin de cartouche) qui marque les changements de section, sans libellé (passe anti-slop) ; numéros et libellés réservés à l’index de la carte | accueil, carte, maison, infos |
 | **Couverture laquée** | fond noir à reflet diagonal + grain | accueil, carte (ardoise), infos (bloc numéro), 404 |
 | **Page intérieure** | panneau crème qui chevauche la section sombre précédente (marge négative) | accueil (menu), carte, maison, infos |
 
