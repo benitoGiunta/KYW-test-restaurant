@@ -4,7 +4,7 @@ import d from './donnees.json';
 
 const apos = (s) => s.replace(/'/g, '\u2019');
 // Fautes de la carte source corrigées à l’affichage (orthographe seulement).
-const fautes = [[/Grecco di tufo/g, 'Greco di Tufo'], [/de tufo\b/g, 'de Tufo'], [/\(sicile\)/g, '(Sicile)'], [/al café/g, 'al caffè'], [/Sambucca/g, 'Sambuca'], [/sambucca/g, 'sambuca'], [/Gambas poêlés/g, 'Gambas poêlées'], [/gambas entiers/g, 'gambas entières']];
+const fautes = [[/Grecco di tufo/g, 'Greco di Tufo'], [/de tufo\b/g, 'de Tufo'], [/\(sicile\)/g, '(Sicile)'], [/al café/g, 'al caffè'], [/Sambucca/g, 'Sambuca'], [/sambucca/g, 'sambuca'], [/Gambas poêlés/g, 'Gambas poêlées'], [/gambas entiers/g, 'gambas entières'], [/\bpouilles\b/g, 'Pouilles'], [/saint-jacques/g, 'Saint-Jacques'], [/\bigp\b/g, 'IGP'], [/Nero d'avola colpasso/gi, "Nero d'Avola Colpasso"], [/Primitivo di manduria/gi, 'Primitivo di Manduria'], [/Vino nobile de montepulciano/gi, 'Vino Nobile di Montepulciano'], [/Nero di troia/gi, 'Nero di Troia'], [/Barbera d'alba/gi, "Barbera d'Alba"], [/grillées ail stracciatella/g, 'grillées, ail, stracciatella'], [/truffe roquette/g, 'truffe, roquette'], [/truffe ail persil vin blanc/g, 'truffe, ail, persil, vin blanc']];
 const corriger = (s) => fautes.reduce((t, [a, b]) => t.replace(a, b), s).replace(/([.!?] )(\p{Ll})/gu, (_, p, l) => p + l.toUpperCase());
 const propre = (s = '') => {
   let t = s.trim()
