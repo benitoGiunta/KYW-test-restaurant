@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Coupole from '../components/Coupole.astro';
+import Carreaux from '../components/Carreaux.astro';
+import Repere from '../components/Repere.astro';
+import Fleche from '../components/Fleche.astro';
+import { familles, plat, prix, nbPizzas, telLien, rue, localite, horaires } from '../data';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const signes = [
+  { p: plat('Casa Mia (Maison)'), famille: 'Pizza de la maison', affiche: 'Casa Mia' },
+  { p: plat('Margharita'), famille: 'Pizza', affiche: 'Margharita' },
+  { p: plat('Escalope « La trouvaille de Loli »'), famille: 'Escalope', affiche: 'La trouvaille de Loli' },
+  { p: plat('Tiramisu maison classique'), famille: 'Dessert', affiche: 'Tiramisu maison' },
+];
+const fam = (id: string) => familles.find((f) => f.id === id)!;
+const bornes = (id: string) => { const ps = fam(id).plats.map((p) => p.prix!).filter((x) => x != null); return `${prix(Math.min(...ps)).replace('\u00a0€', '')} à ${prix(Math.max(...ps))}`; };
+const trio = [
+  { titre: 'Pâtes', id: 'pates', n: fam('pates').plats.length, detail: fam('pates').note, exemple: fam('pates').plats.slice(0, 3).map((p) => p.nom).join(', ') },
+  { titre: 'Escalopes et viandes', id: 'viandes', n: fam('viandes').plats.length, detail: fam('viandes').note, exemple: 'Escalope Ardennaise, escalope panée de veau' },
+  { titre: 'Antipasti', id: 'entrees-froides', n: fam('entrees-froides').plats.length + fam('entrees-chaudes').plats.length, detail: 'Entrées froides et chaudes', exemple: 'Mezze à l’italienne, carpaccio de bœuf' },
+];
+const soir = horaires.find((h) => h.soir)!.soir;
+---
+<Base title="Casa Mia · pizzeria au feu de bois à Vedrin (Namur)" description={`Pizzeria familiale au cœur de Vedrin : ${nbPizzas} pizzas au four à bois, pâtes, escalopes. Rue de la Sitrée 1. Réservation par téléphone.`} page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil" data-braise>
+    <div class="scene__voute" aria-hidden="true"></div>
+    <div class="scene__grille">
+      <h1 id="titre-accueil" class="affiche scene__titre">Casa Mia, pizzeria au feu de bois à Vedrin</h1>
+      <Coupole class="scene__salle" ratio="4/5">
+        <Photo fichier="01-salle" alt="La salle de Casa Mia : tables noires, mur rouge brique, cuisine ouverte au fond" affiche={533} prioritaire position="38% 50%" sizes="(max-width: 40rem) 70vw, 533px" />
+      </Coupole>
+      <Coupole class="scene__pizza" ratio="4/5">
+        <Photo fichier="04-pizza-sortie-four" alt="Une pizza margherita sort du four à bois" affiche={300} prioritaire position="40% 70%" sizes="(max-width: 40rem) 40vw, 300px" />
+      </Coupole>
+      <div class="scene__actions">
+        <p class="scene__adresse">{rue}, {localite}</p>
+        <a class="bouton" href={telLien}>Appeler pour réserver<Fleche /></a>
+        <a class="lien" href={`${b}carte/`}>Voir la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="signes fond-creme voute-haut" aria-labelledby="titre-signes">
+    <div class="enveloppe">
+      <h2 id="titre-signes" class="titre-section">Ce que la maison signe</h2>
+      <ol class="signes__liste">
+        {signes.map((s, i) => (
+          <li class="signes__ligne">
+            <Repere teinte={(['vert', 'rouge', 'blanc', 'vert'] as const)[i]} />
+            <span class="signes__famille">{s.famille}</span>
+            <span class="signes__nom">{s.affiche}</span>
+            <span class="signes__desc">{s.p.description}</span>
+            <span class="signes__prix">{prix(s.p.prix)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="four fond-brique" aria-labelledby="titre-four">
+    <div class="enveloppe four__grille">
+      <Coupole class="four__bouche" ratio="3/2" carreaux={false}>
+        <Photo fichier="05-four-a-bois" alt="L'intérieur du four à bois, flammes et pizzas en cuisson" affiche={233} position="45% 45%" sizes="(max-width: 40rem) 80vw, 233px" />
+      </Coupole>
+      <div class="four__texte">
+        <h2 id="titre-four" class="titre-section">Une quarantaine de pizzas passent par la même bouche</h2>
+        <p class="chapeau">{nbPizzas} recettes à la carte, de la Margharita à {prix(plat('Margharita').prix)} à la Barbecue du chef, toutes cuites au four à bois.</p>
+        <a class="lien lien--clair" href={`${b}carte/#pizzas`}>Les {nbPizzas} pizzas<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="trio fond-creme" aria-labelledby="titre-trio">
+    <Carreaux />
+    <div class="enveloppe trio__grille">
+      <h2 id="titre-trio" class="titre-section trio__titre">Et pour ceux qui ne prennent pas de pizza</h2>
+      <Coupole class="trio__photo" ratio="4/5">
+        <Photo fichier="06-planche-charcuterie" alt="Planche de charcuteries italiennes sur un plateau en bois" affiche={300} position="55% 60%" sizes="(max-width: 40rem) 60vw, 300px" />
+      </Coupole>
+      <dl class="trio__liste">
+        {trio.map((t) => (
+          <div class="trio__item">
+            <dt><a class="lien" href={`${b}carte/#${t.id}`}>{t.titre}</a></dt>
+            <dd class="trio__bornes">{t.n} plats, de {bornes(t.id)}</dd>
+            <dd>{t.exemple}{t.detail ? ` · ${t.detail.toLowerCase()}` : ''}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="fin fond-sombre voute-haut" aria-labelledby="titre-fin">
+    <div class="enveloppe fin__grille">
+      <h2 id="titre-fin" class="titre-section">Une table ce soir&#8239;?</h2>
+      <p class="chapeau">Du mercredi au dimanche, {soir}. On réserve par téléphone.</p>
+      <div class="fin__actions">
+        <a class="bouton" href={telLien}>Appeler pour réserver<Fleche /></a>
+        <a class="lien lien--clair" href={`${b}infos/`}>Toutes les heures et l’accès</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Coupole from '../components/Coupole.astro';
+import Bouche from '../components/Bouche.astro';
+import Carreaux from '../components/Carreaux.astro';
+import Repere from '../components/Repere.astro';
+import Fleche from '../components/Fleche.astro';
+import Externe from '../components/Externe.astro';
+import { horaires, telAffiche, telLien, rue, localite, fichePlan, facebook, services, paiements } from '../data';
+const Maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Base title="Heures et accès · Casa Mia, rue de la Sitrée à Vedrin" description="Casa Mia, Rue de la Sitrée 1, 5020 Vedrin : heures d'ouverture, réservation par téléphone au 081 21 50 22, accès et parking public." page="infos">
+  <section class="ouverture fond-sombre" aria-labelledby="titre-infos">
+    <div class="enveloppe infos__ouverture">
+      <Bouche surtitre="Heures, accès, réservation">
+        <h1 id="titre-infos" class="affiche affiche--page">Rue de la Sitrée, à Vedrin</h1>
+      </Bouche>
+      <Coupole class="infos__coupole" ratio="4/5">
+        <Photo fichier="12-salle-etageres-vins" alt="Une table dressée aux nappes à carreaux rouges devant les étagères à bouteilles" affiche={413} prioritaire position="62% 55%" sizes="(max-width: 40rem) 70vw, 413px" />
+      </Coupole>
+    </div>
+  </section>
+
+  <section class="numero fond-brique" aria-labelledby="titre-numero">
+    <div class="enveloppe numero__grille">
+      <h2 id="titre-numero" class="numero__titre">On réserve par téléphone</h2>
+      <a class="numero__chiffres" href={telLien}>{telAffiche}</a>
+      <a class="bouton bouton--creme" href={telLien}>Appeler Casa Mia<Fleche /></a>
+    </div>
+  </section>
+
+  <section class="heures fond-creme voute-haut" aria-labelledby="titre-heures">
+    <div class="enveloppe">
+      <h2 id="titre-heures" class="titre-section">Midi le vendredi, le soir cinq jours sur sept</h2>
+      <table class="heures__table">
+        <caption class="sr">Heures d’ouverture de Casa Mia</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr class:list={[{ 'heures__ferme': h.ferme }]} data-jour={h.jour}>
+              <th scope="row"><Repere teinte={h.ferme ? 'blanc' : h.midi ? 'rouge' : 'vert'} />{Maj(h.jour)}</th>
+              {h.ferme
+                ? <td colspan="2">Fermé</td>
+                : <Fragment><td>{h.midi ?? '—'}</td><td>{h.soir}</td></Fragment>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="plan fond-sombre" aria-labelledby="titre-plan">
+    <Carreaux />
+    <div class="enveloppe plan__grille">
+      <div class="plan__dessin" aria-hidden="true">
+        <span class="plan__rue plan__rue--a"></span>
+        <span class="plan__rue plan__rue--b"></span>
+        <span class="plan__nom-rue">Rue de la Sitrée</span>
+        <span class="plan__coupole"></span>
+      </div>
+      <div class="plan__texte">
+        <h2 id="titre-plan" class="titre-section">Au cœur du village</h2>
+        <address>{rue}<br />{localite}</address>
+        <p><Externe href={fichePlan} class="lien lien--clair">Itinéraire sur Google Maps</Externe></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sur-place fond-creme" aria-labelledby="titre-sur-place">
+    <div class="enveloppe sur-place__grille">
+      <h2 id="titre-sur-place" class="titre-section">Bon à savoir</h2>
+      <ul class="sur-place__liste">
+        {services.map((s, i) => <li><Repere teinte={(['vert', 'blanc', 'rouge'] as const)[i % 3]} />{s === 'WIFI' ? 'Wifi' : s}</li>)}
+      </ul>
+      <p class="sur-place__paiement">Paiement : {paiements.join(', ')}.</p>
+      <p><Externe href={facebook} class="lien">Suivre Casa Mia sur Facebook</Externe></p>
+    </div>
+  </section>
+</Base>

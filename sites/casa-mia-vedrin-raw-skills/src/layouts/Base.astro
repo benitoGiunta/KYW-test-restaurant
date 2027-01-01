@@ -1,0 +1,105 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/design-tokens.css';
+import '../styles/site.css';
+import Fleche from '../components/Fleche.astro';
+import Externe from '../components/Externe.astro';
+import Carreaux from '../components/Carreaux.astro';
+import { R, nom, telAffiche, telLien, adresse, rue, localite, horairesLigne, facebook, geo } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const liens = [
+  { href: `${b}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${b}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${b}infos/`, label: 'Venir', id: 'infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  servesCuisine: ['Italienne', 'Pizza'],
+  telephone: '+32 81 21 50 22',
+  address: { '@type': 'PostalAddress', streetAddress: rue, postalCode: R.adresse.cp, addressLocality: 'Vedrin', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  url: new URL(b, Astro.site).href,
+  sameAs: [facebook],
+  paymentAccepted: R.autres_infos.paiements.join(', '),
+  hasMenu: new URL(`${b}carte/`, Astro.site).href,
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#1f1c18" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Casa Mia, pizzeria à Vedrin : la salle vue sous une coupole de carreaux vert, blanc et rouge" />
+  <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${b}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+  <link rel="preload" href={`${b}fonts/affiche-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${b}fonts/lecture-400_700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:"DM Serif Display";src:url(${b}fonts/affiche-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(${b}fonts/lecture-400_700-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}`} />
+  <script is:inline>if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');</script>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__nom" href={b} aria-current={page === 'accueil' ? 'page' : undefined}>Casa Mia<span class="entete__lieu">Vedrin</span></a>
+    <nav class="entete__nav" aria-label="Pages">
+      {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="bouton bouton--petit" href={telLien}>Appeler<Fleche /></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <section class="pied" aria-label="Casa Mia en bref">
+    <Carreaux arc />
+    <div class="pied__grille">
+      <div>
+        <p class="pied__nom">Casa Mia</p>
+        <p>Pizzeria familiale au four à bois</p>
+      </div>
+      <div>
+        <p class="pied__titre">Adresse</p>
+        <p>{rue}<br />{localite}</p>
+      </div>
+      <div>
+        <p class="pied__titre">Heures</p>
+        <p>{horairesLigne}</p>
+      </div>
+      <div>
+        <p class="pied__titre">Réserver</p>
+        <p><a class="lien" href={telLien}>{telAffiche}</a></p>
+        <p><Externe href={facebook}>Casa Mia sur Facebook</Externe></p>
+      </div>
+      <nav aria-label="Pages du pied" class="pied__pages">
+        <a class="lien" href={b}>Accueil</a>
+        {liens.map((l) => <a class="lien" href={l.href}>{l.label}</a>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={b} />
+  <script>import '../scripts/casa.ts';</script>
+</body>
+</html>
