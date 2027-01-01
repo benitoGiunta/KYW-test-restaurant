@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Six from '../components/Six.astro';
+import Fleche from '../components/Fleche.astro';
+import { Picture } from 'astro:assets';
+import { telHref, telLocal, smsHref, whatsappHref, email, facebook, adresse, jours, paiements, livraison, carteUrlOsm, itineraire } from '../data/site';
+import retrait from '../assets/photos/39-retrait-comptoir.jpg';
+---
+<Base titre="Infos & commande" page="infos" description="6Boulettes, avenue Albert 1er 71 à Namur. Ouvert du lundi au vendredi de 11 h 45 à 14 h et de 17 h 45 à 20 h. Commande par téléphone, SMS ou WhatsApp, livraison TakeAway et Uber Eats.">
+  <section class="infos-tete" aria-labelledby="titre-infos">
+    <div class="infos-tete__texte">
+      <h1 id="titre-infos" class="titre-page">Commander, passer, se faire livrer</h1>
+      <p class="chapeau">Au comptoir de l’avenue Albert 1er, à emporter, ou livré dans un rayon de {livraison.rayon}.</p>
+    </div>
+    <figure class="infos-tete__photo">
+      <Picture src={retrait} alt="Illustration d’un retrait au comptoir : un cuisinier tend un sac à une cliente" widths={[640, 1060]} sizes="(max-width: 40rem) 100vw, 56vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="masque">Commander par téléphone</h2>
+    <p class="appel__intro">Par téléphone, SMS ou WhatsApp</p>
+    <a class="appel__numero" href={telHref}>{telLocal}</a>
+    <p class="appel__actions">
+      <a class="bouton bouton--plein" href={telHref}>Appeler<Fleche /></a>
+      <a class="lien lien--fort" href={smsHref}>SMS<Fleche /></a>
+      <a class="lien lien--fort" href={whatsappHref} target="_blank" rel="noopener">WhatsApp<span class="masque"> (nouvel onglet)</span><Fleche externe /></a>
+    </p>
+    <p class="appel__note">Dès 5 personnes, commandez à l’avance.</p>
+  </section>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre-rubrique">Horaires</h2>
+    <table class="horaires__table">
+      <caption class="masque">Horaires d’ouverture par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j) => (
+          <tr class:list={{ ferme: !j.midi }}>
+            <th scope="row">{j.jour}</th>
+            {j.midi ? <><td>{j.midi}</td><td>{j.soir}</td></> : <td colspan="2">Fermé</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="horaires__note">Fermé les jours fériés.</p>
+  </section>
+
+  <section class="acces" aria-labelledby="titre-acces">
+    <Six actif={1} />
+    <div class="acces__grille">
+      <div class="acces__plan" aria-hidden="true">
+        <svg viewBox="0 0 320 320" role="presentation">
+          <circle cx="160" cy="160" r="150" class="plan__bol" />
+          <circle cx="160" cy="160" r="128" class="plan__fond" />
+          <path d="M40 212 L280 108" class="plan__rue" />
+          <text x="62" y="236" class="plan__nom" transform="rotate(-23.4 62 236)">Avenue Albert 1er</text>
+          <circle cx="172" cy="152" r="14" class="plan__point" />
+          <text x="172" y="157" class="plan__n">71</text>
+        </svg>
+      </div>
+      <div class="acces__texte">
+        <h2 id="titre-acces" class="titre-rubrique">Nous trouver</h2>
+        <address class="acces__adresse">{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</address>
+        <p class="acces__liens">
+          <a class="lien lien--fort" href={itineraire} target="_blank" rel="noopener">Itinéraire<span class="masque"> (nouvel onglet)</span><Fleche externe /></a>
+          <a class="lien lien--fort" href={carteUrlOsm} target="_blank" rel="noopener">Voir sur la carte<span class="masque"> (nouvel onglet)</span><Fleche externe /></a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pratique" aria-labelledby="titre-pratique">
+    <h2 id="titre-pratique" class="titre-rubrique">Bon à savoir</h2>
+    <dl class="pratique__liste">
+      <div><dt>Livraison</dt><dd>Par {livraison.plateformes.join(' et ')}, dans un rayon de {livraison.rayon}. Les plateformes prélèvent environ 30 % du montant : nos tarifs y sont adaptés.</dd></div>
+      <div><dt>Paiement</dt><dd>{paiements.join(', ')}.</dd></div>
+      <div><dt>Bon cadeau</dt><dd>Disponible, pour offrir un plat.</dd></div>
+      <div><dt>Contact</dt><dd><a class="lien" href={`mailto:${email}`}>{email}</a> · <a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="masque"> (nouvel onglet)</span><Fleche externe /></a></dd></div>
+    </dl>
+  </section>
+</Base>

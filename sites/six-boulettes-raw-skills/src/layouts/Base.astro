@@ -1,0 +1,99 @@
+---
+import KywFooter from '@kyw/footer';
+import Fleche from '../components/Fleche.astro';
+import Six from '../components/Six.astro';
+import { nom, baseline, adresse, adresseLigne, telephone, telHref, telLocal, facebook, horairesLigne, geo, email } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404'; og?: string }
+const { titre, description, page, og = page === '404' ? 'accueil' : page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = (Astro.site?.toString() || 'https://kyw-test-restaurant.vercel.app/').replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogUrl = new URL(`${base}og/${og}.jpg`, site).toString();
+const titreComplet = page === 'accueil' ? `${nom} · ${baseline}, Namur` : `${titre} · ${nom}, Namur`;
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos & commande', id: 'infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  description: baseline,
+  servesCuisine: 'Fast-food artisanal, mini-boulettes maison',
+  telephone,
+  email,
+  url: site,
+  priceRange: '12,60 € – 16,60 €',
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '11:45', closes: '14:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '17:45', closes: '20:00' },
+  ],
+  sameAs: [facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#F3ECE2" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/josefin-sans-100_700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/serif-texte-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Josefin Sans';src:url('${base}fonts/josefin-sans-100_700-normal.woff2') format('woff2');font-weight:100 700;font-display:swap}@font-face{font-family:'Serif Texte';src:url('${base}fonts/serif-texte-400.woff2') format('woff2');font-weight:400;font-display:swap}`}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__nom" href={base} aria-label={`${nom}, accueil`}><span class="six" aria-hidden="true">6</span>Boulettes</a>
+    <nav class="entete__nav" aria-label="Pages">
+      {liens.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telHref}>Commander<span class="masque"> par téléphone au {telLocal}</span><Fleche /></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <Six />
+    <div class="pied__grille">
+      <p class="pied__nom"><span class="six" aria-hidden="true">6</span>Boulettes</p>
+      <address>
+        {adresseLigne}<br />
+        <a class="lien" href={telHref}>{telLocal}</a> · <a class="lien" href={`mailto:${email}`}>{email}</a>
+      </address>
+      <p>{horairesLigne}. Fermé le week-end et les jours fériés.</p>
+      <nav aria-label="Pied de page">
+        <a class="lien" href={base}>Accueil</a>
+        {liens.map((l) => <a class="lien" href={l.href}>{l.label}</a>)}
+        <a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="masque"> (nouvel onglet)</span><Fleche externe /></a>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>

@@ -1,0 +1,1 @@
+- 2027-01-01 · six-boulettes · raw-skills phase 1 : verifier-livraison.mjs cherche \bsource\b dans le HTML après retrait des balises seulement : un @font-face en ligne « Source Serif 4 » ou un fichier source-serif-*.woff2 le fait échouer ; renommer la famille et le fichier (ou retirer <style> avant le test).
