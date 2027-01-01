@@ -120,3 +120,13 @@ Stratégie R7 (photos insuffisantes) : **système typographique fort** + recadra
 | O10 Côte à côte | écarté | pas de photo de lieu. |
 | O11 Une section par espace | écarté | aucun espace photographié. |
 | O12 Index de carte enrichi | retenu | carte à 8 familles : index collant marqué d'un petit anneau. |
+
+## Mouvement (phase 2, R10)
+| Moment | Forme tirée de l'objet | Durée / courbe |
+|---|---|---|
+| Entrée accueil | nom qui monte, anneau tracé sur le bol central (masque conique) | 0,65 s + 0,7 s, ease-out / ease-in-out |
+| Révélation au défilement | chaque anneau se trace en entrant | liée au défilement (`view()`), repli 0,8 s |
+| Signature | la sauce choisie tombe dans le bol ; une goutte tourne sur l'anneau | 0,2 s écho, 0,45 s goutte |
+| Transition de page | titre partagé (`view-transition-name: titre`), sortie puis entrée sans superposition | 550 ms |
+| Survols | forme + couleur (rotate/scale, épaisseur/décalage, gap, translate) | 0,2–0,25 s |
+Supprimés volontairement : stagger des listes de la carte (surface lue souvent), animation du bouton d'action (il doit rester immobile), boucles.

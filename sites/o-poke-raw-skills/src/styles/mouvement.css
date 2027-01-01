@@ -1,0 +1,84 @@
+/* O'Poké raw-skills · mouvement (phase 2, R10). Concept : l'anneau rouge du logo est un bol vu du dessus.
+   Famille de temps unique : courbes d'Emil Kowalski (ease-out fort pour entrer, ease-in-out pour déplacer).
+   Rien n'est masqué sans mouvement : sous prefers-reduced-motion, tout est déjà à son état final. */
+@property --tour { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Survols et appuis (2 propriétés au moins, dont une de forme) ---------- */
+.entete-logo { display: block; transition: rotate .25s var(--ease-out), scale .25s var(--ease-out); }
+.entete-logo:hover { rotate: -6deg; scale: 1.05; }
+.bouton { transition: transform .2s var(--ease-out), scale .14s var(--ease-out), background-color .2s ease, color .2s ease; }
+.bouton:active { scale: .97; }
+.index-carte a { transition: color .2s ease, gap .2s var(--ease-out); }
+.index-carte a:hover, .index-carte a[aria-current='true'] { color: var(--rouge); gap: .7rem; }
+.index-carte a[aria-current='true']::before { background: var(--rouge); }
+.tel-geant { display: inline-block; transition: color .2s ease, translate .25s var(--ease-out); }
+.tel-geant:hover { color: var(--rouge); translate: .12em 0; }
+
+/* ---------- Interaction signature : la sauce tombe dans le bol (page sauces) ---------- */
+.sauce { all: unset; cursor: pointer; display: block; padding: .35rem .5rem; border-radius: 1rem; transition: color .2s ease, scale .2s var(--ease-out), background-color .2s ease; }
+.sauce:focus-visible { outline: 3px solid var(--rouge); outline-offset: 2px; }
+.sauce:hover, .sauce[aria-pressed='true'] { color: var(--rouge); scale: 1.06; }
+.sauce[aria-pressed='true'] { background: var(--riz); }
+.sauce[aria-pressed='true'] .sauce-note { color: var(--encre); }
+.roue > .anneau { position: relative; }
+.roue-echo { position: absolute; inset: 6%; display: grid; place-content: center; gap: .25rem; padding: .5rem; overflow-wrap: anywhere; border-radius: 50%; background: var(--riz); text-align: center; opacity: 0; scale: .94; transition: opacity .2s var(--ease-out), scale .25s var(--ease-out); pointer-events: none; }
+.roue-echo.plein { opacity: 1; scale: 1; }
+.roue-echo b { font: 400 1.125rem/1.05 var(--affiche); color: var(--rouge); }
+.roue-echo span { font-size: .9375rem; line-height: 1.3; }
+.goutte { position: absolute; left: 50%; top: 50%; width: 0; height: 0; rotate: var(--a, 0deg); opacity: 0; transition: rotate .45s var(--ease-in-out), opacity .2s ease; pointer-events: none; }
+.goutte.plein { opacity: 1; }
+.goutte::before { content: ''; position: absolute; width: 1.1rem; height: 1.1rem; left: -.55rem; top: calc(-7.565rem - .55rem); border-radius: 50%; background: var(--riz); box-shadow: 0 0 0 3px var(--nori); }
+@media (max-width: 1180px) and (min-width: 861px) { .goutte::before { top: calc(-5.785rem - .55rem); } }
+@media (max-width: 860px) { .goutte { display: none; } }
+
+/* ---------- Mobile : un seul appel à l'écran (le CTA collant s'efface quand un autre bouton est visible) ---------- */
+@media (max-width: 860px) {
+  .cta-mobile { transition: translate .25s var(--ease-out), visibility 0s; }
+  .cta-mobile.cache { translate: 0 110%; visibility: hidden; transition: translate .2s var(--ease-out), visibility 0s .2s; }
+  .scene { min-height: calc(100svh - 3.9rem); grid-template-rows: auto auto 1fr auto; }
+  .scene-bol { align-self: center; }
+}
+
+/* ---------- Carte : l'index suit la lecture ---------- */
+.index-carte ul { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Séquence d'entrée (accueil, une fois par visite) ----------
+     Le nom monte (meneur, le plus long trajet), la photo suit plus court, l'anneau se trace sur le bol central
+     comme un coup de pinceau, puis le sous-titre et l'intro apparaissent sur place. Le bouton ne bouge pas. */
+  .h1-nom { animation: entre-haut .65s var(--ease-out) both; }
+  .scene-bandeau img, .scene-bol { animation: entre-court .6s .12s var(--ease-out) both; }
+  .scene-bandeau .anneau-pose, .scene-bol .anneau { mask-image: conic-gradient(#000 var(--tour), #0000 0); animation: trace .7s .3s var(--ease-in-out) both; }
+  .h1-suite, .scene-intro, .legende { animation: apparait .4s .45s ease-out both; }
+
+  /* ---------- Révélation au défilement : chaque anneau se trace en entrant ---------- */
+  @supports (animation-timeline: view()) {
+    main .anneau:not(.scene-bol .anneau) { mask-image: conic-gradient(#000 var(--tour), #0000 0); animation: trace linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+  /* Repli sans animation-timeline : la classe .vu (IntersectionObserver) joue le même tracé dans le temps. */
+  .tour-js main .anneau:not(.scene-bol .anneau):not(.vu) { mask-image: conic-gradient(#000 var(--tour), #0000 0); --tour: 0deg; }
+  .tour-js main .anneau.vu { mask-image: conic-gradient(#000 var(--tour), #0000 0); animation: trace .8s var(--ease-in-out) both; }
+
+  /* ---------- Transition de page à élément partagé : le titre (550 ms) ---------- */
+  @view-transition { navigation: auto; }
+  .h1-nom, .ouverture h1 { view-transition-name: titre; }
+  .entete { view-transition-name: entete; }
+  .cta-mobile { view-transition-name: cta; }
+  ::view-transition-group(titre) { animation-duration: .55s; animation-timing-function: var(--ease-in-out); }
+  /* L'ancien titre part avant que le nouveau n'arrive : jamais deux textes lisibles superposés. */
+  ::view-transition-old(titre), ::view-transition-new(titre) { inline-size: auto; block-size: auto; inset-inline-start: 0; }
+  ::view-transition-old(titre) { animation: sort .2s var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: entre-court .3s .25s var(--ease-out) both; }
+  ::view-transition-old(root) { animation: sort .2s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: apparait .32s .18s var(--ease-out) both; }
+}
+
+@keyframes entre-haut { from { opacity: 0; transform: translateY(.22em); } }
+@keyframes entre-court { from { opacity: 0; transform: translateY(14px); } }
+@keyframes apparait { from { opacity: 0; } }
+@keyframes sort { to { opacity: 0; } }
+@keyframes trace { from { --tour: 0deg; } to { --tour: 360deg; } }
