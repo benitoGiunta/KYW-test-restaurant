@@ -1,0 +1,130 @@
+/* ===== Mouvement signé (R10), phase 2 =====
+   Tout l'état statique reste lisible sans JS et sous prefers-reduced-motion.
+   Les états de départ des révélations n'existent que sous [data-rev], posé par le script
+   seulement si le visiteur n'a pas demandé moins de mouvement et si l'élément est sous le pli. */
+
+@property --remplir { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+:root {
+  --sortie: cubic-bezier(.22, 1, .36, 1);   /* ease-out franc, pour ce qui arrive */
+  --dans-sortie: cubic-bezier(.65, 0, .35, 1); /* ease-in-out, pour ce qui se déplace à l'écran */
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme ---------- */
+.lien { transition: text-decoration-thickness .15s ease, text-underline-offset .2s var(--sortie), color .15s ease; }
+.lien:hover, .lien:focus-visible { text-underline-offset: .32em; }
+.entete__nom .six { display: inline-block; transition: transform .5s var(--dans-sortie), color .2s ease; }
+.entete__nom { transition: color .2s ease; }
+.entete__nom:hover, .entete__nom:focus-visible { color: var(--tomate); }
+.entete__nom:hover .six, .entete__nom:focus-visible .six { transform: rotate(1turn); }
+.entete__nav a { border-bottom: 0; box-shadow: inset 0 0 0 transparent; transition: box-shadow .2s var(--sortie), color .2s ease; }
+.entete__nav a:hover, .entete__nav a:focus-visible { box-shadow: inset 0 -4px 0 var(--tomate); color: var(--tomate); }
+.entete__nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--tomate); color: var(--tomate); }
+.entete__nav a[aria-current='page']:hover, .entete__nav a[aria-current='page']:focus-visible { box-shadow: inset 0 -4px 0 var(--tomate); color: var(--sauce); }
+.bouton { transition: background-color .2s ease, border-radius .25s var(--sortie), transform .15s ease, opacity .2s ease, visibility .2s; }
+.bouton--plein:focus-visible { background: #8F2614; border-radius: .6rem; }
+.bouton:active { transform: scale(.97); }
+.rubriques a { transition: background-color .2s ease, color .2s ease, border-radius .25s var(--sortie); }
+.rubriques a:hover, .rubriques a:focus-visible { background: var(--sur-sauce); color: var(--sauce); border-radius: .4rem; }
+
+/* ---------- Bouton principal de l'en-tête : un seul appel par écran sur l'accueil ---------- */
+.cta-cache .entete__cta { opacity: 0; visibility: hidden; transform: scale(.92); }
+
+/* ---------- Interaction signature : composer son bol (accueil) ---------- */
+.quart { transition: transform .45s var(--sortie), opacity .3s ease, filter .3s ease; }
+.quart--1 { transform-origin: 100% 100%; } .quart--2 { transform-origin: 0 100%; }
+.quart--3 { transform-origin: 100% 0; } .quart--4 { transform-origin: 0 0; }
+.quatre__choix { cursor: default; transition: transform .35s var(--sortie); }
+.quatre__corps[data-actif] .quart { opacity: .45; filter: saturate(.25); transform: scale(.94); }
+.quatre__corps[data-actif='1'] .quart--1, .quatre__corps[data-actif='2'] .quart--2,
+.quatre__corps[data-actif='3'] .quart--3, .quatre__corps[data-actif='4'] .quart--4 { opacity: 1; filter: none; transform: scale(1.07); }
+.quatre__corps[data-actif='1'] .quatre__choix--1, .quatre__corps[data-actif='2'] .quatre__choix--2,
+.quatre__corps[data-actif='3'] .quatre__choix--3, .quatre__corps[data-actif='4'] .quatre__choix--4 { transform: translateY(-.35rem); }
+.quatre__corps[data-actif='1'] .quatre__choix--1 .etape__n, .quatre__corps[data-actif='2'] .quatre__choix--2 .etape__n,
+.quatre__corps[data-actif='3'] .quatre__choix--3 .etape__n, .quatre__corps[data-actif='4'] .quatre__choix--4 .etape__n { transform: rotate(90deg); }
+.quatre__corps[data-actif='1'] .quatre__choix--1 .etape__n span, .quatre__corps[data-actif='2'] .quatre__choix--2 .etape__n span,
+.quatre__corps[data-actif='3'] .quatre__choix--3 .etape__n span, .quatre__corps[data-actif='4'] .quatre__choix--4 .etape__n span { transform: rotate(-90deg); }
+.etape__n { transition: transform .5s var(--dans-sortie); }
+.etape__n span { transition: transform .5s var(--dans-sortie); }
+/* Carte : la pastille d'étape tourne d'un quart au survol de sa colonne */
+.etapes__col:hover .etape__n { transform: rotate(90deg); }
+.etapes__col:hover .etape__n span { transform: rotate(-90deg); }
+
+/* ---------- Bord de la carte mobile et nav : indice de défilement ---------- */
+@media (max-width: 52rem) {
+  .entete__nav { gap: .8rem; }
+  .entete__nav.deborde { mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  .entete__nav.deborde.au-bout { mask-image: none; -webkit-mask-image: none; }
+}
+.rubriques ul.deborde { mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.rubriques ul.deborde.au-bout { mask-image: none; -webkit-mask-image: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Transition de page : le bol de tête voyage d'une page à l'autre ---------- */
+  @view-transition { navigation: auto; }
+  .scene__bol, .carte-tete__bol, .maison-tete__bol { view-transition-name: bol-tete; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(bol-tete) { animation-duration: 560ms; animation-timing-function: var(--dans-sortie); }
+  ::view-transition-old(bol-tete) { animation: 260ms ease-in both vt-fondu-sortie; }
+  ::view-transition-new(bol-tete) { animation: 360ms ease-out 200ms both vt-fondu-entree; }
+  ::view-transition-old(root) { animation: 200ms ease-in both vt-sortie; }
+  ::view-transition-new(root) { animation: 380ms var(--sortie) 180ms both vt-entree; }
+  ::view-transition-group(entete) { animation: none; }
+  @keyframes vt-sortie { to { opacity: 0; transform: translateY(-.75rem); } }
+  @keyframes vt-entree { from { opacity: 0; transform: translateY(1.25rem); } }
+  @keyframes vt-fondu-sortie { to { opacity: 0; } }
+  @keyframes vt-fondu-entree { from { opacity: 0; } }
+
+  /* ---------- Séquence d'entrée (accueil) : le bol se pose, son bord se remplit quart par quart ---------- */
+  .page-accueil .scene__bol { animation: bol-pose 1s var(--sortie) both; }
+  .page-accueil .scene__bol::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from -90deg, var(--tomate) var(--remplir), transparent 0);
+    -webkit-mask: radial-gradient(closest-side, transparent 92.5%, #000 93.5% 97.5%, transparent 98.5%);
+    mask: radial-gradient(closest-side, transparent 92.5%, #000 93.5% 97.5%, transparent 98.5%);
+    animation: remplir 1.3s .25s both, efface .5s 1.75s forwards;
+  }
+  .page-accueil .scene__titre { animation: monte .8s var(--sortie) .05s both; }
+  .page-accueil .scene__texte > * { animation: monte .6s var(--sortie) both; }
+  .page-accueil .scene__chapeau { animation-delay: .3s; }
+  .page-accueil .scene__adresse { animation-delay: .38s; }
+  .page-accueil .scene__actions { animation-delay: .46s; }
+  @keyframes bol-pose { from { transform: rotate(-16deg) scale(.93); } }
+  @keyframes monte { from { opacity: .01; transform: translateY(1.2rem); } }
+  @keyframes remplir {
+    0% { --remplir: 0deg; animation-timing-function: var(--sortie); }
+    25% { --remplir: 90deg; animation-timing-function: var(--sortie); }
+    50% { --remplir: 180deg; animation-timing-function: var(--sortie); }
+    75% { --remplir: 270deg; animation-timing-function: var(--sortie); }
+    100% { --remplir: 360deg; }
+  }
+  @keyframes efface { to { opacity: 0; } }
+
+  /* Pages intérieures : le bol de tête se pose aussi, sans rideau */
+  .carte-tete__bol, .maison-tete__bol { animation: bol-pose .9s var(--sortie) both; }
+
+  /* ---------- Révélations au défilement, liées à l'objet ---------- */
+  /* Le bol des quatre étapes se remplit quart par quart */
+  .quatre__bol[data-rev] .quart { transition: transform .7s var(--sortie), opacity .45s ease, filter .3s ease; }
+  .quatre__bol[data-rev]:not(.vu) .quart { transform: scale(.35); opacity: 0; }
+  .quatre__bol[data-rev] .quart--2 { transition-delay: .14s; }
+  .quatre__bol[data-rev] .quart--4 { transition-delay: .28s; }
+  .quatre__bol[data-rev] .quart--3 { transition-delay: .42s; }
+  .quatre__bol.vu.fini .quart { transition-delay: 0s; }
+  /* Les six boulettes tombent une à une dans la rangée */
+  .rangee[data-rev] .rangee__b { transition: transform .5s var(--sortie), opacity .3s ease; }
+  .rangee[data-rev]:not(.vu) .rangee__b { transform: translateY(-.9rem) scale(.4); opacity: 0; }
+  .rangee[data-rev] .rangee__b:nth-child(2) { transition-delay: .07s; }
+  .rangee[data-rev] .rangee__b:nth-child(3) { transition-delay: .14s; }
+  .rangee[data-rev] .rangee__b:nth-child(4) { transition-delay: .21s; }
+  .rangee[data-rev] .rangee__b:nth-child(5) { transition-delay: .28s; }
+  .rangee[data-rev] .rangee__b:nth-child(6) { transition-delay: .35s; }
+  /* Les bols se posent sur la table en tournant d'un huitième */
+  .bol[data-rev] { transition: transform .8s var(--sortie), opacity .4s ease; }
+  .bol[data-rev]:not(.vu) { transform: rotate(-45deg) scale(.85); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
+  .entete__nom:hover .six, .quatre__corps[data-actif] .quart { transform: none; }
+}

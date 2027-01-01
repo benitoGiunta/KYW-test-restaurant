@@ -77,6 +77,15 @@ Un héros par page, jamais la même photo en héros sur deux pages. Ratios : 1:1
 - R17 : héros mobile composé à part (nom, bol, CTA). R18 : h1 intérieurs à 116–167 px du haut à 1440.
 - R19 : `verifier-livraison.mjs`, qui passe. R20 : captures en phase 3. R21 : flèches SVG `Fleche.astro` seulement. R22 : aspect-ratio et object-position explicites, aucun overflow sur html ou body.
 
+## Mouvement (R10, phase 2)
+| Moment | Forme tirée du bol | Fichier |
+|---|---|---|
+| Entrée | le bol se pose, son bord se remplit quart par quart | mouvement.css (`bol-pose`, `remplir`) |
+| Défilement | quarts du bol qui se remplissent, boulettes qui tombent, bols posés | mouvement.ts § 1 |
+| Signature | composer son bol : une étape allume son quart | mouvement.ts § 2 |
+| Page | le bol de tête voyage (view-transition `bol-tete`, 560 ms) | mouvement.css |
+Courbes : `--sortie` (.22,1,.36,1) pour ce qui arrive, `--dans-sortie` (.65,0,.35,1) pour ce qui se déplace. Aucune boucle.
+
 ## Outils raw-skills
 - **Retenu O1**, nom en affiche : « 6Boulettes », nom court, sans logo, seule identité écrite.
 - **Retenu O4**, bandeau de chiffres réels : 6 recettes, 4 étapes, 600 g, 2,5 km, tous tirés de donnees.json.
