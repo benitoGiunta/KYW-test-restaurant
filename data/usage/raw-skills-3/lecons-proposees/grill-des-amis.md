@@ -7,3 +7,4 @@
 - 2027-01-01 reviseur-site : un correctif d'ancre se mesure contre scroll-padding-top de html, qui s'ajoute à scroll-margin-top (cible 100 px trop bas sinon) ; un scrollIntoView dans un observateur annule le défilement doux de la page.
 - 2027-01-01 (revue) : le crawl de l'agent captures n'a produit de captures ni pour maison ni pour infos, et sa « 404 » est la 404 racine de dist (violation axe attribuée à tort au site) ; lister les pages de dist/<slug>/<variante>/ et capturer chacune, dont 404.html.
 - 01/01/2027 · grill-des-amis · raw-skills (publication, test figé) : build OK, elaguer-dist puis verifier-livraison OK ; REVUE-2 PUBLIABLE sans F0/F1 ; F2 et F3 laissés.
+- 2027-01-01 : vérifier à 320 px les mots longs dans les formes en losange (le contrôle de débordement ne voit pas une coupure en plein mot avec overflow-wrap: break-word).
