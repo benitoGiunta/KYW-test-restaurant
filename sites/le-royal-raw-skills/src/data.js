@@ -32,7 +32,7 @@ export const horairesTable = Object.entries(d.horaires).map(([jour, v]) => ({ jo
 
 // Carte : libellés de famille nettoyés (aucune note de méthode visible, R14).
 const libelle = (c) =>
-  c.replace(/\s*\(suggestions[^)]*\)/i, ' (suggestions vues en photo)').replace(/\s*\(extraits\)/i, '').replace(/ et apéritifs/, ' et apéritifs');
+  c.replace(/\s*\(suggestions[^)]*\)/i, '').replace(/\s*\(extraits\)/i, '').replace(/ et apéritifs/, ' et apéritifs');
 const id = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const carte = d.carte.map((c) => ({
   id: id(c.categorie.replace(/\s*\([^)]*\)/g, '')),
