@@ -4,7 +4,7 @@ import d from '../../../data/restaurants/gecko-thai/donnees.json';
 
 const oe = (s = '') => s.replace(/\b([Bb])oeuf/g, '$1œuf').replace(/\b([Oo])euf/g, (m, o) => (o === 'O' ? 'Œuf' : 'œuf'));
 const euro = (s) => s.replace(/(\d+)[.,](\d{2})\s*€/g, '$1,$2\u00a0€');
-const propre = (s = '') => oe(euro(s).replace(/\s*\(prix selon garniture[^)]*\)/i, '').replace(/\s*\.\.\..*$/, '').replace(/\s+/g, ' ').trim())
+const propre = (s = '') => oe(euro(s).replace(/\s*\(prix selon garniture[^)]*\)/i, '').replace(/\s*\.\.\..*$/, '').replace(/\s+/g, ' ').replace(/ :/g, '\u00a0:').trim())
   .replace(/([^.])$/, '$1.');
 
 /** « veggie 10.00€, poulet 11.50€ » → [{ libelle, prix }] ; « 13.50€ » → [{ libelle: '', prix }] */
@@ -69,7 +69,7 @@ export const adresses = [
     resume: 'mardi soir, du mercredi au dimanche midi et soir, jours fériés inclus', feries: 'ouvert', repere: 'Le long de la chaussée de Wavre, en face du Colruyt.' },
   { id: 'namur', ville: 'Namur', nom: en.nom, rue: 'Rue de la Halle 1', cp: '5000 Namur',
     tel: telAff(en.telephone), telHref: telHref(en.telephone), geo: en.geo, horaires: horaires(en.horaires),
-    resume: 'du mardi au samedi, midi et soir, fermé les jours fériés', feries: 'fermé', repere: 'Au cœur de la vieille ville, depuis 2013.' },
+    resume: 'du mardi au samedi, midi et soir, fermé les jours fériés', feries: 'fermé', repere: 'Dans la vieille ville, depuis 2013.' },
 ];
 export const maps = (g) => `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lon}`;
 export const trouve = (carte, num) => carte.flatMap((f) => f.plats).find((p) => p.num === num);
