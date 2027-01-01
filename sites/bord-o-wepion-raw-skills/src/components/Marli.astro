@@ -1,0 +1,16 @@
+---
+// Composant R1 « Marli » : le bord de l'assiette Bord'O (double filet bordeaux) devenu cadre rond.
+// Il porte toujours un contenu : une photo (slot "photo") ou un texte (slot par défaut).
+import Lettrage from './Lettrage.astro';
+interface Props { texte?: string; ton?: 'clair' | 'sombre' | 'photo'; class?: string; id?: string; forme?: 'rond' | 'ovale'; [k: string]: unknown }
+// `rest` porte l'attribut data-astro-cid de la page : sans lui, les styles de page ne visent pas l'assiette.
+const { texte, ton = 'clair', class: classe, id, forme = 'rond', ...rest } = Astro.props;
+---
+<div class:list={['marli', `marli--${ton}`, `marli--${forme}`, classe]} id={id} {...rest}>
+  <div class="marli__creux"><slot name="photo" /><div class="marli__contenu"><slot /></div></div>
+  <svg class="marli__filets" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
+    <ellipse cx="50" cy="50" rx="49.2" ry="49.2" fill="none" stroke="currentColor" stroke-width="0.9" vector-effect={forme === 'ovale' ? 'non-scaling-stroke' : undefined} pathLength="1" class="f1" />
+    <ellipse cx="50" cy="50" rx="46.6" ry="46.6" fill="none" stroke="currentColor" stroke-width="0.35" vector-effect={forme === 'ovale' ? 'non-scaling-stroke' : undefined} pathLength="1" class="f2" />
+  </svg>
+  {texte && forme === 'rond' && <Lettrage texte={texte} />}
+</div>

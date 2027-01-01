@@ -1,0 +1,209 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marli from '../components/Marli.astro';
+import Fleche from '../components/Fleche.astro';
+import { carte, boissons, accompagnements, sauces, offres, reservation } from '../data.js';
+import vedette from '../assets/photos/14-riz-crevettes.jpg';
+import apero from '../assets/photos/17-plateau-apero.jpg';
+import vin from '../assets/photos/12-verre-vin-blanc-meuse.jpg';
+import cuisine from '../assets/photos/19-plat-fourchette.jpg';
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const selection = [
+  { img: apero, alt: 'Plateau d’œufs garnis et toasts à l’apéritif', titre: 'Pour l’apéro', ancre: 'pour-l-apero' },
+  { img: cuisine, alt: 'Plat garni sur crème, fourchette en main, la Meuse floue derrière', titre: 'Terre', ancre: 'terre' },
+  { img: vin, alt: 'Verre de vin blanc tenu en main, la Meuse en arrière-plan', titre: 'Vins et bulles', ancre: 'boissons' },
+];
+---
+<Base titre="La carte de Bord’O, brasserie à Wépion" description="Apéro, entrées, pâtes fraîches, terre, mer, desserts et boissons : la carte complète de Bord’O avec ses prix." og="carte" page="carte">
+  <section class="tete section" aria-labelledby="titre">
+    <div class="tete__texte">
+      <h1 id="titre">La carte de la brasserie</h1>
+      <p class="chapeau">{carte.reduce((n, f) => n + f.plats.length, 0)} plats en huit familles, classiques de brasserie et saveurs du monde, servis midi et soir dans l’assiette au double filet.</p>
+    </div>
+    <Marli ton="photo" class="tete__marli"><Picture slot="photo" src={vedette} formats={['avif']} fallbackFormat="webp" widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 38vw, 88vw" alt="Assiette Bord’O de riz jaune aux crevettes et herbes" loading="eager" fetchpriority="high" /></Marli>
+  </section>
+
+  <section class="selection conteneur" aria-label="Sélection">
+    {selection.map((s) => (
+      <a class="selection__item" href={`#${s.ancre}`}>
+        <Marli ton="photo"><Picture slot="photo" src={s.img} formats={['avif']} fallbackFormat="webp" widths={[300, 500]} sizes="(min-width: 900px) 16vw, 40vw" alt={s.alt} /></Marli>
+        <span>{s.titre}</span>
+      </a>
+    ))}
+  </section>
+
+  <div class="carte">
+    <nav class="index" aria-label="Familles de la carte">
+      <ol>
+        {carte.map((f, i) => <li><a href={`#${slug(f.titre)}`}><span class="pastille">{i + 1}</span>{f.titre}</a></li>)}
+        <li><a href="#boissons"><span class="pastille">{carte.length + 1}</span>Boissons</a></li>
+      </ol>
+    </nav>
+
+    <fieldset class="filtre">
+      <legend class="sr">Filtrer les plats</legend>
+      <input type="radio" name="filtre" id="f-tout" checked /><label for="f-tout">Tout</label>
+      <input type="radio" name="filtre" id="f-vege" /><label for="f-vege">Végétarien</label>
+    </fieldset>
+
+    <div class="familles">
+      {carte.map((f, i) => (
+        <details class="famille" id={slug(f.titre)} open={i === 0}>
+          <summary><span class="pastille">{i + 1}</span><h2>{f.titre}</h2><span class="famille__n">{f.plats.length} plats</span></summary>
+          <ul>
+            {f.plats.map((p) => (
+              <li data-vege={p.vege ? '' : undefined}>
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.desc && <span class="plat__desc">{p.desc}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <aside class="accomp">
+        <p>Avec les plats de la terre, au choix.</p>
+        <p><strong>Accompagnements :</strong> {accompagnements.join(', ').toLowerCase()}.</p>
+        <p><strong>Sauces :</strong> {sauces.join(', ').toLowerCase()}.</p>
+      </aside>
+    </div>
+  </div>
+
+  {offres.length > 0 && (
+    <section class="offres arc arc--berge" aria-labelledby="t-offres">
+      <div class="conteneur">
+        <h2 id="t-offres">{offres[0].titre}</h2>
+        {offres.map((o) => (
+          <div class="offre" data-debut={o.debut} data-fin={o.fin}><p class="offre__prix">{o.prix} <small>{o.periode}</small></p><p>{o.texte}</p></div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="boissons arc arc--ombre" id="boissons" aria-labelledby="t-boissons">
+    <div class="conteneur">
+      <h2 id="t-boissons">Un verre au bord de l’eau</h2>
+      <div class="boissons__grille">
+        {boissons.map((f) => (
+          <details class="famille famille--boisson">
+            <summary><h3>{f.titre}</h3><span class="famille__n">{f.plats.length}</span></summary>
+            <ul>{f.plats.map((p) => <li><span class="plat__nom">{p.nom}{p.desc && <small> {p.desc}</small>}</span><span class="plat__prix">{p.prix}</span></li>)}</ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fin" aria-label="Réserver">
+    <p class="fin__texte">Une table pour ce soir</p>
+    <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr"> (nouvel onglet)</span><Fleche externe /></a>
+  </section>
+</Base>
+
+<script>
+  const familles = [...document.querySelectorAll<HTMLDetailsElement>('.familles .famille')];
+  const vege = document.querySelector<HTMLInputElement>('#f-vege')!;
+  const radios = document.querySelectorAll<HTMLInputElement>('.filtre input');
+  const depart = familles.map((f) => f.open);
+
+  // Filtre : ouvrir les familles qui ont des résultats, masquer les autres (et leur lien d'index), recompter.
+  function filtrer() {
+    familles.forEach((f, i) => {
+      const n = f.querySelectorAll(vege.checked ? 'li[data-vege]' : 'li').length;
+      f.hidden = n === 0;
+      f.open = vege.checked ? n > 0 : depart[i];
+      f.querySelector('.famille__n')!.textContent = `${n} plat${n > 1 ? 's' : ''}`;
+      const lien = document.querySelector(`.index a[href="#${f.id}"]`)?.parentElement;
+      if (lien) lien.hidden = n === 0;
+    });
+  }
+  radios.forEach((r) => r.addEventListener('change', filtrer));
+  filtrer();
+
+  // Un lien vers une famille l'ouvre (et lève le filtre si elle était masquée).
+  function viser(hash: string) {
+    const f = familles.find((x) => '#' + x.id === hash);
+    if (!f) return;
+    if (f.hidden) { document.querySelector<HTMLInputElement>('#f-tout')!.checked = true; filtrer(); }
+    f.open = true;
+    return f;
+  }
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener('click', () => viser(a.hash)));
+  addEventListener('hashchange', () => viser(location.hash));
+  viser(location.hash)?.scrollIntoView();
+
+  // Offres datées : la page est statique, on masque côté client celles qui sont hors période (heure de Bruxelles).
+  const jour = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format(new Date());
+  const offres = [...document.querySelectorAll<HTMLElement>('.offre')];
+  offres.forEach((o) => { o.hidden = jour < o.dataset.debut! || jour > o.dataset.fin!; });
+  const actives = offres.filter((o) => !o.hidden);
+  const bloc = document.querySelector<HTMLElement>('.offres');
+  if (bloc) bloc.hidden = actives.length === 0;
+</script>
+
+<style>
+  .tete { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-top: clamp(2rem, 4vw, 3.5rem); max-width: 90rem; margin-inline: auto; }
+  .tete h1 { font-size: clamp(2.8rem, 1rem + 5.4vw, 6.5rem); margin: .15em 0 .35em; }
+  .tete__marli { width: min(100%, 34rem); justify-self: end; }
+  .selection { display: flex; justify-content: center; gap: clamp(1rem, 4vw, 4rem); padding: 0 var(--gouttiere) var(--section); }
+  .selection__item { width: clamp(7rem, 16vw, 13rem); text-decoration: none; text-align: center; font: 400 1rem/1.3 var(--f-affiche); letter-spacing: .12em; text-transform: uppercase; }
+  .selection__item span { display: inline-block; margin-top: .8rem; border-bottom: 1px solid transparent; transition: border-color .2s, color .2s; }
+  .selection__item :global(.marli) { transition: transform .3s; }
+  @media (hover: hover) { .selection__item:hover span { color: var(--bordeaux); border-color: currentColor; } .selection__item:hover :global(.marli) { transform: rotate(-8deg) scale(1.03); } }
+
+  .carte { display: grid; grid-template-columns: 17rem 1fr; gap: 0 clamp(2rem, 5vw, 5rem); padding: 0 var(--gouttiere) var(--section); max-width: 90rem; margin-inline: auto; }
+  .index { grid-row: span 2; position: sticky; top: calc(var(--entete-h) + 1rem); align-self: start; }
+  .index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .index a { display: flex; align-items: center; gap: .8rem; text-decoration: none; font: 400 1rem/1.3 var(--f-affiche); letter-spacing: .06em; padding: .25rem 0; transition: color .2s, gap .2s; }
+  @media (hover: hover) { .index a:hover { color: var(--bordeaux); gap: 1.1rem; } }
+  .filtre { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+  .filtre input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .filtre label { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid var(--bordeaux); color: var(--bordeaux); font: 500 .95rem/1 var(--f-affiche); letter-spacing: .1em; text-transform: uppercase; transition: background-color .2s, color .2s; }
+  .filtre input:checked + label { background: var(--bordeaux); color: var(--porcelaine); }
+  .filtre input:focus-visible + label { outline: 2px solid var(--bordeaux); outline-offset: 3px; }
+  .carte:has(#f-vege:checked) .familles li:not([data-vege]) { display: none; }
+
+  .famille { border-top: 2.5px solid var(--bordeaux); margin-bottom: 1.2rem; }
+  .famille summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 1rem; padding: 1rem 0; min-height: 44px; }
+  .famille summary::-webkit-details-marker { display: none; }
+  .famille summary h2 { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem); }
+  .famille__n { margin-left: auto; font: 400 var(--t-1)/1 var(--f-affiche); letter-spacing: .12em; color: var(--encre-douce); }
+  .famille summary::after { content: ''; width: .7rem; height: .7rem; border-right: 2px solid var(--bordeaux); border-bottom: 2px solid var(--bordeaux); transform: rotate(45deg); transition: transform .2s; flex: none; margin-right: .3rem; }
+  .famille[open] summary::after { transform: rotate(225deg); }
+  .famille ul { list-style: none; margin: 0; padding: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0 2.5rem; }
+  .famille li { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: .85rem 0; border-bottom: 1px solid color-mix(in srgb, var(--bordeaux) 25%, transparent); break-inside: avoid; }
+  .plat__nom { font: 400 1.2rem/1.3 var(--f-affiche); }
+  .plat__nom small { font: 400 .95rem var(--f-lecture); color: var(--encre-douce); }
+  .plat__prix { font: 400 1.05rem/1.3 var(--f-affiche); color: var(--bordeaux); text-align: right; max-width: 12rem; }
+  .plat__desc { grid-column: 1 / -1; font-size: 1rem; color: var(--encre-douce); line-height: 1.45; }
+  .accomp { background: var(--porcelaine-ombre); padding: 1.5rem; border-radius: 4px; margin-top: 1rem; font-size: 1rem; }
+  .accomp p:last-child { margin: 0; }
+
+  .offres { padding-inline: var(--gouttiere); padding-bottom: var(--section); }
+  .offre { max-width: 44em; margin-top: 1.5rem; }
+  .offre__prix { font: 400 var(--t-3)/1.3 var(--f-affiche); }
+  .offre__prix small { display: block; font: 400 1rem var(--f-lecture); opacity: .85; }
+
+  .boissons { padding-inline: var(--gouttiere); padding-bottom: var(--section); }
+  .boissons h2 { margin-bottom: 2rem; }
+  .boissons__grille { columns: 2 24rem; column-gap: 3rem; }
+  .famille--boisson { break-inside: avoid; }
+  .famille--boisson summary h3 { font-size: 1.35rem; }
+  .famille--boisson ul { grid-template-columns: 1fr; }
+  .famille--boisson li { padding: .55rem 0; }
+  .famille--boisson .plat__nom { font-size: 1.05rem; }
+
+  .fin { display: grid; justify-items: center; gap: 1.2rem; text-align: center; }
+  .fin__texte { font: 300 var(--t-4)/1.1 var(--f-affiche); margin: 0; }
+
+  @media (max-width: 900px) {
+    .tete { grid-template-columns: 1fr; }
+    .tete__marli { justify-self: center; width: min(84vw, 26rem); }
+    .carte { grid-template-columns: 1fr; }
+    .index { position: sticky; top: var(--entete-h); z-index: 5; grid-row: auto; margin: 0 calc(-1 * var(--gouttiere)) 1rem; background: var(--porcelaine); border-bottom: 1px solid color-mix(in srgb, var(--bordeaux) 25%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); overflow-x: auto; }
+    .index ol { display: flex; gap: 1.2rem; padding: .5rem var(--gouttiere); width: max-content; }
+    .index a { white-space: nowrap; font-size: .95rem; }
+    .index .pastille { width: 2rem; height: 2rem; font-size: var(--t-1); }
+  }
+</style>

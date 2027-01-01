@@ -1,0 +1,144 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marli from '../components/Marli.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import { adresse, adresseLigne, tel, telHref, email, reservation, horaires, heure, osm } from '../data.js';
+import facade from '../assets/photos/01-facade-terrasse.jpg';
+import entree from '../assets/photos/10-entree-vitre-bordo.jpg';
+const pos = (h) => `${((h - 11) / 12) * 100}%`;
+const services = ['Terrasse', 'Parking public', 'Accès de plain-pied, toilettes PMR', 'Ponton privé, accès par la Meuse', 'WIFI', 'Visa, MasterCard, Maestro, Bancontact'];
+---
+<Base titre="Venir chez Bord’O : horaires, adresse, réservation" description="Bord’O, Rue Adrien de Prémorel 29 à Wépion : horaires de la cuisine, réservation par téléphone ou en ligne, accès, parking et ponton." og="infos" page="infos">
+  <section class="facade" aria-labelledby="titre">
+    <Picture src={facade} formats={['avif']} fallbackFormat="webp" widths={[640, 960, 1280, 1600, 2400]} sizes="100vw" alt="Façade vitrée et terrasse de la brasserie, côté quai" class="facade__photo" loading="eager" fetchpriority="high" />
+    <div class="facade__carton">
+      <h1 id="titre">Venir chez Bord’O</h1>
+      <p class="facade__adresse">{adresse.rue} {adresse.numero}<br />{adresse.cp} Wépion (Namur)</p>
+    </div>
+  </section>
+
+  <section class="horaires section" aria-labelledby="t-horaires">
+    <div class="conteneur">
+      <h2 id="t-horaires">Horaires de la cuisine</h2>
+      <p class="chapeau">La brasserie reste ouverte toute la journée, de 12 h à 22 h 30, pour boire un verre ou prendre un petit dessert.</p>
+      <table class="frise">
+        <caption class="sr">Heures de service de la cuisine, par jour</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col"><span class="sr">Services</span><span class="frise__echelle" aria-hidden="true">{[12, 14, 16, 18, 20, 22].map((h) => <span style={`left:${pos(h)}`}>{h} h</span>)}</span></th></tr></thead>
+        <tbody>
+          {horaires.map((j) => (
+            <tr>
+              <th scope="row"><span class="pastille">{j.court}</span><span class="frise__jour">{j.jour}</span></th>
+              <td><span class="frise__piste">{j.services.map((s) => <span class="frise__service" style={`left:${pos(s.debut)};width:calc(${pos(s.fin)} - ${pos(s.debut)})`}>{heure(s.debut)} – {heure(s.fin)}</span>)}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reserver arc arc--berge" aria-labelledby="t-reserver">
+    <div class="conteneur reserver__grille">
+      <div>
+        <h2 id="t-reserver">Réserver par téléphone</h2>
+        <a class="reserver__tel" href={telHref}>{tel}</a>
+        <p>ou par e-mail : <a href={`mailto:${email}`}>{email}</a></p>
+        <LienExterne href={reservation} class="bouton bouton--plein reserver__cta">Réserver en ligne</LienExterne>
+      </div>
+      <Picture src={entree} formats={['avif']} fallbackFormat="webp" widths={[300, 600, 900]} sizes="(min-width: 900px) 22vw, 60vw" alt="Porte vitrée gravée du nom Bord’O, entourée de plantes" class="reserver__photo" />
+    </div>
+  </section>
+
+  <section class="acces section" aria-labelledby="t-acces">
+    <div class="conteneur acces__grille">
+      <Marli class="acces__plan" texte="Rue Adrien de Prémorel · Wépion · La Meuse · Rue Adrien de Prémorel · Wépion · La Meuse · ">
+        <svg viewBox="0 0 200 200" role="img" aria-labelledby="plan-t" class="plan">
+          <title id="plan-t">Plan stylisé : Bord’O sur le quai, entre la rue Adrien de Prémorel et la Meuse, avec son ponton</title>
+          <path d="M-10 128 C 50 112, 120 150, 210 120 L 210 210 L -10 210 Z" fill="#cfd8cc" />
+          <path d="M-10 128 C 50 112, 120 150, 210 120" fill="none" stroke="#263323" stroke-width="1.5" />
+          <text x="120" y="172" class="plan__eau">LA MEUSE</text>
+          <path d="M-10 92 C 60 80, 130 110, 210 84" fill="none" stroke="#1E1A19" stroke-width="7" stroke-linecap="round" opacity=".18" />
+          <text x="22" y="76" class="plan__rue" transform="rotate(-6 22 76)">RUE A. DE PRÉMOREL</text>
+          <rect x="88" y="102" width="12" height="26" fill="#6A1727" transform="rotate(8 94 115)" />
+          <circle cx="100" cy="108" r="9" fill="#8A2035" />
+          <circle cx="100" cy="108" r="3.5" fill="#F6F2EC" />
+          <text x="114" y="104" class="plan__nom">BORD’O</text>
+        </svg>
+      </Marli>
+      <div>
+        <h2 id="t-acces">Sur le quai, à Wépion</h2>
+        <p>{adresseLigne}. Parking public à proximité ; accès possible par la Meuse grâce au ponton privé.</p>
+        <p><LienExterne href={osm} class="acces__lien">Ouvrir le plan</LienExterne></p>
+        <ul class="acces__services">
+          {services.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fin" aria-label="Carte">
+    <p class="fin__texte">Avant de venir, un coup d’œil à la carte</p>
+    <a class="bouton bouton--trait" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}carte/`}>Voir la carte<Fleche /></a>
+  </section>
+</Base>
+
+<style>
+  .facade { position: relative; min-height: min(66vh, 46rem); display: grid; align-items: end; padding: var(--gouttiere); }
+  .facade__photo, .facade__photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .facade__carton { position: relative; background: var(--porcelaine); padding: clamp(1.5rem, 3vw, 2.75rem); max-width: 40rem; border-radius: 0 999px 999px 0; padding-right: clamp(3rem, 7vw, 6rem); box-shadow: inset -7px 0 0 -4px var(--bordeaux), inset -10px 0 0 -8px var(--bordeaux); }
+  .facade h1 { font-size: clamp(2.8rem, 1rem + 5vw, 6rem); margin: .1em 0 .3em; }
+  .facade__adresse { font: 400 var(--t-3)/1.3 var(--f-affiche); margin: 0; }
+
+  .frise { width: 100%; border-collapse: collapse; margin-top: 2.5rem; }
+  .frise th, .frise td { padding: .55rem 0; text-align: left; font-weight: 400; }
+  .frise thead th { height: 2rem; }
+  .frise tbody th { width: 17rem; padding-right: 1.5rem; white-space: nowrap; }
+  .frise tbody .pastille { vertical-align: middle; margin-right: .9rem; }
+  .frise__jour { font: 400 1.05rem/1.3 var(--f-affiche); }
+  .frise__echelle, .frise__piste { position: relative; display: block; height: 2.6rem; }
+  .frise__echelle span { position: absolute; transform: translateX(-50%); font: 400 .9rem/2rem var(--f-affiche); color: var(--encre-douce); }
+  .frise__piste { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 1px), color-mix(in srgb, var(--bordeaux) 18%, transparent) 0 calc(100% / 12)); border-block: 1px solid color-mix(in srgb, var(--bordeaux) 25%, transparent); }
+  .frise__service { position: absolute; top: .3rem; bottom: .3rem; background: var(--bordeaux); color: var(--porcelaine); border-radius: 999px; display: grid; place-items: center; font: 500 .95rem/1 var(--f-affiche); white-space: nowrap; overflow: hidden; }
+
+  .reserver { padding-inline: var(--gouttiere); padding-bottom: var(--section); }
+  .reserver__grille { display: grid; grid-template-columns: 1.3fr .7fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .reserver__tel { display: block; font: 300 clamp(2.6rem, 1rem + 6vw, 6.5rem)/1.05 var(--f-affiche); text-decoration: none; margin: .3em 0 .4em; white-space: nowrap; transition: color .2s, letter-spacing .25s; }
+  @media (hover: hover) { .reserver__tel:hover { color: #E9B8C0; letter-spacing: .02em; } }
+  .reserver a:not(.bouton):not(.reserver__tel) { text-underline-offset: .2em; }
+  .reserver__cta { margin-top: 1rem; }
+  .reserver :global(.bouton--plein) { background: var(--porcelaine); color: var(--bordeaux); border-color: var(--porcelaine); }
+  .reserver__photo, .reserver__photo :global(img) { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 35%; border-radius: 999px 999px 4px 4px; }
+
+  .acces__grille { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .acces__plan { width: min(100%, 30rem); }
+  .acces__plan :global(.marli__contenu) { position: absolute; inset: 0; padding: 0; }
+  .plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .plan text { font-family: var(--f-affiche); letter-spacing: 1.5px; }
+  .plan__eau { font-size: 9px; fill: #263323; }
+  .plan__rue { font-size: 7.5px; fill: #1E1A19; }
+  .plan__nom { font-size: 10px; fill: #8A2035; font-weight: 500; }
+  .acces__services { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem 2rem; }
+  .acces__services li { padding-left: 1.6rem; position: relative; }
+  .acces__services li::before { content: ''; position: absolute; left: 0; top: .45em; width: .8rem; height: .8rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--bordeaux), inset 0 0 0 3.5px var(--porcelaine), inset 0 0 0 4.5px var(--bordeaux); }
+  .acces__lien { display: inline-flex; gap: .5em; align-items: center; text-underline-offset: .3em; padding-block: .6rem; transition: color .2s, gap .2s; }
+  @media (hover: hover) { .acces__lien:hover { color: var(--bordeaux); gap: .8em; } }
+
+  .fin { display: grid; justify-items: center; gap: 1.2rem; text-align: center; }
+  .fin__texte { font: 300 var(--t-4)/1.1 var(--f-affiche); margin: 0; max-width: 20em; }
+
+  @media (max-width: 900px) {
+    .facade { min-height: 80svh; padding: 0; }
+    .facade__photo, .facade__photo :global(img) { height: 60%; object-position: 40% 60%; }
+    .facade__carton { border-radius: 0; box-shadow: inset 0 7px 0 -4px var(--bordeaux); max-width: none; padding-right: var(--gouttiere); }
+    .reserver__grille, .acces__grille { grid-template-columns: 1fr; }
+    .reserver__photo { max-width: 16rem; }
+    .frise tbody th { width: auto; }
+    .frise__jour { display: none; }
+    .frise tbody th { width: 1%; padding-right: .9rem; }
+    .frise .pastille { margin-right: 0; }
+    .frise thead th:last-child .frise__echelle { display: none; }
+    .frise__piste { display: flex; flex-wrap: wrap; gap: .4rem; height: auto; background: none; border: 0; }
+    .frise__service { position: static; width: auto !important; padding: .55rem .8rem; font-size: var(--t-1); }
+  }
+</style>

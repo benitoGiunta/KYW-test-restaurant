@@ -1,0 +1,99 @@
+/* R10 · Mouvement signé « L'assiette au double filet ».
+   Tout vit dans @media (prefers-reduced-motion: no-preference) ; sans JS, tout reste peint (les états de départ
+   des révélations ne s'appliquent qu'avec html.motion + [data-pose], posés par le script). Aucune boucle infinie. */
+:root {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);   /* ease-out franc (Emil Kowalski) */
+  --bascule: cubic-bezier(0.77, 0, 0.175, 1); /* ease-in-out pour ce qui se déplace à l'écran */
+}
+html { background: var(--porcelaine); }
+.facade { overflow: clip; }
+
+/* États : pression sur les boutons, pastilles d'index */
+.bouton:active { transform: scale(0.97); }
+.bouton { transition: background-color .25s var(--sortie), color .25s var(--sortie), padding .25s var(--sortie), border-radius .25s var(--sortie), transform .16s var(--sortie); }
+
+/* Le lettrage et les filets sont des ornements : ils ne captent ni le survol ni le clic du bouton qu'ils entourent. */
+.lettrage, .marli__filets { pointer-events: none; }
+
+/* Survols : au moins deux propriétés, dont une de forme ou de position */
+.entete__logo { border-radius: 4px; transition: box-shadow .3s var(--sortie); }
+.entete__logo .logo { transition: transform .45s var(--sortie); }
+.arc--berge a:not(.bouton) { text-decoration-thickness: 1px; transition: color .2s var(--sortie), text-decoration-thickness .2s var(--sortie); }
+.entete__nav a { transition: color .2s var(--sortie), border-color .2s var(--sortie), transform .25s var(--sortie); }
+@media (hover: hover) {
+  .entete__logo:hover { box-shadow: 0 0 0 2px var(--bordeaux), 0 0 0 4px var(--porcelaine), 0 0 0 5px var(--bordeaux); }
+  .entete__logo:hover .logo { transform: rotate(-3deg) scale(1.04); }
+  .arc--berge a:not(.bouton):not(.moments__lien):hover { color: #E9B8C0; text-decoration-thickness: 2px; }
+  .arc--berge a.bouton--plein:hover { background: #E9B8C0; border-color: #E9B8C0; padding-inline: 1.9rem; }
+  .entete__nav a:hover { transform: translateY(-2px); }
+  .index a:hover .pastille { transform: rotate(-20deg); }
+}
+.index .pastille { transition: transform .3s var(--sortie); }
+
+/* Lettrage de bord : tourne avec le défilement (variable --rot écrite par le script sur les seuls lettrages visibles) */
+.lettrage { rotate: var(--rot, 0deg); transform-origin: 50% 50%; }
+.marli__filets ellipse { stroke-dasharray: 1 1.1; stroke-dashoffset: 0; }
+/* non-scaling-stroke fausse la longueur des tirets : l'ovale ne se trace pas, il reste plein. */
+.marli--ovale .marli__filets ellipse { stroke-dasharray: none; animation: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1 · Séquence d'entrée : l'assiette se pose. Le titre et la photo restent peints (LCP) ;
+     seuls les filets se tracent, le lettrage tourne en place, l'étiquette et le bouton montent. */
+  main > section:first-child .marli__filets .f1 { animation: trace 1.1s var(--sortie) .15s both; }
+  main > section:first-child .marli__filets .f2 { animation: trace 1.1s var(--sortie) .32s both; }
+  main > section:first-child .lettrage { animation: tourne-entree 1.4s var(--sortie) .25s both; }
+  main > section:first-child .marli__contenu > .scene__baseline,
+  main > section:first-child .marli__contenu > .bouton,
+  main > section:first-child .marli__contenu > .bouton { animation: monte .7s var(--sortie) .45s both; }
+  main > section:first-child .marli__contenu > .bouton { animation-delay: .6s; }
+  img.scene__photo, .scene__photo img, img.facade__photo, .facade__photo img { animation: respire 1.6s var(--sortie) both; }
+  .facade__carton { animation: glisse 0.9s var(--sortie) .1s both; }
+
+  /* 2 · Révélation au défilement : chaque assiette se pose en tournant d'un quart de tour, filets tracés */
+  html.motion .marli[data-pose] .marli__filets ellipse { transition: stroke-dashoffset 1.2s var(--sortie); }
+  html.motion .marli[data-pose] .marli__filets .f2 { transition-delay: .15s; }
+  html.motion .marli[data-pose] .marli__creux > picture { transition: transform 1.3s var(--sortie), filter 1.3s var(--sortie); }
+  html.motion .marli[data-pose] .lettrage { transition: opacity .8s var(--sortie) .3s; }
+  html.motion .marli[data-pose]:not(.pose) .marli__filets ellipse { stroke-dashoffset: 1.05; }
+  html.motion .marli[data-pose]:not(.pose) .marli__creux > picture { transform: rotate(-24deg) scale(1.12); filter: saturate(.6); }
+  html.motion .marli[data-pose]:not(.pose) .lettrage { opacity: 0; }
+
+  /* 3 · Interaction signature : l'assiette d'accueil se tourne à la main par son bord (souris, stylet) */
+  @media (hover: hover) and (pointer: fine) {
+    .scene__marli[data-tourne] { cursor: grab; }
+    .scene__marli[data-tourne].tient { cursor: grabbing; }
+    .scene__marli[data-tourne].tient .marli__contenu { user-select: none; }
+  }
+
+  /* 4 · Transition de page avec élément partagé : l'assiette de tête passe d'une page à l'autre (550 ms) */
+  @view-transition { navigation: auto; }
+  .scene__marli, .tete__marli, .portrait__marli, .vide__marli, .facade__carton { view-transition-name: assiette; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(assiette) { animation-duration: .55s; animation-timing-function: var(--bascule); }
+  /* Pas de fondu croisé lisible à moitié : l'ancienne image part d'abord, la nouvelle arrive ensuite. */
+  ::view-transition-old(assiette) { animation: vt-sort .2s var(--sortie) both; }
+  ::view-transition-new(assiette) { animation: vt-entre .3s var(--sortie) .22s both; }
+  ::view-transition-old(root) { animation: vt-sort-page .22s var(--sortie) both; }
+  ::view-transition-new(root) { animation: vt-entre-page .34s var(--sortie) .2s both; }
+  ::view-transition-group(entete) { animation: none; }
+  ::view-transition-old(entete) { animation: none; opacity: 0; }
+  ::view-transition-new(entete) { animation: none; }
+}
+
+@keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes tourne-entree { from { transform: rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes monte { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes respire { from { transform: scale(1.06); } to { transform: none; } }
+@keyframes glisse { from { transform: translateX(-2.5rem); } to { transform: none; } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes vt-sort-page { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-entre-page { from { opacity: 0; transform: translateY(18px); } }
+
+/* Sur la photo du héros, le lettrage passe en porcelaine pour rester lisible. */
+.scene__marli .lettrage { color: var(--porcelaine); }
+/* Sous 900px le disque sort de la photo : fond porcelaine entier et encre bordeaux. */
+@media (max-width: 900px) {
+  .scene__marli { background: var(--porcelaine); border-radius: 50%; }
+  .scene__marli .lettrage { color: var(--bordeaux); }
+}

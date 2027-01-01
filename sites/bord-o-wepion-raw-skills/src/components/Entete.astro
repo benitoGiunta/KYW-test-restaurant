@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Fleche from './Fleche.astro';
+import { reservation } from '../data.js';
+interface Props { page?: string }
+const { page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// R16 : un seul bouton plein par écran. Accueil et 404 portent le leur dans l'assiette : l'en-tête passe au trait.
+const plein = !['accueil', '404'].includes(page);
+const liens = [['carte', 'La ', 'carte'], ['maison', 'La ', 'maison'], ['infos', '', 'Venir']];
+---
+<header class="entete">
+  <a class="entete__logo" href={base} aria-label="Bord’O, accueil"><Image src={logo} alt="" width={408} height={133} class="logo" loading="eager" /></a>
+  <nav class="entete__nav" aria-label="Pages">
+    <ul>
+      {liens.map(([p, art, l]) => <li><a href={`${base}${p}/`} aria-current={page === p ? 'page' : undefined}>{art && <span class="article">{art}</span>}{l}</a></li>)}
+    </ul>
+  </nav>
+  <a class:list={['bouton', plein ? 'bouton--plein' : 'bouton--trait', 'entete__cta']} href={reservation} target="_blank" rel="noopener">Réserver<span class="sr"> une table (nouvel onglet)</span><Fleche externe /></a>
+</header>
