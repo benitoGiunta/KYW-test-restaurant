@@ -1,0 +1,1 @@
+- 01/01/2027 (raw-skills construction-1) : un nouveau site raw-skills n'a pas de node_modules ; `pnpm install --filter <slug>-raw-skills...` suffit (1,6 s) mais réécrit pnpm-lock.yaml, à ne pas commiter ; le verifier-livraison copié d'un site frère refuse favicon.png (exclure /favicon/ du contrôle AVIF/WebP).
