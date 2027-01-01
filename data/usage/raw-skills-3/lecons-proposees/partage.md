@@ -1,3 +1,4 @@
 # Leçons proposées · partage · raw-skills (run 3)
 - 2027-01-01 · construction phase 1 : `<Picture formats={['avif','webp']}>` d'astro:assets émet un `<img>` de repli en JPEG, que `verifier-livraison.mjs` compte comme image non AVIF/WebP ; ajouter `fallbackFormat="webp"` dans le composant d'image dès la phase 1.
 - 2027-01-01 · construction phase 1 : Syncopate 700 + Spectral 400 + Spectral italique = 62 Ko, au-dessus du plafond R19 de 60 Ko ; prévoir deux fichiers seulement (pas d'italique) quand la voix d'affiche est une police large.
+- 2027-01-01 variante-raw-skills phase 2 (partage) : des états de départ de révélation décalés à droite (translateX positif sur les enfants pairs) créent un défilement horizontal à 390 tant que la section n'est pas vue (scrollWidth 406 à 418) ; poser `overflow-x: clip; overflow-clip-margin: 8px` sur le conteneur animé (jamais hidden ni sur html/body) et mesurer scrollWidth avant tout défilement.

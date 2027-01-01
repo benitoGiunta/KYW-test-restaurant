@@ -69,7 +69,7 @@ Contrastes : chaux sur ardoise 14,5:1 ; encre sur chaux 15:1 ; chaux sur ambre 6
 - R7 Sans objet (photos de plats et de salle présentes).
 - R8 Do : deux voix, corps ≥ 15 px, un seul effet > 100 px par page. Don't : prix plus grand que le nom du plat.
 - R9 Do : 3 fonds, 1 accent, alternance sur l'accueil (chaux → lin → ardoise → chaux), changements dessinés (emboîtement).
-- R10 (phase 2) : entrée des lames, révélation demi-lune, survol à 2 propriétés, view-transition sur le titre de page ; tout coupé en reduced-motion.
+- R10 Do : entrée des lames en alternance (accueil) et de la lame-titre (pages), révélation au défilement « emboîtement » (courbes qui se referment, photos découvertes par la demi-lune, lames qui glissent dans le mur), interaction signature « on partage » (lames 2 et 3 qui s'écartent près de leur jointure), view-transition `titre-page` sur la lame du titre (fond d'ardoise qui voyage, textes sans superposition, 560 ms), survols à 2 propriétés dont une de forme ; courbes --sortie (0.23,1,0.32,1) et --glisse (0.77,0,0.175,1) d'Emil Kowalski. Don't : boucle infinie, stagger uniforme, mouvement en reduced-motion.
 - R11 Do : carte de ~130 lignes → cuisine ouverte, bar en familles repliables (`details`), sélection illustrée en tête, index collant en bureau et en mobile, < 6 000 px mobile à l'ouverture.
 - R12 Do : tous les prix de donnees.json sur la ligne de leur plat.
 - R13 Do : 5 plats nommés avec prix sur l'accueil.
