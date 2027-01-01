@@ -1,0 +1,1 @@
+- 01/01/2027 (construction-1) : une police manuscrite (Caveat) pèse ~48 Ko même en sous-ensemble latin : avec deux graisses de lecture, la limite R19 de 60 Ko impose une manuscrite légère (Kalam 700, 21 Ko) ; comparer les poids par script avant de choisir.

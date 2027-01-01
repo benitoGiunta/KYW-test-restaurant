@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import PointsDeSuite from '../components/PointsDeSuite.astro';
+import Souligne from '../components/Souligne.astro';
+import Reserver from '../components/Reserver.astro';
+import { nom, rubriques, rubrique, nbLignes, prixMin, prixMax } from '../data.js';
+const vedette = rubrique('boucher');
+const autres = rubriques.filter((r) => r.id !== 'boucher');
+const signature = (n) => /tartare|scampis/i.test(n);
+let prixSurPlaceDit = false;
+const sansPrix = () => { if (prixSurPlaceDit) return ''; prixSurPlaceDit = true; return 'Prix sur place'; };
+---
+<Base titre={`La carte · ${nom}, Namur`} description={`La carte complète de la ${nom} : ${rubriques.map((r) => r.titre.toLowerCase()).join(', ')}, avec leurs prix.`} og="carte" page="carte">
+  <section class="ouverture" aria-labelledby="titre-carte">
+    <h1 id="titre-carte" class="affiche affiche--page">La carte, écrite <Souligne variante={2}>comme au comptoir</Souligne></h1>
+    <p class="chapeau">{nbLignes} lignes en six rubriques, de {prixMin} à {prixMax}. Les tartares et les scampis, spécialités de la maison, sont soulignés au feutre.</p>
+  </section>
+
+  <nav class="index" aria-label="Rubriques de la carte">
+    <ul>
+      {[vedette, ...autres].map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte">
+    <section id={vedette.id} class="vignette vignette--vedette" aria-labelledby={`t-${vedette.id}`}>
+      <h2 id={`t-${vedette.id}`} class="bandeau bandeau--large">{vedette.titre}</h2>
+      <ul class="suite suite--deux">
+        {vedette.plats.map((p) => <PointsDeSuite libelle={p.nom} valeur={p.prix} detail={p.description} />)}
+      </ul>
+    </section>
+    <div class="carte__grille">
+      {autres.map((r) => (
+        <section id={r.id} class="vignette" aria-labelledby={`t-${r.id}`}>
+          <h2 id={`t-${r.id}`} class="bandeau">{r.titre}</h2>
+          <ul class="suite">
+            {r.plats.map((p) => (
+              <PointsDeSuite libelle={p.nom} valeur={p.prix ?? sansPrix()} detail={p.description} signe={signature(p.nom)} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="fin fin--charbon" aria-labelledby="titre-fin-carte">
+    <h2 id="titre-fin-carte" class="titre">Une table pour ce midi ou ce soir ?</h2>
+    <Reserver />
+  </section>
+</Base>

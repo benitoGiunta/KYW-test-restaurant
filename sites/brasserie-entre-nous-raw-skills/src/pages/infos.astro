@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PointsDeSuite from '../components/PointsDeSuite.astro';
+import Souligne from '../components/Souligne.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { nom, adresse, adresseTexte, geo, horaires, tel, telHref, email, reseaux, reservationUrl } from '../data.js';
+const soirs = horaires.filter((h) => h.brut && h.brut !== 'fermé' && parseInt(h.brut.split('-')[1], 10) >= 18).map((h) => ({ ...h, fin: h.texte.split(' – ')[1] }));
+const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nom}, ${adresseTexte}`)}`;
+const coord = `${geo.lat.toFixed(4).replace('.', ',')} N · ${geo.lon.toFixed(4).replace('.', ',')} E`;
+---
+<Base titre={`Horaires et accès · ${nom}, Namur`} description={`${nom} : ${adresseTexte}. Horaires de la semaine, téléphone ${tel}, réservation.`} og="infos" page="infos">
+  <section class="ouverture" aria-labelledby="titre-infos">
+    <h1 id="titre-infos" class="affiche affiche--page">{adresse.rue} {adresse.numero}, <Souligne variante={2}>du lundi au samedi</Souligne></h1>
+  </section>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <div class="vignette horaires__vignette">
+      <h2 id="titre-horaires" class="bandeau">Horaires de la semaine</h2>
+      <ul class="suite">
+        {horaires.map((h) => <PointsDeSuite libelle={h.jour} valeur={h.texte ?? 'fermé'} />)}
+      </ul>
+    </div>
+    {soirs.length > 0 && <p class="horaires__note">Le {soirs.map((h) => h.jour).join(' et le ')}, service jusqu'à {soirs[0].fin}.</p>}
+  </section>
+
+  <section class="telephone" aria-labelledby="titre-tel">
+    <h2 id="titre-tel" class="telephone__titre">Pour réserver, un coup de fil</h2>
+    <a class="telephone__numero" href={telHref}>{tel}</a>
+    <ul class="telephone__autres">
+      <li><a href={`mailto:${email}`}>{email}</a></li>
+      <li><LienExterne href={reservationUrl}>Formulaire de réservation</LienExterne></li>
+      {reseaux.instagram && <li><LienExterne href={reseaux.instagram}>Instagram</LienExterne></li>}
+      {reseaux.facebook && <li><LienExterne href={reseaux.facebook}>Facebook</LienExterne></li>}
+    </ul>
+  </section>
+
+  <section class="acces" aria-labelledby="titre-acces">
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre">Au centre de {adresse.commune}</h2>
+      <p class="acces__adresse">{adresseTexte}</p>
+      <p class="acces__coord">{coord}</p>
+      <LienExterne class="lien lien--clair" href={maps}>Ouvrir dans Google Maps</LienExterne>
+    </div>
+    <svg class="plan" viewBox="0 0 400 260" role="img" aria-label={`Plan stylisé : ${adresseTexte}`}>
+      <rect width="400" height="260" fill="none" />
+      <path class="plan__rue" d="M-10 170 C 90 150, 180 160, 410 120" />
+      <path class="plan__rue plan__rue--fine" d="M150 -10 C 160 80, 170 150, 190 270" />
+      <path class="plan__rue plan__rue--fine" d="M300 -10 C 290 60, 285 110, 300 270" />
+      <text class="plan__nom" x="30" y="150">{adresse.rue}</text>
+      <circle class="plan__point" cx="240" cy="147" r="11" />
+      <text class="plan__num" x="240" y="190" text-anchor="middle">{adresse.numero}</text>
+    </svg>
+  </section>
+
+  <section class="fin" aria-labelledby="titre-fin-infos">
+    <h2 id="titre-fin-infos" class="titre">À tout de suite, entre nous</h2>
+    <Reserver />
+  </section>
+</Base>

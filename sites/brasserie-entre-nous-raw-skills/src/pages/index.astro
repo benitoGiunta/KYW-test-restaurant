@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PointsDeSuite from '../components/PointsDeSuite.astro';
+import Souligne from '../components/Souligne.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import grill from '../assets/photos/grill-fumee.jpg';
+import { nom, adresse, google, plat, saucesListe, saucesPrix, joursOuverts } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const selection = [plat('pavé de bœuf belge'), plat('Steak tartare'), plat('Scampis Maison (6'), plat('Boulettes liégeoise')];
+const note = google ? `${String(google.note).replace('.', ',')} sur 5 · ${google.nombre} avis Google` : null;
+---
+<Base titre={`${nom} · brasserie rue des Carmes, Namur`} description={`Brasserie belge au ${adresse.rue} ${adresse.numero} à Namur : tartares, coin du boucher, scampis, boulettes et pâtes. Réservation par téléphone.`} og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <Image class="scene__photo" src={grill} alt="Pièce de viande grillée, fumée, poivre et romarin (photo d'illustration)" widths={[640, 960, 1333, 2000]} sizes="100vw" loading="eager" fetchpriority="high" format="avif" />
+    <div class="scene__texte">
+      <p class="scene__lieu">{adresse.rue} {adresse.numero} · {adresse.commune}</p>
+      <h1 id="titre-accueil" class="affiche">Une brasserie <Souligne>entre nous</Souligne>, rue des Carmes</h1>
+      <div class="scene__action">
+        <Reserver />
+        {note && <p class="scene__note">{note}</p>}
+      </div>
+      <p class="scene__credit">Photo d'illustration</p>
+    </div>
+  </section>
+
+  <section class="boucher" aria-labelledby="titre-boucher">
+    <div class="boucher__texte">
+      <h2 id="titre-boucher" class="titre">Ce qu'on vient chercher rue des Carmes</h2>
+      <p>Tartares, pièces du boucher, scampis à l'ail ou façon thaï, boulettes en sauce : la carte d'une brasserie belge, écrite à la main, de {joursOuverts[0].jour} à {joursOuverts[joursOuverts.length - 1].jour}.</p>
+      <a class="lien" href={`${base}carte/`}>Lire toute la carte<Fleche /></a>
+    </div>
+    <article class="vignette vignette--penchee boucher__vignette" aria-label="Quatre plats de la carte">
+      <p class="bandeau">Sur la carte</p>
+      <ul class="suite">
+        {selection.map((p) => <PointsDeSuite libelle={p.nom} valeur={p.prix} detail={p.description} />)}
+      </ul>
+    </article>
+  </section>
+
+  <section class="sauces" aria-labelledby="titre-sauces">
+    <p class="bandeau bandeau--large" id="titre-sauces" role="heading" aria-level="2">Six sauces maison, un seul prix</p>
+    <ul class="sauces__liste">
+      {saucesListe.map((s) => <li>{s}</li>)}
+    </ul>
+    <p class="sauces__prix">{saucesPrix} la sauce, avec les pièces du coin du boucher</p>
+  </section>
+
+  <section class="fin fin--bandeau" aria-labelledby="titre-fin">
+    <h2 id="titre-fin" class="titre">Du lundi au samedi, au {adresse.numero} de la rue des Carmes</h2>
+    <div class="fin__actions">
+      <Reserver />
+      <a class="lien lien--clair" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+    </div>
+  </section>
+</Base>
