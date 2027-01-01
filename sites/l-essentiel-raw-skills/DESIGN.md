@@ -73,8 +73,8 @@ Classement par qualité puis emplacement. Affichage maximal = largeur source / 1
 | 09 à 13 plats (≈1490 bandeaux) | 4 | 993 px | carte, un bandeau par rubrique ; traitement commun : recadrage serré, légère désaturation (filter: saturate(.9) contrast(1.05)) |
 | 08-table-dressee (1417) | 4 | 945 px | écartée en QA : un bandeau plein écran à 1440 l'agrandissait (R5) |
 | 02-salle-rideaux (2400) | — | 1600 px | aussi en bandeau de la page infos |
-| 16-chambre-bois-ancien (1500) | 3 | 1000 px | maison, chambres (petit format) |
-| 18-maison-hotes-jardin (700) | 4 | 466 px | maison, chambres |
+| 16-chambre-bois-ancien (1500) | 3 | 1000 px | maison, chambres (grand format) |
+| 18-maison-hotes-jardin (700) | 4 | 700 px | maison, chambres |
 | 14, 15, 17, 19, 20 | 3 | — | **écartées** : doublons de chambres en 430 px de haut, qualité 3 ; 20 montre un bon cadeau que donnees.json ne prouve pas |
 | 22-logo | — | — | recoloré en laiton pour l'en-tête (Signature) |
 
@@ -82,7 +82,7 @@ Ratios : 3/2 (paysage), 2/3 (portrait), 24/7 (bandeaux). Un héros par page, jam
 
 ## Do's and Don'ts (socle R1 à R22)
 - **R1** Do : panneau + paraphe + brique + signature sur chaque page. Don't : un site qu'on rebaptiserait en changeant les textes.
-- **R2** Do : ouverture propre à chaque page (accueil : façade à fond perdu + panneau ; carte : panneau pleine hauteur + portrait ; maison : brique en grand + titre croisé ; infos : plan stylisé). Don't : la charpente « héros / liste à filets / photo-texte / numéro géant / pied en colonnes ».
+- **R2** Do : ouverture propre à chaque page (accueil : façade à fond perdu + panneau ; carte : panneau pleine hauteur + portrait ; maison : brique en grand + titre croisé ; infos : salle sous l’arche + aplat laiton ; accès par bloc adresse, sans plan dessiné). Don't : la charpente « héros / liste à filets / photo-texte / numéro géant / pied en colonnes ».
 - **R3** Do : premier écran plein, titre posé sur l'image (le panneau chevauche la photo). Don't : 200 px vides dans une colonne.
 - **R4** Do : h1 ≥ 88 px à 1440, « quoi + où ». Don't : copier le logo en h1.
 - **R5** Do : table ci-dessus, srcset jusqu'à la largeur native. Don't : filet autour d'une photo, même héros deux fois.

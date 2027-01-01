@@ -55,7 +55,13 @@ const fmt = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', ye
 const fmtJour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' });
 export const dateFr = (x: Date) => fmt.format(x);
 
-// État à la date de build (R14) : deux états, fermeture en cours ou service normal.
+// Date du jour à Temploux, quel que soit le fuseau du visiteur.
+export function aujourdhui() {
+  const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return d(iso);
+}
+
+// État à une date donnée (R14) : fermeture en cours ou service normal. Appelé côté client uniquement.
 export function etat(maintenant = new Date()) {
   const jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
   const enCours = fermetures.find((f) => jour >= f.debut && (f.fin === null || jour <= f.fin));
@@ -71,16 +77,16 @@ export function etat(maintenant = new Date()) {
 }
 
 export const menus = [
-  { id: 'deux-assiettes', nom: 'Les deux assiettes', prix: '90 €', services: 'À la carte', texte: 'Une première et une deuxième assiette à choisir dans la carte.', accords: [] as string[] },
-  { id: 'affaire', nom: 'Menu Affaire', prix: '50 €', services: 'Entrée, plat, dessert', texte: 'Selon l’inspiration du chef ; uniquement le midi en semaine, hors jours fériés.', accords: ['Avec les vins : 75 €'] },
-  { id: 'plaisir', nom: 'Menu Plaisir', prix: '72 €', services: '4 services', texte: 'Le menu en quatre temps.', accords: ['Accord sans alcool « Aromatisée » : 30 €', 'Vins « Découverte » : 38 €', 'Vins « Français » : 48 €'] },
-  { id: 'balade', nom: 'Menu Balade', prix: '90 €', services: '6 services', texte: 'Chariot des fromages affinés en remplacement du dessert : supplément 14 €.', accords: ['Accord sans alcool « Aromatisée » : 35 €', 'Vins « Découverte » : 45 €', 'Vins « Français » : 58 €'] },
+  { id: 'deux-assiettes', nom: 'Les deux assiettes', prix: '90 €', services: 'À la carte', texte: 'Une première et une deuxième assiette à choisir dans la carte.', accords: [] as string[] },
+  { id: 'affaire', nom: 'Menu Affaire', prix: '50 €', services: 'Entrée, plat, dessert', texte: 'Selon l’inspiration du chef ; uniquement le midi en semaine, hors jours fériés.', accords: ['Avec les vins : 75 €'] },
+  { id: 'plaisir', nom: 'Menu Plaisir', prix: '72 €', services: '4 services', texte: '', accords: ['Accord sans alcool « Aromatisée » : 30 €', 'Vins « Découverte » : 38 €', 'Vins « Français » : 48 €'] },
+  { id: 'balade', nom: 'Menu Balade', prix: '90 €', services: '6 services', texte: 'Chariot des fromages affinés en remplacement du dessert : supplément 14 €.', accords: ['Accord sans alcool « Aromatisée » : 35 €', 'Vins « Découverte » : 45 €', 'Vins « Français » : 58 €'] },
 ];
 
 export const carte = [
   {
     id: 'premiere-assiette', titre: 'Première assiette', photo: '12', plats: [
-      { nom: 'Filets de sole, écrasée de bintje à la ciboulette, pied de porc, caviar et crème d’Isigny', prix: 'Suppl. 20 €' },
+      { nom: 'Filets de sole, écrasée de bintje à la ciboulette, pied de porc, caviar et crème d’Isigny', prix: 'Suppl. 20 €' },
       { nom: 'Noix de Saint-Jacques rôties, chou rouge cuit et cru, boudin basque, coulis de Pink Lady au yuzu et jus de volaille', prix: null },
       { nom: 'Filet pur de veau taillé à cru, croquette d’huître aux épinards, vinaigre de cabernet, pomme, concombre, chou-rave et mayonnaise au vadouvan', prix: null },
       { nom: 'Légumes de saison tiédis, texture de butternut, paleta et jus de cuisson', prix: null },
@@ -93,30 +99,30 @@ export const carte = [
       { nom: 'Baluchon feuilleté de turbot, foie gras poêlé et chicon, cerfeuil tubéreux, velouté d’oignons caramélisés', prix: null },
       { nom: 'Homard bleu cuit dans sa carapace puis roulé au beurre, ris de veau meunière, épinard, fèves des marais et béarnaise des pinces', prix: 'Suppl. selon le cours du marché' },
       { nom: 'Gigue de chevreuil, chou pointu au lard, champignons, marron et mousseline de céleri-rave, gel de verjus et sauce Diane', prix: null },
-      { nom: 'Lièvre : le filet rôti, les cuisses braisées, coing, pomme soufflée, airelles et racine de cerfeuil, duo de sauces', prix: null },
+      { nom: 'Lièvre : le filet rôti, les cuisses braisées, coing, pomme soufflée, airelles et racine de cerfeuil, duo de sauces', prix: null },
     ],
   },
   {
     id: 'fromages-dessert', titre: 'Fromages et dessert', photo: null, plats: [
-      { nom: 'Découverte du chariot de fromages affinés', prix: '16 €' },
-      { nom: 'Plaisir sucré', prix: '14 €' },
+      { nom: 'Découverte du chariot de fromages affinés', prix: '16 €' },
+      { nom: 'Plaisir sucré', prix: '14 €' },
     ],
   },
 ];
 export const conditions = [
-  'Chaque menu est servi pour la table entière ; changement : supplément 25 €.',
+  'Chaque menu est servi pour la table entière ; changement : supplément 25 €.',
   'Au-delà de six couverts, menu uniquement.',
   'Merci de signaler vos allergies à la réservation.',
 ];
 
 export const chambres = {
   noms: ['Tilleul (suite, bain et douche)', 'Ardoise', 'Rouille', 'Réglisse'],
-  confort: 'Lit 180 × 200, douche à l’italienne, peignoir, Wi-Fi ; terrasse privative pour Rouille et Réglisse.',
+  confort: 'Lit 180 × 200, douche à l’italienne, peignoir, Wi-Fi ; terrasse privative pour Rouille et Réglisse.',
   tarifs: [
-    { label: 'Chambre double (2 pers.)', prix: '120 €' },
-    { label: 'Suite (2 pers.)', prix: '150 €' },
-    { label: 'Petit-déjeuner', prix: '20 € par pers.' },
-    { label: 'Lit supplémentaire', prix: '30 € par pers.' },
+    { label: 'Chambre double (2 pers.)', prix: '120 €' },
+    { label: 'Suite (2 pers.)', prix: '150 €' },
+    { label: 'Petit-déjeuner', prix: '20 € par pers.' },
+    { label: 'Lit supplémentaire', prix: '30 € par pers.' },
   ],
-  lieu: 'Dans une ancienne maison à colombages, à 800 m du restaurant.',
+  lieu: 'Dans une ancienne maison à colombages.',
 };
