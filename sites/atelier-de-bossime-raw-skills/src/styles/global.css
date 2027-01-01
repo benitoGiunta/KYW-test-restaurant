@@ -58,10 +58,6 @@ a { color: inherit; text-underline-offset: .2em; }
 /* Composant R1 n° 3 : Bord oblique (changement de section à la pente des accents) */
 .bord-oblique { clip-path: polygon(0 var(--bord), 100% 0, 100% 100%, 0 100%); margin-top: calc(var(--bord) * -1); padding-top: calc(var(--bord) + clamp(48px, 7vw, 112px)) !important; position: relative; }
 
-/* Composant R1 n° 4 : Titre accentué (les trois accents posés sur un mot, comme sur le E du logo) */
-.e-accent { position: relative; display: inline-block; }
-.e-accent::before { content: ""; position: absolute; left: .04em; top: -.2em; width: .62em; height: .3em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 20'%3E%3Cpath d='M3 18L11 2M14 18L22 2M25 18L33 2' fill='none' stroke='%23e48a66' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left / contain; }
 
 /* Liens et boutons : le survol change forme et couleur (R10, phase 2 pour le mouvement) */
 .lien { display: inline-flex; align-items: center; gap: .55em; font-weight: 600; text-decoration: none; min-height: 44px; }
@@ -77,7 +73,7 @@ a { color: inherit; text-underline-offset: .2em; }
 
 /* En-tête collant, logo réel */
 .entete { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(12px, 3vw, 48px);
-  padding: 10px var(--marge); background: rgb(239 231 218 / .96); border-bottom: 1px solid rgb(40 24 40 / .12); }
+  padding: 10px var(--marge); background: var(--lin); border-bottom: 1px solid rgb(40 24 40 / .12); }
 .entete__logo { flex: none; display: block; }
 .entete__logo img { width: 116px; height: auto; }
 .entete__nav { flex: 1; min-width: 0; }
@@ -89,11 +85,12 @@ a { color: inherit; text-underline-offset: .2em; }
 .entete__cta { background: var(--corail); color: #fff; padding: 0 1.1em; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .entete__cta:hover { background: var(--aubergine); color: var(--lin); }
 @media (max-width: 640px) {
-  .entete { flex-wrap: wrap; row-gap: 0; padding-block: 6px 0; }
-  .entete__logo img { width: 96px; }
-  .entete__cta { margin-left: auto; }
-  .entete__nav { order: 3; flex-basis: 100%; overflow-x: auto; mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .entete__nav ul { justify-content: flex-start; padding-right: 24px; }
+  /* Une seule rangée : l’en-tête collant ne mange pas l’écran. */
+  .entete { gap: 8px; padding: 6px 12px; }
+  .entete__logo img { width: 64px; }
+  .entete__nav ul { justify-content: center; gap: 10px; }
+  .entete__nav a, .entete__cta { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+  .entete__cta { padding: 0 .7em; }
 }
 
 /* Utilitaires de section */
@@ -120,6 +117,15 @@ main > section, main > header { padding: clamp(56px, 8vw, 128px) var(--marge); }
   .scene__texte { grid-column: 1 / 8; grid-row: 1; align-self: center; margin: 0; }
   .scene h1 { text-shadow: 0 2px 24px rgb(20 10 20 / .55); }
   .scene__chapeau { max-width: 30ch; }
+}
+
+/* Dès 900 px, le titre reste sur l’aplat : colonne à la largeur du mot le plus long, photo à droite jusqu’au bord. */
+@media (min-width: 900px) {
+  .scene { grid-template-columns: min-content minmax(0, 1fr); column-gap: 24px; }
+  .scene__texte { grid-column: 1; }
+  .scene__photo { grid-column: 2; align-self: center; width: auto; max-width: none; margin-right: calc(var(--marge) * -1); }
+  .scene__photo img { aspect-ratio: auto; height: min(calc(100svh - 150px), 640px); }
+  .scene h1 { text-shadow: none; }
 }
 
 /* ACCUEIL · le E géant */
@@ -154,6 +160,7 @@ main > section, main > header { padding: clamp(56px, 8vw, 128px) var(--marge); }
 /* Appels de fin */
 .appel { display: grid; gap: 32px; align-items: center; }
 .appel__photo { max-width: 360px; }
+.appel p { margin-inline: auto; }
 .appel { justify-items: center; text-align: center; gap: 24px; } .appel .appel__photo { width: min(60vw, 280px); }
 .fin { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; max-width: var(--large); margin-inline: auto; }
 .fin h2 { margin: 0; max-width: 22ch; }
@@ -212,9 +219,6 @@ main > section, main > header { padding: clamp(56px, 8vw, 128px) var(--marge); }
 .sillon__temps li { border-left: 2px solid var(--corail); padding-left: 24px; }
 .sillon__temps .accents { height: 1.6em; margin-bottom: 12px; }
 @media (min-width: 900px) { .sillon__temps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sillon__temps li:nth-child(2) { margin-top: 64px; } .sillon__temps li:nth-child(3) { margin-top: 128px; } }
-.chiffres__liste { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
-.chiffres__liste dt { font-family: var(--serif); font-size: clamp(3rem, 2rem + 3vw, 4.5rem); line-height: 1; color: var(--corail-clair); }
-.chiffres__liste dd { margin: 8px 0 0; }
 .devise blockquote { margin: 0 auto; max-width: 24ch; text-align: center; }
 .devise p { font-family: var(--serif); font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem); line-height: 1.1; margin: 0 auto; }
 .devise__accents { height: 1.6em; margin-bottom: 16px; }
@@ -297,4 +301,3 @@ q { quotes: "«\00a0" "\00a0»"; }
   .sillon { padding-top: 24px !important; }
 }
 
-@media (max-width: 599px) { .scene .e-accent::before { top: -.1em; height: .22em; } }
