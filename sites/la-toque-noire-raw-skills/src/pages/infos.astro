@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Lisere from '../components/Lisere.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Fleche from '../components/Fleche.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { adresse, jours, telHref, telAffiche, reservationEnLigne, commande, facebook, mapsHref } from '../data.js';
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+---
+<Base titre="Venir et réserver · La Toque Noire Ristorante, Temploux" description="Chaussée de Nivelles 338, 5020 Temploux (Namur). Horaires midi et soir, réservation par téléphone au 081 30 87 05, commande à emporter et en livraison." og="infos" page="infos">
+  <header class="ouverture ouverture--infos">
+    <Lisere>Venir, réserver</Lisere>
+    <h1 class="h1-int">{adresse.rue} {adresse.numero}, Temploux</h1>
+    <Paraphe class="ouverture__paraphe" />
+    <p class="ouverture__chapeau">{adresse.cp} {adresse.commune}. Sur place, à emporter ou en livraison.</p>
+  </header>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <div class="horaires__tete">
+      <Lisere>Midi et soir</Lisere>
+      <h2 id="titre-horaires" class="h2">Cinq midis, six soirs, le dimanche au repos</h2>
+    </div>
+    <table class="grille">
+      <caption class="sr">Horaires d’ouverture par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j) => (
+          <tr class:list={{ 'grille__ferme': j.ferme }}>
+            <th scope="row">{cap(j.jour)}</th>
+            {j.ferme ? (
+              <td colspan="2" class="grille__case grille__case--ferme">Fermé</td>
+            ) : (
+              <>
+                <td class:list={['grille__case', { 'grille__case--vide': !j.midi }]}>{j.midi ?? 'Fermé le midi'}</td>
+                <td class:list={['grille__case', { 'grille__case--vide': !j.soir }]}>{j.soir ?? 'Fermé le soir'}</td>
+              </>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="acces" aria-labelledby="titre-acces">
+    <div class="acces__texte">
+      <Lisere>L’accès</Lisere>
+      <h2 id="titre-acces" class="h2">Sur la chaussée, entre Namur et Nivelles</h2>
+      <p>{adresse.rue} {adresse.numero}, {adresse.cp} {adresse.commune}.</p>
+      <p><LienExterne class="lien lien--fort" href={mapsHref}>Ouvrir l’itinéraire dans Google Maps</LienExterne></p>
+    </div>
+    <figure class="plan" aria-label="Plan stylisé : la Chaussée de Nivelles, le restaurant au numéro 338">
+      <svg class="plan__svg" viewBox="0 0 640 360" aria-hidden="true" focusable="false">
+        <path class="plan__route" d="M-10 250C120 236 240 214 330 196 430 176 540 150 650 120" />
+        <path class="plan__route plan__route--fine" d="M330 196 306 40M330 196 372 370" />
+        <text class="plan__etiquette" x="26" y="286">vers Nivelles</text>
+        <text class="plan__etiquette" x="520" y="112">vers Namur</text>
+        <text class="plan__nom" x="90" y="218">Chaussée de Nivelles</text>
+        <circle class="plan__point" cx="352" cy="191" r="9" />
+      </svg>
+      <div class="plan__repere"><Logo variante="toque" /><span>n° 338</span></div>
+    </figure>
+  </section>
+
+  <section class="telephone plisse" aria-labelledby="titre-tel">
+    <Paraphe forme="coupe" class="telephone__coupe" />
+    <div class="telephone__corps">
+      <Lisere class="lisere--clair">Réserver une table</Lisere>
+      <h2 id="titre-tel" class="sr">Téléphone</h2>
+      <a class="telephone__numero" href={telHref}>{telAffiche}</a>
+      <ul class="telephone__canaux">
+        <li><LienExterne class="lien lien--clair" href={reservationEnLigne}>Réserver en ligne</LienExterne></li>
+        <li><LienExterne class="lien lien--clair" href={commande}>Commander à emporter ou en livraison</LienExterne></li>
+        <li><LienExterne class="lien lien--clair" href={facebook}>Suivre sur Facebook</LienExterne></li>
+      </ul>
+    </div>
+  </section>
+</Base>

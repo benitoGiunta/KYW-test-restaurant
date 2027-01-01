@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Lisere from '../components/Lisere.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Fleche from '../components/Fleche.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { carte, plat, euros, telHref, commande, nbLignes } from '../data.js';
+const vedette = plat('Noix de Saint-Jacques');
+const signatures = [plat('Tagliata di manzo au gorgonzola'), plat('Tortellini ricotta truffée'), plat('Scampis burrata')];
+---
+<Base titre="La carte · La Toque Noire Ristorante, Temploux" description={`La carte complète de La Toque Noire : ${nbLignes} lignes, entrées, pâtes fraîches, tagliata, côté mer, vins italiens, desserts maison et digestifs, avec leurs prix.`} og="carte" page="carte">
+  <header class="ouverture ouverture--carte">
+    <Lisere>La carte · {nbLignes} lignes</Lisere>
+    <h1 class="h1-int">La carte, de l’antipasto à la grappa</h1>
+    <Paraphe class="ouverture__paraphe" />
+  </header>
+
+  <nav class="index" aria-label="Familles de la carte">
+    <ul class="index__liste">
+      {carte.map((c) => (
+        <li><a class="index__lien" href={`#${c.id}`}><span>{c.nom}</span><small>{c.plats.length}</small></a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section class="vedette plisse" aria-labelledby="titre-vedette">
+    <div class="vedette__une">
+      <Lisere class="lisere--clair">L’assiette de la maison</Lisere>
+      <h2 id="titre-vedette" class="vedette__nom">{vedette.nom}</h2>
+      <p class="vedette__desc">{vedette.description}</p>
+      <p class="vedette__prix">{euros(vedette.prix)}</p>
+    </div>
+    <ul class="vedette__signatures" aria-label="Trois signatures">
+      {signatures.map((s) => (
+        <li>
+          <h3 class="signature__nom">{s.nom}</h3>
+          <p class="signature__desc">{s.description}</p>
+          <p class="signature__prix">{euros(s.prix)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="familles">
+    {carte.map((c, i) => (
+      <details class:list={['famille', { 'famille--vins': c.vins }]} id={c.id} open={i === 0}>
+        <summary class="famille__tete">
+          <span class="famille__titre">{c.titre}</span>
+          <span class="famille__nb">{c.plats.length} lignes</span>
+          <Fleche type="bas" />
+        </summary>
+        <ul class="famille__plats">
+          {c.plats.map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{p.nom}</span>
+              <span class="ligne__prix">{euros(p.prix)}</span>
+              {p.description && <span class="ligne__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="fin fin--carte" aria-labelledby="titre-fin-carte">
+    <Lisere>Une envie précise</Lisere>
+    <h2 id="titre-fin-carte" class="h2">Réservez, la cuisine s’occupe du reste</h2>
+    <div class="fin__actions">
+      <a class="bouton" href={telHref}>Réserver par téléphone<Fleche /></a>
+      <LienExterne class="lien lien--fort" href={commande}>Commander à emporter</LienExterne>
+    </div>
+  </section>
+</Base>

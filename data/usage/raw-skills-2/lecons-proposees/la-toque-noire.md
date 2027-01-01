@@ -1,1 +1,2 @@
 - 2027-01-01 recherche-client : un site DISH/eatbu porte les horaires officiels en JSON-LD (OpeningHoursSpecification) à lire avant les agrégateurs ; ses images cdn.website.dish.co peuvent répondre 404 (NoSuchKey).
+- 01/01/2027 (variante-raw-skills, construction-1) : sans photo et avec un logo PNG de 465 px, vectoriser le logo (OpenCV findContours sur l'image agrandie ×6, approxPolyDP 1,2, fill-rule evenodd, venv du scratchpad) donne une toque nette à 1 000 px pour la scène d'accueil ; garder les filets colorés en <rect> à part.
