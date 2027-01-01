@@ -1,0 +1,1 @@
+- 01/01/2027 (recherche) : un dossier déjà « complet » peut avoir une carte périmée (menus mensuels) ; recapturer la page carte et comparer le mois avant de le valider.
