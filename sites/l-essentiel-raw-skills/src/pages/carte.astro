@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import tableRonde from '../assets/photos/07-salle-table-ronde.jpg';
+import entree from '../assets/photos/12-plat-entree.jpg';
+import biche from '../assets/photos/11-plat-biche.jpg';
+import { menus, carte, conditions } from '../data/site';
+const photos: Record<string, { src: ImageMetadata; alt: string }> = {
+  '12': { src: entree, alt: 'Assiette de poisson, légumes, sauce brune et herbes.' },
+  '11': { src: biche, alt: 'Viande rouge tranchée et ses garnitures.' },
+};
+---
+<Base titre="La carte" page="carte" description="La carte d'hiver de L'Essentiel à Temploux : deux assiettes à 90 €, menus Affaire 50 €, Plaisir 72 €, Balade 90 €, fromages affinés et dessert.">
+  <Panneau class="ouverture" sens="large-gauche" as="section" labelledby="titre-carte">
+    <Fragment slot="a">
+      <p class="etiquette" style="color:var(--laiton)">Carte d'hiver</p>
+      <h1 id="titre-carte">La carte <span class="souligne">d'hiver<Paraphe /></span></h1>
+      <p class="chapeau">Une première et une deuxième assiette choisies à la carte : 90 €. Ou l'un des trois menus, servi pour toute la table.</p>
+    </Fragment>
+    <Fragment slot="b">
+      <Picture src={tableRonde} alt="Table ronde en bois clair, chaises en chêne, voilages en lumière du jour." widths={[480, 800, 1067]} sizes="(max-width: 52rem) 100vw, 40vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </Fragment>
+  </Panneau>
+
+  <nav class="sommaire" aria-label="Rubriques de la carte">
+    <ul class="wrap">
+      <li><a href="#menus">Menus</a></li>
+      {carte.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="section wrap" id="menus" aria-labelledby="titre-menus">
+    <h2 class="titre-section" id="titre-menus">Quatre façons de passer à table</h2>
+    <div class="menus">
+      {menus.map((m) => (
+        <article class="menu" aria-labelledby={`menu-${m.id}`}>
+          <p class="services">{m.services}</p>
+          <h3 id={`menu-${m.id}`}>{m.nom}</h3>
+          <p class="prix">{m.prix}</p>
+          <p>{m.texte}</p>
+          {m.accords.length > 0 && <ul>{m.accords.map((a) => <li>{a}</li>)}</ul>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {carte.map((r) => r.photo ? (
+    <section class="section wrap rubrique" id={r.id} aria-labelledby={`titre-${r.id}`} style="padding-top:0">
+      <div class="rubrique__tete">
+        <h2 id={`titre-${r.id}`}>{r.titre}</h2>
+        <Picture src={photos[r.photo].src} alt={photos[r.photo].alt} widths={[640, 993]} sizes="(max-width: 52rem) 100vw, 56vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </div>
+      <ul class="plats">
+        {r.plats.map((p) => <li><span class="plat">{p.nom}</span>{p.prix && <span class="prix">{p.prix}</span>}</li>)}
+      </ul>
+    </section>
+  ) : (
+    <section class="section brique rubrique" id={r.id} aria-labelledby={`titre-${r.id}`}>
+      <div class="wrap">
+        <h2 id={`titre-${r.id}`} style="margin-bottom:2rem">{r.titre}</h2>
+        <ul class="plats">
+          {r.plats.map((p) => <li><span class="plat">{p.nom}</span>{p.prix && <span class="prix">{p.prix}</span>}</li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section wrap sur-chaux" aria-labelledby="titre-conditions">
+    <div class="appel">
+      <div>
+        <h2 id="titre-conditions">Avant de réserver</h2>
+        <ul class="conditions" style="margin-top:1.5rem">{conditions.map((c) => <li>{c}</li>)}</ul>
+      </div>
+      <div class="appel__actions"><Reserver /></div>
+    </div>
+  </section>
+</Base>

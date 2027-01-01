@@ -1,0 +1,122 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import Fleche from '../components/Fleche.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import logo from '../assets/logo-or.png';
+import { nom, adresse, adresseLigne, telephone, telHref, telLocal, email, instagram, facebook, horairesLigne, geo, reservation, semaine, heuresIso } from '../data/site';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const og = page === '404' ? 'accueil' : page;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = (Astro.site?.toString() || 'https://kyw-test-restaurant.vercel.app/').replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogUrl = new URL(`${base}og/${og}.jpg`, site).toString();
+const titreComplet = page === 'accueil' ? `${nom} · table étoilée à Temploux (Namur)` : `${titre} · ${nom}, Temploux`;
+const liens = [
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos et accès', id: 'infos' },
+];
+const ouverts = semaine.filter((j) => j.ouvert).map((j) => j.en);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  description: 'Restaurant gastronomique dans une tannerie du XVIIe siècle à Temploux, cuisine française créative et de saison.',
+  servesCuisine: 'Française créative et de saison',
+  telephone,
+  email,
+  url: new URL(base, site).toString(),
+  image: ogUrl,
+  acceptsReservations: reservation,
+  openingHoursSpecification: (['midi', 'soir'] as const).map((m) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ouverts, opens: heuresIso[m][0], closes: heuresIso[m][1] })),
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  sameAs: [instagram, facebook],
+};
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#26262B" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/cormorant-garamond-500-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/jost-400_600-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Cormorant Garamond';src:url('${base}fonts/cormorant-garamond-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Jost';src:url('${base}fonts/jost-400_600-normal.woff2') format('woff2');font-weight:400 600;font-display:swap}`}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={base}>
+      <Image src={logo} alt={`${nom}, accueil`} width={150} widths={[150, 300]} sizes="150px" formats={['webp']} format="webp" loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <Reserver texte="Réserver" class="entete__cta" />
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__haut">
+      <div class="pied__signature">
+        <Image src={logo} alt={nom} width={220} widths={[220, 300]} sizes="220px" formats={['webp']} format="webp" />
+        <Paraphe variante="separateur" />
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Adresse</p>
+        <p>{adresseLigne}</p>
+        <p class="pied__horaires">{horairesLigne}</p>
+      </div>
+      <div class="pied__bloc">
+        <p class="etiquette">Contact</p>
+        <p><a class="lien" href={telHref}>{telLocal}</a></p>
+        <p><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        <p class="pied__reseaux">
+          <a class="lien" href={instagram} target="_blank" rel="noopener">Instagram<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a>
+          <a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a>
+        </p>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages du pied">
+        <p class="etiquette">Pages</p>
+        <ul>
+          <li><a class="lien" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>

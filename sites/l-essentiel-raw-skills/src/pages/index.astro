@@ -1,0 +1,100 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import Etat from '../components/Etat.astro';
+import Fleche from '../components/Fleche.astro';
+import facade from '../assets/photos/01-facade-enseigne.jpg';
+import chaises from '../assets/photos/03-salle-brique-chaises.jpg';
+import tulipes from '../assets/photos/06-salle-tulipes-persiennes.jpg';
+import { distinctions, adresseLigne, menus, carte, citations } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ordre = ['affaire', 'plaisir', 'balade', 'deux-assiettes'];
+const offres = ordre.map((id) => menus.find((m) => m.id === id)!);
+const platsPrix = carte.flatMap((r) => r.plats.filter((p) => p.prix).map((p) => ({ ...p, rubrique: r.titre }))).slice(0, 2);
+---
+<Base titre="Accueil" page="accueil" description="L'Essentiel, table étoilée au Guide MICHELIN dans une tannerie du XVIIe siècle à Temploux (Namur) : carte d'hiver, menus de 50 à 90 €, réservation en ligne.">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__photo">
+      <Picture src={facade} alt="La façade de brique et de lierre, et l'enseigne : la signature « l'essentiel » en laiton doré sur un panneau noir." widths={[640, 1024, 1600, 2400]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </div>
+    <Panneau class="scene__panneau" sens="large-gauche">
+      <Fragment slot="a">
+        <h1 id="titre-accueil">Table étoilée dans une <span class="souligne">tannerie<Paraphe /></span><span class="petit">à Temploux, près de Namur</span></h1>
+      </Fragment>
+      <Fragment slot="b">
+        <ul class="distinctions" aria-label="Distinctions">
+          {distinctions.map((d) => (
+            <li class="distinction"><strong>{d.valeur}</strong><span>{d.label}, {d.detail}</span></li>
+          ))}
+        </ul>
+        <div>
+          <p class="scene__adresse">{adresseLigne}</p>
+        </div>
+        <Reserver />
+      </Fragment>
+    </Panneau>
+  </section>
+
+  <section class="section wrap sur-chaux" aria-labelledby="titre-offres">
+    <div class="offres">
+      <div>
+        <p class="etiquette">Carte d'hiver</p>
+        <h2 class="titre-section" id="titre-offres">Deux assiettes, ou le menu pour toute la table</h2>
+        <ul class="offres__liste">
+          {offres.map((m) => (
+            <li><span class="nom">{m.nom}</span><span class="prix">{m.prix}</span><p class="detail">{m.services}. {m.texte}</p></li>
+          ))}
+        </ul>
+        <ul class="offres__plats" aria-label="Deux assiettes de la carte">
+          {platsPrix.map((p) => (
+            <li><span class="etiquette">{p.rubrique}</span><span class="plat">{p.nom}</span><span class="prix">{p.prix}</span></li>
+          ))}
+        </ul>
+        <p style="margin-top:2rem"><a class="lien" href={`${base}carte/`}>Toute la carte et les accords <Fleche /></a></p>
+      </div>
+      <figure class="offres__photo" style="margin:0">
+        <Picture src={chaises} alt="Chaises en chêne et cuir cognac contre le mur de brique, tables noires dressées." widths={[480, 800, 1067]} sizes="(max-width: 52rem) 70vw, 36vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="citation brique" aria-label="L'avis du guide">
+    <div class="wrap">
+      <Paraphe variante="separateur" />
+      <blockquote>
+        <p>{citations.lieu}</p>
+        <cite>{citations.source}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-salle">
+    <Panneau class="salle" sens="large-gauche">
+      <Fragment slot="a">
+        <Picture src={tulipes} alt="Table longue dressée, tulipes blanches au premier plan, persiennes noires et marbre veiné." widths={[640, 1024, 1600, 2400]} sizes="(max-width: 52rem) 100vw, 58vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+      </Fragment>
+      <Fragment slot="b">
+        <p class="etiquette">La salle</p>
+        <h2 id="titre-salle">Brique ancienne, marbre noir et chêne clair</h2>
+        <p>{citations.salle}</p>
+        <p><a class="lien" href={`${base}maison/`}>Découvrir la maison <Fleche /></a></p>
+      </Fragment>
+    </Panneau>
+  </section>
+
+  <section class="section wrap sur-chaux" aria-labelledby="titre-venir">
+    <div class="appel">
+      <div>
+        <h2 id="titre-venir">Réserver votre table</h2>
+        <Etat />
+      </div>
+      <div class="appel__actions">
+        <Reserver />
+        <a class="lien" href={`${base}infos/`}>Horaires et accès <Fleche /></a>
+      </div>
+    </div>
+  </section>
+</Base>

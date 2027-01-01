@@ -1,0 +1,90 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import brique from '../assets/photos/04-salle-brique.jpg';
+import rideaux from '../assets/photos/02-salle-rideaux.jpg';
+import arche from '../assets/photos/05-salle-arche.jpg';
+import maisonHotes from '../assets/photos/18-maison-hotes-jardin.jpg';
+import chambre from '../assets/photos/16-chambre-bois-ancien.jpg';
+import { citations, chambres, email } from '../data/site';
+const espaces = [
+  { titre: 'La salle aux voilages', texte: 'Tables rondes et voilages de lin : la salle la plus claire de la maison.', photo: rideaux, forme: 'paysage', alt: 'Salle claire, tables rondes dressées et rideaux blancs.' },
+  { titre: 'L’arche et les persiennes', texte: 'Passé l’arche enduite, le marbre noir veiné et les persiennes.', photo: arche, forme: 'portrait', alt: 'Arche blanche ouvrant sur une salle aux persiennes et au marbre noir.' },
+];
+---
+<Base titre="La maison" page="maison" description="L'Essentiel occupe une tannerie du XVIIe siècle à Temploux : Bénédicte et son équipe en salle, le chef Raphaël Adam en cuisine, et quatre chambres d'hôtes à 800 m.">
+  <Panneau class="ouverture" sens="large-gauche" as="section" labelledby="titre-maison">
+    <Fragment slot="a">
+      <Picture src={brique} alt="Mur de brique ancienne et chaîne de pierre bleue, tables noires et chaises cannées." widths={[640, 1024, 1600, 2400]} sizes="(max-width: 52rem) 100vw, 58vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
+    </Fragment>
+    <Fragment slot="b">
+      <p class="etiquette" style="color:var(--laiton)">La maison</p>
+      <h1 id="titre-maison">Une <span class="souligne">tannerie<Paraphe /></span> du XVII<sup>e</sup> siècle</h1>
+      <p>Le restaurant s'est installé dans les murs d'une ancienne tannerie de Temploux.</p>
+    </Fragment>
+  </Panneau>
+
+  <section class="section wrap sur-chaux" aria-labelledby="titre-accueil-maison">
+    <div class="accueil-maison">
+      <div>
+        <p class="etiquette">Qui vous reçoit</p>
+        <h2 class="titre-section" id="titre-accueil-maison">Bénédicte en salle, Raphaël Adam en cuisine</h2>
+        <p>Bénédicte et son équipe vous accueillent ; le chef Raphaël Adam signe une cuisine française créative et de saison : gibier, poissons nobles, ris de veau, chariot de fromages affinés et petits pains maison.</p>
+      </div>
+      <blockquote>
+        {citations.chef}
+        <cite>{citations.source}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-espaces" style="padding-top:0">
+    <h2 class="titre-section" id="titre-espaces">Plusieurs salles, une même lumière</h2>
+    <div class="espaces">
+      {espaces.map((e, i) => (
+        <article class="espace">
+          <div class:list={['espace__photo', `espace__photo--${e.forme}`]}>
+            <Picture src={e.photo} alt={e.alt} widths={e.forme === 'paysage' ? [640, 1024, 1600] : [480, 800, 1067]} sizes="(max-width: 52rem) 100vw, 55vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+          </div>
+          <div>
+            <p class="espace__numero">0{i + 1}</p>
+            <h3>{e.titre}</h3>
+            <p>{e.texte}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p style="margin-top:3rem">La maison a aussi une terrasse, et un parking.</p>
+  </section>
+
+  <section class="section brique" aria-labelledby="titre-chambres">
+    <div class="wrap chambres">
+      <div>
+        <p class="etiquette">Chambres d'hôtes</p>
+        <h2 class="titre-section" id="titre-chambres">Dormir à 800 m de la table</h2>
+        <p>{chambres.lieu}</p>
+        <p class="chambres__noms">{chambres.noms.join(' · ')}</p>
+        <p>{chambres.confort}</p>
+        <ul class="chambres__tarifs">{chambres.tarifs.map((t) => <li><span>{t.label}</span><span class="prix">{t.prix}</span></li>)}</ul>
+      </div>
+      <div class="chambres__photos">
+        <figure><Picture src={maisonHotes} alt="Maison à colombages des chambres d'hôtes, jardin et ciel bleu." widths={[466]} sizes="(max-width: 52rem) 45vw, 22vw" formats={['avif', 'webp']} fallbackFormat="webp" /></figure>
+        <figure><Picture src={chambre} alt="Chambre, tête de lit en bois ancien éclairée." widths={[480, 1000]} sizes="(max-width: 52rem) 45vw, 22vw" formats={['avif', 'webp']} fallbackFormat="webp" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap sur-chaux" aria-labelledby="titre-appel-maison">
+    <div class="appel">
+      <h2 id="titre-appel-maison">Une table, ou une nuit sur place</h2>
+      <div class="appel__actions">
+        <Reserver />
+        <a class="lien" href={`mailto:${email}`}>Nous écrire <Fleche /></a>
+      </div>
+    </div>
+  </section>
+</Base>

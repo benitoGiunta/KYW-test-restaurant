@@ -1,0 +1,91 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import Etat from '../components/Etat.astro';
+import Fleche from '../components/Fleche.astro';
+import table from '../assets/photos/08-table-dressee.jpg';
+import { adresseLigne, telHref, telLocal, email, instagram, facebook, semaine, services, etat, dateFr, itineraire } from '../data/site';
+const e = etat();
+const auj = !e.ferme && 'jourIndex' in e ? e.jourIndex : -1;
+const prochaines = e.aVenir.slice(0, 4);
+---
+<Base titre="Infos et accès" page="infos" description="Horaires, fermetures, adresse et réservation de L'Essentiel, rue Roger Clément 32 à Temploux (Namur) : du mercredi au samedi, midi et soir.">
+  <Panneau class="ouverture" sens="large-gauche" as="section" labelledby="titre-infos">
+    <Fragment slot="a">
+      <p class="etiquette" style="color:var(--laiton)">Infos et accès</p>
+      <h1 id="titre-infos">Venir à <span class="souligne">Temploux<Paraphe /></span></h1>
+      <p class="chapeau">{adresseLigne}</p>
+      <Etat />
+    </Fragment>
+    <Fragment slot="b">
+      <p class="etiquette">Par téléphone</p>
+      <a class="numero" href={telHref}>{telLocal}</a>
+      <Reserver texte="Réserver en ligne" class="bouton--contour" />
+    </Fragment>
+  </Panneau>
+
+  <section class="section wrap" aria-labelledby="titre-horaires">
+    <h2 class="titre-section" id="titre-horaires">Quatre jours, deux services</h2>
+    <div class="horaires-wrap" tabindex="0" role="region" aria-label="Tableau des horaires">
+      <div class="horaires" role="table" aria-label="Horaires par jour et par service">
+        <div role="row" style="display:contents">
+          <span class="tete" role="columnheader"><span class="sr-only">Service</span></span>
+          {semaine.map((j, i) => <span role="columnheader" class:list={['tete', i === auj && 'case--aujourdhui']}>{j.jour.slice(0, 3)}.</span>)}
+        </div>
+        {(['midi', 'soir'] as const).map((s) => (
+          <div role="row" style="display:contents">
+            <span class="service" role="rowheader">{s === 'midi' ? 'Midi' : 'Soir'}</span>
+            {semaine.map((j, i) => (
+              <span role="cell" class:list={['case', !j.ouvert && 'case--ferme', i === auj && j.ouvert && 'case--aujourdhui']}>{j.ouvert ? `${services[s][0]} – ${services[s][1]}` : 'Fermé'}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <h3 style="font-size:var(--t-h3);margin:3rem 0 1rem">Fermetures annuelles à venir</h3>
+    <ul class="fermetures">
+      {prochaines.map((f) => <li>{f.fin ? `Du ${dateFr(f.debut)} au ${dateFr(f.fin)}` : `À partir du ${dateFr(f.debut)}`}</li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-acces" style="padding-top:0">
+    <div class="acces">
+      <div class="plan">
+        <svg viewBox="0 0 400 300" role="img" aria-labelledby="plan-titre">
+          <title id="plan-titre">Plan stylisé : L'Essentiel, rue Roger Clément à Temploux, à l'ouest de Namur</title>
+          <g fill="none" stroke="#3a3a41" stroke-width="10" stroke-linecap="round"><path d="M-10 200 C 90 190, 180 170, 410 120" /><path d="M150 -10 C 160 90, 175 170, 190 310" /></g>
+          <g fill="none" stroke="#cdb07a" stroke-width="3" stroke-linecap="round"><path d="M-10 200 C 90 190, 180 170, 410 120" /></g>
+          <g fill="none" stroke="#bdbab4" stroke-width="1.5"><path d="M150 -10 C 160 90, 175 170, 190 310" /></g>
+          <circle cx="232" cy="155" r="11" fill="#cdb07a" /><circle cx="232" cy="155" r="4" fill="#26262b" />
+          <text x="250" y="150" fill="#f2ede4" font-family="Cormorant Garamond, serif" font-size="26">L'Essentiel</text>
+          <text x="250" y="175" fill="#bdbab4" font-family="Jost, sans-serif" font-size="13">Rue Roger Clément 32</text>
+          <text x="20" y="225" fill="#bdbab4" font-family="Jost, sans-serif" font-size="13">Temploux</text>
+          <text x="330" y="105" fill="#bdbab4" font-family="Jost, sans-serif" font-size="13">Namur</text>
+        </svg>
+      </div>
+      <div>
+        <h2 class="titre-section" id="titre-acces">Sur la route de Namur</h2>
+        <p>{adresseLigne}</p>
+        <p>Parking sur place. Terrasse.</p>
+        <p><a class="lien" href={itineraire} target="_blank" rel="noopener">Itinéraire<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="brique" aria-labelledby="titre-reserver">
+    <div class="reserver-bandeau">
+      <Picture src={table} alt="Table dressée : verres, serviette grise, couverts dorés." widths={[640, 945, 1417]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+    </div>
+    <div class="wrap section">
+      <h2 class="titre-section" id="titre-reserver">Réserver</h2>
+      <div class="canaux">
+        <div><p class="etiquette">En ligne</p><p>Calendrier des disponibilités, midi ou soir, de 1 à 10 couverts.</p><Reserver /></div>
+        <div><p class="etiquette">Par e-mail</p><p><a class="lien" href={`mailto:${email}`}>{email}</a></p></div>
+        <div><p class="etiquette">Nous suivre</p><p><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a></p><p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a></p></div>
+      </div>
+    </div>
+  </section>
+</Base>
