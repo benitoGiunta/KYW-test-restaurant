@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Potence from '../../components/Potence.astro';
+import Fleche from '../../components/Fleche.astro';
+import Externe from '../../components/Externe.astro';
+import facade from '../../assets/photos/02-facade-enseigne.jpg';
+import { adresse, geo, tel, telHref, telMobile, telMobileHref, email, reseaux, horaires, emporter, fidelite } from '../../data.js';
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=16/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Infos et réservation · La Dolce Vita, Wépion" description="Horaires, adresse (chaussée de Dinant 1080, Wépion) et réservation par téléphone au 081 85 54 20." og="infos" page="infos">
+  <header class="tete enveloppe">
+    <div class="tete__texte">
+      <Potence />
+      <h1>Chaussée de Dinant 1080, à Wépion</h1>
+    </div>
+    <figure class="tete__photo">
+      <Picture src={facade} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1333, 2000]} sizes="(max-width: 760px) 100vw, min(60vw, 820px)" alt="La façade blanche et l'enseigne en drapeau bleu nuit de la Dolce Vita, avec son numéro de téléphone" loading="eager" fetchpriority="high" />
+    </figure>
+  </header>
+
+  <section class="numero" aria-labelledby="titre-numero">
+    <div class="enveloppe">
+      <h2 id="titre-numero" class="ligne-enseigne">Restaurant · réservation par téléphone</h2>
+      <a class="numero__grand" href={telHref}>{tel}</a>
+      <p class="numero__autres">Mobile : <a class="lien" href={telMobileHref}>{telMobile}</a> · Courriel : <a class="lien" href={`mailto:${email}`}>{email}</a></p>
+      <p class="numero__service">On répond pendant le service, de 12&nbsp;h à 14&nbsp;h et de 18&nbsp;h à 22&nbsp;h. Fermé le mardi, le mercredi midi et le samedi midi.</p>
+      <h2 class="ligne-enseigne numero__titre">À emporter</h2>
+      <p class="numero__service">{emporter} {fidelite}</p>
+    </div>
+  </section>
+
+  <section class="section enveloppe" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre-section">Horaires d'ouverture</h2>
+    <ul class="horaires">
+      {horaires.map((j) => (
+        <li class:list={['horaires__jour', j.ferme ? 'horaires__jour--ferme' : 'plaque']}>
+          <span class="horaires__nom">{j.jour}</span>
+          {j.ferme ? <span class="horaires__service">Fermé</span> : <>
+            <span class="horaires__service"><span class="horaires__et">Midi</span>{j.midi ?? 'fermé'}</span>
+            <span class="horaires__service"><span class="horaires__et">Soir</span>{j.soir}</span>
+          </>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section acces" aria-labelledby="titre-acces">
+    <div class="enveloppe acces__grille">
+      <div>
+        <h2 id="titre-acces" class="titre-section">Comment venir</h2>
+        <p>{adresse.ligne}<br />{adresse.ville}</p>
+        <p><Externe href={osm} class="lien">Ouvrir le plan</Externe></p>
+        <p class="acces__reseaux"><Externe href={reseaux.instagram} class="lien">Instagram</Externe> <Externe href={reseaux.facebook} class="lien">Facebook</Externe></p>
+      </div>
+      <svg class="plan" viewBox="0 0 600 420" role="img" aria-label="Plan stylisé : la Dolce Vita sur la chaussée de Dinant, à Wépion, le long de la Meuse, entre Namur au nord et Dinant au sud">
+        <rect width="600" height="420" rx="14" fill="#1b2845" />
+        <path d="M420 0 C380 120 470 220 400 420" stroke="#3d5a80" stroke-width="70" fill="none" />
+        <path d="M300 0 C262 120 350 220 282 420" stroke="#f6f1e7" stroke-width="10" fill="none" />
+        <text x="470" y="200" fill="#a9bcd6" font-family="Instrument Sans, sans-serif" font-size="18" font-weight="600" letter-spacing="3">MEUSE</text>
+        <text x="120" y="120" fill="#f6f1e7" font-family="Instrument Sans, sans-serif" font-size="17" font-weight="600" letter-spacing="2">CHAUSSÉE</text>
+        <text x="120" y="142" fill="#f6f1e7" font-family="Instrument Sans, sans-serif" font-size="17" font-weight="600" letter-spacing="2">DE DINANT</text>
+        <text x="314" y="32" fill="#f6f1e7" font-family="Instrument Sans, sans-serif" font-size="16">Namur</text>
+        <text x="300" y="404" fill="#f6f1e7" font-family="Instrument Sans, sans-serif" font-size="16">Dinant</text>
+        <circle cx="300" cy="220" r="34" fill="#f6f1e7" stroke="#b3261e" stroke-width="5" />
+        <path d="M292 200c-4 0-6 5-6 9 0 3 2 5 4 6l-1 17h6l-1-17c2-1 4-3 4-6 0-4-2-9-6-9zM305 200v10c0 3 1 4 3 5l-1 17h5l-1-17c2-1 3-2 3-5v-10h-2v9h-1.5v-9h-2v9H307v-9z" fill="#1b2845" />
+      </svg>
+    </div>
+  </section>
+
+  <section class="section enveloppe appel" aria-labelledby="titre-appel-infos">
+    <h2 id="titre-appel-infos" class="titre-section">Réserver une table</h2>
+    <a class="bouton" href={telHref}>Appeler pour réserver <Fleche /></a>
+  </section>
+</Base>
+
+<style>
+  .tete { display: grid; grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr); gap: clamp(24px, 4vw, 64px); align-items: start; padding-top: 24px; }
+  .tete .ligne-enseigne { color: var(--color-geranium); margin: 24px 0 14px; }
+  .tete h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); color: var(--color-plaque); }
+  .tete__photo { margin: 0; }
+  .tete__photo :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 60% 40%; border-radius: var(--rounded-plaque); }
+  @media (max-width: 760px) { .tete { grid-template-columns: 1fr; } }
+
+  .numero { background: var(--grain), var(--color-plaque); color: var(--color-creme); padding-block: clamp(56px, 8vw, 104px); margin-top: clamp(40px, 6vw, 80px); }
+  .numero__grand { display: block; font: 600 clamp(3rem, 11.5vw, 10rem)/1 var(--lecture); letter-spacing: 0.04em; text-decoration: none; margin: 16px 0 24px; white-space: nowrap; transition: color .2s ease, translate .25s var(--ease-out); }
+  .numero__grand:hover { color: #f3d9a4; translate: 8px 0; }
+  .numero__service { max-width: 56ch; margin-top: 12px; }
+  .numero__titre { margin-top: 40px; }
+  .numero__autres .lien:hover { color: #f3d9a4; }
+
+  .horaires { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
+  .horaires__jour { display: grid; align-content: start; gap: 12px; padding: 24px 18px; border-radius: var(--rounded-plaque); }
+  .horaires__jour--ferme { border: 2px dashed var(--color-plaque); color: var(--color-plaque); }
+  .horaires__nom { font: italic 600 1.5rem/1 var(--affiche); text-transform: capitalize; }
+  .horaires__service { font-size: 1rem; font-weight: 600; }
+  .horaires__et { display: block; font-size: 0.9375rem; font-weight: 400; opacity: .85; }
+  @media (max-width: 1100px) { .horaires { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .horaires { grid-template-columns: 1fr 1fr; } }
+
+  .acces { background: var(--grain), var(--color-olive); color: var(--color-creme); }
+  .acces__grille { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .acces .lien:hover { color: #f3d9a4; }
+  .acces__reseaux { display: flex; gap: 24px; }
+  .plan { width: 100%; height: auto; }
+  @media (max-width: 760px) { .acces__grille { grid-template-columns: 1fr; } }
+</style>

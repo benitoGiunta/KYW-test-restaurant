@@ -21,7 +21,7 @@ Capture du 01/11/2026. Données structurées : `donnees.json` ; photos : `photos
 86 plats avec prix dans `donnees.json` (suggestions, antipasti, pasta, pizze, preferite, scaloppine, secondi, bambini, dolci, gelati). Pizzas de 12 à 21 €, pâtes de 17 à 27 €, scaloppine de 25 à 29 €. Suppléments pizza 1 €, spéciaux 3 €, burrata 4 €. Accompagnement au choix (suppl. 3 €), sauces 3,50 €. À emporter : livraison gratuite dès 2 plats, 18h à 22h ; carte de fidélité sur demande. Allergènes : mention générale.
 
 ## Pratique
-Chaussée de Dinant 1080, 5100 Wépion. 081 85 54 20 / 0471 06 00 02 ; dolcevitawepion@gmail.com. Fermé mardi, mercredi midi, samedi midi ; midi 12-14 h, soir 18-22 h. Fermeture exceptionnelle du 26 au 29 octobre (réouverture le 30). Adresse de restaurants.json (Chaussée de Dinant(WP) 1080) concordante avec le site. Terrasse bord de route (Tripadvisor).
+Chaussée de Dinant 1080, 5100 Wépion. 081 85 54 20 / 0471 06 00 02 ; dolcevitawepion@gmail.com. Fermé mardi, mercredi midi, samedi midi ; midi 12-14 h, soir 18-22 h. Fermeture exceptionnelle du 26 au 29 octobre (réouverture le 30). Adresse de restaurants.json (Chaussée de Dinant(WP) 1080) concordante avec le site. GPS 50.416503, 4.878810 (OpenStreetMap/Nominatim, 01/01/2027, point « La Dolce Vita »). Terrasse bord de route (Tripadvisor).
 
 ## Réputation
 Google 4,3/5, « 500+ avis » (site) ; 483 (Rankeat, à confirmer). Tripadvisor 4,2/5, 107 avis, 3e sur 11 à Wépion ; Sluurpy 4,4 (655) ; Facebook 96 % de recommandation sur 224 avis (résultat de recherche, non vérifié). Avis mitigés : pâte jugée épaisse, cuisine « moyenne » (Tripadvisor 2026, paraphrase). 7 extraits Google dans `donnees.json`.
@@ -33,7 +33,9 @@ Facebook ladolcevitaw ; Instagram @dolcevitawepion. Abonnés, fréquence, dernie
 Rien trouvé (Gault&Millau, Michelin, TheFork, presse).
 
 ## Concurrence
-Non recherchée (hors quota utile).
+- Pizzeria Don Antonio, avenue Jean Materne à Jambes : pizzas au feu de bois, ambiance familiale (annuaires Koifaire / Rankeat, activité à confirmer).
+- Via Pizza, avenue Bourgmestre Jean Materne 207 à Jambes : restaurant italien et pizzeria (Koifaire, à confirmer).
+- San Marino, avenue Bourgmestre Jean Materne 146 à Jambes : restaurant italien et pizzeria (Koifaire, à confirmer).
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json`.
@@ -50,4 +52,4 @@ Voir `manques` dans `donnees.json`.
 9. Fermé le mardi, le mercredi midi et le samedi midi.
 10. Livraison gratuite dès 2 plats à emporter, de 18h à 22h.
 
-Trous à combler (fictifs, marqués illustratifs) : GPS, abonnés réseaux, presse, menus de fêtes.
+Trous à combler (fictifs, marqués illustratifs) : abonnés réseaux, presse, menus de fêtes.
