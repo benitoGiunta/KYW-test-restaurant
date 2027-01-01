@@ -53,8 +53,10 @@ if (filtre) {
   const statut = filtre.querySelector('[role="status"]');
   const familles = [...document.querySelectorAll('.famille')];
   const ouvertes = new Map(familles.filter((f) => f.tagName === 'DETAILS').map((f) => [f, f.open]));
-  const norme = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const index = familles.map((f) => ({ f, lignes: [...f.querySelectorAll('li')].map((li) => ({ li, t: norme(li.textContent) })) }));
+  const norme = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+  // Le nom de la famille est indexé avec chacune de ses lignes (« gin » rend toute la famille Gins).
+  const nomFamille = (f) => [...(f.querySelector('summary, h3')?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ');
+  const index = familles.map((f) => ({ f, lignes: [...f.querySelectorAll('li')].map((li) => ({ li, t: norme(`${nomFamille(f)} ${li.textContent}`) })) }));
   champ.addEventListener('input', () => {
     const q = norme(champ.value.trim());
     let total = 0;
@@ -71,4 +73,41 @@ if (filtre) {
     }
     statut.textContent = q.length < 2 ? '' : total === 0 ? 'Rien à ce nom sur la carte.' : `${total} ligne${total > 1 ? 's' : ''} sur la carte.`;
   });
+}
+
+// 4. Ancre vers une famille du bar (F1-04) : ouvrir le <details> visé, au clic et à l'arrivée.
+const ouvrirAncre = (hash) => {
+  const cible = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (cible && cible.tagName === 'DETAILS' && !cible.open) { cible.open = true; cible.scrollIntoView(); }
+};
+document.addEventListener('click', (e) => {
+  const lien = e.target.closest('a[href^="#"]');
+  if (lien) ouvrirAncre(lien.getAttribute('href'));
+});
+addEventListener('hashchange', () => ouvrirAncre(location.hash));
+ouvrirAncre(location.hash);
+
+// 5. En-tête mobile réduit au défilement : la rangée de navigation se replie en descendant, revient en remontant.
+//    Une marge compense la hauteur retirée (aucun saut de contenu). La barre de la carte suit via --h-entete.
+const entete = document.querySelector('.entete');
+if (entete) {
+  const etroit = matchMedia('(max-width: 760px)');
+  const nav = entete.querySelector('.entete__nav');
+  let avant = scrollY;
+  const mesurer = () => racine.style.setProperty('--h-entete', `${entete.offsetHeight}px`);
+  const replier = (oui) => {
+    if (oui === entete.classList.contains('est-reduite')) return;
+    const h = entete.offsetHeight;
+    entete.classList.toggle('est-reduite', oui);
+    entete.style.marginBottom = oui ? `${h - entete.offsetHeight}px` : '';
+    mesurer();
+  };
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (!etroit.matches || y < 60 || y < avant - 8) replier(false);
+    else if (y > 160 && y > avant && !nav.contains(document.activeElement)) replier(true);
+    avant = y;
+  }, { passive: true });
+  addEventListener('resize', () => { replier(false); mesurer(); });
+  mesurer();
 }

@@ -5,7 +5,7 @@ import Fleche from '../components/Fleche.astro';
 import Signe from '../components/Signe.astro';
 import Reserver from '../components/Reserver.astro';
 import logo from '../assets/logo-partage.png';
-import { nom, accroche, adresse, adresseLigne, telephone, telHref, telLocal, instagram, facebook, horairesLigne, geo, reservation, avisGoogle } from '../data/site';
+import { nom, accroche, adresse, adresseLigne, telephone, telHref, telLocal, instagram, facebook, horairesLigne, geo, reservation, semaine, heures } from '../data/site';
 import '../styles/global.css';
 
 interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
@@ -28,11 +28,16 @@ const jsonld = {
   description: 'Bistro à plats à partager de Charles Jeandrain, dans le piétonnier de Namur.',
   servesCuisine: 'Cuisine locale à partager',
   telephone,
-  url: site,
+  url: new URL(base, site).toString(),
+  openingHoursSpecification: (['midi', 'soir'] as const).map((m) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: semaine.filter((j) => j[m] === 'ouvert').map((j) => ({ Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday' })[j.jour]),
+    opens: heures[m][0],
+    closes: heures[m][1],
+  })),
   acceptsReservations: reservation,
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
-  aggregateRating: { '@type': 'AggregateRating', ratingValue: 4.7, reviewCount: avisGoogle.nombre, bestRating: 5 },
   sameAs: [instagram, facebook],
 };
 ---

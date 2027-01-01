@@ -1,6 +1,6 @@
 // Toutes les données viennent de data/restaurants/partage/donnees.json (normalisées : œ, apostrophes, fr-BE).
-// Omis volontairement (R14) : heures de service (non publiées par le site officiel, sources divergentes),
-// menus 49 € et 67 € (non confirmés), second numéro de téléphone, e-mail (absent).
+// Heures de service : non publiées par le site officiel, affichées « à confirmer » (donnees.horaires).
+// Omis volontairement (R14) : menus 49 € et 67 € (non confirmés), second numéro de téléphone, e-mail (absent).
 import carte from './carte.json';
 
 export const nom = 'Partage';
@@ -19,7 +19,8 @@ export const facebook = 'https://www.facebook.com/profile.php?id=61566994066332'
 export const avisGoogle = { note: '4,7', nombre: 50 };
 export const michelin = 'https://guide.michelin.com/be/fr/namur/namur/restaurant/partage-1217616';
 
-// Fermetures officielles (site) : dimanche, lundi et mardi midi. Aucune heure affichée (non publiées).
+// Fermetures officielles (site) : dimanche, lundi et mardi midi. Heures à confirmer (sources tierces).
+export const heures = { midi: ['12:00', '14:00'], soir: ['19:00', '21:00'] };
 export type Service = 'ouvert' | 'ferme';
 export const semaine: { jour: string; court: string; midi: Service; soir: Service }[] = [
   { jour: 'Lundi', court: 'Lun', midi: 'ferme', soir: 'ferme' },

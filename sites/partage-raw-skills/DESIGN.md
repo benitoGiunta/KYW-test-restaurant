@@ -117,3 +117,9 @@ Retenus (5)
 - O9 : l'effet d'échelle est déjà pris par le h1 ; titres de section à 56 px max.
 - O10 : remplacé par les ouvertures taillées en lame (forme propre à chaque page).
 - O11 : une seule salle photographiée (pas de terrasse ni de bar distinct).
+
+## Décisions de la révision 1
+- Barre de la carte : 4 familles de cuisine et « Le bar » seulement (19 entrées sortaient de l'écran).
+- Sous 760 px, la rangée de navigation de l'en-tête se replie au défilement descendant (hauteur 84 px puis 54 px).
+- Titre d'accueil dimensionné sur sa lame (`cqi`) au-delà de 900 px.
+- Heures de service affichées « à confirmer » (sources tierces, `donnees.horaires`).
