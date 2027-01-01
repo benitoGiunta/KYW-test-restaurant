@@ -6,7 +6,7 @@ if (html.classList.contains('motion')) {
   const sel = [
     '.rangee__item', '.signatures__liste li', '.temps', '.frise__dates li', '.formule',
     'main .trait:not(.scene__trait)', 'main .marli', '.valeurs__pate', '.fin__assiette',
-    '.acces__plan', '.equipe img', '.passe__photo', '.horaires tbody tr', '.recit__texte p',
+    '.equipe img', '.passe__photo', '.horaires tbody tr', '.recit__texte p',
   ].join(',');
   const io = new IntersectionObserver((entrees) => {
     for (const e of entrees) {
@@ -62,7 +62,8 @@ if (ctas.length) {
 }
 const entete = document.querySelector('.entete');
 if (entete) {
-  const maj = () => entete.classList.toggle('entete--defile', scrollY > 8);
+  // hystérésis : l'en-tête compacté (mobile) ne doit pas osciller autour du seuil
+  const maj = () => entete.classList.toggle('entete--defile', scrollY > (entete.classList.contains('entete--defile') ? 8 : 80));
   addEventListener('scroll', maj, { passive: true });
   maj();
 }

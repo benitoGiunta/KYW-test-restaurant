@@ -157,3 +157,9 @@ Retenus (4) :
 - O9 Contraste d'échelle des titres : concurrence l'effet unique > 100 px de R8.
 - O11 Une section par espace : un seul espace photographié en entier (salle).
 - O12 Index de carte : carte courte (< 15 lignes).
+
+## Révision 1 (01/01/2027, revue REVUE-1)
+- Accueil : la rangée de quatre assiettes (dont trois à initiale) devient deux assiettes photo (bleu, rouge) face à la liste des quatre services, repérés par un filet de la couleur du marli. Plus aucun disque vide : carte (photo du bœuf en ouverture, filets dans le menu), fin d'accueil (dessert en assiette crème).
+- Héros : le trait doré est ancré à l'assiette ; l'assiette et le h1 sont bornés par la hauteur (svh) ; disposition à deux colonnes en paysage court.
+- Anneaux `Marli` retirés derrière les horaires et la frise, masqués sous la citation au mobile. Faux plan des infos supprimé. Surtitres de service réservés aux plats du menu.
+- En-tête mobile compacté (plus encore au défilement, hauteur de flux conservée).

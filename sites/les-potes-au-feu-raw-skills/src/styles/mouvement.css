@@ -12,30 +12,24 @@ html { background: var(--color-ardoise); }
 /* Interaction signature « tourner l'assiette » : l'assiette de tête suit le pointeur (JS, --tour),
    les assiettes de service tournent sur l'angle du trait doré (-24°) et reçoivent ce trait au survol. */
 .scene__assiette .assiette { rotate: var(--tour, 0deg); }
-.rangee__item .assiette, .signatures__liste .assiette, .duo__chef .assiette, .temps__assiette {
+.rangee__photo, .signatures__liste .assiette, .duo__chef .assiette {
   transition: rotate .55s var(--ease-out), translate .45s var(--ease-out), box-shadow .45s var(--ease-out);
 }
-.rangee__item .assiette::after, .signatures__liste .assiette::after, .duo__chef .assiette::after {
+.rangee__photo::after, .signatures__liste .assiette::after, .duo__chef .assiette::after {
   content: ''; position: absolute; left: 6%; right: 6%; top: 50%; height: 3px; border-radius: 2px;
   background: var(--c-or); rotate: -24deg; scale: 0 1; transform-origin: left center;
   transition: scale .5s var(--ease-in-out); pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .rangee__item:hover .assiette, .signatures__liste li:hover .assiette, .duo__chef:hover .assiette {
+  .rangee__photo:hover, .signatures__liste li:hover .assiette, .duo__chef:hover .assiette {
     rotate: -24deg; translate: 0 -.6rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 2.2rem 3.2rem -1.6rem rgb(0 0 0 / .55);
   }
-  .rangee__item:hover .assiette::after, .signatures__liste li:hover .assiette::after, .duo__chef:hover .assiette::after { scale: 1 1; }
-  .temps:hover .temps__assiette { rotate: -24deg; translate: .4rem 0; }
+  .rangee__photo:hover::after, .signatures__liste li:hover .assiette::after, .duo__chef:hover .assiette::after { scale: 1 1; }
   .entete__logo:hover img { rotate: -4deg; scale: 1.04; }
 }
 /* Navigation : le soulignement s'épaissit et le lien monte, y compris sur la page courante */
 .entete__nav a { transition: background-size .25s var(--ease-out), color .25s, translate .25s var(--ease-out); }
 .entete__nav a:hover { background-size: 100% 4px; translate: 0 -2px; color: var(--c-rouge); }
-
-/* Carte : les quatre assiettes du menu, servies à l'ouverture */
-.ouverture__assiettes { display: flex; gap: clamp(.75rem, 1.5vw, 1.25rem); margin-top: .5rem; }
-.ouverture__assiettes li { width: clamp(3.25rem, 6vw, 5rem); }
-.ouverture__assiettes .temps--noir { box-shadow: 0 0 0 1px rgb(239 230 216 / .28), 0 .6rem 1.2rem -.7rem rgb(0 0 0 / .5); }
 
 .entete__logo img { transition: rotate .4s var(--ease-out), scale .4s var(--ease-out); }
 .entete { transition: box-shadow .3s var(--ease-out); }
@@ -62,26 +56,15 @@ main a:not([class]):hover, .pied p a:hover { text-decoration-thickness: 3px; tex
   html:not(.sans-entree) .duo__chef .assiette, html:not(.sans-entree) .adresse__salle, html:not(.sans-entree) .perdu__assiette { animation: servir 1s var(--ease-out) backwards; }
   html:not(.sans-entree) .duo__chef--2 .assiette { animation-delay: .12s; }
   html:not(.sans-entree) :is(.ouverture__trait, .duo__trait, .adresse__trait, .perdu__texte .trait) { animation: tracer .8s var(--ease-in-out) .45s backwards; }
-  html:not(.sans-entree) .ouverture__assiettes li { animation: servir-petit .8s var(--ease-out) .2s backwards; }
-  html:not(.sans-entree) .ouverture__assiettes li:nth-child(2) { animation-delay: .28s; }
-  html:not(.sans-entree) .ouverture__assiettes li:nth-child(3) { animation-delay: .4s; }
-  html:not(.sans-entree) .ouverture__assiettes li:nth-child(4) { animation-delay: .56s; }
 
   /* Révélation au défilement liée à l'objet (JS : .a-servir puis .servi, une seule fois) */
   .a-servir { --delai: calc(var(--rang, 0) * 70ms + var(--rang, 0) * var(--rang, 0) * 14ms);
     transition: opacity .6s var(--ease-out) var(--delai), translate .8s var(--ease-out) var(--delai), rotate .9s var(--ease-out) var(--delai), scale .8s var(--ease-in-out) var(--delai); }
   .a-servir .assiette { transition: rotate .9s var(--ease-out) var(--delai), translate .9s var(--ease-out) var(--delai); }
   .a-servir:not(.servi) { opacity: 0; translate: 0 1.5rem; }
-  .a-servir:not(.servi) .assiette, .assiette.a-servir:not(.servi), .acces__plan.a-servir:not(.servi) { rotate: 70deg; translate: 2.5rem 0; }
+  .a-servir:not(.servi) .assiette, .assiette.a-servir:not(.servi) { rotate: 70deg; translate: 2.5rem 0; }
   .trait.a-servir:not(.servi) { opacity: 1; translate: none; scale: 0 1; }
   .marli.a-servir:not(.servi) { translate: 0 -50%; rotate: -40deg; scale: .94; }
-
-  /* Mobile : dans la rangée qui défile, chaque assiette tourne en passant (défilement horizontal, CSS seul) */
-  @supports (animation-timeline: view()) {
-    @media (max-width: 719px) {
-      .rangee__assiettes .assiette, .signatures__liste .assiette { animation: tourner linear both; animation-timeline: view(inline); }
-    }
-  }
 
   /* Transition de page à élément partagé : le titre (et l'assiette de tête) passent d'une page à l'autre.
      Ancien état effacé avant l'arrivée du nouveau : aucune superposition de textes. 560 ms en tout. */
@@ -103,8 +86,6 @@ main a:not([class]):hover, .pied p a:hover { text-decoration-thickness: 3px; tex
 @keyframes servir { from { translate: 38% 0; rotate: 55deg; } }
 @keyframes monter { from { opacity: 0; translate: 0 1.1rem; } }
 @keyframes tracer { from { scale: 0 1; } }
-@keyframes tourner { from { rotate: 28deg; } to { rotate: -28deg; } }
-@keyframes servir-petit { from { opacity: 0; translate: 3rem 0; rotate: 90deg; } }
 @keyframes desservir { to { opacity: 0; translate: 12% 0; rotate: 20deg; } }
 @keyframes effacer { to { opacity: 0; } }
 @keyframes apparaitre { from { opacity: 0; } }

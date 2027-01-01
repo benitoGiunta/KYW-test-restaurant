@@ -29,3 +29,6 @@ QA terminée : CONTROLE.md (R1–R22 et R20), RAPPORT.md, corrections en fin de 
 - Transition de page cross-document native (Chrome/Edge ; les autres navigateurs naviguent sans transition, contenu intact).
 - L'assiette du héros n'est pas animée en opacité (LCP) ; seules translation et rotation.
 - Voir aussi les décisions de phase 1 (note Google non affichée, frise 2019 / 2020 / 2026, Jost variable unique, plan d'accès abstrait).
+
+## Révision 1
+Faite (REVISION-1.md) : F1 et F2 corrigés, F3 16-19 ouverts. Reste : revue suivante, publication non lancée.

@@ -3,7 +3,7 @@ export const site = {
   nom: 'Les Potes au Feu',
   baseline: 'Bistronomie',
   accroche: "L'histoire d'une rencontre, celle de deux Potes passionnés.",
-  rue: 'Avenue de la Plante, 4',
+  rue: 'Avenue de la Plante 4',
   cp: '5000',
   commune: 'Namur',
   geo: { lat: 50.4586737, lon: 4.8643452 },
@@ -41,9 +41,9 @@ export const menu = {
   ],
 };
 export const formules = [
-  { nom: 'Formule 3 services', quand: 'le midi', prix: '52 €', texte: 'À choix multiples, inspirée des produits du moment.' },
-  { nom: 'Lunch', quand: 'entrée-plat ou plat-dessert', prix: '40 €', texte: "Selon l'envie des chefs, servi à l'ensemble de la table ; composition sur demande par téléphone." },
-  { nom: 'Bon cadeau', quand: 'à offrir', prix: '50, 75, 100 ou 150 €', texte: 'Demande en ligne, retrait au restaurant.' },
+  { nom: 'Formule 3 services', quand: 'mercredi et vendredi midi', prix: '52 €', texte: 'À choix multiples, inspirée des produits du moment.' },
+  { nom: 'Lunch', quand: 'mercredi et vendredi midi', prix: '40 €', texte: "Entrée-plat ou plat-dessert. Selon l'envie des chefs, servi à l'ensemble de la table ; composition sur demande par téléphone." },
+  { nom: 'Bon cadeau', quand: 'à offrir', prix: '50, 75, 100 ou 150 €', texte: 'Demande en ligne, retrait au restaurant.', lien: { url: 'https://www.lespotesaufeu.be/page/bon-cadeau-en-ligne.html', libelle: 'Demander un bon cadeau' } },
 ];
 export const options = [
   { nom: 'Menu végétarien', texte: 'Sur demande.' },
