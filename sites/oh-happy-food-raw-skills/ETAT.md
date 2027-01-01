@@ -1,4 +1,4 @@
-# ETAT · oh-happy-food-raw-skills · phase 1 (construction-1, 01/01/2027)
+# ETAT · oh-happy-food-raw-skills · phases 1 et 2 (01/01/2027)
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (fiche recette 12, bocaux vichy 22-23-27, pomme-cuillère du logo 00), choix motivé : **la fiche recette dessinée de Gwen** (`photos/12-croissants-apero.jpg`).
@@ -8,10 +8,17 @@
 - Données : `src/data.js`, faits de donnees.json seulement. Polices woff2 auto-hébergées 46,5 Ko, préchargées. Photos via `astro:assets` (AVIF/WebP, repli WebP). og 1200×630 composées (4), favicon, apple-touch-icon, canonical, JSON-LD.
 - Build : `scripts/q.sh … node scripts/build-site.mjs sites/oh-happy-food-raw-skills` ; contrôle `verifier-livraison.mjs dist/oh-happy-food/raw-skills` : **OK R19** (5 pages, polices 46,4 Ko, aucune image hors AVIF/WebP), dist 15 Mo.
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement R10 (entrée de la fiche, révélation des étapes, survol de fiche qui se redresse, view-transition sur le h1 400-700 ms), reduced-motion ; télécharger Emil Kowalski / Modern Web Guidance / Refero (non faits en phase 1 par sobriété).
-- Phase 3 : contrôle C complet en navigateur (R3, R4 ≥ 88 px à 1440, R5 naturalWidth, R8 contrastes, R17 390×844, R22 largeurs), `CONTROLE.md`, relecture R20.
-- Points à vérifier en priorité : hauteur de la scène d'accueil mobile (photo 44svh + fiche : CTA dans 844 px ?), chevauchement fiche/photo à 1440 (`margin-right: -6rem`), taille du h1 d'accueil (clamp max 112 px, 7,6vw → ~109 px à 1440), bord déchiré (`.dechire::before`) sur chaque fond, barre de navigation mobile défilante.
+## Fait en phase 2 (construction-2, 01/01/2027)
+- `src/styles/mouvement.css` (importé après global.css) + 2 scripts inline dans `Base.astro` (classe `html.motion` en tête si mouvement permis ; IntersectionObserver de révélation en fin de body). Détail dans DESIGN.md « Mouvement (R10) ».
+- Entrée de la fiche d'accueil, révélation fiches / numéros / trait, signature « cocher la fiche » (index.astro, cases natives + coche SVG, note CSS :has), survols à 2 propriétés et plus (logo, liens d'en-tête, liens, bouton, numéro d'Infos sans letter-spacing), View Transition inter-documents sur le h1 (560 ms).
+- Corrigé : rotation de la plaque du goûter (les sélecteurs `nth-child` visaient la figure, toujours 1re enfant) ; débordement 390 sur Ateliers/Gwen (399-406 px) par `main { overflow-x: clip }`.
+- Mesures Playwright (script de la passe, serveur tué) : scrollWidth = largeur sur 5 pages à 390 et 1440 ; survols faibles : 0 ; mouvement réduit : pas de `html.motion`, 0 animation, 0 élément caché ; 0 erreur console ; cases : note affichée quand les 3 (390) ou 6 (1440) cases visibles sont cochées. R17 accueil 390×844 : logo, photo (90-461), h1 (447-657), CTA bas à 825 px. R4 h1 accueil 109 px à 1440. Glyphes R21 dans dist : 0.
+- Build : OK ; `verifier-livraison.mjs` : OK R19 (5 pages, polices 46,4 Ko).
+
+## Reste (phase 3)
+- Contrôle C complet en navigateur (R3, R5 naturalWidth, R8 contrastes, R9, R11, R12, R20, R22 390 → 800 → 390), `CONTROLE.md`, relecture R20. Captures complètes : agent « captures ».
+- À regarder : CTA d'accueil mobile à 19 px du pli (825/844) : ne rien ajouter au-dessus ; la note « Tout y est » s'insère sous la liste après interaction (décalage voulu, hors CLS) ; numéros des étapes dans le carrousel mobile révélés seulement quand on les fait glisser (IO sur la fenêtre).
+- Transition de page : vérifiée sur 3 images (accueil → ateliers), aucune superposition des deux titres ; le morph du h1 se voit surtout en fin de groupe (textes éteints au milieu, choix de lisibilité).
 
 ## Décisions et hypothèses
 - Pas un restaurant (donnees.json) : la « carte » devient `ateliers/` (7 lignes d'offre → R11 une composition) ; JSON-LD `LocalBusiness` et non `Restaurant` (le vérificateur R19 contrôle `LocalBusiness`).
@@ -21,3 +28,4 @@
 - Partenaire Les Epicurieux : seul lien social réel (Facebook de l'asbl), signalé comme partenaire.
 - Baseline du logo non reprise en texte (lecture incertaine).
 - Kalam choisie plutôt que Caveat (50 Ko seule, budget 60 Ko dépassé).
+- Phase 2 : pas de CTA collant mobile (atelier sur réservation, pas un restaurant de commande) ; numéro en très grand seulement sur Infos (inchangé) ; signature en cases natives plutôt qu'en boutons scriptés (fonctionne sans JS, clavier natif).

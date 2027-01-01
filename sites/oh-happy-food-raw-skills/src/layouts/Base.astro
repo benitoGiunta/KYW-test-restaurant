@@ -3,6 +3,7 @@ import { existsSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import KywFooter from '@kyw/footer';
 import '../styles/global.css';
+import '../styles/mouvement.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { nom, tel, adresse, email, reservation, cuisine } from '../data.js';
@@ -64,6 +65,7 @@ const fontes = `
   <link rel="preload" href={`${base}fonts/kalam-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={`${base}fonts/zilla-slab-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={fontes}></style>
+  <script is:inline>if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('motion');</script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 </head>
 <body data-page={page}>
@@ -74,5 +76,19 @@ const fontes = `
   </main>
   <Pied />
   <KywFooter base={base} />
+  <script is:inline>
+    // Révélation au défilement (R10) : fiches posées, numéros tamponnés, trait de feutre tracé. Une seule fois.
+    (function () {
+      var h = document.documentElement; if (!h.classList.contains('motion')) return;
+      var pas = [0, .09, .16, .21, .25, .28];
+      document.querySelectorAll('ol, ul, .fiche').forEach(function (g) {
+        g.querySelectorAll(':scope > li > .num, :scope > li .num').forEach(function (n, i) { if (!n.style.getPropertyValue('--d')) n.style.setProperty('--d', (pas[i] || .3) + 's'); });
+      });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.fiche:not(.scene__fiche), .num, .trait').forEach(function (el) { io.observe(el); });
+    })();
+  </script>
 </body>
 </html>

@@ -143,4 +143,12 @@ Retenus (4) :
 - O12 index de carte : offre de 7 lignes, pas de carte longue.
 
 ## Outils du harnais
-- DESIGN.md : lint `npx @google/design.md lint` (voir ETAT.md). Web-typography : appliquée (mesure 60-72 caractères, interlignage 1,6, échelle 5 niveaux). Modern Web Guidance, Refero, Emil Kowalski : non téléchargés en phase 1 (sobriété), prévus en phase 2 pour le mouvement.
+- DESIGN.md : lint `npx @google/design.md lint` (voir ETAT.md). Web-typography : appliquée (mesure 60-72 caractères, interlignage 1,6, échelle 5 niveaux). Emil Kowalski (emil-design-eng, choreograph, improve-animations, fix-layout-shift @ 3ee2f06) : appliqué en phase 2 (courbes --ease-out 0.23,1,0.32,1 et --ease-in-out, jamais scale(0), une entrée par conteneur, survols ≤ 250 ms, transforms seulement). Modern Web Guidance et Refero : non utilisés (sobriété ; la View Transition inter-documents est du CSS standard).
+
+## Mouvement (R10, phase 2, `src/styles/mouvement.css`)
+- Entrée (accueil) : la fiche se pose (translate + rotation, 620 ms), le ruban la fixe (+420 ms), le surligneur trace le mot du h1 (+500 ms), la photo se dévoile de droite (clip-path). Pages intérieures : surligneur du h1 + dévoilement de la photo d'ouverture.
+- Révélation au défilement (objet) : fiches posées de biais, numéros surlignés tamponnés (ressort, décalages 0/90/160/210/250 ms), trait de feutre tracé (pathLength). IntersectionObserver, une fois ; états cachés seulement sous `html.motion`.
+- Signature : la liste de la fiche d'accueil se coche (cases natives, coche SVG tracée, mot surligné en jaune) ; tout coché : « Tout y est : il ne reste qu'à fixer la date. » (CSS :has, sans JS).
+- Survol : la fiche se redresse et se soulève ; liens ≥ 2 propriétés (forme + couleur/ombre) ; appui du bouton.
+- Transition de page : View Transition inter-documents, élément partagé h1 (`view-transition-name: titre`, groupe 560 ms, ancien texte éteint avant l'arrivée du nouveau).
+- Tout est coupé sous `prefers-reduced-motion: reduce` ; aucune boucle.
