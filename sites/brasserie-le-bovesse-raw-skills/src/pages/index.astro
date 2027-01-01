@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Virgule from '../components/Virgule.astro';
+import Fleche from '../components/Fleche.astro';
+import { Picture } from 'astro:assets';
+import grillades from '../assets/photos/13-plat-grillades.jpg';
+import escalope from '../assets/photos/14-plat-escalope-champignons.jpg';
+import serveur from '../assets/photos/07-serveur-plateau.jpg';
+import { reservation, trouver, carte, afficherFetes, menuFetes } from '../data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const mix = trouver('Mix grill')!;
+const escalopeMaison = trouver('Escalope maison')!;
+const agneau = trouver('Hamburger d’agneau') ?? trouver("Hamburger d'agneau")!;
+const boulettes = trouver('Boulettes sauce tomate')!;
+const moules = carte.find((r) => r.titre === 'Moules Jumbo')!;
+const moulesDes = moules.plats.map((p) => p.prix).sort((a, b) => parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')))[0];
+const assiettes = [
+  { nom: mix.nom, detail: 'à partager, pour 2 ou 4 personnes', prix: mix.prix.replace(/\s*\((\d) pers\.\)/g, ' pour $1') },
+  { nom: escalopeMaison.nom, detail: escalopeMaison.description.toLowerCase(), prix: escalopeMaison.prix },
+  { nom: agneau.nom, detail: agneau.description, prix: agneau.prix },
+  { nom: 'Moules Jumbo', detail: `en saison, ${moules.plats.length} préparations`, prix: `dès ${moulesDes}` },
+  { nom: boulettes.nom, detail: '', prix: boulettes.prix },
+];
+---
+<Base titre="Brasserie Le Bovesse · brasserie et terrasse à Jambes, Namur" description="Brasserie belge et française avenue Gouverneur Bovesse à Jambes : grande terrasse, véranda, cuisine en continu dès 9 h. Réservation en ligne." page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__texte">
+      <Cartouche class="scene__cartouche">
+        <p class="surtitre">Brasserie Le Bovesse · Namur</p>
+        <h1 id="titre-accueil" class="titre-affiche">Brasserie et terrasse à Jambes, dès&nbsp;9&nbsp;h</h1>
+      </Cartouche>
+      <p class="scene__chapeau">Viandes grillées, escalopes, moules en saison et salades, servies en salle, sous la véranda ou en terrasse, avenue Gouverneur Bovesse.</p>
+      <div class="scene__actions">
+        <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<Fleche type="externe" /><span class="sr"> (nouvel onglet)</span></a>
+        <a class="lien lien--clair" href={`${base}carte/`}>Lire la carte<Fleche /></a>
+      </div>
+    </div>
+    <Plateau src={grillades} alt="Viande grillée sur un lit de légumes, saucière et petite salade" taille="(min-width: 64rem) 46vw, 88vw" position="52% 50%" priorite class="scene__plateau" />
+  </section>
+  <Virgule dessous="var(--nappe)" />
+
+  <section class="assiettes" aria-labelledby="titre-assiettes">
+    <div class="assiettes__tete">
+      <h2 id="titre-assiettes" class="titre-section">Cinq assiettes qui font la maison</h2>
+      <Plateau src={escalope} alt="Escalope panée nappée de sauce aux champignons, saucière et salade" taille="(min-width: 64rem) 22rem, 60vw" position="48% 60%" class="assiettes__plateau" />
+    </div>
+    <ol class="rail">
+      {assiettes.map((a) => (
+        <li class="rail__ligne">
+          <span class="rail__nom">{a.nom}</span>
+          {a.detail && <span class="rail__detail">{a.detail}</span>}
+          <span class="rail__prix">{a.prix}</span>
+        </li>
+      ))}
+    </ol>
+    <a class="lien" href={`${base}carte/`}>Toute la carte, rubrique par rubrique<Fleche /></a>
+  </section>
+
+  {afficherFetes && menuFetes && (
+    <section class="fetes" aria-labelledby="titre-fetes">
+      <Cartouche ton="nappe" class="fetes__cartouche">
+        <h2 id="titre-fetes" class="titre-section">{menuFetes.nom}, {menuFetes.prix}</h2>
+        <ol>{menuFetes.services.map((s) => <li>{s}</li>)}</ol>
+      </Cartouche>
+    </section>
+  )}
+
+  <Virgule dessous="var(--rose)" trait="var(--encre)" sens="descendante" class="virgule--nappe" />
+  <section class="garcon" aria-labelledby="titre-garcon">
+    <div class="garcon__photo">
+      <Picture src={serveur} alt="Un serveur en chemise blanche porte un plateau de bières et de jus en terrasse" widths={[480, 800, 1120, 1280]} sizes="(min-width: 64rem) 58vw, 100vw" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" style="object-position: 78% 40%" />
+    </div>
+    <Cartouche class="garcon__cartouche">
+      <h2 id="titre-garcon" class="titre-section">Sur l’enseigne, un garçon lève son plateau. En terrasse, le geste est le même.</h2>
+      <p>Une grande terrasse, une véranda couverte et la salle du comptoir : cent couverts, ouverts en continu dès le matin.</p>
+      <a class="lien lien--clair" href={`${base}maison/`}>Voir la terrasse et la véranda<Fleche /></a>
+    </Cartouche>
+  </section>
+  <Virgule dessous="var(--nappe)" trait="var(--encre)" class="virgule--rose" />
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre-section">Une table en salle, sous la véranda ou dehors&nbsp;?</h2>
+    <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver en ligne<Fleche type="externe" /><span class="sr"> (nouvel onglet)</span></a>
+    <a class="lien" href={`${base}infos/`}>Horaires, adresse et groupes<Fleche /></a>
+  </section>
+</Base>

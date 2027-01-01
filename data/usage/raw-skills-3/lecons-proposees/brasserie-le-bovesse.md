@@ -1,0 +1,1 @@
+- 01/01/2027 construction-1 : le logo PNG fourni (plaque noire sur fond blanc) montre des coins blancs sur un en-tête sombre ; le détourer à l'import (PIL floodfill depuis les coins vers alpha 0) plutôt que de peindre l'en-tête en blanc.
