@@ -23,7 +23,9 @@ Carte du moment (PDF) : croquettes de boeuf 28 €, scampis panko 26 €, burger
 - Horaires : mardi à samedi 18:00-22:00, fermé lundi et dimanche. Paiements : carte, sans contact, Bancontact.
 
 ## Réputation
-Google 4,7/5 pour 160 avis (Rankeat, 22/08/2025) ; autre fiche Rankeat 4,65/213 : à confirmer. Rang 33 sur 129 à Namur (Rankeat). Aucun extrait d'avis lisible.
+Google 4,7/5 pour 160 avis (Rankeat, 22/08/2025) ; autre fiche Rankeat 4,65/213 : à confirmer. Rang 33 sur 129 à Namur (Rankeat). Aucun extrait d'avis lisible mot pour mot.
+Vérification du 01/01/2027 (résumés WebSearch, à confirmer, jamais à citer) : Google 4,5/5 sur 214 avis (sluurpy.com/fr/namur/restaurant/2235989/bos-taurus) ; TableBooker environ 9,3/10 sur 53 avis (tablebooker.com). Thèmes : viande généreuse et cuisson réussie, patron ancien boucher, carte courte, prix parfois jugés élevés, une critique sur un accueil « militaire » (tripadvisor.fr, fiche d8125452).
+**Alerte à vérifier avec le client** : un avis de 2025 évoquerait un départ de l'emplacement après un 15 août (résumé WebSearch, non confirmé). Le site officiel affiche toujours Rue du Lombard 50 le 01/01/2027. La même fiche Tripadvisor porte aussi une ancienne adresse d'URL « La P'tite Croquette, Profondeville » : des avis anciens peuvent concerner cet établissement.
 
 ## Réseaux
 Instagram @bostaurusnamur ; Facebook profil 100028941476662. Abonnés et dates : inconnu (inaccessibles).
@@ -32,7 +34,10 @@ Instagram @bostaurusnamur ; Facebook profil 100028941476662. Abonnés et dates :
 Aucune trouvée.
 
 ## Concurrence
-Non documentée (inconnu).
+Recherche du 01/01/2027 (à confirmer, activité actuelle non vérifiée) :
+- Grill des Tanneurs (Namur, quartier des Tanneries) : côte à l'os et entrecôtes d'Irlande (mapstr.com/place/J9EnFjzE1Yg).
+- Cœur de Bœuf (Profondeville) : steakhouse à viandes maturées, hors Namur (rankeat.fr/restaurants/coeur-de-boeuf-profondeville).
+- Panorama (citadelle de Namur) : côte à l'os à la carte, restaurant de vue (résultats WebSearch).
 
 ## Ce qui manque
 Voir `manques` dans donnees.json.
