@@ -1,6 +1,7 @@
 ---
 name: L'Atelier Terroirs · raw-skills
 colors:
+  primary: "#495f4c"
   creme: "#f3ede3"
   bois: "#c7ad8d"
   vert: "#495f4c"
@@ -19,6 +20,9 @@ typography:
 rounded:
   fut: 999px
   petit: 14px
+spacing:
+  gouttiere: clamp(1.25rem, 5vw, 4.5rem)
+  section: clamp(3rem, 7vw, 6rem)
 ---
 
 # DESIGN · L'Atelier Terroirs (raw-skills)
@@ -116,3 +120,12 @@ Retenus (4) :
 - O11 une section par espace : seul le bar, la terrasse et une salle sont photographiés en qualité ; traité en rayonnage sur l'Atelier.
 
 Socle D : téléchargements (Refero, design.md, web-typography, Emil) non faits en phase 1 pour tenir le budget de réponses ; le DESIGN.md suit le format google design.md (front matter de jetons). À faire en phase 2 : `npx @google/design.md lint`.
+
+## Mouvement (phase 2, R10)
+Skills Emil Kowalski (emil-design-eng, choreograph, improve-animations, fix-layout-shift @ 3ee2f06) : courbes `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` et `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`, interfaces sous 300 ms, décalages de 70 ms, jamais `ease-in`, jamais `transition: all`, pression `scale(.97)`. Fichiers : `src/styles/mouvement.css`, `src/scripts/moulin.ts`.
+- **Entrée** (CSS seul) : le texte monte en quatre temps (0, 70, 140, 210 ms, 550 ms), puis le moulin « se visse » : la tête du fût descend en tournant (700 ms, +250 ms), la bague se serre (+450 ms), la photo se pose (scale 1,05 → 1, opacité constante pour le LCP).
+- **Révélation liée à l'objet** : au défilement, les bagues se serrent autour des titres (scaleX 0,15 → 1), la tête des fûts se visse, les grains de la mouture tombent ; la tête de chaque fût tourne avec la page (`--tour`, 0,18 à 0,35° par pixel). Seuls ces ornements partent masqués, sous `html.anime`.
+- **Signature** : les crans de la carte suivent la lecture (`aria-current="location"`), un curseur d'accent glisse sous le cran actif (350 ms ease-in-out), l'encoche devient un grain, la barre défile pour garder le cran visible en mobile ; un clic active le cran tout de suite.
+- **Transition de page** : View Transitions entre documents (`@view-transition`), élément partagé `titre` (h1 de chaque page) et `fut` (fût de tête accueil / l'Atelier), 550 ms ; l'ancien titre s'efface en 180 ms avant l'entrée du nouveau (+220 ms) : aucune superposition. En-tête nommé à part (reste immobile).
+- **Survols** : au moins deux propriétés dont une de forme sur tous les liens (bouton : fond + arrondi + flèche ; lien : couleur, épaisseur, écart de la flèche, décalage du soulignement ; navigation : fond + arrondi ; logo : rotation + fond ; crans : arrondi + encoche tournée ; numéro : couleur + soulignement + déplacement).
+- **Reduced motion** : ni `anime`, ni animation, ni transition de page, ni rotation ; contenu identique.
