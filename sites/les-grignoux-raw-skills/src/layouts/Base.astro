@@ -98,25 +98,30 @@ const fontes = `
 
     // Index de la carte : la rubrique en cours de lecture s'allume et reste visible dans la barre.
     const index = document.querySelector<HTMLElement>('.index-carte');
-    if (index && 'IntersectionObserver' in window) {
+    if (index) {
       const liste = index.querySelector<HTMLElement>('.index-carte__liste')!;
-      const liens = new Map([...index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].map((a) => [a.hash.slice(1), a]));
-      const obs = new IntersectionObserver((entrees) => {
-        for (const e of entrees) {
-          // Retour au-dessus de la première rubrique : la barre revient au début.
-          if (!e.isIntersecting && e.target.id === [...liens.keys()][0] && e.boundingClientRect.top > 0) {
-            liens.forEach((l) => { l.classList.remove('est-actif'); l.removeAttribute('aria-current'); });
-            liste.scrollTo({ left: 0, behavior: reduit.matches ? 'auto' : 'smooth' });
-          }
-          const a = e.isIntersecting && liens.get(e.target.id);
-          if (!a) continue;
-          liens.forEach((l) => { l.classList.remove('est-actif'); l.removeAttribute('aria-current'); });
-          a.classList.add('est-actif');
-          a.setAttribute('aria-current', 'location');
-          liste.scrollTo({ left: a.offsetLeft - liste.clientWidth / 3, behavior: reduit.matches ? 'auto' : 'smooth' });
+      const liens = [...index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+      let actif: HTMLAnchorElement | undefined;
+      let attente = false;
+      const maj = () => {
+        attente = false;
+        // Rubrique passée sous la barre le plus récemment ; à hauteur égale (deux colonnes), celle de l'ancre puis la première.
+        let choix: HTMLAnchorElement | undefined;
+        let haut = -Infinity;
+        for (const a of liens) {
+          const t = document.getElementById(a.hash.slice(1))?.getBoundingClientRect().top;
+          if (t === undefined || t > innerHeight * 0.4) continue;
+          if (t > haut + 1 || (Math.abs(t - haut) <= 1 && a.hash === location.hash)) { choix = a; haut = t; }
         }
-      }, { rootMargin: '-35% 0px -60% 0px' });
-      liens.forEach((_, id) => { const s = document.getElementById(id); if (s) obs.observe(s); });
+        if (choix === actif) return;
+        actif = choix;
+        liens.forEach((l) => { l.classList.remove('est-actif'); l.removeAttribute('aria-current'); });
+        actif?.classList.add('est-actif');
+        actif?.setAttribute('aria-current', 'location');
+        liste.scrollTo({ left: actif ? actif.offsetLeft - liste.clientWidth / 3 : 0, behavior: reduit.matches ? 'auto' : 'smooth' });
+      };
+      addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+      maj();
     }
   </script>
 </body>
