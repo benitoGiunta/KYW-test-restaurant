@@ -12,7 +12,7 @@ Recherche du 18/12/2026. Hypothèse : l'entrée restaurants.json (ajout du 18/12
 - Points forts : photographie soignée, vidéos, ambiance sombre élégante.
 
 ## Photos
-- 40 photos du restaurant (salles, véranda, terrasse, vues aériennes, plats, équipe, Comptoir) et le logo dans `photos/` ; descriptions dans `photos/index.json`. Toutes viennent du site client (fullwidth jusqu'à 1920 px). Écartées : photos des chambres, du Cube, de la piscine, de Dinant (tourisme).
+- 39 photos (salles, véranda, terrasse, vues aériennes, plats, équipe) et le logo dans `photos/`, dont 3 (38 à 40) montrent Le Comptoir d'Erpent, autre établissement ; descriptions dans `photos/index.json`. Vérification du 02/01/2027 : la photo 08, une chambre d'hôtes prise pour la salle, a été écartée. Toutes viennent du site client (fullwidth jusqu'à 1920 px). Écartées : photos des chambres, du Cube, de la piscine, de Dinant (tourisme).
 - Aucun filigrane de tiers repéré. Réserve : les photos de plats pourraient être de photographes tiers (crédit inconnu).
 
 ## Identité
