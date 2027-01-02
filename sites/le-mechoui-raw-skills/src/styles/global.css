@@ -59,6 +59,9 @@ a { color: inherit; }
 .entete__nav a:hover { border-color: var(--braise); color: var(--braise); padding-bottom: .55rem; }
 .entete__nav a[aria-current='page'] { border-color: var(--charbon); }
 .entete__cta { padding: .8em 1.2em; }
+/* R16 : sur l’accueil la scène porte l’unique bouton plein ; celui de l’en-tête reste en contour */
+.entete__cta--contour { background: transparent; color: var(--braise); box-shadow: inset 0 0 0 1.5px var(--braise); }
+.entete__cta--contour:hover { background: var(--braise); color: #fff; }
 
 /* ---------- Enseigne : structure du logo (capitales espacées, filet-broche, serif) ---------- */
 .enseigne { position: relative; }
@@ -88,21 +91,32 @@ h1.enseigne__titre { letter-spacing: -.01em; }
 .broche--scene { --h: clamp(2.8rem, 4.4vw, 4rem); }
 .broche--scene .piece { font-size: clamp(1rem, 1.5vw, 1.35rem); }
 .broche--petite { --h: 2.5rem; --g: .8rem; }
-.broche--petite .piece { font-size: .95rem; }
+.broche--petite .piece { font-size: .95rem; padding: 0 .75em; letter-spacing: 0; }
+.broche--petite .broche__pieces { column-gap: .4rem; }
+.vedette .broche--moyenne .piece { font-size: .95rem; padding: 0 .75em; }
+.vedette .broche--moyenne .broche__pieces { column-gap: .4rem; }
 .braise .piece--2 { box-shadow: none; }
+.piece:has(a) { padding: 0; transition: translate .2s ease, border-radius .2s ease; }
+.piece a { display: inline-flex; align-items: center; height: 100%; padding: 0 1.05em; color: inherit; text-decoration: underline; text-underline-offset: .25em; border-radius: inherit; }
+.piece:has(a):hover { translate: 0 -3px; border-radius: .6em; }
 
 /* ---------- Accueil : scène pleine page ---------- */
 .scene { min-height: calc(100svh - var(--entete)); display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.5rem, 3vw, 2.5rem); padding: clamp(2rem, 4vw, 3.5rem) var(--bord) clamp(2rem, 4vw, 3rem); }
 .scene .enseigne__titre { font-size: var(--t1); max-width: 15ch; }
 @media (min-width: 1001px) { .scene .enseigne__titre { max-width: 24ch; } } /* deux lignes au bureau : l'action tient dans 900 px */
-.scene__feu { position: relative; display: grid; align-items: center; }
+.scene__feu { position: relative; align-self: center; }
 .scene__photo img, .scene__photo { width: 100%; }
-.scene__feu picture { grid-area: 1 / 1; width: min(1066px, 76%); margin-left: auto; }
-.scene__feu picture img { aspect-ratio: 1600 / 360; object-fit: cover; object-position: 20% 50%; filter: saturate(.85) contrast(1.06) sepia(.12); }
-.scene__broche { grid-area: 1 / 1; z-index: 1; color: var(--chaux); max-width: 100%; }
+.scene__image { position: relative; max-width: 1066px; }
+.scene__image picture { display: block; }
+.scene__mention { position: absolute; top: 0; right: 0; padding: .2rem .6rem; background: var(--charbon); color: var(--chaux); font-size: .8rem; }
+.scene__image img { aspect-ratio: 1600 / 360; object-fit: cover; object-position: 20% 50%; filter: saturate(.85) contrast(1.06) sepia(.12); }
+.scene__broche { position: relative; z-index: 1; color: var(--chaux); max-width: 100%; margin-top: calc(var(--h) / -2); }
 .scene__broche .broche__legende { color: var(--chaux); }
-.scene__broche .broche__legende { position: absolute; left: 0; bottom: -.5rem; translate: 0 100%; margin: 0; }
-.scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding-top: 2.5rem; }
+.scene__broche .broche__legende { margin-top: .6rem; }
+@media (min-width: 1340px) { /* la légende occupe la colonne laissée libre à droite de la photo (1066 px max, R5) */
+  .scene__broche .broche__legende { position: absolute; right: 0; bottom: calc(100% + .5rem); width: calc(100% - 1066px - 1.25rem); flex-direction: column; gap: .3rem; margin: 0; }
+}
+.scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
 
 /* Étal : cinq lignes en grand corps */
 .etal { padding: clamp(4rem, 8vw, 7rem) var(--bord); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: start; }
@@ -129,13 +143,17 @@ h1.enseigne__titre { letter-spacing: -.01em; }
 .etal__prix { font-weight: 600; font-size: var(--t4); white-space: nowrap; }
 .etal__suite { grid-column: 2; margin: 0; }
 
+/* jamais de coupure au trait d'union du numéro ; pique du pied collée à l'adresse */
+.insecable { white-space: nowrap; }
+.pied__adresse .pique { margin-left: .1em; }
+.plan__lien .lien { display: inline-block; padding-block: 3px; }
 /* Voix : halal + citation, sur semoule */
 .voix { background: var(--semoule); padding: clamp(4rem, 8vw, 7rem) var(--bord); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end;
   clip-path: polygon(0 2.5rem, 100% 0, 100% 100%, 0 100%); margin-top: -1px; }
 .voix__titre { font-size: var(--t2); }
 .voix__titre span { display: block; font: 600 .95rem/1.3 var(--sans); letter-spacing: .34em; text-transform: uppercase; margin-bottom: 1rem; }
 .voix__citation { margin: 0; font: 400 var(--t4)/1.5 var(--serif); }
-.voix__citation footer { font: 400 .95rem/1.4 var(--sans); margin-top: .8rem; color: var(--encre-douce); }
+.voix__citation .citation__signature { font: 400 .95rem/1.4 var(--sans); margin-top: .8rem; color: var(--encre-douce); }
 .voix > p { grid-column: 2; margin: 0; }
 
 /* Appel de fin */
@@ -183,12 +201,12 @@ h1.enseigne__titre { letter-spacing: -.01em; }
 .registre__jauge span { position: absolute; left: 0; top: 50%; translate: 0 -50%; height: .9rem; --trace: 100%; width: calc(var(--part) * var(--trace)); background: var(--braise); border-radius: 999px 0 0 999px; }
 .registre__jauge span::after { content: ''; position: absolute; right: -.9rem; top: 50%; translate: 0 -50%; border-left: .9rem solid var(--braise); border-block: .45rem solid transparent; }
 .registre__note { font: 400 var(--t2)/1 var(--serif); text-align: right; }
-.registre__note small { font-size: .4em; }
+.registre__note small { font-size: max(.95rem, .4em); }
 .registre__nombre { color: var(--encre-douce); font-weight: 600; }
 .grande-citation { padding: clamp(4rem, 8vw, 7rem) var(--bord); }
-.grande-citation blockquote { margin: 0; max-width: 30ch; }
-.grande-citation p { font: 400 var(--t3)/1.3 var(--serif); }
-.grande-citation footer { font-weight: 600; color: var(--semoule); }
+.grande-citation blockquote { margin: 0; }
+.grande-citation p { font: 400 var(--t3)/1.3 var(--serif); max-width: 30ch; }
+.grande-citation .citation__signature { font: 600 var(--t5)/1.5 var(--sans); margin: 1rem 0 0; color: var(--semoule); }
 .fil-avis { padding: clamp(3.5rem, 7vw, 6rem) var(--bord); }
 .fil-avis__titre { font-size: var(--t3); margin-bottom: 2rem; }
 .fil-avis ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.5rem; }
@@ -198,9 +216,9 @@ h1.enseigne__titre { letter-spacing: -.01em; }
 
 /* Infos */
 .plan { padding: 0 var(--bord) clamp(3rem, 5vw, 4rem); }
-.plan__dessin { position: relative; height: clamp(12rem, 22vw, 18rem); background: var(--semoule) var(--grain); overflow: hidden; }
-.plan__avenue { position: absolute; left: 6%; right: 8%; top: 58%; height: .7rem; background: var(--charbon); border-radius: 999px 0 0 999px; }
-.plan__pointe { position: absolute; right: 4%; top: 58%; translate: 0 -30%; border-left: 2.4rem solid var(--charbon); border-block: 1.05rem solid transparent; margin-top: .35rem; }
+.plan__dessin { position: relative; height: clamp(9rem, 15vw, 12rem); background: var(--semoule) var(--grain); overflow: hidden; }
+.plan__avenue { position: absolute; left: 6%; right: calc(4% + 2.3rem); top: 58%; height: .7rem; background: var(--charbon); border-radius: 999px 0 0 999px; }
+.plan__pointe { position: absolute; right: 4%; top: calc(58% + .35rem); translate: 0 -50%; border-left: 2.4rem solid var(--charbon); border-block: 1.05rem solid transparent; }
 .plan__nom { position: absolute; left: 6%; top: calc(58% + 1.5rem); font: 600 .95rem/1.3 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
 .plan__repere { position: absolute; left: 60%; top: 58%; translate: -50% calc(-50% + .35rem); }
 .plan__repere span { display: inline-flex; align-items: center; height: 3.4rem; padding: 0 1.3rem; background: var(--braise); color: #fff; font: 400 1.6rem/1 var(--serif); border-radius: 42% 58% 46% 54% / 56% 44% 58% 42%; }
@@ -225,6 +243,7 @@ h1.enseigne__titre { letter-spacing: -.01em; }
 .pied__col { display: flex; flex-direction: column; gap: .2rem; }
 .pied nav .lien { margin-bottom: .35rem; }
 .pied .lien:hover { color: var(--braise-vive); }
+.pied .lien { padding-block: 2px; }
 .barre-mobile { display: none; }
 
 /* ---------- Mobile ---------- */
@@ -243,20 +262,32 @@ h1.enseigne__titre { letter-spacing: -.01em; }
   .entete { flex-wrap: wrap; gap: .4rem 1rem; padding-block: .5rem; }
   .entete__logo img { width: 84px; }
   .entete__cta, main .bouton { display: none; } /* la barre collante porte l'action : une seule par écran */
-  .entete__nav { order: 3; width: 100%; margin: 0; overflow-x: auto; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .entete__nav ul { gap: 1.2rem; padding-right: 2rem; }
-  .entete__nav a { white-space: nowrap; font-size: 1rem; }
+  .entete { position: relative; } /* F2-1 : seules la barre basse et l’index de carte restent collés */
+  html { scroll-padding-top: 4.5rem; }
+  .index-carte { top: 0; }
+  .entete__nav { order: 3; width: 100%; margin: 0; }
+  .entete__nav ul { flex-wrap: wrap; justify-content: space-between; gap: .2rem .5rem; }
+  .entete__nav a { white-space: nowrap; font-size: clamp(.875rem, 4.1vw, 1rem); letter-spacing: 0; }
+  .broche { --h: 2.5rem; --g: .6rem; }
+  .broche__pieces { column-gap: .3rem; margin: 0 1rem 0 .9rem; }
+  .broche__pieces::before { left: -.9rem; width: .7rem; height: .7rem; }
+  .broche__pieces::after { right: -1rem; border-left-width: 1rem; }
+  .piece, .broche--petite .piece, .broche--scene .piece { font-size: .875rem; padding: 0 .65em; letter-spacing: 0; }
+  .vedette .broche--moyenne .piece { font-size: .8125rem; padding: 0 .4em; }
+  .vedette .broche--moyenne .broche__pieces { margin-inline: .8rem; }
+  .vedette .broche--moyenne .broche__pieces { column-gap: .25rem; }
+  .piece:has(a) { padding: 0; }
+  .piece a { padding: 0 .65em; }
   .scene { min-height: auto; gap: 1.25rem; padding-top: 1.5rem; }
-  .scene__feu picture { width: 100%; }
-  .scene__feu picture img { aspect-ratio: 2.3 / 1; }
-  .scene__feu { display: block; }
+  .scene__image img { aspect-ratio: 2.3 / 1; }
   .scene__broche { margin-top: 1.25rem; }
-  .scene__broche .broche__legende { position: static; translate: none; margin-top: .8rem; }
+  .scene__broche .broche__legende { margin-top: .8rem; }
   .scene__actions { padding-top: .5rem; }
   .etal__lien { grid-template-columns: 1fr auto; }
   .etal__rubrique { grid-column: 1 / -1; }
   .voix { clip-path: polygon(0 1.2rem, 100% 0, 100% 100%, 0 100%); }
-  .pied { grid-template-columns: 1fr; padding-bottom: 6.5rem; }
+  .pied { grid-template-columns: 1fr; }
+  body { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); } /* le pied KYW reste lisible au-dessus de la barre */
   .barre-mobile { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; gap: .6rem; padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); background: var(--charbon); }
   .barre-mobile .bouton { flex: 1; justify-content: center; padding: .95em 1em; }
   .barre-mobile__tel { display: inline-flex; align-items: center; padding: 0 1.2rem; color: var(--chaux); font-weight: 600; text-decoration: none; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--chaux); transition: background-color .2s ease, border-radius .2s ease; }

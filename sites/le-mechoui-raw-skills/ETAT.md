@@ -1,4 +1,4 @@
-# ETAT · le-mechoui-raw-skills · fin de phase 2 (02/01/2027)
+# ETAT · le-mechoui-raw-skills · fin de phase 3 (02/01/2027)
 
 ## Fait
 - Direction (DIRECTION.md) : 3 directions, retenue « la broche de l'enseigne » (filet du logo `02-logo.png`).
@@ -18,11 +18,11 @@
 - Mesures (script Playwright ciblé) : R17 390 × 844 toutes pages = logo 9-67, h1 entier (≤ 336), image accueil 356-508, CTA barre 785-834 ; R22 390/768/1280 : 0 débordement ; survols : 90 liens, 0 sous 2 propriétés ; signature vérifiée au survol.
 - Build OK + `verifier-livraison.mjs` OK R19 (lancer depuis la racine du dépôt).
 
-## Reste (phase 3)
-- Captures complètes par l'agent « captures », puis CONTROLE.md (R1-R22) et relecture R20.
-- R16 bureau : en-tête (Commander) + scène (Commander en ligne) = deux boutons pleins au premier écran de l'accueil ; trancher (ex. bouton d'en-tête en contour sur l'accueil).
-- Refero, DESIGN.md lint/export, web-typography, Modern Web Guidance : non téléchargés (seul Emil l'a été).
-- R22 390 → 800 → 390 non mesuré ; Firefox/Safari : `@view-transition` ignoré (navigation normale), sans dommage.
+## Fait en phase 3 (02/01/2027)
+- Contrôle R1-R22 et relecture R20 (CONTROLE.md), corrections, RAPPORT.md ; build final et verifier-livraison OK.
+
+## Reste
+- Rien de bloquant. Non fait : lint DESIGN.md, Impeccable, Firefox/Safari, audit complet après corrections.
 
 ## Décisions et hypothèses
 - Téléphone : 0494 48 83 89, celui de l'entrée `data/restaurants.json` (donnees.json cite trois numéros contradictoires).
@@ -33,3 +33,8 @@
 - Photo 01 (banque de plateforme) gardée en bandeau 1066 px max sous la broche de l'accueil, jamais ailleurs ; couverte par la mention KYW « données illustratives ».
 - Archivo (90 Ko) remplacée par Switzer pour tenir ≤ 60 Ko.
 - Mobile : l'appel de fin de page garde son titre sans bouton (la barre collante est l'action) ; « Voir la carte » reste en lien.
+
+## Publication (phase test, agent publication)
+- Build `scripts/build-site.mjs` OK (noindex et pied KYW vérifiés), `dist/le-mechoui/raw-skills/` régénéré, `scripts/index.mjs` OK (ligne du restaurant pointe sur `le-mechoui/raw-skills/`).
+- Verdict de la revue 2 : A_CORRIGER, 0 F0, 0 F1 restant ; publiée en l'état avec les F2/F3 listés dans REVUE-2.md (non traités par ce rôle).
+- Reste : vérification locale du footer et de l'index ; mise en ligne réelle non faite (décision de la session de correction).

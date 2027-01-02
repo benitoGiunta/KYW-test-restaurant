@@ -66,7 +66,7 @@ Ratios : 1600/360 (bureau), 2,3/1 (mobile, object-position 20 % 50 %).
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : Enseigne, Broche, Pique, Braise sur chaque page. Don't : broche décorative sans pièce réelle.
 - R2 Do : scène pleine page à l'accueil, forme exclusive par page (étal, index + vedette, registre à jauges, plan-broche). Don't : séquence héros/moitié photo/filets/bande numéro.
-- R3 Do : scène composée titre + bandeau + broche en surimpression. Don't : moitié d'écran vide.
+- R3 Do : scène composée titre + bandeau calé à gauche + broche à cheval sur son bord bas (légende à droite de la photo dès 1340 px). Don't : moitié d'écran vide.
 - R4 Do : h1 accueil 106 px à 1440, « quoi + où ». Don't : h1 copie du logo.
 - R5 Do : photo ≤ largeur / 1,5, srcset 640/1066/1600. Don't : filet autour d'une photo, photo en héros sur deux pages.
 - R6/R7 Do : produit montré par la carte typographique (pas de photo du lieu). Don't : icône agrandie en héros.
@@ -76,7 +76,7 @@ Ratios : 1600/360 (bureau), 2,3/1 (mobile, object-position 20 % 50 %).
 - R11 Do : 59 lignes = grille régulière de rubriques + index collant, 3 niveaux (vedette, signatures, reste). Don't : column-count.
 - R12 Do : les 59 prix sur leur ligne (vérifié : 0 absent).
 - R13 Do : 5 plats nommés avec prix sur l'accueil (étal) + mixed grill sur la broche.
-- R14 Do : horaires sans mention de méthode, phrase client « un appel suffit ». Don't : statut ouvert/fermé calculé.
+- R14 Do : horaires annoncés « indicatifs » (page infos, pied, JSON-LD), sans mention de méthode. Don't : statut ouvert/fermé calculé.
 - R15 Do : tableau horaire sur infos seulement, une ligne dans le pied ; une grande citation sur avis.
 - R16 Do : Commander (plein, braise) ; numéro en très grand une seule fois (infos) ; barre collante mobile ; logo réel dans l'en-tête ; liens externes signalés.
 - R17 Do : héros mobile recomposé (bandeau 2,3/1, broche en rangées).
