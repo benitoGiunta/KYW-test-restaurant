@@ -101,7 +101,7 @@ Ratios : 3:2 (lieu), 4:5 (plats), 16:9 (bandeaux). Affichage max = largeur sourc
 - R8 Do : deux voix, texte ≥ 15 px, une seule taille > 100 px par page.
 - R9 Do : 3 fonds alternés, strie comme matière, changements dessinés par Gradins.
 - R10 (phase 2) : entrée, révélation liée aux gradins, interaction signature, transition de page partagée ; reduced-motion.
-- R11 Do : 18 lignes → grille régulière, index collant, rubriques insécables, vedette avec photo.
+- R11 Do : 18 lignes → grille régulière, index collant, rubriques insécables, sans vedette (bloc retiré en révision 1 : photo répétée).
 - R12 Do : tous les prix de donnees.json.
 - R13 Do : 3 menus et 3 plats chiffrés sur l'accueil.
 - R14 Don't : Gault&Millau, année d'ouverture, samedi midi (contradictoires). Do : fermeture annuelle en phrase.
@@ -129,3 +129,9 @@ Ratios : 3:2 (lieu), 4:5 (plats), 16:9 (bandeaux). Affichage max = largeur sourc
 | O10 Intérieures côte à côte | écarté | ouvertures composées en surimpression (R3). |
 | O11 Une section par espace | **retenu** (réduit) | véranda, terrasse, salon photographiés : bande défilante. |
 | O12 Index de carte | écarté | 4 rubriques seulement : index collant simple. |
+
+## Révision 1 (revue passe 1)
+- « Réserver » mène à `/infos/#reserver` (téléphone en premier, e-mail, puis lien « Réserver sur eau-vive.be »).
+- Mobile (≤ 56rem) : les quatre pages tiennent sans défilement ; la rangée des pages se replie en descendant (`clip-path`, sans décalage) et revient en remontant ou au focus.
+- Sur-titre conservé sur le seul héros d'accueil ; h1 d'une seule encre.
+- Niveaux : hauteurs resserrées, plus de soulèvement au survol ni de bande d'eau au repos (les cartes ne sont pas cliquables).

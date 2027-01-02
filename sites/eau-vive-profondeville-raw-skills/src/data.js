@@ -10,6 +10,8 @@ export const tel = '081 41 11 51';
 export const telHref = 'tel:' + D.telephone.replace(/\s/g, '');
 export const email = D.email;
 export const reserver = D.reservation.url;
+// « Réserver » mène au bloc interne (téléphone d'abord) ; le site externe n'est proposé que là.
+export const reserverPage = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}infos/#reserver`;
 export const bonsCadeaux = 'https://eau-vive.bonkdo.com';
 export const adresseRue = `${D.adresse.rue} ${D.adresse.numero}`;
 export const adresseVille = `${D.adresse.cp} Arbre (Profondeville)`;

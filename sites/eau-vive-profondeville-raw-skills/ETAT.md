@@ -33,3 +33,8 @@ Direction (déversoir en gradins, `06-cascade.jpg`), DESIGN.md, PLAN-SECTIONS.md
 ## Décisions
 - Pas de CTA collant mobile : restaurant gastronomique à réservation, pas de commande (le « Réserver » d'en-tête est sticky).
 - Mouvement tout en CSS + script inline (aucune dépendance) ; textes jamais cachés à l'opacité hors séquence d'entrée CSS, qui se joue aussi sans JS.
+
+## Publication (02/01/2027)
+- Build de contrôle OK (`scripts/build-site.mjs`, noindex et pied KYW présents) ; `scripts/index.mjs` OK : la ligne du restaurant pointe vers `eau-vive-profondeville/raw-skills/`.
+- dist/index.html de la branche portait des marqueurs de conflit (`<<<<<<< Updated upstream`) : la régénération les supprime et est committée avec ce lot.
+- Restent hors lot (modifications d'autres sessions, non commitées) : `data/restaurants/eau-vive-profondeville/` (photo 08 supprimée, dossier.md), `pnpm-lock.yaml`, `dist/portfolio/cdm.json`.

@@ -2,7 +2,7 @@
 import KywFooter from '@kyw/footer';
 import Fleche from '../components/Fleche.astro';
 import '../styles/site.css';
-import { R, nom, reserver, tel, telHref, email, adresseLigne, itineraire, horairesLigne, instagram, facebook } from '../data.js';
+import { R, nom, reserverPage, tel, telHref, email, adresseLigne, itineraire, horairesLigne, instagram, facebook } from '../data.js';
 
 interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
 const { titre, description, page } = Astro.props;
@@ -69,6 +69,14 @@ const police = (f) => lien(`fonts/${f}`);
         var t = document.querySelector('.scene__titre, .ouverture__titre');
         if (t) { var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) t.style.viewTransitionName = 'none'; }
       });
+      /* Mobile : la rangée des pages se replie en descendant, revient en remontant (clip-path, aucun décalage). */
+      var dernier = 0;
+      addEventListener('scroll', function () {
+        var y = scrollY;
+        if (Math.abs(y - dernier) < 8) return;
+        d.classList.toggle('replie', y > dernier && y > 160);
+        dernier = y;
+      }, { passive: true });
       document.addEventListener('DOMContentLoaded', function () {
         var h = document.querySelector('.scene .bouton--plein'), b = document.querySelector('.entete__reserver');
         if (h && b && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { b.classList.toggle('est-plein', !es[0].isIntersecting); }).observe(h);
@@ -93,7 +101,7 @@ const police = (f) => lien(`fonts/${f}`);
         {nav.map((n) => <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>)}
       </ul>
     </nav>
-    <a class="bouton bouton--plein entete__reserver" href={reserver} target="_blank" rel="noopener">Réserver<Fleche externe /></a>
+    <a class="bouton bouton--plein entete__reserver" href={reserverPage}>Réserver<Fleche /></a>
   </header>
 
   <main id="main">
@@ -109,7 +117,7 @@ const police = (f) => lien(`fonts/${f}`);
         <p><a href={telHref}>{tel}</a> · <a href={`mailto:${email}`}>{email}</a></p>
       </div>
       <div class="pied__actions">
-        <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+        <a class="bouton bouton--plein" href={reserverPage}>Réserver une table<Fleche /></a>
         <p class="pied__reseaux">
           <a href={instagram} target="_blank" rel="noopener">Instagram<Fleche externe /></a>
           <a href={facebook} target="_blank" rel="noopener">Facebook<Fleche externe /></a>
