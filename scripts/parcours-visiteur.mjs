@@ -5,11 +5,17 @@
 // suit les ancres, contrôle les liens d'appel, d'e-mail et de réservation, remplit et envoie les formulaires (requêtes
 // externes bloquées : rien ne part), mesure les zones à toucher. Chaque défaut a une capture d'écran.
 // Limite : Chromium déguisé (taille, densité, tactile, identité d'iPhone/iPad), pas le moteur de Safari.
+// Approche 8 (02/01/2027) : texte tronqué et menu sur plusieurs lignes, formulaire envoyé vide, formulaire en mailto,
+// clavier (Tab, focus visible) sur PC, réglage « réduire les animations » et réseau 4G lent sur iPhone, liens externes
+// clés vérifiés (curl, sans les suivre dans la page), contenu invisible revérifié après un second défilement lent (sinon
+// « à confirmer »), libellé compté dans la zone à toucher des cases et boutons radio, erreurs JavaScript rejouées une
+// fois avant d'être signalées. Captures à l'échelle CSS, élément fautif encadré en rouge (images légères pour l'agent).
 // Usage : node scripts/parcours-visiteur.mjs <url de base du site, ex. http://127.0.0.1:9700/slug/variante/> --out <dossier>
 //         [--appareils iphone,ipad-portrait,ipad-paysage,pc,pc-1280] [--pages 8]
 // Sortie : <dossier>/parcours.json + <dossier>/<appareil>/dNN.png ; code 0 (le JSON dit le nombre de défauts).
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { launch } from '../.claude/skills/awwwards/scripts/browser.mjs';
 
 const args = process.argv.slice(2);
@@ -40,14 +46,36 @@ const browser = await launch();
 
 async function capture(page, dossier, n, el) {
   const f = path.join(dossier, `d${String(n).padStart(2, '0')}.png`);
-  try { if (el) await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}); await page.screenshot({ path: f, timeout: 10000 }); return path.relative(process.cwd(), f); } catch { return null; }
+  try {
+    if (el) { await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}); await el.evaluate((e) => { e.dataset.pvOutline = e.style.outline; e.style.outline = '3px solid #e00'; e.style.outlineOffset = '2px'; }).catch(() => {}); }
+    await page.screenshot({ path: f, timeout: 10000, scale: 'css' });
+    if (el) await el.evaluate((e) => { e.style.outline = e.dataset.pvOutline || ''; e.style.outlineOffset = ''; }).catch(() => {});
+    return path.relative(process.cwd(), f);
+  } catch { return null; }
 }
+const curlCode = (u) => { try { return execFileSync('curl', ['-s', '-o', '/dev/null', '-L', '--max-time', '12', '-A', 'Mozilla/5.0 (parcours-visiteur KYW)', '-w', '%{http_code}', u], { encoding: 'utf8' }).trim(); } catch { return '000'; } };
 
 // Sondes exécutées dans la page
 const SONDE_PAGE = () => {
   const vw = window.innerWidth;
   const r = { titre: document.title.trim(), h1: document.querySelectorAll('h1').length, debordement: Math.max(0, document.documentElement.scrollWidth - vw),
-    imagesCassees: [], liens: [], telMail: [], formulaires: document.querySelectorAll('form').length, petitesCibles: [] };
+    imagesCassees: [], liens: [], telMail: [], formulaires: document.querySelectorAll('form').length, petitesCibles: [], tronques: [], lignesMenu: 0 };
+  // texte coupé : points de suspension, ou contenu plus large que sa boîte masquée, ou texte limité à N lignes qui déborde
+  for (const el of document.querySelectorAll('h1,h2,h3,h4,p,li,a,button,span,dd,dt,td,th,label,strong,em,time,small')) {
+    if (el.children.length > 3) continue; const t = (el.innerText || '').trim(); if (t.length < 3) continue;
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.1) continue;
+    const b = el.getBoundingClientRect(); if (b.width === 0 || b.bottom < 0 || b.right < 0 || b.left > vw) continue;
+    if (el.closest('[aria-hidden=true], .sr-only, .visually-hidden, [class*=marquee], [class*=ticker], [class*=defil]')) continue;
+    const coupe = (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2) || ((cs.overflowX === 'hidden' || cs.overflow === 'hidden') && cs.whiteSpace === 'nowrap' && el.scrollWidth > el.clientWidth + 2);
+    if (coupe) { el.setAttribute('data-pv-tronque', String(r.tronques.length)); r.tronques.push(t.replace(/\s+/g, ' ').slice(0, 60)); }
+    if (r.tronques.length >= 5) break;
+  }
+  // liens du menu horizontal visibles : sur combien de lignes ?
+  const nav = [...document.querySelectorAll('header nav a[href], header a[href]')].filter((a) => { const cs = getComputedStyle(a); const b = a.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && b.width > 0 && b.height > 0 && b.top < 200; });
+  const lignesTexte = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const tops = [...rg.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top + x.height / 2)); const rows = []; for (const t of tops.sort((x, y) => x - y)) if (!rows.length || t - rows[rows.length - 1] > 6) rows.push(t); return rows.length; };
+  if (nav.length >= 3) { const cs = nav.map((a) => { const b = a.getBoundingClientRect(); return b.top + b.height / 2; }).sort((x, y) => x - y); const hmax = Math.max(...nav.map((a) => a.getBoundingClientRect().height)); let rows = 1; for (let i = 1; i < cs.length; i++) if (cs[i] - cs[i - 1] > Math.max(12, hmax * 0.6)) rows++; r.lignesMenu = rows; const h = document.querySelector('header'); r.hauteurEntete = h ? Math.round(h.getBoundingClientRect().height) : 0; }
+  // libellé court de l'en-tête dont le texte passe sur deux lignes
+  r.entetePlie = [...document.querySelectorAll('header a, header button')].filter((e) => { const t = (e.innerText || '').trim(); if (!t || t.length > 40 || /\n/.test(t)) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.top < 200 && lignesTexte(e) > 1; }).map((e) => e.innerText.trim().slice(0, 40)).slice(0, 4);
   for (const img of document.images) if (img.complete && img.naturalWidth === 0 && (img.currentSrc || img.src)) r.imagesCassees.push(img.currentSrc || img.src);
   for (const a of document.querySelectorAll('a[href]')) {
     const h = a.getAttribute('href'); const t = (a.innerText || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -57,7 +85,10 @@ const SONDE_PAGE = () => {
     for (const el of document.querySelectorAll('a[href], button, [role=button], input:not([type=hidden]), select, textarea')) {
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       if (el.closest('p, li p, td, .kyw-footer, footer small')) continue; // lien dans une phrase : règle différente
-      const b = el.getBoundingClientRect(); if (b.width === 0 || b.height === 0) continue;
+      let b = el.getBoundingClientRect(); if (b.width === 0 || b.height === 0) continue;
+      // case à cocher ou bouton radio : la zone à toucher comprend son libellé
+      if ((el.type === 'checkbox' || el.type === 'radio') && el.labels && el.labels.length) { const lb = el.labels[0].getBoundingClientRect(); b = { width: Math.max(b.right, lb.right) - Math.min(b.left, lb.left), height: Math.max(b.bottom, lb.bottom) - Math.min(b.top, lb.top) }; }
+      if (el.closest('label') && (el.type === 'checkbox' || el.type === 'radio')) { const lb = el.closest('label').getBoundingClientRect(); b = { width: lb.width, height: lb.height }; }
       if (b.width < 32 || b.height < 32) r.petitesCibles.push({ texte: (el.innerText || el.getAttribute('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40), l: Math.round(b.width), h: Math.round(b.height) });
     }
   }
@@ -87,7 +118,7 @@ async function parcourir(nom) {
   const dossier = path.join(out, nom); fs.mkdirSync(dossier, { recursive: true });
   const ctx = await browser.newContext({ ...conf, locale: 'fr-BE', timezoneId: 'Europe/Brussels' });
   const page = await ctx.newPage();
-  const A = { nom, viewport: conf.viewport, tactile: !!conf.hasTouch, pages: [], defauts: [], menu: null, etapes: 0 };
+  const A = { nom, viewport: conf.viewport, tactile: !!conf.hasTouch, pages: [], defauts: [], menu: null, etapes: 0, notes: [] };
   let n = 0; const erreursJS = []; const reqKO = [];
   page.on('pageerror', (e) => erreursJS.push({ page: court(page.url()), message: String(e.message).slice(0, 200) }));
   page.on('console', (m) => { if (m.type() === 'error') erreursJS.push({ page: court(page.url()), message: m.text().slice(0, 200) }); });
@@ -116,11 +147,21 @@ async function parcourir(nom) {
     if (s.h1 !== 1) await defaut('contenu', 'mineur', pn, `${s.h1} titre(s) h1 sur la page (1 attendu)`, `h1=${s.h1}`);
     if (s.debordement > 1) await defaut('disposition', 'important', pn, `la page déborde sur le côté de ${s.debordement} px : le visiteur peut la faire glisser horizontalement`, `scrollWidth - largeur = ${s.debordement}`);
     for (const src of s.imagesCassees.slice(0, 3)) await defaut('fonctionnel', 'important', pn, 'image cassée (ne se charge pas)', src.replace(baseURL.origin, ''));
-    if (invisibles.size) await defaut('animation', 'important', pn, 'contenu resté invisible à l\'écran après défilement et attente (animation d\'apparition bloquée ?)', [...invisibles].slice(0, 4).join(' | '));
+    if (invisibles.size) {
+      // second passage plus lent (le visiteur s'arrête) : un contenu qui apparaît alors n'est pas un défaut
+      let encore = 0;
+      for (let y = 0; y < total; y += Math.round(H / 3)) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(700); if (y % (H * 2) < H / 3) { await page.waitForTimeout(1800); encore += (await page.evaluate(SONDE_INVISIBLES)).length; } }
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
+      if (encore) await defaut('animation', 'important', pn, 'contenu resté invisible à l\'écran après deux défilements lents et attente (animation d\'apparition bloquée ?)', [...invisibles].slice(0, 4).join(' | '));
+      else A.notes.push(`${pn} : contenu invisible au premier défilement, visible au second (à confirmer, pas un défaut)`);
+    }
     for (const t of s.telMail) {
       const ok = /^tel:\+?[\d\s().-]{6,}$/i.test(t.href) || /^mailto:[^@\s]+@[^@\s]+\.[a-z]{2,}/i.test(t.href) || /^sms:/i.test(t.href);
       if (!ok) await defaut('fonctionnel', 'important', pn, `lien d'appel ou d'e-mail mal formé (« ${t.texte} »)`, t.href);
     }
+    if (s.tronques.length) await defaut('lisibilite', 'important', pn, `${s.tronques.length} texte(s) coupé(s) (points de suspension ou contenu plus large que sa boîte)`, s.tronques.slice(0, 4).join(' | '), page.locator('[data-pv-tronque="0"]').first());
+    if (s.lignesMenu >= 2 && conf.viewport.width >= 768) await defaut('disposition', 'important', pn, `les liens de l'en-tête passent sur ${s.lignesMenu} lignes`, `hauteur de l'en-tête ${s.hauteurEntete} px à ${conf.viewport.width} px de large`, page.locator('header').first());
+    if (s.entetePlie.length && conf.viewport.width >= 768) await defaut('disposition', 'mineur', pn, `libellé(s) de l'en-tête coupé(s) sur deux lignes`, s.entetePlie.join(' | '), page.locator('header').first());
     if (conf.hasTouch && s.petitesCibles.length) await defaut('lisibilite', 'mineur', pn, `${s.petitesCibles.length} bouton(s) ou lien(s) trop petits pour un doigt (< 32 px)`, s.petitesCibles.slice(0, 5).map((c) => `${c.texte} ${c.l}×${c.h}`).join(' | '));
     for (const l of s.liens) {
       if (interne(l.href)) { const k2 = cle(l.href); if (!vues.has(k2) && !aVisiter.includes(k2)) aVisiter.push(k2); }
@@ -222,6 +263,21 @@ async function parcourir(nom) {
         continue;
       }
       if (!info.envoi) { await defaut('fonctionnel', 'important', pn, `formulaire ${f + 1} sans bouton d'envoi`, `${info.remplis} champ(s)`); continue; }
+      if (/^mailto:/i.test(info.action)) await defaut('fonctionnel', 'important', pn, `le formulaire ${f + 1} ouvre la messagerie du visiteur (mailto) : rien n'est envoyé au restaurant sans messagerie configurée`, `action="${info.action}"`, page.locator('form').nth(f));
+      // envoi à vide (une fois, page rechargée ensuite) : un message doit dire ce qui manque
+      if (f === 0) {
+        await aller(url);
+        const vide = await page.evaluate((i) => { const form = document.querySelectorAll('form')[i]; if (!form) return null; const req = form.querySelectorAll('[required]').length; const t0 = document.body.innerText.length; const sub = form.querySelector('button[type=submit], input[type=submit], button:not([type])'); if (sub) sub.setAttribute('data-parcours-vide', '1'); return { req, t0, sub: !!sub }; }, f);
+        if (vide?.sub) {
+          const av = page.url(); await page.locator('[data-parcours-vide="1"]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(1200);
+          const res = await page.evaluate((t0) => ({ invalides: document.querySelectorAll(':invalid:not(form):not(fieldset)').length, msg: [...document.querySelectorAll('[role=alert], [aria-live], [role=status], .error, .erreur, [class*=error]')].map((e) => e.innerText.trim()).filter(Boolean).join(' | ').slice(0, 120), delta: document.body.innerText.length - t0 }), vide.t0);
+          if (page.url() !== av) { await defaut('fonctionnel', 'important', pn, `le formulaire ${f + 1} part même vide (aucun champ obligatoire)`, `obtenu ${court(page.url())}`); await page.goBack({ waitUntil: 'networkidle' }).catch(() => {}); }
+          else if (!vide.req && !res.invalides && !res.msg && Math.abs(res.delta) < 15) await defaut('fonctionnel', 'mineur', pn, `formulaire ${f + 1} envoyé vide : aucun message ne dit ce qui manque`, 'aucun champ obligatoire, aucun message');
+        }
+        await aller(url);
+        await page.evaluate((i) => { const form = document.querySelectorAll('form')[i]; const vals = { email: 'visiteur.test@example.com', tel: '+32 470 00 00 00', number: '2', date: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), time: '19:30' }; for (const el of form.querySelectorAll('input, textarea, select')) { const t = (el.type || el.tagName).toLowerCase(); if (['hidden', 'submit', 'button', 'reset', 'file'].includes(t)) continue; if (t === 'checkbox' || t === 'radio') { if (el.required || t === 'radio') el.checked = true; continue; } if (el.tagName === 'SELECT') { if (el.options.length > 1) el.selectedIndex = 1; } else el.value = vals[t] || (el.tagName === 'TEXTAREA' ? 'Message de test du parcours visiteur.' : 'Visiteur Test'); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } const sub = form.querySelector('button[type=submit], input[type=submit], button:not([type])'); if (sub) sub.setAttribute('data-parcours-envoi', String(i)); }, f);
+        info.texteAvant = await page.evaluate(() => document.body.innerText.length);
+      }
       const avant = page.url();
       await page.locator(`[data-parcours-envoi="${f}"]`).click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(1800); A.etapes++;
@@ -242,19 +298,75 @@ async function parcourir(nom) {
   const externes = new Map();
   for (const k of vues) { await aller(baseURL.origin + k).catch(() => {}); for (const l of (await page.evaluate(SONDE_PAGE)).liens) if (!interne(l.href) && /^https?:/.test(l.href) && /reserv|book|table|zenchef|resy|thefork|lafourchette|commande|order|uber|deliveroo|takeaway|maps|google/i.test(l.href + ' ' + l.texte)) externes.set(l.href, { texte: l.texte, page: court(baseURL.origin + k) }); }
   A.liens_externes_cles = [...externes.entries()].slice(0, 12).map(([href, v]) => ({ href, ...v }));
+  if (nom === choisis[0]) for (const l of A.liens_externes_cles.slice(0, 8)) {
+    l.code = curlCode(l.href);
+    if (/^(404|410)$/.test(l.code)) await defaut('fonctionnel', 'important', l.page, `lien externe clé mort (« ${l.texte} »)`, `${l.href} → HTTP ${l.code}`);
+    else if (l.code === '000') A.notes.push(`lien externe « ${l.texte} » injoignable depuis le conteneur (${l.href}) : à confirmer à la main`);
+  }
 
-  for (const e of erreursJS.slice(0, 5)) await defaut('fonctionnel', 'important', e.page, 'erreur JavaScript dans la console', e.message);
+  // 5. Clavier (PC) : 20 tabulations, chaque élément atteint doit être visible et montrer où est le focus
+  if (nom === 'pc') {
+    await aller(base);
+    const pbs = []; let sansFocus = 0; const vus2 = new Set();
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab'); await page.waitForTimeout(120);
+      const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); const t = (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
+        const visible = b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1;
+        const indic = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none') || cs.textDecorationLine.includes('underline');
+        e.setAttribute('data-pv-focus', '1'); return { t, visible, indic, cle: e.outerHTML.slice(0, 80) }; });
+      if (!r || vus2.has(r.cle)) continue; vus2.add(r.cle);
+      if (!r.visible) pbs.push(`« ${r.t} » reçoit le focus hors de l'écran ou caché`); else if (!r.indic) sansFocus++;
+    }
+    if (pbs.length) await defaut('fonctionnel', 'mineur', '(accueil)', `au clavier, ${pbs.length} élément(s) reçoivent le focus sans être visibles`, pbs.slice(0, 3).join(' | '));
+    if (sansFocus >= 3) await defaut('lisibilite', 'mineur', '(accueil)', `au clavier, ${sansFocus} éléments atteints par Tab n'affichent aucun repère de focus`, 'ni contour, ni ombre, ni soulignement au focus');
+  }
+
+  // une erreur n'est signalée que si elle revient quand on rouvre la page (sinon : intermittente, notée)
+  const parMsg = new Map(); for (const e of erreursJS) if (!parMsg.has(e.message)) parMsg.set(e.message, e);
+  for (const e of [...parMsg.values()].slice(0, 5)) {
+    const avant = erreursJS.length; const k = e.page === '(accueil)' ? cle(base) : prefixe + e.page;
+    await aller(baseURL.origin + k).catch(() => {});
+    if (erreursJS.slice(avant).some((x) => x.message === e.message)) await defaut('fonctionnel', 'important', e.page, 'erreur JavaScript dans la console (revient à la réouverture de la page)', e.message);
+    else A.notes.push(`${e.page} : erreur JavaScript intermittente, absente à la réouverture (${e.message.slice(0, 80)})`);
+  }
   const vu = new Set(); for (const q of reqKO) { if (vu.has(q.url)) continue; vu.add(q.url); if (vu.size > 5) break; await defaut('fonctionnel', 'important', q.page, `ressource du site introuvable (HTTP ${q.code})`, q.url); }
   rapport.appareils.push(A); rapport.total += A.defauts.length;
   await ctx.close();
   console.log(`${nom} : ${A.pages.length} page(s), ${A.etapes} étapes, ${A.defauts.length} défaut(s)`);
 }
-await Promise.all(choisis.map((n) => parcourir(n)));
-rapport.appareils.sort((a, b) => choisis.indexOf(a.nom) - choisis.indexOf(b.nom));
+async function iphoneExtras() {
+  if (!choisis.includes('iphone')) return;
+  const conf = APPAREILS.iphone; const dossier = path.join(out, 'iphone-extras'); fs.mkdirSync(dossier, { recursive: true });
+  const A = { nom: 'iphone-extras', viewport: conf.viewport, tactile: true, pages: [], defauts: [], notes: [], etapes: 0 }; let n = 0;
+  const defaut = async (page, type, gravite, pageNom, description, preuve) => { n++; A.defauts.push({ id: `iphone-extras-${String(n).padStart(2, '0')}`, type, gravite_suggeree: gravite, page: pageNom, description, preuve, capture: await capture(page, dossier, n) }); };
+  // a. « réduire les animations » : rien ne doit rester invisible (apparitions qui attendent une animation)
+  const c1 = await browser.newContext({ ...conf, locale: 'fr-BE', timezoneId: 'Europe/Brussels', reducedMotion: 'reduce' });
+  const p1 = await c1.newPage(); await p1.goto(base, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {}); await p1.waitForTimeout(1500); A.etapes++;
+  const total = await p1.evaluate(() => document.documentElement.scrollHeight); const inv = new Set();
+  for (let y = 0; y < total; y += conf.viewport.height) { await p1.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y); await p1.waitForTimeout(900); for (const t of await p1.evaluate(SONDE_INVISIBLES)) inv.add(t); }
+  if (inv.size) await defaut(p1, 'animation', 'important', '(accueil)', 'avec « réduire les animations » activé sur le téléphone, du contenu reste invisible', [...inv].slice(0, 4).join(' | '));
+  await c1.close();
+  // b. réseau 4G lent + processeur ralenti : haut de page affiché, page qui saute
+  const c2 = await browser.newContext({ ...conf, locale: 'fr-BE', timezoneId: 'Europe/Brussels' });
+  const p2 = await c2.newPage(); const cdp = await c2.newCDPSession(p2);
+  await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await p2.addInitScript(() => { window.__pv = { lcp: 0, cls: 0 }; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__pv.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__pv.cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+  const t0 = Date.now(); await p2.goto(base, { waitUntil: 'load', timeout: 60000 }).catch(() => {}); await p2.waitForTimeout(2500); A.etapes++;
+  const m = await p2.evaluate(() => window.__pv).catch(() => ({ lcp: 0, cls: 0 })); const poids = await p2.evaluate(() => Math.round(performance.getEntriesByType('resource').reduce((s, r) => s + (r.transferSize || 0), 0) / 1024)).catch(() => 0);
+  A.mesures_4g = { lcp_ms: Math.round(m.lcp), cls: Math.round(m.cls * 1000) / 1000, chargement_ms: Date.now() - t0, poids_ko: poids };
+  if (m.lcp > 4000) await defaut(p2, 'disposition', 'important', '(accueil)', `en 4G lente, le plus grand élément du haut de page s'affiche après ${(m.lcp / 1000).toFixed(1)} s`, `LCP ${Math.round(m.lcp)} ms, poids ${poids} Ko`);
+  if (m.cls > 0.1) await defaut(p2, 'disposition', 'mineur', '(accueil)', `en 4G lente, la page saute pendant le chargement (CLS ${m.cls.toFixed(2)})`, `CLS ${m.cls.toFixed(3)}`);
+  await c2.close();
+  rapport.appareils.push(A); rapport.total += A.defauts.length;
+  console.log(`iphone-extras : ${A.defauts.length} défaut(s), 4G ${JSON.stringify(A.mesures_4g)}`);
+}
+await Promise.all([...choisis.map((n) => parcourir(n)), iphoneExtras()]);
+const ordre = [...choisis, 'iphone-extras']; rapport.appareils.sort((a, b) => ordre.indexOf(a.nom) - ordre.indexOf(b.nom));
 await browser.close();
 // défauts identiques sur plusieurs appareils : regroupés pour l'agent (un défaut répété = un problème)
 const groupes = {};
 for (const a of rapport.appareils) for (const d of a.defauts) { const desc = d.description.replace(/^\d+ bouton/, 'N bouton'); const k = `${d.type}|${desc}`; (groupes[k] ||= { type: d.type, gravite_suggeree: d.gravite_suggeree, description: desc, pages: [], appareils: [], preuves: [], captures: [] }); const g = groupes[k]; if (!g.pages.includes(d.page)) g.pages.push(d.page); if (!g.appareils.includes(a.nom)) g.appareils.push(a.nom); g.preuves.push(d.preuve); if (d.capture) g.captures.push(d.capture); }
 rapport.defauts_regroupes = Object.values(groupes).map((g, i) => ({ id: `P${String(i + 1).padStart(2, '0')}`, ...g, preuves: [...new Set(g.preuves)].slice(0, 3), captures: g.captures.slice(0, 2) }));
+rapport.notes = rapport.appareils.flatMap((a) => (a.notes || []).map((x) => `${a.nom} : ${x}`)).slice(0, 12);
 fs.writeFileSync(path.join(out, 'parcours.json'), JSON.stringify(rapport, null, 1));
 console.log(`total : ${rapport.total} défaut(s) brut(s), ${rapport.defauts_regroupes.length} regroupé(s) → ${path.join(out, 'parcours.json')}`);
