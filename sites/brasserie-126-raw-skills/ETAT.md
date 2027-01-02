@@ -1,4 +1,4 @@
-# ETAT · brasserie-126-raw-skills (phase 2 sur 3 faite, construction-2)
+# ETAT · brasserie-126-raw-skills (3 phases faites, construction-3)
 
 ## Fait en phase 1 (construction-1)
 - `DIRECTION.md`, `DESIGN.md` (lint design.md 0 erreur), `PLAN-SECTIONS.md` ; objet directeur « La plaque du 126 » (Plaque, Imposte, Enfilade, Corniche).
@@ -18,11 +18,15 @@ Skills Emil Kowalski téléchargées (@3ee2f06, `~/.claude/skills/`) : valeurs d
 - **Mesures** (script Playwright hors dépôt, 1440/768/390/320 × 5 pages) : 0 débordement, scrollWidth = largeur ; h1 accueil 180 px à 1440 ; 390×844 accueil : h1 bas 214, CTA bas 567 (marque, image, CTA dans le premier écran).
 - Build OK (`scripts/q.sh brasserie-126-raw-skills-build node scripts/build-site.mjs sites/brasserie-126-raw-skills`), `verifier-livraison.mjs` : R19 complète.
 
-## Reste (phase 3)
-- Captures complètes 1440/390 par l'agent « captures », puis relecture R20 composant par composant et `CONTROLE.md` (tableau R1–R22 avec preuves).
-- À vérifier sur captures : rayons de l'imposte qui passent sous le h1 de la maison (lisibilité), carte à 390 (pas de bouton plein dans le premier écran : le CTA d'en-tête « Réserver » en tient lieu), contraste des rayons.
-- og.png à recomposer avec les vraies polices (Playwright) ; Refero et web-typography non téléchargés.
-- Commit : jamais `pnpm-lock.yaml`.
+## Phase 3 (construction-3)
+QA faite : `CONTROLE.md`, `RAPPORT.md`. Build final OK.
+
+## Reste
+- Rien de bloquant. Voir « Reste connu » dans `RAPPORT.md`.
+
+## Pièges
+- Bodoni Moda : instancier à opsz bas (18), sinon le chiffre 4 disparaît.
+- L'enfilade s'allume avec une animation : attendre environ 2 s avant de capturer.
 
 ## Décisions et hypothèses
 - Objet directeur non photographié (plaque et porte dessinées) ; une seule photo (851 × 315), héros de l'accueil seulement.

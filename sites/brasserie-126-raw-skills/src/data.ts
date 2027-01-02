@@ -33,14 +33,14 @@ export const horaires: Jour[] = [
   { jour: 'Samedi', court: 'Sam', midi: '12 h – 14 h 30', soir: '18 h – 20 h 30', schema: 'Sa' },
   { jour: 'Dimanche', court: 'Dim', midi: '12 h – 14 h 30', soir: null, schema: 'Su' },
 ];
-export const horairesPhrase = 'Du mardi au samedi, midi et soir ; le dimanche midi ; fermé le lundi.';
+export const horairesPhrase = 'Du mardi au samedi, midi et soir ; le dimanche midi ; fermé le lundi.';
 
 export const horairesSchema = [
   { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '12:00', closes: '14:30' },
   { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '20:30' },
 ];
 
-// Carte : donnees.json n'a ni plats ni prix ; seules les spécialités réelles sont citées.
+// Carte : donnees.json n'a ni plats ni prix ; seules les spécialités réelles sont citées.
 export const vedette = { nom: 'Viandes grillées', note: 'La spécialité de la maison' };
 export const signatures = [
   { nom: 'Poisson', quand: 'le vendredi' },
