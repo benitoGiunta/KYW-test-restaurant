@@ -9,7 +9,7 @@ Build OK (5 pages), `verifier-livraison.mjs` OK. axe (pages, familles ouvertes, 
 - Maison : h1 à un mot par ligne ; néon « Enjoy your meal ! » rogné.
 - Contraste : rose #e0338a sur soja à 4,26:1, remplacé par #e43e92.
 - Mobile : doublon des actions du héros avec la barre collante ; « Accompagnements » coupé en plein mot.
-- Pied : horaires insécables ; un seul repère contentinfo ; barre mobile en `nav` nommée.
+- Pied : texte au bord du galet (courbes adoucies) ; horaires insécables ; un seul repère contentinfo ; barre mobile en `nav` nommée.
 
 ## Éléments absents (formule client)
 - Descriptions : 57 des 286 plats sont affichés avec leur nom et leur prix seuls.
