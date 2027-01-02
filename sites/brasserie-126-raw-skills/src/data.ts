@@ -52,21 +52,10 @@ export const reste = [
 ];
 export const cuisine = 'Cuisine française et méditerranéenne';
 
-// Carte ILLUSTRATIVE (placeholder) : plats et prix inventés, à remplacer par la carte du client.
-export const carteIllustrative = {
-  placeholder: true,
-  blocs: [
-    { titre: 'Entrées', plats: [['Planche de charcuterie', '14 €'], ['Croquettes au fromage', '12 €'], ['Salade de chèvre chaud', '13 €']] },
-    { titre: 'Grillades', plats: [['Pavé de bœuf grillé', '24 €'], ['Côtes d’agneau', '26 €'], ['Brochette de volaille', '19 €']] },
-    { titre: 'Le poisson du vendredi', plats: [['Dos de cabillaud', '23 €'], ['Pavé de saumon grillé', '22 €']] },
-    { titre: 'Desserts', plats: [['Crème brûlée', '8 €'], ['Moelleux au chocolat', '9 €']] },
-  ],
-};
-
 // Les pages du site (composant Enfilade) : mêmes noms que le menu, sans numéros.
 export const pieces = [
   { cle: 'accueil', nom: 'Accueil', lieu: 'La porte du n° 126', chemin: '' },
   { cle: 'maison', nom: 'La maison', lieu: 'La maison de maître', chemin: 'maison/' },
-  { cle: 'carte', nom: 'La carte', lieu: 'Ce qui sort de la cuisine', chemin: 'carte/' },
+  { cle: 'carte', nom: 'La carte', lieu: 'Les spécialités', chemin: 'carte/' },
   { cle: 'infos', nom: 'Infos', lieu: 'Horaires et accès', chemin: 'infos/' },
 ] as const;
