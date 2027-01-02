@@ -9,13 +9,12 @@ export const telHref = 'tel:+3281812229';
 export const telAffiche = '081 81 22 29';
 export const email = d.email;
 export const reservation = d.reservation;
-export const geo = d.geo;
 export const carte = d.carte;
 export const boissons = d.boissons;
 export const accompagnements = d.accompagnements;
 export const sauces = d.sauces;
 export const adresseLigne = `${adresse.rue} ${adresse.numero}, ${adresse.cp} Wépion`;
-export const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=17/${geo.lat}/${geo.lon}`;
+export const osm = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${adresse.rue} ${adresse.numero}, ${adresse.cp} Wépion`)}`;
 
 // Horaires (donnees.json : horaires + horaires_note). Cuisine lun-sam 12:00-14:30 et 18:30-22:30,
 // dimanche et jours fériés 12:00-22:30 en continu ; la brasserie reste ouverte de 12:00 à 22:30.
@@ -29,8 +28,8 @@ export const horaires = [
   { jour: 'Samedi', court: 'Sa', services: semaine },
   { jour: 'Dimanche et jours fériés', court: 'Di', services: [{ debut: 12, fin: 22.5 }] },
 ];
-export const heure = (h) => { const e = Math.floor(h); const m = Math.round((h - e) * 60); return m ? `${e} h ${String(m).padStart(2, '0')}` : `${e} h`; };
-export const horairesLigne = 'Cuisine 7 jours sur 7 : 12 h – 14 h 30 et 18 h 30 – 22 h 30, en continu le dimanche';
+export const heure = (h) => { const e = Math.floor(h); const m = Math.round((h - e) * 60); return m ? `${e}\u00a0h\u00a0${String(m).padStart(2, '0')}` : `${e}\u00a0h`; };
+export const horairesLigne = 'Cuisine 7 jours sur 7 : 12\u00a0h – 14\u00a0h\u00a030 et 18\u00a0h\u00a030 – 22\u00a0h\u00a030, en continu le dimanche';
 
 // Spécialités nommées (donnees.json > specialites), prix relus dans la carte.
 const trouve = (n) => carte.flatMap((f) => f.plats).find((p) => p.nom.toLowerCase().includes(n.toLowerCase()));
