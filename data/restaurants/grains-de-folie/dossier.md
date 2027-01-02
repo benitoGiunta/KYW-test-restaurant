@@ -8,8 +8,10 @@
 - Accueil : hero photo d'une tablée aux cierges magiques sous voile clair, titre « Traiteur Grains de Folie, Créateur d'émotions culinaires », deux cartes (« Service traiteur sur mesure », « Expérience & Expertise »), coupe diagonale noire. Palette : noir, orange vif, blanc cassé. Polices : sans-serif géométrique (type Montserrat) ; logo en lettrage + script orange.
 - Mobile correct (menu burger). Point faible : pas de carte ni de prix.
 
+- Compléments du 02/01/2027 : captures mobiles de l'accueil et pages internes `site-actuel/pages/{a-propos,formules,contact}/`. Modale cookies Axeptio au chargement. Formules (/formules-traiteur/) : garden party avec barbecue, cochon à la broche ou paella géante ; food truck avec cuisine du monde, plancha, burgers, options végétariennes.
+
 ## Photos
-34 fichiers dans `photos/` (33 photos, logo) ; index.json avec sujets et qualité. Photos événementielles de bonne qualité (service, buffets, bar, food truck, tables). Les photos de lieux (châteaux) appartiennent aux salles partenaires ; portraits de l'équipe : identité à confirmer.
+33 fichiers dans `photos/` (32 photos, 1 logo) ; index.json avec sujets et qualité. Photos événementielles de bonne qualité (service, buffets, bar, food truck, tables). Les photos de lieux (châteaux) appartiennent aux salles partenaires ; portraits 31 = Frédérique Knapen, 32 = Pierre-Emmanuel Coppens (placement nom/photo sur /contact/).
 
 ## Identité
 - Nom : Grains de Folie ; BCE : GRAINS DE FOLIE TRAITEUR, SRL, n° 1000.199.068, début 22/09/2023, siège Rue des Pieds d'Alouette 39, 5100 Namur depuis 24/04/2025 (BCE).
@@ -22,13 +24,13 @@
 Formules sans prix : buffet chaud/froid thématique, street food, personnalisé ; dîner assis ; walking dinner ; garden party ; food truck. Location de matériel, personnel qualifié, produits locaux (site). Carte et prix : inconnu. Salles partenaires : 11 (voir donnees.json).
 
 ## Pratique, Réputation, Réseaux, Presse
-Horaires : sans objet / inconnu. Devis via formulaire. Avis Google/TripAdvisor : inconnu (une recherche : aucune fiche trouvée ; un « Grain de Folie » à Tinlot, restaurant éphémère de L'Avenir 10/12/2025, est une autre entité). Réseaux : inconnu (aucun lien dans infos.json). Presse : inconnu.
+Horaires : sans objet / inconnu. Devis via formulaire. Avis Google/TripAdvisor : inconnu (une recherche : aucune fiche trouvée ; un « Grain de Folie » à Tinlot, restaurant éphémère de L'Avenir 10/12/2025, est une autre entité). Réseaux (icônes de /contact/, relevées le 02/01/2027) : Facebook https://www.facebook.com/profile.php?id=61552292204403 · Instagram https://www.instagram.com/grains_de_folie_traiteur/ · LinkedIn https://www.linkedin.com/company/grains-de-folie-traiteur/ ; abonnés et dernier post : inconnu. Presse : inconnu.
 
 ## Concurrence
-Non recherchée (hors budget de sobriété) : inconnu.
+Traiteurs en SRL à Namur repérés par une recherche (busibee.be, 02/01/2027 ; segment et offre non vérifiés, à confirmer) : Traiteur Géraldine (5100 Namur), Espace Traiteur (rue d'Ortey 82, 5020 Namur), Bocata et Caetera (rue du Bailly 14, activité traiteur non établie).
 
 ## Ce qui manque
-Carte/prix, réseaux, avis, presse, GPS, horaires, clarification adresse/téléphone/ancienneté.
+Carte/prix, abonnés des réseaux, concurrents vérifiés, avis, presse, GPS, horaires, clarification adresse/téléphone/ancienneté.
 
 ## Matière à site
 1. Grains de Folie est un traiteur événementiel namurois (site, /a-propos/).
