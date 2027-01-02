@@ -41,4 +41,4 @@ export const horaires = jours.map((j) => {
 });
 export const horairesLigne = 'Jeudi à lundi, 12 h – 14 h et 19 h – 21 h · samedi soir seulement · fermé mardi et mercredi';
 export const fermetureAnnuelle = 'Fermeture annuelle de fin août à début septembre.';
-export const carteNote = "Carte d'automne-hiver : elle évolue au fil des saisons et de l'inspiration du chef.";
+export const carteNote = "Carte d'automne-hiver. Elle change avec les saisons et l'inspiration du chef.";
