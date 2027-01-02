@@ -59,7 +59,7 @@ export const carte = [
     { nom: 'Spaghetti bolognaise', desc: '' },
     { nom: 'Wok aux scampis', desc: 'Selon l’offre du restaurant' },
     { nom: 'Wok au tofu', desc: 'Végétarien, selon l’offre du restaurant' },
-    { nom: 'Moules, en saison', desc: 'Avec frites à volonté' },
+    { nom: 'Moules, en saison', desc: '' },
   ] },
   { id: 'salades', titre: 'Salad bar', heure: 'Toute la journée', chapeau: 'Salades et assiettes froides.', plats: [
     { nom: 'Pêches au thon', desc: '' },
