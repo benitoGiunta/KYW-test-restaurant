@@ -1,4 +1,4 @@
-# Dossier Pizzeria Treviglio (recherche-client, 17/12/2026)
+# Dossier Pizzeria Treviglio (recherche-client, 17/12/2026, complété le 01/01/2027)
 
 ## Site actuel
 - https://pizzeriatreviglio.be/ (capture-site 17/12/2026 ; site conçu par CyberGlow, pied de page). SPA Astro/Vue : Accueil, Notre carte, À propos, Contact (+ confidentialité, mentions légales). Bandeau cookies, module « Avis de nos clients », vidéo « Signature Treviglio », galerie « L'Expérience Treviglio » (8 images). Sans JavaScript : message d'avertissement.
@@ -7,10 +7,12 @@
 - Réservation : formulaire de contact (motif « Réserver une table ») et téléphone ; pas de module Zenchef/TheFork.
 
 ## Photos
-- 8 photos du site (plats, four à bois, salle) en 300 x 300 px : moins de 600 px, donc qualité limitée (vignettes). Logo 478 x 310. Facebook/Instagram non téléchargés. Voir `photos/index.json`. Les agents de production complètent avec des photos libres marquées placeholder pour les grands formats.
+- 20 fichiers (`photos/index.json`) : 8 vignettes 300 px de la galerie, logo et icône, 8 images 1280x720 extraites de la vidéo « Signature Treviglio » du site (65 s : four à bois, pizzaïolo, salle, bar), 2 images 500x400 de la page À propos (vidéo et pages vérifiées le 01/01/2027).
+- Les grands formats exploitables viennent de la vidéo ; la vitrine y porte le lettrage « Pizzeria Treviglio ». Aucune façade extérieure. Le pizzaïolo visible n'est pas nommé.
+- Écarté : le fond de page 3840x2160 (`/img/background1.862aef86.jpg`, pizza au lard) a l'aspect d'une image de banque (à confirmer). La page À propos affiche un placeholder « Notre Equipe ».
 
 ## Identité
-- Nom : Pizzeria Treviglio (« Restaurant Pizzeria Treviglio » sur le site) ; société TREVIGLIO SRL, TVA BE 0781.581.854 (site, pied de page).
+- Nom : Pizzeria Treviglio (« Restaurant Pizzeria Treviglio » sur le site) ; société TREVIGLIO SRL, TVA BE 0781.581.854 (site, pied de page), constituée le 3 février 2022 (BCE, consultée le 01/01/2027 ; ce n'est pas forcément la date d'ouverture).
 - Cuisine : italienne, pizzas artisanales au four à bois ; sur place, à emporter, livraison (site). Pâte à longue pause, façonnée à la main ; produits frais, locaux ou importés d'Italie ; « chef cuisinier expérimenté » (site, À propos). Histoire, année d'ouverture, nom du chef : inconnu.
 - Ambiance : « cadre chaleureux et élégant », famille, amis, dîner romantique (site). Nombre de couverts : inconnu.
 
@@ -26,13 +28,16 @@
 - Recherche web : Restaurant Guru 4,7/5 sur 111 avis ; Facebook 100 % de recommandations sur 16 avis ; top10pizza.be 7,9 (à confirmer, non vérifié sur les pages). Réserves relevées : livraison parfois en retard, personnel peu anglophone. Note Google, TripAdvisor : null.
 
 ## Réseaux
-- Facebook (profile.php?id=100088617854588) et Instagram (trevigliopizzeria), liens du site ; abonnés et dernier post : inconnu (non accessibles).
+- Facebook (profile.php?id=100088617854588) et Instagram (trevigliopizzeria), liens du site ; abonnés et dernier post : inconnu (Facebook sans contenu lisible, Instagram 429, le 01/01/2027).
 
 ## Presse
 - Aucune trouvée. Récompenses : inconnu.
 
 ## Concurrence
-- Non étudiée (hors budget de test) : inconnu.
+Pizzerias de Namur citées par Rankeat / presse (recherche web 01/01/2027, notes à confirmer ; aucune trouvée à Flawinne même) :
+- Barbetta's : pizzeria et microbrasserie, 4,8/5 sur 425 avis.
+- Pizzeria Terra Mia : pizzeria au four à bois, 4,8/5 sur 50 avis.
+- Incorrect (rue Haute Marcelle) : pizzeria artisanale, positionnement décalé.
 
 ## Ce qui manque
 - Voir `manques` dans `donnees.json`. L'e-mail de restaurants.json (personnel) n'est pas repris.
@@ -48,4 +53,4 @@
 8. Devise du logo : « Pizza vera, sapore d'Italia ! ».
 9. Ravioli, gambas grillées et frutti di mare à la carte.
 10. Réservation par téléphone au 081 57 07 90 ou via le formulaire du site.
-- Trous à combler en données fictives marquées : histoire, chef, photos grand format, boissons et desserts, privatisation.
+- Trous à combler en données fictives marquées : histoire, chef, façade, photos haute définition, boissons et desserts, privatisation.

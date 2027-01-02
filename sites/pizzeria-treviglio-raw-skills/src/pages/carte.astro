@@ -7,21 +7,21 @@ import four from '../assets/photos/19-four-pizzaiolo.webp';
 import p01 from '../assets/photos/01-pizza-ragu-mozzarella.jpg';
 import p06 from '../assets/photos/06-viande-grillee-ravioli.jpg';
 import p03 from '../assets/photos/03-gambas-grillees.jpg';
-import p08 from '../assets/photos/08-four-bois-plats-gratines.jpg';
 import { carte, plat, tel, nbPlats } from '../site';
 const treviglio = plat('Treviglio');
+const tarifs = carte.find((c) => c.id === 'secondi')!.plats.flatMap((p) => (p.prix ? [parseFloat(p.prix.replace(',', '.'))] : []));
+const fourchette = `${Math.min(...tarifs)} à ${Math.max(...tarifs)}\u00a0€`;
 const specs = [
   { titre: 'Pizzas', texte: 'Cuites au four à bois', img: p01, alt: 'Pizza garnie de ragù et mozzarella, basilic', lien: 'pizzas' },
-  { titre: 'Ossobuco et scaloppine', texte: 'Les secondi de la maison', img: p08, alt: 'Flamme du four à bois et plats gratinés en terre cuite', lien: 'secondi' },
+  { titre: 'Ossobuco et scaloppine', texte: 'Les secondi de la maison', img: null, alt: '', lien: 'secondi' },
   { titre: 'Frutti di mare', texte: 'En pizza, en linguine, en risotto', img: p03, alt: 'Gambas grillées sur roquette, citron', lien: 'primi-piatti' },
-  { titre: 'Ravioli', texte: 'Al tartufo ou di gamberi', img: p06, alt: 'Viande grillée avec parmesan et baies roses sur roquette, ravioli en sauce', lien: 'primi-piatti' },
+  { titre: 'Ravioli et viande grillée', texte: 'Ravioli al tartufo ou di gamberi', img: p06, alt: 'Viande grillée avec parmesan et baies roses sur roquette, ravioli en sauce', lien: 'primi-piatti' },
 ];
 ---
 <Base titre="La carte · Pizzeria Treviglio, Flawinne" description={`La carte de la Pizzeria Treviglio : ${nbPlats} plats, 25 pizzas au four à bois, antipasti, primi piatti, secondi, avec leurs prix.`} og="carte" page="carte">
   <section class="ouverture" style="--larg-img: 340px" aria-labelledby="titre">
     <div class="ouverture-texte">
-      <p class="etiquette" style="color:var(--brique)">{nbPlats} plats · 6 familles</p>
-      <h1 id="titre">La carte, du four à la table</h1>
+      <h1 id="titre">La carte et les prix</h1>
       <div class="vedette">
         <p class="etiquette">La pizza de la maison</p>
         <h2>{treviglio.nom}</h2>
@@ -29,7 +29,7 @@ const specs = [
         <span class="prix">{treviglio.prix}</span>
       </div>
     </div>
-    <Voute src={four} alt="Pizzas garnies en cuisson dans le four à bois, braises" pos="50% 60%" ratio="4 / 5" largeurs={[320, 500]} sizes="(max-width: 860px) 320px, 333px" priorite />
+    <Voute src={four} alt="Pizzas garnies en cuisson dans le four à bois, braises" pos="50% 60%" ratio="4 / 5" largeurs={[500]} sizes="(max-width: 860px) 320px, 333px" priorite />
   </section>
 
   <section class="specialites sole" aria-labelledby="t-spec" style="margin-top:14px">
@@ -38,7 +38,7 @@ const specs = [
       <ul>
         {specs.map((s) => (
           <li>
-            <Image src={s.img} alt={s.alt} widths={[200, 300]} sizes="200px" loading="lazy" />
+            {s.img ? <Image src={s.img} alt={s.alt} widths={[200, 300]} sizes="200px" loading="lazy" /> : <span class="arche-prix"><strong>Secondi</strong><span>{fourchette}</span></span>}
             <h3>{s.titre}</h3>
             <p style="margin:0;font-size:1rem;color:#d9cdbb">{s.texte}</p>
             <a class="lien" style="font-size:1rem" href={`#${s.lien}`}>Voir à la carte</a>
@@ -76,8 +76,24 @@ const specs = [
   </div>
 
   <section class="appel rang-haut" aria-labelledby="t-appel">
-    <h2 id="t-appel">Desserts et boissons se choisissent à table</h2>
-    <p>Prix affichés sur place.</p>
+    <h2 id="t-appel">Réserver une table</h2>
+    <p>Par téléphone au <a class="lien" href={tel.lien}>{tel.affiche}</a>.</p>
     <a class="bouton" href={tel.lien}>Réserver une table <Pelle /></a>
   </section>
+
+  <script is:inline>
+    // Un lien vers une famille (index, vignette, adresse avec fragment) ouvre la famille visée.
+    (() => {
+      const ouvre = (h) => {
+        const el = h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1)));
+        if (!el || el.tagName !== 'DETAILS') return null;
+        el.open = true;
+        return el;
+      };
+      document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a) ouvre(a.getAttribute('href')); });
+      addEventListener('hashchange', () => ouvre(location.hash));
+      const cible = ouvre(location.hash);
+      if (cible) addEventListener('load', () => cible.scrollIntoView(), { once: true });
+    })();
+  </script>
 </Base>

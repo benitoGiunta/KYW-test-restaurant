@@ -5,7 +5,7 @@ const b64 = (f, t) => `data:${t};base64,${readFileSync(new URL(f, import.meta.ur
 const police = (n, f) => `@font-face{font-family:'${n}';src:url(${b64(`./public/fonts/${f}`, 'font/woff2')})}`;
 const cartes = [
   ['accueil', 'Pizzas au feu<br>de bois à Flawinne', '15-pizza-sortie-du-four.jpg', '62% 62%'],
-  ['carte', 'La carte, du four<br>à la table', '14-four-a-bois-cuisson.jpg', '52% 55%'],
+  ['carte', 'La carte<br>et les prix', '14-four-a-bois-cuisson.jpg', '52% 55%'],
   ['four', 'Tout passe<br>par le four', '11-four-a-bois-flamme.jpg', '30% 50%'],
   ['infos', 'Venir chez Treviglio,<br>à Flawinne', '16-salle-veranda.jpg', '38% 55%'],
 ];

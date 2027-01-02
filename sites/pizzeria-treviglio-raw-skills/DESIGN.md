@@ -174,3 +174,10 @@ Aucun plat n'est nommé d'après une photo : alt = champ `sujet` de `photos/inde
 | Transition de page | `@view-transition` cross-document ; `view-transition-name: voute-tete` (élément partagé) + `titre-tete` ; racine : sortie 200 ms puis entrée 340 ms décalée de 140 ms | groupe 560 ms `cubic-bezier(.77,0,.175,1)` ; en-tête nommé seulement au-dessus de 760 px (en mobile la barre de pages fixe est dans l'en-tête) |
 | États | bouton : rayon + fond + lift, `:active scale(.97)` ; lien : décalage + épaisseur du soulignement + couleur ; logo : rotation + saturation ; famille de carte : titre glisse, hauteur animée (`::details-content` + `interpolate-size`) | 160–320 ms |
 Reduced motion : `@view-transition`, entrées, révélations et signature sont tous dans `prefers-reduced-motion: no-preference` ; la règle globale de `global.css` coupe le reste (0 animation mesurée).
+
+## Révision 1 (revue passe 1)
+- Héros de l'accueil : le titre ne mord plus sur la voûte (contraste insuffisant sur la pierre) ; son corps suit la largeur de la colonne (`cqi`). Mobile : voûte entière, puis devise en surtitre, h1, intro, actions.
+- Spécialités : pas de photo quand aucune ne montre le plat (arche de briques pour l'ossobuco) ; grille 2×2 sous 860 px.
+- Dès 860 px, le numéro est affiché à côté des boutons « Réserver » (en-tête et héros).
+
+Révision 2 : accueil empilé jusqu'à 960 px (voûte plafonnée en hauteur sur tablette), texte groupé en bas au-delà ; la spécialité sans photo porte « Secondi » et sa fourchette de prix dans l'arche.

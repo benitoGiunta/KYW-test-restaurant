@@ -11,7 +11,7 @@ export const adresse = {
   complet: `${d.adresse.rue} ${d.adresse.numero}, ${d.adresse.cp} Flawinne (Namur)`,
 };
 export const geo = d.geo;
-export const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${d.geo.lat},${d.geo.lon}`;
+export const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${d.nom}, ${d.adresse.rue} ${d.adresse.numero}, ${d.adresse.cp} Flawinne`)}`;
 
 const telAffiche = (t: string) => t.replace(/^\+32\s?/, '0').replace(/^0(\d{2}) (\d{2}) (\d{2}) (\d{2})$/, '0$1 $2 $3 $4');
 export const tel = { lien: `tel:${d.telephone.replace(/\s/g, '')}`, affiche: telAffiche(d.telephone) }; // 081 57 07 90
@@ -24,14 +24,14 @@ export const reseaux = [
 ].filter((r) => r.url);
 
 // Horaires : « 12:00-15:00, 17:30-22:00 » → [['12 h', '15 h'], ['17 h 30', '22 h']]
-const heure = (h: string) => { const [H, M] = h.split(':'); return `${Number(H)} h${M === '00' ? '' : ' ' + M}`; };
+const heure = (h: string) => { const [H, M] = h.split(':'); return `${Number(H)}\u00a0h${M === '00' ? '' : '\u00a0' + M}`; };
 export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 export const horaires = jours.map((j) => {
   const v = (d.horaires as Record<string, string>)[j];
   if (!v || v === 'fermé') return { jour: j, ferme: true, services: [] as string[][] };
   return { jour: j, ferme: false, services: v.split(',').map((s) => s.trim().split('-').map(heure)) };
 });
-export const horaireResume = 'Du mardi au dimanche, 12 h – 15 h et 17 h 30 – 22 h (23 h le vendredi et le samedi) · fermé le lundi';
+export const horaireResume = 'Du mardi au dimanche, 12\u00a0h\u00a0–\u00a015\u00a0h et 17\u00a0h\u00a030\u00a0–\u00a022\u00a0h (23\u00a0h le vendredi et le samedi) · fermé le lundi';
 
 // Carte : noms de familles et plats normalisés (fr-BE, espaces insécables avant €).
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

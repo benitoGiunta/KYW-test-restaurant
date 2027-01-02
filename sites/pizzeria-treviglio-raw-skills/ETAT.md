@@ -1,4 +1,4 @@
-# ETAT — pizzeria-treviglio, variante raw-skills (fin de phase 2 sur 3, 01/01/2027)
+# ETAT — pizzeria-treviglio, variante raw-skills (fin de phase 3 sur 3, 01/01/2027)
 
 ## Fait
 - Direction (`DIRECTION.md`) : audit observations / hypothèses, 3 directions (bouche du four, serviette rouge, ruban du logo — éliminée), choix motivé. Objet directeur : l'arc en briques du four à bois, `15-pizza-sortie-du-four.jpg` (+ `14`).
@@ -25,14 +25,12 @@
 3. `scripts/q.sh ptr-verif node sites/pizzeria-treviglio-raw-skills/verifier-livraison.mjs dist/pizzeria-treviglio/raw-skills`
 OG : `node og.mjs` depuis le dossier du site si les titres changent.
 
-## Reste (phases 2 et 3)
-- Phase 1 sans capture ; phase 2 : captures ciblées seulement (accueil 1440/390, intérieures 390, transition). Revoir en phase 3  la scène d'accueil à 1440×900 (h1 en surimpression sur la voûte via `margin-right: min(-22vw, -120px)` ; vide éventuel en haut de colonne gauche, R3) et à 390×844 (voûte + h1 remonté de 64 px + CTA dans l'écran, R17).
-- Vérifier le rendu du composant Voûte (anneau de claveaux en `repeating-conic-gradient`, sole sous l'arc par `::after`) et du Rang de briques (`.rang-haut::before`, couleur par `--fond-rang`) : les sections `.cite`, `.paire` mettent `--fond-rang` farine, l'appel brique ; contrôler que chaque crénelage prend la couleur de SA section.
-- Barre de pages mobile fixe en bas : présente (803–844 px) ; vérifier en pleine page qu'elle ne masque pas le pied KYW (body `padding-bottom: 60px`).
-- Piège : ne jamais mettre `view-transition-name` sur `.entete` en mobile (la barre fixe y est imbriquée ; barre absente d’une capture 390 avant cette précaution, cause non isolée) ; révélations scroll-driven : vérifier en phase 3 que les captures pleine page montrent l'état final (sinon ajouter une classe de capture).
-- Hauteur mobile de la carte < 6 000 px (pizzas ouvertes, descriptions masquées sous 860 px, autres familles repliées) — à mesurer.
-- Phase 3 : contrôle section C de regles.md, CONTROLE.md (R1–R22), relecture R20, R22 (390/768/1280).
-- Skills du socle D : Refero, design.md, web-typography, Emil Kowalski téléchargées dans `~/.claude/skills/` (perdues à la fin du conteneur) ; Modern Web Guidance non interrogée en phase 1.
+## Fait en phase 3 (QA)
+- Contrôle R1-R22 (`CONTROLE.md`), `RAPPORT.md`, build final OK R19.
+- Corrections : typographie des avis et heures (insécables), appel mobile, horaires infos en 2 colonnes, voûte de la carte <= 333 px, cibles de liens, horaires du pied masqués sur accueil et infos (R15), sur-titre infos « Horaires et adresse ».
+
+## Reste
+- Publication (hors phase). robots.txt / sitemap à vérifier au déploiement.
 
 ## Décisions et hypothèses
 - Pas de photo plein cadre à 1440 : toutes les sources ≤ 1280 px, donc affichage ≤ 853 px (R5) ; le héros est une voûte de 800 px sur fond braise en appareil de briques.
