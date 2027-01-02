@@ -5,3 +5,4 @@
 - 2027-01-02 · anti-slop (sushi-world-namur raw-skills) : verifier-livraison.mjs peut échouer sur un site jugé publiable (une mention « à confirmer » ajoutée en révision) : la revue doit relancer le vérificateur après la dernière révision.
 
 - 2027-01-02 : publication (rôle publication) — `git pull --rebase --autostash` sur la branche de travail a échoué (conflits sur fichiers générés data/suivi.html, dist/suivi, dist/portfolio/cdm.json et index modifié par d autres agents) ; contournement : worktree détaché sur origin + cherry-pick des commits de la variante + push. Leçon : ne jamais commiter ni pousser les fichiers hors variante d autres agents ; prévoir un worktree dès le départ.
+2027-01-02 · sushi-world-namur/raw-skills : une note lue via un agrégateur s'affiche avec sa source et sa date dès le développement (ou pas du tout).
