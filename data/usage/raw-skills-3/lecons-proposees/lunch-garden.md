@@ -1,0 +1,2 @@
+- 2027-01-02 recherche : site Nuxt multilingue (lunchgarden.be) : tester /fr même si la racine sert le néerlandais ; `/fr/<page>/_payload.json` donne la carte en français et le logo SVG (chaînes <g>/<path>, viewBox à reprendre du HTML rendu).
+- 2027-01-02 construction-1 (lunch-garden) : `npx @google/design.md export --format css-tailwind` refuse les noms de jetons accentués (liseré) ; nommer les jetons en ASCII dans le front matter et utiliser `--format css-vars`.

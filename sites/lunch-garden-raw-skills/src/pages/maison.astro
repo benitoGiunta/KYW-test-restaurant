@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marli from '../components/Marli.astro';
+import Lisere from '../components/Lisere.astro';
+import Fleche from '../components/Fleche.astro';
+import { histoire, valeurs, devise, baseline } from '../data.js';
+import salle from '../assets/photos/02-salle-restaurant-animee.jpg';
+import cuisine from '../assets/photos/16-equipe-cuisine-ouverte-wok.jpg';
+import desserts from '../assets/photos/12-equipe-buffet-dessert.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// La table des valeurs : six couverts posés autour de l'assiette.
+const couverts = valeurs.map((v, i) => {
+  const a = -Math.PI / 2 + (2 * Math.PI * i) / valeurs.length;
+  return { v, x: 50 + 60 * Math.cos(a), y: 50 + 56 * Math.sin(a) };
+});
+---
+<Base titre="La maison · Lunch Garden Jambes" description="Lunch Garden, brasserie belge née en 1966 sous le nom Resto GB : une table pour tous, belge, locale et accessible." og="maison" page="maison">
+  <section class="maison-ouv" aria-labelledby="titre">
+    <div class="maison-ouv__titre">
+      <p class="surtitre" style="color:var(--sauge)">Depuis {histoire.debut}</p>
+      <h1 id="titre">{baseline}, depuis {histoire.debut}</h1>
+      <p class="chapeau">Une brasserie en self-service où l'on s'assoit ensemble, en famille, entre amis ou seul avec un ordinateur.</p>
+    </div>
+    <div class="maison-ouv__photo">
+      <Picture src={salle} formats={['avif', 'webp']} fallbackFormat="webp" widths={[600, 900, 1200, 1800]} sizes="100vw" alt="La salle d'un restaurant Lunch Garden, animée, sous un plafond vert et des ballons." loading="eager" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="section conteneur deux-temps" aria-label="Histoire">
+    <article>
+      <span class="etiquette">{histoire.debut}</span>
+      <h2>D'abord Resto GB</h2>
+      <p class="chapeau">La chaîne naît en {histoire.debut} sous le nom « {histoire.nomDebut} », au sein du groupe GIB.</p>
+    </article>
+    <article>
+      <span class="etiquette">{histoire.renommage}</span>
+      <h2>Puis Lunch Garden</h2>
+      <p class="chapeau">Elle prend le nom Lunch Garden en {histoire.renommage}. {histoire.restaurants} restaurants en Belgique aujourd'hui, dont celui de Jambes.</p>
+    </article>
+  </section>
+
+  <Lisere dessus="faience" dessous="sauge" />
+  <section class="section valeurs" aria-labelledby="t-valeurs">
+    <div class="conteneur" style="text-align:center">
+      <h2 id="t-valeurs">Six couverts autour de la même table</h2>
+      <div class="valeurs__table">
+        <Marli>
+          <h3>{devise}</h3>
+        </Marli>
+        {couverts.map((c) => (
+          <span class="etiquette valeurs__couvert" style={`left:${c.x.toFixed(1)}%;top:${c.y.toFixed(1)}%`}>{c.v}</span>
+        ))}
+      </div>
+      <ul class="valeurs__liste-mobile">{valeurs.map((v) => <li class="etiquette">{v}</li>)}</ul>
+    </div>
+  </section>
+  <Lisere dessus="sauge" dessous="faience" sens="creux" />
+
+  <section class="section conteneur" aria-labelledby="t-bande">
+    <h2 id="t-bande" style="max-width:16ch;margin-bottom:2.5rem">Une cuisine ouverte, un buffet qu'on voit</h2>
+    <div class="bande">
+      <figure>
+        <Picture src={cuisine} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(max-width: 760px) 92vw, 720px" alt="Un cuisinier sert au comptoir chaud de la cuisine ouverte." loading="lazy" />
+        <figcaption>La cuisine ouverte et son comptoir chaud.</figcaption>
+      </figure>
+      <figure>
+        <Picture src={desserts} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 92vw, 480px" alt="Un membre de l'équipe au buffet de desserts." loading="lazy" />
+        <figcaption>Le buffet de desserts, toute la journée.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section appel" aria-labelledby="t-appel">
+    <div class="conteneur appel__grille">
+      <h2 id="t-appel">Les classiques belges vous attendent</h2>
+      <a class="bouton" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+    </div>
+  </section>
+</Base>
