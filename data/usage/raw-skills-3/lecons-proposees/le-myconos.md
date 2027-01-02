@@ -7,3 +7,4 @@
 - 2027-01-02 révision le-myconos : avec en-tête et barre de filtres collants, `scroll-padding-top` ne couvre que l'en-tête ; poser `scroll-margin-top` sur les cibles d'ancre et mesurer titre contre bas de la pile à 320 et 390, chaque filtre (une note conditionnelle agrandit la barre).
 - 2027-01-02 relecteur-site le-myconos raw-skills (passe 3) : confronter aussi chaque titre qui résume les horaires à donnees.json (« sauf le mercredi » oubliait le jeudi midi, manqué deux passes alors que tableau et pied étaient justes).
 - 2027-01-02 · anti-slop le-myconos : l'étape se déroule après la revue 3 sans reprendre ses F1 restants ; vérifier le dernier REVUE-n.md (ici un titre d'horaires faux, corrigé d'après donnees.json).
+- 02/01/2027 : les scripts Playwright de contrôle doivent passer executablePath '/opt/pw-browsers/chromium' (le navigateur attendu par le paquet n'est pas installé).
