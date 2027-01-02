@@ -8,14 +8,15 @@ import { carte, nbLignes, telHref } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const tous = carte.flatMap((f) => f.plats);
 const vedettes = ['Le Mézès', 'Brochette Myconos', 'Le Gigot d’agneau flambé'].map((n) => tous.find((p) => p.nom.startsWith(n))).filter(Boolean);
+// Liste reprise de la page « Les Allergènes » du site actuel ; aucun allergène n'est attribué à un plat.
+const allergenes = ['Crustacés', 'Œufs', 'Poissons', 'Arachides', 'Céréales contenant du gluten', 'Soja', 'Lupin', 'Lait (y compris le lactose)', 'Fruits à coque', 'Céleri', 'Moutarde', 'Graines de sésame', 'Dioxyde de soufre et sulfites (au-delà de 10 mg par kilo ou par litre)', 'Mollusques'];
 const filtres = [['tout', 'Toute la carte'], ['mer', 'De la mer'], ['terre', 'De la terre'], ['vert', 'Sans viande']];
 ---
 <Base titre="La carte · Le Myconos, restaurant grec à Namur" description={`La carte du Myconos : ${nbLignes} plats et boissons, mézès, brochettes, grillades d’agneau, mijotés, poissons, menu enfant, avec leurs prix.`} og="carte" page="carte">
   <section class="ouverture" aria-labelledby="titre">
     <div class="ouverture__texte">
-      <p class="etiquette">{carte.length} familles · {nbLignes} lignes</p>
       <h1 id="titre">La carte du Myconos</h1>
-      <p class="chapeau">Mézès froids et de la mer, brochettes, rôtis et grillades d’agneau, mijotés au four : la cuisine grecque simple et généreuse de la rue de la Halle.</p>
+      <p class="chapeau">Mézès froids et de la mer, brochettes, rôtis et grillades d’agneau, mijotés au four : la cuisine grecque simple et fraîche de la rue de la Halle.</p>
       <a class="bouton" href={telHref}>Réserver par téléphone <Fleche /></a>
     </div>
     <Nappe class="ouverture__photo" src={photo} alt="La terrasse du Myconos sous le parasol, rangée de tables nappées de bleu et de blanc" ratio="4 / 3" position="40% 60%" tourne={-2} largeur={460} prioritaire />
@@ -23,12 +24,12 @@ const filtres = [['tout', 'Toute la carte'], ['mer', 'De la mer'], ['terre', 'De
 
   <section class="section section--marine" aria-labelledby="t-vedettes">
     <div class="enveloppe">
-      <div class="intertitre"><Serviette couleur="ambre" /><h2 id="t-vedettes">Trois tables pour commencer</h2></div>
+      <div class="intertitre"><Serviette couleur="ambre" /><h2 id="t-vedettes">Trois plats à essayer</h2></div>
       <ul class="selection">
         {vedettes.map((p, i) => (
           <li class="nappe" style={`--tourne:${[0, -1.5, 1.2][i]}deg`}>
             <div class="nappe__bleue" aria-hidden="true"></div>
-            <div class="nappe__blanche fiche"><p class="etiquette">{['À partager', 'La maison', 'Pour deux et plus'][i]}</p><h3>{p.nom}</h3>{p.description && <p>{p.description}</p>}<span class="prix">{p.prix}</span></div>
+            <div class="nappe__blanche fiche"><h3>{p.nom}</h3>{p.description && <p>{p.description}</p>}<span class="prix">{p.prix}{p.condition && ` ${p.condition}`}</span></div>
           </li>
         ))}
       </ul>
@@ -47,15 +48,16 @@ const filtres = [['tout', 'Toute la carte'], ['mer', 'De la mer'], ['terre', 'De
           <nav class="index" aria-label="Familles de la carte">
             <ol>{carte.map((f) => <li data-genre={f.genre}><a href={`#${f.id}`}><Serviette />{f.titre}</a></li>)}</ol>
           </nav>
+          <p class="sans-viande-note">Sans viande : les plats dont le libellé ne cite ni viande ni poisson. Pour le reste, demandez en salle.</p>
         </div>
         <div class="familles">
           {carte.map((f, i) => (
             <section class="famille" id={f.id} data-genre={f.genre} aria-labelledby={`t-${f.id}`}>
               <details open={i === 0}>
-                <summary><Serviette /><h2 id={`t-${f.id}`}>{f.titre}</h2><span class="compte">{f.plats.length} lignes</span></summary>
+                <summary><Serviette /><h2 id={`t-${f.id}`}>{f.titre}</h2><span class="compte">{f.plats.length} {f.unite}</span></summary>
                 {f.note && <p class="note">{f.note.charAt(0).toUpperCase() + f.note.slice(1)}.</p>}
                 <ul class="plats">
-                  {f.plats.map((p) => <li class="plat"><span class="plat__nom">{p.nom}</span><span class="plat__prix">{p.prix}</span>{p.description && <span class="plat__desc">{p.description}</span>}</li>)}
+                  {f.plats.map((p) => <li class="plat" data-genre={p.genre}><span class="plat__nom">{p.nom}</span><span class="plat__prix">{p.prix}</span>{p.description && <span class="plat__desc">{p.description}</span>}</li>)}
                 </ul>
               </details>
             </section>
@@ -65,10 +67,33 @@ const filtres = [['tout', 'Toute la carte'], ['mer', 'De la mer'], ['terre', 'De
     </div>
   </section>
 
+  <section class="section allergenes" aria-labelledby="t-allergenes">
+    <div class="enveloppe">
+      <div class="intertitre"><Serviette /><h2 id="t-allergenes">Les allergènes</h2></div>
+      <p>Les 14 allergènes fixés par la loi :</p>
+      <ul>{allergenes.map((a) => <li>{a}</li>)}</ul>
+      <p>Votre serveur se fera un plaisir de vous renseigner ou de s’informer auprès du chef au besoin.</p>
+    </div>
+  </section>
+
   <section class="section section--bleu" aria-labelledby="t-appel">
     <div class="enveloppe appel">
-      <h2 id="t-appel">Une grande tablée ? Les menus de groupe à 40 € et 55 €</h2>
+      <h2 id="t-appel">Menus de groupe à 40 € et 55 € par personne</h2>
       <a class="bouton" href={`${base}groupes/`}>Voir les menus de groupe <Fleche /></a>
     </div>
   </section>
 </Base>
+
+<script>
+  // Un lien vers une famille (index ou adresse) ouvre son volet.
+  const ouvrir = (hash: string) => {
+    const famille = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    const volet = famille?.querySelector('details');
+    if (!volet) return;
+    volet.open = true;
+    famille!.scrollIntoView();
+  };
+  document.querySelectorAll<HTMLAnchorElement>('.index a').forEach((a) => a.addEventListener('click', () => ouvrir(a.hash)));
+  addEventListener('hashchange', () => ouvrir(location.hash));
+  ouvrir(location.hash);
+</script>

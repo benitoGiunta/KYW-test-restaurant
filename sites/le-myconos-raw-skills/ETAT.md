@@ -1,4 +1,4 @@
-# ETAT · le-myconos-raw-skills · fin de phase 2 sur 3
+# ETAT · le-myconos-raw-skills · phase 3 sur 3 terminée
 
 ## Fait
 - `DIRECTION.md` : audit (observations / hypothèses), 3 directions (nappe double, store à lettrage, fronton éliminé), choix motivé. Objet directeur : la nappe blanche posée sur la nappe bleue, `photos/01-facade-terrasse.jpg`.
@@ -27,11 +27,12 @@
   - accueil : le sol bleu passait sous l'adresse (texte marine sur bleu) : hauteur bornée (`clamp(8rem, 24%, 14rem)`, 6,5rem en mobile), pente qui part à 55 % ; mesuré sans recouvrement à 1440 et 390.
 - Build OK, `verifier-livraison.mjs` (à lancer depuis la racine du dépôt) : OK R19.
 
-## Reste (phase 3)
-- QA navigateur complète par l'agent captures : R3 premier écran 1440, R4, R11 hauteur mobile de la carte, R22 (768, 1280, 390 → 800 → 390), contraste `.plat__desc` (#3b4466), table des horaires et téléphone géant à 390/360.
-- Vérifier la transition de page en vrai (Chrome ≥ 126, clic accueil → carte) : la nappe de tête doit voler sans flash ; l'en-tête nommé `store` ne doit pas clignoter.
-- Vérifier les révélations au défilement sur la carte (familles ouvertes, très hautes) et le pied (rangée qui se pose).
-- `CONTROLE.md` (tableau R1 à R22) et relecture R20 ; og:image à recomposer en Cinzel si possible.
+## Fait en phase 3
+- QA et corrections : voir `CONTROLE.md` et `RAPPORT.md`. Build OK, `verifier-livraison.mjs` OK.
+
+## Reste
+- Rien de bloquant. Facultatif : recomposer les og:image en Cinzel, essai sur appareil réel, mesure DOM des vides (R3).
+- Non fait (hors périmètre de la phase) : commit, publication.
 
 ## Pièges
 - `verifier-livraison.mjs` lit des chemins relatifs à la racine : `scripts/q.sh … node sites/le-myconos-raw-skills/verifier-livraison.mjs` depuis la racine.

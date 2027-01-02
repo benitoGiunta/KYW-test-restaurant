@@ -25,11 +25,9 @@ export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi
 });
 export const horairesLigne = 'Midi et soir, sauf le mercredi (fermé) et le jeudi midi';
 
-// Fermetures de fin d'année (annonce du site) : seules les dates à venir à la date de build sont affichées.
-const fermeturesDates = [['2026-12-23', '23 décembre'], ['2026-12-24', '24 décembre'], ['2026-12-25', '25 décembre'], ['2026-12-30', '30 décembre'], ['2026-12-31', '31 décembre'], ['2027-01-01', '1er janvier']];
-const aujourdhui = new Date().toISOString().slice(0, 10);
-const aVenir = fermeturesDates.filter(([iso]) => iso >= aujourdhui).map(([, t]) => t);
-export const fermeturesTexte = aVenir.length ? `Fermeture de fin d\u2019année : ${aVenir.length > 1 ? aVenir.slice(0, -1).join(', ') + ' et ' + aVenir.at(-1) : 'le ' + aVenir[0]}.` : null;
+// Fermetures de fin d'année (annonce du site). Le dist/ est statique : la page infos n'affiche
+// que les dates encore à venir au moment de la visite.
+export const fermetures = [['2026-12-23', '23 décembre 2026'], ['2026-12-24', '24 décembre 2026'], ['2026-12-25', '25 décembre 2026'], ['2026-12-30', '30 décembre 2026'], ['2026-12-31', '31 décembre 2026'], ['2027-01-01', '1er janvier 2027']];
 
 // Carte : 11 familles ; chaque famille reçoit un genre (mer, terre, sans viande) pour le filtre.
 const genre = {
@@ -37,15 +35,32 @@ const genre = {
   'Grillades': 'terre', 'Mijotés': 'terre', 'Spécialités du chef : viandes': 'terre',
   'Spécialités du chef : poissons et crustacés': 'mer', 'Enfants': 'terre', 'Apéritifs et boissons (extraits)': 'boire',
 };
+// Mézès froids : genre donné plat par plat. « Sans viande » seulement si le libellé le montre
+// (La Paysanne, « avec feta » sans composition : ni filtrée « sans viande », ni « de la terre »).
+const genrePlat = {
+  'La Mixte': 'vert', 'La Paysanne': '', 'La Mousse d\u2019aubergine': 'vert', 'Les Dolmas': 'terre',
+  'Le Tzatziki': 'vert', 'Le Tyrokafteri': 'vert', 'La Feta froide': 'vert', 'La Feta chaude': 'vert',
+  'Les Bourekias': 'vert', 'Plat végétarien': 'vert',
+};
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const carte = d.carte.map((f) => {
   const cat = f.categorie;
   const court = cat.replace(/\s*\(.*\)$/, '');
   const note = (cat.match(/\((.*)\)$/) || [])[1] || null;
+  const g = genre[cat] || (cat.startsWith('Rôtis') ? 'terre' : 'boire');
+  const plats = f.plats.map((p) => {
+    const nomPlat = typo(p.nom);
+    return {
+      nom: nomPlat, description: p.description ? typo(p.description) : null, prix: p.prix,
+      genre: g === 'vert' ? (genrePlat[nomPlat] ?? '') : cat === 'Enfants' && nomPlat.startsWith('Calamars') ? 'mer' : g,
+      condition: cat.startsWith('Rôtis') ? 'par personne, dès 2 couverts' : null,
+    };
+  });
   return {
     id: slug(court), titre: typo(court), note: note ? typo(note) : null,
-    genre: genre[cat] || (cat.startsWith('Rôtis') ? 'terre' : 'boire'),
-    plats: f.plats.map((p) => ({ nom: typo(p.nom), description: p.description ? typo(p.description) : null, prix: p.prix })),
+    genre: [...new Set(plats.map((p) => p.genre).filter(Boolean))].join(' '),
+    unite: g === 'boire' ? 'choix' : 'plats',
+    plats,
   };
 });
 export const nbLignes = carte.reduce((t, f) => t + f.plats.length, 0);

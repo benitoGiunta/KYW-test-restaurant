@@ -5,15 +5,14 @@ import Serviette from '../components/Serviette.astro';
 import LienExterne from '../components/LienExterne.astro';
 import Fleche from '../components/Fleche.astro';
 import photo from '../assets/photos/05-terrasse-ruelle.webp';
-import { jours, tel, telHref, adresseLigne, maps, facebook, fermeturesTexte } from '../data.js';
+import { jours, tel, telHref, adresseLigne, maps, facebook, fermetures } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base titre="Venir · Le Myconos, 8 rue de la Halle à Namur" description="Horaires, adresse et réservation du Myconos, 8 rue de la Halle, 5000 Namur, dans le piétonnier. Réservation par téléphone au 081 23 19 18." og="infos" page="infos">
   <section class="ouverture" aria-labelledby="titre">
     <div class="ouverture__texte">
-      <p class="etiquette">Piétonnier du vieux Namur</p>
       <h1 id="titre">Venir rue de la Halle</h1>
-      <p class="chapeau">{adresseLigne}. La terrasse s’étend dans la ruelle piétonne, devant le store marine.</p>
+      <p class="chapeau">La terrasse s’étend dans la ruelle piétonne, devant le store marine.</p>
       <a class="bouton" href={telHref}>Réserver par téléphone <Fleche /></a>
     </div>
     <Nappe class="ouverture__photo" src={photo} alt="La terrasse du Myconos dans la ruelle piétonne, parasol et tables à nappes bleues" ratio="4 / 3" position="45% 60%" tourne={1.8} largeur={480} prioritaire />
@@ -21,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
   <section class="section section--marine" aria-labelledby="t-horaires">
     <div class="enveloppe">
-      <div class="intertitre"><Serviette couleur="ambre" /><h2 id="t-horaires">Midi et soir, sauf le mercredi</h2></div>
+      <div class="intertitre"><Serviette couleur="ambre" /><h2 id="t-horaires">Midi et soir, sauf le mercredi et le jeudi midi</h2></div>
       <table class="horaires">
         <caption class="vh">Horaires d’ouverture par jour et par service</caption>
         <thead><tr><th scope="col"><span class="vh">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
@@ -30,14 +29,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <tr>
               <th scope="row">{j.jour}</th>
               {j.ferme ? <td class="ferme" colspan="2">Fermé</td> : <>
-                <td class:list={[!j.midi && 'ferme']}>{j.midi || 'Fermé'}</td>
-                <td>{j.soir}</td>
+                <td class:list={[!j.midi && 'ferme']}>{j.midi?.replace(" – ", " à ") || "Fermé"}</td>
+                <td>{j.soir?.replace(" – ", " à ")}</td>
               </>}
             </tr>
           ))}
         </tbody>
       </table>
-      {fermeturesTexte && <p class="avis-fermeture"><Serviette couleur="blanc" />{fermeturesTexte}</p>}
+      <p class="avis-fermeture" data-fermetures={JSON.stringify(fermetures)} hidden><Serviette couleur="blanc" /><span></span></p>
     </div>
   </section>
 
@@ -65,9 +64,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <text x="40" y="60" font-family="Alegreya Sans, sans-serif" font-size="20" fill="#1b2545">Piétonnier du vieux Namur</text>
       </svg>
       <div>
-        <p class="etiquette">Accès</p>
-        <h2>Au cœur du piétonnier</h2>
-        <p class="chapeau">{adresseLigne}. La rue de la Halle est piétonne : on y arrive à pied.</p>
+        <h2>Dans le piétonnier</h2>
+        <p class="chapeau">{adresseLigne}. La rue de la Halle est piétonne, on y arrive à pied.</p>
         <p><LienExterne href={maps} class="lien">Ouvrir dans Google Maps</LienExterne></p>
         {facebook && <p><LienExterne href={facebook} class="lien">Le Myconos sur Facebook</LienExterne></p>}
       </div>
@@ -76,8 +74,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
   <section class="section" aria-labelledby="t-appel">
     <div class="enveloppe appel">
-      <h2 id="t-appel">Avant de venir, un coup d’œil à la carte</h2>
+      <h2 id="t-appel">La carte et ses prix</h2>
       <a class="bouton" href={`${base}carte/`}>Lire la carte <Fleche /></a>
     </div>
   </section>
 </Base>
+
+<script>
+  const avis = document.querySelector<HTMLElement>('[data-fermetures]');
+  if (avis) {
+    const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const t = (JSON.parse(avis.dataset.fermetures!) as [string, string][]).filter(([iso]) => iso >= jour).map(([, texte]) => texte);
+    if (t.length) {
+      const liste = t.length > 1 ? `${t.slice(0, -1).join(', ')} et ${t.at(-1)}` : `le ${t[0]}`;
+      avis.querySelector('span')!.textContent = `Fermeture de fin d’année : ${liste}.`;
+      avis.hidden = false;
+    }
+  }
+</script>

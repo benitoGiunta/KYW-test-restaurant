@@ -141,3 +141,6 @@ Ratios : 3:2, 4:3, 1:1. Un héros par page, jamais la même photo. Aucune photo 
 | O10 Pages intérieures côte à côte | écarté | remplacé par la nappe pivotée propre à chaque page |
 | O11 Une section par espace | **retenu** | terrasse et salle photographiées : accueil |
 | O12 Index de carte enrichi | **retenu** | 80 lignes, 11 familles : index collant à serviettes |
+
+## Révision 1 (blanc de nappe)
+Les blocs « nappe blanche » (fiches, menus, familles de la carte, cadres photo) utilisent `--nappe: #fffefb`, plus clair que le fond `#f5f1e8`, avec un filet marine à 24 % et une ombre légère : sur fond crème, la nappe était invisible.
