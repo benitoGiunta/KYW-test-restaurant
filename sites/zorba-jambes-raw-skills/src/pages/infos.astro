@@ -1,0 +1,109 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Faitiere from '../components/Faitiere.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { adresse, adresseLigne, telIntl, telAff, email, facebook, horaires, geo } from '../data/site';
+import salade from '../assets/photos/08-salade-feta-piment.jpg';
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=18/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Venir au Zorba : horaires, adresse et réservation à Jambes" description="Le Zorba, avenue du Bourgmestre Jean Materne 179 à Jambes. Ouvert midi et soir, fermé le mardi. Réservation par téléphone au 081 30 31 98." og="infos" page="infos">
+  <section class="plan fond-nuit" aria-labelledby="titre">
+    <div class="enveloppe plan__grille">
+      <div>
+        <h1 class="enseigne">Venir au Zorba</h1>
+        <address>{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</address>
+        <p class="plan__tel-legende etiquette">Réservations uniquement par téléphone</p>
+        <a class="plan__tel" href={`tel:${telIntl}`}>{telAff}</a>
+      </div>
+      <figure class="plan__carte" aria-label={`Plan stylisé : ${adresseLigne}`}>
+        <svg viewBox="0 0 520 420" role="img" aria-labelledby="plan-titre">
+          <title id="plan-titre">Plan stylisé de l'avenue du Bourgmestre Jean Materne et du Zorba</title>
+          <path class="plan__rue" d="M-10 300 L530 190" />
+          <circle class="plan__repere" cx="306" cy="236" r="9" />
+          <text x="40" y="330" class="plan__nom" transform="rotate(-11.5 40 330)">avenue du Bourgmestre Jean Materne</text>
+          <text x="306" y="190" text-anchor="middle" class="plan__nom plan__nom--zorba">Le Zorba · 179</text>
+        </svg>
+        <figcaption><LienExterne href={osm}>Ouvrir le plan</LienExterne></figcaption>
+      </figure>
+    </div>
+  </section>
+  <Faitiere haut="nuit" bas="creme" />
+
+  <section class="horaires fond-creme" aria-labelledby="t-horaires">
+    <div class="enveloppe">
+      <h2 id="t-horaires" class="enseigne tube">Midi et soir, sauf le mardi</h2>
+      <table class="grille">
+        <caption class="vh">Horaires d'ouverture</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((j) => (
+            <tr class:list={{ ferme: j.ferme }}>
+              <th scope="row">{j.jour}</th>
+              {j.ferme ? <td colspan="2">Fermé</td> : <><td>{j.midi}</td><td>{j.soir}</td></>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="contact fond-creme" aria-labelledby="t-contact">
+    <div class="enveloppe contact__grille">
+      <div>
+        <h2 id="t-contact" class="tube">Écrire, suivre, emporter</h2>
+        <dl class="canaux">
+          <div><dt class="etiquette">E-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+          <div><dt class="etiquette">Facebook</dt><dd><LienExterne href={facebook}>Le Zorba Jambes</LienExterne></dd></div>
+          <div><dt class="etiquette">À emporter</dt><dd>Tous les plats de la carte.</dd></div>
+          <div><dt class="etiquette">Événement</dt><dd>Le samedi soir, jusqu'à 10 personnes, menu sur demande.</dd></div>
+        </dl>
+      </div>
+      <div class="contact__img">
+        <Picture src={salade} alt="Salade composée : feta, olive, piment doux, chou et carotte râpée" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(min-width: 900px) 30vw, 90vw" loading="lazy" />
+      </div>
+    </div>
+  </section>
+  <Faitiere haut="creme" bas="nuit" sens="d" />
+
+  <section class="appel-fin fond-nuit" aria-labelledby="t-fin">
+    <div class="enveloppe">
+      <h2 id="t-fin" class="enseigne">On vous garde une table</h2>
+      <p>La réservation se fait par téléphone.</p>
+      <Reserver libelle="Appeler maintenant" />
+    </div>
+  </section>
+</Base>
+<style>
+  .plan { padding: clamp(32px, 5vw, 72px) 0 32px; }
+  .plan__grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .plan h1 { font-size: clamp(2.5rem, 1rem + 4.4vw, 5rem); line-height: 1; margin-bottom: 24px; }
+  .plan address { font-style: normal; font-size: 1.1875rem; margin-bottom: 28px; }
+  .plan__tel-legende { color: var(--neon); margin: 0 0 8px; }
+  .plan__tel { display: inline-block; font: 700 clamp(2.25rem, 1rem + 5.2vw, 6.5rem)/1 var(--f-affiche); letter-spacing: -.01em; color: #dfe6ff; text-shadow: var(--halo); text-decoration: none; white-space: nowrap; transition: color .2s, text-shadow .2s, transform .2s; }
+  .plan__tel:hover { color: #fff; transform: translateX(4px); text-shadow: 0 0 10px #8fa8ff, 0 0 30px #5078ff; }
+  .plan__carte { margin: 0; }
+  .plan__carte svg { width: 100%; height: auto; background: var(--nuit-2); }
+  .plan__rue { fill: none; stroke: rgb(244 237 227 / .35); stroke-width: 26; }
+  .plan__repere { fill: var(--geranium); }
+  .plan__nom { fill: var(--creme); font: 400 15px var(--f-texte); font-style: italic; }
+  .plan__nom--zorba { font: 700 15px var(--f-affiche); letter-spacing: .1em; fill: #dfe6ff; text-transform: uppercase; }
+  .plan__carte figcaption { margin-top: 10px; font-size: 1rem; }
+  /* Libellés du plan lisibles une fois le SVG réduit (R8). */
+  @media (max-width: 899px) { .plan__carte svg text { font-size: 23px; letter-spacing: 0; } }
+  @media (max-width: 899px) { .plan__grille { grid-template-columns: 1fr; } }
+  .horaires { padding: var(--section) 0 48px; }
+  .grille { margin-top: 36px; width: 100%; max-width: 760px; border-collapse: collapse; font-size: 1.0625rem; }
+  .grille th, .grille td { padding: 14px 16px; text-align: left; border-bottom: 1px solid rgb(26 29 38 / .2); }
+  .grille thead th { font: 700 var(--t-etiquette)/1 var(--f-affiche); letter-spacing: .16em; text-transform: uppercase; color: var(--bleu); }
+  .grille tbody th { text-transform: capitalize; font-weight: 400; }
+  .grille .ferme { background: var(--nuit); color: var(--creme); }
+  .contact { padding: 24px 0 var(--section); }
+  .contact__grille { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .canaux { margin: 28px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+  .canaux dt { color: var(--bleu); margin-bottom: 6px; }
+  .canaux dd { margin: 0; font-size: 1.0625rem; }
+  .contact__img :global(img) { aspect-ratio: 1 / 1; object-position: 50% 50%; }
+  @media (max-width: 899px) { .contact__grille, .canaux { grid-template-columns: 1fr; } }
+</style>

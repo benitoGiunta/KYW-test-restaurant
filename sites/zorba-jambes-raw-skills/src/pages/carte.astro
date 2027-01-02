@@ -1,0 +1,202 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Faitiere from '../components/Faitiere.astro';
+import Fenetre from '../components/Fenetre.astro';
+import Reserver from '../components/Reserver.astro';
+import { carte, trouve } from '../data/site';
+import braise from '../assets/photos/06-grillade-gros-plan.jpg';
+import grillades from '../assets/photos/03-assiette-grillades-orzo.jpg';
+import scampis from '../assets/photos/04-scampis-salade.jpg';
+import poisson from '../assets/photos/05-poisson-salade.jpg';
+
+const vedette = trouve('Grillades au feu de bois', 'Brochettes à la grecque');
+const mixte = trouve('Grillades au feu de bois', 'Plat mixte');
+const sig = [
+  { p: trouve('Plats', 'Scampis décortiqués en plat (9 pièces)'), img: scampis, alt: 'Scampis grillés sur salade', pos: '95% 60%' },
+  { p: trouve('Plats', 'Poisson'), img: poisson, alt: 'Filets de rouget poêlés, salade, feta et pâtes grecques', pos: '100% 55%' },
+];
+const accompagnement = carte.find((c) => c.titre === 'Plats')!.note!.split('. ')[0] + '.';
+// R15 : la note des grillades répète la famille « Suppléments » ; elle n'est pas rendue deux fois.
+const noteFamille = (c: (typeof carte)[number]) => (c.note && !c.note.startsWith('Suppléments') && c.titre !== 'Plats' ? c.note : undefined);
+const ouvertes = ['entrees-froides', 'entrees-chaudes'];
+---
+<Base titre="La carte du Zorba : mezze, grillades au feu de bois, desserts grecs" description="La carte complète du Zorba à Jambes avec ses prix : entrées froides et chaudes, plats, grillades au feu de bois, menu junior, desserts grecs, cafés et vins." og="carte" page="carte">
+  <section class="ouverture fond-nuit" aria-labelledby="titre">
+    <div class="ouverture__photo">
+      <Picture src={braise} alt="Viande grillée au feu de bois, chou rouge et carottes râpées" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1024, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="enveloppe ouverture__texte">
+      <h1 id="titre" class="enseigne">La carte</h1>
+      <p>{accompagnement}</p>
+    </div>
+  </section>
+  <Faitiere haut="nuit" bas="nappe" />
+
+  <section class="selection nappe" aria-labelledby="t-selection">
+    <div class="enveloppe">
+      <h2 id="t-selection" class="tube">Par où commencer</h2>
+      <div class="selection__grille">
+        <article class="vedette">
+          <div class="vedette__img">
+            <Picture src={grillades} alt="Assiette de grillades, brochette et côtelettes" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="(min-width: 900px) 52vw, 90vw" loading="lazy" />
+          </div>
+          <h3>{vedette.nom} <span class="prix">{vedette.prix}</span></h3>
+          <p>La spécialité de la maison, cuite au feu de bois. Pour goûter un peu de tout, le {mixte.nom.toLowerCase()} à {mixte.prix} réunit {mixte.description}.</p>
+        </article>
+        {sig.map((s) => (
+          <article class="signature">
+            <Fenetre src={s.img} alt={s.alt} position={s.pos} ratio="4 / 4.4" sizes="(min-width: 900px) 20vw, 44vw" />
+            <h3>{s.p.nom}</h3>
+            <p><span class="prix">{s.p.prix}</span> · {s.p.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Faitiere haut="nappe" bas="creme" sens="d" />
+
+  <section class="menu fond-creme" aria-labelledby="t-menu">
+    <div class="enveloppe menu__grille">
+      <nav class="index" aria-labelledby="t-menu">
+        <h2 id="t-menu" class="etiquette">Les familles</h2>
+        <ul>
+          {carte.map((c) => <li><a href={`#${c.id}`}>{c.titre} <span>{c.plats.length}</span></a></li>)}
+        </ul>
+      </nav>
+      <div class="familles">
+        <form class="filtre" role="search" hidden onsubmit="return false">
+          <label for="filtre-q">Chercher un plat</label>
+          <div class="filtre__ligne">
+            <input id="filtre-q" type="search" placeholder="feta, agneau, scampis…" autocomplete="off" />
+            <label class="filtre__vege"><input id="filtre-vege" type="checkbox" /> Végétarien seulement</label>
+          </div>
+          <p class="filtre__etat" aria-live="polite"></p>
+        </form>
+        {carte.map((c) => (
+          <details id={c.id} class="famille" open={ouvertes.includes(c.id)}>
+            <summary><h3>{c.titre}</h3><span class="famille__nb">{c.plats.length} choix</span></summary>
+            {noteFamille(c) && <p class="famille__note">{noteFamille(c)}</p>}
+            <ul class="lignes">
+              {c.plats.map((p) => (
+                <li>
+                  <span class="ligne__nom">{p.nom}{p.vegetarien && <span class="vege" title="végétarien"> · végé</span>}</span>
+                  <span class="ligne__prix">{p.prix}</span>
+                  {p.description && <span class="ligne__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Faitiere haut="creme" bas="nuit" />
+
+  <section class="appel-fin fond-nuit" aria-labelledby="t-fin">
+    <div class="enveloppe">
+      <h2 id="t-fin" class="enseigne">À table ou à emporter</h2>
+      <p>Tous les plats de la carte sont à emporter. Pour réserver une table, appelez le restaurant.</p>
+      <Reserver libelle="Appeler le Zorba" />
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  // Bureau : toutes les familles ouvertes ; mobile : fermées sauf les deux premières (hauteur < 6 000 px).
+  if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details.famille').forEach((d) => d.setAttribute('open', ''));
+  // Un lien d'index ouvre sa famille.
+  document.querySelectorAll('.index a').forEach((a) => a.addEventListener('click', () => { const d = document.querySelector(a.getAttribute('href')); if (d) d.open = true; }));
+  // R11 : filtre (amélioration progressive), par nom ou description, et végétarien.
+  (function () {
+    var f = document.querySelector('.filtre'); if (!f) return;
+    f.hidden = false;
+    var q = f.querySelector('#filtre-q'), v = f.querySelector('#filtre-vege'), etat = f.querySelector('.filtre__etat');
+    var sans = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe'); };
+    var familles = [].slice.call(document.querySelectorAll('details.famille'));
+    var ouvertes = familles.map(function (d) { return d.open; });
+    var maj = function () {
+      var t = sans(q.value.trim()), veg = v.checked, total = 0;
+      familles.forEach(function (d, i) {
+        var n = 0;
+        d.querySelectorAll('.lignes li').forEach(function (li) {
+          var ok = (!t || sans(li.textContent).indexOf(t) > -1) && (!veg || !!li.querySelector('.vege'));
+          li.hidden = !ok; if (ok) n++;
+        });
+        d.hidden = n === 0; total += n;
+        d.open = (t || veg) ? n > 0 : ouvertes[i];
+      });
+      etat.textContent = (t || veg) ? (total ? total + (total > 1 ? ' plats trouvés.' : ' plat trouvé.') : 'Aucun plat ne correspond. Essayez un autre mot.') : '';
+    };
+    q.addEventListener('input', maj); v.addEventListener('change', maj);
+  })();
+</script>
+
+<style>
+  .ouverture { position: relative; padding-bottom: 24px; }
+  .ouverture__photo :global(img) { aspect-ratio: 21 / 7; min-height: 220px; max-height: 360px; object-position: 50% 45%; }
+  .ouverture__texte { margin-top: calc(-1 * clamp(2.5rem, 5vw, 4.5rem)); position: relative; display: grid; grid-template-columns: auto 1fr; gap: 16px 48px; align-items: end; }
+  .ouverture h1 { align-self: start; font-size: clamp(3rem, 1rem + 6.4vw, 6.75rem); line-height: .95; }
+  .ouverture p { font-size: 1.0625rem; margin: 0 0 .6em; }
+  /* La phrase reste sous la photo : jamais de texte courant sur l'image. */
+  .ouverture p { align-self: start; padding-top: calc(clamp(2.5rem, 5vw, 4.5rem) + 20px); }
+  @media (max-width: 899px) { .ouverture__texte { grid-template-columns: 1fr; } .ouverture p { padding-top: 0; } }
+
+  .selection { padding: clamp(48px, 7vw, 96px) 0; }
+  .selection h2 { margin-bottom: 36px; }
+  .selection__grille { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: clamp(20px, 3vw, 40px); align-items: start; }
+  .vedette__img :global(img) { aspect-ratio: 3 / 2; object-position: 55% 55%; }
+  .vedette h3 { margin-top: 18px; }
+  .vedette h3 { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); }
+  .selection h3 { margin: 10px 0 8px; }
+  .signature h3 { font-size: 1.0625rem; letter-spacing: .04em; }
+  .selection p { font-size: 1rem; }
+  .prix { color: #fff; white-space: nowrap; }
+  .vedette h3 .prix { font-size: max(.62em, .9375rem); }
+  @media (max-width: 899px) { .selection__grille { grid-template-columns: 1fr 1fr; } .vedette { grid-column: 1 / -1; } }
+
+  .menu { padding: clamp(40px, 6vw, 96px) 0; }
+  .menu__grille { display: grid; grid-template-columns: 240px 1fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
+  .index { position: sticky; top: calc(var(--entete) + 24px); }
+  .index h2 { color: var(--bleu); margin-bottom: 14px; font-size: var(--t-etiquette); }
+  .index ul { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--bleu); }
+  .index a { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 1rem; text-decoration: none; transition: color .2s, padding-left .2s; }
+  .index a span { font-family: var(--f-affiche); font-size: 0.9375rem; color: var(--bleu); }
+  .index a:hover { color: var(--bleu); padding-left: 6px; text-decoration: underline; }
+  .famille { break-inside: avoid; padding: 8px 0 28px; }
+  .famille + .famille { border-top: 2px solid var(--encre); }
+  .famille summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0 8px; cursor: pointer; list-style: none; }
+  .famille summary::-webkit-details-marker { display: none; }
+  .famille summary h3 { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); color: var(--bleu); }
+  .famille__nb { font: 700 0.9375rem/1 var(--f-affiche); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .famille summary:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+  .famille summary::after { content: "+"; font: 700 1.75rem/1 var(--f-affiche); color: var(--bleu); align-self: center; }
+  .famille[open] summary::after { content: "\2212"; }
+  .famille__nb { margin-left: auto; }
+  .famille__note { font-style: italic; font-size: 1rem; }
+  .lignes { list-style: none; margin: 0; padding: 0; columns: 2 320px; column-gap: 48px; }
+  .lignes li[hidden] { display: none; }
+  .lignes li:not([hidden]) { break-inside: avoid; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 0; border-bottom: 1px dotted rgb(26 29 38 / .3); }
+  .ligne__nom { font-weight: 400; font-size: 1.0625rem; }
+  .ligne__prix { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 1rem; text-align: right; }
+  .ligne__desc { grid-column: 1 / -1; font-size: 0.9375rem; color: #4a4d57; }
+  .vege { font-size: 0.9375rem; color: #2f6b3a; }
+  @media (max-width: 899px) {
+    .menu__grille { grid-template-columns: minmax(0, 1fr); }
+    .index { top: var(--entete); z-index: 10; margin: 0 calc(-1 * var(--gouttiere)); padding: 10px var(--gouttiere); background: var(--creme); box-shadow: 0 6px 12px -8px rgb(0 0 0 / .3); }
+    .index h2 { display: none; }
+    .index ul { display: flex; gap: 18px; overflow-x: auto; border-left: 0; padding: 0 0 4px; scrollbar-width: thin; -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
+    .index a { white-space: nowrap; padding: 8px 0; }
+  }
+  @media (max-width: 420px) {
+    .famille summary { gap: 8px; }
+    .famille summary h3 { font-size: 1.125rem; min-width: 0; overflow-wrap: anywhere; }
+    .famille__nb { letter-spacing: .02em; }
+    .lignes li:not([hidden]) { grid-template-columns: minmax(0, 1fr) fit-content(55%); }
+    .ligne__prix { white-space: normal; }
+  }
+  @media (max-width: 340px) {
+    .famille summary h3 { font-size: 1rem; letter-spacing: 0; }
+    .famille__nb { font-size: .8125rem; letter-spacing: 0; }
+  }
+</style>

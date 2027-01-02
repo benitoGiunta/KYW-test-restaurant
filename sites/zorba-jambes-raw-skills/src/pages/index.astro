@@ -1,0 +1,120 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Faitiere from '../components/Faitiere.astro';
+import Fenetre from '../components/Fenetre.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { adresseLigne, trouve, equipe } from '../data/site';
+import facade from '../assets/photos/01-facade-soir.jpg';
+import grillades from '../assets/photos/03-assiette-grillades-orzo.jpg';
+import scampis from '../assets/photos/04-scampis-salade.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const signatures = [
+  { ...trouve('Grillades au feu de bois', 'Brochettes à la grecque'), note: 'la spécialité de la maison, au feu de bois' },
+  { ...trouve('Plats', 'Mezze'), note: 'calamars et scampis frits, tarama, tzatziki, feuille de vigne, feta' },
+  { ...trouve('Plats', 'Moussaka'), note: 'gratinée, piquante ou non' },
+  { ...trouve('Plats', 'Youvetsi agneau'), note: 'mijoté à la tomate, pâtes grecques, feta, gratiné' },
+];
+---
+<Base titre="Le Zorba, restaurant grec à Jambes depuis 1972" description="Le Zorba, maison familiale grecque de Jambes depuis 1972. Brochettes à la grecque, grillades au feu de bois, mezze et moussaka. Réservation par téléphone, plats à emporter." og="accueil" page="accueil">
+  <section class="scene fond-nuit" aria-labelledby="titre">
+    <div class="scene__photo">
+      <Picture src={facade} alt="La façade du Zorba le soir, tracée de néons bleus, terrasse sous parasols" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1400]} sizes="(min-width: 900px) 62vw, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="scene__texte">
+      <h1 id="titre" class="enseigne">Le Zorba</h1>
+      <p class="scene__depuis">Restaurant grec à Jambes depuis 1972. Sur l’avenue Materne, la maison aux néons bleus sert grillades au feu de bois, mezze et brochettes à la grecque.</p>
+      <Reserver />
+      <address class="scene__adresse">{adresseLigne}</address>
+    </div>
+  </section>
+  <Faitiere haut="nuit" bas="creme" />
+
+  <section class="signatures fond-creme" aria-labelledby="t-signatures">
+    <div class="enveloppe signatures__grille">
+      <div>
+        <h2 id="t-signatures" class="enseigne tube">À la carte</h2>
+        <ol class="signatures__liste">
+          {signatures.map((p) => (
+            <li>
+              <span class="signatures__nom">{p.nom}</span>
+              <span class="signatures__prix">{p.prix}</span>
+              <span class="signatures__note">{p.note}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="signatures__avec">Chaque plat arrive avec une salade mixte et un accompagnement au choix : pâtes grecques, frites maison ou pomme de terre au four au beurre à l'ail.</p>
+        <a class="lien-fleche" href={`${base}carte/`}>Toute la carte <Fleche /></a>
+      </div>
+      <Fenetre src={scampis} alt="Scampis grillés alignés sur l'assiette, salade et sauce" position="90% 60%" sizes="(min-width: 900px) 34vw, 86vw" />
+    </div>
+  </section>
+
+  <figure class="panorama">
+    <Picture src={grillades} alt="Assiette de grillades : côtelettes et brochette, salade, feta et pâtes grecques à la tomate" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1024, 1600, 2400]} sizes="100vw" loading="lazy" />
+    <figcaption class="enveloppe">L’assiette de grillades, avec côtelettes, brochette, feta et pâtes grecques.</figcaption>
+  </figure>
+
+  <section class="feu nappe" aria-labelledby="t-feu">
+    <div class="enveloppe feu__grille">
+      <h2 id="t-feu">Le feu de bois, sur place ou chez vous</h2>
+      <div>
+        <p>Brochettes, gigot, côtes d'agneau et merguez passent sur les braises. Tous les plats de la carte sont aussi à emporter.</p>
+        <a class="bouton bouton--trait" href={`${base}carte/#grillades-au-feu-de-bois`}><span>Voir les grillades</span> <Fleche /></a>
+      </div>
+    </div>
+  </section>
+  <Faitiere haut="nappe" bas="nuit" sens="d" />
+
+  <section class="appel-fin fond-nuit" aria-labelledby="t-fin">
+    <div class="enveloppe">
+      <h2 id="t-fin" class="enseigne">Une table à l'avenue Materne</h2>
+      <p>La famille {equipe.replace(/^Famille /, '')} vous accueille depuis 1982. <a href={`${base}maison/`}>L'histoire de la maison</a>.</p>
+      <Reserver />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .scene { position: relative; display: grid; grid-template-columns: 38fr 62fr; min-height: calc(100svh - var(--entete)); max-height: 980px; }
+  .scene__photo { grid-column: 2; grid-row: 1; position: relative; }
+  .scene__photo :global(img) { position: absolute; inset: 0; object-position: 50% 50%; }
+  .scene__texte { grid-column: 1; grid-row: 1; position: relative; z-index: 2; align-self: center; padding: 48px 0 48px var(--gouttiere); }
+  .scene h1 { font-size: clamp(3.5rem, 1rem + 7.6vw, 8rem); line-height: .92; margin: 14px -30vw 28px 0; width: max-content; max-width: 100vw; }
+  .scene__depuis { max-width: 30ch; font-size: 1.1875rem; }
+  .scene__adresse { margin-top: 24px; font-style: normal; font-size: 0.9375rem; opacity: .85; }
+  @media (max-width: 899px) {
+    .scene { grid-template-columns: minmax(0, 1fr); min-height: 0; max-height: none; }
+    .scene__photo { grid-column: 1; grid-row: 1; aspect-ratio: 4 / 3.2; }
+    .scene__photo :global(img) { object-position: 50% 50%; }
+    .scene__texte { grid-row: 2; padding: 20px var(--gouttiere) 32px; }
+    .scene__texte { min-width: 0; }
+    .scene h1 { margin: 0 0 14px; font-size: clamp(2.5rem, 13.6vw, 5rem); width: auto; max-width: 100%; }
+    .scene__depuis { font-size: 1.0625rem; }
+  }
+
+  .signatures { padding: var(--section) 0; }
+  .signatures__grille { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: end; }
+  .signatures__liste { list-style: none; margin: 36px 0 28px; padding: 0; }
+  .signatures__liste li { display: grid; grid-template-columns: 1fr auto; gap: 2px 24px; padding: 18px 0; }
+  .signatures__liste li + li { border-top: 1px dashed rgb(36 82 201 / .35); }
+  .signatures__nom { font: 700 clamp(1.25rem, .9rem + 1.4vw, 2rem)/1.15 var(--f-affiche); text-transform: uppercase; }
+  .signatures__prix { font: 700 clamp(1.125rem, .9rem + .8vw, 1.5rem)/1.2 var(--f-affiche); color: var(--bleu); align-self: start; }
+  .signatures__note { grid-column: 1 / -1; font-style: italic; font-size: 1rem; }
+  .signatures__avec { font-size: 1rem; }
+  .lien-fleche { display: inline-flex; gap: .5em; align-items: center; font: 700 0.9375rem/1 var(--f-affiche); letter-spacing: .12em; text-transform: uppercase; color: var(--bleu); padding: 8px 0; }
+  .lien-fleche:hover :global(.fleche) { transform: translateX(4px); }
+  @media (max-width: 899px) { .signatures__grille { grid-template-columns: 1fr; } }
+
+  .panorama { margin: 0; background: var(--creme); }
+  .panorama :global(img) { aspect-ratio: 21 / 9; min-height: 320px; object-position: 50% 55%; }
+  .panorama figcaption { padding: 14px 0 0; font-style: italic; font-size: 0.9375rem; }
+  .panorama { padding-bottom: 40px; }
+
+  .feu { padding: var(--section) 0; }
+  .feu__grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 96px); align-items: start; }
+  .feu h2 { font-size: var(--t-titre); }
+  @media (max-width: 899px) { .feu__grille { grid-template-columns: 1fr; } }
+</style>

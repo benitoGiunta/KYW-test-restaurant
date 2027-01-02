@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Faitiere from '../components/Faitiere.astro';
+import Fenetre from '../components/Fenetre.astro';
+import Reserver from '../components/Reserver.astro';
+import { equipe, specialites, evenement } from '../data/site';
+import salle from '../assets/photos/02-salle.jpg';
+import salade from '../assets/photos/09-salade-grecque-bol.jpg';
+const dates = [
+  { an: '1972', texte: 'La maison existe depuis 1972.' },
+  { an: '1982', texte: `Depuis 1982, la famille ${equipe.replace(/^Famille /, '')} vous accueille.` },
+  { an: 'Aujourd’hui', texte: 'Les brochettes à la grecque sont la spécialité de la maison.' },
+];
+---
+<Base titre="La maison du Zorba, tenue en famille à Jambes depuis 1982" description="Ouverte en 1972, la maison du Zorba est tenue depuis 1982 par la famille Sopa Ekrem & Fils. Sa salle et sa cuisine grecque traditionnelle au feu de bois." og="maison" page="maison">
+  <section class="ouverture fond-nuit" aria-labelledby="titre">
+    <div class="enveloppe ouverture__grille">
+      <Fenetre src={salle} alt="La salle du Zorba : nappes rouges sur nappes blanches, bar à colonnes au fond" position="45% 50%" ratio="4 / 3" sizes="(min-width: 900px) 56vw, 92vw" priorite />
+      <div class="ouverture__texte">
+        <h1 class="enseigne">Une famille, une enseigne</h1>
+        <p>Le Zorba existe depuis 1972. La famille {equipe.replace(/^Famille /, '')} vous y accueille, à Jambes, depuis 1982.</p>
+      </div>
+    </div>
+  </section>
+  <Faitiere haut="nuit" bas="creme" sens="d" />
+
+  <section class="frise fond-creme" aria-labelledby="t-frise">
+    <div class="enveloppe">
+      <h2 id="t-frise" class="enseigne tube">Trois fenêtres allumées</h2>
+      <ol class="baies">
+        {dates.map((d) => <li class="baie"><span class={d.an.length > 4 ? "baie__an baie__an--mot" : "baie__an"}>{d.an}</span><span class="baie__texte">{d.texte}</span></li>)}
+      </ol>
+    </div>
+  </section>
+  <Faitiere haut="creme" bas="nappe" />
+
+  <section class="cuisine nappe" aria-labelledby="t-cuisine">
+    <div class="enveloppe cuisine__grille">
+      <div>
+        <h2 id="t-cuisine">Une cuisine grecque de famille</h2>
+        <p>Entreprise familiale, Le Zorba sert une cuisine grecque traditionnelle et des grillades au feu de bois. Les classiques de la carte :</p>
+        <ul class="specialites">{specialites.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <Fenetre src={salade} alt="Salade grecque au bol : tomate, olives, feta, piments, pain" position="55% 60%" sizes="(min-width: 900px) 30vw, 80vw" />
+    </div>
+  </section>
+  <Faitiere haut="nappe" bas="nuit" sens="d" />
+
+  <section class="appel-fin fond-nuit" aria-labelledby="t-fin">
+    <div class="enveloppe">
+      <h2 id="t-fin" class="enseigne">Un événement à fêter</h2>
+      <p>Le samedi soir, jusqu'à 10 personnes : un menu adapté, préparé sur demande.</p>
+      <Reserver libelle="En parler au téléphone" />
+    </div>
+  </section>
+</Base>
+<style>
+  .ouverture { padding: clamp(32px, 5vw, 72px) 0 24px; }
+  .ouverture__grille { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0; align-items: center; }
+  .ouverture__texte { align-self: stretch; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; margin-left: -12%; padding: 32px 0 32px 32px; background: linear-gradient(90deg, rgb(18 26 46 / .0), var(--nuit) 30px); }
+  .ouverture h1 { font-size: clamp(2.5rem, 1rem + 4.6vw, 5.25rem); line-height: 1; margin-bottom: 20px; }
+  @media (max-width: 899px) { .ouverture__grille { grid-template-columns: 1fr; } .ouverture__texte { margin: 32px 0 0; padding: 0; background: none; } }
+  .frise { padding: var(--section) 0; }
+  .baies { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 3vw, 48px); }
+  .baie { position: relative; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px; background: var(--nuit); color: var(--creme); }
+  .baie::before { content: ""; position: absolute; inset: 10px; border: 2px solid var(--neon); filter: var(--halo-trait); pointer-events: none; }
+  .baie::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -18px; height: 14px; background: radial-gradient(circle, var(--geranium) 0 4px, transparent 4.5px) 0 50% / 16px 14px repeat-x; }
+  .baie__an { font: 700 clamp(2rem, 1rem + 2.6vw, 3.25rem)/1 var(--f-affiche); color: #dfe6ff; text-shadow: var(--halo); }
+  .baie__an--mot { font-size: clamp(1rem, 1.7vw, 1.75rem); letter-spacing: 0; text-transform: uppercase; }
+  @media (max-width: 899px) { .baie__an--mot { font-size: 1.5rem; } }
+  .baie__texte { font-size: 1.0625rem; position: relative; }
+  @media (max-width: 899px) { .baies { grid-template-columns: 1fr; gap: 40px; } .baie { aspect-ratio: auto; min-height: 200px; } }
+  .cuisine { padding: var(--section) 0; }
+  .cuisine__grille { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .cuisine h2 { margin-bottom: 24px; }
+  .specialites { margin: 0; padding: 0; list-style: none; columns: 2 220px; column-gap: 32px; }
+  .specialites li { padding: 8px 0; border-bottom: 1px solid rgb(244 237 227 / .3); break-inside: avoid; }
+  @media (max-width: 899px) { .cuisine__grille { grid-template-columns: 1fr; } }
+</style>
