@@ -49,6 +49,8 @@ Fonds : 3 au plus (tablier, broderie, nappe) ; la toile est la matière du tabli
 | **Écusson brodé** | logo clair sur toile, en en-tête et dans la scène, comme brodé sur le tablier | toutes les pages (en-tête) |
 | **Toile** | trame sergé CSS (diagonales 1 px) sur les fonds sombres | toutes les pages |
 
+Révision 1 : la Bavette garde sa silhouette marquée sur l’accueil (tablier réel) ; sur formules, maison et lieux, la variante `doux` (épaules peu échancrées) évite de mutiler les sujets photographiés sans tablier.
+
 ## Direction photo (skill design-imagery-photography, R5, R6, R7)
 Inventaire : dimensions de `photos/index.json`, vérifiées par PIL (planche `gdf-raw-planche.jpg` du scratchpad). Ratios fixés : **4:5** (portrait, bavette), **3:2** (paysage), **1:1** (poches). Traitement commun : légère désaturation chaude (`filter: saturate(.92) contrast(1.04)`), jamais de filet autour d'une photo. Affichage max = largeur source / 1,5.
 
@@ -114,3 +116,11 @@ Retenus (5)
 - O8 : aucun horaire (traiteur sur devis).
 - O10 : l'ouverture côte à côte serait la même sur toutes les pages intérieures (R2).
 - O12 : carte courte (5 formules).
+
+## Mouvement (R10, phase 2)
+Tout vit sous `html.motion` (posé par un script inline seulement sans `prefers-reduced-motion`) et dans `@media (prefers-reduced-motion: no-preference)` ; aucune boucle infinie ; courbe commune `cubic-bezier(0.22, 1, 0.36, 1)` (sortie douce), durées de 0,6 à 1,3 s pour l'entrée, 0,25 à 0,35 s pour les survols.
+- **Entrée** : le h1 monte ligne à ligne (translate + opacité, 90 ms de décalage), la photo se resserre dans la Bavette (`scale` 1,07 → 1), la surpiqûre de la Bavette se coud de haut en bas (`clip-path`), chapeau et actions suivent (0,34 et 0,46 s).
+- **Révélation liée à l'objet** : chaque Cordon se noue au défilement (`pathLength="1"`, `stroke-dashoffset` 1,05 → 0) ; poches, formules, espaces et cartons se posent en cascade (70 ms par rang). L'état caché exige la classe `io`, posée par `src/scripts/mouvement.js` : sans script, rien n'est caché.
+- **Signature** : le tablier suit le pas du serveur — au pointeur (souris seulement), la Bavette se balance autour de ses bretelles (`rotate` ±2,2°, origine en haut, variable `--bal`).
+- **Transition de page** : `@view-transition { navigation: auto }`, la Bavette d'ouverture est l'élément partagé (`view-transition-name: bavette`, 600 ms) ; l'ancienne page sort en 0,24 s avant que la nouvelle n'entre (0,2 s de retard) : pas de superposition de textes ; l'en-tête reste fixe (`view-transition-name: entete`).
+- **Survols** : boutons (fond + arrondi de poche + flèche), liens texte (style et écart du soulignement), nav (filet pointillé, fond, arrondi bas), écusson (rotation + échelle), numéro (couleur, soulignement, échelle), poches (soulèvement, fond creusé, surpiqûre orange resserrée).

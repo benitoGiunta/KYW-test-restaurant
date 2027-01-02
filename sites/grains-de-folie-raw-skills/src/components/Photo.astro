@@ -6,8 +6,12 @@ interface Props { src: ImageMetadata; alt: string; max: number; ratio?: string; 
 const { src, alt, max, ratio = '3 / 2', pos = '50% 50%', prioritaire = false, class: cls = '', sizes } = Astro.props;
 const meta = (src as any).clone ?? src;
 const larg = [480, 768, 1024, 1400, 2000].filter((w) => w < meta.width).concat(meta.width);
+// Recadrage « cover » : une photo plus large que son cadre est affichée plus large que lui ; `sizes` le déclare (R5).
+const [rl, rh] = ratio.split('/').map(Number);
+const f = Math.max(1, meta.width / meta.height / (rl / rh));
+const tailles = (sizes ?? `(max-width: ${max}px) 100vw, ${max}px`).replace(/([\d.]+)(px|vw)(?=\s*(,|$))/g, (_, n, u) => `${Math.ceil(Number(n) * f)}${u}`);
 ---
 <figure class:list={['photo', cls]} style={`--ratio:${ratio};--pos:${pos};--max:${max}px`}>
-  <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" quality={72} widths={larg} sizes={sizes ?? `(max-width: ${max}px) 100vw, ${max}px`} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" quality={72} widths={larg} sizes={tailles} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" />
   <slot />
 </figure>

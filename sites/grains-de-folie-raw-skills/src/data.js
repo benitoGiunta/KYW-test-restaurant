@@ -14,16 +14,17 @@ export const reseaux = [
 ];
 export const zone = ['Belgique', 'France', 'Luxembourg'];
 export const formules = [
-  { id: 'buffet', nom: 'Buffet chaud et froid', texte: 'Buffets chauds ou froids thématiques, street food, buffet personnalisé.' },
-  { id: 'diner', nom: 'Dîner assis', texte: 'Menu sur mesure en plusieurs services, servi à table.' },
-  { id: 'walking', nom: 'Walking dinner', texte: 'Cocktail dînatoire : buffets et bouchées servies.' },
-  { id: 'garden', nom: 'Garden party', texte: 'La réception se tient dehors, tables dressées au jardin.' },
-  { id: 'truck', nom: 'Food truck', texte: 'La cuisine se sert au comptoir du camion.' },
+  { id: 'buffet', nom: 'Buffet chaud et froid', texte: 'Buffets chauds ou froids thématiques, street food, buffet personnalisé.', court: 'Chaud ou froid, par thème.' },
+  { id: 'diner', nom: 'Dîner assis', texte: 'Menu sur mesure en plusieurs services, servi à table.', court: 'Plusieurs services à table.' },
+  { id: 'walking', nom: 'Walking dinner', texte: 'Cocktail dînatoire : buffets et bouchées servies.', court: 'Le cocktail qui fait repas.' },
+  { id: 'garden', nom: 'Garden party', texte: 'Barbecue, cochon à la broche ou paella géante, dans un cadre champêtre.', court: 'Barbecue, broche ou paella.' },
+  { id: 'truck', nom: 'Food truck', texte: 'Cuisine du monde, plancha, burgers gourmets et options végétariennes.', court: 'Plancha, burgers, cuisine du monde.' },
 ];
 export const valeurs = [
-  { titre: 'Des produits locaux de qualité', texte: 'Le choix des produits commence près de chez nous.' },
-  { titre: 'Sur mesure', texte: 'Chaque formule se compose pour votre événement.' },
-  { titre: 'Selon votre budget', texte: 'La proposition s’ajuste à l’enveloppe prévue.' },
+  { titre: 'Des produits locaux de qualité', texte: 'Une priorité de la maison, du buffet au food truck.' },
+  { titre: 'Sur mesure', texte: 'Le menu suit votre nombre d’invités et votre lieu.' },
+  { titre: 'Selon votre budget', texte: 'L’équipe construit sa proposition à partir de l’enveloppe que vous annoncez.' },
+  { titre: 'Personnel et matériel', texte: 'Personnel qualifié à votre disposition et location de matériel.' },
 ];
 export const salles = [
   ['Domaine de Béronsart', 'Gesves'], ['Château Lavaux Sainte-Anne', 'Rochefort'], ['La Bourse de Bruxelles', ''],
