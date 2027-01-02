@@ -7,7 +7,7 @@ const cartes = [
   ['accueil', 'Couscous et grillades à Namur', ['Brochette', 'Côte', 'Merguez', 'Méchoui', 'Kefta', 'Poulet']],
   ['carte', 'La carte, 59 plats', ['Couscous', 'Tajines', 'Grillades', 'Entrées', 'Desserts']],
   ['avis', 'Ce qu’en disent les clients', ['Takeaway 5/5', 'Google 4/5', 'Tripadvisor 3,8/5']],
-  ['infos', 'Avenue des Combattants 17-18', ['Horaires', 'Téléphone', 'Commande']],
+  ['infos', 'Avenue des Combattants 17-18', ['Adresse', 'Téléphone', 'Commande']],
 ];
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

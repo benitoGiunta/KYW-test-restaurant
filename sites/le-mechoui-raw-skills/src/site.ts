@@ -44,16 +44,10 @@ export const carte: Rubrique[] = d.carte.map((c: any) => ({
   note: c.note ? fr(c.note.replace(/^Garniture:\s*/i, 'Garniture : ')) : null,
   plats: c.plats.map((p: any) => ({ nom: c.categorie === 'Boissons' ? boisson(p.nom) : fr(p.nom), prix: p.prix, pieces: pieces(p.description) })),
 }));
-export const nbPlats = carte.reduce((s, r) => s + r.plats.length, 0);
 export const plat = (n: string) => carte.flatMap((r) => r.plats).find((p) => p.nom === n)!;
 
-// Horaires : mêmes jours, services différents → tableau sur la page infos, une ligne dans le pied (R15).
-export const jours = Object.entries(d.horaires as Record<string, string>).map(([jour, v]) => {
-  const brut = v.replace(/\s*\(.*?\)\s*/g, '').trim();
-  const services = brut === 'fermé' ? [] : brut.split(/\s*,\s*/).map((s) => s.replace(/(\d\d):(\d\d)-(\d\d):(\d\d)/, (_, a, b, c, e) => `${+a} h${b === '00' ? '' : ' ' + b} à ${+c} h${e === '00' ? '' : ' ' + e}`));
-  return { jour: jour.charAt(0).toUpperCase() + jour.slice(1), midi: services.find((s) => /^1[01] h/.test(s)) ?? null, soir: services.find((s) => /^1[89] h/.test(s)) ?? null, ferme: services.length === 0 };
-});
-export const horairesLigne = 'Fermé le mardi · midi et soir les autres jours, le mercredi soir seulement · horaires indicatifs';
+// Horaires : les sources se contredisent (dossier.md), aucun n’est affiché ; on invite à appeler.
+export const horairesLigne = 'Appelez le restaurant pour connaître les heures d’ouverture.';
 
 export const avis = {
   plateformes: [
@@ -69,8 +63,6 @@ export const avis = {
 };
 export const note = (n: number) => n.toLocaleString('fr-BE', { minimumFractionDigits: n % 1 ? 1 : 0 });
 
-const SEMAINE: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
-
 export const jsonld = (site: URL) => ({
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
@@ -81,12 +73,4 @@ export const jsonld = (site: URL) => ({
   address: { '@type': 'PostalAddress', streetAddress: `${d.adresse.rue} ${d.adresse.numero}`, postalCode: d.adresse.cp, addressLocality: d.adresse.commune, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: d.geo.lat, longitude: d.geo.lon },
   hasMenu: new URL(base + 'carte/', site).href,
-  openingHoursSpecification: Object.entries(d.horaires as Record<string, string>).flatMap(([jour, v]) =>
-    [...v.matchAll(/(\d\d:\d\d)-(\d\d:\d\d)/g)].map(([, opens, closes]) => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: `https://schema.org/${SEMAINE[jour]}`,
-      opens,
-      closes,
-      description: 'Horaires indicatifs : un appel confirme l’ouverture du jour.',
-    }))),
 });
