@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import stand from '../assets/photos/13-traiteur-stand.webp';
+import Blason from '../components/Blason.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { adresses, commande, email, maps } from '../data.js';
+const [grez, namur] = adresses;
+const cell = (v) => v ?? 'fermé';
+---
+<Base titre="Adresses et horaires · Gecko Thai Kitchen" description="Gecko Thai Kitchen à Grez-Doiceau (chaussée de Wavre 331) et à Namur (rue de la Halle 1) : horaires, téléphone, commande en ligne." og="infos" page="infos">
+  <section class="enveloppe ouverture" style="grid-template-columns:1fr">
+    <div>
+      <h1>Adresses et horaires</h1>
+    </div>
+  </section>
+
+  <section class="enveloppe horaires-duo" aria-label="Horaires">
+    {adresses.map((a) => (
+      <article class="carre" id={a.id} data-tampon>
+        <Blason ville={a.id} />
+        <h2>{a.ville}</h2>
+        <p>{a.rue}, {a.cp}<br />{a.repere}</p>
+        <table class="horaires">
+          <caption class="sr">Horaires de Gecko {a.ville}</caption>
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {a.horaires.map((h) => (
+              <tr class:list={{ ferme: !h.midi && !h.soir }}>
+                <th scope="row">{h.jour}</th>
+                {!h.midi && !h.soir ? <td colspan="2">fermé</td> : <><td>{cell(h.midi)}</td><td>{cell(h.soir)}</td></>}
+              </tr>
+            ))}
+            <tr class:list={{ ferme: a.feries === 'fermé' }}>
+              <th scope="row" class="feries">Jours fériés</th>
+              <td colspan="2">{a.feries}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="itineraire"><LienExterne href={maps(a.geo)} class="lien">Itinéraire vers {a.ville}</LienExterne></p>
+      </article>
+    ))}
+  </section>
+
+  <section class="section enveloppe commander" aria-labelledby="t-commander" >
+    <div>
+      <h2 id="t-commander">Commander à <span style="white-space:nowrap">Grez-Doiceau</span></h2>
+      <a class="numero-geant" href={grez.telHref}>{grez.tel}</a>
+      <LienExterne href={commande} class="bouton">Commander en ligne, retrait à l'heure choisie</LienExterne>
+    </div>
+    <div>
+      <h2 style="font-size:2.5rem;margin-bottom:0.75rem">À Namur</h2>
+      <p>Par téléphone ou sur place : <a class="lien" href={namur.telHref}>{namur.tel}</a></p>
+      <p>Par e-mail : <a class="lien" href={`mailto:${email}`}>{email}</a></p>
+    </div>
+  </section>
+
+  <section class="section enveloppe traiteur" id="traiteur" aria-labelledby="t-traiteur">
+    <div>
+      <h2 id="t-traiteur">Service traiteur</h2>
+      <p>Repas festifs sur mesure à Namur et en Brabant wallon (Wavre, Grez-Doiceau).</p>
+      <p>Écrivez à <a class="lien" href={`mailto:${email}`}>{email}</a> ou appelez Grez-Doiceau (<a class="lien" href={grez.telHref}>{grez.tel}</a>) ou Namur (<a class="lien" href={namur.telHref}>{namur.tel}</a>).</p>
+    </div>
+    <Photo src={stand} alt="Le stand traiteur du Gecko" ratio="3 / 2" pos="50% 50%" max={480} />
+  </section>
+</Base>
