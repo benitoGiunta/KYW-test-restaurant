@@ -1,4 +1,4 @@
-# ETAT recherche-client diabolo-events (18/12/2026)
-Fait : capture site (+ /entreprises/), carte, 3 photos + logo, donnees.json, dossier.md.
-Reste : avis, GPS, lien juridique Diabolo Events / La Piste, photos supplémentaires.
-Pièges : domaine redirige vers lapiste-bistro.be ; lieu Mettet, pas Namur ; site déjà abouti.
+# ETAT recherche-client diabolo-events (02/01/2027)
+Fait : capture site (+ /entreprises/), carte, horaires de saison, 3 photos + 2 logos, donnees.json, dossier.md, BCE (lien Diabolo Events / La Piste), GPS, note Google via Rankeat.
+Reste (non bloquant) : extraits d'avis textuels, horaires hors saison à confirmer, photos supplémentaires (placeholders).
+Pièges : domaine redirige vers lapiste-bistro.be ; lieu Mettet, pas Namur ; site actuel déjà abouti.
