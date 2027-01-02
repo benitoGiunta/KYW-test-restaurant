@@ -78,7 +78,7 @@ Classement (netteté, objet entier, couleur) : 11 dim sum > 01 pad thai > 08 qua
 | 14-souffl-mango-coco | 404 |
 | 02, 03, 04, 05, 10 | carte : signatures de leurs étages |
 | 07, 18 | carte : étage cocktails (petit format, sujet isolé sur fond nuit) |
-Aucune photo de salle ou de façade : l'accueil montre le produit (R6) ; la page infos compense par un plan stylisé (R16). R7 sans objet (photos de plats présentes).
+Aucune photo de salle ou de façade : l'accueil montre le produit (R6) ; la page infos donne adresse et liens d’itinéraire (aucun plan dessiné : révision 1, tracé sans source). R7 sans objet (photos de plats présentes).
 
 ## Do's and Don'ts (R1 à R22)
 - R1 Do : cerclage, couvercle, hublot, étage, pince sur chaque page. Don't : objet réduit à une photo.
@@ -125,3 +125,8 @@ Aucune photo de salle ou de façade : l'accueil montre le produit (R6) ; la page
 - Durées : survols 200 ms, pression `scale(0.97)` 160 ms, ouverture d'étage 260 ms ; seuls le couvercle (900 ms) et la vapeur (1,8 s, une fois) dépassent 300 ms, parce qu'ils racontent l'objet.
 - Chorégraphie : un meneur (le couvercle qui se lève), le dôme du titre monte en même temps, ses lignes suivent à 60 ms d'écart ; listes révélées avec 60 ms d'écart, 4 crans au plus.
 - Sans JS ou en reduced motion : aucun calque de couvercle, aucun état caché, pas de transition de page ; le filtre n'apparaît qu'avec JS (les `details` restent utilisables).
+
+## Révision 1 (02/01/2027)
+- En-tête mobile (< 52rem) sur un seul rang : nom, Réserver, menu `<details>` (64 px au lieu de 112).
+- Plan SVG retiré (rues inventées) ; bandeau O4 « chiffres » remplacé par le seul lunch ; chiffres géants carte / infos / maison retirés.
+- Libellés directs : la métaphore du panier reste graphique (au plus un titre).

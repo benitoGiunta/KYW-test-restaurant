@@ -1,4 +1,4 @@
-# ETAT · sabai-sabai-raw-skills · fin de phase 2 (construction-2, 02/01/2027)
+# ETAT · sabai-sabai-raw-skills · fin de phase 3 (construction-3, 02/01/2027)
 
 ## Fait
 - Direction : `DIRECTION.md` (audit observations / hypothèses, 3 directions sur objets réels, critères écrits). Objet directeur : **panier vapeur en bambou du chef Wong** (`photos/11-assortiment-dim-sum.webp`).
@@ -22,9 +22,11 @@
 - DESIGN.md : section R10 réécrite + « Mouvement (phase 2) » ; front matter corrigé : `npx @google/design.md lint` → 0 erreur, 0 avertissement.
 - Build + `verifier-livraison.mjs` : OK (R19/R21).
 
-## Reste (phase 3)
-- CONTROLE.md (R1 à R22 + relecture R20 sur les captures de l'agent « captures ») ; relecture orthographique automatique (R15).
-- R3 : mesure DOM du vide du premier écran 1440×900 (à l'œil : scène pleine, hublot qui touche le bord droit avec son anneau visible).
+## Phase 3 (construction-3, 02/01/2027) : faite
+CONTROLE.md et RAPPORT.md écrits, six corrections (voir CONTROLE.md), build et verifier-livraison OK.
+
+## Reste (facultatif, relevé en phase 2)
+- R3 : mesure DOM du vide du premier écran (jugé à l'oeil seulement).
 - Skills non téléchargées : Refero, web-typography, Modern Web Guidance (optionnelles à ce stade).
 - Pistes : surligner aussi la description quand le mot cherché n'est que dans la description (« scampi ») ; styler le bouton d'effacement natif du champ de recherche (bleu Chromium).
 

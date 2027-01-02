@@ -5,7 +5,8 @@ const propre = (s = '') =>
   String(s)
     .replace(/\boeuf/g, 'œuf')
     .replace(/\s+,/g, ',')
-    .replace(/:\s*/g, ' : ')
+    .replace(/(\d{1,2})\s*:\s*00\s*-\s*(\d{1,2})\s*:\s*(\d\d)/g, (_, a, b, m) => `de ${a}\u00a0h à ${b}\u00a0h${m === '00' ? '' : `\u00a0${m}`}`)
+    .replace(/(?<!\d)\s*:\s*|\s*:\s*(?!\d)/g, ' : ')
     .replace(/\s{2,}/g, ' ')
     .replace(/'/g, '’')
     .trim();
@@ -25,7 +26,7 @@ export const email = d.email;
 export const reservation = d.reservation.url;
 export const carteEnLigne = 'https://menu.thai.cafe/fr/forest';
 export const reseaux = { instagram: d.reseaux.instagram, facebook: d.reseaux.facebook, tiktok: d.reseaux.tiktok };
-export const presse = d.presse;
+export const presse = d.presse.map((p) => ({ ...p, titre: p.titre.replace(/'/g, '’') }));
 
 // Horaires : identiques tous les jours → une phrase (R15).
 const h = Object.values(d.horaires);
@@ -62,10 +63,10 @@ const trouve = (famille, n) => {
 
 // Signatures de l'accueil (R13) : plats réels avec prix réels.
 export const signatures = [
-  { ...trouve('Woks', 'Pad Thai'), photo: '01-pad-thai', note: 'Le plat que la carte dit préféré des Belges' },
-  { ...trouve('À la Vapeur', 'Assortiment Dim Sum Wong'), photo: '11-assortiment-dim-sum', note: 'Les dim sum signés du chef Wong' },
-  { ...trouve('Currys', 'Curry Découverte'), photo: '06-panang', note: 'Les quatre currys de la maison, à partager' },
-  { ...trouve('Croustillantes', 'Popia Koong'), photo: '15-popia-koong', note: 'Une signature d’Yves Mattagne' },
+  { ...trouve('Woks', 'Pad Thai'), photo: '01-pad-thai' },
+  { ...trouve('À la Vapeur', 'Assortiment Dim Sum Wong'), photo: '11-assortiment-dim-sum' },
+  { ...trouve('Currys', 'Curry Découverte'), photo: '06-panang' },
+  { ...trouve('Croustillantes', 'Popia Koong'), photo: '15-popia-koong' },
 ];
 
 // Sélection illustrée de la carte (niveau 2 : signatures avec photo).

@@ -12,7 +12,7 @@ function revelations() {
     return;
   }
   // Décalage de 60 ms entre voisins d'une même liste (chorégraphie courte, 240 ms au plus).
-  document.querySelectorAll('.etages-chef__liste, .selection__grille, .chiffres__liste').forEach((liste) => {
+  document.querySelectorAll('.etages-chef__liste, .selection__grille').forEach((liste) => {
     [...liste.children].forEach((li, i) => li.style.setProperty('--delai', `${Math.min(i, 4) * 60}ms`));
   });
   const io = new IntersectionObserver((entrees) => {
@@ -46,7 +46,7 @@ function carte() {
   const majBouton = () => {
     const visibles = etages.filter((d) => !d.classList.contains('est-filtre'));
     const tousOuverts = visibles.length && visibles.every((d) => d.open);
-    bouton.textContent = tousOuverts ? 'Refermer les paniers' : 'Soulever tous les couvercles';
+    bouton.textContent = tousOuverts ? 'Tout fermer' : 'Tout ouvrir';
     bouton.setAttribute('aria-pressed', String(tousOuverts));
   };
   const surligne = (l, q) => {
@@ -77,7 +77,7 @@ function carte() {
       if (lien) lien.parentElement.hidden = g.classList.contains('est-filtre');
     }
     if (!q && ouvertsAvant) { etages.forEach((d) => { d.open = ouvertsAvant.includes(d); }); ouvertsAvant = null; }
-    etat.textContent = q ? (n ? `${n} plat${n > 1 ? 's' : ''} sous les couvercles soulevés.` : 'Aucun plat ne correspond : essayez « scampi », « curry » ou « veggie ».') : '';
+    etat.textContent = q ? (n ? `${n} plat${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}.` : 'Aucun plat ne correspond : essayez « scampi », « curry » ou « veggie ».') : '';
     majBouton();
   };
   champ.addEventListener('input', applique);
