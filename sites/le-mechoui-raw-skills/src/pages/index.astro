@@ -7,7 +7,7 @@ import Braise from '../components/Braise.astro';
 import Commander from '../components/Commander.astro';
 import Pique from '../components/Pique.astro';
 import grillades from '../assets/photos/grillades.jpg';
-import { plat, prix, u, nbPlats, avis } from '../site';
+import { plat, prix, u, nbPlats, avis, carte } from '../site';
 const mixed = plat('Mixed grill');
 const etal = [
   ['Couscous', 'Couscous royal'],
@@ -15,7 +15,7 @@ const etal = [
   ['Grillade', 'T-bone steak'],
   ['Entrée', 'Doigts de la mariée'],
   ['Dessert', 'Baklawa'],
-].map(([r, n]) => ({ r, ...plat(n) }));
+].map(([r, n]) => ({ r, id: carte.find((c) => c.plats.some((x) => x.nom === n))!.id, ...plat(n) }));
 const citation = avis.extraits.find((e) => e.auteur === 'Rouyr')!;
 ---
 <Base titre="Le Méchoui · couscous, tajines et grillades à Namur" description="Restaurant marocain 100 % halal avenue des Combattants à Namur : couscous, tajines et grillades, à commander en ligne." og="accueil" page="accueil">
@@ -35,7 +35,7 @@ const citation = avis.extraits.find((e) => e.auteur === 'Rouyr')!;
     <Enseigne etiquette="À la carte" id="titre-etal">Du grill au tajine, cinq pièces maîtresses</Enseigne>
     <ol class="etal__liste">
       {etal.map((p) => (
-        <li class="etal__ligne"><span class="etal__rubrique">{p.r}</span><span class="etal__nom">{p.nom}</span><span class="etal__prix">{prix(p.prix)}</span></li>
+        <li class="etal__ligne"><a class="etal__lien" href={u(`carte/#${p.id}`)}><span class="etal__rubrique">{p.r}</span><span class="etal__nom">{p.nom}</span><span class="etal__prix">{prix(p.prix)}</span></a></li>
       ))}
     </ol>
     <p class="etal__suite"><a class="lien lien--fort" href={u('carte/')}>Les {nbPlats} plats de la carte <Pique /></a></p>

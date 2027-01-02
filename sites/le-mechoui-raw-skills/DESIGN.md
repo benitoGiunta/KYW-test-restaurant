@@ -72,7 +72,7 @@ Ratios : 1600/360 (bureau), 2,3/1 (mobile, object-position 20 % 50 %).
 - R6/R7 Do : produit montré par la carte typographique (pas de photo du lieu). Don't : icône agrandie en héros.
 - R8 Do : deux voix, 5 niveaux, prix jamais plus grand que le plat. Don't : deux sans-serif.
 - R9 Do : 3 fonds, 1 accent, grain, coupe oblique de la section semoule. Don't : filets systématiques entre sections.
-- R10 Do (phase 2) : entrée, révélation de la broche, interaction signature, transition de page. Survols déjà sur 2 propriétés.
+- R10 Do : entrée CSS (étiquette, filet qui s'allonge avec sa pique, titre, pièces enfilées de la gauche, action ; < 1,1 s) ; révélation au défilement des filets, broches, jauges, plan et étal (`public/mouvement.js`, classe posée sous le pli seulement) ; signature « enfiler » sur l'étal (la braise court le long du filet jusqu'au prix, la rubrique devient une pièce) ; transition de page (`@view-transition`, titre et filet partagés, 560 ms, sortie 160 ms / entrée après 260 ms). Survols sur 2 propriétés au moins (90 liens mesurés). Don't : boucle infinie, `ease-in`, mouvement sous reduced motion.
 - R11 Do : 59 lignes = grille régulière de rubriques + index collant, 3 niveaux (vedette, signatures, reste). Don't : column-count.
 - R12 Do : les 59 prix sur leur ligne (vérifié : 0 absent).
 - R13 Do : 5 plats nommés avec prix sur l'accueil (étal) + mixed grill sur la broche.
@@ -85,6 +85,11 @@ Ratios : 1600/360 (bureau), 2,3/1 (mobile, object-position 20 % 50 %).
 - R20 Do (phase 3) : relecture visuelle composant par composant.
 - R21 Do : aucune flèche Unicode, icône Pique en SVG.
 - R22 Do : pas de largeur JS, débordements traités sur conteneur (index de carte).
+
+## Mouvement (Emil Kowalski : emil-design-eng, choreograph)
+- Courbes : `--ease-out` cubic-bezier(0.23, 1, 0.32, 1) pour les entrées, `--ease-in-out` cubic-bezier(0.77, 0, 0.175, 1) pour le déplacement partagé ; survols en `ease` 200-300 ms.
+- Chorégraphie : une entrée par conteneur, décalage non uniforme (distance des pièces croissante avec leur rang), photo immobile (LCP).
+- Allongements par `@property --trace` (pourcentage) : la pique suit la pointe du filet et de la jauge, sans `scale` déformant.
 
 ## Outils raw-skills
 Retenus (4) :
