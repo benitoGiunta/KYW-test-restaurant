@@ -4,23 +4,23 @@ import Base from '../layouts/Base.astro';
 import Inscrire from '../components/Inscrire.astro';
 import Coulee from '../components/Coulee.astro';
 import Fleche from '../components/Fleche.astro';
+import Entreprises from '../components/Entreprises.astro';
 import meule from '../assets/photos/02-raclette-table-charcuteries.webp';
 import tablee from '../assets/photos/03-table-trinquer-vue-dessus.webp';
-import { chicanes, carte, formules, etatSaison, saison, reservation } from '../data.js';
+import { chicanes, carte, formules, etatSaison, saison, reservation, accroche } from '../data.js';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const commun = carte.find((c) => c.commun)?.commun;
 const ecuries = formules.filter((f) => !f.option);
 const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
 ---
-<Base titre="La Piste Mettet · Le Grand Prix de la Raclette au circuit de Mettet" description="Raclette à volonté en écurie, au 2e étage de la tour du circuit de Mettet. Formules par pilote, carte de brasserie, du jeudi au dimanche dès 18 h." page="accueil">
+<Base titre="La Piste Mettet · Le Grand Prix de la Raclette au circuit de Mettet" description="Raclette en écurie au circuit de Mettet, à volonté dans les formules écurie dès 4 pilotes. Formules par pilote, carte de brasserie, du jeudi au dimanche dès 18 h." page="accueil">
   <section class="depart fond-encre" aria-labelledby="h1">
     <div class="depart-photo meule">
       <Picture src={meule} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(max-width: 860px) 100vw, 56vw" alt="Une demi-meule de raclette fond sous la résistance, au-dessus d'une table garnie de charcuteries, de verres et d'une bouteille." loading="eager" fetchpriority="high" />
     </div>
     <div class="cadre depart-texte">
-      <p class="sur-titre">Le Grand Prix de la Raclette · restaurant éphémère</p>
       <h1 id="h1">La raclette <span>en écurie,</span> <em>au circuit de Mettet</em></h1>
-      <p class="depart-chapeau">Au 2e étage de la tour du circuit, chaque table court en écurie : fromage à volonté, charcuteries, grenailles.</p>
+      <p class="depart-chapeau"><strong class="accroche">{accroche}</strong> Le Grand Prix de la Raclette est un restaurant éphémère au 2e étage de la tour du circuit. Le fromage est à volonté dans les formules écurie, dès 4 pilotes.</p>
       <div class="depart-action">
         <Inscrire />
         <p class="depart-saison">{etatSaison === 'apres' ? 'La saison est terminée : rendez-vous l’hiver prochain.' : <>Du jeudi au dimanche dès 18&nbsp;h<br />du {saison.debutTxt} au {saison.finTxt}</>}</p>
@@ -31,7 +31,6 @@ const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
 
   <section class="chicanes fond-creme" aria-labelledby="t-chicanes">
     <div class="cadre">
-      <p class="sur-titre">Virage 2 · l’épreuve reine</p>
       <h2 id="t-chicanes" class="titre-section">Trois fromages, <br />trois chicanes</h2>
       <ol class="chicanes-liste">
         {chicanes.map((c, i) => (
@@ -53,9 +52,8 @@ const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
   <section class="grille-accueil fond-encre" aria-labelledby="t-grille">
     <div class="cadre grille-accueil-cadre">
       <div>
-        <p class="sur-titre">Formules écurie</p>
         <h2 id="t-grille" class="titre-section">La grille <br />de départ</h2>
-        <p class="chapeau">Raclette à volonté pour toute la tablée, au prix par pilote.</p>
+        <p class="chapeau">Dans les formules écurie, dès 4 pilotes, la raclette est à volonté pour toute la tablée. Les prix s’entendent par pilote.</p>
         <a class="btn btn-trait" href={`${base}carte/#formules`}><span>Le détail des formules</span><Fleche /></a>
       </div>
       <ol class="grille">
@@ -78,10 +76,11 @@ const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
   <section class="arrivee fond-fromage" aria-labelledby="t-arrivee">
     <div class="cadre arrivee-cadre">
       <h2 id="t-arrivee">Baptisez votre écurie</h2>
-      <p>De 2 à 20 pilotes par table, inscription en ligne. Pour une entreprise, un devis sur demande en ligne.</p>
+      <p>De 2 à 20 pilotes par table, inscription en ligne.</p>
       <Inscrire />
     </div>
   </section>
+  <Entreprises />
 </Base>
 
 <style>
@@ -95,6 +94,7 @@ const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
   .depart h1 span { color: var(--fromage); }
   .depart h1 em { display: block; font: italic 400 clamp(2rem, 4.2vw, 3.75rem)/1.05 var(--lecture); text-transform: none; margin-top: 18px; }
   .depart-chapeau { font-size: var(--t-inter); max-width: 34ch; margin-top: 24px; }
+  .depart-chapeau .accroche { display: block; font: 800 1.5rem/1.1 var(--affiche); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
   .depart-action { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
   .depart-saison { margin: 0; font: 800 1.125rem/1.2 var(--affiche); letter-spacing: .06em; text-transform: uppercase; color: var(--fromage); }
   @media (max-width: 860px) {
@@ -104,7 +104,6 @@ const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
     .depart-photo::after { background: linear-gradient(0deg, rgb(30 22 18 / .9) 0%, rgb(30 22 18 / 0) 34%); }
     .depart h1 em { font-size: 1.75rem; margin-top: 12px; }
     .depart-chapeau { font-size: var(--t-corps); margin-top: 16px; }
-    .depart .sur-titre { margin-bottom: 12px; }
     .depart-texte { margin-top: -20px; padding-block: 0 40px; }
     .depart h1 { font-size: clamp(3.6rem, 16.5vw, 5.5rem); }
   }

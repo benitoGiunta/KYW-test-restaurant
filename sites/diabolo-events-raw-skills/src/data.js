@@ -21,7 +21,10 @@ export const geo = d.geo;
 export const reservation = { url: d.reservation.url, pilotes: '2 à 20 pilotes' };
 export const instagram = d.reseaux.instagram;
 export const instagramNom = '@lapiste.brasserie';
-export const avis = d.avis.google;
+export const reglement = d.reglement;
+export const supplements = d.supplements;
+export const mentions = d.mentions;
+export const entreprises = d.entreprises;
 
 // Saison (R14) : l'état affiché dépend de la date de build.
 export const saison = { debut: new Date('2026-11-19'), fin: new Date('2027-02-07T23:59:59'), debutTxt: '19 novembre 2026', finTxt: '7 février 2027' };
@@ -62,7 +65,7 @@ export const chicanes = carte.find((c) => c.genre === 'raclettes').plats.map((p)
   fromage: p.nom.split('–')[1]?.trim() ?? p.nom,
 }));
 
-export const formules = d.menus.map((m, i) => {
+const formulesSource = d.menus.map((m, i) => {
   const mm = m.prix.match(/^([\d,]+) € \/ pilote \((.*)\)$/);
   return {
     nom: m.nom,
@@ -74,6 +77,9 @@ export const formules = d.menus.map((m, i) => {
     option: !mm,
   };
 });
+
+// Ordre du client : Pole position (Le Podium), P2, P3, puis l’option.
+export const formules = [...formulesSource.filter((f) => !f.option).reverse(), ...formulesSource.filter((f) => f.option)];
 
 export const specialites = d.specialites;
 export const valeurs = d.valeurs.map((v) => {

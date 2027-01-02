@@ -4,12 +4,11 @@ import Base from '../../layouts/Base.astro';
 import Inscrire from '../../components/Inscrire.astro';
 import Coulee from '../../components/Coulee.astro';
 import photoMeule from '../../assets/photos/01-raclette-table-vertical.webp';
-import { carte, formules } from '../../data.js';
+import { carte, formules, supplements, mentions } from '../../data.js';
 ---
 <Base titre="La carte · La Piste Mettet, raclette et brasserie au circuit" description="Formules écurie à 44, 65 et 95 € par pilote, raclettes Jura, Morbier et fumé, viandes, carte enfants et desserts." page="carte" og="carte">
   <section class="carte-ouverture fond-creme" aria-labelledby="h1">
     <div class="cadre">
-      <p class="sur-titre">Programme officiel de la soirée</p>
       <h1 id="h1">La carte, <span>virage par virage</span></h1>
     </div>
   </section>
@@ -23,8 +22,8 @@ import { carte, formules } from '../../data.js';
 
   <section id="formules" class="formules fond-encre" aria-labelledby="t-formules">
     <div class="cadre">
-      <p class="sur-titre">Dès 4 pilotes · raclette à volonté</p>
       <h2 id="t-formules" class="titre-section">Les formules écurie</h2>
+      <p class="chapeau formules-chapeau">Dès 4 pilotes, avec la raclette à volonté.</p>
       <ol class="grille formules-grille">
         {formules.map((f, i) => (
           <li class="case">
@@ -69,6 +68,13 @@ import { carte, formules } from '../../data.js';
     ))}
   </div>
 
+  <aside class="notes fond-creme" aria-label="Suppléments et mentions">
+    <div class="cadre">
+      <p class="notes-rab"><strong>Arrêt au stand</strong> (prix {supplements.unite}) : {supplements.liste.map((s) => `${s.nom.toLowerCase()} ${s.prix.replace(' ', '\u00a0')}`).join(' · ')}.</p>
+      <p>{mentions.allergenes} {mentions.prix}</p>
+    </div>
+  </aside>
+
   <div class="damier" aria-hidden="true"></div>
   <section class="arrivee fond-fromage" aria-labelledby="t-arrivee">
     <div class="cadre">
@@ -80,6 +86,10 @@ import { carte, formules } from '../../data.js';
 </Base>
 
 <style>
+  .formules-chapeau { margin-top: 16px; }
+  .notes { padding-block: 32px 40px; border-top: 3px solid var(--encre); }
+  .notes p { margin: 0 0 8px; max-width: 70ch; }
+  .notes-rab { font-size: var(--t-inter); }
   .carte-ouverture { padding-block: 56px 48px; }
   .carte-ouverture h1 { font-size: clamp(4rem, 11vw, 10rem); line-height: 1.02; }
   .carte-ouverture h1 span { display: block; color: var(--rouge); }
@@ -88,18 +98,18 @@ import { carte, formules } from '../../data.js';
   .virages a { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font: 800 1.0625rem/1 var(--affiche); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; padding: 6px 0; transition: color .2s, transform .2s; }
   .virages a:hover { color: var(--fromage); transform: translateY(-2px); }
   .virages .pos { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fromage); color: var(--encre); }
-  @media (max-width: 860px) { .virages { top: 116px; } .virages ol { -webkit-mask: linear-gradient(90deg, #000 80%, #0000); mask: linear-gradient(90deg, #000 80%, #0000); padding-right: 48px; } }
+  @media (max-width: 860px) { .virages { top: 66px; } .virages ol { -webkit-mask: linear-gradient(90deg, #000 80%, #0000); mask: linear-gradient(90deg, #000 80%, #0000); padding-right: 48px; } }
   .formules { padding-block: var(--sec) calc(var(--sec) + 56px); }
   .formules-grille { margin-top: 56px; }
   .formules h3 { font-size: var(--t-titre); margin: 12px 0; }
   .formule-prix { font: 800 2.25rem/1 var(--affiche); color: var(--fromage); }
   .formule-prix small { font: 400 1rem var(--lecture); color: var(--creme); }
-  .famille { padding-block: 56px; scroll-margin-top: 150px; break-inside: avoid; }
+  .famille { padding-block: 56px; break-inside: avoid; }
   .famille + .famille { border-top: 3px solid var(--encre); }
   .famille-cadre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 64px; }
   .famille-tete { display: flex; gap: 20px; align-items: flex-start; }
   .famille-tete h2 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
-  .famille-genre { margin: 10px 0 0; font: 800 1rem/1 var(--affiche); letter-spacing: .12em; text-transform: uppercase; color: var(--rouge); }
+  .famille-genre { margin: 10px 0 0; font: 800 1.125rem/1 var(--affiche); letter-spacing: .02em; color: var(--rouge); }
   .famille-signature { grid-column: 1; display: grid; gap: 16px; font-style: italic; font-size: var(--t-inter); line-height: 1.4; }
   .famille-photo { width: min(100%, 360px); aspect-ratio: 1; }
   .famille-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
@@ -110,5 +120,5 @@ import { carte, formules } from '../../data.js';
   .plats h3 { font-size: var(--t-titre); line-height: 1; }
   .plat-prix { font: 800 1.75rem/1 var(--affiche); color: var(--rouge); white-space: nowrap; }
   .plats p { margin: 6px 0 0; max-width: 56ch; }
-  @media (max-width: 860px) { .famille-cadre { grid-template-columns: 1fr; } .famille-course .plats { grid-row: auto; grid-column: auto; } .famille-signature { grid-column: auto; } }
+  @media (max-width: 860px) { .famille-cadre { grid-template-columns: 1fr; } .famille-course .famille-tete { order: -2; } .famille-course .plats { order: -1; } .famille-course .plats { grid-row: auto; grid-column: auto; } .famille-signature { grid-column: auto; } }
 </style>
