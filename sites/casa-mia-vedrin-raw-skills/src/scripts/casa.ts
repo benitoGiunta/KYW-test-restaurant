@@ -130,7 +130,9 @@ if (entete) {
     // tout ce qui est au-dessus des puces (carreaux, recherche) passe sous l'en-tête
     index.style.setProperty('--recherche', `${liste.offsetTop}px`);
     // l'en-tête ne se réduit que sur mobile : ailleurs, colle vaut sa hauteur pleine
-    racine.style.setProperty('--ancre', `${colle + liste.offsetHeight + 12}px`);
+    // recherche active : le champ reste visible, les ancres descendent d'autant
+    const recherche = index.querySelector<HTMLInputElement>('input')?.value ? liste.offsetTop : 0;
+    racine.style.setProperty('--ancre', `${colle + liste.offsetHeight + recherche + 12}px`);
   };
   const defiler = () => {
     if (scrollY > 140) entete.classList.add('compact');
@@ -140,6 +142,7 @@ if (entete) {
   defiler();
   addEventListener('scroll', defiler, { passive: true });
   addEventListener('resize', mesurer);
+  index?.querySelector('input')?.addEventListener('input', mesurer);
   document.fonts?.ready.then(() => {
     mesurer();
     if (index && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
