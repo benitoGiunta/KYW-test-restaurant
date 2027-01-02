@@ -41,7 +41,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .conteneur { width: min(100% - 2 * var(--gouttiere), var(--large)); margin-inline: auto; }
 .section { padding-block: clamp(3.5rem, 8vw, 7.5rem); }
 .fleche { width: .85em; height: .85em; display: inline-block; vertical-align: -0.08em; margin-left: .35em; flex: none; }
-.surtitre { font-size: var(--t-15); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lisere); }
 .chapeau { font-size: var(--t-24); line-height: 1.4; max-width: 38ch; color: var(--encre-douce); }
 
 /* Liens et boutons : le survol change forme et couleur (R10) */
@@ -67,9 +66,14 @@ ul { margin: 0; padding: 0; list-style: none; }
   :root { --h-entete: 112px; }
   .entete { grid-template-columns: 1fr auto; row-gap: .35rem; padding-block: .5rem; }
   .entete__logo { width: 104px; }
-  .entete__nav { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .entete__nav ul { justify-content: flex-start; width: max-content; padding-right: 2rem; }
-  .entete__nav a { padding-inline: .8rem; }
+  .entete__nav { grid-row: 2; grid-column: 1 / -1; }
+  .entete__nav ul { justify-content: space-between; gap: 0; }
+  .entete__nav a { justify-content: center; min-width: 44px; padding-inline: .45rem; white-space: nowrap; }
+  /* Carte au défilement : logo et « Appeler » sur une ligne ; la marge garde la hauteur dans le flux (pas de saut). */
+  html.compact { --h-entete: 60px; }
+  html.compact .entete { margin-bottom: 58px; }
+  html.compact .entete__nav { display: none; }
+  html.compact .entete__logo { width: 84px; }
 }
 
 /* Composant Marli */
@@ -89,15 +93,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Accueil ---------- */
 .scene { position: relative; min-height: calc(100svh - var(--h-entete)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 2rem; padding: clamp(1.5rem, 4vw, 3rem) var(--gouttiere) 0; overflow: clip; }
-.scene__texte { position: relative; z-index: 2; display: grid; gap: 1.6rem; padding-bottom: 2rem; }
-.scene h1 { font-size: clamp(3.1rem, 1.2rem + 6.6vw, 7rem); color: var(--marli); margin-right: -14%; }
+.scene__texte { container-type: inline-size; position: relative; z-index: 2; display: grid; gap: 1.6rem; padding-bottom: 2rem; }
+.scene h1 { font-size: min(clamp(3.1rem, 1.2rem + 6.6vw, 7rem), 15cqi); color: var(--marli); }
 .scene__lieu { font-size: var(--t-24); color: var(--encre-douce); max-width: 30ch; }
 .scene__assiette { position: relative; width: min(100%, 780px, calc(100svh - var(--h-entete) - 4rem)); justify-self: end; margin-right: clamp(0px, 2vw, 2rem); }
 .scene__assiette .etiquette { position: absolute; left: 4%; bottom: 12%; z-index: 3; font-size: var(--t-17); padding: .6rem 1.2rem; }
 @media (max-width: 860px) {
   .scene { grid-template-columns: 1fr; min-height: 0; gap: 1.4rem; padding-top: 1.6rem; }
   .scene__assiette { order: -1; width: min(78vw, 340px); justify-self: center; margin: 0; }
-  .scene h1 { margin-right: 0; font-size: clamp(2.6rem, 10.5vw, 3.4rem); }
+  .scene h1 { font-size: clamp(2.6rem, 10.5vw, 3.4rem); }
   .scene__texte { gap: 1rem; }
   .scene__lieu { font-size: var(--t-17); }
 }
@@ -113,11 +117,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rdv__rail::before, .rdv__rail::after { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 3px solid var(--lisere); }
 .rdv__rail::after { top: 7px; border-top-width: 1px; }
 .rdv__item { display: grid; gap: .6rem; align-content: start; }
-.rdv__item .etiquette { justify-self: start; margin-top: -2.9rem; }
-.rdv__prix { font-family: var(--affiche); font-size: var(--t-48); color: var(--marli); line-height: 1; }
+.rdv__item .etiquette { position: relative; z-index: 1; justify-self: start; margin-top: -2.9rem; }
+.rdv__prix { font-family: var(--affiche); font-size: var(--t-24); color: var(--marli); line-height: 1; }
 .rdv__nom { font-family: var(--affiche); font-size: var(--t-24); }
-@media (max-width: 900px) { .rdv__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3.5rem; } }
-@media (max-width: 480px) { .rdv__rail { grid-template-columns: 1fr; border-left: none; } }
+@media (max-width: 1100px) { .rdv__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3.5rem; } }
+@media (max-width: 480px) { .rdv__rail { grid-template-columns: 1fr; } }
+/* En grille repliée le rail ne relie plus rien : il est retiré. */
+@media (max-width: 1100px) { .rdv__rail::before, .rdv__rail::after { display: none; } .rdv__rail { padding-top: 0; margin-top: 2.5rem; row-gap: 2rem; } .rdv__item .etiquette { margin-top: 0; } }
 .tous { background-color: var(--bois); background-image: var(--grain); }
 .tous__grille { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .tous__photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 40% 50%; border-radius: 14px; }
@@ -141,12 +147,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .journee__arret { transition: transform .25s var(--ease-out), color .2s ease; }
 .journee__arret:hover, .journee__arret:focus-visible { transform: translate(-50%, calc(-50% - 5px)); color: var(--tomate); }
 .journee__arret span:last-child { font-family: var(--affiche); font-size: var(--t-24); background: var(--faience); padding: .05em .4em .12em; border-radius: 8px; white-space: nowrap; }
-@media (max-width: 760px) {
-  .journee { aspect-ratio: auto; display: grid; gap: .8rem; margin-top: 1.6rem; padding-left: 1.6rem; border-left: 3px double var(--lisere); }
+@media (max-width: 860px) {
+  .journee { aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-top: 1.6rem; padding-left: 1.6rem; border-left: 3px double var(--lisere); }
   .journee__arc { display: none; }
   .journee__arret span:last-child { white-space: normal; padding: 0; background: none; }
   .journee__arret:hover, .journee__arret:focus-visible { transform: translateX(5px); }
-  .journee__arret { position: static; transform: none; justify-items: start; text-align: left; grid-template-columns: auto 1fr; align-items: center; gap: .8rem; }
+  .journee__arret { position: static; transform: none; display: flex; flex-wrap: wrap; text-align: left; align-items: center; gap: .3rem .8rem; }
 }
 .index { position: sticky; top: var(--h-entete); z-index: 20; background: var(--faience); border-bottom: 1px solid rgb(31 90 72 / .25); }
 .index ul { display: flex; gap: .4rem; overflow-x: auto; padding-block: .7rem; scrollbar-width: thin; }
@@ -171,6 +177,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .plats .prix { grid-row: 1; grid-column: 2; font-weight: 600; color: var(--tomate); font-size: var(--t-17); }
 .rubrique__photos { display: flex; gap: 2rem; margin-top: 1rem; }
 .rubrique__photos .marli { width: min(44%, 220px); }
+@media (min-width: 1100px) { main .menus__grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .menus__grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.2rem; margin-top: 2.5rem; }
 .menu { background: var(--faience); border-radius: 24px; padding: 1.6rem; display: grid; gap: .6rem; align-content: start; }
 .menu__prix { font-family: var(--affiche); font-size: var(--t-24); color: var(--tomate); }
@@ -186,18 +193,29 @@ ul { margin: 0; padding: 0; list-style: none; }
 .maison-ouv__photo { margin-top: -3rem; }
 .maison-ouv__photo img { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 45%; }
 @media (max-width: 760px) { .maison-ouv__photo { margin-top: 0; } .maison-ouv__photo img { aspect-ratio: 4 / 3; } }
+/* Bureau : panneau marli pleine hauteur posé sur la photo, limitée à 1200 px (source 1800 / 1,5, R5). */
+@media (min-width: 1000px) {
+  .maison-ouv { display: grid; }
+  .maison-ouv__photo { grid-area: 1 / 1; justify-self: end; width: min(85%, 1200px); margin-top: 0; }
+  .maison-ouv__photo img { display: block; aspect-ratio: 16 / 10; object-position: 60% 45%; }
+  .maison-ouv__titre { grid-area: 1 / 1; justify-self: start; align-self: stretch; align-content: start; width: min(56%, 820px); padding-top: 5rem; }
+  .maison-ouv__titre h1 { max-width: none; }
+}
+@media (min-width: 1000px) and (max-width: 1399px) {
+  .maison-ouv__titre h1 { font-size: 6.2vw; }
+}
 .deux-temps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6rem); }
 .deux-temps article { display: grid; gap: 1rem; align-content: start; }
 .deux-temps .etiquette { justify-self: start; }
 @media (max-width: 760px) { .deux-temps { grid-template-columns: 1fr; } }
 .valeurs { background: var(--sauge); }
-.valeurs__table { position: relative; width: min(100%, 640px); margin: 3rem auto 1rem; }
+.valeurs__table { position: relative; width: min(100%, 640px); margin: 5rem auto 1rem; }
 .valeurs__table .marli__centre h3 { font-size: var(--t-48); color: var(--marli); }
 .valeurs__couvert { position: absolute; transform: translate(-50%, -50%); }
 .valeurs__liste-mobile { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .valeurs__couvert { display: none; }
-  .valeurs__table { width: min(80vw, 320px); }
+  .valeurs__table { width: min(80vw, 320px); margin-top: 3rem; }
   .valeurs__table .marli__centre h3 { font-size: var(--t-24); }
   .valeurs__liste-mobile { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 2.5rem; }
 }
@@ -215,21 +233,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .infos-ouv__adresse { font-size: var(--t-24); font-style: normal; line-height: 1.35; }
 .infos-ouv__photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 45% 50%; border-radius: 240px 240px 14px 14px; max-height: 70vh; }
 @media (max-width: 760px) { .infos-ouv { grid-template-columns: 1fr; } .infos-ouv__photo img { aspect-ratio: 4 / 3; border-radius: 160px 160px 14px 14px; } }
-.plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.plan .marli { width: min(100%, 480px); justify-self: center; }
-.plan__svg { width: 100%; height: 100%; }
-.plan__texte { display: grid; gap: 1.2rem; justify-items: start; }
-@media (max-width: 760px) { .plan { grid-template-columns: 1fr; } .plan .marli { width: min(76vw, 320px); } }
 .horaires { background: var(--sauge); }
 .horaires__grille { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .cadran { width: min(100%, 360px); justify-self: center; }
 .horaires__texte { display: grid; gap: 1.4rem; }
-.fetes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
-.fetes li { display: grid; gap: .2rem; padding: .9rem 1.1rem; background: var(--faience); border-radius: 14px; }
-.fetes li span:first-child { font-weight: 600; }
 @media (max-width: 760px) { .horaires__grille { grid-template-columns: 1fr; } .cadran { width: min(70vw, 280px); } }
 .numero { display: grid; gap: 1rem; justify-items: start; }
-.numero__grand { font-family: var(--affiche); font-size: clamp(2.6rem, 1rem + 7.4vw, 7.5rem); line-height: 1; color: var(--marli); text-decoration: none; letter-spacing: -0.02em; transition: color .2s, letter-spacing .2s; }
+.numero__grand { font-family: var(--affiche); font-size: clamp(2.6rem, 1rem + 7.4vw, 6rem); line-height: 1; color: var(--marli); text-decoration: none; letter-spacing: -0.02em; transition: color .2s, letter-spacing .2s; }
 .numero__grand:hover { color: var(--tomate); letter-spacing: 0; }
 .contacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 3rem; }
 .contacts > div { display: grid; gap: .6rem; align-content: start; }
@@ -246,7 +256,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pied__logo { display: block; width: 150px; color: var(--faience); }
 .pied__logo svg { width: 100%; height: auto; }
 .pied__marque p { margin-top: .8rem; color: var(--sauge); }
-.pied__titre { font-family: var(--lecture); font-size: var(--t-15); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sauge); margin-bottom: .7rem; }
+.pied__titre { font-family: var(--lecture); font-size: var(--t-15); font-weight: 600; color: var(--sauge); margin-bottom: .7rem; }
 .pied p { margin-bottom: .6rem; }
 .pied__liste { display: grid; gap: .5rem; }
 .pied .lien:hover { color: var(--sauge); }
@@ -289,12 +299,8 @@ html.motion .rdv__rail.vu::before, html.motion .rdv__rail.vu::after { transform:
 html.motion .scene .marli__img { rotate: var(--tour); transition: rotate .9s var(--ease-out); }
 html.motion .scene__assiette .etiquette { translate: calc(var(--tour) / 1deg * -0.6px) 0; transition: translate .9s var(--ease-out); }
 
-/* Carte : pastille tomate qui longe le bord de l'assiette jusqu'au moment choisi ou lu. */
-@property --a { syntax: '<angle>'; inherits: false; initial-value: 90deg; }
-.journee__curseur { display: none; position: absolute; z-index: 0; left: calc(50% + 30% * cos(var(--a))); top: calc(92% - 54% * sin(var(--a))); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--tomate); box-shadow: 0 0 0 3px var(--faience), 0 0 0 5px var(--lisere); pointer-events: none; transition: --a .6s var(--ease-in-out); }
-html.motion .journee__curseur { display: block; }
-.journee__arret { z-index: 1; }
-@media (max-width: 760px) { html.motion .journee__curseur { display: none; } }
+/* Carte : l'étiquette du moment lu passe au tomate, sur le tracé de l'arc. */
+.journee__arret.courant .etiquette { background: var(--tomate); }
 
 /* Transition de page avec élément partagé : le titre de page (560 ms), sans superposition (sortie puis entrée). */
 @media (prefers-reduced-motion: no-preference) {

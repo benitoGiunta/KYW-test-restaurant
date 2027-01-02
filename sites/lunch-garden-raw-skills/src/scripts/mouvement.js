@@ -26,38 +26,56 @@ if (motion && assiette && matchMedia('(hover: hover) and (pointer: fine)').match
   assiette.addEventListener('pointerleave', () => assiette.style.setProperty('--tour', '0deg'));
 }
 
-// 3. Carte : la pastille suit le bord de l'assiette jusqu'au moment survolé ou lu,
+// 3. Carte : l'arc marque le moment lu,
 // et l'index collant marque la rubrique en cours de lecture (R11).
 const journee = document.querySelector('.journee');
 if (journee) {
   const arrets = [...journee.querySelectorAll('.journee__arret')];
-  const curseur = journee.querySelector('.journee__curseur');
   const liens = [...document.querySelectorAll('.index a')];
   const rail = document.querySelector('.index ul');
-  const n = arrets.length;
-  let courant = 0;
-  const poser = (i) => curseur && curseur.style.setProperty('--a', `${180 - (180 * (i + 0.5)) / n}deg`);
-  arrets.forEach((a, i) => {
-    a.addEventListener('pointerenter', () => poser(i));
-    a.addEventListener('focus', () => poser(i));
-    a.addEventListener('pointerleave', () => poser(courant));
-    a.addEventListener('blur', () => poser(courant));
-  });
+  const marquer = (i) => arrets.forEach((a, j) => a.classList.toggle('courant', j === i));
   const sections = arrets.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entrees) => {
-      for (const e of entrees) {
-        if (!e.isIntersecting) continue;
-        const i = sections.indexOf(e.target);
-        if (i < 0) continue;
-        courant = i;
-        poser(i);
-        liens.forEach((l, j) => (j === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
-        if (rail && liens[i]) rail.scrollTo({ left: liens[i].offsetLeft - 24, behavior: motion ? 'smooth' : 'auto' });
-      }
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    sections.forEach((s) => s && io.observe(s));
-  }
+  // Rubriques côte à côte : la première de la rangée l’emporte, sauf si une voisine a été cliquée.
+  let choisi = -1;
+  let courant = -1;
+  const afficher = (i) => {
+    if (i === courant) return;
+    courant = i;
+    marquer(i);
+    liens.forEach((l, j) => (j === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    if (!rail) return;
+    if (liens[i]) rail.scrollTo({ left: liens[i].offsetLeft - 24, behavior: motion ? 'smooth' : 'auto' });
+    else rail.scrollLeft = 0;
+  };
+  const suivre = () => {
+    const hauts = sections.map((s) => (s ? s.getBoundingClientRect().top : Infinity));
+    const ligne = innerHeight * 0.4;
+    let i = -1;
+    hauts.forEach((h, j) => { if (h <= ligne && (i < 0 || h > hauts[i] + 2)) i = j; });
+    // Au-dessus de la première rubrique : plus de rubrique courante.
+    if (i >= 0 && choisi >= 0 && Math.abs(hauts[choisi] - hauts[i]) <= 2) i = choisi;
+    afficher(i);
+  };
+  [...liens, ...arrets].forEach((l) => l.addEventListener('click', () => {
+    choisi = sections.findIndex((s) => s && `#${s.id}` === l.getAttribute('href'));
+    afficher(choisi);
+  }));
+  // Dès que le visiteur reprend le défilement, la règle de la première de rangée revient.
+  ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { choisi = -1; }, { passive: true }));
+  choisi = sections.findIndex((s) => s && `#${s.id}` === location.hash);
+  addEventListener('scroll', suivre, { passive: true });
+  addEventListener('resize', suivre, { passive: true });
+  suivre();
+}
+
+// En-tête compact sur la carte (mobile) : l'index collant garde la place.
+if (journee) {
+  const compacter = () => {
+    if (scrollY > 160) html.classList.add('compact');
+    else if (scrollY < 80) html.classList.remove('compact');
+  };
+  addEventListener('scroll', compacter, { passive: true });
+  compacter();
 }
 
 // 4. Transition de page : un titre hors écran ne traverse pas la page (pas de survol illisible).

@@ -4,9 +4,9 @@ Forme choisie d'après la forme du contenu. Aucun motif trois fois de suite ; un
 
 ## Accueil
 1. ★ **Scène de l'assiette** (pleine page) : Marli géant (photo 10, table ronde) à droite, h1 qui chevauche le disque, baseline, bouton tomate « Appeler le restaurant ». Fond faïence. Liseré en bas.
-2. **Trois assiettes** (R13, O7) : trois Marli moyens en rang décalé (boulettes, vol-au-vent, moules) avec le nom du plat ; « Prix affichés sur place » une fois. Fond faïence.
+2. **Trois assiettes** (R13, O7) : trois Marli moyens en rang décalé (boulettes, scampi diabolique, moules) avec le nom du plat ; « Prix affichés sur place » une fois. Fond faïence.
 3. **Les rendez-vous de la semaine** (O6) : bandeau sauge, 4 étiquettes de marli posées sur un anneau horizontal (Mardi Choc 9,99 €, Kids Menu 6,99 €, Kids Avonden 3,50 €, Student Deal 9,99 €). Lien vers la carte.
-4. **Photo / texte** : enfants (24) + « Une table pour tous, tous les jours » et équipements. Fond bois grainé.
+4. **Photo / texte** : enfants (24) + « Une table pour tous, sept jours sur sept » (équipements développés sur la page infos seulement, R15). Fond bois grainé.
 5. **Appel de page** : bandeau marli, phrase + lien « Venir à Jambes » (infos).
 
 ## Carte (≈ 30 lignes → grille régulière + navigation collante, R11)
@@ -19,7 +19,7 @@ Forme choisie d'après la forme du contenu. Aucun motif trois fois de suite ; un
 7. Appel de page : « Une table de 15 ou plus ? » → formulaire groupes.
 
 ## Maison (esprit du lieu)
-1. Ouverture : h1 « On s'y retrouve tous, depuis 1966 » sur O3 : photo salle 02 pleine largeur, titre en surimpression sur un panneau marli.
+1. Ouverture : h1 « On s'y retrouve tous, depuis 1966 » sur O3 : photo salle 02 (1200 px au plus), titre sur un panneau marli posé en surimpression (pleine hauteur dès 1000 px).
 2. **Texte en deux temps** : 1966 Resto GB, 1993 Lunch Garden, environ 42 restaurants (pas de frise : 2 dates seulement).
 3. ★ **La table des valeurs** : un grand anneau (Marli sans photo) avec les 6 valeurs posées autour comme des couverts à une table ronde, devise au centre.
 4. **Bande photos** : cuisine ouverte (16) + buffet desserts (12), légendes neutres.

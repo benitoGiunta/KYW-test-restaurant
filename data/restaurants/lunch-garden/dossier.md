@@ -1,6 +1,6 @@
 # Dossier Lunch Garden (recherche-client, 18/12/2026)
 
-Langue du site client : néerlandais (/nl). Sources : site actuel (capture 18/12/2026, payloads Nuxt/Sanity), recherche web.
+Site client bilingue : /nl et /fr (le français existe, constaté le 02/01/2027). Sources : site actuel (capture 18/12/2026, payloads Nuxt/Sanity), recherche web.
 
 ## Décision d'établissement
 `data/restaurants.json` donne l'adresse du siège BCE (Da Vincilaan 2, 1930 Zaventem, Lunch Garden Belgium, BCE 1018976684). Lunch Garden est une chaîne d'environ 42 brasseries (site). Hypothèse : la maquette est centrée sur le restaurant de Jambes (Namur), seul établissement namurois listé : Avenue Prince de Liège 57, 5100 Jambes (site, /nl/restaurants/jambes). Activité de restauration établie : oui.
@@ -12,7 +12,7 @@ Langue du site client : néerlandais (/nl). Sources : site actuel (capture 18/12
 - Points faibles : site de marque, pas de page locale riche (Jambes : horaires, téléphone, équipements, avis de fêtes seulement).
 
 ## Photos
-39 images professionnelles téléchargées du CDN Sanity du site (photos/index.json) : salle animée, familles, équipe, plats sur table de bois, buffet, kids. Aucune du restaurant de Jambes. Pas de filigrane tiers. Le logo n'est pas extrait (SVG inline).
+39 images professionnelles téléchargées du CDN Sanity du site (photos/index.json) : salle animée, familles, équipe, plats sur table de bois, buffet, kids. Aucune du restaurant de Jambes. Pas de filigrane tiers. Logo : `photos/logo.svg` (FR, crème, pour fond foncé).
 
 ## Identité
 - Nom : Lunch Garden ; baseline « Daar vinden we elkaar. » (site). « Belgisch, lokaal en toegankelijk. »
@@ -32,7 +32,7 @@ Langue du site client : néerlandais (/nl). Sources : site actuel (capture 18/12
 - Équipements : wifi, enfants, PMR, parking, emporter, aire de jeux.
 
 ## Réputation
-- Google : inconnu. Tripadvisor Jambes : 2,9/5, 21e sur 22 à Jambes (extrait de recherche, à confirmer). Sluurpy : plus de 1570 avis (à confirmer).
+- Google : inconnu. Tripadvisor Jambes : 2,9/5, 17e à 21e sur 22 à Jambes (extrait de recherche, à confirmer). Sluurpy : plus de 1570 avis (à confirmer).
 - Tendance : prix bas et portions généreuses d'un côté ; propreté et qualité irrégulières (avis 2024) de l'autre.
 
 ## Réseaux
@@ -42,10 +42,16 @@ Facebook (lunchgarden.be), Instagram (lunch.garden), LinkedIn, YouTube : URL du 
 inconnu (hors faillite/reprise 2025).
 
 ## Concurrence à Namur
-Non étudiée (budget sobriété) : inconnu.
+Pizzeria Don Antonio (Jambes, italien familial) ; Brasserie de l'Hôtel de Ville (Jambes) ; Brasserie Entre Nous (Namur centre). Recherche web, à confirmer.
 
 ## Ce qui manque
 Voir `donnees.json` > `manques`.
+
+## Complément 02/01/2027
+- Version française du site récupérée (payloads /fr) : `donnees.json` > `carte` est désormais en français (libellés du site), la version néerlandaise est dans `carte_nl`.
+- Le petit-déjeuner à volonté du dimanche (18,99 €) n'est PAS proposé à Jambes : ne pas l'afficher.
+- Tea Time 14h30-17h (carte chaude réduite). Les suggestions datées (14/12-03/01) expirent le 03/01 : ne pas les présenter comme permanentes.
+- Note Google toujours introuvable.
 
 ## Matière à site
 1. Lunch Garden accueille tout le monde, 7 jours sur 7, y compris les dimanches et jours fériés (site).
@@ -56,7 +62,7 @@ Voir `donnees.json` > `manques`.
 6. Le Student Deal à 9,99 € associe un plat et une boisson pour les moins de 28 ans (site).
 7. Parking gratuit, wifi, accès PMR et aire de jeux au restaurant de Jambes (site).
 8. Groupes dès 15 personnes : 10 % de remise et facturation possible (site).
-9. Le dimanche, le Verwenontbijt à volonté coûte 18,99 € (site ; disponibilité par restaurant à confirmer).
+9. La baseline en français est « On s'y retrouve tous » (site /fr).
 10. Lunch Garden compte environ 42 restaurants en Belgique (site).
 
 Trous à combler en données fictives marquées : prix des plats courants, avis clients, photos de la salle de Jambes, logo.

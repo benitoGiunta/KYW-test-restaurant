@@ -76,9 +76,9 @@ Matière : grain léger (bruit SVG) sur les bandeaux bois, rappel du plateau de 
 ## Composants de l'objet (R1)
 | Composant | Forme | Pages |
 |---|---|---|
-| **Marli** | photo en disque, entourée d'un double anneau vert (3 px + 1 px) décalé de 14 px, sans toucher la photo | accueil (scène), carte (signatures), maison (table des valeurs), infos (plan), 404 (assiette vide) |
+| **Marli** | photo en disque, entourée d'un double anneau vert (3 px + 1 px) décalé de 14 px, sans toucher la photo | accueil (scène), carte (signatures), maison (table des valeurs), 404 (assiette vide) |
 | **Liseré** | séparateur de section en arc : deux filets verts concentriques (épais + fin) qui dessinent un segment du bord de l'assiette | bas de chaque ouverture de page et changement de fond |
-| **Étiquette de marli** | pastille vert marli posée sur un anneau, comme le logo imprimé sur le bord de l'assiette ; porte heure, rubrique ou jour | carte (heures des rubriques), accueil (rendez-vous), infos (jours de fête), maison (dates) |
+| **Étiquette de marli** | pastille vert marli posée sur un anneau, comme le logo imprimé sur le bord de l'assiette ; porte heure, rubrique ou jour | carte (heures des rubriques), accueil (rendez-vous), maison (dates) |
 | **Cadran** | l'anneau découpé en graduations horaires de 8 h 30 à 21 h 30 | carte (arc de la journée), infos (horaires) |
 
 ## Direction photo (R5, R6, R7)
@@ -110,7 +110,7 @@ Affichage maximal : largeur source 1800 / 1,5 = 1200 px CSS (srcset jusqu'à 180
 - R12 Do : tous les prix connus sur leur ligne (hors petit-déjeuner à volonté, non proposé à Jambes).
 - R13 Do : au moins 3 plats nommés sur l'accueil.
 - R14 Don't : statut « ouvert » calculé, suggestion expirée affichée, note non sûre.
-- R15 Do : horaires en une phrase (jours identiques), jours de fête en tableau sur infos seulement.
+- R15 Do : horaires en une phrase (jours identiques) ; jours de fête : renvoi vers le téléphone, jamais de dates sans année (révision 1).
 - R16 Do : un bouton tomate par écran, numéro en très grand une seule fois (infos), en-tête sticky avec logo réel.
 - R17 Do : héros mobile composé à part (object-position explicite).
 - R18 Do : h1 intérieur dans les 500 premiers px.
@@ -134,3 +134,9 @@ Affichage maximal : largeur source 1800 / 1,5 = 1200 px CSS (srcset jusqu'à 180
 | O10 Intérieur côte à côte | écarté | ouvertures intérieures propres à chaque page |
 | O11 Une section par espace | écarté | aucune photo du restaurant de Jambes |
 | O12 Index de carte enrichi | **retenu** | index collant des rubriques marqué par l'étiquette de marli |
+
+## Révision 1
+- Pastille mobile de l'arc supprimée (point parasite) : le moment lu passe au tomate sur le tracé (`.courant`).
+- Plan stylisé et coordonnées GPS retirés des infos (géométrie non sourcée) : adresse et bouton Itinéraire suffisent.
+- Navigation : libellé « Infos » ; en mobile, sur la carte, en-tête compact au défilement (logo et « Appeler »).
+- Aucun contenu daté (suggestion, jours de fête) : le site est statique.
