@@ -48,7 +48,7 @@ if (nav && 'IntersectionObserver' in window) {
     const id = [...parId.keys()].find((k) => visibles.has(k));
     liens.forEach((l) => l.removeAttribute('aria-current'));
     const actif = id && parId.get(id);
-    if (!actif) return;
+    if (!actif) { nav.querySelector('ul')?.scrollTo({ left: 0 }); return; }
     actif.setAttribute('aria-current', 'location');
     const ul = actif.closest('ul');
     const gauche = actif.offsetLeft - ul.clientWidth / 2 + actif.offsetWidth / 2;

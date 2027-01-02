@@ -5,3 +5,4 @@
 - 02/01/2027 relecteur-site : la 404 photographiée par le QA (`/__shoot-missing-page-…`) est la 404 racine `dist/404.html`, pas celle du site ; ses violations axe ne sont pas à imputer au site, capturer `<slug>/<variante>/404.html` à la place.
 - 2027-01-02 revue : « en-tête non collant » proposé pour alléger la carte mobile (passe 1) a retiré tout accès à la réservation pendant la lecture ; toute correction qui décolle l'en-tête doit garder un « Réserver » dans la barre qui reste.
 - 2027-01-02 · publication le-darville : conflit rebase sur dist/index.html (généré) : prendre la version amont et régénérer l'index avant git add.
+02/01/2027 · correction le-darville : lancer shoot.mjs une page par appel (trois pages enchaînées dépassent 120 s) et passer executablePath /opt/pw-browsers/chromium aux scripts Playwright ad hoc.
