@@ -17,13 +17,14 @@ Recherche du 18/12/2026 (test-4, saisie 065). Activité de restauration établie
 - Valeurs : circuit court via l'épicerie De Croock (« depuis 20 ans »), KioBox (plus de 5 millions de boîtes jetables évitées) (sabaisabai.be).
 
 ## Offre et carte
-Carte complète de Forest dans `donnees.json` (≈ 100 plats, prix sur place, source menu.thai.cafe/fr/forest) : entrées froides, croustillantes, vapeur (dim sum du chef Wong), soupes, soupes de la rue, currys (20,40 €), woks (18,80 à 22,40 €), grillés, poissons, salades, street box, menus enfants, desserts. Lunch tous les jours jusqu'à 15h30 : entrée & plat 20,00 €. Plats « by Yves Mattagne » (Popia Koong, Look Chin Daeng, Buu Daeng). Boissons (softs, bières, cocktails, vins) : carte en ligne non reprise (prix sur place et emporter différents).
+Carte complète de Forest dans `donnees.json` (278 entrées, boissons comprises, prix sur place, source menu.thai.cafe/fr/forest relevée le 02/01/2027) : entrées froides, croustillantes, vapeur (dim sum du chef Wong), soupes, soupes de la rue, currys (20,90 €), woks (19,90 à 22,90 €), grillés, poissons, salades, street box, menus enfants, desserts. Lunch tous les jours jusqu'à 15h30 : entrée & plat 22,00 € (20,00 € au relevé du 18/12/2026). Plats « by Yves Mattagne » (Popia Koong, Look Chin Daeng, Buu Daeng). Boissons reprises dans `donnees.json` (catégories « Boissons · … »). Les prix ont augmenté entre le 18/12/2026 et le 02/01/2027.
 
 ## Pratique
 Rue Marguerite Bervoets 59, 1190 Forest. Téléphone 02/888.80.80 (numéro central de la chaîne sur thai.cafe ; Tripadvisor affiche +32 478 29 98 72, Infobel 02 534 86 39 : à confirmer). Horaires Forest : 12:00-22:30 tous les jours (thai.cafe/en/restaurants). Sur place, emporter, livraison, réservation, bons cadeaux, allergènes (thai.cafe). E-mail : info@sabaisabai.be (restaurants.json). Langues : FR, NL, EN.
 
 ## Réputation
-Notes et avis : inconnu (Tripadvisor 403, Restaurant Guru bloqué, Google non consulté). Une fiche Tripadvisor « Sabai Sabai, Forest » existe (g950782-d28146597).
+Google 4,1/5 sur 211 avis (à confirmer : relevé sur rankeat.fr, fiche du 04/06/2026, pas sur Google). TripAdvisor propre à Forest : inconnu. Aucun extrait d'avis propre à Forest.
+GPS : 50.8143623, 4.3218132 (Nominatim/OpenStreetMap, 02/01/2027). Rankeat indique 12:00-23:00, le site officiel 12:00-22:30 (retenu). Une fiche Tripadvisor « Sabai Sabai, Forest » existe (g950782-d28146597).
 
 ## Réseaux
 Facebook thaicafe.be, Instagram thaicafe.be, TikTok @thaicafe_officiel (liens du site thai.cafe) ; abonnés et dates de posts : inconnu. Facebook de l'épicerie De Croock lié depuis sabaisabai.be.
@@ -42,10 +43,10 @@ Voir `donnees.json` champ `manques`.
 2. Thai Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.
 3. Le restaurant de Forest est au 59 de la rue Marguerite Bervoets.
 4. Il est ouvert de 12:00 à 22:30, tous les jours.
-5. Le lunch, entrée et plat au choix, coûte 20 € tous les jours jusqu'à 15h30.
+5. Le lunch, entrée et plat au choix, coûte 22 € tous les jours jusqu'à 15h30.
 6. La carte propose un Pad Thai décrit comme « le Pad Thai préféré des Belges ».
-7. Les dim sum sont signés du chef Wong, en assortiment de 8 pièces à 24,80 €.
+7. Les dim sum sont signés du chef Wong, en assortiment de 8 pièces à 24,90 €.
 8. Trois plats sont signés Yves Mattagne : Popia Koong, Look Chin Daeng et Buu Daeng.
 9. Quatre currys (Panang, Kang Karee, Kio Wan, Masaman) se partagent en « Curry Découverte ».
 10. On peut manger sur place, emporter ou se faire livrer, en français, néerlandais ou anglais.
-Trous à combler en données illustratives marquées : photos de salle et façade, avis, note, téléphone propre à Forest, GPS.
+Trous à combler en données illustratives marquées : photos de salle et façade, extraits d'avis, téléphone propre à Forest.
