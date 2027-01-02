@@ -6,7 +6,9 @@ Recherche du 18/12/2026. Activité de restauration établie : restaurant gastron
 https://www.ledarville.be (WordPress, thème Divi, widget Zenchef rid 370983, réalisé par La-Carte.be). Pages : accueil à slider, Menus & carte, Noël-Nouvel An (traiteur), Photos, Séminaires, Nos chambres (Barabas), Chèque cadeau, Réservation & contact. Hero : façade en vigne vierge, titre « Le D'Arville », « Restaurant gastronomique », bouton orange « Service traiteur ». Palette : orange (monogramme « b » entrelacé) sur blanc ; polices Cardo (titres) et Open Sans. Captures : `site-actuel/`. Points faibles : cartes en images GIF/JPG et PDF, widget et bandeau cookies en bas d'écran, photos de 2018, pas de logo net (298 px), pages Séminaires/Traiteur presque sans texte.
 
 ## Photos
-23 photos exploitables + monogramme dans `photos/` (voir `index.json`) : façade, salles, plats, terrasse, chef, Villa Barabas (piscine, chambres). Aucune photo filigranée. Flyers d'histoire et affiches de carte exclus (`site-actuel/`).
+22 photos exploitables + monogramme dans `photos/` (voir `index.json`) : façade, salles, plats, terrasse, Estelle et Olivier, Villa Barabas (piscine, chambres). Aucune photo filigranée après écart du portrait du chef. Flyers d'histoire et affiches de carte exclus (`site-actuel/`).
+
+02/01/2027 : le portrait du chef (filigrane « © Morgane Ball ») est écarté dans `site-actuel/ecartees/`, à ne pas utiliser.
 
 ## Identité
 - Nom : Le D'Arville ; baseline du site : « Restaurant gastronomique » (site).
@@ -26,10 +28,13 @@ Google 4,7 sur 686-705 avis selon enprimeurclub.com (plateforme non confirmée, 
 Facebook : /ledarville/ et /LaSuiteDuDArville/ (abonnés inconnus) ; lien X sur le site ; Instagram non trouvé.
 
 ## Presse
-L'Avenir, 07/06/2020 : « La très chic table campagnarde d'Olivier Bourguignon », terrasse sur jardin, potager et pâture (menu midi 39 €, soir dès 55 € en 2020). Michelin : fiche €€€, cuisine moderne ; Plate 2024-2026 et « 3 radis » We're Smart Green Guide 2025 selon sources secondaires (à confirmer). Gault&Millau : inconnu.
+L'Avenir, 07/06/2020 : « La très chic table campagnarde d'Olivier Bourguignon », terrasse sur jardin, potager et pâture (menu midi 39 €, soir dès 55 € en 2020). Michelin : fiche €€€, cuisine moderne ; Plate 2024-2026 et « 3 radis » We're Smart Green Guide 2025 selon sources secondaires (à confirmer). Gault&Millau : 15/20 selon exploremeuse.be, millésime inconnu (à confirmer) (https://www.exploremeuse.be/en/details/RST-1E-000THI&type=261). Cette fiche donne des horaires contradictoires avec le site : le site fait foi.
 
 ## Concurrence
-Non recherchée (hors budget) : inconnu.
+Tables gastronomiques de Namur au Michelin 2026 (WebSearch du 02/01/2027, à confirmer) :
+- Pré de Chez Vous (Bouge) : une étoile, cuisine de produits.
+- L'Essentiel (Temploux) : une étoile.
+- Attablez-Vous (Namur centre) : une étoile, cuisine créative, €€€.
 
 ## Ce qui manque
 Voir `donnees.json` > `manques`.
