@@ -105,7 +105,7 @@ Affichage maximal : largeur source 1800 / 1,5 = 1200 px CSS (srcset jusqu'à 180
 - R7 Don't : pictos agrandis en héros.
 - R8 Do : Zodiak + Switzer, rien sous 15 px, prix jamais plus grand que le nom du plat.
 - R9 Do : 3 fonds (faïence, sauge, marli) + bois en matière, 1 accent tomate.
-- R10 Do (phase 2) : entrée, révélation de l'anneau au défilement, interaction signature (l'assiette tourne au survol des rubriques), view-transition sur le titre ; tout coupé en reduced-motion.
+- R10 Do (fait en phase 2) : entrée « l'assiette est servie » (clip-path du disque, puis h1, lieu, bouton, étiquette posée avec la fin du liseré) ; révélation : le double liseré de chaque Marli se trace (`--trace` conique), les Liserés et le rail des rendez-vous se dessinent ; signatures : la table ronde tourne sous le pointeur (accueil), la pastille tomate longe le bord de l'assiette jusqu'au moment survolé ou lu (carte) ; view-transition du h1 (`titre-page`, 560 ms, sortie 160 ms puis entrée à 220 ms, sans superposition) ; easings Emil `--ease-out` / `--ease-in-out` ; tout coupé en reduced-motion (pas de `html.motion`, pas de `@view-transition`).
 - R11 Do : carte de ~30 lignes → grille régulière, navigation collante qui suit la lecture, 3 niveaux, rubriques insécables.
 - R12 Do : tous les prix connus sur leur ligne (hors petit-déjeuner à volonté, non proposé à Jambes).
 - R13 Do : au moins 3 plats nommés sur l'accueil.

@@ -1,28 +1,31 @@
-# ETAT · lunch-garden-raw-skills · fin de phase 1 (construction-1, 02/01/2027)
+# ETAT · lunch-garden-raw-skills · fin de phase 2 (construction-2, 02/01/2027)
 
-## Fait
-- Skills du harnais copiées dans `~/.claude/skills/` (website-art-direction, section-layout-systems, design-imagery-photography, website-operating-rules), plus Refero (89174b8) et web-typography (wondelai 5702729). design.md (326ec86) par npx.
-- `DIRECTION.md` : audit (observations / hypothèses), 3 directions sur objets réels (assiette à liseré vert, plateau du self, claustra en feuilles), choix motivé : **l'assiette blanche à double liseré vert** (`photos/29-plat-salade.jpg`).
-- `DESIGN.md` : front matter design.md (lint : 0 erreur, 5 avertissements « jeton non référencé »), export `--format css-vars` → `src/styles/tokens-design.css` (référence ; `global.css` reprend les mêmes valeurs), principes, palette avec fichiers, deux voix (Zodiak 700 / Switzer 400-600), composants Marli, Liseré, Étiquette de marli, Cadran, table photo → emplacement, R1 à R22, « Outils raw-skills » (O3, O6, O7, O8, O12 retenus).
-- `PLAN-SECTIONS.md` : sections par page, forme exclusive par page (scène de l'assiette, arc de la journée, table des valeurs, plan dans l'assiette).
-- Site Astro complet : accueil, carte, maison, infos, 404 ; `src/data.js` (faits de donnees.json seulement) ; en-tête sticky avec logo réel (SVG recoloré en currentColor) ; pied restaurant complet + `@kyw/footer`.
-- og 1200×630 composées (sharp, 4 pages), favicon svg/ico, apple-touch-icon ; polices 56,7 Ko (3 woff2 préchargées 2).
-- Build OK : `scripts/q.sh lunch-garden-raw-skills-build node scripts/build-site.mjs sites/lunch-garden-raw-skills` ; `verifier-livraison.mjs` : OK R19 (og, canonical, JSON-LD, noindex, mention unique, h1 unique, aucun glyphe R21, images AVIF/WebP).
+## Fait en phase 2
+- Skills Emil Kowalski (emilkowalski/skills @ 3ee2f06 : emil-design-eng, improve-animations, choreograph, fix-layout-shift) copiées dans `~/.claude/skills/` ; courbes `--ease-out` (0.23, 1, 0.32, 1) et `--ease-in-out` (0.77, 0, 0.175, 1) ajoutées aux jetons de `global.css`.
+- `src/scripts/mouvement.js` (importé par `Base.astro`) + classe `html.motion` posée dans `<head>` seulement hors reduced motion : les états « avant » n'existent que sous `html.motion`, tout reste peint sans JS.
+- R10 :
+  - entrée de l'accueil « l'assiette est servie » : clip-path du disque (0 ms, 800 ms), h1 (80 ms), lieu (200 ms), bouton (290 ms), étiquette posée à 820 ms avec la fin du liseré (CSS, sous `prefers-reduced-motion: no-preference`) ;
+  - révélation liée à l'objet : le double anneau de chaque Marli se trace (`@property --trace`, masque conique), les deux filets des Liserés se dessinent (`pathLength="1"`), le rail des rendez-vous se tire (IntersectionObserver, une fois) ;
+  - signatures : la table ronde de l'accueil tourne sous le pointeur (± 15°, étiquette à contresens ; pointeur fin seulement) ; sur la carte, une pastille tomate longe le bord de l'assiette (`@property --a` + cos/sin) jusqu'au moment survolé, focalisé ou en lecture ;
+  - transition de page inter-documents avec élément partagé : `view-transition-name: titre-page` sur le h1 (groupe 560 ms, ancien titre sorti en 160 ms, nouveau entré à 220 ms : aucune superposition, vérifié sur 3 images) ; en-tête fixe pendant la transition ; h1 hors écran retiré au `pageswap`;
+  - survols : 103 liens contrôlés (hors pied KYW), 0 à moins de 2 propriétés (logo, « Appeler », arrêts de l'arc corrigés) ; `:active` scale(.97) sur les boutons ; flèche qui glisse au survol des liens.
+- États : index collant de la carte qui suit la lecture (`aria-current`, rail qui défile en mobile) ; focus sauge sur fonds sombres ; survol des liens du pied en sauge (le tomate était illisible sur marli).
+- Carte : les titres des arrêts de l'arc ont un fond faïence (l'arc barrait le texte), pastille sur un arc intérieur.
+- Contrôle ciblé (script Playwright du scratchpad, serveur port 4473 arrêté) : 390×844 et 1440×900, 5 pages : aucun débordement, aucun h1 sous le pli, CTA accueil mobile à 752 px (< 844), h1 intérieurs à 173–311 px en bureau (R18), h1 de 112 px à 1440 (R4), aucune erreur console ; reduced motion : pas de `html.motion`, 0 animation, h1 opaque.
+- Build OK (`scripts/q.sh lunch-garden-raw-skills-build node scripts/build-site.mjs sites/lunch-garden-raw-skills`) ; `verifier-livraison.mjs` : OK R19.
 
-## Reste (phases 2 et 3)
-- Aucune capture faite (phase 1 sans QA navigateur) : vérifier en priorité R3/R17 (scène de l'accueil à 1440×900 et 390×844 : hauteur de l'en-tête mobile 2 rangs ≈ 112 px, disque + h1 + bouton dans le premier écran), l'arc de la journée (étiquettes qui se chevauchent ?), la table des valeurs (étiquettes autour de l'anneau à 1440 ; la liste mobile remplace les couverts sous 760 px), le Liseré (filets dans le bon sens).
-- R10 (phase 2) : séquence d'entrée, révélation de l'anneau au défilement, interaction signature (l'assiette / l'arc), view-transition sur h1 ou Marli, survols déjà à 2 propriétés (à mesurer).
-- R5 : mesurer naturalWidth / largeur affichée (Marli héros ≤ 780 px, widths 360–1200 ; photo maison 100vw jusqu'à 1800w : à 1440 CSS DPR 2 = insuffisant par nature, source 1800 px → envisager une largeur max de 1200 px pour la photo pleine largeur ou l'accepter en DPR 1).
-- R11 : hauteur mobile de la carte ; R20 relecture visuelle ; `CONTROLE.md` à écrire (tableau R1–R22).
-- Orthographe automatique du texte rendu (R15).
+## Reste (phase 3)
+- Captures complètes par l'agent « captures », puis R20 (relecture composant par composant) et `CONTROLE.md` (tableau R1–R22 avec preuves).
+- R5 : mesurer naturalWidth / largeur affichée (photo maison pleine largeur, 1800w max).
+- R11 : hauteur mobile de la carte ; R15 : relecture orthographique automatique du texte rendu.
+- R22 : largeurs 768 et 1280, puis 390 → 800 → 390.
 
-## Décisions et hypothèses
-- Restaurant de Jambes (Avenue Prince de Liège 57) comme le dossier ; téléphone 0490 47 59 25 (site), e-mail général info@lunchgarden.be.
-- Non affichés : petit-déjeuner à volonté 18,99 € (non proposé à Jambes, dossier), suggestion saumon (période passée), note Tripadvisor 2,9 et reprise CIM Capital (« à confirmer »), numéro d'annuaire tiers.
-- « Vol-au-vent de gibier » : retiré automatiquement par la date de build après le 03/01/2027 (R14, `fin` dans data.js).
-- Salad bar sorti de « Lunch & Dîner » en rubrique propre (4 lignes) pour la lisibilité ; carte ≈ 30 lignes → grille régulière + index collant (R11).
-- Valeurs traduites du néerlandais (respect, esprit d'entreprise…), « Voordeelmenu » gardé sous son nom.
-- Pas de frise (2 dates réelles seulement : 1966, 1993).
-- Photo 34 (vol-au-vent « à confirmer ») utilisée sans nommer le plat (alt neutre) ; 27 nommée scampi diabolique d'après l'index photo.
-- Numéro en très grand une seule fois : page infos. Un bouton tomate par écran ; l'appel d'en-tête est en contour.
-- Pas de réservation en ligne : action principale = appeler (accueil), itinéraire (infos), formulaire groupes (carte), voir la carte (maison, 404).
+## Décisions et hypothèses (phase 2)
+- Pas de CTA collant mobile : Lunch Garden Jambes n'est pas un restaurant de commande ni de livraison (R16).
+- Pas de boucle infinie ; la rotation de l'accueil revient à 0 quand le pointeur sort ; aucun mouvement au toucher.
+- View transition en CSS seul (`@view-transition { navigation: auto }`), sans ClientRouter d'Astro ; navigateurs sans support : navigation normale.
+
+## Décisions de phase 1 (rappel)
+- Restaurant de Jambes (Avenue Prince de Liège 57), téléphone 0490 47 59 25, e-mail info@lunchgarden.be ; non affichés : petit-déjeuner à volonté, suggestion saumon, note Tripadvisor, reprise CIM Capital.
+- « Vol-au-vent de gibier » retiré par la date de build après le 03/01/2027 (R14).
+- Numéro en très grand une seule fois (infos) ; un bouton tomate par écran ; pas de réservation en ligne.
