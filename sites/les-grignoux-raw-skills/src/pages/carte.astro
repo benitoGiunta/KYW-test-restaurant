@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Lettres from '../components/Lettres.astro';
+import Ticket from '../components/Ticket.astro';
+import Generique from '../components/Generique.astro';
+import Fleche from '../components/Fleche.astro';
+import { carte, formules } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cuisine = carte.slice(0, 3);
+const bar = carte.slice(3);
+---
+<Base titre="La carte · Brasserie Sauvenière, Liège" description="Carte de la Brasserie Sauvenière : boulets à la liégeoise, plats végétariens, croque-monsieur, bières au fût et trappistes, boissons chaudes et softs, avec tous les prix." og="carte" page="carte">
+  <section class="generique-debut" aria-labelledby="titre-carte">
+    <div class="enveloppe">
+      <div id="titre-carte"><Lettres texte="La carte, plan par plan" accent={2} class="titre-page" /></div>
+      <p class="chapo">Tous les plats sont faits maison, avec une large part de produits bio ou régionaux et des suggestions végétariennes.</p>
+    </div>
+  </section>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ol class="index-carte__liste">
+      <li><a href="#formules">Formules</a></li>
+      {carte.map((r) => <li><a href={`#${r.id}`}>{r.rubrique}</a></li>)}
+    </ol>
+  </nav>
+
+  <section class="formules" id="formules" aria-labelledby="t-formules">
+    <div class="enveloppe">
+      <h2 id="t-formules" class="titre-section">Deux formules en tête d’affiche</h2>
+      <div class="formules__tickets">
+        {formules.map((f, i) => (
+          <Ticket tag="article" talon={i === 0 ? 'Midi' : 'Film'}>
+            <h3 class="ticket__nom">{f.nom}</h3>
+            <p class="ticket__detail">{f.description.replace(/^./, (c) => c.toUpperCase())}.</p>
+            <p class="ticket__prix">{f.prix}</p>
+          </Ticket>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="rubriques" aria-labelledby="t-cuisine">
+    <div class="enveloppe">
+      <h2 id="t-cuisine" class="titre-section">En cuisine</h2>
+      <div class="rubriques__grille">
+        {cuisine.map((r) => (
+          <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+            <h3 id={`t-${r.id}`} class="rubrique__titre">{r.rubrique}</h3>
+            <Generique lignes={r.plats.map((p) => ({ nom: p.nom, detail: p.description, valeur: p.prix }))} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="rubriques rubriques--bar" aria-labelledby="t-bar">
+    <div class="enveloppe">
+      <h2 id="t-bar" class="titre-section titre-section--clair">Au bar</h2>
+      <p class="rubriques__vedette">La Grignoux dorée, bière bio et locale brassée pour Les Grignoux, coule au fût.</p>
+      <div class="rubriques__grille">
+        {bar.map((r) => (
+          <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+            <h3 id={`t-${r.id}`} class="rubrique__titre">{r.rubrique}</h3>
+            <Generique lignes={r.plats.map((p) => ({ nom: p.nom, detail: p.description && !p.nom.startsWith('La Grignoux') ? p.description : null, valeur: p.prix, note: p.volume }))} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="fin" aria-labelledby="t-fin">
+    <Ticket class="ticket--fin">
+      <h2 id="t-fin" class="ticket__nom">Commander au comptoir</h2>
+      <p>La brasserie ne prend pas de réservation.</p>
+      <a class="bouton" href={`${base}infos/`}>Horaires de la cuisine <Fleche /></a>
+    </Ticket>
+  </section>
+</Base>

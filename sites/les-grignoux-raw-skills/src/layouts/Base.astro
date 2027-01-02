@@ -1,0 +1,123 @@
+---
+import { existsSync, statSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import KywFooter from '@kyw/footer';
+import '../styles/site.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { nom, tel, adresse, geo, email, reseaux, horairesSchema } from '../data/site';
+
+interface Props { titre: string; description: string; og: string; page?: string }
+const { titre, description, og, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+
+// R19 : livraison bloquante, le build échoue s'il manque un élément.
+const racine = [join(process.cwd(), 'sites/les-grignoux-raw-skills'), process.cwd()].find((r) => existsSync(join(r, 'public/og')));
+if (!racine) throw new Error('R19 : dossier public/og introuvable');
+const manque: string[] = [];
+for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', `og/${og}.jpg`]) if (!existsSync(join(racine, 'public', f))) manque.push(f);
+if (!existsSync(join(racine, 'src/pages/404.astro'))) manque.push('404.astro');
+const polices = readdirSync(join(racine, 'public/fonts')).filter((f) => f.endsWith('.woff2'));
+const poids = polices.reduce((t, f) => t + statSync(join(racine, 'public/fonts', f)).size, 0);
+if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 Ko`);
+if (!titre || !description) manque.push('titre ou description');
+if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
+
+// JSON-LD : champs sûrs uniquement ; les horaires sont bornés à la saison (1er avril au 31 décembre).
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: `${nom} (Les Grignoux)`, url: new URL(base, Astro.site).href,
+  telephone: tel.replace(/\s/g, ''), email, servesCuisine: 'Brasserie', acceptsReservations: false,
+  hasMenu: new URL(`${base}carte/`, Astro.site).href, image: ogUrl,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  sameAs: [reseaux.instagram, reseaux.facebook],
+  openingHoursSpecification: horairesSchema,
+};
+const fontes = `
+@font-face{font-family:'Affiche';src:url('${base}fonts/affiche-800-normal.woff2') format('woff2');font-weight:800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:'Lecture';src:url('${base}fonts/lecture-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#231f20" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/affiche-800-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/lecture-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body class={`page-${page || 'autre'}`}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <Entete page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+  <script>
+    // Mouvement léger, sans dépendance. Le contenu ne dépend jamais de ce script.
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 3 · Signature : dans la salle de l'accueil, le faisceau du projecteur suit le pointeur et le halo de l'écran répond.
+    const salle = document.querySelector<HTMLElement>('.seance');
+    const faisceau = salle?.querySelector<HTMLElement>('.seance__faisceau');
+    const ecran = salle?.querySelector<HTMLElement>('.seance__ecran');
+    if (salle && faisceau && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let cible = 0, val = 0, boucle = 0;
+      const pas = () => {
+        val += (cible - val) * 0.12;
+        if (Math.abs(cible - val) < 0.002) val = cible;
+        faisceau.style.setProperty('--fx', val.toFixed(3));
+        ecran?.style.setProperty('--hx', (-val).toFixed(3));
+        boucle = val === cible ? 0 : requestAnimationFrame(pas); // s'arrête dès que le faisceau est arrivé
+      };
+      const vise = (v: number) => { if (reduit.matches) return; cible = Math.max(-1, Math.min(1, v)); if (!boucle) boucle = requestAnimationFrame(pas); };
+      salle.addEventListener('pointermove', (e) => { const r = salle.getBoundingClientRect(); vise(((e.clientX - r.left) / r.width) * 2 - 1); });
+      salle.addEventListener('pointerleave', () => vise(0));
+    }
+
+    // Index de la carte : la rubrique en cours de lecture s'allume et reste visible dans la barre.
+    const index = document.querySelector<HTMLElement>('.index-carte');
+    if (index && 'IntersectionObserver' in window) {
+      const liste = index.querySelector<HTMLElement>('.index-carte__liste')!;
+      const liens = new Map([...index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].map((a) => [a.hash.slice(1), a]));
+      const obs = new IntersectionObserver((entrees) => {
+        for (const e of entrees) {
+          // Retour au-dessus de la première rubrique : la barre revient au début.
+          if (!e.isIntersecting && e.target.id === [...liens.keys()][0] && e.boundingClientRect.top > 0) {
+            liens.forEach((l) => { l.classList.remove('est-actif'); l.removeAttribute('aria-current'); });
+            liste.scrollTo({ left: 0, behavior: reduit.matches ? 'auto' : 'smooth' });
+          }
+          const a = e.isIntersecting && liens.get(e.target.id);
+          if (!a) continue;
+          liens.forEach((l) => { l.classList.remove('est-actif'); l.removeAttribute('aria-current'); });
+          a.classList.add('est-actif');
+          a.setAttribute('aria-current', 'location');
+          liste.scrollTo({ left: a.offsetLeft - liste.clientWidth / 3, behavior: reduit.matches ? 'auto' : 'smooth' });
+        }
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      liens.forEach((_, id) => { const s = document.getElementById(id); if (s) obs.observe(s); });
+    }
+  </script>
+</body>
+</html>

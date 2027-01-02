@@ -1,0 +1,21 @@
+---
+// Composant R1 « Lettres sautées » : les lettres du titre montent et descendent comme celles du logo
+// « SauVeNièRe » (photos/03-logo-brasserie-sauveniere.png). Le texte reste lisible d'un bloc pour les lecteurs d'écran.
+interface Props { texte: string; tag?: 'h1' | 'h2' | 'p'; class?: string; accent?: number }
+const { texte, tag = 'h1', class: classe = '', accent = 1 } = Astro.props;
+const Tag = tag;
+const mots = texte.split(' ');
+const sauts = [0, -0.09, 0.05, -0.04, 0.08, -0.07, 0.03];
+let n = 0;
+// --d : délai d'entrée par lettre, en racine carrée (les écarts se resserrent : une vague, pas un métronome).
+---
+<Tag class={`lettres ${classe}`}>
+  <span class="sr">{texte}</span>
+  <span class="lettres__jeu" aria-hidden="true">
+    {mots.map((m, i) => (
+      <span class={`lettres__mot ${i === accent ? 'lettres__mot--vert' : ''}`}>
+        {[...m].map((c) => { n++; return <span class="lettres__l" style={`--y:${sauts[n % sauts.length]}em;--d:${Math.round(180 + 95 * Math.sqrt(n))}ms`}>{c}</span>; })}
+      </span>
+    ))}
+  </span>
+</Tag>
