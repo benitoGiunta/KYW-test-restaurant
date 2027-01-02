@@ -1,6 +1,6 @@
 # Dossier client : Le Myconos (Namur)
 
-Recherche du 17/12/2026. Règle : rien d'inventé, `inconnu` ou `(à confirmer)` sinon. Données structurées : `donnees.json`, photos : `photos/index.json`.
+Recherche du 17/12/2026, complétée le 01/01/2027. Règle : rien d'inventé, `inconnu` ou `(à confirmer)` sinon. Données structurées : `donnees.json`, photos : `photos/index.json`.
 
 ## Site actuel
 - http://le-myconos.be/ (WordPress 5.9, thème Twenty Seventeen, jQuery, FooGallery ; titre « Le Myconos – Restaurant grec au coeur du vieux Namur », pas de meta description ; une erreur 404 console). Source : `site-actuel/infos.json`.
@@ -29,7 +29,7 @@ Carte 2026 (PDF mai 2026, transcrite dans `donnees.json`) : mézès et salades 8
 - Accessibilité : un avis Sluurpy la dit accessible en fauteuil roulant (à confirmer). Parking, transports : inconnu.
 
 ## Réputation
-- Google : note et nombre `null` (non affichés par le site). Sluurpy agrège 4,1/5 (score 83/100) sur 1 339 avis dont Google 929, TripAdvisor 340, Foursquare 70 : agrégat multi-plateformes, non repris comme note.
+- Google : 4,3/5 sur 1 467 avis (Rankeat, fiche « Mykonos Restaurant », même adresse et même téléphone, relevé le 01/01/2027, à confirmer ; non affiché par le site). TripAligner : 3,8/5, 361 avis (via WebSearch, à confirmer). Sluurpy agrège 4,1/5 (score 83/100) sur 1 339 avis dont Google 929, TripAdvisor 340, Foursquare 70 : agrégat multi-plateformes, non repris comme note.
 - Extraits (Sluurpy, Trouve Ton Resto, sans date) : « Super bon et pour un rapport qualité/quantité/prix au top ! » ; « Les cuissons sont parfaites, le service courtois, attentionné et rapide. » ; « Le meilleur restaurant grec de la région ! » ; « Toujours été satisfaite, ambiance familiale. » ; « Bon resto, un peu sombre, personnel compétent et accessible, nombreuses tables. » Négatif : un avis Foursquare de 2013 (plats froids) et un avis Google récent sous « Mykonos Restaurant » (via WebSearch, paraphrase, à confirmer).
 
 ## Réseaux
@@ -39,10 +39,13 @@ Facebook : https://www.facebook.com/pages/Le-Myconos/199770383385499 (inaccessib
 Page Presse du site : extrait « On ne casse plus la vaisselle au Myconos. Mais on y retrouve toujours le généreux soleil de Grèce dans les mezzes et les grillades. » (média et date non précisés). Article L'Avenir, 24/01/2016 (sur la famille, non exploité). Gault&Millau, Michelin : non cherchés, inconnu. Récompenses : inconnu.
 
 ## Concurrence
-Non vérifiée (aucune recherche dédiée, budget sobriété) : inconnu.
+Rankeat ne classe qu'un restaurant grec à Namur même (Le Myconos) ; les comparables sont hors ville (liste non exhaustive, à confirmer) :
+- La Cité d'Athènes, chaussée de Namur 57, Profondeville : table grecque de la commune voisine (annuaires, via WebSearch).
+- Calypso, Sambreville : grec, 4,3/5 sur 888 avis (Rankeat).
+- La Taverne du Grec, Sambreville : grec, 4,7/5 sur 493 avis (Rankeat).
 
 ## Ce qui manque
-Voir `donnees.json` champ `manques` : e-mail, note Google, abonnés, photos de plats, horaires du pied de page, concurrents, parking.
+Voir `donnees.json` champ `manques` : e-mail, abonnés, photos de plats, horaires du pied de page, parking.
 
 ## Matière à site
 1. Le Myconos est un restaurant grec installé au cœur du piétonnier du vieux Namur, au 8 rue de la Halle.
@@ -56,4 +59,4 @@ Voir `donnees.json` champ `manques` : e-mail, note Google, abonnés, photos de p
 9. Deux menus de groupe à 40 € et 55 € par personne sont proposés dès 15 convives.
 10. On réserve par téléphone au 081 23 19 18, pendant les heures d'ouverture.
 
-Trous à combler avec données fictives marquées : photos de plats, e-mail, note d'avis, concurrents, nombre de couverts.
+Trous à combler avec données fictives marquées : photos de plats, e-mail, nombre de couverts.
