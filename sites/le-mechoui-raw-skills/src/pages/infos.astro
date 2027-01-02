@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Braise from '../components/Braise.astro';
+import Commander from '../components/Commander.astro';
+import Externe from '../components/Externe.astro';
+import { jours, telephone, telHref, mapsUrl, adresse } from '../site';
+---
+<Base titre="Infos & accès · Le Méchoui, Namur" description="Adresse, horaires, téléphone et commande en ligne du Méchoui, avenue des Combattants à Namur." og="infos" page="infos">
+  <section class="intro intro--infos">
+    <Enseigne etiquette="Infos & accès" niveau={1}>{adresse.rue}, {adresse.numero}, à {adresse.commune}</Enseigne>
+  </section>
+
+  <section class="plan" aria-labelledby="titre-plan">
+    <h2 class="sr" id="titre-plan">Accès</h2>
+    <div class="plan__dessin" role="img" aria-label={`Plan stylisé : le restaurant au ${adresse.numero}, ${adresse.rue}, ${adresse.cp} ${adresse.commune}`}>
+      <span class="plan__avenue"></span>
+      <span class="plan__nom">{adresse.rue}</span>
+      <span class="plan__repere"><span>{adresse.numero}</span></span>
+      <span class="plan__pointe"></span>
+    </div>
+    <p class="plan__lien"><Externe href={mapsUrl}>Ouvrir l’itinéraire dans Google Maps</Externe></p>
+  </section>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <h2 class="horaires__titre" id="titre-horaires">Midi et soir, sauf le mardi</h2>
+    <table class="horaires__table">
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j) => (
+          <tr class:list={{ ferme: j.ferme }}>
+            <th scope="row">{j.jour}</th>
+            {j.ferme ? <td colspan="2">Fermé</td> : <><td>{j.midi ?? 'Fermé'}</td><td>{j.soir ?? 'Fermé'}</td></>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="horaires__note">Un doute sur l’ouverture du jour ? Un appel suffit.</p>
+  </section>
+
+  <Braise class="contact" aria-labelledby="titre-contact">
+    <h2 class="enseigne__etiquette" id="titre-contact">Par téléphone</h2>
+    <p class="contact__numero"><a href={telHref}>{telephone}</a></p>
+    <p class="actions"><Commander /></p>
+  </Braise>
+</Base>

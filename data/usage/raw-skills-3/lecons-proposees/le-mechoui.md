@@ -1,0 +1,2 @@
+- 02/01/2027 recherche : écarter les homonymes d'une autre ville (Le Méchoui de Tournai sur wanderlog) en vérifiant l'adresse de la page avant de reprendre horaires ou notes.
+- 2027-01-02 construction raw-skills (le-mechoui) : la liste find des woff2 du dépôt montre des fichiers homonymes de tailles différentes (archivo-100_900-normal.woff2 = 35 Ko dans un site, 90 Ko dans un autre) ; vérifier la taille du fichier réellement copié avant le build, sinon R19 (≤ 60 Ko) échoue. Picture d'astro:assets ajoute un repli JPEG que verifier-livraison refuse : fallbackFormat="webp".

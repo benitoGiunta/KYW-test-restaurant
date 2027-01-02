@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Braise from '../components/Braise.astro';
+import Commander from '../components/Commander.astro';
+import { avis, note } from '../site';
+const [grande, ...autres] = [avis.extraits.find((e) => e.auteur === 'Rouyr')!, ...avis.extraits.filter((e) => e.auteur !== 'Rouyr')];
+---
+<Base titre="Les avis · Le Méchoui, Namur" description="Notes publiques et avis de clients du Méchoui, restaurant marocain à Namur." og="avis" page="avis">
+  <section class="intro">
+    <Enseigne etiquette="Les avis" niveau={1}>Ce qu’en disent ceux qui commandent</Enseigne>
+  </section>
+
+  <section class="registre" aria-labelledby="titre-registre">
+    <h2 class="sr" id="titre-registre">Notes publiques</h2>
+    <ul class="registre__liste">
+      {avis.plateformes.map((p) => (
+        <li class="registre__ligne" style={`--part:${p.note / p.sur}`}>
+          <span class="registre__plateforme">{p.nom}</span>
+          <span class="registre__jauge" aria-hidden="true"><span></span></span>
+          <span class="registre__note">{note(p.note)}<small>/{p.sur}</small></span>
+          <span class="registre__nombre">{p.nombre} avis</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Braise class="grande-citation" aria-label="Avis de client">
+    <blockquote>
+      <p>« {grande.texte} »</p>
+      <footer>{grande.auteur}, avis Takeaway.com, {grande.date}</footer>
+    </blockquote>
+  </Braise>
+
+  <section class="fil-avis" aria-labelledby="titre-fil">
+    <h2 class="fil-avis__titre" id="titre-fil">Et, plus brièvement</h2>
+    <ul>
+      {autres.map((e, i) => (
+        <li class={`fil-avis__item fil-avis__item--${i % 2}`}><p>« {e.texte} »</p><p class="fil-avis__auteur">{e.auteur} · {e.date}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="fin-page" aria-labelledby="titre-fin">
+    <h2 class="fin-page__titre" id="titre-fin">À votre tour de goûter.</h2>
+    <Commander />
+  </section>
+</Base>

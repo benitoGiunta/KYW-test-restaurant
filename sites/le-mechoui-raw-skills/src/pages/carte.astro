@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Broche from '../components/Broche.astro';
+import Braise from '../components/Braise.astro';
+import Commander from '../components/Commander.astro';
+import { carte, plat, prix, nbPlats } from '../site';
+const royal = plat('Couscous royal');
+const signatures = [plat('Couscous mixed grill'), plat('Couscous pacha')];
+---
+<Base titre="La carte · Le Méchoui, Namur" description={`Les ${nbPlats} plats du Méchoui à Namur : couscous, tajines, grillades, entrées, desserts et boissons, avec leurs prix.`} og="carte" page="carte">
+  <section class="intro">
+    <Enseigne etiquette={`La carte · ${nbPlats} plats`} niveau={1}>Sept rubriques, du couscous aux douceurs</Enseigne>
+    <p class="chapeau">Tout se commande en ligne, à emporter ou en livraison.</p>
+  </section>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul>{carte.map((r) => <li><a href={`#${r.id}`}>{r.titre} <span>{r.plats.length}</span></a></li>)}</ul>
+  </nav>
+
+  <Braise class="vedette" aria-labelledby="titre-vedette">
+    <p class="enseigne__etiquette">La pièce du chef</p>
+    <h2 class="vedette__titre" id="titre-vedette">Le couscous royal, cinq garnitures sur une même semoule</h2>
+    <Broche taille="moyenne" pieces={royal.pieces} nom={royal.nom} prix={prix(royal.prix)} />
+    <div class="vedette__duo">
+      {signatures.map((s) => <Broche taille="petite" pieces={s.pieces} nom={s.nom} prix={prix(s.prix)} />)}
+    </div>
+  </Braise>
+
+  <div class="rubriques">
+    {carte.map((r) => (
+      <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+        <h2 class="rubrique__titre" id={`t-${r.id}`}>{r.titre}</h2>
+        {r.note && <p class="rubrique__note">{r.note}</p>}
+        <ul class="rubrique__plats">
+          {r.plats.map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{p.nom}</span>
+              <span class="ligne__tige" aria-hidden="true"></span>
+              <span class="ligne__prix">{prix(p.prix)}</span>
+              {p.pieces.length > 0 && <span class="ligne__pieces">{p.pieces.join(' · ')}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="fin-page" aria-labelledby="titre-fin">
+    <h2 class="fin-page__titre" id="titre-fin">Votre choix est fait ?</h2>
+    <Commander libelle="Passer commande" />
+  </section>
+</Base>
