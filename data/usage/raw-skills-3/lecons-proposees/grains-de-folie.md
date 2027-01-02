@@ -5,3 +5,4 @@
 - 2027-01-02 relecteur-site (grains-de-folie, raw-skills, passe 2) : confronter toute phrase qui décrit un formulaire externe (champs, « formule souhaitée ») aux `<label>` de la page de devis réelle (curl) ; un HTTP 200 ne prouve pas le contenu annoncé, et la passe 1 l'avait laissé passer.
 - 2027-01-02 · anti-slop : si le dist référence le CSS sous /<slug>/<variante>/, Impeccable ne le lit pas (avertissement, 0 signalement trompeur) : mesurer une copie du dist réécrite en liens relatifs.
 - 2027-01-02 publication : publication.md (push sur la branche de travail) et lecons/publication.md (publier.sh, branche « publication ») se contredisent ; trancher dans le prompt.
+- 2027-01-02 (raw-skills) : pour un traiteur sans salle, le JSON-LD ne doit pas porter `additionalType` Restaurant (`FoodEstablishment` seul suffit à verifier-livraison).
