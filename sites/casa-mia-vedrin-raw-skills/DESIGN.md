@@ -163,3 +163,9 @@ Retenus (5) :
 - O5 Note et distinctions : idem, aucune distinction.
 - O6 Grille complète des tarifs : pas de formule ni de prix fixe.
 - O10 Pages intérieures côte à côte : remplacé par la bouche de four en fond de titre.
+
+## Révision 1 (revue passe 1)
+- En-tête mobile réduit à une ligne au défilement ; barre de carte : seules les puces restent collées.
+- Voûte de fond du héros masquée sous 48rem.
+- Plan stylisé d’Infos remplacé par une arche typographique (aucune rue dessinée sans source).
+- La maison : section des trois arches remplacée par une phrase.

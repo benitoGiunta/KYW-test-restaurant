@@ -55,15 +55,16 @@ if (filtre) {
   const resultat = bloc?.querySelector<HTMLElement>('.index__resultat');
   const familles = [...document.querySelectorAll<HTMLDetailsElement>('details.famille')];
   const initial = new Map(familles.map((f) => [f, f.open]));
-  const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').trim();
   const lignes = familles.map((f) => ({
     f,
-    plats: [...f.querySelectorAll<HTMLElement>('.plat')].map((p) => ({ p, t: norm(p.textContent ?? '') })),
+    plats: [...f.querySelectorAll<HTMLElement>('.plat')].map((p) => ({ p, t: norm(`${p.textContent ?? ''} ${f.querySelector('.famille__titre')?.textContent ?? ''}`) })),
   }));
   bloc?.removeAttribute('hidden');
   let attente = 0;
   const appliquer = () => {
-    const q = norm(filtre.value);
+    // la carte écrit « Margharita »
+    const q = norm(filtre.value).replace(/margher/g, 'marghar');
     let total = 0;
     for (const { f, plats } of lignes) {
       let n = 0;
@@ -107,5 +108,40 @@ if (rangs.length) {
       s.textContent = 'aujourd’hui';
       th.append(s);
     }
+  });
+}
+
+// 5. En-tête compact au défilement (mobile) et décalage des ancres sous les barres collantes.
+const entete = document.querySelector<HTMLElement>('.entete');
+if (entete) {
+  const racine = document.documentElement;
+  const index = document.querySelector<HTMLElement>('.index');
+  racine.classList.add('js-entete');
+  const mesurer = () => {
+    const compact = entete.classList.contains('compact');
+    entete.classList.remove('compact');
+    const plein = entete.offsetHeight;
+    entete.classList.add('compact');
+    entete.style.setProperty('--repli', `${Math.max(0, plein - entete.offsetHeight)}px`);
+    const colle = entete.offsetHeight;
+    entete.classList.toggle('compact', compact);
+    if (!index) return;
+    const liste = index.querySelector<HTMLElement>('.index__liste')!;
+    // tout ce qui est au-dessus des puces (carreaux, recherche) passe sous l'en-tête
+    index.style.setProperty('--recherche', `${liste.offsetTop}px`);
+    // l'en-tête ne se réduit que sur mobile : ailleurs, colle vaut sa hauteur pleine
+    racine.style.setProperty('--ancre', `${colle + liste.offsetHeight + 12}px`);
+  };
+  const defiler = () => {
+    if (scrollY > 140) entete.classList.add('compact');
+    else if (scrollY < 40) entete.classList.remove('compact');
+  };
+  mesurer();
+  defiler();
+  addEventListener('scroll', defiler, { passive: true });
+  addEventListener('resize', mesurer);
+  document.fonts?.ready.then(() => {
+    mesurer();
+    if (index && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   });
 }

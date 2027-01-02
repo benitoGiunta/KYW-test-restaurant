@@ -1,4 +1,4 @@
-# ETAT · casa-mia-vedrin-raw-skills · fin de phase 2 (01/01/2027)
+# ETAT · casa-mia-vedrin-raw-skills · fin de phase 3 (01/01/2027)
 
 ## Fait (phase 1)
 - DIRECTION.md, DESIGN.md (lint OK, tokens exportés), PLAN-SECTIONS.md ; objet directeur : la coupole tricolore du four (`photos/11-salle-nappes-vichy.jpg`, bouche `05-four-a-bois.jpg`).
@@ -22,11 +22,12 @@
 - Build OK : `scripts/q.sh casa-mia-vedrin-raw-skills-build node scripts/build-site.mjs sites/casa-mia-vedrin-raw-skills`, puis `node sites/casa-mia-vedrin-raw-skills/verifier-livraison.mjs dist/casa-mia-vedrin/raw-skills` ✓.
 - Contrôle ciblé (script `.logs/casa-raw-p2-check.mjs`) : AUCUN ÉCART (view-transition-name uniques, survols, CTA, pli, débordement, reduced motion, filtre, jour courant).
 
-## Reste (phase 3)
-- Captures complètes 1440/390 (agent captures), relecture R20 composant par composant, `CONTROLE.md` (R1–R22 avec preuves).
-- Vérifier la transition de page image par image (Chromium ≥ 126 requis pour `@view-transition` ; ailleurs navigation normale).
-- R3 accueil 1440 : vérifier les vides ; la voûte passe derrière le titre (halo ajouté, à juger sur capture).
-- Contrastes mesurés (pastille « aujourd'hui », ligne brique du tableau : papier sur brique 8,1:1 attendu).
+## Fait (phase 3, QA)
+- Corrigé : voûte du héros, pizza mobile, photos agrandies, filtre mobile, libellé du plan, twitter:card. CONTROLE.md et RAPPORT.md écrits.
+- Build et verifier-livraison ✓.
+
+## Reste
+- Rien de bloquant. Photos HD à demander au restaurant.
 
 ## Décisions et hypothèses
 - Notes d'avis, citation « Meilleure pâte… » et e-mail non affichés (R14) ; réservation par téléphone seule ; pas de CTA collant mobile (restaurant à table, pas de commande) ; l'en-tête garde « Appeler ».

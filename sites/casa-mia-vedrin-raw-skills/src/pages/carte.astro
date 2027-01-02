@@ -6,7 +6,7 @@ import Bouche from '../components/Bouche.astro';
 import Carreaux from '../components/Carreaux.astro';
 import Repere from '../components/Repere.astro';
 import Fleche from '../components/Fleche.astro';
-import { familles, plat, prix, nbLignes, telLien } from '../data';
+import { familles, plat, prix, telLien } from '../data';
 const teintes = ['vert', 'blanc', 'rouge'] as const;
 const selection = [
   { f: '08-carpaccio', p: plat('Carpaccio de Bœuf'), alt: 'Carpaccio de bœuf, roquette, parmesan et tomates cerises', pos: '50% 55%', l: 400, prio: true },
@@ -18,7 +18,7 @@ const boissons = familles.filter((f) => f.boisson);
 <Base title="La carte · Casa Mia, pizzeria à Vedrin" description={`La carte complète de Casa Mia à Vedrin : pizzas au four à bois, pâtes, escalopes, antipasti, desserts et boissons, avec les prix.`} page="carte">
   <section class="ouverture fond-sombre" aria-labelledby="titre-carte">
     <div class="enveloppe ouverture__grille">
-      <Bouche surtitre={`${nbLignes} lignes, toutes avec leur prix`}>
+      <Bouche>
         <h1 id="titre-carte" class="affiche affiche--page">La carte, des antipasti au tiramisu</h1>
       </Bouche>
       <div class="selection">
@@ -33,20 +33,20 @@ const boissons = familles.filter((f) => f.boisson);
 
   <nav class="index" aria-label="Familles de la carte">
     <Carreaux />
+    <p class="index__filtre" hidden>
+      <label for="filtre">Chercher un plat</label>
+      <input id="filtre" type="search" autocomplete="off" placeholder="Scampis, tiramisu…" />
+      <span class="index__resultat" role="status" aria-live="polite"></span>
+    </p>
     <ul class="index__liste">
       {familles.map((f, i) => <li><a href={`#${f.id}`}><Repere teinte={teintes[i % 3]} />{f.titre}</a></li>)}
     </ul>
-    <p class="index__filtre" hidden>
-      <label for="filtre">Chercher un plat</label>
-      <input id="filtre" type="search" autocomplete="off" placeholder="scampis, gorgonzola, tiramisu…" />
-      <span class="index__resultat" role="status" aria-live="polite"></span>
-    </p>
   </nav>
 
   <div class="carte fond-creme">
     <div class="enveloppe carte__grille">
       {cuisine.map((f, i) => (
-        <details class:list={['famille', { 'famille--longue': f.plats.length > 20 }]} id={f.id} open={f.plats.length <= 5 ? true : undefined} data-ouvre-bureau={f.id === 'pizzas' ? '' : undefined}>
+        <details class:list={['famille', { 'famille--longue': f.plats.length > 20 }]} id={f.id} open={f.plats.length <= 5 || f.id === 'pizzas' ? true : undefined}>
           <summary class="famille__tete">
             <Repere teinte={teintes[i % 3]} />
             <h2 class="famille__titre">{f.titre}</h2>
@@ -65,7 +65,6 @@ const boissons = familles.filter((f) => f.boisson);
         </details>
       ))}
     </div>
-    <script is:inline>if (matchMedia('(min-width: 48rem)').matches) document.querySelectorAll('[data-ouvre-bureau]').forEach((d) => { d.open = true; });</script>
   </div>
 
   <section class="boissons fond-sombre voute-haut" aria-labelledby="titre-boissons">
@@ -96,9 +95,9 @@ const boissons = familles.filter((f) => f.boisson);
 
   <section class="fin fond-brique" aria-labelledby="titre-fin-carte">
     <div class="enveloppe fin__grille">
-      <h2 id="titre-fin-carte" class="titre-section">Le choix est fait&#8239;? Il reste la table.</h2>
+      <h2 id="titre-fin-carte" class="titre-section">Réserver une table</h2>
       <div class="fin__actions">
-        <a class="bouton bouton--creme" href={telLien}>Réserver par téléphone<Fleche /></a>
+        <a class="bouton bouton--creme" href={telLien}>Appeler pour réserver<Fleche /></a>
       </div>
     </div>
   </section>
