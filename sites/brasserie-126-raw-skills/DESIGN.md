@@ -152,3 +152,8 @@ Retenus (4) :
 - O10 Côte à côte : pas de photo pour la page maison.
 - O11 Une section par espace : espaces sans photo ; ils vivent dans l'enfilade dessinée.
 - O12 Index de carte : carte de 5 lignes.
+
+## Révision 1
+- Les fenêtres (maison, infos) portent des photos libres marquées « Photo illustrative » : l'imposte vide se lisait comme une image manquante.
+- La porte de l'accueil a deux vantaux dessinés à la place de l'aplat.
+- Le bandeau de pages reprend les noms du menu, sans numéros ; seule la coupe de l'accueil numérote.

@@ -23,7 +23,7 @@
 ## Pratique
 - Avenue du Bourgmestre Jean Materne 126, 5100 Namur (Jambes) ; tél. +32 478 60 75 05 ; Brasserie0126@gmail.com (site) ; lien Google Maps du site : maps.app.goo.gl/LW7Sm94oRTCmVHrY7.
 - Horaires (site) : lundi fermé ; mardi-samedi 12:00-14:30 et 18:00-20:30 ; dimanche 12:00-14:30.
-- Réservation : téléphone. GPS : inconnu. E-mail BCE différent (personnel, non repris).
+- Réservation : téléphone. GPS : 50.4564382, 4.8713911 (OpenStreetMap Nominatim sur l'adresse, 02/01/2027). E-mail BCE différent (personnel, non repris).
 
 ## Réputation
 - Restaurant Guru : 4,5/5 sur 79 avis ; resto.be : 8,8/10 sur 6 avis ; Social Deal : ~9,5/10 sur 55 (résumé de recherche web, non vérifié en direct, à confirmer). Google et TripAdvisor : null. Avis cités : accueil chaleureux, terrasse agréable, fondue généreuse, viande bien cuite, cocktails excellents (paraphrase, aucune plainte repérée).
@@ -35,10 +35,13 @@
 - Aucune. (Un article L'Avenir/DH du 17/12/2026 sur des frères horeca en faillite ne cite pas la brasserie : sans lien établi.)
 
 ## Concurrence
-- Non établie (hors budget de ce test).
+- Segment brasserie / viandes (recherche web, 02/01/2027) :
+- Brasserie Le Bovesse (Jambes) : brasserie contemporaine, grillades, poisson frais, plat du jour (cirkwi.com).
+- Les Terrasses de l'Écluse (Jambes, bord de Meuse) : brasserie bistronomique, belles pièces de viande (parismatch.be, 31/07/2021 ; dhnet.be, 27/03/2022).
+- Grill des Tanneurs (Namur, Tanneries) : restaurant de grillades (mapstr.com).
 
 ## Ce qui manque
-- Statut d'activité, carte et prix, photos, notes Google/TripAdvisor, GPS, extraits d'avis datés.
+- Statut d'activité, carte et prix, photos, notes Google/TripAdvisor, extraits d'avis datés.
 
 ## Matière à site
 1. Del et Geo accueillent dans une ancienne maison de maître rénovée par leurs soins.
@@ -51,4 +54,7 @@
 8. Cuisine non-stop de 14h30 à 18h00, hors grillades et fritures.
 9. Le chalet au fond de la terrasse accueille STUDIO126 le vendredi et le samedi, et KARAOKE126 une à deux fois par mois.
 10. Ouvert du mardi au samedi midi et soir, le dimanche midi ; fermé le lundi.
-Trous à combler en données fictives marquées : carte et prix, photos, avis, GPS.
+Trous à combler en données fictives marquées : carte et prix, photos, avis.
+
+## Vérification du 02/01/2027
+Dossier relu ; site actuel toujours en ligne (HTTP 200) ; aucune nouvelle information sur une fermeture ou une reprise (recherche web).
