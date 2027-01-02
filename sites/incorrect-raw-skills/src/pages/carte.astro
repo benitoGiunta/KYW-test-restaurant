@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import R from '../components/R.astro';
+import Puce from '../components/Puce.astro';
+import Reserver from '../components/Reserver.astro';
+import { carte, plat, faits } from '../data.js';
+const vedette = plat('Dwight Schrute');
+const larges = ['les-pizzas-classiques', 'les-pizzas-de-nous'];
+---
+<Base titre="La carte · INCORЯECT, pizzas au levain à Namur" description="Toute la carte d’INCORЯECT : pizzas classiques, pizzas de la maison, desserts, cocktails, bières craft et vins, avec les prix." og="carte" page="carte">
+  <section class="nuit grain" aria-labelledby="titre-carte">
+    <div class="enveloppe ouverture">
+      <div class="ouverture__texte">
+        <h1 id="titre-carte">La <span class="mot">ca<R />te,</span> lue à l’envers</h1>
+        <p>{faits.saison}. Pizzas au levain, pickles et kimchi faits ici, bières craft.</p>
+      </div>
+      <figure class="ouverture__photo">
+        <Photo photo="p02" alt="Une pizza sort du four, tenue par des mains gantées de noir" sizes="(max-width: 767px) 100vw, 58vw" ratio="16 / 10" position="50% 60%" prioritaire jambe />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section clair jambe-haut" aria-label="Carte complète">
+    <div class="enveloppe">
+      {vedette && (
+        <div class="vedette">
+          <h2>{vedette.nom}</h2>
+          <span class="prix">{vedette.prix}</span>
+          <p>{vedette.mention && <span class="mention">{vedette.mention.charAt(0).toUpperCase() + vedette.mention.slice(1)}. </span>}{vedette.description}</p>
+        </div>
+      )}
+      <div class="carte">
+        <nav class="index" aria-label="Rubriques de la carte">
+          <ol>
+            {carte.map((c) => <li><a href={`#${c.id}`}><Puce />{c.rubrique}</a></li>)}
+          </ol>
+        </nav>
+        <div class="rubriques">
+          {carte.map((c) => (
+            <section class:list={['rubrique', { 'rubrique--large': larges.includes(c.id) }]} id={c.id} aria-labelledby={`t-${c.id}`}>
+              <h2 id={`t-${c.id}`} class:list={{ plaque: larges.includes(c.id) }}>{c.rubrique}</h2>
+              {c.note && <p class="rubrique__note">{c.note}</p>}
+              {c.id === 'les-pizzas-de-nous' ? (
+                <div class="signatures">
+                  <ul>{c.plats.map((p) => (<li class="ligne"><h3>{p.nom}</h3><span class="prix">{p.prix}</span>{p.description && <p>{p.description}</p>}</li>))}</ul>
+                  <figure><Photo photo="p13" alt="Dressage d’une pizza à la main" sizes="(max-width: 767px) 17rem, 17rem" ratio="2 / 3" position="50% 50%" jambe /><figcaption class="credit">Photo : Anthony Florio</figcaption></figure>
+                </div>
+              ) : (
+                <ul class:list={{ 'deux': larges.includes(c.id) }} style={larges.includes(c.id) ? 'gap:0 var(--gout)' : undefined}>
+                  {c.plats.map((p) => (<li class="ligne"><h3>{p.nom}</h3><span class="prix">{p.prix}</span>{p.description && <p>{p.description}</p>}</li>))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section nuit jambe-haut" aria-labelledby="titre-carte-fin">
+    <div class="enveloppe fin">
+      <h2 id="titre-carte-fin"><span class="plaque">Une table ce <span class="mot">soi<R /></span></span></h2>
+      <div class="fin__texte"><p>La réservation se fait en ligne.</p><Reserver /></div>
+    </div>
+  </section>
+</Base>

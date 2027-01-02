@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Toque from '../components/Toque.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { familles, prix, trouver, nbPizzas, commander, miniMania } from '../data.js';
+const vedette = trouver('La Mania');
+const duo = [trouver('Maredsous spéciale'), trouver('Tartiflette')];
+---
+<Base titre="La carte de Pizza Mania, Florennes" description={`${nbPizzas} pizzas en cinq familles, pâtes, lasagnes, Mini Mania, accompagnements, desserts et boissons, avec tous les prix.`} og="carte" page="carte">
+  <section class="ouverture ouverture--carte">
+    <Toque forme="plis" class="ouverture__plis" />
+    <h1 class="titre-page">La carte, <span>{nbPizzas} pizzas et le reste</span></h1>
+    <p class="ouverture__chapeau">Sauf mention, chaque pizza part d’une base sauce tomate et mozzarella. Prix en euros, commande en ligne sur Takeaway.com.</p>
+  </section>
+
+  <section class="selection" aria-labelledby="titre-selection">
+    <h2 id="titre-selection" class="sr">La sélection</h2>
+    <article class="selection__vedette">
+      <Toque class="selection__calotte" />
+      <h3>{vedette.nom}</h3>
+      <p class="etiquette">Elle porte le nom de la maison.</p>
+      <p>{vedette.garniture}</p>
+      <p class="selection__prix">{prix(vedette.prix)}</p>
+    </article>
+    {duo.map((p) => (
+      <article class="selection__signature">
+        <Toque forme="plis" class="selection__pli" />
+        <h3>{p.nom}</h3><p>{p.garniture}</p><p class="selection__prix">{prix(p.prix)}</p>
+      </article>
+    ))}
+  </section>
+
+  <nav class="index" aria-label="Familles de la carte">
+    <ul tabindex="0">
+      {familles.map((f) => <li><a href={`#${f.id}`}><Toque class="repere" />{f.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="filtre" role="search" hidden>
+    <label for="filtre-q">Chercher un plat ou un ingrédient</label>
+    <input id="filtre-q" type="search" placeholder="chorizo, scampis, jambon…" autocomplete="off" enterkeyhint="search" />
+    <p class="filtre__compte" aria-live="polite"></p>
+  </div>
+  <p class="filtre__vide" hidden>Aucun plat ne contient ce mot. Essayez un ingrédient plus court, ou appelez la pizzeria.</p>
+  <div class="rubriques">
+    {familles.map((f, i) => (
+      <details class="rubrique" id={f.id} open={i < 2}>
+        <summary><span class="rubrique__titre">{f.titre}</span><span class="rubrique__meta">{f.plats.length} · {f.min === f.max ? prix(f.min) : `${prix(f.min)} à ${prix(f.max)}`}</span></summary>
+        {f.id === 'mini-mania' && <p class="rubrique__note">Menu enfant : {miniMania.description.charAt(0).toLowerCase() + miniMania.description.slice(1)}.</p>}
+        <ul>
+          {f.plats.map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{p.nom}</span>
+              <span class="ligne__prix">{prix(p.prix)}</span>
+              {p.garniture && f.id !== 'mini-mania' && <span class="ligne__garniture">{p.baseAutre ? `Sur ${p.baseAutre} : ` : ''}{p.garniture}</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="appel appel--ligne" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-script">Commander sur Takeaway.com</h2>
+    <LienExterne href={commander} class="bouton bouton--tomate bouton--grand">Commander en ligne</LienExterne>
+  </section>
+</Base>

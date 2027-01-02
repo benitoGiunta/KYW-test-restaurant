@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Crenelage from '../components/Crenelage.astro';
+import Frise from '../components/Frise.astro';
+import Couronne from '../components/Couronne.astro';
+import Reserver from '../components/Reserver.astro';
+import moules from '../assets/photos/02-moules-terrasse.webp';
+import plats from '../assets/photos/05-plats-menu.webp';
+import vins from '../assets/photos/06-plat-vins.webp';
+import { carte, lignesCarte, famille } from '../data.js';
+const vinPatron = famille('Vins du patron');
+const familles = carte.filter((c) => c !== vinPatron);
+const ouvertes = ['Plats brasserie', 'Moules jumbo'];
+const des = (c) => c && c.plats[0]?.prix;
+const moulesF = famille('Moules jumbo');
+const salades = famille('Salades');
+const selection = [
+  { titre: 'Moules jumbo', texte: `${moulesF.plats.length} recettes, 1,350 kg`, prix: `dès ${des(moulesF)}`, img: moules, alt: 'Moules en cocotte et frites sur une table de terrasse', lien: moulesF.id },
+  { titre: 'Salades', texte: `${salades.plats.length} salades composées`, prix: `dès ${des(salades)}`, img: plats, alt: 'Table dressée : salade de viande grillée, croquettes, plat de volaille', lien: salades.id },
+  { titre: 'Vin du patron', texte: 'Pays d’Oc, au verre ou à la bouteille', prix: `le verre ${des(vinPatron)}`, img: vins, alt: 'Assiette et verres de vin blanc et rouge', lien: 'vin-du-patron' },
+];
+---
+<Base titre="La carte · Le Royal Namur" description={`La carte de la brasserie Le Royal à Namur : ${lignesCarte} plats et boissons, des moules jumbo au coin du boucher, avec tous les prix.`} og="carte" page="carte">
+  <section class="cadre ouverture" aria-labelledby="titre-carte">
+    <Frise n={7} />
+    <h1 id="titre-carte">La carte du Royal, des moules au coin du boucher</h1>
+    <p class="chapeau">Cuisine de brasserie belge. Accompagnements et sauces sont détaillés sous le coin du boucher.</p>
+  </section>
+
+  <section class="cadre" aria-label="Sélection">
+    <ul class="selection">
+      {selection.map((s) => (
+        <li class="selection__carte">
+          <Photo src={s.img} alt={s.alt} sizes="(max-width: 760px) 72vw, 400px" ratio="4 / 5" couronne class="traite" />
+          <a class="selection__titre lien" href={`#${s.lien}`}>{s.titre}</a>
+          <p>{s.texte}</p>
+          <p class="couvert__prix">{s.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section cadre" aria-label="Toute la carte">
+    <div class="menu">
+      <nav class="index" aria-label="Familles de la carte">
+        <label class="filtre" data-filtre hidden>Chercher un plat
+          <input type="search" placeholder="moules, burger, Chouffe…" autocomplete="off" />
+        </label>
+        <p class="filtre__vide" role="status" aria-live="polite"></p>
+        <ul>
+          {familles.map((c) => <li><a href={`#${c.id}`}><Couronne />{c.titre}</a></li>)}
+          <li><a href="#vin-du-patron"><Couronne />Vin du patron</a></li>
+        </ul>
+      </nav>
+      <div>
+        <div class="familles">
+          {familles.map((c) => (
+            <details class="famille" id={c.id} open={ouvertes.some((o) => c.titre.startsWith(o)) || undefined}>
+              <summary><h2>{c.titre}</h2><Couronne /></summary>
+              <ul class="lignes">
+                {c.plats.map((p) => (
+                  <li class="ligne">
+                    <span class="ligne__nom">{p.nom}</span>
+                    <span class="ligne__prix">{p.prix}</span>
+                    {p.description && <span class="ligne__desc">{p.description}</span>}
+                  </li>
+                ))}
+              </ul>
+              {c.note && <p class="famille__note">{c.note}</p>}
+              {c.extrait && <p class="famille__note">Sélection de la carte.</p>}
+            </details>
+          ))}
+        </div>
+        <Crenelage depuis="creme" vers="brique" />
+        <div id="vin-du-patron" class="fond-brique" style="padding:2rem clamp(1rem,3vw,2.5rem) 2.5rem">
+          <h2>{vinPatron.titre}</h2>
+          <ul class="vins" style="margin-top:1.5rem">
+            {vinPatron.plats.map((p) => (
+              <li class="vin" style="background:var(--brique-profond)"><span class="vin__nom">{p.nom}</span><span class="vin__prix">{p.prix}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-creme" aria-labelledby="titre-appel-carte" style="padding-top:0">
+    <div class="cadre appel">
+      <h2 id="titre-appel-carte">Réservez votre table place du Théâtre</h2>
+      <Reserver />
+    </div>
+  </section>
+
+  <script>
+    const bloc = document.querySelector<HTMLElement>('[data-filtre]');
+    const champ = bloc?.querySelector('input');
+    if (bloc && champ) {
+      bloc.hidden = false;
+      const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
+      champ.addEventListener('input', () => {
+        const q = norm(champ.value.trim());
+        let total = 0;
+        document.querySelectorAll<HTMLDetailsElement>('.famille').forEach((f) => {
+          let n = 0;
+          // Le nom de famille compte : « dessert », « bière », « boucher » trouvent leurs lignes.
+          const titre = f.querySelector('summary h2')?.textContent || '';
+          f.querySelectorAll<HTMLElement>('.ligne').forEach((l) => { const ok = !q || norm(`${titre} ${l.textContent}`).includes(q); l.hidden = !ok; if (ok) n++; });
+          f.hidden = !!q && n === 0;
+          if (q && n) f.open = true;
+          total += n;
+        });
+        const patron = document.getElementById('vin-du-patron');
+        if (patron) {
+          let n = 0;
+          const titre = patron.querySelector('h2')?.textContent || '';
+          patron.querySelectorAll<HTMLElement>('.vin').forEach((v) => { const ok = !q || norm(`${titre} ${v.textContent}`).includes(q); v.hidden = !ok; if (ok) n++; });
+          patron.hidden = !!q && n === 0;
+          const dents = patron.previousElementSibling as HTMLElement | null;
+          if (dents) dents.hidden = patron.hidden;
+          total += n;
+        }
+        const vide = document.querySelector('.filtre__vide');
+        if (vide) vide.textContent = q && !total ? `Aucun plat ne correspond à « ${champ.value.trim()} ». Essayez « moules » ou « boulettes ».` : '';
+        document.dispatchEvent(new CustomEvent('carte:filtre'));
+      });
+    }
+  </script>
+</Base>

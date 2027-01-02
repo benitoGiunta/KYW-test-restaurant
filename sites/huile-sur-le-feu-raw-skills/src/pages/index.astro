@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Niveau from '../components/Niveau.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, baseline, adresse, huiles, huilePersil, menus, horairesLigne, fermes } from '../data.js';
+import flambage from '../assets/photos/04-flambage-poele.webp';
+import lustre from '../assets/photos/06-lustre-huiles.webp';
+import salle from '../assets/photos/03-salle.webp';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const gourmet = menus.find((m) => /Gourmet/.test(m.nom));
+const chaine = [...huiles, huilePersil].filter(Boolean).slice(0, 6);
+---
+<Base titre="Accueil" description={`${nom}, rue de Marchovelette à Namur : cuisine méditerranéenne, pâtes fraîches maison et huiles d’olive, du mardi au samedi.`} og="accueil" page="accueil">
+  <section class="scene grain" aria-labelledby="titre-accueil">
+    <div class="scene__texte">
+      <h1 id="titre-accueil" class="affiche">{nom}</h1>
+      <p class="scene__chapeau">{baseline}. Restaurant et boutique d’huiles à Namur, où chaque plat part de l’huile d’olive.</p>
+      <div class="scene__actions">
+        <Reserver />
+        <a class="lien-fleche" href={`${base}carte/`}>Lire la carte<Fleche /></a>
+      </div>
+    </div>
+    <Arche src={flambage} alt="Une poêle flambe au-dessus du feu" max={1060} sizes="(min-width: 900px) 56vw, 92vw" ratio="4 / 4.4" position="62% 50%" positionMobile="70% 50%" prioritaire class="scene__arche">
+      <Etiquette surtitre="Au numéro" titre={adresse.numero} class="scene__etiquette" taille="s">
+        <span class="etiquette__ligne">{adresse.rue}</span>
+      </Etiquette>
+    </Arche>
+  </section>
+
+  <Niveau de="bordeaux" vers="papier" />
+  <section class="huiles fond-papier" aria-labelledby="titre-huiles">
+    <div class="enveloppe">
+      <h2 id="titre-huiles" class="titre">Des huiles choisies plat par plat</h2>
+      <p class="chapeau">L’huile à la truffe, au piment, à l’ail, à la mandarine ou à la menthe entre dans la recette du plat.</p>
+      <p class="glisse" aria-hidden="true">Faites glisser pour voir les autres plats <Fleche /></p>
+    </div>
+    <ul class="chaine" role="list" tabindex="0" aria-label="Plats et leurs huiles, liste défilante">
+      {chaine.map((h, i) => (
+        <li class="chaine__maillon" style={`--i:${i}`}>
+          <Etiquette surtitre={h.libelle} titre={h.plat} prix={h.prix} tag="div" />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Niveau de="papier" vers="ocre" />
+  {gourmet && (
+    <section class="vedette fond-ocre" aria-labelledby="titre-gourmet">
+      <Arche src={lustre} alt="Lustre fait de flacons d’huile dorée" max={1020} sizes="(min-width: 900px) 40vw, 92vw" ratio="4 / 5" position="50% 40%" class="vedette__arche" />
+      <div class="vedette__texte">
+        <h2 id="titre-gourmet" class="titre">{gourmet.nom}</h2>
+        <ol class="services">
+          {gourmet.services.map((s) => <li><span class="services__nom">{s.service}</span><span>{s.texte}</span></li>)}
+        </ol>
+        <p class="vedette__prix"><span class="prix-fort">{gourmet.prix}</span> par personne</p>
+      </div>
+    </section>
+  )}
+
+  <Niveau de="ocre" vers="papier" />
+  <section class="salle fond-papier" aria-labelledby="titre-salle">
+    <div class="salle__texte">
+      <h2 id="titre-salle" class="titre">Une table au milieu des flacons</h2>
+      <p>La salle partage ses murs avec une boutique Oliviers & Co : les huiles servies à table sont aussi vendues sur ses étagères.</p>
+      <a class="lien-fleche" href={`${base}maison/`}>L’histoire de la maison<Fleche /></a>
+    </div>
+    <Arche src={salle} alt="Salle aux murs ocre, tableau noir et tables dressées" max={1020} sizes="(min-width: 900px) 71vw, 92vw" ratio="3 / 2" position="50% 50%" forme="droit" class="salle__photo" />
+  </section>
+
+  <Niveau de="papier" vers="bordeaux" />
+  <section class="appel fond-bordeaux grain" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="titre">Réserver pour le midi ou le soir</h2>
+    {horairesLigne && <p>{horairesLigne}. Fermé le {fermes.join(' et le ')}.</p>}
+    <Reserver />
+  </section>
+</Base>

@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Ticket from '../components/Ticket.astro';
+import Blason from '../components/Blason.astro';
+import LienExterne from '../components/LienExterne.astro';
+import soupe from '../assets/photos/04-soupe-bol-noir.webp';
+import p01 from '../assets/photos/01-entree-rouleaux-printemps.webp';
+import p10 from '../assets/photos/10-raviolis-bouillon.webp';
+import p05 from '../assets/photos/05-curry-scampis.webp';
+import { carteGrez, carteNamur, commande } from '../data.js';
+const photos = {
+  '31': [p01, 'Rouleaux de printemps frits sur assiette noire, sauce pimentée'],
+  '15': [p10, 'Raviolis dans un bouillon, bol en métal'],
+  '53': [p05, 'Plat de scampis et légumes en sauce dans un bol carré blanc'],
+};
+const vedette = '62';
+const fourchette = (g) => g.length > 2 ? `${g[0].prix.replace('\u00a0€', '')} – ${g[g.length - 1].prix}` : g.map((x) => x.prix).join(' · ');
+const grilleTexte = (g) => g.length > 1 ? g.map((x) => `${x.libelle} ${x.prix}`).join(' · ') : '';
+const grilleFamille = (f) => {
+  const g = f.plats.filter((p) => p.grille.length > 4);
+  return g.length > 3 ? g[0].grille : null;
+};
+---
+<Base titre="La carte · Gecko Thai Kitchen" description="La carte de Gecko Thai Kitchen : soupes, salades, entrées, currys, sautés, desserts et boissons, avec tous les prix." og="carte" page="carte">
+  <section class="enveloppe ouverture">
+    <div class="carre">
+      <Blason ville="grez" />
+      <h1>La carte numérotée</h1>
+      <p class="chapeau">Carte de Grez-Doiceau, prix TVA comprise. Chaque plat se prépare plus ou moins épicé sur demande.</p>
+      <nav class="choix-ville" aria-label="Choisir la carte">
+        <a href="#contenu" aria-current="true">Grez-Doiceau</a>
+        <a href="#carte-namur">Namur</a>
+      </nav>
+      <form class="appel-numero" data-appel-numero hidden>
+        <label for="numero">Chercher un plat par son numéro</label>
+        <div class="appel-numero__ligne">
+          <span class="appel-numero__n" aria-hidden="true">n°</span>
+          <input id="numero" name="numero" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="62" />
+          <button class="bouton bouton--creux" type="submit">Trouver</button>
+        </div>
+        <p class="appel-numero__retour" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="ouverture__photo"><Photo src={soupe} alt="Soupe thaïe épicée dans un bol noir, piment et coriandre" ratio="4 / 5" pos="50% 50%" prioritaire /></div>
+  </section>
+
+  <nav class="index-carte" aria-label="Familles de la carte">
+    <ul>{carteGrez.map((f) => <li><a href={`#${f.id}`}>{f.titre}</a></li>)}<li><a href="#carte-namur">Namur<span class="sr"> (carte)</span></a></li></ul>
+  </nav>
+
+  <div class="enveloppe">
+    {carteGrez.map((f) => {
+      const gf = grilleFamille(f);
+      return (
+        <section class="famille" id={f.id} aria-labelledby={`t-${f.id}`}>
+          <div class="famille__tete">
+            <h2 id={`t-${f.id}`}>{f.titre}</h2>
+            {gf && (
+              <div class="grille-defile" tabindex="0" role="region" aria-label="Prix selon l'accompagnement">
+                <table class="grille-prix" style={`--lignes:${gf.length}`}>
+                  <caption>Prix selon l'accompagnement</caption>
+                  <tr>{gf.map((x) => <th scope="col">{x.libelle}</th>)}</tr>
+                  <tr>{gf.map((x) => <td>{x.prix}</td>)}</tr>
+                </table>
+              </div>
+            )}
+          </div>
+          <ul class="plats">
+            {f.plats.map((p) => {
+              const ph = photos[p.num];
+              return (
+                <li id={p.num ? `n-${p.num}` : undefined} class:list={['plat', { 'plat--vedette': p.num === vedette, 'plat--photo': ph }]} data-tampon={p.num === vedette ? '' : undefined}>
+                  {p.num ? <Ticket num={p.num} grand={p.num === vedette} /> : <span />}
+                  <span class="plat__nom">{p.nom}{p.piquant && <span class="plat__piment">piquant</span>}</span>
+                  <span class="plat__prix">{gf && p.grille.length > 4 ? fourchette(p.grille) : p.grille.length === 1 ? p.grille[0].prix : ''}</span>
+                  {p.description && <p class="plat__desc">{p.description}</p>}
+                  {!(gf && p.grille.length > 4) && p.grille.length > 1 && <p class="plat__grille">{grilleTexte(p.grille)}</p>}
+                  {ph && <Photo src={ph[0]} alt={ph[1]} max={320} pos="50% 50%" />}
+                </li>
+              );
+            })}
+          </ul>
+          <div class="natte-filet" aria-hidden="true" style="margin-top:2rem"></div>
+        </section>
+      );
+    })}
+
+    <details class="namur" id="namur">
+      <summary><Blason ville="namur" />La carte de Namur et ses prix</summary>
+      <div class="namur__corps">
+        <span id="carte-namur" class="ancre"></span>
+        <p style="margin-top:1rem">Même cuisine, carte et prix propres à la rue de la Halle.</p>
+        {carteNamur.map((f) => {
+          const gf = grilleFamille(f);
+          return (
+            <section class="famille" aria-label={`Namur, ${f.titre}`}>
+              <h3>{f.titre}</h3>
+              {gf && (
+                <table class="grille-prix">
+                  <caption>Prix selon l'accompagnement</caption>
+                  <tr><th scope="col">Garniture</th><th scope="col">Cornet</th><th scope="col">Boîte ou assiette</th></tr>
+                  {gf.map((x) => <tr><th scope="row">{x.libelle}</th><td>{x.cornet}</td><td>{x.boite}</td></tr>)}
+                </table>
+              )}
+              <ul class="plats">
+                {f.plats.map((p) => {
+                  const groupe = gf && p.grille.length > 4;
+                  return (
+                    <li class="plat">
+                      {p.num ? <Ticket num={p.num} /> : <span />}
+                      <span class="plat__nom">{p.nom}{p.piquant && <span class="plat__piment">piquant</span>}</span>
+                      <span class="plat__prix">{groupe ? `${p.grille[0].cornet.replace('\u00a0€', '')} – ${p.grille[p.grille.length - 1].boite}` : p.grille.length === 1 ? p.grille[0].prix : ''}</span>
+                      {p.description && <p class="plat__desc">{p.description}</p>}
+                      {!groupe && p.grille.length > 1 && <p class="plat__grille">{grilleTexte(p.grille)}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </details>
+
+    <section class="section appel" aria-label="Commander">
+      <LienExterne href={commande} class="bouton">Composer sa commande en ligne (Grez-Doiceau)</LienExterne>
+    </section>
+  </div>
+</Base>

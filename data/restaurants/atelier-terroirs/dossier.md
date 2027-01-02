@@ -39,7 +39,11 @@ Facebook (profil id 61586873099791) et Instagram (@atelierterroirs) liés par le
 Aucune source trouvée.
 
 ## Concurrence
-Non documentée (aucune source). La recherche a renvoyé la Maison Delahaut (Rue Marie Curie 1, Suarlée), distincte de L'Atelier Terroirs.
+Proximité géographique (Floreffe), segment non vérifié comme identique (recherche web du 01/01/2027) :
+- Racines, Rue Émile Lessire 1, Floreffe : cuisine moderne, €€ (guide.michelin.com, fiche racines-1196712).
+- Brasserie du Moulin, abbaye de Floreffe : bière brassée sur place et produits artisanaux (wanderlog.com/place/details/3668695).
+- Le Baromètre, au pied de l'abbaye de Floreffe (cirkwi.com/fr/point-interet/2639480-barometre).
+La Maison Delahaut (Rue Marie Curie 1, Suarlée), torréfacteur avec restaurant (parismatch.be, 28/10/2021), fournit les cafés de L'Atelier (site).
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json` : adresse à confirmer, avis, réseaux, histoire et équipe, presse, photos de plats, tableau trancheuse.
@@ -57,3 +61,11 @@ Voir `manques` dans `donnees.json` : adresse à confirmer, avis, réseaux, histo
 10. Le Menu des Fêtes à 46 € se compose d'une entrée, d'un plat et d'une bûche Pierret.
 
 Trous à combler par des données fictives marquées « illustratif » : avis clients, histoire et équipe, baseline, photos de plats, abonnés et presse.
+
+## Vérification du 01/01/2027
+- Horaires inchangés sur le site. Carte relue sur /menus : les suggestions ne comptent plus que le carré de porcelet (gratin dauphinois, 27 €) et le baba au rhum (11 €).
+- Le menu « 07/12 au 20/12 » est toujours affiché, donc périmé ; le Menu des Fêtes est à traiter comme saisonnier.
+- La page des plats à emporter nomme le « comptoir de Peppère » (probablement le nom de la mascotte, à confirmer).
+- Salles : la page les nomme Poivre, Sel et Sel&Poivre ; les séances sont 8h-12h (demi-journée) et 13h-17h ; le texte dit « journée complète (13h-17h) », à confirmer.
+- Captures des pages internes : `site-actuel/pages/{menus,salles,emporter,contact}/`. La carte de contact est bloquée tant que les cookies facultatifs ne sont pas acceptés.
+- Avis et presse : toujours rien trouvé.

@@ -1,0 +1,60 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Broche from '../components/Broche.astro';
+import Braise from '../components/Braise.astro';
+import Commander from '../components/Commander.astro';
+import Pique from '../components/Pique.astro';
+import grillades from '../assets/photos/grillades.jpg';
+import { plat, prix, u, avis, carte } from '../site';
+const mixed = plat('Mixed grill');
+const etal = [
+  ['Couscous', 'Couscous royal'],
+  ['Tajine', 'Agneau aux pruneaux et amandes'],
+  ['Grillade', 'T-bone steak'],
+  ['Entrée', 'Doigts de la mariée'],
+  ['Dessert', 'Baklawa'],
+].map(([r, n]) => ({ r, id: carte.find((c) => c.plats.some((x) => x.nom === n))!.id, ...plat(n) }));
+const citation = avis.extraits.find((e) => e.auteur === 'Rouyr')!;
+---
+<Base titre="Le Méchoui · couscous, tajines et grillades à Namur" description="Restaurant marocain 100 % halal avenue des Combattants à Namur : couscous, tajines et grillades, à commander en ligne." og="accueil" page="accueil">
+  <Braise class="scene" aria-labelledby="titre-accueil">
+    <Enseigne etiquette="Grill marocain · 100 % halal · Namur" niveau={1} ton="sombre" class="scene__enseigne" id="titre-accueil">Couscous et grillades, avenue des Combattants</Enseigne>
+    <div class="scene__feu">
+      <div class="scene__image">
+        <Picture src={grillades} alt="Brochettes, pilons de poulet et pièces de bœuf grillés" widths={[640, 1066, 1600]} sizes="(max-width: 760px) 200vw, (min-width: 1100px) 1066px, 100vw" formats={['avif']} fallbackFormat="webp" loading="eager" fetchpriority="high" class="scene__photo" />
+      </div>
+      <Broche taille="scene" pieces={mixed.pieces} nom="Mixed grill" prix={prix(mixed.prix)} class="scene__broche" />
+    </div>
+    <div class="scene__actions">
+      <Commander />
+      <a class="lien lien--clair" href={u('carte/')}>Voir la carte <Pique /></a>
+    </div>
+  </Braise>
+
+  <section class="etal" aria-labelledby="titre-etal">
+    <Enseigne etiquette="À la carte" id="titre-etal">Cinq plats de la carte et leurs prix</Enseigne>
+    <ol class="etal__liste">
+      {etal.map((p) => (
+        <li class="etal__ligne"><a class="etal__lien" href={u(`carte/#${p.id}`)}><span class="etal__rubrique">{p.r}</span><span class="etal__nom">{p.nom}</span><span class="etal__prix">{prix(p.prix)}</span></a></li>
+      ))}
+    </ol>
+    <p class="etal__suite"><a class="lien lien--fort" href={u('carte/')}>Toute la carte et ses prix <Pique /></a></p>
+  </section>
+
+  <section class="voix" aria-labelledby="titre-voix">
+    <h2 class="voix__titre" id="titre-voix"><span>Cent pour cent</span> halal, sur toute la carte.</h2>
+    <blockquote class="voix__citation">
+      <p>« {citation.texte} »</p>
+      <p class="citation__signature">{citation.auteur}, avis Takeaway.com, {citation.date}</p>
+    </blockquote>
+    <p><a class="lien lien--fort" href={u('avis/')}>Lire les autres avis <Pique /></a></p>
+  </section>
+
+  <Braise class="appel" aria-labelledby="titre-appel">
+    <h2 class="appel__titre" id="titre-appel">Commander votre couscous</h2>
+    <p class="appel__texte">La carte complète se commande en ligne, à emporter ou en livraison.</p>
+    <p class="actions"><Commander /> <a class="lien lien--clair" href={u('infos/')}>Adresse et téléphone <Pique /></a></p>
+  </Braise>
+</Base>

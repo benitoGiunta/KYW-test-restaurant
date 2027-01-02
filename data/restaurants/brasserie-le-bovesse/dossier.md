@@ -44,10 +44,15 @@ Facebook (lien de partage depuis le site), Instagram @brasserie_le_bovesse. Abon
 Aucune mention trouvée (L'Avenir, DH, guides). Récompenses : aucune.
 
 ## Concurrence
-Non recherchée par sobriété ; à compléter si besoin (brasseries de Namur/Jambes).
+Noms relevés par WebSearch le 01/01/2027, segment non vérifié en détail :
+- Brasserie du Quai, Namur (référencée au Guide Michelin, guide.michelin.com).
+- Les Terrasses de l'Écluse, brasserie à Jambes (résultats WebSearch, à confirmer).
+- Chez Mich, Jambes (résultats WebSearch, à confirmer).
+
+Compléments (même recherche) : Cirkwi (cirkwi.com, point d'intérêt 1514727) cite un plat du jour, un menu spécial week-end, un parking et une terrasse fermée et chauffée en saison (à confirmer, non repris sur le site). Koifaire affiche un seul avis, très négatif, et le numéro 081 28 01 83 : fiabilité faible, non repris.
 
 ## Ce qui manque
-Voir `manques` de donnees.json : avis, histoire, équipe, presse, concurrents, bières, formules du midi, statistiques sociales.
+Voir `manques` de donnees.json : avis, histoire, équipe, presse, bières, formules du midi, statistiques sociales.
 
 ## Matière à site
 1. Brasserie et restaurant à Namur, au cœur du quartier administratif de Jambes.

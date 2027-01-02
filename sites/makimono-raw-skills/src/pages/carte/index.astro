@@ -1,0 +1,175 @@
+---
+import Base from '../../layouts/Base.astro';
+import Coupe from '../../components/Coupe.astro';
+import Photo from '../../components/Photo.astro';
+import Pieces from '../../components/Pieces.astro';
+import Anneaux from '../../components/Anneaux.astro';
+import Lien from '../../components/Lien.astro';
+import carte from '../../data/carte.json';
+import { commandePrincipale } from '../../data.js';
+import p12 from '../../assets/photos/12-rolls-assiette.jpg';
+import p14 from '../../assets/photos/14-creative-box.jpg';
+import p15 from '../../assets/photos/15-poke-chicken.jpg';
+import p16 from '../../assets/photos/16-dessert-gyoza-pommes.jpg';
+import p10 from '../../assets/photos/10-accompagnements-gyoza.jpg';
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const familles = carte.familles.map((f) => ({ ...f, id: slug(f.titre), compo: f.titre.startsWith('Create') }));
+const piecesFam = { Nigiri: 6 };
+const unites: Record<string, string> = { 'Sushi Rolls': 'rolls', Nigiri: 'nigiri', 'Poké Bowls': 'bowls', Accompagnements: 'accompagnements', Desserts: 'desserts', Softs: 'boissons', 'Alcools & Cocktails': 'boissons', 'Boissons chaudes': 'boissons' };
+const creative = carte.menus.find((m) => m.nom === 'Creative Box');
+const trouve = (t, n) => familles.find((f) => f.titre === t).plats.find((p) => p.nom === n);
+const selection = [
+  { src: p14, alt: 'Creative Box : assortiment de rolls garnis de tobiko et sauce épicée', nom: creative.nom, prix: creative.prix, pos: '50% 50%' },
+  { src: p15, alt: 'Poké Chicken : poulet katsu, nachos, cream cheese, coriandre', nom: 'Poké Chicken', prix: trouve('Poké Bowls', 'Poké Chicken').prix, pos: '50% 55%' },
+  { src: p16, alt: 'Gyoza aux pommes sur assiette rouge', nom: 'Gyoza aux Pommes', prix: trouve('Desserts', 'Gyoza aux Pommes').prix, pos: '50% 75%' },
+];
+// Create.Your.Roll : bornes calculées depuis la ligne « Protéines » des données.
+const tarifs = [...trouve('Create.Your.Roll', 'Protéines').desc.matchAll(/(\d+),(\d\d)/g)].map((m) => Number(`${m[1]}.${m[2]}`));
+const euros = (n: number) => n.toFixed(2).replace('.', ',');
+const bornes = `${euros(Math.min(...tarifs))} à ${euros(Math.max(...tarifs))}\u00a0€`;
+const avecEuros = (t: string) => t.replace(/\s*\(€\)$/, '').replace(/(\d+,\d\d)(?!\d|\s*€)/g, '$1\u00a0€');
+const couchesRoll = [
+  { nom: 'Base', prix: 'Maki ou California 4,00\u00a0€ · Spring 4,50\u00a0€' },
+  { nom: 'Protéine', prix: bornes },
+  { nom: 'Fillings', prix: '0,80\u00a0€ l\u2019ingrédient' },
+  { nom: 'Toppings', prix: '0,50\u00a0€ l\u2019ingrédient' },
+  { nom: 'Sauces', prix: '0,50\u00a0€ l\u2019ingrédient' },
+];
+const couchesBowl = [
+  { nom: 'Riz vinaigré', prix: '5,50\u00a0€' },
+  { nom: 'Protéine', prix: 'voir ci-dessous' },
+  { nom: 'Fillings', prix: '1,50\u00a0€' },
+  { nom: 'Toppings', prix: '0,80\u00a0€' },
+  { nom: 'Sauces', prix: '0,80\u00a0€' },
+];
+---
+<Base titre="La carte" description="La carte complète de Makimono à Namur : sushi rolls, nigiri, poké bowls, Create.Your.Roll, accompagnements, desserts et boissons, avec les prix." page="carte" og="carte">
+  <section class="ouv-carte" aria-labelledby="titre">
+    <div class="ouv-carte__texte wrap">
+      <h1 id="titre" class="h1">La carte, pièce par pièce</h1>
+      <p class="chapeau">Rapide & frais : rolls, bowls et boxes à déguster sur place ou à emporter. Prix par protéine quand le roll se décline.</p>
+    </div>
+    <Photo src={p12} alt="Rolls aux sésames noirs, oignons verts et mayonnaise sur assiette marbrée" max={1370} ratio="16 / 6" pos="50% 45%" prioritaire class="ouv-carte__photo" sizes="(max-width: 767px) 100vw, 1370px" />
+  </section>
+
+  <section class="sec sec--rose lis" style="--fond: var(--rose)" aria-labelledby="t-sel">
+    <div class="wrap">
+      <h2 id="t-sel" class="bande">À goûter d'abord</h2>
+      <p class="selection__indice" id="indice-sel">Faites glisser pour voir les trois.</p>
+      <ul class="selection" tabindex="0" aria-label="À goûter d'abord, trois plats">
+        {selection.map((s) => (
+          <li class="selection__item">
+            <Coupe src={s.src} alt={s.alt} max={520} pos={s.pos} taille="m" sizes="(max-width: 767px) 70vw, 26vw" />
+            <p class="selection__nom">{s.nom}</p>
+            <p class="prix">{s.prix}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="menu sec--riz lis" style="--fond: var(--riz)" aria-label="La carte complète">
+    <nav class="index" aria-label="Familles de la carte">
+      <ul>
+        {familles.map((f) => <>{f.titre === 'Softs' && <li><a href="#les-boxes"><span class="index__t" aria-hidden="true"></span>Les boxes</a></li>}<li><a href={`#${f.id}`}><span class="index__t" aria-hidden="true"></span>{f.titre}</a></li></>)}
+      </ul>
+    </nav>
+    <div class="familles">
+      <div class="filtre" data-filtre hidden>
+        <label class="filtre__l" for="cherche">Chercher un plat ou un ingrédient</label>
+        <input class="filtre__c" id="cherche" type="search" placeholder="saumon, tofu, avocat…" autocomplete="off" enterkeyhint="search" />
+        <p class="filtre__n" aria-live="polite"></p>
+      </div>
+      {familles.map((f, i) => (<>
+        {f.titre === 'Softs' && (
+      <div class="menus-fin" id="les-boxes" data-groupe>
+        <h2 class="famille__titre">Les boxes</h2>
+        <ul class="plats">
+          {carte.menus.map((m) => <li class="plat"><div class="plat__tete"><h3 class="plat__nom">{m.nom}</h3><span class="prix">{m.prix}</span></div><Pieces n={16} /><p class="plat__desc">{m.desc}</p></li>)}
+        </ul>
+      </div>
+        )}
+        <details class:list={['famille', f.compo && 'famille--compo']} id={f.id} open={i < 2}>
+          <summary><h2 class="famille__titre">{f.titre}</h2><span class="famille__nb">{f.plats.length} {f.compo ? 'étapes' : unites[f.titre] ?? 'choix'}</span></summary>
+          {f.note && <p class="famille__note">{f.note}</p>}
+          {f.titre === 'Create.Your.Roll' && <Anneaux couches={couchesRoll} titre="Les couches de Create.Your.Roll" />}
+          {f.titre === 'Create.Your.Bowl' && <Anneaux couches={couchesBowl} titre="Les couches de Create.Your.Bowl" />}
+          {f.titre === 'Accompagnements' && <Photo src={p10} alt="Gyoza, poulet frit, tempura de scampis, wakame, soupe miso et riz vus du dessus" max={850} ratio="16 / 9" pos="50% 50%" class="famille__photo" sizes="(max-width: 767px) 100vw, 640px" />}
+          <ul class="plats">
+            {f.plats.map((p) => (
+              <li class="plat">
+                <div class="plat__tete">
+                  <h3 class="plat__nom">{p.nom}</h3>
+                  {p.prix && <span class="prix">{p.prix}</span>}
+                </div>
+                {(p.pieces || piecesFam[f.titre]) && <Pieces n={p.pieces || piecesFam[f.titre]} />}
+                {p.desc && <p class="plat__desc">{f.compo && p.nom === 'Protéines' ? avecEuros(p.desc) : p.desc}</p>}
+                {p.variantes.length > 0 && (
+                  <ul class="variantes" aria-label={`Prix de ${p.nom} selon la protéine`}>
+                    {p.variantes.map((v) => <li>{v.nom} <span class="prix">{v.prix}</span></li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </>))}
+    </div>
+  </section>
+
+  <section class="sec sec--rose lis appel" style="--fond: var(--rose)" aria-labelledby="t-appel">
+    <div class="wrap appel__in">
+      <h2 id="t-appel" class="h2">Votre commande, prête à emporter</h2>
+      <Lien href={commandePrincipale} externe variante="plein">Commander en ligne</Lien>
+    </div>
+  </section>
+  <script>
+    const boite = document.querySelector<HTMLElement>('[data-filtre]');
+    const champ = document.querySelector<HTMLInputElement>('#cherche');
+    const sortie = boite?.querySelector('.filtre__n');
+    const familles = [...document.querySelectorAll<HTMLDetailsElement>('.famille')];
+    const boxes = document.querySelector<HTMLElement>('.menus-fin');
+    // Mobile : la longue famille des rolls s'ouvre à la demande (carte < 6 000 px à l'ouverture, R11).
+    if (matchMedia('(max-width: 47.99rem)').matches && !location.hash) { const r = document.getElementById('sushi-rolls') as HTMLDetailsElement | null; if (r) r.open = false; }
+    document.querySelectorAll<HTMLAnchorElement>('.index a').forEach((a) => a.addEventListener('click', () => {
+      const d = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (d instanceof HTMLDetailsElement) d.open = true;
+    }));
+    // Ancre (#create-your-roll) : ouvrir la famille visée puis la placer sous l'en-tête et l'index.
+    const viser = () => {
+      const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (!d?.matches('.famille, .menus-fin')) return;
+      if (d instanceof HTMLDetailsElement) d.open = true;
+      requestAnimationFrame(() => d.scrollIntoView({ behavior: 'instant' }));
+    };
+    addEventListener('hashchange', viser);
+    viser();
+    addEventListener('load', viser, { once: true });
+    const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const ouvertes = familles.map((f) => f.open);
+    const plats = familles.map((f) => [...f.querySelectorAll<HTMLElement>('.plat')].map((li) => ({ li, t: norm(li.textContent || '') })));
+    if (boite && champ && sortie) {
+      boite.hidden = false;
+      champ.addEventListener('input', () => {
+        const q = norm(champ.value);
+        let total = 0;
+        familles.forEach((f, i) => {
+          let n = 0;
+          plats[i].forEach(({ li, t }) => { const ok = !q || t.includes(q); li.hidden = !ok; if (ok) n++; });
+          f.hidden = !!q && n === 0;
+          f.open = q ? n > 0 : ouvertes[i];
+          if (q) total += n;
+        });
+        if (boxes) {
+          let n = 0;
+          boxes.querySelectorAll<HTMLElement>('.plat').forEach((li) => { const ok = !q || norm(li.textContent || '').includes(q); li.hidden = !ok; if (ok) n++; });
+          boxes.hidden = !!q && n === 0;
+          if (q) total += n;
+        }
+        sortie.textContent = !q ? '' : total === 0
+          ? `Aucun plat ne contient «\u00a0${champ.value.trim()}\u00a0». Essayez un autre mot.`
+          : `${total} ${total > 1 ? 'plats contiennent' : 'plat contient'} «\u00a0${champ.value.trim()}\u00a0».`;
+      });
+    }
+  </script>
+</Base>

@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Cartouche from '../components/Cartouche.astro';
+import Virgule from '../components/Virgule.astro';
+import Fleche from '../components/Fleche.astro';
+import escalope from '../assets/photos/14-plat-escalope-champignons.jpg';
+import grillades from '../assets/photos/13-plat-grillades.jpg';
+import americain from '../assets/photos/12-plat-americain.jpg';
+import grecque from '../assets/photos/10-plat-salade-grecque.jpg';
+import { carte, nbPlats, trouver, reservation } from '../data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const vedette = carte[0];
+const reste = carte.slice(1);
+const viandes = carte.find((r) => r.titre.startsWith('Viandes'))!;
+const escalopes = viandes.plats.filter((p) => p.nom.startsWith('Escalope')).map((p) => p.prix).sort();
+const servis = [
+  { src: grillades, alt: 'Viande grillée sur légumes, saucière', legende: 'Les viandes', prix: `dès ${viandes.plats.map((p) => p.prix).filter((p) => /^\d/.test(p)).sort()[0]}`, pos: '52% 50%' },
+  { src: escalope, alt: 'Escalope panée, sauce aux champignons', legende: 'Six escalopes', prix: `${escalopes[0]} à ${escalopes[escalopes.length - 1]}`, pos: '48% 60%' },
+  { src: americain, alt: 'Américain préparé, salade, cornichons et œuf dur', legende: trouver('Assiette américaine')!.nom, prix: trouver('Assiette américaine')!.prix, pos: '40% 55%' },
+  { src: grecque, alt: 'Salade grecque à la feta, olives et oignon rouge', legende: trouver('Salade grecque')!.nom, prix: trouver('Salade grecque')!.prix, pos: '50% 50%' },
+];
+---
+<Base titre="La carte · Brasserie Le Bovesse, Jambes" description={`La carte complète de la Brasserie Le Bovesse : ${nbPlats} plats et boissons, viandes, escalopes, moules Jumbo en saison, salades, pâtes, desserts, avec leurs prix.`} page="carte">
+  <section class="carte-tete" aria-labelledby="titre-carte">
+    <Cartouche class="carte-tete__cartouche">
+      <h1 id="titre-carte" class="titre-page">La carte du Bovesse</h1>
+      <p>Viandes et poissons avec l’accompagnement au choix compris : frites, pâtes, croquettes ou pommes au four.</p>
+    </Cartouche>
+    <ul class="service" aria-label="Quelques assiettes de la carte">
+      {servis.map((s, i) => (
+        <li class={`service__assiette service__assiette--${i + 1}`}>
+          <Plateau src={s.src} alt={s.alt} taille="(min-width: 64rem) 17rem, 42vw" position={s.pos} largeurs={[320, 480, 720]} priorite={i === 0} />
+          <p><span class="service__nom">{s.legende}</span> <span class="service__prix">{s.prix}</span></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Virgule dessous="var(--nappe)" trait="var(--ambre)" />
+
+  <div class="carte">
+    <nav class="index" aria-label="Rubriques de la carte">
+      <p class="index__titre">Rubriques</p>
+      <ol>
+        {carte.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="carte__corps">
+      <form class="filtre" role="search" hidden onsubmit="return false">
+        <label for="filtre-plat">Chercher un plat</label>
+        <input id="filtre-plat" type="search" autocomplete="off" />
+        <p class="filtre__etat" role="status"></p>
+      </form>
+      <section class="vedette" id={vedette.id} aria-labelledby="titre-vedette">
+        <h2 id="titre-vedette" class="titre-rubrique">{vedette.titre}</h2>
+        <ul class="plats plats--vedette">
+          {vedette.plats.map((p) => (
+            <li class="plat"><span class="plat__nom">{p.nom}</span><span class="plat__prix">{p.prix}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      {reste.map((r) => (
+        <details class="rubrique" id={r.id}>
+          <summary>
+            <span class="titre-rubrique">{r.titre}</span>
+            {r.precision && <span class="rubrique__precision">{r.precision}</span>}
+            <span class="rubrique__nombre">{r.plats.length}</span>
+          </summary>
+          <ul class="plats">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <section class="appel appel--carte" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-section">Réserver une table à la brasserie</h2>
+    <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver en ligne<Fleche type="externe" /><span class="sr"> (nouvel onglet)</span></a>
+    <a class="lien" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+  </section>
+  <script>
+    const forme = document.querySelector<HTMLFormElement>('.filtre');
+    if (forme) {
+      forme.hidden = false;
+      const champ = forme.querySelector('input')!;
+      const etat = forme.querySelector('.filtre__etat')!;
+      const net = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').toLowerCase();
+      const blocs = [...document.querySelectorAll<HTMLElement>('.vedette, .rubrique')];
+      let ouverts: boolean[] | null = null;
+      champ.addEventListener('input', () => {
+        const q = net(champ.value.trim());
+        if (q && !ouverts) ouverts = blocs.map((b) => b instanceof HTMLDetailsElement && b.open);
+        let total = 0;
+        blocs.forEach((b, i) => {
+          let n = 0;
+          b.querySelectorAll<HTMLElement>('.plat').forEach((li) => {
+            const oui = !q || net(li.textContent || '').includes(q);
+            li.hidden = !oui;
+            if (oui) n++;
+          });
+          b.hidden = n === 0;
+          total += n;
+          if (b instanceof HTMLDetailsElement && ouverts) b.open = q ? n > 0 : ouverts[i];
+        });
+        etat.textContent = !q ? '' : total ? `${total} ${total > 1 ? 'lignes trouvées' : 'ligne trouvée'}` : 'Aucun plat à ce nom sur la carte.';
+        if (!q) ouverts = null;
+      });
+    }
+  </script>
+</Base>

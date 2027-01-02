@@ -1,0 +1,1 @@
+import{e as r,a}from"./site.CtVtmJeW.js";const t=r(a());t.ferme&&document.querySelectorAll("[data-etat]").forEach(e=>{e.classList.replace("etat--ouvert","etat--ferme"),e.querySelector(".etat__phrase").textContent=t.phrase,e.querySelector(".etat__reprise").textContent=t.reprise??""});

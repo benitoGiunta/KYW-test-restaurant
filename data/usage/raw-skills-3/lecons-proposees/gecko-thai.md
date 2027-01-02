@@ -1,0 +1,1 @@
+- 2027-01-01 · raw-skills · « .pied p { margin } » annule la marge d'une signature placée dans un <p> du pied : cibler .pied .pied__signe et mesurer l'écart avec le lien précédent.

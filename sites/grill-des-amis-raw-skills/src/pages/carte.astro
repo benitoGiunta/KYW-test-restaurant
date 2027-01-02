@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Taille from '../components/Taille.astro';
+import Reserver from '../components/Reserver.astro';
+import entrecote from '../assets/photos/02-plat-entrecote-sauce.jpg';
+import { nom, carte, midi, viandard, plat, nbLignes } from '../data/site';
+const signatures = [plat(/^L’Entrecôte du moment$/), plat(/^L’Assiette Découverte/), plat(/^La Hampe/)];
+const familles = [{ id: 'le-midi', titre: 'Le midi', plats: midi }, ...carte];
+---
+<Base titre={`La carte · ${nom}, Namur`} description={`La carte complète du ${nom.replace(/^Le /, '')} : grillades au feu de bois, viandes maturées, Menu Viandard, entrées, cocktails. ${nbLignes} lignes avec leurs prix.`} og="carte" page="carte">
+  <section class="ouverture" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <span class="cartouche" aria-hidden="true"></span>
+      <h1 id="titre-carte">Viandes maturées et grillades</h1>
+      <p class="chapeau">Entrées, grillades au feu de bois, pièces à partager, sauces maison, bar. Prix par personne sauf mention.</p>
+    </div>
+    <Taille src={entrecote} alt="" forme="demi-droite" focal="38% 50%" sizes="(max-width: 760px) 100vw, 58vw" eager largeurMax={1600} />
+  </section>
+
+  <section class="vedette sec--rouge" id="vedette" aria-labelledby="t-vedette">
+    <h2 id="t-vedette"><span class="repere repere--or" aria-hidden="true"></span> {viandard.nom}</h2>
+    <p>{viandard.details.map((d) => d[0].toUpperCase() + d.slice(1)).join('. ')}.</p>
+    <p class="px">{viandard.prix}</p>
+  </section>
+
+  <section class="sec sec--creme" aria-labelledby="t-signatures">
+    <h2 class="titre-sec" id="t-signatures">Trois plats de la carte</h2>
+    <ul class="selection">
+      {signatures.map((p) => (
+        <li>
+          <span class="repere" aria-hidden="true"></span>
+          <h3>{p.nom}</h3>
+          {p.description && <p>{p.description}</p>}
+          <p class="px">{p.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <nav class="index" aria-label="Familles de la carte">
+    <ul>{familles.map((f) => <li><a href={`#${f.id}`}><span class="repere" aria-hidden="true"></span>{f.titre}</a></li>)}</ul>
+  </nav>
+  <div class="familles">
+    <div class="filtre" role="search" hidden>
+      <label for="filtre-carte">Chercher dans la carte</label>
+      <div class="filtre__champ">
+        <input id="filtre-carte" type="search" autocomplete="off" placeholder="hampe, onglet, cocktail…" />
+        <button type="button" class="filtre__effacer" hidden>Effacer</button>
+      </div>
+      <p class="filtre__etat" aria-live="polite"></p>
+    </div>
+    {familles.map((f) => (
+      <details class="famille" id={f.id} open>
+        <summary>{f.titre}<span class="n">{f.plats.length} {f.plats.length > 1 ? 'lignes' : 'ligne'}</span></summary>
+        <ul>
+          {f.plats.map((p) => (
+            <li>
+              <span class="nom">{p.nom}</span>
+              <span class="px">{p.prix}</span>
+              {p.description && <p class="desc">{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+  <script is:inline>
+    (() => {
+      const fam = [...document.querySelectorAll('.famille')];
+      if (matchMedia('(max-width: 760px)').matches) fam.forEach((d, i) => { if (i > 0) d.open = false; });
+      // Les barres collantes suivent la hauteur réelle de l'en-tête.
+      const entete = document.querySelector('.entete');
+      const caler = () => document.documentElement.style.setProperty('--h-entete', Math.floor(entete.getBoundingClientRect().height) + 'px');
+      if (entete) { caler(); new ResizeObserver(caler).observe(entete); }
+      // Famille désignée par l'adresse (liens de l'accueil) : ouverte puis amenée à l'écran.
+      const viser = () => {
+        const d = fam.find((f) => '#' + f.id === location.hash);
+        if (!d) return;
+        d.open = true;
+        requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      };
+      viser();
+      addEventListener('hashchange', viser);
+      addEventListener('load', viser, { once: true });
+      const liens = [...document.querySelectorAll('.index a')];
+      liens.forEach((a) => a.addEventListener('click', () => { const d = document.querySelector(a.getAttribute('href')); if (d) d.open = true; }));
+      // Repère GS : le losange de l'index suit la famille lue. Seule la liste horizontale défile :
+      // un scrollIntoView sur le lien annulait le défilement doux de la page.
+      const liste = document.querySelector('.index ul');
+      const montrer = (a) => {
+        const l = liste.getBoundingClientRect(), r = a.getBoundingClientRect();
+        if (r.left < l.left || r.right > l.right - l.width * 0.12) liste.scrollTo({ left: liste.scrollLeft + r.left - l.left - 24, behavior: 'instant' });
+      };
+      const actif = (id) => liens.forEach((a) => { const on = a.getAttribute('href') === '#' + id; a.classList.toggle('est-lu', on); if (on) montrer(a); });
+      const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) actif(e.target.id); }); }, { rootMargin: '-35% 0px -60% 0px' });
+      fam.forEach((d) => io.observe(d));
+      // Filtre : état vide, résultat, remise à zéro.
+      const bloc = document.querySelector('.filtre'); if (!bloc) return;
+      const champ = bloc.querySelector('input'), effacer = bloc.querySelector('.filtre__effacer'), etat = bloc.querySelector('.filtre__etat');
+      const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+      const lignes = fam.map((d) => ({ d, ouvert: d.open, li: [...d.querySelectorAll('li')].map((li) => ({ li, t: norm(li.textContent) })) }));
+      bloc.hidden = false;
+      const filtrer = () => {
+        const q = norm(champ.value.trim()); let n = 0;
+        lignes.forEach((f) => {
+          let k = 0; f.li.forEach((l) => { const ok = !q || l.t.includes(q); l.li.hidden = !ok; if (ok) k++; });
+          f.d.hidden = q !== '' && k === 0; if (q) f.d.open = k > 0; else f.d.open = f.ouvert; n += k;
+        });
+        effacer.hidden = !q;
+        etat.textContent = !q ? '' : n ? `${n} ${n > 1 ? 'lignes trouvées' : 'ligne trouvée'}` : `Rien pour « ${champ.value.trim()} ». Essayez « hampe », « onglet » ou « cocktail ».`;
+        bloc.classList.toggle('est-vide', !!q && n === 0);
+      };
+      champ.addEventListener('input', filtrer);
+      effacer.addEventListener('click', () => { champ.value = ''; filtrer(); champ.focus(); });
+    })();
+  </script>
+
+  <section class="sec sec--noir appel pointe-haut" aria-labelledby="t-appel-carte">
+    <h2 id="t-appel-carte">Réserver pour midi ou pour le soir</h2>
+    <Reserver />
+  </section>
+</Base>

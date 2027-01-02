@@ -1,0 +1,72 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Couvercle from '../components/Couvercle.astro';
+import Onglet from '../components/Onglet.astro';
+import Tranche from '../components/Tranche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Fleche from '../components/Fleche.astro';
+import pizza from '../assets/photos/01-pizza-hero.jpg';
+import { nom, adresse, commandeUrl, reservationUrl, trouver, horairesLigne, telHref, telLocal, codePromo, livraison, euro } from '../lib/donnees.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const namuroise = trouver('Namuroise');
+const lasagne = trouver('Lasagne Maison');
+const creeTa = trouver('Client');
+const zone1 = livraison.zones[0];
+---
+<Base titre={`${nom} · pizzas à emporter et livrées à Namur`} description="Pizzas italiennes à emporter et en livraison, avenue des Combattants à Namur. Une cinquantaine de recettes, des pâtes et une lasagne maison, à commander en ligne." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <Couvercle ton="kraft" grand class="scene__couvercle">
+      <div class="scene__texte">
+        <Onglet texte={`Pizzeria · ${adresse.rue} ${adresse.numero}`} />
+        <h1 id="titre-accueil" class="scene__titre">Pizzas italiennes à emporter, livrées dans Namur</h1>
+        <div class="scene__actions">
+          <a class="bouton bouton--plein" href={commandeUrl} target="_blank" rel="noopener">Commander en ligne<Fleche externe /></a>
+          <a class="bouton bouton--trait" href={reservationUrl} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+        </div>
+        <p class="scene__infos">{horairesLigne} · <a href={telHref}>{telLocal}</a></p>
+      </div>
+      <div class="scene__pizza">
+        <Picture src={pizza} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1066, 1600]} sizes="(min-width: 1000px) 66vw, 100vw" alt="Pizza garnie de viande, poivron vert et mozzarella, sur une assiette blanche" loading="eager" fetchpriority="high" />
+      </div>
+    </Couvercle>
+  </section>
+
+  <section class="etiquettes-accueil" aria-labelledby="titre-etiquettes">
+    <h2 id="titre-etiquettes" class="titre-section">Trois plats de la carte</h2>
+    <ul class="etiquettes-accueil__liste">
+      {namuroise && <Etiquette nom={namuroise.nom} prix={namuroise.prix} detail={namuroise.description} incline={0} />}
+      {lasagne && <Etiquette nom="Lasagne maison" prix={lasagne.prix} detail={lasagne.description} incline={0} />}
+      {creeTa && <Etiquette nom="Crée ta pizza" prix={creeTa.prix} detail="Trois ingrédients au choix" incline={0} />}
+    </ul>
+    <a class="lien-fleche" href={`${base}carte/`}>Toute la carte<Fleche /></a>
+  </section>
+
+  <Tranche />
+
+  <section class="depart" aria-labelledby="titre-depart">
+    <div class="depart__texte">
+      <h2 id="titre-depart" class="titre-section">À emporter ou livré</h2>
+      <p>Pizzas, pâtes, salades et desserts se commandent en ligne, à emporter ou livrés. Dans la première zone, la livraison est offerte dès {euro(zone1.minimum)} de commande.</p>
+      <a class="lien-fleche" href={`${base}infos/#livraison`}>Zones et conditions<Fleche /></a>
+    </div>
+    {codePromo && (
+      <Couvercle ton="creme" class="ticket-code">
+        <p class="ticket-code__label">Code à saisir</p>
+        <p class="ticket-code__code">{codePromo}</p>
+        <p class="ticket-code__effet">10 % de réduction sur la commande en ligne</p>
+        <button type="button" class="ticket-code__copier" data-copier={codePromo} hidden>Copier le code</button>
+        <p class="ticket-code__statut" role="status" aria-live="polite"></p>
+      </Couvercle>
+    )}
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel">
+    <h2 id="titre-appel" class="appel__titre">Commander à La Cittadella</h2>
+    <p>À emporter, en livraison ou à table sur réservation.</p>
+    <div class="appel__actions">
+      <a class="bouton bouton--plein" href={commandeUrl} target="_blank" rel="noopener">Commander en ligne<Fleche externe /></a>
+      <a class="lien-fleche lien-fleche--clair" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Casier from '../components/Casier.astro';
+import Rayonnage from '../components/Rayonnage.astro';
+import Tablette from '../components/Tablette.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Photo from '../components/Photo.astro';
+import Fleche from '../components/Fleche.astro';
+import salle from '../assets/photos/07-salle-baies-vitrees.jpg';
+import terrasse from '../assets/photos/04-terrasse-couverte.jpg';
+import bar from '../assets/photos/11-bar.jpg';
+import cave from '../assets/photos/13-cave-a-vins.jpg';
+import hibou from '../assets/photos/15-deco-hibou.jpg';
+import machine from '../assets/photos/16-deco-machine-a-ecrire.jpg';
+import equipe from '../assets/photos/19-equipe-cuisine-martin-remy.jpg';
+import { nom, histoire, equipeCuisine, specialites, reprise } from '../data';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const espaces = [
+  { photo: terrasse, alt: 'La terrasse couverte, clients attablés sous la verrière', label: 'La terrasse', titre: 'Chauffée, à l’abri du vent', ratio: '4 / 5', pos: '50% 45%' },
+  { photo: bar, alt: 'Le comptoir et ses casiers de chêne sur fond bleu nuit', label: 'Le bar', titre: 'Les casiers de chêne', ratio: '3 / 2', pos: '50% 40%' },
+  { photo: cave, alt: 'Les casiers de la cave à vins', label: 'La cave', titre: 'Les bouteilles rangées à vue', ratio: '4 / 5', pos: '40% 50%' },
+];
+const faitMaison = specialites.filter((s: string) => /maison|graisse/i.test(s));
+---
+<Base titre={`La maison · ${nom}, au pied du pont du Luxembourg`} description="La salle aux grandes baies vitrées, la terrasse chauffée, le bar, la cave et la cuisine de la Brasserie du Quai, sur les berges de la Meuse." page="maison">
+  <section class="section ouverture" aria-labelledby="titre-maison">
+    <div class="conteneur ouverture__grille">
+      <div class="ouverture__texte">
+        <h1 id="titre-maison" class="titre-page">Sur les berges, face à la Meuse</h1>
+        <p class="chapeau">{histoire}</p>
+      </div>
+      <Casier class="ouverture__baie">
+        <Photo src={salle} alt="La salle et ses grandes baies vitrées ouvertes sur la Meuse" sizes="(min-width: 861px) 56vw, 100vw" ratio="3 / 2" position="50% 50%" prioritaire />
+      </Casier>
+    </div>
+  </section>
+  <Tablette />
+
+  <section class="section section--nuit espaces sur-nuit" aria-labelledby="titre-espaces">
+    <div class="conteneur">
+      <h2 id="titre-espaces" class="titre-section">Trois espaces autour de la salle</h2>
+      <ul class="espaces__liste">
+        {espaces.map((e) => (
+          <li class="espace">
+            <Casier class="espace__casier">
+              <Photo src={e.photo} alt={e.alt} sizes="(min-width: 861px) 40vw, 90vw" ratio={e.ratio} position={e.pos} />
+            </Casier>
+            <div class="espace__texte">
+              <Etiquette>{e.label}</Etiquette>
+              <h3>{e.titre}</h3>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--chene niches" aria-labelledby="titre-niches">
+    <div class="conteneur">
+      <Rayonnage class="niches__mur">
+        <div class="niches__texte">
+          <h2 id="titre-niches" class="titre-section">Un hibou et une machine à écrire dans les niches</h2>
+          <p>Les niches de la salle reprennent le chêne clair et le bleu nuit du bar.</p>
+        </div>
+        <div class="niches__niche niches__niche--haute">
+          <Photo src={machine} alt="Une machine à écrire dans une niche de chêne, au-dessus d'une rangée de verres" sizes="(min-width: 861px) 30vw, 90vw" ratio="2 / 3" position="50% 50%" />
+        </div>
+        <div class="niches__niche">
+          <Photo src={hibou} alt="Un hibou lumineux blanc aux yeux orange" sizes="(min-width: 861px) 22vw, 90vw" ratio="4 / 5" position="50% 45%" />
+        </div>
+      </Rayonnage>
+    </div>
+  </section>
+  <Tablette />
+
+  <section class="section cuisine" aria-labelledby="titre-cuisine">
+    <div class="conteneur cuisine__grille">
+      <Casier class="cuisine__photo">
+        <Photo src={equipe} alt={`${equipeCuisine.join(' et ')} en cuisine`} sizes="(min-width: 861px) 26vw, 80vw" ratio="3 / 4" position="50% 40%" />
+      </Casier>
+      <div>
+        <h2 id="titre-cuisine" class="titre-section">En cuisine, {equipeCuisine.join(' et ')} depuis juillet 2026</h2>
+        <p class="chapeau">{reprise && <>Ils ont repris la cuisine {reprise}. </>}Une cuisine de brasserie selon les produits du marché. Parmi les préparations maison :</p>
+        <ul class="cuisine__liste">
+          {faitMaison.map((s: string) => <li>{s}</li>)}
+        </ul>
+        <p><a class="lien" href={`${base}carte/`}>Voir la carte <Fleche /></a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .ouverture__texte .chapeau { margin-top: 1.25rem; }
+  .ouverture__baie { margin-right: calc(-1 * var(--marge)); }
+  .espaces__liste { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem var(--montant); }
+  .espace:nth-child(1) { grid-column: 1 / 4; align-self: end; }
+  .espace:nth-child(2) { grid-column: 4 / 10; align-self: end; }
+  .espace:nth-child(3) { grid-column: 10 / 13; align-self: end; }
+  .espace__texte { display: grid; gap: .6rem; justify-items: start; margin-top: 1rem; }
+  .espace__texte h3 { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); }
+  .niches__mur { grid-template-columns: 5fr 4fr 3fr; align-items: end; background-color: var(--chene); }
+  .niches__texte { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: clamp(1.5rem, 3vw, 3rem); }
+  .niches__texte p { margin: 0; }
+  .niches__niche { background: var(--nuit-profond) !important; padding: 0; }
+  .niches__niche :global(img) { width: 100%; object-fit: cover; }
+  .cuisine__grille { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .cuisine__photo { max-width: 26rem; }
+  .cuisine__liste { margin: 0 0 1.5rem; display: grid; gap: .5rem; }
+  .cuisine__liste li { padding-left: 1.25rem; position: relative; }
+  .cuisine__liste li::before { content: ''; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; background: var(--laiton); }
+  .lien { display: inline-flex; gap: .5em; align-items: center; }
+  @media (max-width: 860px) {
+    .ouverture__grille, .niches__mur, .cuisine__grille { grid-template-columns: 1fr; }
+    .ouverture__baie { margin-right: 0; }
+    .espaces__liste { grid-template-columns: 1fr; }
+    .espace:nth-child(n) { grid-column: 1; }
+  }
+</style>

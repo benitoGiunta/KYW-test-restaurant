@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Voute from '../components/Voute.astro';
+import Pelle from '../components/Pelle.astro';
+import four from '../assets/photos/19-four-pizzaiolo.webp';
+import p01 from '../assets/photos/01-pizza-ragu-mozzarella.jpg';
+import p06 from '../assets/photos/06-viande-grillee-ravioli.jpg';
+import p03 from '../assets/photos/03-gambas-grillees.jpg';
+import { carte, plat, tel, nbPlats } from '../site';
+const treviglio = plat('Treviglio');
+const tarifs = carte.find((c) => c.id === 'secondi')!.plats.flatMap((p) => (p.prix ? [parseFloat(p.prix.replace(',', '.'))] : []));
+const fourchette = `${Math.min(...tarifs)} à ${Math.max(...tarifs)}\u00a0€`;
+const specs = [
+  { titre: 'Pizzas', texte: 'Cuites au four à bois', img: p01, alt: 'Pizza garnie de ragù et mozzarella, basilic', lien: 'pizzas' },
+  { titre: 'Ossobuco et scaloppine', texte: 'Les secondi de la maison', img: null, alt: '', lien: 'secondi' },
+  { titre: 'Frutti di mare', texte: 'En pizza, en linguine, en risotto', img: p03, alt: 'Gambas grillées sur roquette, citron', lien: 'primi-piatti' },
+  { titre: 'Ravioli et viande grillée', texte: 'Ravioli al tartufo ou di gamberi', img: p06, alt: 'Viande grillée avec parmesan et baies roses sur roquette, ravioli en sauce', lien: 'primi-piatti' },
+];
+---
+<Base titre="La carte · Pizzeria Treviglio, Flawinne" description={`La carte de la Pizzeria Treviglio : ${nbPlats} plats, 25 pizzas au four à bois, antipasti, primi piatti, secondi, avec leurs prix.`} og="carte" page="carte">
+  <section class="ouverture" style="--larg-img: 340px" aria-labelledby="titre">
+    <div class="ouverture-texte">
+      <h1 id="titre">La carte et les prix</h1>
+      <div class="vedette">
+        <p class="etiquette">La pizza de la maison</p>
+        <h2>{treviglio.nom}</h2>
+        <p>{treviglio.description}</p>
+        <span class="prix">{treviglio.prix}</span>
+      </div>
+    </div>
+    <Voute src={four} alt="Pizzas garnies en cuisson dans le four à bois, braises" pos="50% 60%" ratio="4 / 5" largeurs={[500]} sizes="(max-width: 860px) 320px, 333px" priorite />
+  </section>
+
+  <section class="specialites sole" aria-labelledby="t-spec" style="margin-top:14px">
+    <div class="cadre">
+      <h2 id="t-spec">Les spécialités de la maison</h2>
+      <ul>
+        {specs.map((s) => (
+          <li>
+            {s.img ? <Image src={s.img} alt={s.alt} widths={[200, 300]} sizes="200px" loading="lazy" /> : <span class="arche-prix"><strong>Secondi</strong><span>{fourchette}</span></span>}
+            <h3>{s.titre}</h3>
+            <p style="margin:0;font-size:1rem;color:#d9cdbb">{s.texte}</p>
+            <a class="lien" style="font-size:1rem" href={`#${s.lien}`}>Voir à la carte</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="carte cadre">
+    <nav class="carte-index" aria-label="Familles de la carte">
+      <ul>
+        {carte.map((c) => <li><a href={`#${c.id}`}><Pelle />{c.titre} <small>{c.plats.length}</small></a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {carte.map((c, i) => (
+        <details class="famille" id={c.id} open={i === 0}>
+          <summary>
+            <h2>{c.titre}</h2>
+            <span class="etiquette">{c.sous} · {c.plats.length}</span>
+            <span class="ouvrir" aria-hidden="true"><span class="o">Replier</span><span class="f">Déplier</span></span>
+          </summary>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <div class="plat-tete"><h3>{p.nom}</h3><span class="prix">{p.prix ?? 'Prix sur place'}</span></div>
+                <p>{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <section class="appel rang-haut" aria-labelledby="t-appel">
+    <h2 id="t-appel">Réserver une table</h2>
+    <p>Par téléphone au <a class="lien" href={tel.lien}>{tel.affiche}</a>.</p>
+    <a class="bouton" href={tel.lien}>Réserver une table <Pelle /></a>
+  </section>
+
+  <script is:inline>
+    // Un lien vers une famille (index, vignette, adresse avec fragment) ouvre la famille visée.
+    (() => {
+      const ouvre = (h) => {
+        const el = h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1)));
+        if (!el || el.tagName !== 'DETAILS') return null;
+        el.open = true;
+        return el;
+      };
+      document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a) ouvre(a.getAttribute('href')); });
+      addEventListener('hashchange', () => ouvre(location.hash));
+      const cible = ouvre(location.hash);
+      if (cible) addEventListener('load', () => cible.scrollIntoView(), { once: true });
+    })();
+  </script>
+</Base>

@@ -91,19 +91,22 @@ Menus et formules : aucun sur le site. Consigne : 0,00 € partout.
 - Adresse : Avenue des Combattants 17-18, 5000 Namur (site) ; Yelp et resto.be : n° 17. GPS 50.4684191, 4.8557664 (resto.be).
 - Téléphone : +32 494 48 83 89 (restaurants.json) ; fixe 081 73 96 06 (resto.be, Yelp) ; aucun sur le site (à confirmer).
 - E-mail : inconnu. Réservation : commande en ligne Takeaway.com seulement.
-- Horaires : inconnu. Le site affiche « Fermé » 7 jours sur 7 (/contact) ; Yelp indiquerait midi et soir, mardi fermé (WebSearch, à confirmer). Resto.be : terrasse et jardin (à confirmer).
+- Horaires (à confirmer) : lundi et jeudi 11h-14h, 18h-22h ; mardi fermé ; mercredi 18h-22h ; vendredi à dimanche 11h-14h, 18h-23h (pagesdor.be, consulté 02/01/2027). Restaurant Guru donne seulement jeudi à dimanche 18h-22h et signale « temporairement fermé » (consulté 02/01/2027). Le site affiche « Fermé » 7 jours sur 7 (/contact, 17/12/2026). Autre numéro : +32 477 86 07 89 (pagesdor.be). Accès en fauteuil roulant et réservation signalés (Restaurant Guru, à confirmer).
 - Livraison : proposée via Takeaway.com (avis mentionnent un livreur).
 
 ## Réputation
 - Takeaway.com : 5/5 sur 752 avis (le-mechoui.be/review, notamment avis de clients ayant commandé).
-- Tripadvisor : 3,8/5, 46 avis (WebSearch 17/12/2026). Restaurant Guru : 4,3/5, 218 avis (WebSearch, à confirmer). Google : null.
+- Tripadvisor : 3,8/5, 46 avis (WebSearch 17/12/2026). Restaurant Guru : 4,3/5, 218 avis (WebSearch, à confirmer). Google : 4/5, 162 avis ; Facebook : 4,4/5, 7 avis (restaurantguru.com, 02/01/2027, à confirmer) ; pagesdor.be : 4,2/5, 5 avis anciens.
 - Extraits : voir donnees.json (5 extraits Takeaway, tous positifs ; aucun avis négatif trouvé).
 
 ## Réseaux, presse, concurrence
-- Réseaux : aucun trouvé. Presse : aucune. Concurrence à Namur : non recherchée (inconnu).
+- Réseaux : aucun trouvé. Presse : aucune. Concurrence à Namur (WebSearch 02/01/2027, à confirmer) :
+- Couscous Chez Vous : table à couscous établie de longue date (wanderlog.com).
+- L'Oasis, rue des Ursulines 5 : restaurant maghrébin (petitfute.com).
+- Couscous Gourmand, boulevard Ernest Mélot 20 : carte marocaine, livraison Uber Eats (ubereats.com).
 
 ## Ce qui manque
-Photos du restaurant, horaires, e-mail, histoire, équipe, avis Google, réseaux, descriptions des plats, boissons alcoolisées.
+Photos du restaurant, horaires confirmés, e-mail, histoire, équipe, URL des réseaux, descriptions des plats, boissons alcoolisées.
 
 ## Matière à site
 1. Le Méchoui sert une cuisine marocaine 100 % halal à Namur (le-mechoui.be).
@@ -116,4 +119,4 @@ Photos du restaurant, horaires, e-mail, histoire, équipe, avis Google, réseaux
 8. Les couscous se complètent de suppléments : pois chiches, merguez, brochette d'agneau, semoule.
 9. Des clients saluent la viande d'agneau, « cuisson parfaite, belle portion » (Takeaway, janvier 2026).
 10. Commande et livraison passent par Takeaway.com.
-Trous à combler en fictif marqué : photos, horaires, histoire, équipe, e-mail, formulaire de contact.
+Trous à combler en fictif marqué : photos, histoire, équipe, e-mail, formulaire de contact.

@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Bol from '../components/Bol.astro';
+import Damier from '../components/Damier.astro';
+import Colonne from '../components/Colonne.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import gyoza from '../assets/photos/03-gyoza.jpg';
+import { baseline, famille, bouillons, avis, commande } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const familles = ['Entrées', 'Udon et soba', 'Ramen', 'Donburi'].map((c, i) => ({ nom: c, n: famille(c).plats.length, h: 3 + i }));
+const facons = [
+  { nom: 'Sur place', colonne: 'saint-loup', texte: 'À table, rue Saint-Loup, du mardi au dimanche, midi et soir.' },
+  { nom: 'À emporter', colonne: 'à emporter', texte: 'Commandez en ligne, passez prendre votre bol au restaurant.' },
+  { nom: 'En livraison', colonne: 'livraison', texte: `Livré chez vous par la commande en ligne ou via Takeaway.com.` },
+];
+---
+<Base titre="L'esprit" page="esprit" og="esprit" description={`${baseline}. Des soupes de nouilles japonaises, un bouillon au choix, sur place, à emporter ou en livraison.`}>
+  <div class="conteneur esprit-tete">
+    <div class="esprit-tete__texte">
+      <h1>Soupes de nouilles et donburi</h1>
+      <p class="chapeau">Ramen, udon et soba sont des soupes de nouilles japonaises. Le donburi est un bol de riz garni.</p>
+    </div>
+    <Bol src={gyoza} alt="Gyoza grillés sur un plat allongé, sauce et salade" widths={[360, 560, 682]} sizes="(max-width: 800px) 80vw, 440px" pos="50% 50%" priorite />
+  </div>
+
+  <section class="section fond-cobalt" aria-labelledby="t-familles">
+    <div class="conteneur">
+      <div class="tete-colonne">
+        <Colonne texte="quatre familles" />
+        <h2 id="t-familles" style="max-width:18ch">Quatre familles de plats</h2>
+      </div>
+      <ol class="escalier liste-nue">
+        {familles.map((f) => (
+          <li class="marche" style={`--h:${f.h}`}>
+            <span class="marche__n">{f.n} <small>choix</small></span>
+            <span class="marche__nom">{f.nom}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <Damier sens="porcelaine" />
+
+  <section class="section fond-porcelaine" aria-labelledby="t-facons">
+    <div class="conteneur facons">
+      <div>
+        <h2 id="t-facons" style="max-width:10ch">Sur place ou chez vous</h2>
+        <p style="margin-top:1rem;max-width:30ch">Pour les ramen, vous choisissez le bouillon {bouillons.slice(0, -1).join(', ').toLowerCase()} ou {bouillons.at(-1).toLowerCase()}.</p>
+      </div>
+      <ol>
+        {facons.map((f) => (
+          <li class="facon">
+            <Colonne texte={f.colonne} />
+            <div><h3 class="facon__nom">{f.nom}</h3><p>{f.texte}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section fond-soja" aria-labelledby="t-mur">
+    <div class="conteneur">
+      <h2 id="t-mur">Avis de clients</h2>
+      <div class="mur">
+        {avis.map((a) => (
+          <figure><blockquote>«&nbsp;{a.texte}&nbsp;»</blockquote><figcaption>{a.auteur}</figcaption></figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-porcelaine" aria-labelledby="t-appel">
+    <div class="conteneur appel">
+      <h2 id="t-appel">Choisissez votre bol</h2>
+      <div class="appel__actions">
+        <a class="bouton" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+        <LienExterne href={commande[0].url} class="lien">{commande[0].court}</LienExterne>
+      </div>
+    </div>
+  </section>
+</Base>

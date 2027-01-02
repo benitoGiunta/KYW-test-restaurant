@@ -1,0 +1,124 @@
+/* Mouvement signé (R10) · phase 2. Principe : l'assiette se pose, tourne et se trace.
+   Courbes Emil Kowalski (emil-design-eng) : --ease-out pour ce qui entre, --ease-in-out pour ce qui se déplace.
+   Tout état caché vit sous html.motion (posée par un script inline seulement sans prefers-reduced-motion) :
+   sans JS ou en reduced motion, tout est peint et immobile. Aucune boucle infinie. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Survols : forme + couleur sur tous les liens (le pied KYW n'est pas touché) ---------- */
+.bouton { transition: background-color .2s var(--ease-out), border-color .2s var(--ease-out), color .2s var(--ease-out), border-radius .25s var(--ease-out), padding .25s var(--ease-out), transform .16s var(--ease-out); }
+.bouton:active { transform: scale(.97); }
+.fleche { transition: transform .25s var(--ease-out); }
+.lien-simple:hover .fleche, .lien-externe:hover .fleche { transform: translate(.18em, -.05em); }
+.entete__logo { transition: transform .45s var(--ease-out); }
+.entete__nom { transition: letter-spacing .25s var(--ease-out), color .2s var(--ease-out); }
+.entete__marque:hover .entete__logo { transform: rotate(-120deg); }
+.entete__marque:hover .entete__nom { letter-spacing: .08em; color: var(--nuit); }
+main a.lien-externe:not(.bouton):not(.lien-simple) { text-decoration-color: rgb(21 106 114 / .5); transition: color .2s var(--ease-out), text-underline-offset .2s var(--ease-out), text-decoration-color .2s; }
+main a.lien-externe:not(.bouton):not(.lien-simple):hover { color: var(--turquoise); text-decoration-color: var(--turquoise); text-decoration-thickness: 2px; text-underline-offset: .34em; }
+.rubrique summary h3 { transition: letter-spacing .25s var(--ease-out), color .2s; }
+.rubrique summary:hover h3 { letter-spacing: .03em; color: var(--turquoise); }
+
+/* ---------- Transition de page : l'assiette passe d'une page à l'autre en tournant ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  .scene__assiette, .ouverture__assiette, .cadran__horloge, .perdu .assiette { view-transition-name: assiette; }
+  .scene h1, .ouverture h1, .perdu h1 { view-transition-name: titre; }
+  ::view-transition-group(*) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(root) { animation: vt-sort 200ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-entre 270ms var(--ease-out) 380ms both; }
+  ::view-transition-group(titre) { animation: none; }
+  /* titres différents : l'ancien s'efface avant que le nouveau n'apparaisse (aucune superposition lisible) */
+  ::view-transition-old(titre) { animation: vt-sort 180ms var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entre 300ms var(--ease-out) 230ms both; height: 100%; object-fit: contain; object-position: left top; }
+  ::view-transition-old(assiette) { animation: vt-assiette-sort 380ms var(--ease-out) both; }
+  ::view-transition-new(assiette) { animation: vt-assiette-entre 560ms var(--ease-out) 60ms both; }
+  ::view-transition-old(entete), ::view-transition-new(entete) { animation: none; }
+}
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes vt-assiette-sort { to { opacity: 0; transform: rotate(40deg); } }
+@keyframes vt-assiette-entre { from { opacity: 0; transform: rotate(-40deg); } }
+
+/* ---------- Séquence d'entrée (accueil) : la photo se règle, l'assiette se pose, le filet se referme ---------- */
+html.motion:not(.via-vt) .scene__photo img { animation: photo-regle 1200ms var(--ease-out) both; }
+html.motion:not(.via-vt) .scene__assiette { animation: assiette-pose 900ms var(--ease-out) 80ms both; }
+html.motion:not(.via-vt) .scene__assiette::before { animation: filet-ferme 800ms var(--ease-out) 260ms both; }
+html.motion:not(.via-vt) .scene__assiette::after { animation: filet-ferme 800ms var(--ease-out) 330ms both; }
+html.motion:not(.via-vt) .scene__arc text { animation: arc-court 1000ms var(--ease-out) 300ms both; }
+html.motion:not(.via-vt) .scene__lieu { animation: monte 600ms var(--ease-out) 520ms both; }
+html.motion:not(.via-vt) .scene__actions { animation: monte 600ms var(--ease-out) 600ms both; }
+/* pages intérieures : seul le lettrage court sur son arc (l'assiette arrive par la transition) */
+html.motion .ouverture .arc text, html.motion .perdu .arc text { animation: arc-court 900ms var(--ease-out) 200ms both; }
+@keyframes photo-regle { from { transform: scale(1.07); } }
+/* transform seulement : le h1 (LCP) est peint dès le premier rendu */
+@keyframes assiette-pose { from { transform: translateY(2.5rem) rotate(-16deg) scale(.95); } }
+@keyframes filet-ferme { from { opacity: 0; transform: scale(.9); } }
+@keyframes arc-court { from { opacity: 0; letter-spacing: .9em; } }
+@keyframes monte { from { opacity: 0; transform: translateY(1rem); } }
+
+/* ---------- Interaction signature : le lettrage tourne autour de l'assiette (motion.js) ---------- */
+[data-tourne] { transform-origin: 50% 88.2%; will-change: transform; }
+
+/* ---------- Révélation au défilement : le double filet se trace, les assiettes se posent ---------- */
+html.motion [data-revele].filet span { transform-origin: left center; transition: transform 900ms var(--ease-in-out); }
+html.motion [data-revele].filet span + span { transition-delay: 90ms; }
+html.motion [data-revele].filet:not(.vu) span { transform: scaleX(0); }
+
+html.motion .assiette[data-revele] { transition: transform 800ms var(--ease-out), opacity 500ms var(--ease-out); }
+html.motion .assiette[data-revele]:not(.vu) { opacity: 0; transform: translateY(2rem) rotate(-14deg) scale(.96); }
+
+html.motion [data-revele-liste] > * { transition: transform 600ms var(--ease-out), opacity 450ms var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+html.motion [data-revele-liste]:not(.vu) > * { opacity: 0; transform: translateY(1.2rem); }
+html.motion .formules[data-revele-liste]:not(.vu) > * { transform: translateY(1.5rem) rotate(-10deg) scale(.96); }
+
+html.motion .journee__frise[data-revele-liste]::before { transform-origin: left center; transition: transform 1100ms var(--ease-in-out); }
+html.motion .journee__frise[data-revele-liste]:not(.vu)::before { transform: scaleX(0); }
+@media (max-width: 47.99rem) {
+  html.motion .journee__frise[data-revele-liste]::before { transform-origin: center top; }
+  html.motion .journee__frise[data-revele-liste]:not(.vu)::before { transform: scaleY(0); }
+}
+
+/* cadran 24 h : les plages se tracent comme le filet de l'assiette */
+html.motion .cadran__horloge[data-revele] .cadran__arc { stroke-dasharray: 1 1.1; transition: stroke-dashoffset 1100ms var(--ease-in-out); }
+html.motion .cadran__horloge[data-revele] .cadran__arc + .cadran__arc { transition-delay: 120ms; }
+html.motion .cadran__horloge[data-revele]:not(.vu) .cadran__arc { stroke-dashoffset: 1.05; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tourne] { transform: none !important; will-change: auto; }
+}
+
+/* ---------- Finitions phase 2 ---------- */
+/* le bord courbe (.bord-haut::before, ±10 %) débordait à 390 px : clip horizontal sans conteneur de défilement (le sticky tient) */
+main { overflow-x: clip; }
+.entete__marque { transition: gap .25s var(--ease-out); }
+.entete__marque:hover { gap: .95rem; }
+.entete__nav a { transition: border-color .2s var(--ease-out), letter-spacing .25s var(--ease-out), color .2s var(--ease-out), transform .25s var(--ease-out); }
+.entete__nav a:hover { color: var(--turquoise); transform: translateY(-2px); }
+/* R17 : à 390×844, marque + photo + assiette + CTA dans le premier écran */
+@media (max-width: 63.99rem) {
+  .scene__photo { height: 42svh; min-height: 15rem; }
+  .scene__assiette { width: min(90vw, 24rem); margin-top: -8rem; }
+  .scene__lieu { font-size: 1rem; margin-top: .4rem; }
+}
+/* accueil bureau : le nom tient dans le creux de l'assiette (il la déformait en ovale à 1440×900) */
+.scene__assiette { flex: none; }
+@media (min-width: 64rem) {
+  .scene h1 span { font-size: .36em; }
+}
+@media (max-width: 63.99rem) {
+  .scene h1 span { letter-spacing: .2em; }
+  .scene__lieu { padding-inline: 9%; }
+}
+/* l'adresse sort de l'assiette (elle touchait le filet) : ligne sous l'assiette, au-dessus des actions */
+.scene__lieu { margin: 0; padding-left: 4%; text-align: left; }
+@media (min-width: 64rem) {
+}
+@media (max-width: 63.99rem) { .scene__lieu { text-align: center; padding-inline: 0; } }
+.scene__lieu { background: var(--creme); width: fit-content; padding: .3rem 1rem; border-radius: 999px; margin-left: 4%; }
+@media (max-width: 63.99rem) {
+  .scene__lieu { margin-inline: auto; font-size: .95rem; }
+}

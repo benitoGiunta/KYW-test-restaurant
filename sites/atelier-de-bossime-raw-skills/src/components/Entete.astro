@@ -1,11 +1,14 @@
 ---
-// En-tête collant : logo réel (R16), navigation, action principale. Sans JS : la navigation
-// passe sous le logo en mobile (défilement horizontal avec indice de bord, R17).
-import { Image } from 'astro:assets';
+// En-tête collant : logo réel (R16), navigation, action principale. Sans JS : sous
+// 400 px la navigation passe sur une seconde rangée.
+import { Image, getImage } from 'astro:assets';
 import logo from '../assets/logo.png';
+import logoCourt from '../assets/logo-court.png';
 import { reservationUrl } from '../data.js';
 interface Props { page?: string }
 const { page = '' } = Astro.props;
+// Sous 640 px : le nom seul, sans les sous-lignes illisibles à cette taille.
+const court = await getImage({ src: logoCourt, width: 96, format: 'webp', densities: [1, 2, 2.75] });
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const liens = [
   { href: `${b}carte/`, id: 'carte', t: 'La carte' },
@@ -15,7 +18,10 @@ const liens = [
 ---
 <header class="entete">
   <a class="entete__logo" href={b} aria-label="L’Atelier de Bossimé, accueil">
-    <Image src={logo} alt="" width={135} height={44} loading="eager" formats={['webp']} densities={[1, 2]} />
+    <picture>
+      <source media="(max-width: 640px)" srcset={`${court.src}, ${court.srcSet.attribute}`} width={96} height={court.attributes.height} />
+      <Image src={logo} alt="" width={135} height={44} loading="eager" formats={['webp']} densities={[1, 2]} />
+    </picture>
   </a>
   <nav class="entete__nav" aria-label="Navigation principale">
     <ul>

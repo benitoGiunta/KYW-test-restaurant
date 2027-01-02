@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Arcs from '../components/Arcs.astro';
+import Niche from '../components/Niche.astro';
+import Rampe from '../components/Rampe.astro';
+import Cta from '../components/Cta.astro';
+import LienExterne from '../components/LienExterne.astro';
+import salle from '../assets/photos/09-salle-rideaux-rouges.jpg';
+import cuisine from '../assets/photos/07-cuisine-cheffe.jpg';
+import { presse, specialites } from '../data.js';
+const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const date = (d) => {
+  if (!d) return null;
+  const [a, m, j] = d.split('-');
+  return `${j ? Number(j) + ' ' : ''}${mois[Number(m) - 1]} ${a}`;
+};
+const tri = (d) => (d ? d.padEnd(10, '-99') : '9999');
+// Le site du fondateur n’est pas un média.
+const articles = presse.filter((p) => p.media !== 'GuiHome.be').sort((a, b) => tri(a.date).localeCompare(tri(b.date))).map((p) => ({ ...p, quand: date(p.date) }));
+---
+<Base titre="La maison · Chez Guillaume, Namur" description="Chez Guillaume, restaurant et comedy club ouvert en janvier 2025 en face de la place Saint-Aubain à Namur par l’humoriste namurois Guillaume Wattecamps, alias GuiHome." og="maison" page="maison">
+  <section class="ouverture ouverture--maison" aria-labelledby="titre-maison">
+    <div class="ouverture__texte">
+      <Arcs class="ouverture__arcs" n={5} />
+      <h1 id="titre-maison" class="titre-page">Un humoriste ouvre sa salle</h1>
+      <p class="chapeau">Ouvert en janvier 2025 par l’humoriste namurois Guillaume Wattecamps, alias GuiHome. On y dîne avant le spectacle.</p>
+    </div>
+    <Niche src={salle} alt="La salle de Chez Guillaume : scène ronde, mur aux arcs de lumière, rideaux bordeaux et tables en bois clair" largeurs={[400, 576, 864]} sizes="(max-width: 48rem) 80vw, 30rem" pos="50% 40%" prioritaire class="ouverture__niche" />
+  </section>
+
+  <section class="presse" aria-labelledby="titre-presse">
+    <div class="wrap">
+      <h2 id="titre-presse" class="titre-section">Ce qu’en a dit la presse</h2>
+      <Rampe n={articles.length} allumes={articles.map((_, i) => i)} class="presse__rampe">
+        <ol class="presse__liste">
+          {articles.map((a) => (
+            <li class="article">
+              <p class="article__date">{a.quand ?? 'sans date'}</p>
+              <p class="article__media">{a.media}</p>
+              <p class="article__titre"><LienExterne href={a.url}>{a.titre}</LienExterne></p>
+            </li>
+          ))}
+        </ol>
+      </Rampe>
+    </div>
+  </section>
+
+  <section class="cuisine wrap" aria-labelledby="titre-cuisine">
+    <Niche src={cuisine} alt="En cuisine, une cuisinière dresse des assiettes" largeurs={[360, 480, 720, 1000]} sizes="(max-width: 48rem) 80vw, 26rem" pos="45% 55%" arche={false} class="cuisine__photo" />
+    <div class="cuisine__texte">
+      <h2 id="titre-cuisine" class="titre-section">En cuisine</h2>
+      <ul class="liste-trait">
+        <li>{specialites.cheffe}.</li>
+        <li>Produits locaux et recettes de saison.</li>
+        <li>Cuisine et bar maison.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="titre-appel-maison">
+    <h2 id="titre-appel-maison" class="titre-section">Les prochains spectacles</h2>
+    <div class="appel__actions"><Cta libelle="Voir l’agenda" /></div>
+  </section>
+</Base>

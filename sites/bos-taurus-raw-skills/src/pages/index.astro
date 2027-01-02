@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Carreau from '../components/Carreau.astro';
+import { FLECHE } from '../lib/fleche';
+import { reservation, plats, prix, adresse, R } from '../data';
+import cote from '../assets/07-cote-tranchee-frites.jpg';
+import croquettes from '../assets/05-croquettes-boeuf.jpg';
+import salle from '../assets/22-salle-cave.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const trio = [
+  { plat: plats.croquettes, img: croquettes, alt: 'Croquettes de bœuf dans une assiette bleutée, tomates et pignons', pos: '50% 55%' },
+  { plat: plats.burger, img: null, alt: '', pos: '', mot: 'Wagyu A5' },
+  { plat: plats.tagliata, img: null, alt: '', pos: '', mot: 'Black Angus' },
+];
+---
+<Base page="accueil" title="Bos Taurus · bœuf maturé, rue du Lombard à Namur" description="Bos Taurus, restaurant de viande de bœuf à Namur : côtes à l’os maturées, Wagyu, croquettes. Rue du Lombard 50, du mardi au samedi soir. Réservation en ligne.">
+  <section class="scene mur" aria-labelledby="titre">
+    <div class="scene__grille">
+      <div class="scene__texte inscription">
+        <h1 id="titre" class="affiche"><span>Bos</span> <span>Taurus</span></h1>
+        <p class="scene__quoi">Restaurant de viande, {adresse} à Namur. Bœuf maturé et carte du moment.</p>
+        <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver une table<Fragment set:html={FLECHE} /><span class="sr">(nouvel onglet)</span></a>
+      </div>
+      <Carreau src={cote} alt="Côte à l’os tranchée sur un plat, frites maison" largeur={900} pos="58% 50%" prioritaire classe="scene__photo" />
+    </div>
+  </section>
+
+  <section class="trio arete arete--creme" aria-labelledby="t-trio">
+    <div class="enveloppe">
+      <h2 id="t-trio" class="titre-section">Sur la carte du moment</h2>
+      <ol class="trio__liste">
+        {trio.map((t, i) => (
+          <li class={`trio__plat trio__plat--${i + 1}`}>
+            {t.img ? <Carreau src={t.img} alt={t.alt} largeur={420} pos={t.pos} /> : (
+              <div class="trio__carreau">
+                <span class="trio__mot" aria-hidden="true">{t.mot}</span>
+                {t.plat.prix != null && <p class="prix">{prix(t.plat.prix)}</p>}
+              </div>
+            )}
+            <div class="trio__texte">
+              <p class="trio__nom">{t.plat.nom}</p>
+              {t.plat.description && <p class="trio__desc">{t.plat.description}</p>}
+              {t.img && t.plat.prix != null && <p class="prix">{prix(t.plat.prix)}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a class="lien-fleche" href={`${b}carte/`}>Toute la carte<Fragment set:html={FLECHE.replace('M4.5 11.5 11.5 4.5M5.5 4.5h6v6', 'M3 8h10M9 4l4 4-4 4')} /></a>
+    </div>
+  </section>
+
+  <section class="vedette arete arete--ardoise" aria-labelledby="t-vedette">
+    <div class="enveloppe vedette__grille">
+      <div class="cube-prix" aria-hidden="true"><span>{prix(plats.himmerland.prix!)}</span><small>le kg</small></div>
+      <div>
+        <h2 id="t-vedette" class="titre-section">{plats.himmerland.nom.replace(/, prix au kg$/, '')}</h2>
+        <p class="surtitre vedette__selection">Sélection du chef</p>
+        <p class="sr">{prix(plats.himmerland.prix!)} le kilo</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="salle arete arete--creme" aria-labelledby="t-salle">
+    <div class="enveloppe salle__grille">
+      <Carreau src={salle} alt="La salle en perspective, la cave à vin et le mur de mosaïque en cubes" largeur={860} pos="30% 50%" forme="rect" />
+      <div class="salle__texte">
+        <h2 id="t-salle" class="titre-section">Une salle en longueur, un mur de cubes</h2>
+        <p>Boiseries cuivrées, banquettes de cuir et cave vitrée, à {R.adresse.commune}.</p>
+        <a class="lien-fleche" href={`${b}maison/`}>La maison<Fragment set:html={FLECHE.replace('M4.5 11.5 11.5 4.5M5.5 4.5h6v6', 'M3 8h10M9 4l4 4-4 4')} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel mur mur--bande arete arete--sombre" aria-labelledby="t-appel">
+    <div class="inscription inscription--centre">
+      <h2 id="t-appel" class="titre-section">Réserver une table</h2>
+      <p>Réservation en ligne, du mardi au samedi.</p>
+      <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver<Fragment set:html={FLECHE} /><span class="sr">(nouvel onglet)</span></a>
+    </div>
+  </section>
+</Base>

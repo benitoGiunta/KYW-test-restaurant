@@ -6,11 +6,11 @@
 - Points faibles : aucun horaire, carte en PDF (`site-actuel/carte.pdf`), petit texte justifié en majuscules, accessibilité faible. Points forts : identité très marquée, réservation toujours visible.
 
 ## Photos
-3 photos exploitables (1687×1035) : salle/cuisine ouverte, pizza au four, table et bières ; plus logo SVG. Insuffisant (< 4 correctes sans le logo) : prévoir des photos libres marquées placeholder. Détail : `photos/index.json`.
+12 visuels exploitables + logo, dont 3 grandes (1687×1035, salle, four, table), 3 polaroïds du site (pétrissage, duo, table), 4 verticales du dossier de presse (façade-terrasse, mains, dressage, chef ; 410×615, crédit Anthony Florio) et 2 illustrations maison. Les 2 vignettes et la cover sont secondaires. Détail : `photos/index.json`.
 
 ## Identité
 - Nom : INCORЯECT (R inversé), « pizzeria rock-n-roll d'Alex et Estelle » (site). Estelle : accueil ; Alexandre Hocquet : cuisine, ancien boulanger, passé par L'Air du Temps, Bon-Bon, Les Terres d'ici (site ; L'Avenir 05/02/2025).
-- « L'endroit n'a qu'un an » (ELLE, 31/10/2025) ; ouverture exacte : inconnu. Trois piliers : « le goût, la qualité et l'audace » (ELLE).
+- « L'endroit n'a qu'un an » (ELLE, 31/10/2025) ; ouverture le 4 juin 2024 (communiqué du 12/09/2025). Trois piliers : « le goût, la qualité et l'audace » (ELLE).
 - Ambiance sans prétention, non « gastro », musique rock/metal/rap US (L'Avenir) ; briques et parquet, assiettes en céramique Céramifoux (Le Fooding).
 
 ## Offre et carte
@@ -18,10 +18,11 @@ Voir `donnees.json` (carte complète du PDF : classiques 14,50-21,50 €, « piz
 
 ## Pratique
 - Rue Haute Marcelle 35, 5000 Namur (GPS 50.46442, 4.86392, Nominatim). Tél 081 13 85 61 (G&M : +32 491 32 47 30, à confirmer). Réservation Barestho. Vente à emporter (Le Fooding). Terrasse, animaux acceptés, climatisé (G&M).
-- Horaires contradictoires (à confirmer) : Le Fooding mar-sam 18:30-21:30 + sam midi 12-14, fermé dim-lun ; Table de Terroir mar-sam 18:30-21:30 ; G&M mer-sam midi et soir, dim midi.
+- Horaires (à confirmer) : fiche Google via Rankeat / Restaurant Guru (agrégateurs de la fiche Google), consultés le 01/01/2027 : mar 18-21, mer-sam 12-14 et 18-21, dim-lun fermé. Communiqué de presse INCORЯECT (agence Coup de Food), 09/04/2026 : « ouvert du mardi au samedi soir ». Anciennes sources divergentes (Le Fooding, Table de Terroir, G&M).
+- 40 places à l'intérieur, 16 en terrasse (Communiqué de presse INCORЯECT (agence Coup de Food), 09/04/2026).
 
 ## Réputation
-Table de Terroir affiche 4,8/5 (source non Google). Google/TripAdvisor : inconnus.
+Google 4,8/5 (281 avis), TripAdvisor 4,7/5 (20), Facebook 5/5 (12) : Rankeat / Restaurant Guru (agrégateurs de la fiche Google), consultés le 01/01/2027 (à confirmer). Extraits dans `donnees.json`. Table de Terroir : 4,8/5.
 
 ## Réseaux
 Instagram incorrect.namur ; Facebook Incorrectnamur. Abonnés et dernier post : inconnus (non consultables).
@@ -30,10 +31,13 @@ Instagram incorrect.namur ; Facebook Incorrectnamur. Abonnés et dernier post : 
 L'Avenir/DH 05/02/2025 ; ELLE Belgique 31/10/2025 ; Gault&Millau (sélection HIP) ; Le Fooding (21/04/2025, màj 16/03/2026). Aucune distinction propre.
 
 ## Concurrence
-Non recherchée (quota sobriété) : inconnu.
+Pizzerias de Namur relevées sur Rankeat (notes d'agrégateur, à confirmer) : La Tour de Pise (4,5/5, 417 avis) ; Mamma Mina (4,8/5, 148 avis) ; Pizzeria Terra Mia (4,8/5, 50 avis, four à bois).
+
+## Faits du communiqué officiel (Communiqué de presse INCORЯECT (agence Coup de Food), 09/04/2026, `site-actuel/communique-2026-04.pdf`)
+Ouvert le 4 juin 2024 (communiqué du 12/09/2025 : « le 4 juin dernier, première bougie »). Pâte au levain à très haute hydratation ; 80 % des ingrédients de producteurs locaux ; menu changé tous les deux mois, entrées à partager ; fermentations maison ; bières artisanales et vins naturels ; pizzas 19-27 €.
 
 ## Ce qui manque
-Voir `manques` dans `donnees.json`. Le communiqué Prezly d'avril 2026 (40 + 16 places) cité par restaurants.json est introuvable : ne pas l'utiliser. L'e-mail de restaurants.json est personnel : non repris.
+Voir `manques` dans `donnees.json`. L'e-mail de restaurants.json est personnel : non repris.
 
 ## Matière à site
 1. INCORЯECT est la pizzeria rock-n-roll d'Alex et Estelle, à Namur.
@@ -46,4 +50,4 @@ Voir `manques` dans `donnees.json`. Le communiqué Prezly d'avril 2026 (40 + 16 
 8. On finit ses croûtes avec des dips : beurre au kimchi, ranch, sobrassada.
 9. La carte de bières craft et « on acid » accompagne chaque pizza.
 10. Réservation en ligne, vente à emporter, rue Haute Marcelle 35.
-Trous à combler (données fictives marquées) : photos, avis, horaires précis, nombre de places.
+Trous à combler (à marquer comme illustratifs) : grandes photos supplémentaires, horaires à confirmer, avis négatifs absents.

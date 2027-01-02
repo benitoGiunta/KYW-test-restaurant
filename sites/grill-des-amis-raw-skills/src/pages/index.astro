@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Taille from '../components/Taille.astro';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import grill from '../assets/photos/07-grill-pince-flammes.jpg';
+import maturation from '../assets/photos/12-chambre-maturation.jpg';
+import salle from '../assets/photos/03-salle-vue-comptoir.jpg';
+import { nom, baseline, telHref, telLocal, horairesCourt, viandard, plat, carte } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const braise = [plat(/^L’Entrecôte du moment$/), plat(/^La Hampe/), plat(/^Pluma/), plat(/^L’Assiette des Amis/)];
+const familleDe = (p: { nom: string }) => carte.find((f) => f.plats.some((x) => x.nom === p.nom))?.id ?? '';
+---
+<Base titre={`${nom} · viandes maturées et feu de bois à Namur`} description={`${baseline}. Grosses pièces découpées et maturées sur place, grillades au feu de bois, rue Saint-Joseph.`} og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <Taille src={grill} alt="Une pièce de viande saisie à la pince au-dessus des flammes du feu de bois" forme="losange" focal="72% 50%" sizes="(max-width: 760px) 140vw, min(84vw, 138svh)" eager class="scene__photo" largeurMax={1600} />
+    <div class="scene__texte">
+      <h1 id="titre-accueil">Viandes maturées <em>et feu de bois</em> à Namur</h1>
+      <p class="scene__chapeau">{baseline}.</p>
+      <div class="scene__actions">
+        <Reserver />
+        <a class="lien" href={telHref}>Appeler le {telLocal}</a>
+      </div>
+    </div>
+    <p class="scene__gs" aria-hidden="true">G · S</p>
+  </section>
+
+  <section class="sec sec--creme pointe-bas chevauche" aria-labelledby="t-maturation">
+    <div class="duo">
+      <Taille src={maturation} alt="Deux armoires de maturation éclairées, pièces de viande visibles derrière la vitre" focal="50% 45%" sizes="(max-width: 760px) 340px, 520px" largeurMax={720} />
+      <div>
+        <span class="cartouche" aria-hidden="true"></span>
+        <h2 class="titre-sec" id="t-maturation">Découpe et maturation sur place</h2>
+        <p class="chapeau">Les viandes sont achetées en grosses pièces, puis découpées ici.</p>
+        <p>Deux chambres de maturation sont installées sur place, et les grillades cuisent au feu de bois.</p>
+        <a class="lien" href={`${base}maison/`}>De la pièce brute à l’assiette <Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--noir" aria-labelledby="t-braise">
+    <span class="cartouche" aria-hidden="true"></span>
+    <h2 class="titre-sec" id="t-braise">Ce qui passe sur la grille</h2>
+    <ul class="echiquier">
+      {braise.map((p) => (
+        <li>
+          <a class="echiquier__lien" href={`${base}carte/#${familleDe(p)}`}>
+            <h3>{p.nom}</h3>
+            {p.description && <p class="desc">{p.description}</p>}
+            <p class="px">{p.prix}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="echiquier-suite"><a class="lien" href={`${base}carte/`}>Toute la carte <Fleche /></a></div>
+  </section>
+
+  <section class="sec sec--rouge" aria-labelledby="t-viandard">
+    <div class="viandard">
+      <p class="viandard__chiffre">{viandard.montant}&nbsp;€<small>par personne</small></p>
+      <div>
+        <h2 id="t-viandard">{viandard.nom}</h2>
+        <ul>{viandard.details.map((d) => <li><span class="repere"></span><span>{d[0].toUpperCase() + d.slice(1)}</span></li>)}</ul>
+        <a class="lien" href={`${base}carte/#vedette`}>Le menu sur la carte <Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande-photo" aria-label="La salle">
+    <Taille src={salle} alt="La salle : table dressée, verres ballons et photophores rouges, baie vitrée au fond" forme="demi-gauche" focal="50% 62%" sizes="100vw" largeurMax={1066} />
+    <p>Rue Saint-Joseph, la salle</p>
+  </section>
+
+  <section class="sec sec--creme appel" aria-labelledby="t-appel">
+    <span class="repere" aria-hidden="true"></span>
+    <h2 id="t-appel">Réserver pour midi ou pour le soir</h2>
+    <p>{horairesCourt}</p>
+    <Reserver />
+    <a class="lien" href={`${base}infos/`}>Horaires et accès <Fleche /></a>
+  </section>
+</Base>

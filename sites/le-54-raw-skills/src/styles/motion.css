@@ -1,0 +1,93 @@
+/* Le 54 · raw-skills · mouvement signé (R10), phase 2.
+   Règle : rien n'est caché sans la classe html.motion (posée en tête seulement hors prefers-reduced-motion).
+   Sans JS ni animation, tout le contenu reste visible dans son état final.
+   Courbes (emil-design-eng) : entrée = ease-out fort, déplacement à l'écran = ease-in-out fort. */
+:root {
+  --pose: -5% 4%;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --losange-petit: polygon(50% 22%, 78% 50%, 50% 78%, 22% 50%);
+}
+
+/* ---------- 1. Séquence d'entrée (accueil, vue une fois) ----------
+   Chronologie : touche 0 ms (800 ms, balayage de pinceau) · losange-photo 60 ms (900 ms, le losange s'ouvre)
+   · cadre doré 380 ms (700 ms, il glisse de l'aplomb à son décalage de logo) · étiquette 120 ms · h1 180 ms
+   · chapeau 320 ms · actions 440 ms (pas décroissants, amplitudes décroissantes : le titre monte le plus). */
+@keyframes touche-balaye { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes losange-ouvre { from { clip-path: var(--losange-petit); transform: scale(1.06); } to { clip-path: var(--losange); transform: none; } }
+@keyframes cadre-pose { from { translate: var(--pose); opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes monte-12 { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes monte-8 { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+html.motion:not(.vt) .scene__touche { animation: touche-balaye 800ms var(--ease-out) both; }
+html.motion:not(.vt) .scene__losange img { animation: losange-ouvre 900ms var(--ease-in-out) 60ms both; }
+html.motion:not(.vt) .scene__losange .losange__cadre { animation: cadre-pose 700ms var(--ease-out) 380ms both; }
+html.motion:not(.vt) .scene__texte .etiquette { animation: monte-8 500ms var(--ease-out) 120ms both; }
+html.motion:not(.vt) .scene__titre { animation: monte-12 600ms var(--ease-out) 180ms both; }
+html.motion:not(.vt) .scene__chapeau { animation: monte-8 500ms var(--ease-out) 320ms both; }
+html.motion:not(.vt) .scene .actions { animation: monte-8 500ms var(--ease-out) 440ms both; }
+/* Pages intérieures : le losange arrive par la transition partagée ; seul le texte monte. */
+html.motion:not(.vt) .ouverture .etiquette, html.motion:not(.vt) .perdu .etiquette { animation: monte-8 500ms var(--ease-out) 60ms both; }
+html.motion:not(.vt) .ouverture h1, html.motion:not(.vt) .perdu h1 { animation: monte-12 600ms var(--ease-out) 120ms both; }
+html.motion:not(.vt) .ouverture .chapeau, html.motion:not(.vt) .perdu .chapeau { animation: monte-8 500ms var(--ease-out) 260ms both; }
+html.motion:not(.vt) .ouverture__losange img { animation: losange-ouvre 900ms var(--ease-in-out) 60ms both; }
+html.motion:not(.vt) .ouverture__losange .losange__cadre { animation: cadre-pose 700ms var(--ease-out) 380ms both; }
+
+.losange--gauche { --pose: 5% -4%; }
+
+/* ---------- 2. Révélation au défilement liée à l'objet ----------
+   Le losange-photo s'ouvre depuis un petit losange, son cadre glisse en place ; le filet se trace depuis
+   son losange central ; chaque repère carré pivote d'un huitième de tour et devient le losange du logo. */
+html.motion .revele.losange img { clip-path: var(--losange-petit); transform: scale(1.06); transition: clip-path 900ms var(--ease-in-out), transform 900ms var(--ease-in-out); }
+html.motion .revele.losange .losange__cadre { translate: var(--pose); opacity: 0; transition: translate 700ms var(--ease-out) 250ms, opacity 400ms var(--ease-out) 250ms; }
+html.motion .revele.losange.vu img { clip-path: var(--losange); transform: none; }
+html.motion .revele.losange.vu .losange__cadre { translate: 0 0; opacity: 1; }
+
+html.motion .revele.filet:not(.filet--vertical) { transform: scaleX(0.04); transition: transform 800ms var(--ease-in-out); }
+html.motion .revele.filet.vu { transform: none; }
+
+html.motion .revele.repere::before { transform: rotate(0deg) scale(.6); transition: transform 600ms var(--ease-out) var(--d, 0ms); }
+html.motion .revele.repere.vu::before { transform: rotate(45deg) scale(.72); }
+html.motion .revele.frise::before { transform: scaleX(0); transform-origin: left; transition: transform 1000ms var(--ease-in-out); }
+html.motion .revele.frise.vu::before { transform: none; }
+@media (max-width: 760px) {
+  html.motion .revele.frise::before { transform: scaleY(0); transform-origin: top; }
+  html.motion .revele.frise.vu::before { transform: none; }
+}
+
+html.motion .revele.touche { clip-path: inset(0 100% 0 0); transition: clip-path 900ms var(--ease-out); }
+html.motion .revele.touche.vu { clip-path: inset(0 0 0 0); }
+
+/* ---------- 3. Interaction signature : le cadre se recale ----------
+   Au repos, le cadre doré est décalé comme sur l'enseigne. Sous le pointeur il suit la main (JS, transform
+   direct sur le cadre) ; au centre il se cale d'aplomb sur la photo. Au toucher : rien ne bouge. */
+@media (hover: hover) and (pointer: fine) {
+  html.motion .losange .losange__cadre { transition: transform 450ms var(--ease-out), translate 700ms var(--ease-out) 250ms, opacity 400ms var(--ease-out) 250ms; }
+  html.motion .losange img { transition: clip-path 900ms var(--ease-in-out), transform 450ms var(--ease-out); }
+  html.motion .losange.survol img { transform: scale(1.04); }
+  html.motion .losange.cale .losange__cadre::before { background: var(--ardoise); }
+  .losange__cadre::before { transition: background 200ms ease; }
+}
+
+/* ---------- 4. Transition de page avec élément partagé ----------
+   Le losange de tête passe d'une page à l'autre (550 ms, ease-in-out). La page sort d'abord (180 ms), la
+   suivante entre ensuite (340 ms, retard 160 ms) : jamais deux textes superposés lisibles. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.scene__losange, .ouverture__losange, .perdu__losange, .cote__photo { view-transition-name: losange-tete; }
+.entete { view-transition-name: entete; }
+::view-transition-group(losange-tete) { animation-duration: 550ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(losange-tete), ::view-transition-new(losange-tete) { animation-duration: 550ms; height: 100%; object-fit: contain; }
+::view-transition-old(root) { animation: vt-sort 180ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-entre 340ms var(--ease-out) 160ms both; }
+::view-transition-group(entete) { animation: none; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- 5. Pression ---------- */
+.bouton:active { transform: scale(.97); transition: transform 120ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

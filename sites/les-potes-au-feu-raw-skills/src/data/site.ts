@@ -2,7 +2,7 @@
 export const site = {
   nom: 'Les Potes au Feu',
   baseline: 'Bistronomie',
-  accroche: "L'histoire d'une rencontre, celle de deux Potes passionnés.",
+  accroche: "L'histoire d'une rencontre, celle de deux Potes.",
   rue: 'Avenue de la Plante 4',
   cp: '5000',
   commune: 'Namur',

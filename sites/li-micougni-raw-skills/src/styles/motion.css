@@ -1,0 +1,113 @@
+/* Li Micougni · raw-skills · phase 2 : mouvement « la gravure » (R10).
+   Principe : l'ardoise se grave. L'arc du logo se trace, les trois traits s'incisent, le texte monte de la pierre.
+   Tout état « non gravé » est posé sous html.motion (ajoutée en tête seulement sans reduced motion) :
+   sans JS ou en reduced motion, tout est peint d'emblée. Aucune boucle infinie.
+   Courbes : sortie franche (--sortie) pour les entrées, courte (--vif) pour les survols (< 300 ms). */
+:root {
+  --sortie: cubic-bezier(.22, 1, .36, 1);
+  --vif: cubic-bezier(.2, .8, .2, 1);
+  --trait: 1.4s;
+}
+
+/* ---------- Survols : au moins 2 propriétés, dont la forme (R10) ---------- */
+.lien, .entete__nav a, .index__liste a, .pied__lien, .numero, .entete__marque img, .lien .fleche {
+  transition: background-color .22s var(--vif), color .22s var(--vif), border-color .22s var(--vif),
+    border-radius .26s var(--vif), transform .26s var(--vif), text-underline-offset .22s var(--vif),
+    text-decoration-thickness .22s var(--vif), letter-spacing .3s var(--vif);
+}
+/* Boutons : la pilule devient ardoise (coins 14 px), léger soulèvement, flèche qui avance. */
+.lien--plein, .lien--trait { border-radius: 1.5rem; }
+.lien--plein:hover, .lien--trait:hover { border-radius: 14px; transform: translateY(-2px); }
+.lien--plein:active, .lien--trait:active { transform: translateY(0) scale(.98); transition-duration: .08s; }
+.lien:hover .fleche { transform: translateX(.2em); }
+.lien[target='_blank']:hover .fleche { transform: translate(.15em, -.15em); }
+/* Lien texte : le soulignement se creuse (épaisseur + décalage) et la flèche avance. */
+.lien--texte:hover span { text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.lien--texte:hover { color: var(--brique); }
+/* En-tête : le logo pivote d'un quart de tour de roue, les onglets passent en ardoise. */
+.entete__marque:hover img { transform: rotate(-12deg) scale(1.06); }
+.entete__marque span { text-decoration: underline 1.5px transparent; text-underline-offset: .3em; transition: text-decoration-color .22s var(--vif); }
+.entete__marque:hover span { text-decoration-color: currentColor; }
+.entete__nav a:hover, .entete__nav a[aria-current='page'] { border-radius: 14px; }
+.entete__nav a:hover { transform: translateY(-1px); }
+/* Index de carte : onglet ardoise + trois traits qui apparaissent. */
+.index__liste a:hover { border-radius: 14px; }
+.index__marque { transition: opacity .22s var(--vif), transform .26s var(--vif); transform: translateY(.2rem); }
+.index__liste a:hover .index__marque, .index__liste a.est-lue .index__marque { opacity: 1; transform: none; }
+.index__liste a.est-lue { background: var(--schiste-clair); color: #fff; border-radius: 14px; }
+.index__liste a.est-lue .index__marque { color: var(--orange); }
+/* Pied du restaurant : couleur + soulignement + décalage. */
+.pied__lien { text-decoration: underline 1.5px transparent; text-underline-offset: .25em; }
+.pied__lien:hover { text-decoration-color: currentColor; transform: translateX(.2rem); }
+/* Numéro : orange et lettres qui se desserrent. */
+.numero:hover { letter-spacing: 0; }
+
+/* ---------- Signature : la gravure des lignes de carte ---------- */
+/* Au survol d'une ligne, les trois traits de la conduite s'incisent un à un et le plat avance d'un cran. */
+.traits path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ligne > span:first-child, .ligne__nom, .gravee__nom { display: inline-block; transition: transform .26s var(--vif); }
+.ligne__prix, .gravee__prix { transition: color .22s var(--vif); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ligne:hover > span:first-child, .ligne:hover .ligne__nom, .gravee:hover .gravee__nom { transform: translateX(.3rem); }
+  .ligne:hover .ligne__conduite, .gravee:hover .gravee__conduite { opacity: 1; }
+  .ligne:hover .ligne__conduite path, .gravee:hover .gravee__conduite path { animation: graver .5s var(--sortie) both; }
+  .ligne:hover .traits path:nth-child(2), .gravee:hover .traits path:nth-child(2) { animation-delay: .07s; }
+  .ligne:hover .traits path:nth-child(3), .gravee:hover .traits path:nth-child(3) { animation-delay: .14s; }
+  .ligne:hover .ligne__prix { color: var(--brique); }
+  .ardoise .ligne:hover .ligne__prix { color: #fff; }
+}
+@keyframes graver { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes monter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes poser { from { transform: scale(1.06); } to { transform: none; } }
+@keyframes tracer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Séquence d'entrée (premier écran de chaque page) ---------- */
+/* Le h1 est peint d'emblée (LCP, transition partagée) ; autour de lui, l'arc se trace et le reste monte. */
+html.motion .scene__photo img { animation: poser 1.4s var(--sortie) both; }
+html.motion main > :first-child :is(.surtitre, .chapeau, .scene__actions) { animation: monter .6s var(--sortie) both; }
+html.motion main > :first-child .surtitre { animation-delay: .1s; }
+html.motion main > :first-child .chapeau { animation-delay: .22s; }
+html.motion main > :first-child .scene__actions { animation-delay: .34s; }
+html.motion main > :first-child :is(.maison-tete__photo, .carte-tete__objet, .acces) { animation: monter .8s .18s var(--sortie) both; }
+
+/* ---------- Révélation liée à l'objet : l'arc se trace, les traits s'incisent ---------- */
+html.motion .arc path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+html.motion .arc.vu path, html.motion main > :first-child .arc path { animation: tracer var(--trait) .25s var(--sortie) both; }
+html.motion .tete .traits path, html.motion .pied .traits path { stroke-dashoffset: 1; }
+html.motion .tete.vu .traits path, html.motion .pied.vu .traits path { animation: graver .7s var(--sortie) both; }
+html.motion .tete.vu .traits path:nth-child(2), html.motion .pied.vu .traits path:nth-child(2) { animation-delay: .1s; }
+html.motion .tete.vu .traits path:nth-child(3), html.motion .pied.vu .traits path:nth-child(3) { animation-delay: .2s; }
+/* Blocs de contenu : montent de la pierre (posé par JS seulement sous le pli, jamais au premier écran). */
+html.motion .revele { opacity: 0; transform: translateY(1.5rem); }
+html.motion .revele.vu { opacity: 1; transform: none; transition: opacity .7s var(--sortie), transform .8s var(--sortie); transition-delay: calc(var(--i, 0) * 70ms); }
+/* Carte : quand une rubrique arrive, ses conduites se gravent ligne après ligne. */
+html.motion .rubrique .ligne__conduite path { stroke-dashoffset: 1; }
+html.motion .rubrique.vu .ligne__conduite path { animation: graver .55s var(--sortie) both; animation-delay: calc(var(--n, 0) * 45ms + .15s); }
+
+/* ---------- Transition de page avec élément partagé (R10) ---------- */
+/* Navigation entre documents (MPA, sans routeur JS) : le h1 est l'élément partagé ; l'en-tête reste en place.
+   L'ancien titre s'efface avant que le nouveau n'apparaisse : aucune superposition illisible. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  h1.h1 { view-transition-name: titre; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre) { animation-duration: .56s; animation-timing-function: var(--sortie); }
+  ::view-transition-old(titre) { animation: vt-sort .18s ease-in both; }
+  ::view-transition-new(titre) { animation: vt-entre .3s .24s var(--sortie) both; }
+  ::view-transition-old(root) { animation: vt-sort .24s ease-in both; }
+  ::view-transition-new(root) { animation: vt-entre .4s .12s var(--sortie) both; }
+  ::view-transition-group(entete) { animation-duration: 0s; }
+}
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* ---------- Reduced motion : tout est coupé (filet en plus de la règle de global.css) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .revele, .arc path, .traits path { opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  .lien--plein:hover, .lien--trait:hover, .entete__nav a:hover, .pied__lien:hover, .entete__marque:hover img, .lien:hover .fleche { transform: none; }
+}
+
+/* ---------- Une action principale par écran (R16) ---------- */
+/* Quand un bouton plein de la page est à l'écran, celui de l'en-tête passe au trait (il redevient plein ensuite). */
+.entete__cta { transition: background-color .22s var(--vif), color .22s var(--vif), box-shadow .22s var(--vif), border-radius .26s var(--vif), transform .26s var(--vif); }
+html.cta-visible .entete__cta:not(:hover) { background: transparent; color: var(--pierre); box-shadow: inset 0 0 0 1.5px var(--orange); }

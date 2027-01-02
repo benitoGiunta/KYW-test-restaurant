@@ -27,7 +27,8 @@ if (poids > 60 * 1024) manque.push(`polices ${Math.round(poids / 1024)} Ko > 60 
 if (!titre || !description) manque.push('titre ou description');
 if (manque.length) throw new Error('R19 livraison incomplète : ' + manque.join(', '));
 
-// JSON-LD : seulement des champs sûrs (pas d’horaires : l’heure de fin n’est pas sûre).
+// JSON-LD : seulement des champs sûrs (ouvertures seules : l’heure de fin n’est pas sûre).
+const jours = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href,
   telephone: tel.replace(/ /g, ''), email, servesCuisine: 'Cuisine française moderne, bio', priceRange: '€€€',
@@ -35,6 +36,10 @@ const jsonld = {
   address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: `${adresse.commune} (${adresse.ville})`, addressCountry: 'BE' },
   geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
   sameAs: [reseaux.facebook],
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: jours, opens: '12:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: [...jours, 'Saturday'], opens: '19:00' },
+  ],
 };
 const fontes = `
 @font-face{font-family:'Young Serif';src:url('${base}fonts/young-serif-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}

@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Arc from '../components/Arc.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { horaires, heure, horairesLigne, cuisineLigne, petitDejLigne, adresse, adresseTexte, geo, tel, telHref, email, reservation, reseaux } from '../data.js';
+
+// Cadran de 24 h en forme d'assiette (O8) : ouverture, cuisine, petit-déjeuner. Aucun statut « ouvert » (R14).
+const C = 160, R = 118;
+const angle = (h) => ((h / 24) * 360 - 90) * (Math.PI / 180);
+const pt = (h, r) => [C + r * Math.cos(angle(h)), C + r * Math.sin(angle(h))];
+const arc = (a, b, r) => { const fin = b <= a ? b + 24 : b; const [x1, y1] = pt(a, r); const [x2, y2] = pt(fin, r); return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${fin - a > 12 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+const h = (s) => { const [a, b] = s.split(':').map(Number); return a + b / 60; };
+const lun = horaires[0], ven = horaires.find((x) => x.jour === 'vendredi');
+const reperes = [0, 6, 12, 18].map((x) => ({ x, p: pt(x, 72), t: x === 0 ? 'minuit' : `${x} h` }));
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=18/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Venir · Le Servais, Namur" description={`Horaires, adresse et réservation du Servais : ${adresseTexte}. ${horairesLigne}.`} og="infos" page="infos">
+  <div class="wrap cadran">
+    <header class="ouverture">
+      <div>
+        <h1>Venir au Servais</h1>
+        <p class="chapeau">{adresseTexte}, au départ du téléphérique de Namur.</p>
+        <h2 id="titre-horaires">Ouvert tous les jours dès 9 h</h2>
+        <dl>
+          <dt>Bar</dt><dd>Chaque jour de {heure(lun.ouvre)} à {heure(lun.ferme)} ; le vendredi et le samedi, jusqu’à {heure(ven.ferme)}.</dd>
+          <dt>Cuisine</dt><dd>{cuisineLigne}.</dd>
+          <dt>Matin</dt><dd>{petitDejLigne}.</dd>
+        </dl>
+      </div>
+      <figure class="cadran__horloge" data-revele>
+        <div class="lettree">
+        <Arc id="arc-infos" texte="Fossés Fleuris · 33" />
+        <svg viewBox="0 0 320 320" role="img" aria-labelledby="cadran-desc">
+          <title id="cadran-desc">Cadran de 24 heures : ouvert de {heure(lun.ouvre)} à {heure(lun.ferme)}, cuisine de 11 h 30 à 22 h (minuit le vendredi et le samedi), petit-déjeuner de 9 h 30 à 11 h 30 le week-end.</title>
+          <circle cx={C} cy={C} r="156" fill="#f6f1e9" />
+          <circle cx={C} cy={C} r="146" fill="none" stroke="#156a72" stroke-width="3" />
+          <circle cx={C} cy={C} r="140" fill="none" stroke="#156a72" stroke-width="1.5" />
+          <path class="cadran__arc" pathLength="1" d={arc(h(lun.ouvre), h(ven.ferme), R)} fill="none" stroke="#7fc3c8" stroke-width="14" />
+          <path class="cadran__arc" pathLength="1" d={arc(h(lun.ouvre), h(lun.ferme), R)} fill="none" stroke="#156a72" stroke-width="14" />
+          <path class="cadran__arc" pathLength="1" d={arc(11.5, 22, R - 20)} fill="none" stroke="#a8431a" stroke-width="10" />
+          <path class="cadran__arc" pathLength="1" d={arc(22, 24, R - 20)} fill="none" stroke="#dc9470" stroke-width="10" />
+          <path class="cadran__arc" pathLength="1" d={arc(9.5, 11.5, R - 20)} fill="none" stroke="#0f2d30" stroke-width="10" />
+          {reperes.map((r) => <text x={r.p[0].toFixed(1)} y={(r.p[1] + 5).toFixed(1)} text-anchor="middle" font-family="Newsreader, serif" font-size="15" fill="#1c2626">{r.t}</text>)}
+        </svg>
+        </div>
+        <figcaption class="legende">
+          <span style="--c:#156a72">Ouvert</span><span style="--c:#7fc3c8">Ouvert, vendredi et samedi</span><span style="--c:#a8431a">Cuisine</span><span style="--c:#dc9470">Cuisine, vendredi et samedi</span><span style="--c:#0f2d30">Petit-déjeuner</span>
+        </figcaption>
+      </figure>
+    </header>
+  </div>
+
+  <section class="acces nuit bord-haut" aria-labelledby="titre-acces">
+    <div class="wrap acces__grille">
+      <div>
+        <h2 id="titre-acces">Réserver par téléphone ou en ligne</h2>
+        <a class="telephone" href={telHref}>{tel}</a>
+        <p class="contact-liens">
+          <LienExterne href={reservation} class="bouton">Réserver en ligne</LienExterne>
+          <a class="lien-simple" href={`mailto:${email}`}>{email}</a>
+        </p>
+        <p class="contact-liens">
+          <LienExterne href={reseaux.instagram} class="lien-simple">Instagram</LienExterne>
+          <LienExterne href={reseaux.facebook} class="lien-simple">Facebook</LienExterne>
+        </p>
+      </div>
+      <figure class="acces__plan">
+        <svg viewBox="0 0 320 320" role="img" aria-labelledby="plan-desc">
+          <title id="plan-desc">Plan stylisé : le Servais, {adresseTexte}, au départ du téléphérique.</title>
+          <circle cx="160" cy="160" r="156" fill="#f6f1e9" />
+          <circle cx="160" cy="160" r="146" fill="none" stroke="#156a72" stroke-width="3" />
+          <circle cx="160" cy="160" r="140" fill="none" stroke="#156a72" stroke-width="1.5" />
+          <path d="M 40 196 L 280 150" stroke="#c9c1b5" stroke-width="22" stroke-linecap="round" />
+          <text x="60" y="226" font-family="Newsreader, serif" font-size="14" fill="#45504f" transform="rotate(-10.8 60 226)">Rue des Fossés Fleuris</text>
+          <path d="M 170 168 L 250 70" stroke="#156a72" stroke-width="2" stroke-dasharray="6 5" />
+          <rect x="238" y="52" width="26" height="20" rx="4" fill="#156a72" />
+          <text x="212" y="86" font-family="Newsreader, serif" font-size="14" fill="#156a72" text-anchor="end">Téléphérique</text>
+          <circle cx="160" cy="170" r="15" fill="#156a72" />
+          <circle cx="160" cy="170" r="6" fill="#f6f1e9" />
+          <text x="122" y="122" font-family="Big Shoulders, sans-serif" font-weight="800" font-size="20" letter-spacing="2" fill="#1c2626" text-anchor="middle">LE SERVAIS · {adresse.numero}</text>
+        </svg>
+        <figcaption style="text-align:center;margin-top:1rem"><LienExterne href={osm} class="lien-simple">Ouvrir le plan</LienExterne></figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>

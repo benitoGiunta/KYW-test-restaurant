@@ -1,0 +1,1 @@
+2027-01-01 · identifier-rectifier : scripts/elaguer-dist.sh n'est pas exécutable (lancer avec bash) et playwright de node_modules attend un Chromium absent : passer executablePath '/opt/pw-browsers/chromium'.

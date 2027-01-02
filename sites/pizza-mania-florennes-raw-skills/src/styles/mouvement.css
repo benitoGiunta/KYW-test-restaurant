@@ -1,0 +1,141 @@
+/* Mouvement signé (R10) · phase 2. Principe : le pinceau. Tout passe par html.motion (posé par le script de tête
+   seulement si prefers-reduced-motion ne demande rien) : sans JS, sans animation ou en reduced motion, tout est peint
+   d'emblée. Courbes d'Emil Kowalski, aucune inventée. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --vt: 560ms;
+}
+
+/* 1. Séquence d'entrée (accueil) : la toque est peinte d'un coup de pinceau de gauche à droite, le panneau du titre
+   monte pendant que le pinceau finit, puis « place Baurain » reçoit son propre coup de pinceau tomate.
+   Coupée quand on arrive par une transition de page (html.vt) : l'élément partagé fait déjà le travail. */
+@keyframes pinceau { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes monte { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes descend { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+html.motion:not(.vt) .scene__toque { animation: pinceau 1000ms var(--ease-in-out) both; }
+html.motion:not(.vt) .scene__texte { animation: monte 650ms var(--ease-out) 280ms both; }
+html.motion:not(.vt) .scene__titre span { animation: pinceau 700ms var(--ease-in-out) 620ms both; }
+html.motion:not(.vt) .entete { animation: descend 420ms var(--ease-out) both; }
+/* Pages intérieures : un seul coup de pinceau sur la toque d'ouverture. */
+html.motion:not(.vt) :is(.ouverture__plis, .ouverture__toque, .perdu__toque) { animation: pinceau 850ms var(--ease-in-out) 120ms both; }
+
+/* 2. Révélation au défilement liée à l'objet : les plis de la toque se dressent (scale vertical depuis le bas) quand
+   leur plat entre dans l'écran, le nom glisse d'un demi-cadratin. Le texte n'est jamais masqué (captures pleine
+   page lisibles) ; seuls les ornements partent d'un état replié. */
+@keyframes plisse { from { scale: 1 .2; opacity: .35; } to { scale: 1 1; opacity: 1; } }
+@keyframes glisse { from { translate: -.5em 0; } to { translate: 0 0; } }
+@keyframes pose { from { rotate: -14deg; scale: .9; } to { rotate: 0deg; scale: 1; } }
+@supports (animation-timeline: view()) {
+  html.motion :is(.affiche__pli, .selection__pli, .mur__pli) {
+    transform-origin: 50% 100%;
+    animation: plisse linear both; animation-timeline: view(); animation-range: entry 10% cover 35%;
+  }
+  html.motion .affiche__nom { animation: glisse linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  html.motion .selection__calotte { animation: pose linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+}
+
+/* 3. Interaction signature : la toque se pose sur le plat que l'on vise. Une seule toque tomate glisse de plat en
+   plat dans l'affiche ; le pli du plat visé s'efface sous elle. Souris fine seulement ; ailleurs, les plis restent. */
+.affiche__suiveur { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.motion .affiche__suiveur {
+    display: block; position: absolute; left: var(--gouttiere); top: 0; width: 3.6rem; height: auto;
+    color: var(--tomate); pointer-events: none; opacity: 0;
+    transform: translateY(calc(var(--y, 0px) - 50%)) rotate(var(--r, 0deg));
+    transition: transform 420ms var(--ease-out), opacity 200ms var(--ease-out);
+  }
+  @media (min-width: 901px) { html.motion .affiche__suiveur { width: 6.5rem; } }
+  html.motion .affiche.vise .affiche__suiveur { opacity: 1; }
+  html.motion .affiche.vise .affiche__plat.est-vise .affiche__pli { visibility: hidden; }
+  .affiche__pli { transition: opacity 160ms var(--ease-out); }
+}
+.affiche__nom { transition: color 220ms var(--ease-out), letter-spacing 220ms var(--ease-out); }
+.affiche__plat:is(:hover, :focus-within) .affiche__nom { color: #ffb3a6; letter-spacing: .01em; }
+
+/* 4. Transition de page avec élément partagé (View Transitions entre documents, sans JS) : la toque d'ouverture et
+   le titre de tête passent d'une page à l'autre ; l'ancienne page s'efface avant que la nouvelle n'apparaisse
+   (aucune superposition de deux textes lisibles). L'en-tête reste immobile. */
+@view-transition { navigation: auto; }
+.entete { view-transition-name: entete; }
+:is(.scene__toque, .ouverture__plis, .ouverture__toque, .perdu__toque) { view-transition-name: toque-tete; }
+:is(.scene__titre, .titre-page) { view-transition-name: titre-tete; }
+::view-transition-group(*) { animation-duration: var(--vt); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(root) { animation: 200ms var(--ease-out) both vt-sort; }
+::view-transition-new(root) { animation: 320ms var(--ease-out) 240ms both vt-entre; }
+::view-transition-old(titre-tete) { animation: 180ms var(--ease-out) both vt-fond; }
+::view-transition-new(titre-tete) { animation: 300ms var(--ease-out) 260ms both vt-apparait; }
+::view-transition-old(toque-tete), ::view-transition-new(toque-tete) { animation-duration: var(--vt); }
+@keyframes vt-sort { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-entre { from { opacity: 0; transform: translateY(16px); } }
+@keyframes vt-fond { to { opacity: 0; } }
+@keyframes vt-apparait { from { opacity: 0; } }
+
+/* 5. Survols : au moins deux propriétés, dont une de forme, sur tous les liens (pied du restaurant compris). */
+.bouton:active { transform: scale(.97); transition-duration: .12s; }
+.entete__toque { transition: transform 260ms var(--ease-out), color 200ms var(--ease-out); }
+.entete__signature { transition: color 200ms var(--ease-out); }
+.entete__marque:is(:hover, :focus-visible) .entete__toque { transform: rotate(-10deg) translateY(-2px); color: var(--tomate); }
+.entete__marque:is(:hover, :focus-visible) .entete__signature { color: var(--tomate); }
+.entete__nav a { transition: background-size .25s var(--ease-out), color .25s var(--ease-out), transform .25s var(--ease-out); }
+.entete__nav a:hover { transform: translateY(-2px); }
+.lien-fleche { transition: gap 220ms var(--ease-out), color 220ms var(--ease-out); }
+.lien-fleche:is(:hover, :focus-visible) { gap: .8em; color: var(--tomate); }
+.index a { transition: transform 200ms var(--ease-out), color 200ms var(--ease-out); }
+.index a:is(:hover, :focus-visible) { transform: translateY(-2px); }
+.index a .repere { transition: transform 240ms var(--ease-out); }
+.index a:is(:hover, :focus-visible) .repere { transform: rotate(-12deg) scale(1.15); }
+.numero { transition: letter-spacing 260ms var(--ease-out), text-decoration-thickness 260ms var(--ease-out); }
+.numero:is(:hover, :focus-visible) { letter-spacing: 0; }
+main p a:not([class*='bouton']), main p .lien-externe:not([class*='bouton']) {
+  transition: text-decoration-thickness 200ms var(--ease-out), text-underline-offset 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+main p a:not([class*='bouton']):is(:hover, :focus-visible) { text-decoration-thickness: 3px; text-underline-offset: .32em; color: var(--tomate); }
+.appel--tomate a:not(.bouton):hover { color: #fff; }
+.familles__rang a .repere { transition: transform 260ms var(--ease-out); }
+.familles__rang a:is(:hover, :focus-visible) .repere { transform: rotate(-12deg); }
+.pied a:not(.bouton) { transition: background-size .25s var(--ease-out), color .25s var(--ease-out), padding .25s var(--ease-out); }
+.pied a:not(.bouton):is(:hover, :focus-visible) { padding-left: .35em; }
+
+/* 6. États : rubriques de carte (signe plus dessiné, pas de glyphe), filtre, lignes visées. */
+.rubrique summary { position: relative; padding-right: 2.4rem; }
+.rubrique summary::after {
+  content: ''; position: absolute; right: .2rem; top: 1.35rem; width: 1.1rem; height: 1.1rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 100% no-repeat;
+  transition: transform 240ms var(--ease-out), color 200ms var(--ease-out);
+}
+.rubrique[open] > summary::after { transform: rotate(135deg); color: var(--tomate); }
+.rubrique summary:hover::after { transform: scale(1.15); }
+.rubrique[open] > summary:hover::after { transform: rotate(135deg) scale(1.15); }
+.rubrique__titre { transition: color 200ms var(--ease-out), translate 200ms var(--ease-out); }
+.rubrique summary:hover .rubrique__titre { translate: .2em 0; }
+.ligne__nom { transition: translate 200ms var(--ease-out), color 200ms var(--ease-out); }
+@media (hover: hover) { .ligne:hover .ligne__nom { translate: .25em 0; color: var(--tomate); } }
+
+.filtre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; padding: 1.5rem var(--gouttiere) 0; }
+.filtre[hidden] { display: none; }
+.filtre label { font-weight: 700; }
+.filtre input {
+  flex: 1 1 16rem; max-width: 28rem; min-height: 48px; padding: .6rem 1.1rem; font: 400 1.0625rem/1.2 var(--texte);
+  color: var(--encre); background: #fff; border: 2px solid var(--encre); border-radius: 0 22px 0 0;
+  transition: border-radius 220ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.filtre input:hover { border-color: var(--tomate); }
+.filtre input:focus-visible { outline: 3px solid var(--tomate); outline-offset: 2px; border-radius: 22px 0 22px 0; }
+.filtre__compte { margin: 0; font-weight: 700; min-height: 1.55em; }
+.filtre__vide { padding: 1rem var(--gouttiere) 0; font-size: 1.15rem; }
+.filtre__vide[hidden] { display: none; }
+.ligne[hidden], .rubrique[hidden] { display: none; }
+
+/* 7. Une action principale par écran (R16) : sur l'accueil, tant que les boutons de la scène sont visibles, le bouton
+   d'en-tête et la barre mobile se retirent (classe posée par le script ; sans JS, ils restent). */
+.entete__cta { transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out), visibility 0s linear 0s, background-color .2s, border-radius .2s; }
+.cta-mobile { transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out), visibility 0s linear 0s; }
+html.cta-scene .entete__cta { opacity: 0; transform: translateY(-6px); visibility: hidden; transition-delay: 0s, 0s, 260ms, 0s, 0s; }
+html.cta-scene .cta-mobile { opacity: 0; transform: translateY(100%); visibility: hidden; transition-delay: 0s, 0s, 260ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .affiche__suiveur { display: none !important; }
+}
+.entete__nav a[aria-current='page']:hover { background-size: 100% 5px; }

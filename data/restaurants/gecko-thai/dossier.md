@@ -17,6 +17,8 @@
 ## Offre et carte
 Carte complète avec prix TVA incluse dans `donnees.json` (Grez-Doiceau en `carte`, Namur dans `etablissements[1].carte`) : soupes 10-13,50 € (GD), salades 15,50 €, entrées 11,50-14,50 €, plats principaux selon accompagnement (GD 14,50-18,50 € ; Namur cornet 8,50-10 € ou boîte/assiette 14,50-17,50 €), desserts 6,50 €, boissons dès 2,50 €. Prix Namur légèrement inférieurs. Piment : plats marqués, « plus épicé » sur demande. Allergènes : pictogrammes, demander sur place. Traiteur : repas festifs sur mesure (site, page Traiteur).
 
+- Vérification du 01/01/2027 contre le HTML capturé : ajout des plats 68 et 70 (deux cartes), des entrées 37 et 40 (GD) et des Krupuk ; prix des plats principaux désormais dans `prix` (GD 79 : 10 € ; Namur 79 : 9 €) ; soupe 14 GD corrigée (10 à 12,50 € selon garniture).
+
 ## Pratique
 - Grez-Doiceau : 010 / 68 07 02, mardi 17:00-21:30, mer-dim 11:00-14:00 et 17:00-21:30 (jours fériés inclus), lundi fermé.
 - Namur : 081 / 41 48 88, mar-sam 11:30-14:30 et 17:30-21:30, dim, lundi et fériés fermé.
@@ -24,7 +26,8 @@ Carte complète avec prix TVA incluse dans `donnees.json` (Grez-Doiceau en `cart
 - Hypothèse : `restaurants.json` donne l'adresse BCE de Grez-Doiceau mais le téléphone de Namur ; les deux sont documentés, Grez-Doiceau retenu pour l'adresse principale.
 
 ## Réputation
-Aucune note Google/TripAdvisor récupérée (inaccessibles). Restaurant Guru Grez-Doiceau : 3,7 sur 136 votes (à confirmer, via WebSearch). Namur : avis TripAdvisor positifs en paraphrase (juillet 2022, janvier 2024) ; Wanderlog cite curry rouge, pad thaï, poulet cajou. Aucun avis cité tel quel.
+Aucune note Google/TripAdvisor récupérée (inaccessibles). Restaurant Guru Grez-Doiceau : 3,7 sur 136 votes (à confirmer, via WebSearch). Namur : avis TripAdvisor positifs en paraphrase (juillet 2022, janvier 2024) ; Wanderlog cite curry rouge, pad thaï, poulet cajou. Aucun avis cité tel quel à cette date.
+- Ajout du 01/01/2027 : Gecko Namur 4,6/5 sur 521 avis Google (à confirmer, via Wanderlog) ; 5 extraits cités tels quels dans `donnees.json`, tous de Namur, à ne pas attribuer à Grez-Doiceau. « 7 tables » et « pas de carte de crédit » (avis de 2017) à confirmer. (https://wanderlog.com/place/details/1013882/gecko)
 
 ## Réseaux
 Aucun lien Facebook/Instagram sur le site : inconnu. Liens du site : fiches TripAdvisor et Google Maps de chaque établissement.

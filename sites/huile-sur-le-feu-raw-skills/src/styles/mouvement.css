@@ -1,0 +1,100 @@
+/* R10 · mouvement signé (phase 2). Principes emil-design-eng / choreograph :
+   entrées en ease-out fort, jamais scale(0), pression à 0,97, stagger de 60 à 80 ms, rien en boucle.
+   Les états de départ n'existent que sous html.motion (posé par le script inline si
+   prefers-reduced-motion: no-preference) : sans JS ou en mouvement réduit, tout est peint tel quel. */
+@property --vide { syntax: '<percentage>'; inherits: false; initial-value: 18%; }
+:root { --sortie: cubic-bezier(0.23, 1, 0.32, 1); --pendule: cubic-bezier(0.37, 0, 0.63, 1); }
+
+/* 1. Transition de page entre documents, élément partagé : l'arche de tête et le titre */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.entete { view-transition-name: entete; }
+.scene__arche, .ouverture__arche, .introuvable__arche { view-transition-name: arche-tete; }
+main h1 { view-transition-name: titre-page; }
+::view-transition-group(root) { animation-duration: 460ms; }
+::view-transition-old(root) { animation: 180ms ease-out both vt-sort; }
+::view-transition-new(root) { animation: 360ms var(--sortie) 120ms both vt-entre; }
+::view-transition-group(arche-tete) { animation-duration: 600ms; animation-timing-function: var(--sortie); }
+::view-transition-old(arche-tete), ::view-transition-new(arche-tete) { height: 100%; object-fit: cover; }
+::view-transition-old(arche-tete) { animation: 260ms ease-out both vt-sort; }
+::view-transition-new(arche-tete) { animation: 420ms var(--sortie) 80ms both vt-fondu; }
+/* Le titre : l'ancien sort avant que le nouveau n'entre (aucune superposition de deux textes) */
+::view-transition-group(titre-page) { animation-duration: 520ms; animation-timing-function: var(--sortie); }
+::view-transition-old(titre-page), ::view-transition-new(titre-page) { height: 100%; width: auto; object-fit: none; object-position: left top; }
+::view-transition-old(titre-page) { animation: 160ms ease-out both vt-sort; }
+::view-transition-new(titre-page) { animation: 380ms var(--sortie) 170ms both vt-entre; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-fondu { from { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; translate: 0 .5rem; } }
+
+/* 2. Séquence d'entrée (premier chargement, pas après une transition de page) */
+@keyframes entre-monte { from { opacity: 0; translate: 0 14px; } }
+@keyframes entre-titre { from { translate: 0 .32em; filter: blur(6px); } }
+@keyframes entre-arche { from { translate: 0 28px; } }
+@keyframes ficelle { from { scale: 1 0; } }
+@keyframes tombe { from { opacity: 0; translate: 0 -18px; } }
+html.motion:not(.vt) main h1 { animation: entre-titre 760ms var(--sortie) 120ms both; }
+html.motion:not(.vt) :is(.scene__chapeau, .ouverture .chapeau, .introuvable .chapeau) { animation: entre-monte 480ms var(--sortie) 260ms both; }
+html.motion:not(.vt) :is(.scene__actions, .introuvable__liens) { animation: entre-monte 480ms var(--sortie) 340ms both; }
+html.motion:not(.vt) :is(.scene__arche, .ouverture__arche, .introuvable__arche) { animation: entre-arche 900ms var(--sortie) 40ms both; }
+/* L'étiquette de l'adresse se noue : la ficelle descend, le disque tombe puis se balance une fois */
+html.motion:not(.vt) .scene__etiquette .etiquette__ficelle,
+html.motion:not(.vt) .introuvable .etiquette__ficelle { transform-origin: top; animation: ficelle 320ms var(--sortie) 520ms both; }
+html.motion:not(.vt) .scene__etiquette .etiquette__disque,
+html.motion:not(.vt) .introuvable .etiquette__disque { animation: tombe 360ms var(--sortie) 700ms both; }
+html.motion:not(.vt) .scene__etiquette:not(.se-balance),
+html.motion:not(.vt) .introuvable .etiquette:not(.se-balance) { transform-origin: 50% 0; animation: balance 1500ms var(--pendule) 820ms both; }
+
+/* 3. Interaction signature : l'étiquette nouée se balance quand on la touche, du côté d'où vient la main */
+@keyframes balance {
+  0% { rotate: 0deg; }
+  16% { rotate: calc(var(--sens, 1) * 10deg); }
+  38% { rotate: calc(var(--sens, 1) * -6.5deg); }
+  58% { rotate: calc(var(--sens, 1) * 3.5deg); }
+  78% { rotate: calc(var(--sens, 1) * -1.4deg); }
+  100% { rotate: 0deg; }
+}
+.etiquette--nouee { transform-origin: 50% 0; }
+.etiquette--nouee.se-balance { animation: balance 1400ms var(--pendule); }
+.etiquette--nouee .etiquette__disque { transition: box-shadow 200ms ease-out, translate 200ms var(--sortie); }
+@media (hover: hover) and (pointer: fine) {
+  .etiquette--nouee:hover .etiquette__disque { translate: 0 3px; box-shadow: inset 0 0 0 5px var(--color-papier), inset 0 0 0 6.5px var(--color-huile), 0 12px 26px rgba(42, 13, 22, .3); }
+}
+
+/* 4. Révélation au défilement liée à l'objet : l'huile monte */
+/* 4a. Le ménisque entre deux fonds : la couche d'huile puis la section suivante montent d'un cran */
+.niveau path { transition: translate 1100ms var(--sortie); }
+.niveau path + path { transition-delay: 140ms; }
+html.motion .niveau:not(.est-vu) path { translate: 0 34px; }
+/* 4b. Les flacons de la maison se remplissent un à un */
+.flacon__corps { --vide: 18%; background: linear-gradient(180deg, rgba(246, 237, 219, .5) 0 var(--vide), var(--color-huile) var(--vide)); transition: --vide 1300ms var(--sortie); transition-delay: calc(var(--i, 0) * 90ms); }
+html.motion .flacon:not(.est-vu) .flacon__corps { --vide: 100%; }
+/* 4c. Les planches des étagères se posent, la chaîne d'étiquettes se balance à son arrivée */
+.etagere::after { transform-origin: 0 50%; transition: scale 900ms var(--sortie); }
+html.motion .etagere:not(.est-vu)::after { scale: .18 1; }
+html.motion .chaine__maillon.est-vu .etiquette:not(.se-balance) { animation: balance 1500ms var(--pendule) calc(var(--i, 0) * 80ms) both; --sens: -1; }
+
+/* 5. Pression et survols (2 propriétés au moins, dont une de forme) */
+.bouton-huile, .index-carte a, .lien-fleche { transition: transform 160ms var(--sortie), background-color 200ms ease-out, border-radius 200ms ease-out, gap 200ms var(--sortie), text-decoration-thickness 200ms ease-out, color 200ms ease-out; }
+.bouton-huile:active, .index-carte a:active, .lien-fleche:active { transform: scale(.97); }
+.entete__nav a { transition: border-color 200ms ease-out, color 200ms ease-out, translate 200ms var(--sortie); }
+.entete__nav a:hover { translate: 0 -2px; }
+.entete__logo { display: inline-block; transition: rotate 240ms var(--sortie), scale 240ms var(--sortie); transform-origin: 20% 50%; }
+.entete__logo:hover { rotate: -2deg; scale: 1.03; }
+.numero-geant a { display: inline-block; transition: translate 240ms var(--sortie), color 200ms ease-out, text-decoration-thickness 200ms ease-out; }
+.numero-geant a:hover { translate: 4px 0; color: var(--color-bordeaux); }
+main a:not([class]), .appel__presse a, .acces__liens a, .acces__reseaux a { transition: text-decoration-thickness 200ms ease-out, text-underline-offset 200ms var(--sortie), color 200ms ease-out; }
+main a:not([class]):hover, .appel__presse a:hover, .acces__liens a:hover, .acces__reseaux a:hover { text-decoration-thickness: 3px; text-underline-offset: .32em; }
+.pied a:not(.bouton-huile) { transition: color 200ms ease-out, text-decoration-thickness 200ms ease-out, translate 200ms var(--sortie); }
+.pied a:not(.bouton-huile):hover { translate: 3px 0; }
+
+/* 6. En-tête : état « défilé » (ombre portée ; hauteur inchangée, aucun décalage) */
+.entete { transition: box-shadow 240ms ease-out; }
+.entete.est-defile { box-shadow: 0 8px 24px -12px rgba(20, 5, 10, .7); }
+
+/* 7. Mouvement réduit : rien ne bouge, tout est à l'état final */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .etiquette--nouee.se-balance, .chaine__maillon .etiquette { animation: none !important; }
+  .niveau path, .etagere::after { translate: none !important; scale: none !important; }
+  .flacon__corps { --vide: 18% !important; }
+}

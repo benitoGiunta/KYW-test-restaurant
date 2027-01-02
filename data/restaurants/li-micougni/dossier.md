@@ -1,6 +1,6 @@
 # Dossier Li Micougni (Namur)
 
-Recherche du 10/11/2026. Règle : rien d'inventé ; `inconnu` ou `(à confirmer)` sinon.
+Recherche du 10/11/2026, vérifiée et complétée le 01/01/2027 (carte recontrôlée contre le PDF, photos contrôlées). Règle : rien d'inventé ; `inconnu` ou `(à confirmer)` sinon.
 
 ## Site actuel
 - https://www.limicougni.com, constructeur Webador (mention « Propulsé par Webador »), cartographie Mapbox, 0 erreur console, 45 requêtes (capture-site).
@@ -9,6 +9,8 @@ Recherche du 10/11/2026. Règle : rien d'inventé ; `inconnu` ou `(à confirmer)
 - Réservation : formulaire de contact uniquement. Carte : PDF de 3 pages (« Carte Li Micougni Septembre Janvier », 1,1 Mo), transcrite dans donnees.json.
 - Points faibles : voir donnees.json (`site_actuel_analyse`). Qualité : site propre et récent mais sans adresse, téléphone ni carte en HTML.
 - Captures : `site-actuel/` (desktop, mobile, pages HTML internes dans `pages/`, `carte.pdf`).
+
+- Géolocalisation : 50.4620656, 4.8640706 (fiche « Li Micougni » d'OpenStreetMap, Nominatim, 01/01/2027).
 
 ## Photos
 17 photos retenues (`photos/index.json`) : salle (3), terrasse, grill au charbon, ardoises, 7 plats, polaroïds, logo (JPEG 990 px, pas de SVG). Écartés : collage de 3 photos, image « Menu » modèle vide, vignette 275 px, doublons. Aucun filigrane de tiers. Pas de photo de façade ni de personnes (équipe) : inconnu.
@@ -37,10 +39,13 @@ Facebook https://facebook.com/61585258150821/ ; Instagram https://instagram.com/
 Aucune trouvée. Un événement UNamur (mai 2026, repas facultaire) mentionne le restaurant.
 
 ## Concurrence
-Non documentée (aucune recherche sourcée faite) : à combler par l'agent suivant si utile.
+Extraits de moteur de recherche du 01/01/2027, cartes non relues (à confirmer) :
+- Le Grill des Tanneurs, rue des Tanneries 13b : viandes au grill ou au feu de bois (namurtourisme.be/en/ou-manger-sortir/restaurants/les-tanneurs).
+- La Charbonnade, Place Chanoine Descamps : grillades, frites maison, bières locales (koifaire.com/belgique/la,charbonnade-82562.html).
+- Partage, bistrot convivial de Charles Jeandrain (lefooding.com/en/restaurants/partage).
 
 ## Ce qui manque
-Horaires précis, GPS, avis, presse, abonnés, couverts, date d'ouverture, photos de façade et d'équipe, prix du menu de la semaine.
+Horaires précis, avis, presse, abonnés, couverts, date d'ouverture, photos de façade et d'équipe, prix du menu de la semaine.
 
 ## Matière à site
 1. Li Micougni est né de l'amitié de deux passionnés de l'horeca.
@@ -54,4 +59,4 @@ Horaires précis, GPS, avis, presse, abonnés, couverts, date d'ouverture, photo
 9. Le lieu se privatise pour anniversaires, réunions et évènements, avec un menu adapté au budget.
 10. Le nom wallon accueille « même les demi-fous ».
 
-Trous à combler avec données fictives marquées : avis clients, horaires détaillés, GPS (à relever), portraits de l'équipe, éventuel prix du menu de la semaine.
+Trous à combler avec données fictives marquées : avis clients, horaires détaillés, portraits de l'équipe, éventuel prix du menu de la semaine.

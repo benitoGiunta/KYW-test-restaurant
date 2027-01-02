@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import Casier from '../components/Casier.astro';
+import Rayonnage from '../components/Rayonnage.astro';
+import Tablette from '../components/Tablette.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import tartarePhoto from '../assets/photos/02-plat-tartare-saumon.jpg';
+import solePhoto from '../assets/photos/23-service-sole.jpg';
+import huitresPhoto from '../assets/photos/01-huitres.jpg';
+import { nom, familles, tartare, sole, huitres, ecaillerJours, valeurs } from '../data';
+const selection = [
+  { photo: tartarePhoto, alt: 'Tartare de saumon dressé, finition au siphon', ligne: tartare, pos: '50% 60%' },
+  { photo: solePhoto, alt: 'Sole meunière servie en salle', ligne: sole, pos: '50% 60%' },
+  { photo: huitresPhoto, alt: 'Huîtres sur glace pilée', ligne: { nom: huitres[0].nom, precision: huitres[0].precision, prix: null }, pos: '50% 50%' },
+];
+const allergenes = valeurs.find((v: string) => /allerg/i.test(v))!.replace(/^allergènes : /, '');
+---
+<Base titre={`La carte · ${nom}, Namur`} description="La carte de la Brasserie du Quai : entrées, poissons, viandes, banc d'écailler (huîtres, produits de la mer, plateaux) et suggestions de saison, avec leurs prix." page="carte">
+  <section class="section ouverture" aria-labelledby="titre-carte">
+    <div class="conteneur ouverture__grille">
+      <div class="ouverture__tete">
+        <h1 id="titre-carte" class="titre-page">La carte, casier par casier</h1>
+        <p class="chapeau">Cuisine de brasserie selon les produits du marché. Banc d'écailler {ecaillerJours}.</p>
+      </div>
+      <ul class="selection" tabindex="0" aria-label="Trois plats de la maison">
+        {selection.map((s) => (
+          <li>
+            <Casier class="selection__casier">
+              <Photo src={s.photo} alt={s.alt} sizes="(min-width: 861px) 22vw, 80vw" ratio="4 / 5" position={s.pos} prioritaire={s.photo === tartarePhoto} />
+            </Casier>
+            <p class="selection__nom">{s.ligne.nom}</p>
+            {s.ligne.prix && <p class="prix">{s.ligne.prix}</p>}
+            {!s.ligne.prix && s.ligne.precision && <p class="selection__precision">{s.ligne.precision}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="carte-zone">
+  <nav class="index sur-nuit" aria-label="Familles de la carte">
+    <Rayonnage as="ul" class="index__rayon">
+      {familles.map((f) => <li><a href={`#${f.id}`}>{f.titre}</a></li>)}
+    </Rayonnage>
+  </nav>
+
+  <section class="section familles" aria-label="La carte complète">
+    <div class="conteneur filtre" data-filtre hidden>
+      <label class="filtre__label" for="filtre-plat">Chercher un plat</label>
+      <input class="filtre__champ" id="filtre-plat" type="search" autocomplete="off" spellcheck="false" placeholder="sole, huîtres, tartare…" />
+      <p class="filtre__etat" aria-live="polite"></p>
+    </div>
+    <div class="conteneur familles__grille">
+      {familles.map((f, i) => (
+        <details class:list={['famille', { 'famille--ecailler': f.ecailler, 'famille--suggestion': f.suggestion }]} id={f.id} open={i === 0 || /plateaux/.test(f.titre)}>
+          <summary>
+            <h2 class="famille__titre">{f.titre}</h2>
+            <span class="famille__compte">{f.lignes.length} {/huîtres/.test(f.titre) ? 'variétés' : f.lignes.length > 1 ? 'plats' : 'plat'}</span>
+          </summary>
+          {f.ecailler && i === familles.findIndex((x) => x.ecailler) && <p class="famille__note"><Etiquette>{ecaillerJours}</Etiquette></p>}
+          {f.suggestion && <p class="famille__note">Suggestions de saison, renouvelées chaque semaine. {f.releve}.</p>}
+          <ul class="famille__lignes">
+            {f.lignes.map((l) => (
+              <li class="plat">
+                <span class="plat__nom">{l.nom}</span>
+                {l.prix && <span class="prix">{l.prix}</span>}
+                {l.precision && <span class="plat__precision">{l.precision}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </section>
+  </div>
+  <Tablette />
+
+  <section class="section section--chene fin" aria-labelledby="titre-fin-carte">
+    <div class="conteneur fin__bloc">
+      <h2 id="titre-fin-carte" class="titre-section">Allergies et questions sur un plat</h2>
+      <p class="chapeau">Pour les allergènes, le {allergenes.replace(/ à disposition$/, '')} est à votre disposition.</p>
+      <Reserver />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-bottom: 3rem; }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 4vw, 4rem); align-items: end; }
+  .ouverture__tete .chapeau { margin-top: 1.25rem; }
+  .selection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .selection li:nth-child(2) { transform: translateY(-2.5rem); }
+  .selection__casier { margin-bottom: .75rem; }
+  .selection__nom { font: 500 1.25rem/1.3 var(--affiche); margin: 0 0 .25rem; }
+  .selection__precision { font-size: .9375rem; margin: 0; }
+  .selection .prix { margin: 0; color: var(--fauve); }
+  @media (max-width: 860px) {
+    .ouverture__grille { grid-template-columns: 1fr; }
+    .selection { grid-template-columns: repeat(3, minmax(13rem, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+    .selection li { scroll-snap-align: start; }
+    .selection li:nth-child(2) { transform: none; }
+  }
+
+  .index { position: sticky; top: var(--entete); z-index: 20; background: var(--nuit-profond); }
+  .index__rayon { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: thin; margin: 0; list-style: none; }
+  .index__rayon li { display: flex; }
+  .index__rayon li::after { box-shadow: inset 0 10px 12px -8px rgb(0 0 0 / .55); }
+  .index__rayon a { display: block; padding: .7rem 1rem; font: 600 .9375rem/1.3 var(--lecture); text-decoration: none; white-space: nowrap; position: relative; z-index: 1; }
+  .index__rayon a:hover { color: var(--chene); text-decoration: underline; text-underline-offset: .3em; }
+  /* Une seule rangée à toutes les largeurs ; le fondu porte sur la liste, le fond du rail reste opaque. */
+  .index__rayon { padding-right: 3rem; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
+
+  .familles__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 5rem); align-items: start; }
+  .famille { break-inside: avoid; border-bottom: 10px solid transparent; border-image: var(--fil) 10; padding: 1.25rem 0 1rem; }
+  summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding: .25rem 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; width: .7rem; height: .7rem; flex: none; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); align-self: center; }
+  details[open] summary::after { transform: rotate(-135deg); }
+  .famille__titre { font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2.375rem); }
+  .famille__compte { margin-left: auto; white-space: nowrap; font-size: .9375rem; color: #5b4a35; }
+  .famille__note { margin: .75rem 0 0; font-size: 1rem; }
+  .famille__lignes { margin-top: 1rem; }
+  .plat { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1.5rem; padding: .7rem 0; border-bottom: 1px dashed rgb(21 33 44 / .25); }
+  .plat:last-child { border-bottom: 0; }
+  .plat__nom { font: 500 1.1875rem/1.3 var(--affiche); }
+  .plat__precision { grid-column: 1; font-size: 1rem; color: #3b4651; }
+  .plat .prix { grid-column: 2; grid-row: 1; text-align: right; }
+  /* Un casier ouvert prend les deux colonnes : pas de colonne vide à côté de lui. */
+  @media (min-width: 861px) {
+    .famille[open] { grid-column: 1 / -1; }
+    .famille[open] .famille__lignes { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); }
+    .famille[open] .famille__lignes > * { break-inside: avoid; }
+  }
+  @media (max-width: 860px) { .familles__grille { grid-template-columns: 1fr; } }
+  .fin__bloc { display: grid; gap: 1rem; justify-items: start; }
+  .filtre { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.5rem; }
+  .filtre[hidden] { display: none; }
+  .filtre__label { font: 600 .9375rem/1.3 var(--lecture); }
+  .filtre__champ { flex: 1 1 16rem; max-width: 28rem; min-height: 3rem; padding: .6rem 1rem; font: 400 1.0625rem/1.3 var(--lecture); color: var(--encre); background: #fff; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--chene-fonce), inset 0 6px 8px -6px rgb(0 0 0 / .25); transition: box-shadow 200ms var(--ease-out); }
+  .filtre__champ:focus-visible { outline: 3px solid var(--fauve); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--fauve), inset 0 6px 8px -6px rgb(0 0 0 / .25); }
+  .filtre__etat { flex-basis: 100%; margin: 0; min-height: 1.6em; font-size: 1rem; }
+  .famille[hidden], .plat[hidden] { display: none; }
+</style>
+
+<script>import '../scripts/carte.js';</script>

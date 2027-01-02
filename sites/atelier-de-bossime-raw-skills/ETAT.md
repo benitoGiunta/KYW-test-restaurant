@@ -31,3 +31,9 @@ Rien de bloquant. Seul écart : le lien du pied KYW ne change qu'une propriété
 - Portrait 18 non utilisé ; aucune assiette nommée ; alts d'après `photos/index.json`.
 - Transition de page en CSS natif plutôt qu'avec ClientRouter d'Astro : pas de JS, et le site reste multipage. Sans support navigateur, la navigation est normale.
 - Aucune boucle infinie ; aucune dépendance ajoutée.
+
+## Publication (agent publication, test)
+- Fait : build raw-skills (REVUE-3 PUBLIABLE, 0 F0/F1/F2), index régénéré, commit 36e79cdfa poussé sur claude/laughing-wozniak-vxc1fo (pull --rebase puis push).
+- Vérifié en local (serveur dist 4620, arrêté) : kyw-footer présent, lien dans l'index.
+- Non fait : aucune publication sur la branche publication (réservée à la session de correction, scripts/publier.sh non lancé).
+- Pièges : stash automatique restauré avec conflit sur dist/portfolio/cdm.json (stash@{0} conservé, non supprimé).

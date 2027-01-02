@@ -54,14 +54,7 @@ export const boissons = [
   { nom: 'Carte des vins', prix: 'de 44 € à 160 €' },
 ];
 
-// Chiffres réels (histoire + spécialités de donnees.json).
-export const chiffres = [
-  { n: '8', l: 'tables au tout début, dans un coin de l’exploitation familiale' },
-  { n: '45', l: 'variétés de légumes environ au potager, en bio sur sol vivant' },
-  { n: '100', l: 'hectares environ pour tout le projet Bossimé' },
-  { n: '40', l: 'personnes environ y travaillent à l’année' },
-];
-export const distinctions = ['Étoile verte Michelin', 'Jeune chef de l’année Gault&Millau'];
+export const distinctions = ['Étoile verte Michelin', 'Ludovic Vanackere, élu jeune chef de l’année par Gault&Millau'];
 export const valeurs = [
   'Circuit court',
   'Agriculture biologique, variétés anciennes',

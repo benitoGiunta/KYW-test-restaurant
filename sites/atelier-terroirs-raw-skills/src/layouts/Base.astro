@@ -1,0 +1,52 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import '../styles/mouvement.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { nom, base, jsonld } from '../site';
+interface Props { titre: string; description: string; og: string; page: string }
+const { titre, description, og, page } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const fontes = `@font-face{font-family:'Young Serif';src:url('${base}fonts/young-serif-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Switzer';src:url('${base}fonts/switzer-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anime');</script>
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="any" />
+  <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#495f4c" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={titre} />
+  <link rel="preload" href={`${base}fonts/young-serif-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld(Astro.site!))}></script>
+</head>
+<body class={`p-${page}`}>
+  <Entete page={page} />
+  <main id="contenu"><slot /></main>
+  <Pied />
+  <KywFooter base={base} />
+  <script>import '../scripts/moulin.ts';</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Couvercle from '../components/Couvercle.astro';
+import Onglet from '../components/Onglet.astro';
+import Tranche from '../components/Tranche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Fleche from '../components/Fleche.astro';
+import boite from '../assets/photos/02-detail-garniture.jpg';
+import { nom, carte, nbLignes, trouver, commandeUrl, livraison, euro } from '../lib/donnees.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const vedette = trouver('Namuroise');
+const signatures = [
+  { ...trouver('Client'), nom: 'Crée ta pizza', description: 'Trois ingrédients au choix' },
+  { ...trouver('Lasagne Maison'), nom: 'Lasagne maison' },
+  trouver('Cannelloni gratiné'),
+].filter(Boolean);
+const filtres = [
+  { id: 'tout', label: 'Tout' },
+  { id: 'pizzas', label: 'Pizzas' },
+  { id: 'plats', label: 'Pâtes et plats' },
+  { id: 'cote', label: 'Pains, desserts, boissons' },
+];
+const nbPizzas = carte.filter((c) => c.groupe === 'pizzas').reduce((n, c) => n + c.plats.length, 0);
+---
+<Base titre={`La carte · ${nom}`} description={`La carte de La Cittadella à Namur avec ses prix. ${nbPizzas} pizzas, pâtes, lasagne maison, salades et desserts.`} og="carte" page="carte">
+  <section class="ouverture ouverture--carte" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <Onglet texte={"La carte de la pizzeria"} />
+      <h1 id="titre-carte" class="ouverture__titre">Une cinquantaine de pizzas, dès 8&nbsp;€</h1>
+      <p class="chapeau">Pizzas, pâtes, salades et desserts, à emporter ou livrés, à commander en ligne.</p>
+    </div>
+    <Couvercle ton="creme" class="ouverture__photo">
+      <Picture src={boite} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 850]} sizes="(min-width: 1000px) 540px, 100vw" alt="Pizza aux olives noires dans sa boîte La Cittadella" loading="eager" fetchpriority="high" />
+    </Couvercle>
+  </section>
+
+  <section class="selection" aria-labelledby="titre-selection">
+    <h2 id="titre-selection" class="titre-section">La Namuroise et trois autres plats</h2>
+    <div class="selection__grille">
+      {vedette && (
+        <Couvercle ton="kraft" class="selection__vedette">
+          <p class="selection__nom">{vedette.nom}</p>
+          <p class="selection__desc">{vedette.description}</p>
+          <p class="selection__prix">{vedette.prix?.des && <small>dès </small>}{vedette.prix?.texte}</p>
+        </Couvercle>
+      )}
+      <ul class="selection__signatures">
+        {signatures.map((p, i) => <Etiquette nom={p.nom} prix={p.prix} detail={p.description} incline={i % 2 ? 1.5 : -1.5} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="menu" aria-labelledby="titre-menu">
+    <h2 id="titre-menu" class="titre-section">Toute la carte</h2>
+    <form class="filtre" aria-label="Filtrer la carte">
+      <fieldset>
+        <legend class="sr">Afficher</legend>
+        {filtres.map((f, i) => (
+          <label class="filtre__choix"><input type="radio" name="filtre" value={f.id} checked={i === 0} /><span>{f.label}</span></label>
+        ))}
+      </fieldset>
+    </form>
+    <nav class="index-carte" aria-label="Rubriques de la carte">
+      <ul>
+        {carte.map((c) => <li data-groupe={c.groupe}><a href={`#${c.id}`}><span class="index-carte__marque" aria-hidden="true"></span>{c.titre}<span class="index-carte__nb">{c.plats.length}</span></a></li>)}
+      </ul>
+    </nav>
+    <div class="rubriques">
+      {carte.map((c, i) => (
+        <details class="rubrique" id={c.id} data-groupe={c.groupe} open={i < 2}>
+          <summary><span class="rubrique__titre">{c.titre}</span><span class="rubrique__nb">{c.plats.length} choix</span></summary>
+          <ul class="rubrique__plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{c.id === 'cree-ta-pizza' ? 'Ta pizza' : p.nom}</span>
+                {p.prix && <span class="plat__prix">{p.prix.des && <small>dès </small>}{p.prix.texte}</span>}
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <Tranche />
+
+  <section class="appel appel--creme" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="appel__titre">À emporter ou en livraison</h2>
+    <p>Dans la première zone, la livraison est offerte dès {euro(livraison.zones[0].minimum)} de commande.</p>
+    <div class="appel__actions">
+      <a class="bouton bouton--plein" href={commandeUrl} target="_blank" rel="noopener">Commander en ligne<Fleche externe /></a>
+      <a class="lien-fleche" href={`${base}infos/#livraison`}>Zones de livraison<Fleche /></a>
+    </div>
+  </section>
+</Base>

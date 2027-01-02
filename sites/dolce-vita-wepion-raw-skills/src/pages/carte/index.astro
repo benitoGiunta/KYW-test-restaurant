@@ -1,0 +1,174 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Potence from '../../components/Potence.astro';
+import Fleche from '../../components/Fleche.astro';
+import antipasti from '../../assets/photos/08-planche-antipasti.jpg';
+import linguine from '../../assets/photos/10-linguine-vongole.jpg';
+import escalope from '../../assets/photos/11-escalope-dolce-vita.jpg';
+import { carte, nbLignes, telHref, emporter, fidelite, allergenes, notesFamille } from '../../data.js';
+const etiquettes = { vegetarien: 'Végétarien', epice: 'Épicé', signature: 'Signature' };
+const selection = [
+  { img: antipasti, fam: 'antipasti', t: 'Antipasti', l: "La planche de charcuteries et de fromages italiens", pos: '55% 60%' },
+  { img: linguine, fam: 'pasta', t: 'Pasta', l: 'Les pâtes, servies al dente', pos: '50% 50%' },
+  { img: escalope, fam: 'scaloppine', t: 'Scaloppine', l: "Sept escalopes, dont la Dolce Vita", pos: '45% 55%' },
+];
+---
+<Base titre="La carte · La Dolce Vita, Wépion" description={`Antipasti, pasta, pizze, scaloppine et dolci : les ${nbLignes} plats de la Dolce Vita à Wépion, avec leurs prix.`} og="carte" page="carte">
+  <header class="ouverture enveloppe">
+    <Potence />
+    <div class="ouverture__plaque plaque">
+      <h1>De l'antipasto au tiramisu</h1>
+    </div>
+    <p class="chapeau ouverture__chapeau">{nbLignes} plats en dix familles, dont l'ardoise du moment. {emporter}</p>
+  </header>
+
+  <section class="selection enveloppe" aria-label="Sélection">
+    <ul class="selection__liste">
+      {selection.map((s) => (
+        <li>
+          <a href={`#${s.fam}`} class="selection__lien">
+            <span class="assiette"><Picture src={s.img} formats={['avif', 'webp']} fallbackFormat="webp" widths={[300, 480, 720, 1080]} sizes="(max-width: 760px) 93vw, 36vw" alt="" style={`object-position:${s.pos}`} /></span>
+            <span class="ligne-enseigne">{s.t}</span>
+            <span class="selection__legende">{s.l}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="carte enveloppe">
+    <input type="radio" name="filtre" id="f-tout" class="sr" checked />
+    <input type="radio" name="filtre" id="f-vegetarien" class="sr" />
+    <input type="radio" name="filtre" id="f-epice" class="sr" />
+    <input type="radio" name="filtre" id="f-signature" class="sr" />
+    <aside class="index">
+      <nav aria-label="Familles de la carte">
+        <ul class="index__familles">{carte.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}</ul>
+      </nav>
+      <div class="filtre" role="group" aria-label="Filtrer les plats">
+        <label for="f-tout">Tout</label><label for="f-vegetarien">Végétarien</label><label for="f-epice">Épicé</label><label for="f-signature">Signature</label>
+      </div>
+    </aside>
+    <div class="familles">
+      {carte.map((c, i) => (
+        <details class="famille" id={c.id} open={i === 0}>
+          <summary class="famille__tete plaque"><h2>{c.titre}</h2><span class="famille__nb">{c.plats.length} plats</span></summary>
+          <ul class="famille__plats">
+            {c.plats.map((p) => (
+              <li class="plat" data-tags={p.tags.join(' ')}>
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+                {p.tags.length > 0 && <span class="plat__tags">{p.tags.map((t) => <span class={`tag tag--${t}`}>{etiquettes[t]}</span>)}</span>}
+              </li>
+            ))}
+          </ul>
+          {notesFamille[c.id] && <p class="famille__note">{notesFamille[c.id]}</p>}
+        </details>
+      ))}
+      <p class="familles__mentions">{allergenes}<br />{fidelite}</p>
+    </div>
+  </div>
+
+  <section class="section enveloppe appel" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre-section">Les pizzas à emporter se commandent par téléphone</h2>
+    <a class="bouton" href={telHref}>Commander par téléphone <Fleche /></a>
+  </section>
+  <script is:inline>
+    (() => {
+      const familles = [...document.querySelectorAll('details.famille')];
+      if (matchMedia('(min-width: 900px)').matches) familles.forEach((d) => (d.open = true));
+      // Ancre (index, tuiles, lien direct) : la famille visée s'ouvre.
+      const ouvrir = (ancre) => { const d = familles.find((f) => '#' + f.id === ancre); if (d) d.open = true; return d; };
+      document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => ouvrir(a.getAttribute('href'))));
+      addEventListener('hashchange', () => ouvrir(location.hash));
+      const cible = ouvrir(location.hash);
+      if (cible) addEventListener('load', () => cible.scrollIntoView());
+      // Filtre : les familles concernées s'ouvrent et comptent les plats affichés.
+      let avant = null;
+      const filtrer = () => {
+        const tag = document.querySelector('input[name="filtre"]:checked').id.slice(2);
+        if (tag !== 'tout' && !avant) avant = familles.map((d) => d.open);
+        familles.forEach((d, i) => {
+          const plats = [...d.querySelectorAll('.plat')];
+          const nb = tag === 'tout' ? plats.length : plats.filter((p) => p.dataset.tags.split(' ').includes(tag)).length;
+          d.querySelector('.famille__nb').textContent = nb + (nb > 1 ? ' plats' : ' plat');
+          if (tag !== 'tout') d.open = nb > 0;
+          else if (avant) d.open = avant[i];
+          const lien = document.querySelector('.index__familles a[href="#' + d.id + '"]');
+          lien.parentElement.hidden = nb === 0;
+        });
+        if (tag === 'tout') avant = null;
+      };
+      document.querySelectorAll('input[name="filtre"]').forEach((r) => r.addEventListener('change', filtrer));
+      filtrer(); // filtre restauré par le navigateur au retour arrière
+    })();
+  </script>
+</Base>
+
+<style>
+  .ouverture { padding-top: 24px; }
+  .ouverture__plaque { display: inline-block; padding: 36px 48px 40px; margin-top: -4px; margin-left: clamp(0px, 3vw, 40px); }
+  .ouverture__plaque .ligne-enseigne { margin-bottom: 10px; }
+  .ouverture__plaque h1 { font-size: clamp(2.5rem, 6vw, 5.25rem); }
+  .ouverture__chapeau { margin: 28px 0 0; }
+
+  .selection { padding-block: 56px 24px; }
+  .selection__liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 4vw, 56px); }
+  .selection__lien { display: grid; gap: 10px; text-decoration: none; }
+  .selection__lien .assiette { width: 82%; transition: transform .25s ease, box-shadow .25s ease; }
+  .selection__lien:hover .assiette { transform: rotate(-4deg) scale(1.02); box-shadow: 0 0 0 8px var(--color-plaque); }
+  .selection__lien .ligne-enseigne { color: var(--color-geranium); }
+  .selection__legende { font: italic 600 1.375rem/1.3 var(--affiche); color: var(--color-plaque); }
+  @media (max-width: 760px) {
+    .selection__liste { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 66%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+    .selection__liste li { scroll-snap-align: start; }
+  }
+
+  .carte { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; padding-top: 40px; align-items: start; }
+  .index { position: sticky; top: calc(var(--entete-h) + 16px); display: grid; gap: 24px; }
+  .index__familles { display: grid; gap: 6px; }
+  .index__familles a { display: block; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; color: var(--color-plaque); transition: background-color .2s ease, color .2s ease, padding .2s ease; }
+  .index__familles a:hover { background: var(--color-plaque); color: var(--color-creme); padding-left: 20px; }
+  .filtre { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filtre label { cursor: pointer; padding: 8px 14px; border: 2px solid var(--color-plaque); border-radius: 999px; font: 600 0.9375rem/1 var(--lecture); transition: background-color .2s ease, color .2s ease; }
+  .filtre label:hover { background: color-mix(in srgb, var(--color-plaque) 12%, transparent); }
+  .carte:has(#f-tout:checked) label[for='f-tout'], .carte:has(#f-vegetarien:checked) label[for='f-vegetarien'], .carte:has(#f-epice:checked) label[for='f-epice'], .carte:has(#f-signature:checked) label[for='f-signature'] { background: var(--color-plaque); color: var(--color-creme); }
+  .carte:has(#f-tout:focus-visible) label[for='f-tout'], .carte:has(#f-vegetarien:focus-visible) label[for='f-vegetarien'], .carte:has(#f-epice:focus-visible) label[for='f-epice'], .carte:has(#f-signature:focus-visible) label[for='f-signature'] { outline: 3px solid var(--color-geranium); outline-offset: 2px; }
+  .carte:has(#f-vegetarien:checked) .plat:not([data-tags~='vegetarien']), .carte:has(#f-epice:checked) .plat:not([data-tags~='epice']), .carte:has(#f-signature:checked) .plat:not([data-tags~='signature']) { display: none; }
+  .carte:has(#f-vegetarien:checked) .famille:not(:has([data-tags~='vegetarien'])), .carte:has(#f-epice:checked) .famille:not(:has([data-tags~='epice'])), .carte:has(#f-signature:checked) .famille:not(:has([data-tags~='signature'])) { display: none; }
+
+  .famille { margin-bottom: 28px; scroll-margin-top: 90px; }
+  .famille__tete { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 30px; }
+  .famille__tete::-webkit-details-marker { display: none; }
+  .famille__tete h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .famille__nb { font: 600 0.9375rem/1 var(--lecture); white-space: nowrap; }
+  .famille__nb::after { content: '+'; display: inline-block; margin-left: 12px; font-size: 1.25rem; transition: transform .2s ease; }
+  .famille[open] .famille__nb::after { transform: rotate(45deg); }
+  .famille__plats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; padding: 16px 8px 8px; }
+  .famille__note, .familles__mentions { font-size: 1rem; color: #4a463c; }
+  .famille__note { padding: 12px 8px 0; font-weight: 600; }
+  .familles__mentions { margin-top: 12px; max-width: 60ch; }
+  .plat { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding: 16px 0; border-bottom: 2px dotted color-mix(in srgb, var(--color-plaque) 30%, transparent); break-inside: avoid; }
+  .plat__nom { font: italic 600 1.375rem/1.3 var(--affiche); color: var(--color-plaque); }
+  .plat__prix { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .plat__desc { grid-column: 1 / -1; color: #4a463c; font-size: 1rem; margin-top: 4px; }
+  .plat__tags { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; }
+  .tag { font: 600 0.9375rem/1 var(--lecture); padding: 5px 10px; border-radius: 999px; background: #e9e1d0; color: var(--color-encre); }
+  .tag--signature { background: var(--color-plaque); color: var(--color-creme); }
+  .tag--epice { background: #f3d6d2; color: #7d1a14; }
+
+  @media (max-width: 899px) {
+    .carte { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    :global(html) { scroll-padding-top: calc(var(--entete-h) + 80px); }
+    .index { top: var(--entete-h); z-index: 5; grid-template-columns: minmax(0, 1fr); background: var(--color-creme); padding: 10px 0; gap: 10px; margin-inline: calc(-1 * var(--gout)); padding-inline: var(--gout); }
+    .index__familles { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 8px; mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 40px; }
+    .index__familles a { background: var(--color-plaque); color: var(--color-creme); padding: 8px 14px; }
+    .filtre { flex-wrap: nowrap; overflow-x: auto; padding-block: 3px; }
+    .filtre label { padding: 7px 12px; white-space: nowrap; }
+    .famille__plats { grid-template-columns: 1fr; }
+    .famille__tete { padding: 18px 22px; }
+    .famille { scroll-margin-top: 48px; }
+  }
+</style>

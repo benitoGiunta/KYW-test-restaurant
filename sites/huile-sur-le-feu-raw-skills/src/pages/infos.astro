@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Niveau from '../components/Niveau.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { nom, adresse, telephone, telHref, email, horaires, reseaux, geo } from '../data.js';
+import facade from '../assets/photos/02-facade.webp';
+const carto = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=18/${geo.lat}/${geo.lon}`;
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${geo.lat},${geo.lon}`;
+const services = ['Midi', 'Soir'];
+---
+<Base titre="Infos & accès" description={`${nom}, ${adresse.ligne}, ${adresse.ville} : horaires, réservation, téléphone et accès.`} og="infos" page="infos">
+  <section class="ouverture ouverture--infos fond-bordeaux grain" aria-labelledby="titre-infos">
+    <div class="ouverture__texte">
+      <h1 id="titre-infos" class="affiche affiche--page">{adresse.ligne}, {adresse.commune}</h1>
+      <p class="chapeau">Sous l’arche de pierre, derrière la vitrine Oliviers & Co.</p>
+    </div>
+    <Arche src={facade} alt="Façade en pierre, vitrine en arche et enseigne Oliviers & Co" max={550} sizes="(min-width: 900px) 30vw, 80vw" ratio="3 / 4" position="50% 40%" prioritaire class="ouverture__arche" />
+  </section>
+
+  <Niveau de="bordeaux" vers="papier" />
+  <section class="horaires fond-papier" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre enveloppe">Cinq jours par semaine, deux services</h2>
+    <div class="grille-horaires" role="table" aria-label="Horaires d’ouverture">
+      <div role="row" class="grille-horaires__ligne grille-horaires__tete">
+        <span role="columnheader">Jour</span>{services.map((s) => <span role="columnheader">{s}</span>)}
+      </div>
+      {horaires.map((h) => (
+        <div role="row" class:list={['grille-horaires__ligne', { 'est-ferme': !h.services.length }]}>
+          <span role="rowheader" class="grille-horaires__jour">{h.jour}</span>
+          {h.services.length ? services.map((_, i) => <span role="cell">{h.services[i] ?? 'fermé'}</span>) : <span role="cell" class="grille-horaires__ferme">Fermé</span>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Niveau de="papier" vers="ocre" />
+  <section class="reserver fond-ocre" aria-labelledby="titre-reserver">
+    <div class="reserver__texte">
+      <h2 id="titre-reserver" class="titre">En ligne ou au téléphone</h2>
+      <p class="numero-geant"><a href={telHref}>{telephone}</a></p>
+      <Reserver texte="Réserver en ligne" />
+      <p>Une question : <a href={`mailto:${email}`}>{email}</a></p>
+    </div>
+  </section>
+
+  <Niveau de="ocre" vers="papier" />
+  <section class="acces fond-papier" aria-labelledby="titre-acces">
+    <div class="acces__texte">
+      <h2 id="titre-acces" class="titre">Trouver la vitrine</h2>
+      <address>{nom}<br />{adresse.ligne}<br />{adresse.ville}</address>
+      <p class="acces__liens">
+        <LienExterne href={itineraire}>Itinéraire</LienExterne>
+        <LienExterne href={carto}>Voir sur la carte</LienExterne>
+      </p>
+      {reseaux.length > 0 && <p class="acces__reseaux">Suivre la maison : {reseaux.map((r) => <LienExterne href={r.url}>{r.nom}</LienExterne>)}</p>}
+    </div>
+    <figure class="plan" aria-label={`Plan stylisé : ${adresse.rue}, ${adresse.commune}`}>
+      <svg viewBox="0 0 600 420" role="img" aria-labelledby="plan-titre">
+        <title id="plan-titre">Plan stylisé de la {adresse.rue} avec la position du restaurant</title>
+        <rect width="600" height="420" fill="var(--color-ocre)" />
+        <path d="M-20 300 C 140 260, 300 240, 620 150" stroke="var(--color-papier)" stroke-width="46" fill="none" stroke-linecap="round" />
+        <path d="M-20 300 C 140 260, 300 240, 620 150" stroke="var(--color-bordeaux)" stroke-width="2" stroke-dasharray="10 10" fill="none" />
+        <text x="70" y="250" font-family="Marcellus" font-size="24" fill="var(--color-bordeaux)" transform="rotate(-12 70 250)">{adresse.rue}</text>
+        <g transform="translate(350 215)">
+          <path d="M-26 40 V0 A26 26 0 0 1 26 0 V40 Z" fill="var(--color-bordeaux)" />
+          <circle cx="0" cy="2" r="9" fill="var(--color-huile)" />
+        </g>
+        <text x="384" y="160" font-family="Nunito Sans" font-weight="700" font-size="22" fill="var(--color-bordeaux)">n° {adresse.numero}</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="appel fond-bordeaux grain" aria-labelledby="titre-appel-infos">
+    <h2 id="titre-appel-infos" class="titre">Votre table, midi ou soir</h2>
+    <Reserver />
+  </section>
+</Base>

@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Nappe from '../components/Nappe.astro';
+import Serviette from '../components/Serviette.astro';
+import LienExterne from '../components/LienExterne.astro';
+import Fleche from '../components/Fleche.astro';
+import photo from '../assets/photos/05-terrasse-ruelle.webp';
+import { jours, tel, telHref, adresseLigne, maps, facebook, fermetures } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base titre="Venir · Le Myconos, 8 rue de la Halle à Namur" description="Horaires, adresse et réservation du Myconos, 8 rue de la Halle, 5000 Namur, dans le piétonnier. Réservation par téléphone au 081 23 19 18." og="infos" page="infos">
+  <section class="ouverture" aria-labelledby="titre">
+    <div class="ouverture__texte">
+      <h1 id="titre">Venir rue de la Halle</h1>
+      <p class="chapeau">La terrasse s’étend dans la ruelle piétonne, devant le store marine.</p>
+      <a class="bouton" href={telHref}>Réserver par téléphone <Fleche /></a>
+    </div>
+    <Nappe class="ouverture__photo" src={photo} alt="La terrasse du Myconos dans la ruelle piétonne, parasol et tables à nappes bleues" ratio="4 / 3" position="45% 60%" tourne={1.8} largeur={480} prioritaire />
+  </section>
+
+  <section class="section section--marine" aria-labelledby="t-horaires">
+    <div class="enveloppe">
+      <div class="intertitre"><Serviette couleur="ambre" /><h2 id="t-horaires">Midi et soir, sauf le mercredi et le jeudi midi</h2></div>
+      <table class="horaires">
+        <caption class="vh">Horaires d’ouverture par jour et par service</caption>
+        <thead><tr><th scope="col"><span class="vh">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {jours.map((j) => (
+            <tr>
+              <th scope="row">{j.jour}</th>
+              {j.ferme ? <td class="ferme" colspan="2">Fermé</td> : <>
+                <td class:list={[!j.midi && 'ferme']}>{j.midi?.replace(" – ", " à ") || "Fermé"}</td>
+                <td>{j.soir?.replace(" – ", " à ")}</td>
+              </>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="avis-fermeture" data-fermetures={JSON.stringify(fermetures)} hidden><Serviette couleur="blanc" /><span></span></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-reserver">
+    <div class="enveloppe">
+      <h2 id="t-reserver">Réserver une table</h2>
+      <a class="telephone-geant" href={telHref}>{tel}</a>
+      <p class="chapeau">La réservation se fait par téléphone, pendant les heures d’ouverture.</p>
+    </div>
+  </section>
+
+  <section class="section section--bleu" aria-labelledby="t-acces">
+    <div class="enveloppe acces">
+      <svg class="plan" viewBox="0 0 700 440" role="img" aria-labelledby="plan-titre">
+        <title id="plan-titre">Plan stylisé : Le Myconos, rue de la Halle, dans le piétonnier de Namur</title>
+        <rect width="700" height="440" fill="#dfe5f3" />
+        <path d="M-10 300 L710 250" stroke="#f5f1e8" stroke-width="46" />
+        <path d="M250 -10 L330 450" stroke="#f5f1e8" stroke-width="30" />
+        <path d="M520 -10 L470 450" stroke="#f5f1e8" stroke-width="22" />
+        <g fill="#2b4a9b">{Array.from({ length: 9 }, (_, i) => <rect x={360 + i * 17} y={256 - i * 1.2} width="11" height="11" />)}</g>
+        <g fill="#f5f1e8">{Array.from({ length: 9 }, (_, i) => <rect x={362 + i * 17} y={258 - i * 1.2} width="7" height="7" />)}</g>
+        <path d="M390 236 l26 -40 l26 40 z" fill="#d99a45" />
+        <text x="60" y="290" font-family="Cinzel, serif" font-size="20" font-weight="600" fill="#1b2545" transform="rotate(-4 60 290)">RUE DE LA HALLE</text>
+        <text x="392" y="186" font-family="Cinzel, serif" font-size="22" font-weight="600" fill="#1b2545">LE MYCONOS · N° 8</text>
+        <text x="40" y="60" font-family="Alegreya Sans, sans-serif" font-size="20" fill="#1b2545">Piétonnier du vieux Namur</text>
+      </svg>
+      <div>
+        <h2>Dans le piétonnier</h2>
+        <p class="chapeau">{adresseLigne}. La rue de la Halle est piétonne, on y arrive à pied.</p>
+        <p><LienExterne href={maps} class="lien">Ouvrir dans Google Maps</LienExterne></p>
+        {facebook && <p><LienExterne href={facebook} class="lien">Le Myconos sur Facebook</LienExterne></p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-appel">
+    <div class="enveloppe appel">
+      <h2 id="t-appel">La carte et ses prix</h2>
+      <a class="bouton" href={`${base}carte/`}>Lire la carte <Fleche /></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const avis = document.querySelector<HTMLElement>('[data-fermetures]');
+  if (avis) {
+    const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const t = (JSON.parse(avis.dataset.fermetures!) as [string, string][]).filter(([iso]) => iso >= jour).map(([, texte]) => texte);
+    if (t.length) {
+      const liste = t.length > 1 ? `${t.slice(0, -1).join(', ')} et ${t.at(-1)}` : `le ${t[0]}`;
+      avis.querySelector('span')!.textContent = `Fermeture de fin d’année : ${liste}.`;
+      avis.hidden = false;
+    }
+  }
+</script>

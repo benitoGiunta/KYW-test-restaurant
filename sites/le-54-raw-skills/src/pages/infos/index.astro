@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import Losange from '../../components/Losange.astro';
+import Touche from '../../components/Touche.astro';
+import Lien from '../../components/Lien.astro';
+import salle from '../../assets/photos/02-salle-sombre.jpg';
+import { jours, dernieresCommandes, tel, telHref, tel2, tel2Href, email, contactUrl, reseaux, pratique, adresseLigne, mapsUrl } from '../../data';
+const etat = (v: boolean | null) => (v === true ? 'servi' : v === false ? 'ferme' : 'inconnu');
+---
+<Base titre="Infos et réservation · Le 54, Dave" description="Horaires, adresse, accès et réservation du 54, rue de Longeau 54 à Dave (Namur). Téléphone 081 58 04 40." og="infos" page="infos">
+  <section class="ouverture ouverture--infos pointe-bas" aria-labelledby="titre">
+    <Losange class="ouverture__losange" src={salle} alt="Salle à manger, parquet et tables nappées" sizes="(max-width: 760px) 64vw, min(40vw, 520px)" pos="50% 50%" cadre="gauche" eager />
+    <div class="ouverture__texte">
+      <h1 id="titre" class="titre-1">Venir au 54, rue de Longeau</h1>
+      <p class="chapeau">{adresseLigne}. Réservation souhaitée.</p>
+    </div>
+  </section>
+
+  <section class="jours" aria-labelledby="t-jours">
+    <h2 id="t-jours" class="titre-2">Jours et services</h2>
+    <table class="jours__table">
+      <caption class="sr">Services par jour : midi et soir</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {jours.map((j) => (
+          <tr class={`jours__ligne jours__ligne--${j.note === 'Fermé' ? 'ferme' : 'ouvert'}`}>
+            <th scope="row">{j.jour}</th>
+            {j.midi === null ? (
+              <td colspan="2" class="jours__note">{j.note}</td>
+            ) : (
+              <>
+                <td><span class={`case case--${etat(j.midi)}`} aria-hidden="true"></span><span class="sr">{j.midi ? 'servi' : 'fermé'}</span></td>
+                <td><span class={`case case--${etat(j.soir)}`} aria-hidden="true"></span><span class="sr">{j.soir ? 'servi' : 'fermé'}</span></td>
+              </>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="jours__notes">{dernieresCommandes}. Ouvert les jours fériés.</p>
+  </section>
+
+  <section class="reserver pointe-bas" aria-labelledby="t-reserver">
+    <h2 id="t-reserver" class="etiquette etiquette--or-texte">Réserver une table</h2>
+    <a class="numero" href={telHref}>{tel}</a>
+    <ul class="reserver__autres">
+      <li>Ou au <a class="lien" href={tel2Href}>{tel2}</a></li>
+      <li>Par e-mail : <a class="lien" href={`mailto:${email}`}>{email}</a></li>
+      <li><Lien href={contactUrl}>Formulaire de contact du restaurant</Lien></li>
+    </ul>
+  </section>
+
+  <section class="acces" aria-labelledby="t-acces">
+    <Touche class="acces__touche" id="acces" />
+    <figure class="plan">
+      <svg viewBox="0 0 400 400" role="img" aria-labelledby="plan-t">
+        <title id="plan-t">Le 54, rue de Longeau 54 à Dave</title>
+        <path d="M200 8 392 200 200 392 8 200Z" fill="none" stroke="#cc9933" stroke-width="2" />
+        <path d="M200 52 348 200 200 348 52 200Z" fill="none" stroke="#8fb0d2" stroke-width="2" opacity=".55" />
+        <text x="200" y="200" fill="#cc9933" font-family="Jost, sans-serif" font-size="88" text-anchor="middle">54</text>
+        <text x="200" y="238" fill="#f4efe6" font-family="Jost, sans-serif" font-size="20" text-anchor="middle">Rue de Longeau</text>
+        <text x="200" y="266" fill="#c9d6e4" font-family="Jost, sans-serif" font-size="16" text-anchor="middle">Dave</text>
+      </svg>
+      <figcaption><Lien href={mapsUrl} class="lien lien--clair">Ouvrir le plan</Lien></figcaption>
+    </figure>
+    <div class="acces__texte">
+      <h2 class="titre-2">Sur place</h2>
+      <dl class="pratique">
+        {pratique.map((p) => (<div><dt>{p.t}</dt><dd>{p.v}</dd></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="appel" aria-labelledby="t-appel">
+    <span class="losange-mini losange-mini--grand" aria-hidden="true"></span>
+    <h2 id="t-appel" class="titre-2">Suivre Le 54</h2>
+    <div class="actions actions--centre">
+      <Lien href={reseaux.instagram} class="bouton">Instagram</Lien>
+      <Lien href={reseaux.facebook} class="lien">Facebook</Lien>
+    </div>
+  </section>
+</Base>

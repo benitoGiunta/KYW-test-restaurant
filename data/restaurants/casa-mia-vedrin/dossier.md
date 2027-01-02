@@ -8,7 +8,7 @@ Sources principales : site casamiavedrin.be (capture 17/12/2026), fiche la-carte
 - Pages internes utiles (fiche la-carte.be) capturées dans `site-actuel/pages/{la-carte,menus,boissons,photos}/` ; images de la carte dans `site-actuel/carte-images/` (12 planches 990 px).
 
 ## Photos
-14 photos retenues dans `photos/` (index.json). Seule la salle dépasse 600 px (800 px) ; les autres (280 à 940 px) sont des vignettes de galerie : usage réduit. Moins de 4 photos de plus de 600 px : les agents de production compléteront par des photos libres marquées placeholder. Vignettes écartées : doublons et plans flous.
+14 photos retenues dans `photos/` (index.json). Seules 3 photos dépassent 600 px (salle 800 px, plateaux 940 px, table et étagères 620 px) ; les autres (287 à 600 px) sont des vignettes de galerie : usage réduit. Moins de 4 photos de plus de 600 px : les agents de production compléteront par des photos libres marquées placeholder. Vignettes écartées : doublons et plans flous.
 
 ## Identité
 - Nom public : Casa Mia (enseigne source « Pizzeria Casa Mia »). Entité BCE : Famiglia Dell'Aquila, 0838109791.
@@ -18,7 +18,7 @@ Sources principales : site casamiavedrin.be (capture 17/12/2026), fiche la-carte
 - Baseline, histoire détaillée, fondateurs, noms : inconnu.
 
 ## Offre et carte (version 10/10/2023, la-carte.be)
-150 lignes dans `donnees.json` : entrées chaudes (16 à 18,50 €), entrées froides (17 à 24 €), 5 salades (16 à 18,50 €), 5 viandes (22 à 25,50 €, accompagnées de tagliatelles ou pommes de terre au four, viandes de la Boucherie Originelle « circuit court »), 41 pizzas (9 à 16,50 €), 17 pâtes (12 à 15 €, supplément tortellini 2 €), 12 desserts (4,50 à 9 €), boissons (apéritifs, digestifs, chauds, softs, 8 bières en bouteille dont Blanche de Namur, Orval, Houppe). Tiramisu uniquement vendredi à dimanche. Menus du jour/formules : inconnu. Prix à confirmer (carte de 2023).
+150 lignes dans `donnees.json` : entrées chaudes (16 à 18,50 €), entrées froides (17 à 24 €), 5 salades (16 à 18,50 €), 5 viandes (22 à 25,50 €, accompagnées de tagliatelles ou pommes de terre au four, viandes de la Boucherie Originelle « circuit court »), 43 pizzas (9 à 16,50 €), 17 pâtes (12 à 15 €, supplément tortellini 2 €), 12 desserts (4,50 à 9 €), boissons (apéritifs, digestifs, chauds, softs, 8 bières en bouteille dont Blanche de Namur, Orval, Houppe). Tiramisu uniquement vendredi à dimanche. Menus du jour/formules : inconnu. Prix à confirmer (carte de 2023).
 
 ## Pratique
 - Rue de la Sitrée 1, 5020 Vedrin (GPS 50.5031, 4.8730, Nominatim). Tél 081 21 50 22. E-mail famigliadellaquila@dellaquila.be (fiche la-carte.be ; adresse de la société, à confirmer avant publication).
@@ -27,7 +27,9 @@ Sources principales : site casamiavedrin.be (capture 17/12/2026), fiche la-carte
 - Réservation : aucun outil en ligne trouvé (téléphone supposé, à confirmer). Livraison/take-away : inconnu.
 
 ## Réputation
-Aucune note Google/TripAdvisor lisible (null). Un agrégateur (Wanderlog) évoque un accueil chaleureux et des portions généreuses, mais aussi des erreurs de commande ; non vérifié, non repris.
+- Google : 4,4/5 sur 471 avis ; Tripadvisor : 4,1/5 sur 63 avis (agrégateur wanderlog.com/place/details/2931991, consulté le 01/01/2027, à confirmer à la source ; la fiche Tripadvisor indexée donne 62 avis, classée « Namur »).
+- Extrait cité tel quel (titre d'avis Tripadvisor, date inconnue, à confirmer) : « Meilleure pâte à pizza jamais mangée ! » (tripadvisor.fr, r715655210).
+- Tendances rapportées (paraphrases, ne pas citer) : accueil aimable, portions généreuses, prix raisonnables ; attentes parfois longues, erreurs de service, quelques avis jugeant les pizzas quelconques (wanderlog.com ; index de recherche Tripadvisor).
 
 ## Réseaux
 Facebook : https://www.facebook.com/1492433131067959 (inaccessible sans connexion, abonnés et dernier post inconnus). Fiche Google : https://g.page/pizzeria-casa-mia-vedrin. Instagram/TikTok : aucun.
@@ -36,7 +38,10 @@ Facebook : https://www.facebook.com/1492433131067959 (inaccessible sans connexio
 Aucune trouvée.
 
 ## Concurrence
-Non recherchée (budget sobriété) : inconnu.
+Pizzerias de Namur (aucune trouvée à Vedrin ni Saint-Servais ; notes rankeat.fr, consulté le 01/01/2027, à confirmer) :
+- Barbetta's : pizzeria de quartier avec microbrasserie, 4,8/5 (425 avis).
+- Mamma Mina : trattoria-pizzeria italienne, 4,8/5 (148 avis).
+- Terra Mia : pizzeria annonçant un four à bois, 4,8/5 (50 avis).
 
 ## Ce qui manque
 Voir `donnees.json` > manques.

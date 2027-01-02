@@ -36,21 +36,25 @@ Recherche du 09/11/2026. Un fait non trouvé est `inconnu`. Données structurée
 - Paiement : espèces, Visa, Mastercard, Maestro, Bancontact ; accueil en français et chinois ; budget moyen 40 € (à confirmer) (Trouve Ton Resto). Ouvert les jours fériés et veilles (Trouve Ton Resto).
 
 ## Réputation
-- Google : inconnu (non consulté). TripAdvisor : fiche existe, inaccessible (403 attendu), note inconnue.
-- Resto.be : 9,1/10 sur 201 avis (résultat de recherche, à confirmer) ; Trouve Ton Resto : 4,4/5 sur 6 avis ; Wanderlog (agrégé Google, à confirmer) : 4,3 sur environ 1 600 avis.
-- Extraits cités tels quels dans `donnees.json` (7 extraits, dont 1 négatif). Critiques récurrentes relevées par recherche web (paraphrase) : prix jugé élevé pour le menu à 65 € (fin 2024), tables mal débarrassées, attente, plats froids (2022).
+- Google : 4,4/5 sur 1 649 avis ; TripAdvisor : 4,0/5 sur 234 avis (Wanderlog, https://wanderlog.com/place/details/3049089, consulté le 01/01/2027 (agrégat, à confirmer)).
+- Resto.be : 9,1/10 sur 201 avis (résultat de recherche, à confirmer) ; Trouve Ton Resto : 4,4/5 sur 6 avis.
+- Tendances (synthèse Wanderlog) : rapport qualité-prix, service rapide, équipe sympathique, horaires tardifs ; critiques : lenteur parfois, prix.
+- Extraits cités tels quels dans `donnees.json` (7, dont 1 négatif).
 
 ## Réseaux
 - Facebook : https://fr-fr.facebook.com/lafermeblanchedasie/ (lien du site ; abonnés et dernier post inconnus). Instagram, TikTok : non trouvés.
 
 ## Presse
-Aucune mention presse ni guide trouvée.
+- L'Avenir, 03/11/2020 : abattage de 55 peupliers de l'allée sans autorisation ; le gestionnaire cité est Chengyu Zhang (https://www.lavenir.net/cnt/dmf20201102_01525897). Sujet polémique : ne pas reprendre sur le site. Aucun guide trouvé.
+- Société créée le 04/09/2014 (annuaire CompanyWeb, à confirmer).
 
 ## Concurrence
-Non recherchée en détail (budget sobriété). Resto.be liste d'autres asiatiques de Malonne : à compléter si besoin.
+- Chez Chen (Wépion) : restaurant chinois (annuaires, à confirmer).
+- Le Jardin du Thé (Jambes) : chinois, asiatique et thaï (annuaire, à confirmer).
+- Chez Sothy (Namur) : asiatique, cambodgien, thaï (Rankeat, à confirmer).
 
 ## Ce qui manque
-Voir `manques` dans `donnees.json` : avis Google/TripAdvisor, histoire, couverts, Instagram, presse, desserts de Noël.
+Voir `manques` dans `donnees.json` : extraits d'avis Google datés, histoire, couverts, Instagram, photos de plats. Vérification du 01/01/2027 : accueil et menu en ligne (56 plats, mêmes affiches de fêtes, désormais passées : ne pas les présenter comme en cours).
 
 ## Matière à site
 1. La Ferme Blanche d'Asie est un restaurant asiatique situé Allée de la Maison Blanche 20, à Malonne.
@@ -64,4 +68,4 @@ Voir `manques` dans `donnees.json` : avis Google/TripAdvisor, histoire, couverts
 9. Les plats à emporter bénéficient de 10 % de réduction, commande au 081 44 64 89.
 10. Menus de fêtes : Noël à 45 €, réveillon du nouvel an à 65 € avec acompte de 20 €.
 
-Trous à combler en données fictives marquées « illustratif » : baseline, histoire, équipe, avis Google, photos de plats, desserts de Noël.
+Trous à combler en données fictives marquées « illustratif » : baseline, histoire, équipe, photos de plats.

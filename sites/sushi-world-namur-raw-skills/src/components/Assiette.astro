@@ -1,0 +1,13 @@
+---
+// Composant « Assiette » (R1) : photo masquée en galet, ombre dure. Variante de forme a|b|c.
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; forme?: 'a' | 'b' | 'c'; largeur: number; sizes: string; position?: string; class?: string; prioritaire?: boolean; ratio?: string; tete?: boolean }
+const { src, alt, forme = 'a', largeur, sizes, position = '50% 50%', class: classe, prioritaire = false, ratio = '1', tete = false } = Astro.props;
+const max = Math.min(src.width, largeur * 2);
+const widths = [320, 480, 640, 800, 1080, 1334].filter((w) => w <= src.width);
+if (!widths.includes(max) && max <= src.width) widths.push(max);
+---
+<figure class:list={['assiette', `assiette--${forme}`, classe, { 'vt-tete': tete }]} style={`--ratio:${ratio}`}>
+  <Picture src={src} alt={alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="webp"
+    loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} decoding="async" style={`object-position:${position}`} />
+</figure>

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Carreau from '../components/Carreau.astro';
+import Rubrique from '../components/Rubrique.astro';
+import { FLECHE } from '../lib/fleche';
+import { reservation, rubriques, plats, prix } from '../data';
+import pieces from '../assets/24-pieces-boeuf-planche.jpg';
+import croquettes from '../assets/05-croquettes-boeuf.jpg';
+import partage from '../assets/23-table-partage.jpg';
+import cote from '../assets/03-cote-presentee.jpg';
+// Photos rattachées à une rubrique seulement quand le sujet de la photo correspond (photos/index.json).
+const illus: Record<string, { src: ImageMetadata; alt: string; pos: string }> = {
+  partager: { src: croquettes, alt: 'Croquettes de bœuf dans une assiette bleutée', pos: '50% 55%' },
+  'suggestions-partager': { src: partage, alt: 'Table garnie : croquettes, carpaccio, pâté en croûte et pain', pos: '50% 50%' },
+};
+const cotes = [plats.himmerland, plats.rubia];
+const vedetteIds = new Set(cotes.map((p) => p.nom));
+---
+<Base page="carte" title="La carte du moment · Bos Taurus, Namur" description="La carte du moment de Bos Taurus à Namur : croquettes de bœuf, burger de Wagyu A5, filet pur de Salers, ribeyes et côtes à l’os maturées, avec tous les prix.">
+  <section class="ouverture ouverture--carte mur mur--bande" aria-labelledby="titre">
+    <div class="enveloppe ouverture__grille">
+      <div class="inscription">
+        <h1 id="titre" class="affiche affiche--page">La carte</h1>
+        <p>La carte du moment est courte et compte des pièces d’exception.</p>
+      </div>
+      <Carreau src={pieces} alt="Trois pièces de bœuf crues sur une planche ronde" largeur={600} pos="45% 50%" prioritaire />
+    </div>
+  </section>
+
+  <div class="carte arete arete--creme">
+    <nav class="carte__index" aria-label="Rubriques de la carte">
+      <ul>
+        {rubriques.map((r) => <li><a href={`#${r.id}`}><span class="petit-cube" aria-hidden="true"></span>{r.titre}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="carte__corps">
+      <section class="savoir" aria-labelledby="t-savoir">
+        <h2 id="t-savoir" class="surtitre">Avant de commander</h2>
+        <ul>
+          <li>Nos viandes sont cuites bleues ou saignantes.</li>
+          <li>Au moins un plat principal par personne.</li>
+          <li>Les viandes sont accompagnées de crudités et de frites.</li>
+          <li>En cas d’allergie, merci de nous le signaler.</li>
+          <li>Un seul paiement par table.</li>
+          <li>Les additions sont déposées à table au plus tard à 23 h 30.</li>
+        </ul>
+      </section>
+      <section class="cotes" aria-labelledby="t-cotes">
+        <h2 id="t-cotes" class="titre-section">Les côtes à l’os</h2>
+        <p class="surtitre cotes__selection">Sélection du chef, prix au kilo</p>
+        <div class="cotes__duo">
+          {cotes.map((p) => (
+            <div class="cotes__cote">
+              <div class="cube-prix"><span>{prix(p.prix!)}</span><small>le kg</small></div>
+              <p class="cotes__nom">{p.nom.replace(/, prix au kg$/, '')}</p>
+            </div>
+          ))}
+          <Carreau src={cote} alt="Côte de bœuf crue présentée sur une assiette devant un tablier brodé Bos Taurus" largeur={420} pos="62% 55%" classe="cotes__photo" />
+        </div>
+      </section>
+
+      {rubriques.filter((r) => !r.surtitre).map((r) => <Rubrique r={r} Titre="h2" illu={illus[r.id]} exclus={vedetteIds} />)}
+
+      <section class="suggestions" aria-labelledby="t-suggestions">
+        <h2 id="t-suggestions" class="titre-section">Suggestions du moment</h2>
+        <div class="suggestions__grille">
+          {rubriques.filter((r) => r.surtitre).map((r) => <Rubrique r={r} Titre="h3" illu={illus[r.id]} exclus={vedetteIds} />)}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="appel mur mur--bande arete arete--sombre" aria-labelledby="t-appel">
+    <div class="inscription inscription--centre">
+      <h2 id="t-appel" class="titre-section">Réserver une table</h2>
+      <p>Réservation en ligne, du mardi au samedi.</p>
+      <a class="bouton bouton--plein" href={reservation} rel="noopener" target="_blank">Réserver<Fragment set:html={FLECHE} /><span class="sr">(nouvel onglet)</span></a>
+    </div>
+  </section>
+</Base>

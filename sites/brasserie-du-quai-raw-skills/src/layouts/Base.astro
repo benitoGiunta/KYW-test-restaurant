@@ -1,0 +1,110 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import '../styles/mouvement.css';
+import logoBrut from '../assets/logo.svg?raw';
+import Reserver from '../components/Reserver.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, telInter, telAffiche, telHref, adresse, adresseLigne, geo, reservation, facebook, instagram, email, horairesPhrase, horairesSchema, bonCadeau } from '../data';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const logo = logoBrut.replace(/<\?xml[^>]*>\s*/, '').replace(/<title>[^<]*<\/title>/, '').replace(/width="465px" height="465px"/, 'aria-hidden="true" focusable="false"');
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og.png`, Astro.site).href;
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom,
+  url: new URL(base, Astro.site).href, telephone: telInter.replace(/\s/g, ''), email,
+  servesCuisine: ['Brasserie', 'Fruits de mer'], hasMenu: new URL(`${base}carte/`, Astro.site).href, acceptsReservations: reservation,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesSchema.map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens, closes })),
+  sameAs: [facebook, instagram],
+};
+const fontes = `@font-face{font-family:'Gambetta';src:url('${base}fonts/gambetta-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Switzer';src:url('${base}fonts/switzer-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Switzer';src:url('${base}fonts/switzer-600.woff2') format('woff2');font-weight:500 600;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#13222f" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom}, terrasse au bord de la Meuse à Namur`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/gambetta-500.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/switzer-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={base} aria-label={`${nom}, accueil`}>
+      <Fragment set:html={logo} />
+      <span class="entete__nom" aria-hidden="true">Brasserie du Quai</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <ul class="nav__liens">
+        {liens.map((l) => <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+      <Reserver contour={page === 'accueil'} label="Réserver" />
+    </nav>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied sur-nuit">
+    <div class="pied__grille">
+      <div>
+        <h2>{nom}</h2>
+        <p>{adresseLigne}</p>
+        <p>{horairesPhrase}.</p>
+      </div>
+      <div>
+        <p><a href={telHref}>{telAffiche}</a></p>
+        <p><a href={`mailto:${email}`}>{email}</a></p>
+        <p><a class="lien" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
+        <p><a class="lien" href={bonCadeau} target="_blank" rel="noopener">Bon cadeau<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></p>
+      </div>
+      <div>
+        <ul class="pied__liens">
+          <li><a href={instagram} target="_blank" rel="noopener">Instagram<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></li>
+          <li><a href={facebook} target="_blank" rel="noopener">Facebook<span class="sr"> (nouvel onglet)</span> <Fleche sens="externe" /></a></li>
+        </ul>
+      </div>
+      <nav aria-label="Pages du site">
+        <ul class="pied__liens">
+          {liens.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script>import '../scripts/mouvement.js';</script>
+</body>
+</html>

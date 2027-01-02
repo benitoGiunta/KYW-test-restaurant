@@ -1,0 +1,101 @@
+/* Mouvement signé du moulin (R10) · phase 2.
+   Courbes et durées : skills emil-design-eng / choreograph (Emil Kowalski, 3ee2f06).
+   Règle : rien de ce qui est du contenu n'est caché par l'état initial d'une animation pilotée par JS ;
+   seuls les ornements du moulin (filets des bagues, tête du fût, grains) partent d'un état masqué, et
+   seulement sous html.anime (posé en ligne quand prefers-reduced-motion ne demande pas de réduction). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --tour: 0;
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme (tous les liens) ---------- */
+.btn { transition: background-color .2s ease, border-radius .25s var(--ease-out), transform .16s var(--ease-out); }
+.btn .ico { transition: transform .25s var(--ease-out); }
+.btn:hover .ico { transform: translate(2px, -2px) rotate(8deg); }
+.btn:active { transform: scale(.97); }
+
+.lien { transition: color .2s ease, text-decoration-thickness .2s ease, gap .25s var(--ease-out), text-underline-offset .25s var(--ease-out); }
+.lien:hover { gap: .75rem; text-underline-offset: .35em; }
+
+.entete__logo { display: inline-block; border-radius: 12px; transition: transform .25s var(--ease-out), background-color .2s ease; }
+.entete__logo:hover { transform: rotate(-3deg) scale(1.04); background-color: var(--bois-clair); }
+.entete__nav a { transition: color .2s ease, border-color .2s ease, border-radius .25s var(--ease-out), padding .25s var(--ease-out), background-color .2s ease; border-radius: 0; }
+.entete__nav a:hover { background-color: var(--bois-clair); border-radius: 10px 10px 0 0; padding-inline: .5rem; margin-inline: -.5rem; }
+
+.crans a { transition: background-color .2s ease, border-radius .25s var(--ease-out); }
+.crans a:hover { border-radius: 10px; }
+.crans__encoche { transition: background-color .2s ease, border-radius .25s var(--ease-out), transform .3s var(--ease-out); }
+.crans a:hover .crans__encoche { transform: rotate(90deg); }
+
+.contact__tel { display: inline-block; transition: color .2s ease, text-decoration-thickness .2s ease, transform .3s var(--ease-out); }
+.contact__tel:hover { transform: translateY(-3px) rotate(-1deg); }
+
+.evitement { transition: transform .2s var(--ease-out); }
+
+/* Bouton de la tête du moulin : rend visible sa rotation. */
+.fut__tete::after { content: ""; position: absolute; left: 50%; top: 14%; width: 12%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--encre); opacity: .55; }
+
+/* ---------- Signature : les crans de la carte suivent la lecture ---------- */
+.crans ol { position: relative; }
+.crans__curseur { position: absolute; left: 0; bottom: 4px; height: 4px; width: var(--cw, 0px); transform: translateX(var(--cx, 0px)); border-radius: 999px; background: var(--accent); opacity: 0; pointer-events: none; transition: transform .35s var(--ease-in-out), width .35s var(--ease-in-out), opacity .2s ease; }
+.crans.suit .crans__curseur { opacity: 1; }
+.crans a[aria-current] { color: var(--accent-fonce); }
+.crans a[aria-current] .crans__encoche { background: var(--accent); border-radius: 50%; transform: rotate(180deg) scale(1.15); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* ---------- Séquence d'entrée (CSS seul, sans JS) : texte d'abord, puis le moulin se visse ---------- */
+  @keyframes monte { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes visse { from { opacity: 0; transform: translateY(-60%) rotate(-140deg); } }
+  @keyframes bague { from { transform: scaleX(.2); } }
+  @keyframes pose { from { transform: scale(1.05); } }
+  .scene__texte > *, .ouverture > div > * { animation: monte .55s var(--ease-out) both; }
+  .scene__texte > :nth-child(2), .ouverture > div > :nth-child(2) { animation-delay: .07s; }
+  .scene__texte > :nth-child(3), .ouverture > div > :nth-child(3) { animation-delay: .14s; }
+  .scene__texte > :nth-child(4), .ouverture > div > :nth-child(4) { animation-delay: .21s; }
+  .scene .fut__img, .ouverture .fut__img { animation: pose .9s var(--ease-out) both; }
+  .scene .fut__tete, .ouverture .fut__tete { animation: visse .7s var(--ease-out) .25s both; }
+  .scene .fut__bague, .ouverture .fut__bague { animation: bague .5s var(--ease-out) .45s both; }
+  .ouverture .guide { animation: monte .6s var(--ease-out) .2s both; }
+
+  /* ---------- Révélation au défilement liée à l'objet ----------
+     Les bagues se serrent autour du titre, la tête des fûts se visse, les grains tombent :
+     états initiaux seulement sous html.anime, classe .vu posée par IntersectionObserver. */
+  .anime .bagues::before, .anime .bagues::after { transform: scaleX(.15); transition: transform .7s var(--ease-out); }
+  .anime .bagues::before { transform-origin: right; }
+  .anime .bagues::after { transform-origin: left; transition-delay: .08s; }
+  .anime .bagues.vu::before, .anime .bagues.vu::after { transform: none; }
+  .anime main .fut:not(.scene__fut):not(.ouverture__fut) .fut__tete { opacity: 0; transform: translateY(-50%) rotate(-120deg); transition: opacity .3s ease, transform .8s var(--ease-out); }
+  .anime main .fut.vu:not(.scene__fut):not(.ouverture__fut) .fut__tete { opacity: 1; transform: none; }
+  .anime .mouture { background-position: 0 -14px, 7px -8px, 15px -20px; opacity: .2; transition: background-position .9s var(--ease-out), opacity .5s ease; }
+  .anime .mouture.vu { background-position: 0 3px, 7px 9px, 15px 1px; opacity: 1; }
+
+  /* Le moulin tourne quand on défile : la tête de chaque fût pivote avec la page (--tour posé en JS). */
+  .fut__tete { rotate: calc(var(--tour) * .18deg); }
+  .scene .fut__tete { rotate: calc(var(--tour) * .35deg); }
+
+  /* ---------- Transition de page avec élément partagé (View Transitions entre documents) ---------- */
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  .scene__h1, .titre-page { view-transition-name: titre; }
+  .scene__fut, .ouverture__fut { view-transition-name: fut; }
+  ::view-transition-group(titre), ::view-transition-group(fut) { animation-duration: .55s; animation-timing-function: var(--ease-in-out); }
+  /* Pas de superposition illisible : l'ancien titre s'efface dans le premier tiers, le nouveau entre ensuite. */
+  ::view-transition-old(titre) { animation: vt-sort .18s ease-out both; }
+  ::view-transition-new(titre) { animation: vt-entre .3s var(--ease-out) .22s both; }
+  ::view-transition-old(root) { animation: vt-sort .2s ease-out both; }
+  ::view-transition-new(root) { animation: vt-entre .35s var(--ease-out) .15s both; }
+  ::view-transition-old(fut) { animation: vt-sort .25s ease-out both; }
+  ::view-transition-new(fut) { animation: vt-entre .35s var(--ease-out) .2s both; }
+  @keyframes vt-sort { to { opacity: 0; } }
+  @keyframes vt-entre { from { opacity: 0; } }
+}
+
+/* Tout se coupe sous prefers-reduced-motion : plus aucun mouvement ni rotation ; survols en couleur + forme instantanés. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .fut__tete { rotate: none !important; }
+  .crans__curseur { transition: none; }
+}

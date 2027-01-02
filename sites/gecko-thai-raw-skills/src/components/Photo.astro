@@ -1,0 +1,10 @@
+---
+// Photo unique du site : AVIF/WebP, srcset jusqu'à la largeur native, aspect-ratio + object-position explicites (R5, R22).
+import { Picture } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; ratio?: string; pos?: string; max?: number; prioritaire?: boolean; class?: string }
+const { src, alt, ratio = '1 / 1', pos = '50% 50%', max = 533, prioritaire = false, class: classe } = Astro.props;
+const widths = [320, 480, 640, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+---
+<Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={widths} sizes={`(max-width: 600px) 92vw, ${max}px`}
+  loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'}
+  class:list={['photo', classe]} style={`aspect-ratio:${ratio};object-position:${pos};max-width:${max}px`} />

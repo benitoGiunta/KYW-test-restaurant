@@ -1,0 +1,115 @@
+/* Le Myconos · mouvement (R10), phase 2.
+   Idée unique : la nappe blanche se pose sur la nappe bleue, la serviette se plie.
+   Courbes et durées : tables d'emil-design-eng (ease-out fort pour entrer, ease-in-out pour déplacer, < 300 ms en interface).
+   Rien n'est masqué au départ (aucune opacité 0 sur du contenu) : sans JS, sans animation ou en reduced motion, tout est lisible. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --plie: polygon(0 0, 0 0, 100% 100%, 0 100%);
+  --deplie: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+a, button, summary, label { touch-action: manipulation; }
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme ---------- */
+.bouton { transition: clip-path 200ms var(--ease-out), background-color 200ms ease, scale 120ms var(--ease-out); }
+.bouton:active { scale: 0.97; }
+.bouton .fleche, .lien .fleche { transition: translate 200ms var(--ease-out); }
+.bouton:hover .fleche, .lien:hover .fleche { translate: 0.25rem 0; }
+.lien, .pied a, .lien-externe, main a:not([class]) { transition: text-underline-offset 200ms var(--ease-out), text-decoration-color 200ms ease; }
+.lien-externe:hover, main a:not([class]):hover { text-underline-offset: 0.4em; text-decoration-color: var(--ambre); }
+.store__nom { transition: color 200ms ease, text-decoration-color 200ms ease, text-underline-offset 200ms var(--ease-out); }
+.store nav a { transition: border-color 200ms ease, color 200ms ease, translate 200ms var(--ease-out); }
+.store__appel { transition: background-color 200ms ease, color 200ms ease, clip-path 200ms var(--ease-out); }
+.index a { transition: translate 200ms var(--ease-out); }
+.telephone-geant { transition: color 200ms ease, text-decoration-thickness 200ms ease; }
+.filtre span { transition: background-color 160ms ease, color 160ms ease, clip-path 200ms var(--ease-out); clip-path: var(--deplie); }
+.filtre label:hover span { clip-path: polygon(0 0, 100% 0, 100% 100%, 0.6rem 100%, 0 calc(100% - 0.6rem)); }
+
+/* ---------- Interaction signature : la serviette se plie et se déplie ----------
+   Pliée en triangle au repos ; dépliée (carré) quand on la touche, et dépliée tant qu'une famille de la carte est ouverte. */
+.serviette { transition: clip-path 240ms var(--ease-out), rotate 240ms var(--ease-out); }
+.famille details[open] > summary .serviette { clip-path: var(--deplie); rotate: -4deg; }
+@media (hover: hover) {
+  .famille summary:hover .serviette,
+  .index a:hover .serviette,
+  .signatures li:hover .serviette,
+  .intertitre:hover .serviette { clip-path: var(--deplie); rotate: -4deg; }
+  .famille details[open] > summary:hover .serviette { clip-path: var(--plie); rotate: 0deg; }
+  .signatures li { transition: background-color 200ms ease; }
+  .signatures li:hover { background-color: rgb(46 76 158 / 0.06); }
+  .signatures__nom { transition: translate 240ms var(--ease-out); display: inline-block; }
+  .signatures li:hover .signatures__nom { translate: 0.4rem 0; }
+  /* La nappe photo : la blanche glisse et découvre davantage de bleu. */
+  .nappe__blanche { transition: transform 260ms var(--ease-out); }
+  .nappe:hover .nappe__blanche { transform: translate(calc(var(--decal) * -0.5), calc(var(--decal) * -0.5)); }
+  .nappe:hover .nappe__serviette { clip-path: var(--deplie); rotate: -4deg; }
+}
+.famille summary:focus-visible .serviette { clip-path: var(--deplie); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Séquence d'entrée ----------
+     Un seul mouvement par bloc : le sol bleu monte, la photo (meneuse) se pose de plus loin, le titre suit en chevauchement,
+     les nappes de la rangée se posent une à une à intervalles décroissants (--d calculé dans Rangee.astro), la serviette se plie en dernier. */
+  .scene__fond { animation: sol 700ms var(--ease-out) both; }
+  .scene__texte .etiquette { animation: monte 520ms var(--ease-out) both; }
+  .scene h1, .ouverture h1 { animation: monte 640ms 90ms var(--ease-out) both; }
+  .scene h1 em { animation: monte 640ms 170ms var(--ease-out) both; }
+  .scene__actions, .ouverture__texte .bouton { animation: monte-court 480ms 230ms var(--ease-out) both; }
+  .scene__photo .nappe__blanche, .ouverture__photo .nappe__blanche { animation: pose-tete 760ms var(--ease-out) both; }
+  .scene__photo .nappe__bleue, .ouverture__photo .nappe__bleue { animation: tire-bleue 760ms var(--ease-out) both; }
+  .scene__photo .nappe__serviette, .ouverture__photo .nappe__serviette { animation: plie 360ms 560ms var(--ease-out) both; }
+  .scene__rangee .table__blanche { animation: pose-table 520ms var(--d, 200ms) var(--ease-out) both; }
+
+  /* ---------- Révélation au défilement, liée à l'objet ----------
+     Chaque nappe blanche (photo, famille de la carte, menu, fiche) descend se poser sur sa nappe bleue pendant son entrée à l'écran.
+     Timeline de défilement native : sans support, l'état posé s'affiche tel quel. */
+  @supports (animation-timeline: view()) {
+    .nappe:not(.scene__photo, .ouverture__photo) .nappe__blanche,
+    .famille details, .menu__corps, .maison-rangee .fiche, .coupure__papier {
+      animation: pose-vue linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .intertitre .serviette, .nappe:not(.scene__photo, .ouverture__photo) .nappe__serviette {
+      animation: plie linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 35%;
+    }
+    .pied__rangee .table__blanche {
+      animation: pose-table linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry calc(45% + var(--i) * 2.2%);
+    }
+  }
+}
+
+@keyframes sol { from { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); } }
+@keyframes monte { from { opacity: 0; transform: translateY(0.35em); } }
+@keyframes monte-court { from { opacity: 0; transform: translateY(0.6rem); } }
+@keyframes pose-tete { from { transform: translate(calc(var(--decal) * -2.5), -2.2rem) rotate(-3deg); } }
+@keyframes tire-bleue { from { translate: 0 0; } }
+@keyframes plie { from { clip-path: var(--deplie); rotate: -8deg; } }
+@keyframes pose-table { from { opacity: 0; transform: translate(-35%, -45%) rotate(-12deg) scale(1.08); } }
+@keyframes pose-vue { from { transform: translate(calc(var(--decal) * -2), calc(var(--decal) * -2.6)) rotate(-1.2deg); } }
+
+/* ---------- Transition de page à élément partagé ----------
+   La nappe de tête (photo de l'ouverture) vole d'une page à l'autre en 560 ms ; le reste de la page sort puis entre,
+   sans chevauchement (sortie 200 ms, entrée à partir de 200 ms), donc aucun texte superposé. L'en-tête ne bouge pas. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.scene__photo, .ouverture__photo { view-transition-name: nappe-tete; }
+.store { view-transition-name: store; }
+::view-transition-group(nappe-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(nappe-tete) { animation: vt-sort 260ms ease-out both; }
+::view-transition-new(nappe-tete) { animation: vt-entre 320ms 160ms ease-out both; }
+::view-transition-old(root) { animation: vt-sort 200ms ease-out both; }
+::view-transition-new(root) { animation: vt-entre 340ms 200ms var(--ease-out) both; }
+::view-transition-group(store) { animation: none; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .serviette, .nappe__blanche, .index a, .store nav a, .signatures__nom { transition: none !important; }
+}

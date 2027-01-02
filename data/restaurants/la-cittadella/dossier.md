@@ -14,7 +14,7 @@
 - Cuisine : pizzas, pâtes, sandwichs (annoncé ; aucun sandwich à la carte), lasagne, salades, desserts.
 
 ## Offre et carte (site /menu, 17/12/2026)
-- 87 lignes, `donnees.json` > `carte` : Crée ta Pizza (à partir de 12 €, 3 ingrédients), Pizza Végétarienne (14, 8 à 12 €), Pizza Poisson (10, 11 à 12 €), Pizza Viande (27, 10 à 12 €), Originals (Lasagne maison 12 €, Cannelloni gratiné 12 €), Pain (3, 5 à 6 €), Pâtes (13, 9 à 12 €), Salades (5, à partir de 7 €), Desserts (3, 5 €), Boissons (2 €).
+- 87 lignes (vérifiées le 01/01/2027 contre la page menu enregistrée), `donnees.json` > `carte` : Crée ta Pizza (à partir de 12 €, 3 ingrédients), Pizza Végétarienne (14, 8 à 12 €), Pizza Poisson (10, 11 à 12 €), Pizza Viande (27, 10 à 12 €), Originals (Lasagne maison 12 €, Cannelloni gratiné 12 €), Pain (3, 5 à 6 €), Pâtes (13, 9 à 12 €), Salades (5, à partir de 7 €), Desserts (3, 5 €), Boissons (2 €).
 - Pas de menu ni formule. Spécialité locale : pizza « Namuroise » (moules, crème, ail, persil, tomate cerise, 12 €).
 
 ## Pratique
@@ -34,15 +34,18 @@
 - Aucune trouvée.
 
 ## Concurrence
-- Non étudiée (budget de recherche limité) : à documenter si besoin.
+Pizzerias à Namur (recherche du 01/01/2027 ; notes Google relayées par Rankeat, à confirmer ; proximité et service de livraison non vérifiés) :
+- Barbetta's : pizzeria de quartier et microbrasserie, 4,8/5 sur environ 425 avis (rankeat.fr/restaurants/barbettas-pizzeria-de-quartier-microbrasserie-namur).
+- Lo Stivale Pizzeria : 4,3/5 sur 263 avis (rankeat.fr/restaurants/lo-stivale-pizzeria-namur).
+- La Piazza : 4,2/5 sur 169 avis (rankeat.fr/restaurants/la-piazza-namur).
 
 ## Ce qui manque
-- Avis, abonnés, e-mail pro, photos réelles, nom du pizzaïolo, horaires fiables, concurrents.
+- Avis, abonnés, e-mail pro, photos réelles, nom du pizzaïolo, horaires fiables.
 
 ## Matière à site
 1. La Cittadella Pizzeria, avenue des Combattants 2 à Namur, vend pizzas, pâtes et salades à emporter ou en livraison.
 2. Le pizzaïolo annonce dix ans de carrière en Italie avant d'ouvrir à Namur.
-3. La carte compte une soixantaine de recettes de pizza, de 8 à 12 €.
+3. La carte compte une cinquantaine de pizzas, de 8 à 12 €.
 4. On peut composer sa pizza : trois ingrédients au choix, à partir de 12 €.
 5. La « Namuroise » mêle moules, crème fraîche, ail, persil et tomate cerise.
 6. La lasagne maison et le cannelloni gratiné (épinard, saumon frais, ricotta) sont à 12 €.

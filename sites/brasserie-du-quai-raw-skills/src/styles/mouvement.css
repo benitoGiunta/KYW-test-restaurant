@@ -1,0 +1,109 @@
+/* Mouvement signé (R10) · système « le casier ». Courbes et durées : emil-design-eng (tables), DESIGN.md § Mouvement.
+   Tout le contenu est visible sans JS : les états de départ ne sont posés que sous html.mvt (script + pas de reduced motion). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --d-survol: 200ms;
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme (R10) ---------- */
+.entete a, main a, .pied a {
+  transition: color var(--d-survol) var(--ease-out), background-color var(--d-survol) var(--ease-out), background-size var(--d-survol) var(--ease-out),
+    text-underline-offset var(--d-survol) var(--ease-out), text-decoration-thickness var(--d-survol) var(--ease-out), box-shadow var(--d-survol) var(--ease-out),
+    translate var(--d-survol) var(--ease-out), scale 160ms var(--ease-out);
+}
+main a:not(.bouton), .pied a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.fleche { transition: translate var(--d-survol) var(--ease-out); }
+/* En-tête : la plaque de laiton se glisse sous le lien */
+.nav__liens a { border-bottom: 0; background: linear-gradient(var(--laiton), var(--laiton)) 0 100% / 0% 3px no-repeat; }
+.nav__liens a[aria-current='page'] { background-size: 100% 3px; }
+.entete__logo svg { transition: rotate 320ms var(--ease-out), scale 320ms var(--ease-out); }
+.entete__nom { transition: color var(--d-survol) var(--ease-out); }
+/* Le bouton d'en-tête se met en retrait quand l'appel de la page est à l'écran (R16, une action pleine par écran) */
+.cta-visible .entete .bouton:not(.bouton--contour) { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.entete .bouton { transition: color var(--d-survol) var(--ease-out), background-color var(--d-survol) var(--ease-out), box-shadow var(--d-survol) var(--ease-out), translate var(--d-survol) var(--ease-out); }
+
+@media (hover: hover) {
+  .nav__liens a:hover { background-size: 100% 5px; color: var(--chene-clair); }
+  .entete__logo:hover { color: var(--chene); }
+  .entete__logo:hover .entete__nom { color: var(--chene); }
+  .entete__logo:hover svg { rotate: -6deg; scale: 1.06; }
+  .bouton:hover { background-color: var(--fauve-fonce); box-shadow: 0 6px 0 -2px var(--chene-fonce), 0 14px 18px -10px rgb(0 0 0 / .45); }
+  .bouton--contour:hover, .cta-visible .entete .bouton:not(.bouton--contour):hover { background-color: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 3px currentColor; }
+  main a:not(.bouton):hover, .pied a:hover { text-underline-offset: .34em; text-decoration-thickness: 3px; color: var(--fauve-fonce); }
+  .sur-nuit a:not(.bouton):hover, .pied a:hover { color: var(--chene-clair); }
+  .telephone a:hover { color: var(--fauve-fonce); box-shadow: 0 6px 0 var(--fauve-fonce); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bouton:hover { translate: 0 -2px; }
+  .bouton:active { scale: .97; translate: 0; }
+  a:hover > .fleche { translate: 3px 0; }
+  a[target='_blank']:hover > .fleche { translate: 2px -2px; }
+}
+
+/* ---------- Transition de page à élément partagé (R10) : le titre et la photo de tête ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.entete { view-transition-name: entete; }
+/* Le h1 géant de l'accueil n'est pas apparié (écart d'échelle : superposition au vol) ; seuls les titres de page le sont. */
+.titre-page { view-transition-name: titre; }
+.scene__meuse, .ouverture__baie, .ouverture__photo, .selection li:first-child .selection__casier { view-transition-name: photo-tete; }
+::view-transition-group(titre), ::view-transition-group(photo-tete) { animation-duration: 520ms; animation-timing-function: var(--ease-in-out); }
+/* Jamais deux titres lisibles l'un sur l'autre : l'ancien sort vite, le nouveau entre ensuite (séquence) */
+::view-transition-old(titre) { animation: 160ms var(--ease-out) both vt-sort; }
+::view-transition-new(titre) { animation: 280ms var(--ease-out) 240ms both vt-entre; }
+::view-transition-old(photo-tete) { animation: 260ms var(--ease-out) both vt-sort; }
+::view-transition-new(photo-tete) { animation: 360ms var(--ease-out) 120ms both vt-entre; }
+::view-transition-old(root) { animation: 200ms var(--ease-out) both vt-sort; }
+::view-transition-new(root) { animation: 340ms var(--ease-out) 180ms both vt-monte; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes vt-monte { from { opacity: 0; translate: 0 14px; } }
+
+/* ---------- Séquence d'entrée de l'accueil : le casier s'éclaire (R10) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .scene__meuse img { animation: niche-eclaire 900ms var(--ease-out) both; }
+  .titre-scene { animation: monte 640ms var(--ease-out) 120ms both; }
+  .titre-scene span { animation: monte 640ms var(--ease-out) 220ms both; }
+  .scene__lieu { animation: apparait 400ms var(--ease-out) 360ms both; }
+  .scene__distinctions li { animation: apparait 400ms var(--ease-out) 480ms both; }
+  .scene__infos > p, .scene__infos > .bouton { animation: monte-court 460ms var(--ease-out) 560ms both; }
+}
+@keyframes niche-eclaire { from { clip-path: inset(6% 5% 28% 5%); filter: brightness(.45); scale: 1.06; } }
+@keyframes monte { from { opacity: 0; translate: 0 .35em; } }
+@keyframes monte-court { from { opacity: 0; translate: 0 10px; } }
+@keyframes apparait { from { opacity: 0; } }
+
+/* ---------- Révélation au défilement : on remplit les casiers, on pose les planches (R10) ---------- */
+.mvt [data-revele] { transition: opacity 560ms var(--ease-out), translate 640ms var(--ease-out), scale 640ms var(--ease-out); transition-delay: var(--retard, 0ms); }
+.mvt .casier[data-revele] > picture img, .mvt .casier[data-revele] > img { transition: scale 900ms var(--ease-out), filter 900ms var(--ease-out); transition-delay: var(--retard, 0ms); }
+.mvt .casier[data-revele]:not(.revele) > picture img, .mvt .casier[data-revele]:not(.revele) > img { scale: 1.08; filter: brightness(.4); }
+.mvt .casier--texte[data-revele]:not(.revele) { opacity: 0; translate: 0 18px; }
+.mvt .etagere__planche[data-revele]:not(.revele), .mvt .rayonnage > [data-revele]:not(.casier):not(.revele) { opacity: 0; translate: 0 14px; }
+.mvt .tablette[data-revele] { transform-origin: 50% 50%; }
+.mvt .tablette[data-revele]:not(.revele) { scale: .9 1; opacity: 0; translate: 0 -10px; }
+
+/* Étagère des plateaux : la planche s'avance au survol */
+.etagere__planche { transition: translate var(--d-survol) var(--ease-out), box-shadow var(--d-survol) var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .etagere__planche:hover { translate: 0 -4px; box-shadow: 0 14px 18px -14px rgb(0 0 0 / .5); }
+}
+
+/* ---------- Interaction signature : « tirer le casier » (carte) ---------- */
+.index__rayon a { transition: color var(--d-survol) var(--ease-out), background-color var(--d-survol) var(--ease-out), text-underline-offset var(--d-survol) var(--ease-out), box-shadow var(--d-survol) var(--ease-out); }
+.index__rayon a.est-courant { background: var(--nuit-profond); color: var(--chene-clair); box-shadow: inset 0 -4px 0 var(--laiton); }
+@media (hover: hover) { .index__rayon a:hover { background-color: var(--nuit-profond); box-shadow: inset 0 -4px 0 var(--chene); } }
+.famille.est-tiree { animation: tire 620ms var(--ease-out) both; }
+@keyframes tire { 0% { translate: 0 -10px; box-shadow: 0 18px 24px -16px rgb(0 0 0 / .45); } 100% { translate: 0; box-shadow: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .famille { interpolate-size: allow-keywords; }
+  .famille::details-content { block-size: 0; overflow: clip; transition: block-size 320ms var(--ease-out), content-visibility 320ms allow-discrete; }
+  .famille[open]::details-content { block-size: auto; }
+  summary::after { transition: rotate 240ms var(--ease-out), transform 240ms var(--ease-out); }
+}
+
+/* ---------- Réduction du mouvement : tout se coupe ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+}

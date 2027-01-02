@@ -1,0 +1,91 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Paraphe from '../components/Paraphe.astro';
+import Reserver from '../components/Reserver.astro';
+import Etat from '../components/Etat.astro';
+import Fleche from '../components/Fleche.astro';
+import table from '../assets/photos/02-salle-rideaux.jpg';
+import arche from '../assets/photos/05-salle-arche.jpg';
+import { adresse, telHref, telLocal, email, instagram, facebook, semaine, services, fermetures, dateFr, itineraire } from '../data/site';
+// Toutes les périodes non terminées au build ; le script retire ensuite celles qui sont passées.
+const aVenir = fermetures.filter((f) => f.fin === null || f.fin >= new Date(new Date().toDateString()));
+const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+---
+<Base titre="Infos et accès" page="infos" description="Horaires, fermetures, adresse et réservation de L’Essentiel, rue Roger Clément 32 à Temploux (Namur). Ouvert du mercredi au samedi, midi et soir.">
+  <Panneau class="ouverture" sens="large-gauche" as="section" labelledby="titre-infos">
+    <Fragment slot="a">
+      <figure class="infos-photo"><Picture src={arche} alt="Arche blanche ouvrant sur une salle aux persiennes et au marbre noir." widths={[480, 800, 1067]} sizes="(max-width: 72rem) 100vw, 22rem" formats={['avif', 'webp']} fallbackFormat="webp" loading="eager" fetchpriority="high" /></figure>
+      <h1 id="titre-infos">Venir à <span class="souligne">Temploux<Paraphe /></span></h1>
+      <Etat />
+    </Fragment>
+    <Fragment slot="b">
+      <p class="etiquette">Par téléphone</p>
+      <a class="numero" href={telHref}>{telLocal}</a>
+      <Reserver texte="Réserver en ligne" class="bouton--contour" />
+    </Fragment>
+  </Panneau>
+
+  <section class="section wrap" aria-labelledby="titre-horaires">
+    <h2 class="titre-section" id="titre-horaires">Horaires</h2>
+    <div class="horaires-wrap" tabindex="0" role="region" aria-label="Tableau des horaires">
+      <div class="horaires" role="table" aria-label="Horaires par jour et par service">
+        <div role="row" style="display:contents">
+          <span class="tete" role="columnheader"><span class="sr-only">Service</span></span>
+          {semaine.map((j, i) => <span role="columnheader" class="tete" data-jour={i}>{j.jour.slice(0, 3)}.</span>)}
+        </div>
+        {(['midi', 'soir'] as const).map((s) => (
+          <div role="row" style="display:contents">
+            <span class="service" role="rowheader">{s === 'midi' ? 'Midi' : 'Soir'}</span>
+            {semaine.map((j, i) => (
+              <span role="cell" class:list={['case', !j.ouvert && 'case--ferme']} data-jour={i}>{j.ouvert ? `${services[s][0]} – ${services[s][1]}` : 'Fermé'}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <h3 id="fermetures" style="font-size:var(--t-h3);margin:3rem 0 1rem">Fermetures annuelles</h3>
+    <ul class="fermetures">
+      {aVenir.map((f) => <li data-fin={f.fin ? iso(f.fin) : undefined}>{f.fin ? `Du ${dateFr(f.debut)} au ${dateFr(f.fin)}` : `À partir du ${dateFr(f.debut)}`}</li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-acces" style="padding-top:0">
+    <div class="acces">
+      <div class="plan">
+        <address>{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune} ({adresse.region})</address>
+        <a class="bouton bouton--contour" href={itineraire} target="_blank" rel="noopener">Itinéraire<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a>
+      </div>
+      <div>
+        <h2 class="titre-section" id="titre-acces">Nous trouver</h2>
+        <p>Parking sur place. La terrasse domine les jardins.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="brique" aria-labelledby="titre-reserver">
+    <div class="reserver-bandeau">
+      <Picture src={table} alt="Tables rondes dressées devant les voilages de la salle." widths={[640, 1024, 1600, 2400]} sizes="100vw" formats={['avif', 'webp']} fallbackFormat="webp" />
+    </div>
+    <div class="wrap section">
+      <h2 class="titre-section" id="titre-reserver">Réserver</h2>
+      <div class="canaux">
+        <div><p class="etiquette">En ligne</p><p>Calendrier des disponibilités, midi ou soir, de 1 à 10 couverts.</p><Reserver /></div>
+        <div><p class="etiquette">Par e-mail</p><p><a class="lien" href={`mailto:${email}`}>{email}</a></p></div>
+        <div><p class="etiquette">Nous suivre</p><p><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a></p><p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook<span class="sr-only"> (nouvel onglet)</span><Fleche externe /></a></p></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { etat, aujourdhui } from '../data/site';
+    const jour = aujourdhui();
+    document.querySelectorAll<HTMLElement>('.fermetures li[data-fin]').forEach((li) => {
+      if (new Date(`${li.dataset.fin}T00:00:00`) < jour) li.remove();
+    });
+    if (!etat(jour).ferme) {
+      const i = (jour.getDay() + 6) % 7;
+      document.querySelectorAll(`.horaires [data-jour="${i}"]:not(.case--ferme)`).forEach((c) => c.classList.add('case--aujourdhui'));
+    }
+  </script>
+</Base>

@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Tablier from '../components/Tablier.astro';
+import Fleche from '../components/Fleche.astro';
+import pizza from '../assets/pizza.webp';
+import pates from '../assets/pates.webp';
+import escalope from '../assets/escalope.webp';
+import { travees, plat, menu3, reserver, piles } from '../data';
+
+const signatures = [
+  { p: plat('pizzas', 'Maison'), famille: 'Pizza', img: pizza, alt: 'Pizza roquette et copeaux de parmesan', focal: '55% 45%' },
+  { p: plat('escalopes-de-veau-panees', 'Le Ponti'), famille: 'Escalope de veau panée', img: escalope, alt: 'Escalope de veau gratinée sur assiette turquoise', focal: '62% 60%' },
+  { p: plat('pates', 'Tagliatelles crevettes d’Argentine'), famille: 'Pâtes', img: pates, alt: 'Assiettes de pâtes sur une table dressée', focal: '30% 70%' },
+];
+---
+<Base title="La carte · Le Ponti 2, Jambes" description={`Toute la carte du Ponti 2 avec ses prix : pizzas, pâtes, escalopes de veau, viandes, desserts maison et cocktails.`} page="carte" piedDe="bordeaux">
+  <section class="ouverture-carte" aria-labelledby="titre">
+    <div class="enveloppe ouverture-carte__grille">
+      <h1 id="titre" class="h1-page">La carte<span>du Ponti 2</span></h1>
+      <p class="ouverture-carte__chapo">Antipasti, vingt pizzas, pâtes au choix, escalopes de veau, desserts maison et cocktails, avec les prix, en trois parties.</p>
+      <Arche src={pizza} alt="Pizza garnie de roquette et de copeaux de parmesan, sur le comptoir de la cuisine" ratio="5 / 4" focal="55% 45%" sizes="(min-width: 64rem) 44vw, 90vw" widths={[480, 720, 960]} prioritaire class="ouverture-carte__photo" />
+    </div>
+  </section>
+
+  <section class="vedette" aria-labelledby="t-vedette">
+    <Tablier de="creme" />
+    <div class="enveloppe vedette__grille">
+      <h2 id="t-vedette" class="titre-section">{menu3.nom}</h2>
+      <p class="cle cle--grande">{menu3.prix}</p>
+      <ol class="menu3__piles">
+        {piles.map((p) => (<li><h3>{p.titre}</h3><p>{p.texte}</p></li>))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="signatures" aria-labelledby="t-signatures">
+    <Tablier de="bordeaux" />
+    <div class="enveloppe">
+      <h2 id="t-signatures" class="titre-section">Trois plats de la carte</h2>
+      <ul class="signatures__liste" tabindex="0" aria-label="Trois plats de la carte, liste à faire défiler">
+        {signatures.map((s) => (
+          <li>
+            <Arche src={s.img} alt={s.alt} ratio="4 / 5" focal={s.focal} sizes="(min-width: 64rem) 47vw, 100vw" widths={[480, 640, 960]} />
+            <p class="signatures__famille">{s.famille}</p>
+            <h3>{s.p.nom}</h3>
+            <p class="signatures__desc">{s.p.description}</p>
+            <p class="prix">{s.p.prix}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="t-carte">
+    <div class="enveloppe carte__grille">
+      <h2 id="t-carte" class="sr">Toute la carte</h2>
+      <nav class="index" aria-label="Rubriques de la carte">
+        {travees.map((t) => (
+          <div class="index__travee">
+            <p class="index__n"><span aria-hidden="true">{t.n}</span> {t.titre}</p>
+            <ul>{t.rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+      <div class="carte__corps">
+        <form class="filtre" role="search" hidden data-filtre onsubmit="return false">
+          <label class="filtre__label" for="filtre-plat">Chercher un plat ou un ingrédient</label>
+          <div class="filtre__champ">
+            <input id="filtre-plat" type="search" autocomplete="off" spellcheck="false" placeholder="scampis, gorgonzola, tiramisu…" />
+            <button type="reset" class="filtre__effacer">Effacer</button>
+          </div>
+          <p class="filtre__etat" aria-live="polite" data-filtre-etat></p>
+        </form>
+        {travees.map((t, i) => (
+          <div class="travee-carte" id={`travee-${t.n.toLowerCase()}`}>
+            <h3 class="travee-carte__titre"><span class="travee__n" aria-hidden="true">{t.n}</span>{t.titre}</h3>
+            {t.rubriques.map((r, j) => (
+              <details class="rubrique" id={r.id} open={i === 0 && j === 0 ? true : undefined}>
+                <summary><span class="rubrique__titre">{r.titre}</span>{r.precision && <span class="rubrique__precision">{r.precision}</span>}<span class="rubrique__nb">{r.plats.length} {r.id === 'pizzas' ? 'pizzas' : r.id === 'grandes-salades' ? 'salades' : 'choix'}</span></summary>
+                <ul class="plats">
+                  {r.plats.map((p) => (
+                    <li class="plat">
+                      <span class="plat__nom">{p.nom}</span>
+                      {p.description && <span class="plat__desc">{p.description}</span>}
+                      {p.prix && <span class="prix">{p.prix}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="appel appel--bordeaux" aria-labelledby="t-appel">
+    <Tablier de="creme" />
+    <div class="enveloppe appel__grille">
+      <h2 id="t-appel" class="titre-section">Réserver au Ponti 2</h2>
+      <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+    </div>
+  </section>
+</Base>

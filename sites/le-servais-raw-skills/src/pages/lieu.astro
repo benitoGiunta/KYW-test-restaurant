@@ -1,0 +1,66 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Arc from '../components/Arc.astro';
+import Filet from '../components/Filet.astro';
+import Fleche from '../components/Fleche.astro';
+import terrasse from '../assets/photos/02-terrasse-facade.jpg';
+import dej from '../assets/photos/04-petit-dejeuner-cafe.jpg';
+import { formulesGroupes, verriere, barEntier, presse, patron, email, telHref, tel } from '../data.js';
+
+const producteurs = ['Fromage de Boninne', "Boucherie de l'Artisan à Spy", 'Kaas', 'Bière La Houppe', 'Gin Dada Chapel bio'];
+const dateFr = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+const verriereTexte = verriere.replace(/ à /, ' à ').replace(/, bar/, ' ; bar');
+const barTexte = barEntier.replace(/^bar entier/, 'Le bar entier se privatise');
+---
+<Base titre="Le lieu · Le Servais, Namur" description="Le Servais, bar-brasserie ouvert en 2025 au départ du téléphérique de Namur : produits locaux, terrasse, Verrière à privatiser pour les groupes." og="lieu" page="lieu">
+  <div class="wrap">
+    <header class="ouverture">
+      <div>
+        <h1>Bar et brasserie au pied du téléphérique</h1>
+        <p class="chapeau">Ouvert début mai 2025 rue des Fossés Fleuris{patron ? `, tenu par ${patron}` : ''}.</p>
+      </div>
+      <div class="lettree ouverture__plat">
+        <Arc id="arc-lieu" texte="Namur · Depuis 2025" />
+        <Assiette src={terrasse} alt="Terrasse du Servais devant la façade en pierre, clients attablés." largeur={772} position="50% 58%" class="ouverture__assiette" prioritaire sizes="(max-width: 767px) 70vw, 24rem" />
+      </div>
+    </header>
+  </div>
+
+  <section class="faits granito" aria-labelledby="titre-faits">
+    <div class="wrap faits__grille">
+      <div>
+        <h2 id="titre-faits">Les producteurs de la carte</h2>
+        <p>Les boulets et boulettes sont faits maison, porc et bœuf. Les croquettes à la Houppe se font avec la bière namuroise, et le Spycroc vient de Spy.</p>
+        <ul class="producteurs">{producteurs.map((p) => <li>{p}</li>)}</ul>
+      </div>
+      <Assiette revele src={dej} alt="Petit-déjeuner au Servais : café, jus d'orange et viennoiserie." largeur={540} position="55% 62%" sizes="(max-width: 767px) 80vw, 26rem" />
+    </div>
+  </section>
+
+  <section class="verriere nuit bord-haut" aria-labelledby="titre-verriere">
+    <div class="wrap">
+      <h2 id="titre-verriere">La Verrière, pour les grandes tablées</h2>
+      <p class="chapeau">{verriereTexte.charAt(0).toUpperCase() + verriereTexte.slice(1)}. {barTexte}.</p>
+      <ul class="formules" data-revele-liste>
+        {formulesGroupes.map((f) => (
+          <li><strong>{f.nom.replace(/^Formule /, '')}</strong><span class="prix">{f.prix.replace(/^à partir de /, 'dès ').replace(/\/pers\./, '')}</span><span>par personne, {f.description.charAt(0).toLowerCase() + f.description.slice(1)}</span></li>
+        ))}
+      </ul>
+      <p class="contact-liens"><a class="bouton" href={`mailto:${email}`}>Demander un devis</a><a class="lien-simple" href={telHref}>{tel}</a></p>
+    </div>
+  </section>
+
+  <section class="presse" aria-labelledby="titre-presse">
+    <div class="wrap">
+      <Filet />
+      <h2 id="titre-presse" style="margin-top:2.5rem">Dans la presse</h2>
+      <ol>
+        {presse.map((p) => (
+          <li><span class="media">{p.media}</span><span><a href={p.url} class="lien-externe" target="_blank" rel="noopener">{p.titre.split(' ').slice(0, -1).join(' ')} <span class="fin">{p.titre.split(' ').at(-1)}<span class="sr">(nouvel onglet)</span><Fleche externe /></span></a>{p.date && <span class="date">{dateFr(p.date)}</span>}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

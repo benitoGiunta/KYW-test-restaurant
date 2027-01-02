@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Niveau from '../components/Niveau.astro';
+import Reserver from '../components/Reserver.astro';
+import { nom, menus, rubriquesPlats, rubriquesBoissons, trouver } from '../data.js';
+import salade from '../assets/photos/09-salade-legumes-grilles.webp';
+import croquettes from '../assets/photos/01-plat-croquette-scampi.webp';
+import carpaccio from '../assets/photos/11-carpaccio.webp';
+import bruschette from '../assets/photos/10-bruschette-assiette.webp';
+import cocktail from '../assets/photos/07-cocktail-pain.webp';
+
+const ancre = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const signatures = [
+  { plat: trouver(/^Croquettes de scampi/), photo: croquettes, alt: 'Croquette de scampi en sauce crémeuse, roquette, vue de dessus', pos: '50% 45%' },
+  { plat: trouver(/^Carpaccio de bœuf$/), photo: carpaccio, alt: 'Carpaccio garni de roquette, verre de vin blanc et huile d’olive', pos: '50% 60%' },
+  { plat: trouver(/^Bruschetta$/), photo: bruschette, alt: 'Assiette de bruschette et légumes grillés', pos: '50% 55%' },
+].filter((s) => s.plat);
+---
+<Base titre="La carte" description={`La carte de ${nom} à Namur : pâtes fraîches maison, carpaccio, osso buco, menu Gourmet et vins des Pouilles, avec les prix.`} og="carte" page="carte">
+  <section class="ouverture ouverture--carte fond-bordeaux grain" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <h1 id="titre-carte" class="affiche affiche--page">La carte, huile par huile</h1>
+      <p class="chapeau">Pâtes fraîches maison, viandes, poissons et desserts, avec des huiles choisies plat par plat. La carte suit les saisons.</p>
+    </div>
+    <Arche src={salade} alt="Salade de légumes grillés et tomates, pain et vin rouge" max={960} sizes="(min-width: 900px) 38vw, 92vw" ratio="4 / 5" position="45% 50%" prioritaire class="ouverture__arche" />
+  </section>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul>
+      <li><a href="#menus">Menus</a></li>
+      {rubriquesPlats.map((r) => <li><a href={`#${ancre(r.titre)}`}>{r.titre}</a></li>)}
+      <li><a href="#boissons">Gins & vins</a></li>
+    </ul>
+  </nav>
+
+  <section id="menus" class="menus fond-papier" aria-labelledby="titre-menus">
+    <h2 id="titre-menus" class="titre enveloppe">Deux menus à prix fixe</h2>
+    <div class="menus__paire">
+      {menus.map((m) => (
+        <article class="menu-flacon">
+          <Etiquette titre={m.nom} prix={m.prix} surtitre={m.parPersonne ? 'par personne' : undefined} taille="l" />
+          <ul class="menu-flacon__services">
+            {m.services.map((s) => <li>{s.service && <strong>{s.service} · </strong>}{s.texte}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="signatures fond-papier" aria-labelledby="titre-signatures">
+    <h2 id="titre-signatures" class="titre enveloppe">En images</h2>
+    <ul class="signatures__liste" role="list">
+      {signatures.map((s) => (
+        <li class="signature">
+          <Arche src={s.photo} alt={s.alt} max={420} sizes="(min-width: 900px) 27vw, 80vw" ratio="1 / 1" position={s.pos} />
+          <h3 class="signature__nom">{s.plat.nom}</h3>
+          {s.plat.description && <p class="signature__desc">{s.plat.description}</p>}
+          <p class="signature__prix">{s.plat.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="etageres fond-papier">
+    {rubriquesPlats.map((r) => (
+      <section id={ancre(r.titre)} class="etagere" aria-labelledby={`t-${ancre(r.titre)}`}>
+        <h2 id={`t-${ancre(r.titre)}`} class="etagere__titre">{r.titre}</h2>
+        <ul class="plats" role="list">
+          {r.plats.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span>
+              {p.prix && <span class="plat__prix">{p.prix}</span>}
+              {p.description && <span class="plat__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <Niveau de="papier" vers="ocre" />
+  <section id="boissons" class="boissons fond-ocre" aria-labelledby="titre-boissons">
+    <div class="boissons__tete">
+      <h2 id="titre-boissons" class="titre">Gins d’Italie, vins des Pouilles et de Sicile</h2>
+      <Arche src={cocktail} alt="Cocktail rouge et petits pains sur une planche" max={380} sizes="(min-width: 900px) 22vw, 60vw" ratio="4 / 5" position="40% 55%" class="boissons__photo" />
+    </div>
+    <div class="boissons__rubriques">
+      {rubriquesBoissons.map((r) => (
+        <section class="etagere etagere--basse" aria-labelledby={`t-${ancre(r.titre)}`}>
+          <h3 id={`t-${ancre(r.titre)}`} class="etagere__titre">{r.titre}</h3>
+          <ul class="plats" role="list">
+            {r.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                {p.prix && <span class="plat__prix">{p.prix}</span>}
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <Niveau de="ocre" vers="bordeaux" />
+  <section class="appel fond-bordeaux grain" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte" class="titre">À table, midi ou soir</h2>
+    <p>Réservez votre table en ligne, midi ou soir.</p>
+    <Reserver />
+  </section>
+</Base>

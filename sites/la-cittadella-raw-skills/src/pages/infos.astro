@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Couvercle from '../components/Couvercle.astro';
+import Onglet from '../components/Onglet.astro';
+import Tranche from '../components/Tranche.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, adresse, adresseLigne, horaires, livraison, euro, codePromo, telHref, telLocal, reservationUrl, commandeUrl, reseaux } from '../lib/donnees.mjs';
+const destination = encodeURIComponent(`${adresseLigne}, Belgique`);
+const carteUrl = `https://www.openstreetmap.org/search?query=${destination}`;
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+const J = (j) => j.charAt(0).toUpperCase() + j.slice(1);
+---
+<Base titre={`Infos, horaires et livraison · ${nom}`} description={`${nom}, ${adresseLigne} : horaires, zones de livraison, téléphone et réservation de table.`} og="infos" page="infos">
+  <section class="ouverture ouverture--infos" aria-labelledby="titre-infos">
+    <div class="ouverture__texte">
+      <h1 id="titre-infos" class="ouverture__titre">Adresse, horaires et livraison</h1>
+      <p class="chapeau">À emporter, en livraison ou à table sur réservation.</p>
+      <div class="ouverture__actions">
+        <a class="bouton bouton--plein" href={itineraire} target="_blank" rel="noopener">Itinéraire<Fleche externe /></a>
+        <a class="lien-fleche" href={carteUrl} target="_blank" rel="noopener">Ouvrir le plan<Fleche externe /></a>
+      </div>
+    </div>
+    <Couvercle ton="creme" grand class="plan">
+      <address class="plan__adresse">
+        <span class="plan__rue">{adresse.rue}</span>
+        <span class="plan__numero">n°&nbsp;{adresse.numero}</span>
+        <span>{adresse.cp} {adresse.commune}</span>
+      </address>
+    </Couvercle>
+  </section>
+
+  <section class="horaires" aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires" class="titre-section">Fermé le mercredi, soir seulement le samedi</h2>
+    <table class="horaires__grille">
+      <caption class="sr">Horaires d'ouverture par jour et par service</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+      <tbody>
+        {horaires.map((j) => (
+          <tr class:list={{ 'est-ferme': j.ferme }}>
+            <th scope="row">{J(j.jour)}</th>
+            {j.ferme
+              ? <td colspan="2" class="horaires__ferme">Fermé</td>
+              : <><td class:list={{ 'horaires__vide': !j.midi }}>{j.midi || 'Pas de service'}</td><td>{j.soir || 'Pas de service'}</td></>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="horaires__note">D'autres publications de la pizzeria annoncent des heures différentes. Pour venir en début ou en fin de service, appelez le <a href="tel:+3281512704">081&nbsp;51&nbsp;27&nbsp;04</a>.</p>
+  </section>
+
+  <Tranche />
+
+  <section class="livraison" id="livraison" aria-labelledby="titre-livraison">
+    <Onglet texte="Livraison" />
+    <h2 id="titre-livraison" class="titre-section">Trois zones autour de la pizzeria</h2>
+    <ul class="livraison__zones">
+      {livraison.zones.map((z, i) => (
+        <Etiquette nom={`Zone ${i + 1}`} detail={`Commande minimum ${euro(z.minimum)}`} incline={[-1.5, 1, -1][i]}>
+          <span class="etiquette__prix">{z.frais === 0 ? 'Livraison offerte' : `Frais ${euro(z.frais)}`}</span>
+        </Etiquette>
+      ))}
+    </ul>
+    {codePromo && <p class="livraison__code">Code <strong>{codePromo}</strong> : 10 % de réduction sur la commande en ligne.</p>}
+    <a class="bouton bouton--plein" href={commandeUrl} target="_blank" rel="noopener">Commander en ligne<Fleche externe /></a>
+  </section>
+
+  <section class="appel appel--telephone" aria-labelledby="titre-appel-infos">
+    <h2 id="titre-appel-infos" class="appel__surtitre">Appeler la pizzeria</h2>
+    <a class="telephone-geant" href={telHref}>{telLocal}</a>
+    <div class="appel__actions">
+      <a class="bouton bouton--clair" href={reservationUrl} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+      {reseaux.facebook && <a class="lien-fleche lien-fleche--clair" href={reseaux.facebook} target="_blank" rel="noopener">Suivre sur Facebook<Fleche externe /></a>}
+    </div>
+  </section>
+</Base>

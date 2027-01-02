@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Tablier from '../components/Tablier.astro';
+import Fleche from '../components/Fleche.astro';
+import facade from '../assets/facade-nuit.webp';
+import { R, plat, groupe, espaces, telAffiche, telLien } from '../data';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nbPizzas = R.carte.find((c) => c.categorie === 'Pizzas')!.plats.length;
+const tiramisu = plat('douceurs-maison', 'Tiramisu fruits rouges');
+const sabayon = plat('douceurs-maison', 'Sabayon minute');
+const saltimbocca = plat('escalopes-de-veau-non-panees', 'Saltimbocca à la romana');
+const piccata = plat('escalopes-de-veau-non-panees', 'Piccata lombarda');
+const spritz = plat('cocktails-signatures', 'Spritz Ponti');
+const lignes = [
+  { quoi: `${nbPizzas} pizzas`, detail: `de la Margherita (${plat('pizzas', 'Margherita').prix}) à la Maison, garnie de scampis et de roquette` },
+  { quoi: 'Les pâtes au choix', detail: 'spaghetti, penne ou tagliatelle pour chaque sauce' },
+  { quoi: 'Le veau en escalope', detail: `panée, en ${piccata.nom.toLowerCase()} ou en ${saltimbocca.nom.toLowerCase()}` },
+  { quoi: 'Les desserts faits maison', detail: `${tiramisu.nom.toLowerCase()}, mousse au chocolat, ${sabayon.nom.toLowerCase()} ${sabayon.description?.toLowerCase().replace(/\.$/, '').split('.')[0]}` },
+  { quoi: 'Le bar', detail: `cocktails signatures comme le ${spritz.nom}, classiques, sans alcool et digestifs` },
+];
+const groupeTexte = groupe.description.split(';')[0].replace(/\s*:\s*/, ' : ').trim().replace(/'/g, '’');
+---
+<Base title="La maison · Le Ponti 2, Jambes" description="Le Ponti 2, restaurant italien familial à Jambes : pizzas, pâtes, escalopes de veau, desserts maison, et cinq espaces pour les repas de groupe." page="maison" piedDe="creme">
+  <section class="ouverture-maison" aria-labelledby="titre">
+    <div class="enveloppe ouverture-maison__grille">
+      <Arche src={facade} alt="La façade du Ponti 2 de nuit, enseigne lumineuse « Le Ponti 2 » et potence « Restaurant »" ratio="3 / 4" focal="50% 28%" sizes="(min-width: 64rem) 34vw, 88vw" widths={[480, 720, 960, 1280]} prioritaire class="ouverture-maison__photo" />
+      <div class="ouverture-maison__texte">
+        <h1 id="titre" class="h1-page">Une maison italienne à Jambes</h1>
+        <p class="ouverture-maison__chapo">{R.baseline} Au {R.adresse.numero} de l’avenue Jean Materne, on sert des pizzas, des pâtes et des escalopes de veau.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="savoir" aria-labelledby="t-savoir">
+    <Tablier de="nuit" />
+    <div class="enveloppe">
+      <h2 id="t-savoir" class="titre-section">À la carte</h2>
+      <ul class="savoir__liste">
+        {lignes.map((l) => <li><span class="savoir__quoi">{l.quoi}</span><span class="savoir__detail">{l.detail}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="espaces" aria-labelledby="t-espaces">
+    <Tablier de="creme" />
+    <div class="enveloppe">
+      <h2 id="t-espaces" class="titre-section">Cinq espaces pour les tablées</h2>
+      <ol class="pont-espaces">
+        {espaces.map((e, i) => <li data-reveal style={`--i:${i}`}><span>{e}</span></li>)}
+      </ol>
+      <div class="pont-espaces__tablier" aria-hidden="true"></div>
+      <p class="espaces__texte">{groupeTexte}.</p>
+      <p class="espaces__texte">Appelez-nous au <a href={telLien}>{telAffiche}</a> pour organiser votre repas.</p>
+    </div>
+  </section>
+
+  <section class="appel appel--creme" aria-labelledby="t-appel">
+    <Tablier de="bordeaux" />
+    <div class="enveloppe appel__grille">
+      <h2 id="t-appel" class="titre-section">Anniversaire ou fête de famille</h2>
+      <a class="bouton bouton--plein" href={`${b}infos/#contact`}>Téléphone et réservation<Fleche /></a>
+    </div>
+  </section>
+</Base>

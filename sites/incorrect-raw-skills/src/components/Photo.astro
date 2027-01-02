@@ -1,0 +1,40 @@
+---
+// Photo du dossier (R5, R22) : srcset jusqu'à la largeur native, ratio et object-position explicites.
+// Composant « jambe » (R1) : coupe diagonale d'un coin, dans le sens de la jambe du Я.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import p01 from '../assets/photos/01-salle-cuisine-ouverte.jpg';
+import p02 from '../assets/photos/02-pizza-four-gants.jpg';
+import p03 from '../assets/photos/03-table-pizza-verte-bieres.jpg';
+import p08 from '../assets/photos/08-polaroid-petrissage.png';
+import p09 from '../assets/photos/09-polaroid-alex-estelle.png';
+import p10 from '../assets/photos/10-polaroid-table-assiettes.png';
+import p11 from '../assets/photos/11-facade-terrasse.jpg';
+import p12 from '../assets/photos/12-mains-paton.jpg';
+import p13 from '../assets/photos/13-pizza-dressage.jpg';
+import p14 from '../assets/photos/14-chef-petrissage.jpg';
+import p15 from '../assets/photos/15-illustration-porteurs.png';
+import p16 from '../assets/photos/16-illustration-soucoupe.png';
+const photos: Record<string, ImageMetadata> = { p01, p02, p03, p08, p09, p10, p11, p12, p13, p14, p15, p16 };
+interface Props { photo: string; alt: string; ratio?: string; position?: string; sizes: string; prioritaire?: boolean; jambe?: boolean; class?: string }
+const { photo, alt, ratio, position = '50% 50%', sizes, prioritaire = false, jambe = false, class: classe } = Astro.props;
+const img = photos[photo];
+if (!img) throw new Error('Photo absente : ' + photo);
+const dims = (img as ImageMetadata & { clone?: ImageMetadata }).clone ?? img;
+const widths = [400, 640, 960, 1280].filter((w) => w < dims.width);
+widths.push(dims.width);
+const style = [ratio ? `aspect-ratio:${ratio}` : '', `object-position:${position}`].filter(Boolean).join(';');
+---
+<Image
+  src={img}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  format="webp"
+  quality={74}
+  loading={prioritaire ? 'eager' : 'lazy'}
+  fetchpriority={prioritaire ? 'high' : 'auto'}
+  class:list={['photo', { 'photo--jambe': jambe, 'photo--cadre': ratio }, classe]}
+  style={style}
+  data-revele={jambe && !prioritaire ? '' : undefined}
+/>

@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Tablier from '../components/Tablier.astro';
+import Fleche from '../components/Fleche.astro';
+import pates from '../assets/pates.webp';
+import pizza from '../assets/pizza.webp';
+import escalope from '../assets/escalope.webp';
+import { R, reserver, horairesLigne, plat, menu3, rue, piles } from '../data';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const maison = plat('pizzas', 'Maison');
+const tagliatelles = plat('pates', 'Tagliatelles crevettes d’Argentine');
+const lePonti = plat('escalopes-de-veau-panees', 'Le Ponti');
+const margherita = plat('pizzas', 'Margherita');
+const travees = [
+  { n: 'I', famille: 'Pâtes', detail: 'spaghetti, penne ou tagliatelle au choix', p: tagliatelles },
+  { n: 'II', famille: 'Pizzas', detail: 'vingt pizzas, de la Margherita à la Maison', p: maison },
+  { n: 'III', famille: 'Escalopes de veau', detail: 'panées, piccata ou saltimbocca', p: lePonti },
+];
+---
+<Base title="Le Ponti 2 · restaurant italien et pizzeria à Jambes" description="Pizzas, pâtes et escalopes de veau au Ponti 2, avenue Jean Materne à Jambes. Du mardi au dimanche, midi et soir. Réservation en ligne." page="accueil" piedDe="bordeaux">
+  <section class="scene" aria-labelledby="titre">
+    <div class="scene__pont">
+      <div class="scene__arche scene__arche--titre">
+        <p class="surtitre">Ristorante italiano</p>
+        <ul class="scene__familles"><li>Pizzas</li><li>Pâtes</li><li>Escalopes de veau</li></ul>
+      </div>
+      <Arche src={pates} alt="Assiettes de pâtes à la tomate, au pesto et aux scampis sur une table, avec verres et bouteille de vin" ratio="4 / 5" focal="38% 62%" sizes="(min-width: 64rem) 55vw, 110vw" widths={[480, 640, 960, 1280]} prioritaire class="scene__photo" />
+      <div class="scene__arche scene__arche--cta">
+        <p class="scene__phrase">{R.baseline}</p>
+        <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+        <a class="lien" href={`${b}carte/`}>Voir la carte<Fleche /></a>
+      </div>
+    </div>
+    <h1 id="titre" class="scene__h1">Le Ponti 2<span>restaurant italien à Jambes</span></h1>
+    <svg class="scene__tablier" viewBox="0 0 1320 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H1320M0 20H1320" /></svg>
+  </section>
+
+  <section class="travees" aria-labelledby="t-travees">
+    <Tablier de="creme" />
+    <div class="enveloppe">
+      <h2 id="t-travees" class="titre-section">Pâtes, pizzas, escalopes</h2>
+      <ol class="travees__liste">
+        {travees.map((t, i) => (
+          <li class="travee" data-reveal style={`--i:${i}`}>
+            <span class="travee__n" aria-hidden="true">{t.n}</span>
+            <h3 class="travee__famille">{t.famille}</h3>
+            <p class="travee__detail">{t.detail}</p>
+            <p class="travee__plat"><span class="travee__nom">{t.p.nom}</span><span class="travee__desc">{t.p.description}</span><span class="prix">{t.p.prix}</span></p>
+          </li>
+        ))}
+      </ol>
+      <p class="travees__suite">La Margherita est à {margherita.prix}. <a class="lien lien--clair" href={`${b}carte/`}>Toute la carte<Fleche /></a></p>
+    </div>
+  </section>
+
+  <section class="menu3" aria-labelledby="t-menu3">
+    <Tablier de="bordeaux" />
+    <div class="enveloppe">
+      <h2 id="t-menu3" class="titre-section">{menu3.nom}</h2>
+      <p class="cle cle--grande"><span class="sr">Prix : </span>{menu3.prix}</p>
+      <ol class="menu3__piles">
+        {piles.map((p, i) => (<li data-reveal style={`--i:${i}`}><h3>{p.titre}</h3><p>{p.texte}</p></li>))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="duo" aria-labelledby="t-duo">
+    <div class="enveloppe duo__grille">
+      <Arche src={pizza} alt="Pizza garnie de roquette et de copeaux de parmesan sur une assiette blanche" ratio="1 / 1" focal="55% 45%" sizes="(min-width: 64rem) 40vw, 80vw" widths={[400, 640, 900]} class="duo__a" />
+      <div class="duo__texte">
+        <h2 id="t-duo" class="titre-section">Au four et à la poêle</h2>
+        <p>La pizza Maison ({maison.description.replace(/\.$/, '')}) est à {maison.prix}. L’escalope Le Ponti, gratinée, est à {lePonti.prix}.</p>
+      </div>
+      <Arche src={escalope} alt="Escalope de veau gratinée sur une assiette turquoise, d’autres assiettes en préparation derrière" ratio="4 / 5" focal="62% 60%" sizes="(min-width: 64rem) 40vw, 80vw" widths={[400, 640, 900]} class="duo__b" />
+    </div>
+  </section>
+
+  <section class="appel appel--bordeaux" aria-labelledby="t-appel">
+    <Tablier de="creme" />
+    <div class="enveloppe appel__grille">
+      <h2 id="t-appel" class="titre-section">Réserver une table {rue.replace('Avenue du Bourgmestre ', 'avenue ')}</h2>
+      <p>Réservation en ligne ou par téléphone, midi et soir.</p>
+      <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver en ligne<Fleche externe /></a>
+    </div>
+  </section>
+</Base>

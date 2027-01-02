@@ -78,7 +78,7 @@ Trois fonds (lin, aubergine, brique), un accent. Matière : grain de lin en fond
 | Accents (`Accents.astro`) | n traits obliques corail ; repère (3), puce (1), compteur de Moments (2 à 7) | toutes (surtitre, pied, carte, horaires) |
 | Fenêtre-accent (`Photo.astro`, forme `fenetre`) | photo en parallélogramme à la pente des accents, sens direct ou inverse | toutes |
 | Bord oblique (`.bord-oblique`) | changement de section coupé à la même pente | toutes (pied compris) |
-| Titre accentué (`.e-accent`) | trois accents posés sur un mot du h1 / sur le E géant | accueil, 404 |
+| Titre accentué | trois accents posés sur le E géant (jamais sur un mot du h1 : collision avec la ligne du dessus, REVUE-1 F1-1) | accueil, 404 |
 | Compteur de Moments | un accent par temps du repas, devant chaque formule | accueil, carte |
 
 ## Photo (design-imagery-photography, R5 à R7)
@@ -129,7 +129,7 @@ R7 sans objet : photos de plats et du lieu disponibles.
 ## Outils raw-skills
 Retenus (5) :
 - O3 Photo pleine largeur à mi-accueil : 12-dressage est spectaculaire et assez large (1 333 px), légendée d'un avis réel.
-- O4 Bandeau de chiffres réels (la ferme) : 8 tables, ~45 variétés, ~100 ha, ~40 personnes, tous dans donnees.json.
+- O4 Ordres de grandeur réels (la ferme) en texte, sans bandeau de grands nombres (REVUE-1 F2-8).
 - O7 Plats signatures en affiche, sous forme de formules : aucun plat nommé, mais les Moments sont l'offre réelle.
 - O8 Horaires en image, sans statut : grille jours × services ; pas de statut calculé (fermetures et jours fériés inconnus, R14).
 - O10 Page intérieure en côte à côte : la ferme, avec 15-service sous la charpente.
@@ -141,3 +141,7 @@ Retenus (5) :
 - O9 : le contraste d'échelle est déjà porté par le E géant ; un second effet extrême ferait doublon.
 - O11 : un seul espace réellement photographié (la salle sous le fenil).
 - O12 : carte courte (14 lignes), pas d'index.
+
+## Révision 1
+- Accueil dès 900 px : colonne de titre à la largeur de « gastronomique », photo à droite jusqu’au bord (le h1 garde 92 px à 1440).
+- En-tête mobile : une seule rangée.

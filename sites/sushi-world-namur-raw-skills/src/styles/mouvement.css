@@ -1,0 +1,104 @@
+/* Mouvement signé (R10), phase 2. Concept : des assiettes posées sur une table rose, au soleil.
+   Courbes (emil-design-eng) : --sortie pour les entrées, --glisse pour ce qui se déplace à l'écran.
+   Tout passe sous html.motion (posé avant le premier rendu si prefers-reduced-motion: no-preference).
+   Sans JS ni animation, chaque élément est à sa place finale. Aucune boucle infinie. */
+:root {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --glisse: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Soleil : 1 = lumière de repos (ombre 14 px 18 px vers le bas à droite). Piloté par le pointeur ou le défilement. */
+  --lx: 1; --ly: 1;
+}
+
+/* Ombres dures reliées au soleil (interaction signature) */
+.assiette { box-shadow: calc(var(--lx) * 14px) calc(var(--ly) * 18px) 0 var(--rose-profond); }
+.fond-rose .assiette, .fond-soja .assiette { box-shadow: calc(var(--lx) * 12px) calc(var(--ly) * 16px) 0 rgb(31 21 18 / .85); }
+.plateau__galet { box-shadow: calc(var(--lx) * 14px) calc(var(--ly) * 18px) 0 var(--rose-profond); }
+.coupelle { box-shadow: calc(var(--lx) * 6px) calc(var(--ly) * 8px) 0 var(--rose-profond); }
+.coupelle--xl { box-shadow: calc(var(--lx) * 16px) calc(var(--ly) * 20px) 0 var(--soja); }
+.motion .assiette, .motion .plateau__galet, .motion .coupelle { transition: box-shadow 380ms var(--sortie), transform 260ms var(--sortie), border-radius 260ms var(--sortie); }
+
+/* 1. Séquence d'entrée : l'assiette de tête se pose sur la table (transform seul : le héros reste peint, LCP intact),
+   puis les assiettes secondaires, puis la coupelle ; l'ombre du titre se pose en dernier. */
+@keyframes posee { from { transform: translate(-10px, -14px) scale(1.035) rotate(-2deg); } }
+@keyframes posee-secondaire { from { opacity: 0; transform: translate(-8px, -20px) rotate(-7deg) scale(.96); } }
+@keyframes coupelle-entre { from { opacity: 0; transform: scale(.9) rotate(-20deg); } }
+@keyframes ombre-titre { from { text-shadow: 0 0 0 var(--rose-profond); } }
+.motion .vt-tete { animation: posee 700ms var(--sortie) both; }
+.motion .scene__moyenne { animation: posee-secondaire 600ms var(--sortie) 120ms both; }
+.motion .scene__petite { animation: posee-secondaire 520ms var(--sortie) 210ms both; }
+.motion .scene__coupelle { animation: coupelle-entre 420ms var(--sortie) 380ms both; }
+.motion .scene__titre span { animation: ombre-titre 520ms var(--sortie) 300ms both; }
+
+/* 2. Révélation au défilement liée à l'objet : chaque assiette, galet ou coupelle « descend » sur la table
+   à son entrée dans l'écran. Pas d'opacité : le contenu reste lisible même si l'animation ne joue pas.
+   Seule la clé « from » est écrite : l'état final reste l'ombre vivante du soleil. */
+@keyframes se-pose { from { transform: translate(-12px, -18px) rotate(-4deg); } }
+@supports (animation-timeline: view()) {
+  .motion main .assiette:not(.vt-tete):not(.scene__moyenne):not(.scene__petite),
+  .motion .plateau__galet, .motion .valeurs .coupelle, .motion .service__assiette, .motion .pied__assiette {
+    animation: se-pose linear both; animation-timeline: view(); animation-range: entry 0% cover 32%;
+  }
+  .motion .plateau:nth-child(2) .plateau__galet { animation-range: entry 8% cover 36%; }
+  .motion .plateau:nth-child(3) .plateau__galet { animation-range: entry 14% cover 40%; }
+  .motion .plateau:nth-child(4) .plateau__galet { animation-range: entry 18% cover 43%; }
+}
+
+/* 3. Interaction signature : survolée, une assiette se soulève de la table (l'ombre s'allonge, le galet tourne). */
+@media (hover: hover) and (pointer: fine) {
+  .motion main .assiette:hover, .motion .plateau:hover .plateau__galet {
+    transform: translate(-5px, -7px) rotate(-2deg);
+    box-shadow: calc(var(--lx) * 22px) calc(var(--ly) * 28px) 0 var(--rose-profond);
+  }
+  .motion .fond-rose .assiette:hover, .motion .fond-soja .assiette:hover { box-shadow: calc(var(--lx) * 20px) calc(var(--ly) * 26px) 0 rgb(31 21 18 / .85); }
+  .motion .plateau:hover .coupelle { transform: rotate(-14deg); }
+}
+
+/* 4. Transition de page avec élément partagé : l'assiette de tête glisse d'une page à l'autre (560 ms).
+   La page sort en 180 ms puis la nouvelle entre : jamais deux textes superposés. L'en-tête ne bouge pas. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.entete { view-transition-name: entete; }
+.vt-tete { view-transition-name: assiette-tete; }
+::view-transition-group(assiette-tete) { animation-duration: 560ms; animation-timing-function: var(--glisse); }
+::view-transition-old(assiette-tete) { animation: vt-sort 260ms var(--sortie) both; }
+::view-transition-new(assiette-tete) { animation: vt-entre 380ms var(--sortie) 120ms both; }
+::view-transition-old(root) { animation: vt-sort 180ms var(--sortie) both; }
+::view-transition-new(root) { animation: vt-entre 300ms var(--sortie) 160ms both; }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+
+/* 5. Survols : au moins deux propriétés, dont une de forme, sur tous les liens */
+a .fleche { transition: transform 200ms var(--sortie); }
+a:hover .fleche { transform: translate(2px, -2px); }
+.entete__logo { transition: transform 200ms var(--sortie), opacity 200ms ease; }
+.entete__logo:hover { transform: rotate(-2deg) translateY(-1px); opacity: .88; }
+.entete__logo .entete__lieu { transition: color 200ms ease; }
+.entete__logo:hover .entete__lieu { color: var(--email); }
+.lien { transition: color 200ms ease, text-underline-offset 200ms var(--sortie); }
+.lien:hover { text-underline-offset: .32em; }
+.nav-mobile a { transition: border-radius 200ms var(--sortie), background-color 200ms ease, color 200ms ease; }
+.nav-mobile a:hover { border-radius: var(--galet-b); background: var(--rose-profond); color: var(--blanc); }
+.presse a:hover { color: var(--rose-profond); }
+.grand-tel a .coupelle { transition: border-radius 300ms var(--sortie), transform 300ms var(--sortie), box-shadow 380ms var(--sortie); }
+.grand-tel a:hover .coupelle { transform: rotate(-4deg); }
+.bouton { transition: transform 200ms var(--sortie), box-shadow 200ms var(--sortie), border-radius 200ms var(--sortie); }
+.bouton:active, .entete__cta:active { transform: scale(.97); }
+.famille summary { transition: color 200ms ease; }
+.famille summary:hover { color: var(--rose-profond); }
+.specialites__liste a::after { transition: border-radius 200ms var(--sortie), background-color 200ms ease; }
+.specialites__liste a:hover::after { border-radius: var(--galet-c); background: var(--rose); }
+
+.entete nav a[aria-current]:hover { transform: translateY(-4px); color: var(--rose); }
+
+/* Filtre de la carte (amélioration JS, R11) */
+.filtre { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.5rem; }
+.filtre label { font: 700 var(--t-min)/1.2 var(--affiche); }
+.filtre input { flex: 1 1 14rem; min-height: 3rem; padding: .6rem 1.2rem; border: 4px solid var(--soja); border-radius: 999px; background: var(--blanc); color: var(--soja); font: 400 1.125rem/1.2 var(--lecture); transition: border-radius 200ms var(--sortie), box-shadow 200ms var(--sortie); }
+.filtre input:focus { border-radius: var(--galet-a); box-shadow: 6px 8px 0 var(--rose-profond); }
+.filtre output { font-size: var(--t-min); min-width: 9rem; }
+.famille[hidden], .plat[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lx: 1; --ly: 1; }
+}

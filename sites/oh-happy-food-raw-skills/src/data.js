@@ -32,7 +32,7 @@ export const formules = [
     compris: ['L\'animation', 'Les ingrédients', 'Les boissons'], photo: '15',
   },
   {
-    id: 'teambuilding', nom: 'Teambuilding culinaire', prix: '75 € HTVA', prixDetail: 'par personne, à partir de',
+    id: 'teambuilding', nom: 'Teambuilding culinaire', prix: '75 € HTVA', prixAvant: 'à partir de', prixDetail: 'par personne',
     extra: 'Dès 8 personnes', texte: 'Un atelier cuisine en équipe, sur place ou chez le client.',
     photo: '16',
   },

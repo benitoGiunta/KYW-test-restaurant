@@ -1,0 +1,116 @@
+---
+import KywFooter from '@kyw/footer';
+import d from '../../../../data/restaurants/huile-sur-le-feu/donnees.json';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/mouvement.css';
+import { nom, adresse, telephone, email, geo, reservation, reseaux, horaires } from '../data.js';
+
+interface Props { titre: string; description: string; og: string; page?: string }
+const { titre, description, og, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const titreComplet = page === 'accueil' ? `${nom}, restaurant méditerranéen à Namur` : `${titre} · ${nom}`;
+
+const jourSchema = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  servesCuisine: ['Méditerranéenne', 'Italienne'],
+  address: { '@type': 'PostalAddress', streetAddress: adresse.ligne, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  telephone, email,
+  acceptsReservations: reservation,
+  sameAs: reseaux.map((r) => r.url),
+  openingHoursSpecification: [],
+  url: new URL(base, Astro.site).href,
+};
+jsonld.openingHoursSpecification = Object.entries(d.horaires).flatMap(([j, v]) => v === 'fermé' ? [] : v.split(',').map((s) => {
+  const [o, c] = s.trim().split('-');
+  return { '@type': 'OpeningHoursSpecification', dayOfWeek: jourSchema[j], opens: o, closes: c };
+}));
+const fontes = `@font-face{font-family:'Marcellus';src:url('${base}fonts/marcellus-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Nunito Sans';src:url('${base}fonts/nunito-sans.woff2') format('woff2');font-weight:200 1000;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta name="theme-color" content="#3f1420" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image:alt" content={`${nom} : ${titre}`} />
+  <link rel="preload" href={`${base}fonts/marcellus-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/nunito-sans.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontes}></style>
+  <script is:inline>
+    (function () {
+      var h = document.documentElement;
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('motion');
+      window.addEventListener('pagereveal', function (e) { if (e.viewTransition) h.classList.add('vt'); });
+    })();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <Entete page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+  <script>
+    const h = document.documentElement;
+    if (h.classList.contains('motion')) {
+      const cibles = document.querySelectorAll('.niveau, .etagere, .chaine, .rangee__flacons');
+      document.querySelectorAll('.flacon').forEach((f, i) => f.style.setProperty('--i', String(i)));
+      const io = new IntersectionObserver((entrees) => {
+        for (const e of entrees) if (e.isIntersecting) {
+          const t = e.target;
+          t.classList.add('est-vu');
+          t.querySelectorAll(':scope > .flacon, :scope > .chaine__maillon').forEach((x) => x.classList.add('est-vu'));
+          io.unobserve(t);
+        }
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.2 });
+      cibles.forEach((c) => io.observe(c));
+      const balancer = (el, x) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--sens', x < r.left + r.width / 2 ? '1' : '-1');
+        el.classList.remove('se-balance');
+        void el.offsetWidth;
+        el.classList.add('se-balance');
+      };
+      document.querySelectorAll('.etiquette--nouee').forEach((el) => {
+        el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') balancer(el, e.clientX); });
+        el.addEventListener('pointerdown', (e) => balancer(el, e.clientX));
+        el.addEventListener('animationend', (e) => { if (e.animationName === 'balance') el.classList.remove('se-balance'); });
+      });
+    }
+    const entete = document.querySelector('.entete');
+    const repere = document.createElement('div');
+    repere.setAttribute('aria-hidden', 'true');
+    repere.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none';
+    document.body.prepend(repere);
+    new IntersectionObserver(([e]) => entete?.classList.toggle('est-defile', !e.isIntersecting)).observe(repere);
+  </script>
+</body>
+</html>

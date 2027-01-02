@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Arc from '../../components/Arc.astro';
+import Traits from '../../components/Traits.astro';
+import Reserver from '../../components/Reserver.astro';
+import ardoiseLogo from '../../assets/photos/08-ardoise-logo.jpg';
+import salade from '../../assets/photos/15-salade-chevre-service.jpg';
+import saumon from '../../assets/photos/12-plat-saumon-fume.jpg';
+import { carte, menus } from '../../data';
+const vedette = carte[0];
+const reste = carte.slice(1);
+// Signatures avec photo (niveau 2, R11) : seuls les plats que la photo montre (photos/index.json).
+const photos: Record<string, { src: any; alt: string; pos: string }> = {
+  'Saumon fumé': { src: saumon, alt: 'Saumon fumé, mascarpone et gressin', pos: '50% 50%' },
+  'Salade au chèvre chaud': { src: salade, alt: 'Salade au chèvre chaud servie à l’assiette', pos: '50% 60%' },
+};
+const semaine = menus.find((m) => m.nom.startsWith('Menu de la semaine'))!;
+const enfant = menus.find((m) => m.nom === 'Menu enfant')!;
+---
+<Base titre="La carte · Li Micougni, Namur" description="La carte de saison de Li Micougni : ardoises à partager, entrées, plats, pâtes, salades, grillades au charbon de bois et desserts, avec les prix." og="carte" page="carte">
+  <section class="carte-tete creme">
+    <div class="wrap carte-tete__grille">
+      <div>
+        <h1 class="h1 h1--page">La carte de saison</h1>
+        <p class="chapeau">Produits locaux et fait maison. Tout se partage, à commencer par les ardoises.</p>
+      </div>
+      <div class="carte-tete__objet">
+        <Arc class="carte-tete__arc" />
+        <Photo src={ardoiseLogo} alt="Ardoise de service gravée au logo Li Micougni" ratio="3 / 2" pos="50% 50%" prioritaire
+          sizes="(max-width: 767px) 92vw, 44vw" />
+      </div>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Rubriques de la carte">
+    <ul class="index__liste" tabindex="0">
+      {carte.map((r) => <li><a href={`#${r.id}`}><Traits class="index__marque" />{r.court}</a></li>)}
+      <li><a href="#menus"><Traits class="index__marque" />Menus</a></li>
+    </ul>
+  </nav>
+
+  <section id={vedette.id} class="vedette ardoise arches" aria-labelledby="t-vedette">
+    <div class="wrap">
+      <header class="tete tete--gravee">
+        <Traits />
+        <h2 id="t-vedette" class="h2">{vedette.titre}</h2>
+        <p class="pour">Pour 2 personnes</p>
+      </header>
+      <ol class="vedette__grille">
+        {vedette.plats.map((p) => (
+          <li class="vedette__plat">
+            <h3 class="h3">{p.nom}</h3>
+            <p class="vedette__prix">{p.prix}</p>
+            <p class="vedette__desc">{p.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <div class="creme">
+    <div class="wrap rubriques">
+      {reste.map((r) => (
+        <section id={r.id} class="rubrique" aria-labelledby={`t-${r.id}`}>
+          <header class="rubrique__tete">
+            <h2 id={`t-${r.id}`} class="h3 rubrique__titre">{r.titre}</h2>
+            {r.note && <p class="rubrique__note">{r.note}</p>}
+          </header>
+          <ul class="lignes">
+            {r.plats.map((p) => (
+              <li class:list={['ligne', 'ligne--carte', photos[p.nom] && 'ligne--signature']}>
+                {photos[p.nom] && <Photo class="ligne__photo" src={photos[p.nom].src} alt={photos[p.nom].alt} ratio="3 / 2" pos={photos[p.nom].pos} sizes="(max-width: 767px) 92vw, 40vw" />}
+                <span class="ligne__nom">{p.nom}</span>
+                {p.prix && <><Traits class="ligne__conduite" /><span class="ligne__prix">{p.prix}</span></>}
+                {p.description && <span class="ligne__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section id="menus" class="rubrique rubrique--menus" aria-labelledby="t-menus">
+        <header class="rubrique__tete"><h2 id="t-menus" class="h3 rubrique__titre">Menus</h2></header>
+        <div class="menus">
+          <div class="ardoise menus__ardoise">
+            <h3 class="h3">{semaine.nom}</h3>
+            <p>Des suggestions hors carte, en entrée et plat, plat et dessert ou trois services.</p>
+            <p class="vedette__prix">Prix sur place</p>
+          </div>
+          <div class="ardoise menus__ardoise">
+            <h3 class="h3">{enfant.nom}</h3>
+            <p>Croquette fromage et boulette sauce tomate, ou boulette sauce tomate et une boule de glace au choix.</p>
+            <p class="vedette__prix">{enfant.prix}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="appel appel--brique brique" aria-labelledby="t-appel">
+    <div class="wrap appel__ligne">
+      <h2 id="t-appel" class="h2">Les ardoises sont pour deux</h2>
+      <Reserver />
+    </div>
+  </section>
+</Base>

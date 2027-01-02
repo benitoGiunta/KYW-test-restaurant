@@ -1,0 +1,20 @@
+---
+// HTML neutre (toujours vrai) ; l'état du jour est calculé chez le visiteur, jamais figé au build.
+import { horairesLigne } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<p class="etat etat--ouvert" data-etat>
+  <span class="etat__phrase">{horairesLigne}.</span>
+  <span class="etat__reprise">Hors <a class="lien" href={`${base}infos/#fermetures`}>fermetures annuelles</a>.</span>
+</p>
+<script>
+  import { etat, aujourdhui } from '../data/site';
+  const e = etat(aujourdhui());
+  if (e.ferme) {
+    document.querySelectorAll('[data-etat]').forEach((p) => {
+      p.classList.replace('etat--ouvert', 'etat--ferme');
+      p.querySelector('.etat__phrase')!.textContent = e.phrase;
+      p.querySelector('.etat__reprise')!.textContent = e.reprise ?? '';
+    });
+  }
+</script>
