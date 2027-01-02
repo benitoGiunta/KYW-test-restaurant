@@ -35,12 +35,12 @@ autres variantes n'ont pas de dist non plus : il n'aurait pas dû entrer dans la
 
   - Reprises de correction (environnement, voir plus bas) : les-potes-au-feu (4 sessions), brasserie-du-quai,
     chez-guillaume, incorrect (2 chacune).
-  - Pilotage : session mère cumulée, moins 112,32 $ à la fin de raw-skills-2 = **PILOTAGE** (comprend les réponses au
+  - Pilotage : session mère cumulée, moins 112,32 $ à la fin de raw-skills-2 = **≈ 116 $** (228,70 $ à 04:40 le 02/01) (comprend les réponses au
     porteur et la fin de raw-skills-1/2 après le 01/01 15:47).
-  - **Total ≈ TOTAL**, soit 13,5 $ par restaurant hors pilotage, PARRESTO avec.
+  - **Total ≈ 682 $**, soit 13,5 $ par restaurant hors pilotage, 16,2 $ avec.
 - Utilisation hebdomadaire : ≈ 0,04 → 0,39 (+0,35 pour 42 restaurants et la fin de raw-skills-2, ≈ 0,8 % par
   restaurant).
-- Stockage : 46 publications et PURGES purges journalisées ; fin : 1 déploiement conservé (lunch-garden).
+- Stockage : 46 publications et 39 purges journalisées ; fin : 1 déploiement conservé (lunch-garden).
 
 ## Interventions de la session mère (17, détail dans `interventions.json`)
 
