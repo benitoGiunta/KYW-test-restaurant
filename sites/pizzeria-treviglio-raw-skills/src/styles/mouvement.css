@@ -1,0 +1,101 @@
+/* Pizzeria Treviglio — mouvement signé (R10), phase 2.
+   Emil Kowalski : transform / opacity / clip-path seulement, ease-out fort à l'entrée, ease-in-out pour ce qui se déplace
+   à l'écran, aucune boucle, tout coupé sous prefers-reduced-motion (le repos = l'état final, contenu visible sans JS). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+@property --lx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --ly { syntax: '<percentage>'; inherits: true; initial-value: 88%; }
+
+/* ---------- Lueur au creux des voûtes de tête (matière au repos, signature au pointeur) ---------- */
+.scene .voute picture, .ouverture .voute picture, .page404 .voute picture { display: block; position: relative; overflow: clip; border-radius: var(--r); }
+.scene .voute picture::after, .ouverture .voute picture::after, .page404 .voute picture::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(38% 46% at var(--lx) var(--ly), rgba(233,162,91,.42), rgba(233,162,91,.12) 55%, transparent 75%);
+}
+
+/* ---------- Élément partagé de la transition de page : la voûte de tête ---------- */
+.scene .voute, .ouverture .voute, .page404 .voute { view-transition-name: voute-tete; }
+.scene h1, .ouverture h1, .page404 h1 { view-transition-name: titre-tete; }
+/* en mobile, la barre de pages est fixe DANS l'en-tête : un nom de transition en ferait son bloc conteneur */
+@media (min-width: 761px) { .entete { view-transition-name: entete; } }
+
+/* ---------- États : pression, survols complémentaires, carte repliable ---------- */
+.bouton { transition: border-radius .2s var(--ease-out), background-color .2s ease, transform .16s var(--ease-out), box-shadow .2s ease; }
+.bouton:active { transform: scale(0.97); }
+.bouton-entete { background: transparent; color: var(--brique); box-shadow: inset 0 0 0 2px var(--brique); }
+.bouton-entete:hover { background: var(--brique); color: var(--creme); }
+.entete-logo { display: block; border-radius: 6px; }
+.entete-logo img { transition: transform .25s var(--ease-out), filter .25s ease; }
+.entete-logo:hover img { transform: rotate(-2deg) scale(1.04); filter: saturate(1.2); }
+.famille summary h2 { transition: transform .25s var(--ease-out), color .2s ease; }
+.famille summary:hover h2 { transform: translateX(6px); color: var(--brique); }
+.famille summary .ouvrir { transition: text-underline-offset .2s ease, color .2s ease; }
+.famille summary:hover .ouvrir { text-underline-offset: 7px; color: var(--brique-fonce); }
+.famille summary:focus-visible { outline-offset: 6px; }
+.externe-ic { transition: transform .2s var(--ease-out); }
+a:hover > .externe-ic { transform: translate(2px, -2px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Transition de page (cross-document, sans JS) ---------- */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(voute-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(voute-tete), ::view-transition-new(voute-tete) { height: 100%; object-fit: cover; overflow: clip; }
+  ::view-transition-group(titre-tete) { animation-duration: 480ms; animation-timing-function: var(--ease-in-out); z-index: 2; }
+  ::view-transition-group(entete) { z-index: 3; }
+  /* titres : l'ancien s'efface vite, le nouveau entre ensuite — jamais deux titres lisibles superposés */
+  ::view-transition-old(titre-tete) { animation: vt-sortie 160ms ease-out both; }
+  ::view-transition-new(titre-tete) { animation: vt-entree 320ms var(--ease-out) 160ms both; }
+  ::view-transition-old(root) { animation: vt-sortie 200ms ease-out both; }
+  ::view-transition-new(root) { animation: vt-entree 340ms var(--ease-out) 140ms both; }
+  @keyframes vt-sortie { to { opacity: 0; } }
+  @keyframes vt-entree { from { opacity: 0; } }
+
+  /* ---------- Séquence d'entrée : le four s'allume ----------
+     Lead : la voûte (l'image se pose, 0 → 900 ms). Support : titre puis actions (chevauchement 120 / 260 ms).
+     Décoration : la devise et la sole (fondu / pose en place). Aucun opacity: 0 sur le titre (LCP). */
+  .scene .voute img, .ouverture .voute img, .page404 .voute img { animation: pose-image 900ms var(--ease-out) both; }
+  .scene .voute picture::after, .ouverture .voute picture::after, .page404 .voute picture::after { animation: allume 1100ms ease-out 200ms both; }
+  .scene h1, .ouverture h1, .page404 h1 { animation: monte 640ms var(--ease-out) 120ms both; }
+  .scene-actions, .ouverture-texte > p, .ouverture-texte > .numero, .page404 p { animation: monte-court 520ms var(--ease-out) 260ms both; }
+  .scene-devise, .ouverture .etiquette { animation: fondu 600ms ease-out 380ms both; }
+  .scene-sole { transform-origin: 0 50%; animation: sole 700ms var(--ease-out) both; }
+  @keyframes pose-image { from { transform: scale(1.07); } }
+  @keyframes allume { from { opacity: 0; } }
+  @keyframes monte { from { transform: translateY(28px); opacity: .2; } }
+  @keyframes monte-court { from { transform: translateY(14px); opacity: 0; } }
+  @keyframes fondu { from { opacity: 0; } }
+  @keyframes sole { from { transform: scaleX(0); } }
+
+  /* ---------- Carte : la famille s'ouvre (hauteur animée là où le navigateur le permet) ---------- */
+  :root { interpolate-size: allow-keywords; }
+  .famille::details-content { block-size: 0; overflow: clip; transition: block-size .32s var(--ease-out), content-visibility .32s allow-discrete; }
+  .famille[open]::details-content { block-size: auto; }
+
+  /* ---------- Révélations au défilement liées à l'objet (CSS scroll-driven, sans JS) ---------- */
+  @supports (animation-timeline: view()) {
+    /* Rang de briques : les briques se posent une à une quand la section arrive */
+    .rang-haut { view-timeline: --rang block; }
+    .rang-haut::before { animation: pose-briques linear both; animation-timeline: --rang; animation-range: entry 0% entry 70%; }
+    @keyframes pose-briques { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    /* Voûtes et arcs de contenu : l'arc monte depuis la sole */
+    .sequence .voute, .specialites li img, .plan svg, .contact img, .salle img {
+      animation: arc-monte linear both; animation-timeline: view(); animation-range: entry 5% cover 35%;
+    }
+    @keyframes arc-monte { from { clip-path: inset(38% 0 0 0); transform: translateY(24px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+    /* Pizzas sur la sole : chaque disque glisse sur la pelle et tourne en entrant */
+    .sorties-liste .disque { animation: enfourne linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    @keyframes enfourne { from { transform: translateX(-28px) rotate(-140deg); } to { transform: none; } }
+  }
+}
+
+/* ---------- Interaction signature (pointeur fin seulement) : la lueur du four suit la main ---------- */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .scene .voute, .ouverture .voute, .page404 .voute { transition: --lx .5s var(--ease-out), --ly .5s var(--ease-out); }
+  .scene .voute img, .ouverture .voute img, .page404 .voute img { scale: 1.04; translate: calc((var(--lx) - 50%) * -0.05) calc((var(--ly) - 88%) * -0.05); }
+  .sorties-liste li { transition: transform .25s var(--ease-out); }
+  .sorties-liste li:hover { transform: translateY(-4px); }
+  .sorties-liste .disque { transition: rotate .35s var(--ease-out), scale .35s var(--ease-out); }
+  .sorties-liste li:hover .disque { rotate: 35deg; scale: 1.06; }
+}

@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Coupole from '../components/Coupole.astro';
+import Bouche from '../components/Bouche.astro';
+import Carreaux from '../components/Carreaux.astro';
+import Repere from '../components/Repere.astro';
+import Fleche from '../components/Fleche.astro';
+import { familles, plat, prix, telLien, telAffiche } from '../data';
+const teintes = ['vert', 'blanc', 'rouge'] as const;
+const selection = [
+  { f: '08-carpaccio', p: plat('Carpaccio de Bœuf'), alt: 'Carpaccio de bœuf, roquette, parmesan et tomates cerises', pos: '50% 55%', l: 400, prio: true },
+  { f: '09-tagliatelles-scampis', p: plat('Tagliatelle Scampis'), alt: 'Tagliatelles aux scampis et à la roquette', pos: '50% 60%', l: 300, prio: false },
+];
+const cuisine = familles.filter((f) => !f.boisson);
+const boissons = familles.filter((f) => f.boisson);
+---
+<Base title="La carte · Casa Mia, pizzeria à Vedrin" description={`La carte d’octobre 2023 de Casa Mia à Vedrin : pizzas au four à bois, pâtes, escalopes, antipasti, desserts et boissons, avec les prix.`} page="carte">
+  <section class="ouverture fond-sombre" aria-labelledby="titre-carte">
+    <div class="enveloppe ouverture__grille">
+      <Bouche>
+        <h1 id="titre-carte" class="affiche affiche--page">La carte, des antipasti au tiramisu</h1>
+      </Bouche>
+      <div class="selection">
+        {selection.map((s, i) => (
+          <Coupole class={`selection__item selection__item--${i + 1}`} ratio="4/5" legende={`${s.p.nom} · ${prix(s.p.prix)}`}>
+            <Photo fichier={s.f} alt={s.alt} affiche={s.l} prioritaire={s.prio} position={s.pos} sizes={`(max-width: 40rem) 46vw, ${s.l}px`} />
+          </Coupole>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Familles de la carte">
+    <Carreaux />
+    <p class="index__filtre" hidden>
+      <label for="filtre">Chercher un plat</label>
+      <input id="filtre" type="search" autocomplete="off" placeholder="Scampis, tiramisu…" />
+      <span class="index__resultat" role="status" aria-live="polite"></span>
+    </p>
+    <ul class="index__liste">
+      {familles.map((f, i) => <li><a href={`#${f.id}`}><Repere teinte={teintes[i % 3]} />{f.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte fond-creme">
+    <p class="enveloppe carte__date">Cette carte date d’octobre 2023. Les plats et les prix ont pu changer depuis ; ils se confirment au <a class="lien" href={telLien}>{telAffiche}</a>.</p>
+    <div class="enveloppe carte__grille">
+      {cuisine.map((f, i) => (
+        <details class:list={['famille', { 'famille--longue': f.plats.length > 20 }]} id={f.id} open={f.plats.length <= 5 || f.id === 'pizzas' ? true : undefined}>
+          <summary class="famille__tete">
+            <Repere teinte={teintes[i % 3]} />
+            <h2 class="famille__titre">{f.titre}</h2>
+            <span class="famille__compte">{f.plats.length} plats</span>
+          </summary>
+          {f.note && <p class="famille__note">{f.note}</p>}
+          <ul class="famille__plats">
+            {f.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{prix(p.prix)}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <section class="boissons fond-sombre voute-haut" aria-labelledby="titre-boissons">
+    <div class="enveloppe">
+      <h2 id="titre-boissons" class="titre-section">Au bar</h2>
+      <div class="boissons__grille">
+        {boissons.map((f, i) => (
+          <details class="famille famille--bar" id={f.id}>
+            <summary class="famille__tete">
+              <Repere teinte={teintes[(i + 1) % 3]} />
+              <h3 class="famille__titre">{f.titre}</h3>
+              <span class="famille__compte">{f.plats.length}</span>
+            </summary>
+            <ul class="famille__plats">
+              {f.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}</span>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="fin fond-brique" aria-labelledby="titre-fin-carte">
+    <div class="enveloppe fin__grille">
+      <h2 id="titre-fin-carte" class="titre-section">Réserver une table</h2>
+      <div class="fin__actions">
+        <a class="bouton bouton--creme" href={telLien}>Appeler pour réserver<Fleche /></a>
+      </div>
+    </div>
+  </section>
+</Base>

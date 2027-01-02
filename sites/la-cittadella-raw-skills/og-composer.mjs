@@ -11,7 +11,7 @@ const fontes = `@font-face{font-family:B;src:url(data:font/woff2;base64,${b64('p
 @font-face{font-family:F;src:url(data:font/woff2;base64,${b64('public/fonts/figtree-latin-600-normal.woff2')});font-weight:600}`;
 const cartes = [
   { id: 'accueil', onglet: 'Pizzeria · Namur', titre: 'Pizzas italiennes à emporter, livrées dans Namur', photo: '01-pizza-hero.jpg', pos: '50% 55%' },
-  { id: 'carte', onglet: 'La carte', titre: 'Une cinquantaine de pizzas, de 8 à 12 €', photo: '02-detail-garniture.jpg', pos: '70% 50%' },
+  { id: 'carte', onglet: 'La carte', titre: 'Une cinquantaine de pizzas, dès 8 €', photo: '02-detail-garniture.jpg', pos: '70% 50%' },
   { id: 'maison', onglet: 'La maison', titre: 'Dix ans de pizza en Italie, puis Namur', photo: '01-detail-garniture.jpg', pos: '50% 50%' },
   { id: 'infos', onglet: 'Infos', titre: 'Adresse, horaires et livraison', photo: '02-detail-garniture.jpg', pos: '80% 50%' },
 ];
