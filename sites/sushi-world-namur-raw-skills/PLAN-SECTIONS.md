@@ -6,7 +6,7 @@ Forme du contenu → forme de la section. Aucun motif trois fois de suite ; une 
 | # | Contenu (forme) | Motif | Fond |
 |---|---|---|---|
 | 1 | Nom + lieu, 3 photos de plats, réserver, appeler | ★ **Scène « table rose »** : assiettes-galets éparpillées en pleine page autour du h1, ombres dures (R2, R3, R6) | rose |
-| 2 | 4 menus à partager avec prix (liste courte, quantitative) | ★ **Plateaux en taille croissante** : 4 galets dont la taille suit le nombre de convives, prix en coupelle (R13) | émail |
+| 2 | 4 menus à partager avec prix (liste courte, quantitative) | ★ **Plateaux en taille croissante** : 4 galets de taille croissante, nombre de pièces en grand, prix en coupelle (R13) | émail |
 | 3 | 6 spécialités de donnees.json (liste de mots) | Liste typographique en affiche, une ligne par famille, lien vers son ancre de carte | soja |
 | 4 | 2 valeurs de l'enseigne + photo bouchée | Photo galet / texte (1re et unique section photo/texte) | émail |
 | 5 | Adresse, horaires résumés, réserver | Appel final : coupelle d'adresse + bouton (R16) | rose |

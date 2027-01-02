@@ -159,3 +159,8 @@ Un héros différent par page : accueil 02, carte 12, maison 19, infos 01.
 | O10 Côte à côte | **retenu** | page maison avec le néon en assiette |
 | O11 Une section par espace | écarté | aucune photo de salle |
 | O12 Index de carte enrichi | **retenu** | 9 familles, 286 lignes : index collant en coupelles |
+
+## Révision 1
+- Écran tactile : soleil fixe (plus de suivi du défilement) et révélation au défilement en `transform` seul : les ombres repeintes coûtaient la fluidité (accueil 32 i/s, carte 37 i/s avant ; 60 i/s après, CPU x4).
+- Plateaux : nombre de pièces (sourcé) en grand dans chaque galet, plus de nombre de convives ; grille 2 x 2 en mobile.
+- « Trois règles à table » devient « Deux règles » (le jeton Famille redisait le titre).

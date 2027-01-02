@@ -8,14 +8,14 @@ import p06 from '../assets/photos/06-sushi-caviar-noir.jpg';
 import p17 from '../assets/photos/17-mochis-fond-rose.jpg';
 import p15 from '../assets/photos/15-rolls-baguettes-fond-noir.jpg';
 const vedette = site.familles.find((f) => f.id === 'amazing-rolls')!;
+const premierPushPop = site.familles.flatMap((f) => f.plats).find((p) => p.nom.startsWith('Push-Pop'))?.nom;
 const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouverture ; l'index et le filtre ouvrent les familles.
 ---
 <Base titre="La carte · Sushi World Namur" description="Toute la carte de Sushi World Namur avec les prix : rolls, amazing rolls, burgers, bowls, plateaux, accompagnements, desserts et boissons." og="carte" page="carte">
   <section class="section email ouverture" aria-labelledby="titre">
     <div>
-      <p class="surtitre">{site.familles.length} familles, {site.nbPlats} plats</p>
-      <h1 id="titre">La carte, de la pièce au plateau</h1>
-      <p class="chapeau">Chaque famille s'ouvre d'un geste. Les prix sont ceux de la carte, par pièce ou par portion.</p>
+      <h1 id="titre">La carte et les prix</h1>
+      <p class="chapeau">{site.nbPlats} plats en {site.familles.length} familles : ouvrez une famille pour voir ses plats et leurs prix, par pièce ou par portion.</p>
     </div>
     <div class="grappe" aria-hidden="false">
       <Assiette src={p12} alt="Rolls au sésame sur ardoise noire" largeur={300} sizes="(max-width: 860px) 46vw, 18rem" position="50% 50%" prioritaire tete />
@@ -27,7 +27,6 @@ const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouvert
   <section class="section fond-rose" aria-labelledby="vedette">
     <div class="service">
       <div class="service__assiette">
-        <p class="surtitre">La sélection</p>
         <h2 id="vedette">Les Amazing Rolls</h2>
         <ul class="service__liste">
           {vedette.plats.map((p) => <li><span><strong>{p.nom}</strong><br /><small>{p.desc}</small></span><span>{p.prix}</span></li>)}
@@ -45,11 +44,12 @@ const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouvert
         </ul>
       </nav>
       <div>
+        <p class="allergenes">Allergènes : la liste affichée est incomplète, renseignez-vous au restaurant avant de commander.</p>
         {site.familles.map((f) => (
           <details class="famille" id={f.id} open={ouvertes.has(f.id)}>
             <summary><h2 class="h3" style="font-size:inherit">{f.nom}</h2><span class="famille__nb">{f.plats.length} plats</span></summary>
             <ul class="plats">
-              {f.plats.map((p) => <li class="plat"><span class="plat__nom">{p.nom}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}<span class="plat__prix">{p.prix}</span></li>)}
+              {f.plats.map((p) => <li class="plat" id={p.nom === premierPushPop ? 'push-pop' : undefined}><span class="plat__nom">{p.nom}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}<span class="plat__prix">{p.prix}</span></li>)}
             </ul>
           </details>
         ))}
@@ -59,7 +59,7 @@ const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouvert
 
   <section class="section fond-soja" aria-labelledby="fin">
     <div>
-      <h2 id="fin" class="h3">Une envie précise ? Réservez votre table.</h2>
+      <h2 id="fin" class="h3">Réserver votre table</h2>
       <span class="baguettes"></span>
       <Reserver />
     </div>
@@ -69,7 +69,7 @@ const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouvert
   // Carte (R11) : le filtre et l'ouverture des familles depuis l'index sont des améliorations ; sans JS, tout reste lisible.
   const corps = document.querySelector<HTMLElement>('.carte-corps > div');
   const familles = [...document.querySelectorAll<HTMLDetailsElement>('.famille')];
-  const ouvrir = (id: string) => { const d = document.getElementById(id); if (d instanceof HTMLDetailsElement) d.open = true; };
+  const ouvrir = (id: string) => { const cible = document.getElementById(id); const d = cible?.closest('details'); if (!d) return; d.open = true; if (cible !== d) requestAnimationFrame(() => cible!.scrollIntoView()); };
   document.querySelectorAll<HTMLAnchorElement>('.index a, a[href*="#"]').forEach((a) => a.addEventListener('click', () => { const id = a.hash.slice(1); if (id) ouvrir(id); }));
   if (location.hash) ouvrir(decodeURIComponent(location.hash.slice(1)));
   if (corps && familles.length) {
