@@ -31,7 +31,7 @@ for (const bouton of document.querySelectorAll('[data-copier]')) {
       await navigator.clipboard.writeText(bouton.dataset.copier);
       ticket.classList.add('est-decolle');
       bouton.textContent = 'Code copié';
-      if (statut) statut.textContent = `Le code ${bouton.dataset.copier} est copié : collez-le au moment de payer.`;
+      if (statut) statut.textContent = `Le code ${bouton.dataset.copier} est copié : collez-le dans votre commande en ligne.`;
     } catch {
       // Repli : le code est sélectionné pour une copie manuelle.
       const plage = document.createRange();

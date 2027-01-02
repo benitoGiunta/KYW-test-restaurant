@@ -172,3 +172,6 @@ Retenus (4)
 - Accueil : les trois plats sont des tickets kraft à bord franc, sans inclinaison (l'inclinaison ne se lisait pas sur fond crème).
 - Photos : les visuels promo (-10 %, faux bouton) ne servent plus que recadrés sur la garniture.
 - Surtitres réduits de moitié environ ; la tranche porte horaires et téléphone ; barre mobile Commander + Appeler.
+
+## Révision 2
+- Carte : recadrage de `02-boite-pizza-ouverte.jpg` (850 × 485, boîte « La Cittadella », sans la remise). Maison : recadrage 1440 × 660 de `01-pizza-hero.jpg`, cadre 24/11 pour rester à 2× à 688 px. Infos : h1 d’action, adresse dans la seule carte.
