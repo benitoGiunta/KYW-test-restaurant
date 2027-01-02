@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Vague from '../components/Vague.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, reservation, menus, carte } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const vedette = carte[1].plats.find((p) => p.vedette);
+const illustrations = {
+  entrees: { photo: '07-plat-entree', alt: 'Deux mises en bouche, un velouté et une bouchée, sur une planche de bois', position: '50% 55%' },
+  plats: { photo: '05-plat-dressage', alt: 'Une sauce versée à la cuillère sur une assiette en cours de dressage', position: '50% 62%' },
+  desserts: { photo: '06-dessert-chocolat', alt: 'Un dessert au chocolat sur une bûche de bois, fraises et couverts dorés', position: '50% 50%' },
+};
+---
+<Base titre={`La carte · ${nom}`} description="Menus Tendance de saison et Balade, entrées, plats, homard du vivier, chariot de fromages et desserts du D’Arville, avec leurs prix." og="carte" page="carte">
+  <section class="tete lambris" aria-labelledby="titre-carte">
+    <h1 id="titre-carte">La carte de la ferme</h1>
+    <p class="chapeau">Cuisine moderne et de saison. Quatre menus, cinq entrées, cinq plats avec le homard, le chariot de fromages et les desserts de la maison.</p>
+  </section>
+  <Vague dessus="lambris" dessous="creme" forme="douce" />
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ul role="list">
+      <li><a href="#menus">Les menus</a></li>
+      {carte.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="section creme" aria-labelledby="titre-vedette">
+    <div class="conteneur vedette">
+      <div>
+        <h2 id="titre-vedette">{vedette.nom}</h2>
+        <p class="chapeau">{vedette.desc[0].toUpperCase() + vedette.desc.slice(1)}.</p>
+        <p class="prix-vedette">{vedette.prix}</p>
+      </div>
+      <Photo photo="02-salle" alt="La salle du restaurant, tables dressées, bois et tableaux aux murs" ratio="4 / 3" position="45% 55%" sizes="(max-width: 52rem) 100vw, 56vw" />
+    </div>
+  </section>
+
+  <Vague dessus="creme" dessous="nuit" />
+  <section id="menus" class="ardoise nuit" aria-labelledby="titre-menus">
+    <div class="conteneur">
+      <h2 id="titre-menus">Les menus</h2>
+      <ul class="ardoise__grille" role="list">
+        {menus.map((m) => (
+          <li>
+            <div class="menu-ligne"><h3>{m.nom}</h3>{m.prix && <><span class="eau" aria-hidden="true"></span><span class="prix">{m.prix}</span></>}</div>
+            <p>{m.services[0].toUpperCase() + m.services.slice(1)}.{m.accord && ` ${m.accord[0].toUpperCase() + m.accord.slice(1)}.`}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Vague dessus="nuit" dessous="creme" forme="douce" miroir />
+
+  <div class="creme">
+    <div class="conteneur">
+      {carte.map((r) => (
+        <section id={r.id} class="rubrique" aria-labelledby={`titre-${r.id}`}>
+          <div>
+            <h2 id={`titre-${r.id}`}>{r.titre}</h2>
+            <Photo photo={illustrations[r.id].photo} alt={illustrations[r.id].alt} ratio="4 / 3" position={illustrations[r.id].position} sizes="(max-width: 52rem) 100vw, 30vw" fenetre="haut" />
+          </div>
+          <ul class="plats" role="list">
+            {r.plats.filter((p) => !p.vedette).map((p) => (
+              <li>
+                <div class="plat-ligne"><h3>{p.nom}</h3>{p.prix && <><span class="eau" aria-hidden="true"></span><span class="prix">{p.prix}</span></>}</div>
+                <p>{p.desc[0].toUpperCase() + p.desc.slice(1)}.{p.note && ` ${p.note[0].toUpperCase() + p.note.slice(1)}.`}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="section creme appel" aria-labelledby="titre-appel">
+    <div class="conteneur appel__grille">
+      <h2 id="titre-appel">Réserver une table de saison</h2>
+      <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr">(nouvel onglet)</span><Fleche externe /></a>
+    </div>
+  </section>
+</Base>

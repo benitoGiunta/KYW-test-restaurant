@@ -1,0 +1,92 @@
+/* Mouvement signé (R10) · phase 2. Tout est coupé sous prefers-reduced-motion (règle globale + requêtes ci-dessous).
+   Courbes Emil Kowalski (emil-design-eng) : ease-out fort pour les entrées, ease-in-out fort pour ce qui se déplace. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Soulignement en vague (Ligne d'eau) : trait nuit sur fond clair, crème sur fond sombre. */
+  --souligne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q4 0 8 3 T16 3' fill='none' stroke='%23123359' stroke-width='1.6'/%3E%3C/svg%3E");
+  --souligne-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q4 0 8 3 T16 3' fill='none' stroke='%23f6ecdd' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
+/* ===== Liens : la ligne droite devient une vague (forme) + couleur + flèche qui avance ===== */
+.entete__nav a, .lien-fort, main a:not(.bouton):not(.telephone), .pied a {
+  text-decoration: none;
+  background: var(--souligne) left bottom / 0% 6px repeat-x;
+  transition: background-size 280ms var(--ease-out), color 200ms ease, translate 200ms var(--ease-out);
+}
+main .nuit a:not(.bouton):not(.telephone), .pied a, main .scene__texte a:not(.bouton):not(.telephone) { background-image: var(--souligne-clair); }
+.entete__nav a[aria-current], .carte-nav a[aria-current] { background-size: 100% 6px; }
+.entete__nav a[aria-current='page'] { text-decoration: none; }
+.fleche { transition: translate 220ms var(--ease-out), rotate 220ms var(--ease-out); }
+.bouton {
+  transition: border-radius 260ms var(--ease-out), translate 200ms var(--ease-out), background-color 200ms ease, color 200ms ease, scale 120ms ease-out;
+}
+.entete__logo { transition: rotate 320ms var(--ease-out), scale 320ms var(--ease-out); }
+.telephone { background: var(--souligne-clair) left bottom / 0% 10px repeat-x; transition: background-size 320ms var(--ease-out), letter-spacing 320ms var(--ease-out), color 200ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .entete__nav a:hover, .lien-fort:hover, main a:not(.bouton):not(.telephone):hover, .pied a:hover { background-size: 100% 6px; color: var(--nuit); translate: 0 -1px; }
+  main .nuit a:not(.bouton):not(.telephone):hover, .pied a:hover, main .scene__texte a:not(.bouton):not(.telephone):hover { color: var(--lambris); }
+  .pied a:hover { text-decoration: none; }
+  a:hover > .fleche { translate: 0.2em 0; }
+  a.lien-externe:hover > .fleche, .bouton[target]:hover > .fleche { translate: 0.15em -0.15em; }
+  /* Bouton : le coin pointu passe de l'autre côté, comme la crête de la vague. */
+  .bouton:hover { border-radius: 0.4rem 999px 999px 999px; translate: 0 -2px; }
+  .bouton--plein:hover { background-color: #f39a58; border-color: #f39a58; }
+  .bouton:not(.bouton--plein):hover { background-color: var(--nuit); border-color: var(--nuit); color: var(--creme); }
+  .entete__marque:hover { gap: 0.8rem; translate: 0 -1px; }
+  .entete__marque:hover .entete__logo { rotate: -8deg; scale: 1.06; }
+  .entete__marque:hover .entete__nom { color: var(--nuit); }
+  .telephone:hover { background-size: 100% 10px; letter-spacing: 0.02em; color: var(--lambris); }
+}
+.entete__nom { transition: color 200ms ease; }
+.entete__marque { transition: gap 260ms var(--ease-out), translate 200ms var(--ease-out); }
+.bouton:active { scale: 0.97; }
+.pied a:focus-visible, .entete__nav a:focus-visible, .lien-fort:focus-visible, main a:not(.bouton):not(.telephone):focus-visible { text-decoration: none; background-size: 100% 6px; }
+.telephone:focus-visible { background-size: 100% 10px; }
+@media (max-width: 52rem) { .carte-nav ul { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ===== Séquence d'entrée (choreograph : la photo porte, la marée monte, le titre suit, l'action arrive) ===== */
+  html:not(.vt) .scene__photo img { animation: photo-entree 1200ms var(--ease-out) both; }
+  html:not(.vt) .scene__bas .vague svg { transform-origin: 50% 100%; animation: maree-entree 800ms 120ms var(--ease-out) both; }
+  html:not(.vt) .scene__texte h1 { animation: monte 760ms 240ms var(--ease-out) both; --d: 0.3em; }
+  html:not(.vt) .scene__texte .chapeau { animation: monte 620ms 380ms var(--ease-out) both; --d: 14px; }
+  html:not(.vt) .scene__actions { animation: monte 520ms 480ms var(--ease-out) both; --d: 8px; }
+  html:not(.vt) .scene__adresse { animation: apparait 500ms 640ms ease both; }
+  /* Pages intérieures : une entrée plus courte, le titre d'abord. */
+  html:not(.vt) main > section:first-child h1 { animation: monte 640ms 60ms var(--ease-out) both; --d: 0.25em; }
+  html:not(.vt) main > section:first-child :is(.chapeau, address, .plan) { animation: monte 520ms 200ms var(--ease-out) both; --d: 10px; }
+  html:not(.vt) main > section.cote:first-child .photo { animation: photo-entree 1100ms var(--ease-out) both; }
+
+  /* ===== Révélation au défilement : chaque Bandeau-vague monte comme la marée, la Ligne d'eau se trace ===== */
+  @supports (animation-timeline: view()) {
+    main > .vague svg, body > .vague svg { transform-origin: 50% 100%; animation: maree linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .eau { animation: trace linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+  }
+
+  /* ===== Transition de page : l'en-tête reste, le titre glisse d'une page à l'autre (élément partagé) ===== */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(titre) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-sort 200ms ease both; }
+  ::view-transition-new(titre) { animation: vt-entre 300ms 260ms var(--ease-out) both; }
+  ::view-transition-old(root) { animation: vt-reste 520ms linear both; }
+  ::view-transition-new(root) { animation: vt-entre 380ms 80ms var(--ease-out) both; }
+  ::view-transition-group(entete) { animation-duration: 0s; }
+}
+.entete { view-transition-name: entete; }
+main h1 { view-transition-name: titre; }
+
+@keyframes photo-entree { from { scale: 1.06; } }
+@keyframes maree-entree { from { scale: 1 0.15; } }
+@keyframes maree { from { scale: 1 0.2; } }
+@keyframes monte { from { opacity: 0; translate: 0 var(--d, 12px); } }
+@keyframes apparait { from { opacity: 0; } }
+@keyframes dessine { from { stroke-dashoffset: 1; } }
+@keyframes trace { from { clip-path: inset(0 100% 0 0); } }
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; } }
+@keyframes vt-reste { from { opacity: 1; } to { opacity: 1; } }
+
+/* Nav de la carte : la rubrique lue est soulignée d'une vague (script carte). */
+.carte-nav a { transition: background-size 280ms var(--ease-out), color 200ms ease; }

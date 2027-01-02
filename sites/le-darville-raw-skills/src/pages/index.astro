@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Vague from '../components/Vague.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, adresse, reservation, menus, carte, congesLigne, bonPlanFetes } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const homard = carte[1].plats.find((p) => p.vedette);
+const maj = (t) => t[0].toUpperCase() + t.slice(1);
+const accueil = [menus[0], menus[1], menus[2], { id: 'homard', nom: homard.nom, services: homard.desc, prix: homard.prix }];
+---
+<Base titre={`${nom} · table gastronomique dans une ferme de Wierde`} description="Cuisine moderne de saison dans une ferme en brique du 19e siècle à Wierde, aux portes de Namur. Menus, carte, terrasse au bord de l’eau et réservation." og="accueil" page="accueil">
+  <section class="scene" aria-labelledby="titre-accueil">
+    <div class="scene__photo">
+      <Photo photo="01-facade" alt="La façade en brique de la ferme, couverte de vigne vierge, rue d’Arville" ratio="16 / 9" position="58% 45%" sizes="100vw" qualite={62} mobile prioritaire />
+    </div>
+    <p class="scene__adresse">{adresse.rue} {adresse.numero}, {adresse.commune}</p>
+    <div class="scene__bas">
+      <Vague dessus="transparent" dessous="nuit" class="vague--scene" />
+      <div class="scene__texte">
+        <h1 id="titre-accueil">{nom.replace(' ', '\u00a0')}</h1>
+        <p class="chapeau">Table gastronomique dans une ferme du 19<sup>e</sup>&nbsp;siècle, à Wierde, aux portes de Namur.</p>
+        <div class="scene__actions">
+          <a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver une table<span class="sr">(nouvel onglet)</span><Fleche externe /></a>
+          <a class="lien-fort" href={`${base}carte/`}>Voir la carte<Fleche /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Vague dessus="nuit" dessous="lambris" forme="douce" miroir />
+  <section class="menus lambris" aria-labelledby="titre-menus">
+    <div class="conteneur">
+      <div class="menus__tete">
+        <h2 id="titre-menus">Les menus et le homard du vivier</h2>
+        <a class="lien-fort" href={`${base}carte/`}>Toute la carte<Fleche /></a>
+      </div>
+      <ul class="menus__liste" role="list">
+        {accueil.map((m) => (
+          <li>
+            <div class="menu-ligne"><h3>{m.nom}</h3>{m.prix && <><span class="eau" aria-hidden="true"></span><span class="prix">{m.prix}</span></>}</div>
+            <p>{maj(m.id === 'bon-plan' && !bonPlanFetes ? `${m.services}, ${m.accord.replace('vendredi', 'le vendredi').replace('samedi', 'le samedi').replace('jeudi', 'le jeudi')}` : m.services)}.</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Vague dessus="lambris" dessous="creme" />
+
+  <section class="section creme" aria-labelledby="titre-salle">
+    <div class="conteneur salle">
+      <Photo photo="03-salle-bleue" alt="La salle : tables dressées devant le mur de bois traversé d’un bandeau bleu ondulé" ratio="3 / 2" position="50% 50%" sizes="(max-width: 52rem) 100vw, 56vw" />
+      <div>
+        <h2 id="titre-salle">Sous la vague bleue, le bois de la ferme</h2>
+        <p>Estelle et Olivier ont transformé une ferme en brique du 19<sup>e</sup>&nbsp;siècle en restaurant. Le chef Olivier Bourguignon y propose une cuisine moderne et inventive, au fil des saisons et du gibier.</p>
+        <a class="lien-fort" href={`${base}maison/`}>L’histoire de la maison<Fleche /></a>
+      </div>
+    </div>
+  </section>
+
+  <figure class="panorama creme">
+    <Photo photo="09-terrasse-etang" alt="La terrasse au bord du point d’eau, la ferme en arrière-plan" ratio="2 / 1" position="50% 60%" sizes="(max-width: 52rem) 200vw, 100vw" largeurMax={1200} qualite={55} fenetre="haut" />
+    <figcaption>La terrasse au bord du point d’eau.</figcaption>
+  </figure>
+
+  <section class="section creme appel" aria-labelledby="titre-appel">
+    <div class="conteneur appel__grille">
+      <div>
+        <h2 id="titre-appel">La ferme est ouverte du jeudi soir au dimanche midi</h2>
+        <p class="conges-rappel">{congesLigne}</p>
+      </div>
+      <a class="lien-fort" href={`${base}infos/`}>Horaires et accès<Fleche /></a>
+    </div>
+  </section>
+</Base>

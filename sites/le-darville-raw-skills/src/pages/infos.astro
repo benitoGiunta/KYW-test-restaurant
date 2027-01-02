@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import Fleche from '../components/Fleche.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { nom, adresse, geo, tel, telHref, email, reservation, reseaux, horaires, conges } from '../data.js';
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${geo.lat},${geo.lon}`;
+---
+<Base titre={`Venir · ${nom}`} description="Adresse, jours de service, réservation et contact du D’Arville, rue d’Arville 94 à Wierde (Namur)." og="infos" page="infos">
+  <section class="acces lambris" aria-labelledby="titre-infos">
+    <div>
+      <h1 id="titre-infos">Rue d’Arville, à Wierde</h1>
+      <address>{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune} ({adresse.ville})</address>
+      <p>Parking privé.</p>
+      <p><LienExterne class="lien-fort" href={itineraire}>Itinéraire</LienExterne></p>
+    </div>
+    <figure>
+    <svg class="plan" viewBox="0 0 640 380" role="img" aria-labelledby="plan-titre">
+      <title id="plan-titre">Plan stylisé : Le D’Arville, rue d’Arville 94, à Wierde, au sud-est de Namur</title>
+      <rect width="640" height="380" rx="28" fill="#f6ecdd" />
+      <path d="M0 250 C90 250 130 190 230 190 S360 290 470 290 S590 220 640 220" fill="none" stroke="#123359" stroke-width="22" stroke-linecap="round" />
+      <path d="M0 250 C90 250 130 190 230 190 S360 290 470 290 S590 220 640 220" fill="none" stroke="#f6ecdd" stroke-width="2" stroke-dasharray="10 12" />
+      <text x="40" y="60" font-family="Instrument Sans, sans-serif" font-size="28" font-weight="600" fill="#1c1a17">Namur</text>
+      <path d="M40 76 h70" stroke="#1c1a17" stroke-width="2" />
+      <path d="M40 76 l10 -6 M40 76 l10 6" stroke="#1c1a17" stroke-width="2" fill="none" />
+      <text x="150" y="320" font-family="Instrument Sans, sans-serif" font-size="28" fill="#1c1a17" text-anchor="middle">rue d’Arville</text>
+      <path d="M400 150 V262" stroke="#1c1a17" stroke-width="2" />
+      <circle cx="400" cy="262" r="30" fill="#ee843b" />
+      <circle cx="400" cy="262" r="10" fill="#1c1a17" />
+      <text x="400" y="96" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="600" font-size="34" fill="#1c1a17" text-anchor="middle">Le D’Arville</text>
+      <text x="400" y="134" font-family="Instrument Sans, sans-serif" font-size="28" fill="#1c1a17" text-anchor="middle">n° 94, 5100 Wierde</text>
+    </svg>
+    <figcaption class="plan__legende">Schéma, sans échelle.</figcaption>
+    </figure>
+  </section>
+  <Vague dessus="lambris" dessous="creme" />
+
+  <section class="section creme" aria-labelledby="titre-horaires">
+    <div class="conteneur infos-grille">
+      <div>
+        <h2 id="titre-horaires">Les jours de service</h2>
+        <table class="horaires">
+          <caption class="sr">Services du restaurant par jour</caption>
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {horaires.map((h) => (
+              <tr>
+                <th scope="row">{h.jour}</th>
+                <td class={h.midi ? 'ouvert' : 'ferme'}>{h.midi ? 'Service' : 'Fermé'}</td>
+                <td class={h.soir ? 'ouvert' : 'ferme'}>{h.soir ? 'Service' : 'Fermé'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="conges">
+          <h3>Congés 2027</h3>
+          <ul role="list">
+            {conges.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div>
+        <h2>Réserver</h2>
+        <p>La réservation se fait en ligne. Pour une table de plus de 6&nbsp;personnes ou à la dernière minute, appelez ou écrivez.</p>
+        <p><a class="bouton bouton--plein" href={reservation} target="_blank" rel="noopener">Réserver en ligne<span class="sr">(nouvel onglet)</span><Fleche externe /></a></p>
+        <p><a class="lien-fort" href={`mailto:${email}`}>{email}</a></p>
+        <p><LienExterne class="lien-fort" href={reseaux.facebook}>Le D’Arville sur Facebook</LienExterne></p>
+      </div>
+    </div>
+  </section>
+
+  <Vague dessus="creme" dessous="nuit" forme="douce" />
+  <section class="section nuit appel" aria-labelledby="titre-appel">
+    <div class="conteneur">
+      <h2 id="titre-appel">Par téléphone</h2>
+      <a class="telephone" href={telHref}>{tel}</a>
+    </div>
+  </section>
+  <Vague dessus="nuit" dessous="creme" miroir />
+</Base>
