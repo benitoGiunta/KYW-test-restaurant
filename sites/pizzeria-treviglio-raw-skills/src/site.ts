@@ -31,7 +31,7 @@ export const horaires = jours.map((j) => {
   if (!v || v === 'fermé') return { jour: j, ferme: true, services: [] as string[][] };
   return { jour: j, ferme: false, services: v.split(',').map((s) => s.trim().split('-').map(heure)) };
 });
-export const horaireResume = 'Du mardi au dimanche, 12\u00a0h\u00a0–\u00a015\u00a0h et 17\u00a0h\u00a030\u00a0–\u00a022\u00a0h (23\u00a0h le vendredi et le samedi) · fermé le lundi';
+export const horaireResume = 'Du mardi au dimanche, 12\u00a0h\u00a0–\u2060\u00a015\u00a0h et 17\u00a0h\u00a030\u00a0–\u2060\u00a022\u00a0h (23\u00a0h le vendredi et le samedi) · fermé le lundi';
 
 // Carte : noms de familles et plats normalisés (fr-BE, espaces insécables avant €).
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
