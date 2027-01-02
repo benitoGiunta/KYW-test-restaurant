@@ -12,7 +12,8 @@
   --etalonnage: saturate(.92) contrast(1.04);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+html { -webkit-text-size-adjust: 100%; --h-entete: 4.2rem; scroll-padding-top: calc(var(--h-entete) + 1rem); }
+@media (max-width: 56rem) { html { --h-entete: 6.05rem; } }
 body { margin: 0; background: var(--ecume); color: var(--on-ecume); font: 400 var(--t-4)/1.55 var(--lecture); }
 img { max-width: 100%; height: auto; display: block; }
 figure { margin: 0; }
@@ -40,7 +41,7 @@ a:hover .fleche { transform: translate(2px, -2px); }
 /* En-tête sticky, logo réel blanc sur vert-noir. */
 .entete { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1.5rem; padding: .7rem var(--gutter); background: var(--ink); color: var(--ecume); }
 .marque { display: block; padding-block: .4rem; }
-.marque__logo { width: 150px; height: auto; }
+.marque__nom { display: block; font: 400 2rem/1 var(--affiche); letter-spacing: -.005em; white-space: nowrap; }
 .nav { margin-left: auto; }
 .nav ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
 .nav a { font: 500 var(--t-5)/1 var(--lecture); text-decoration: none; padding-block: .6rem; display: inline-block; border-bottom: 1px solid transparent; transition: border-color .2s, transform .2s; }
@@ -48,7 +49,7 @@ a:hover .fleche { transform: translate(2px, -2px); }
 .entete__reserver { padding: .75rem 1.1rem; }
 @media (max-width: 56rem) {
   .entete { flex-wrap: wrap; gap: .5rem 1rem; padding-block: .5rem; }
-  .marque__logo { width: 120px; }
+  .marque__nom { font-size: 1.7rem; }
   .entete__reserver { margin-left: auto; }
   .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .nav ul { gap: 1.2rem; width: max-content; padding-right: 2rem; }
@@ -85,7 +86,8 @@ a:hover .fleche { transform: translate(2px, -2px); }
 .scene { position: relative; min-height: calc(100svh - 4rem); display: grid; grid-template: 1fr auto / minmax(0, 1fr); overflow: clip; background: var(--ink); color: var(--ecume); }
 .scene__photo { grid-area: 1 / 1 / -1 / -1; position: relative; }
 .scene__photo .photo { position: absolute; inset: 0; }
-.scene__voile { grid-area: 1 / 1 / -1 / -1; background: linear-gradient(180deg, rgb(20 27 19 / .15) 30%, rgb(20 27 19 / .8) 100%); }
+.scene__voile { grid-area: 1 / 1 / -1 / -1; position: relative; background: linear-gradient(180deg, rgb(20 27 19 / .08) 28%, rgb(20 27 19 / .5) 52%, rgb(20 27 19 / .86) 100%); }
+.scene__cote p, .scene__distinction { text-shadow: 0 1px 14px rgb(0 0 0 / .55); }
 .scene__texte { grid-area: 2 / 1; position: relative; z-index: 1; padding: 0 var(--gutter) calc(var(--m) * 3); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem 3rem; }
 .scene__titre { font-size: var(--t-1); max-width: 12ch; text-shadow: 0 2px 24px rgb(0 0 0 / .35); }
 .scene__titre em { font-style: normal; color: var(--lichen); }
@@ -143,12 +145,12 @@ a:hover .fleche { transform: translate(2px, -2px); }
 }
 
 /* Carte : index collant + grille régulière. */
-.index-carte { position: sticky; top: 4.2rem; z-index: 5; background: var(--ecume); border-bottom: 1px solid rgb(28 36 27 / .15); }
+.index-carte { position: sticky; top: calc(var(--h-entete) - 1px); z-index: 5; background: var(--ecume); border-bottom: 1px solid rgb(28 36 27 / .15); }
 .index-carte ul { display: flex; gap: 1.5rem; list-style: none; margin: 0 auto; padding: .4rem var(--gutter); overflow-x: auto; width: min(100%, var(--max)); }
 .index-carte a { display: inline-block; padding-block: .6rem; font-weight: 600; font-size: var(--t-5); text-decoration: none; border-bottom: 2px solid transparent; }
 .index-carte a:hover { border-color: var(--primary); }
 .rubriques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--m) * 1.5) var(--gutter); }
-.rubrique { break-inside: avoid; min-width: 0; scroll-margin-top: 8rem; }
+.rubrique { break-inside: avoid; min-width: 0; scroll-margin-top: calc(var(--h-entete) + 3.5rem); }
 .rubrique h2 { font-size: var(--t-2); padding-bottom: .6rem; border-bottom: 2px solid var(--on-ecume); margin-bottom: .4rem; }
 .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1.2rem; padding: .9rem 0; border-bottom: 1px solid rgb(28 36 27 / .14); }
 .ligne__nom { font: 600 var(--t-4)/1.3 var(--lecture); }
@@ -210,5 +212,100 @@ a:hover .fleche { transform: translate(2px, -2px); }
 
 /* 404 */
 .perdu { min-height: 70svh; display: grid; align-content: end; padding: calc(var(--m) * 3) var(--gutter) calc(var(--m) * 3); }
+
+/* ===================================================================
+   Phase 2 · mouvement (Emil Kowalski : ease-out fort, transform/opacity,
+   jamais scale(0), survols réservés aux pointeurs fins pour la forme,
+   tout coupé sous prefers-reduced-motion). États cachés seulement sous
+   html.motion (posé par script) : sans JS, tout est peint.
+   =================================================================== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); }
+
+/* --- Survols : au moins deux propriétés, dont une de forme --- */
+.bouton { transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s, clip-path .35s var(--ease-out), padding .35s var(--ease-out), transform .16s var(--ease-out); }
+.bouton:active { transform: scale(.97); }
+.bouton--ligne:hover { background: rgb(163 166 129 / .16); }
+.marque { text-decoration: none; }
+.marque__nom { transition: transform .3s var(--ease-out), color .3s; }
+.marque:hover .marque__nom { transform: translateY(-2px); color: var(--lichen); }
+.index-carte a { transition: border-color .2s, transform .2s var(--ease-out); }
+.index-carte a:hover { transform: translateY(-2px); }
+.numero { transition: color .25s, transform .35s var(--ease-out); }
+.numero:hover { transform: translateX(.06em); }
+.pied__pages a, .pied__reseaux a, .pied__infos a { transition: text-decoration-thickness .2s, text-underline-offset .2s, transform .25s var(--ease-out), color .2s; }
+.pied__pages a:hover, .pied__reseaux a:hover, .pied__infos a:hover { transform: translateY(-2px); color: var(--lichen); }
+
+/* En-tête de l'accueil : le bouton reste au trait tant que le bouton plein du héros est à l'écran (R16). */
+.nav a { transition: border-color .2s, transform .25s var(--ease-out), color .2s; }
+.nav a:hover { color: var(--lichen); }
+.nav a[aria-current='page']:hover { transform: translateY(-3px); }
+/* 404 : l'action pleine est le retour à l'accueil ; les réservations passent au trait. */
+.page-404 .entete__reserver, .page-404 .pied .bouton--plein { background: transparent; color: var(--ecume); border-color: rgb(238 238 226 / .6); }
+.page-accueil .entete__reserver:not(.est-plein) { background: transparent; color: var(--ecume); border-color: rgb(238 238 226 / .6); }
+
+/* --- Interaction signature : l'eau monte dans la marche (Niveaux) --- */
+.niveau { isolation: isolate; overflow: clip; transition: transform .5s var(--ease-out), border-color .3s; }
+.niveau:nth-child(1) { --i: 0; } .niveau:nth-child(2) { --i: 1; } .niveau:nth-child(3) { --i: 2; }
+.niveau::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(163 166 129 / .34) 0 2px, rgb(163 166 129 / .16) 2px), var(--strie);
+  transform-origin: 50% 100%; transform: scaleY(.1); transition: transform .9s var(--ease-in-out); }
+@media (hover: hover) and (pointer: fine) {
+  .niveau:hover { transform: translateY(-.5rem); border-color: var(--ecume); }
+  .niveau:hover::after { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- Séquence d'entrée (accueil) : la photo se pose, le seuil monte, puis le texte --- */
+  .scene__photo .photo { animation: ev-pose 1.6s var(--ease-out) backwards; }
+  .scene__lame { animation: ev-seuil .9s var(--ease-out) .2s backwards; }
+  .scene__distinction { animation: ev-monte .7s var(--ease-out) .35s backwards; }
+  html:not(.vt) .scene__titre { animation: ev-monte .8s var(--ease-out) .45s backwards; }
+  .scene__cote { animation: ev-monte .7s var(--ease-out) .65s backwards; }
+  /* Pages intérieures : le bief se découvre, le texte suit. */
+  .ouverture__photo .photo { animation: ev-pose 1.4s var(--ease-out) backwards; }
+  .ouverture__texte > :not(h1), .perdu > :not(h1) { animation: ev-monte .7s var(--ease-out) .3s backwards; }
+  html:not(.vt) .ouverture__titre { animation: ev-monte .8s var(--ease-out) .15s backwards; }
+
+  /* --- Révélation au défilement liée à l'objet : les gradins se dessinent marche par marche --- */
+  html.motion .gradins--haut:not(.est-vu) { clip-path: polygon(0 calc(var(--m) * 2), 38% calc(var(--m) * 2), 38% calc(var(--m) * 2), 70% calc(var(--m) * 2), 70% calc(var(--m) * 2), 100% calc(var(--m) * 2), 100% 100%, 0 100%); }
+  html.motion .gradins--haut.est-vu { animation: ev-gradins 1s var(--ease-out) backwards; }
+  html.motion .gradins--inverse.est-vu { animation-name: ev-gradins-inverse; }
+  /* Niveaux : les marches montent l'une après l'autre, l'eau y passe puis redescend au repère. */
+  html.motion .niveaux:not(.est-vu) .niveau { transform: translateY(calc(var(--m) * 1.5)); }
+  html.motion .niveaux.est-vu .niveau { transition-delay: calc(var(--i) * 120ms); }
+  html.motion .niveaux.est-vu .niveau::after { animation: ev-crue 1.5s var(--ease-in-out) calc(var(--i) * 140ms + .25s) backwards; }
+  html.motion .niveaux.est-vu .niveau:hover { transition-delay: 0s; }
+  /* Échelle de crue (maison) : les repères se tracent depuis la règle. */
+  .crue li::before { transform-origin: 0 50%; transition: transform .9s var(--ease-out); }
+  .crue li:nth-child(2)::before { transition-delay: .15s; } .crue li:nth-child(3)::before { transition-delay: .3s; }
+  html.motion .crue:not(.est-vu) li::before { transform: scaleX(0); }
+
+  /* --- Transition de page à élément partagé : le titre glisse d'une page à l'autre --- */
+  @view-transition { navigation: auto; }
+  .scene__titre, .ouverture__titre { view-transition-name: titre-page; }
+  .entete { view-transition-name: entete; }
+  ::view-transition-group(titre-page) { animation-duration: .6s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre-page) { animation: ev-sortie .22s linear both; }
+  ::view-transition-new(titre-page) { animation: ev-entree .3s linear .28s both; }
+  ::view-transition-old(root) { animation: ev-sortie .3s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: ev-entree .4s var(--ease-out) .18s both; }
+}
+
+@keyframes ev-pose { from { transform: scale(1.07); } }
+@keyframes ev-seuil { from { transform: translateY(100%); } }
+@keyframes ev-monte { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ev-sortie { to { opacity: 0; } }
+@keyframes ev-entree { from { opacity: 0; } }
+@keyframes ev-crue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(.1); } }
+@keyframes ev-gradins {
+  0% { clip-path: polygon(0 calc(var(--m) * 2), 38% calc(var(--m) * 2), 38% calc(var(--m) * 2), 70% calc(var(--m) * 2), 70% calc(var(--m) * 2), 100% calc(var(--m) * 2), 100% 100%, 0 100%); }
+  45% { clip-path: polygon(0 calc(var(--m) * 2), 38% calc(var(--m) * 2), 38% calc(var(--m) * 2), 70% calc(var(--m) * 2), 70% 0, 100% 0, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 calc(var(--m) * 2), 38% calc(var(--m) * 2), 38% var(--m), 70% var(--m), 70% 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes ev-gradins-inverse {
+  0% { clip-path: polygon(0 calc(var(--m) * 2), 30% calc(var(--m) * 2), 30% calc(var(--m) * 2), 62% calc(var(--m) * 2), 62% calc(var(--m) * 2), 100% calc(var(--m) * 2), 100% 100%, 0 100%); }
+  45% { clip-path: polygon(0 0, 30% 0, 30% calc(var(--m) * 2), 62% calc(var(--m) * 2), 62% calc(var(--m) * 2), 100% calc(var(--m) * 2), 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 30% 0, 30% var(--m), 62% var(--m), 62% calc(var(--m) * 2), 100% calc(var(--m) * 2), 100% 100%, 0 100%); }
+}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
