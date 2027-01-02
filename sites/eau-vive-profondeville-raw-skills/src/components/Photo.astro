@@ -1,0 +1,22 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; sizes: string; class?: string; pos?: string; eager?: boolean; max?: number }
+const { src, alt, sizes, class: cls, pos = '50% 50%', eager = false, max } = Astro.props;
+const native = src.width;
+const cible = [480, 720, 960, 1280, 1620, 1920].filter((w) => w <= (max ?? native));
+if (!cible.includes(Math.min(native, max ?? native))) cible.push(Math.min(native, max ?? native));
+---
+<Picture
+  src={src}
+  alt={alt}
+  widths={cible}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  class:list={['photo', cls]}
+  style={`object-position:${pos}`}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding={eager ? 'sync' : 'async'}
+/>

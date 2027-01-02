@@ -1,0 +1,102 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/00-logo-blanc.webp';
+import Fleche from '../components/Fleche.astro';
+import '../styles/site.css';
+import { R, nom, reserver, tel, telHref, email, adresseLigne, itineraire, horairesLigne, instagram, facebook } from '../data.js';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' | '404' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lien = (p = '') => `${base}${p}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${base}og.jpg`, Astro.site).href;
+const nav = [
+  { id: 'accueil', href: lien(), label: 'Accueil' },
+  { id: 'carte', href: lien('carte/'), label: 'La carte' },
+  { id: 'maison', href: lien('maison/'), label: 'La maison' },
+  { id: 'infos', href: lien('infos/'), label: 'Infos et accès' },
+];
+const dayMap = { lundi: 'Monday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const ohs = Object.entries(dayMap).flatMap(([fr, en]) => R.horaires[fr].replace(/\(.*?\)/g, '').split(',').map((c) => c.trim()).filter(Boolean).map((c) => { const [o, f] = c.split('-'); return { '@type': 'OpeningHoursSpecification', dayOfWeek: en, opens: o, closes: f }; }));
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom, url: new URL(base, Astro.site).href, image: og,
+  telephone: R.telephone, email, servesCuisine: 'Française moderne', priceRange: '€€€€',
+  menu: new URL(`${base}carte/`, Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: `${R.adresse.rue} ${R.adresse.numero}`, postalCode: R.adresse.cp, addressLocality: 'Profondeville', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: R.geo.lat, longitude: R.geo.lon },
+  openingHoursSpecification: ohs,
+  sameAs: [instagram, facebook].filter(Boolean),
+};
+const police = (f) => lien(`fonts/${f}`);
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/png" href={lien('favicon.png')} />
+  <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
+  <meta name="theme-color" content="#141b13" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="L'Eau Vive : le déversoir du moulin d'Arbre et la rivière." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={police('instrument-serif-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={police('figtree-300_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Instrument Serif';src:url(${police('instrument-serif-400-normal.woff2')}) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:Figtree;src:url(${police('figtree-300_900-normal.woff2')}) format('woff2');font-weight:300 900;font-display:swap}`} />
+  {page === 'accueil' && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+</head>
+<body class={`page-${page}`}>
+  <a class="evitement" href="#main">Aller au contenu</a>
+  <header class="entete">
+    <a class="marque" href={lien()}>
+      <Image src={logo} alt={`${nom}, accueil`} width={150} height={36} densities={[1, 1.33]} loading="eager" class="marque__logo" />
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bouton bouton--plein entete__reserver" href={reserver} target="_blank" rel="noopener">Réserver<Fleche externe /></a>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <section class="pied gradins gradins--haut" aria-label={`${nom} : coordonnées`}>
+    <div class="pied__grille">
+      <p class="pied__nom">{nom}</p>
+      <div class="pied__infos">
+        <p><a href={itineraire} target="_blank" rel="noopener">{adresseLigne}<Fleche externe /></a></p>
+        <p>{horairesLigne}</p>
+        <p><a href={telHref}>{tel}</a> · <a href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <div class="pied__actions">
+        <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+        <p class="pied__reseaux">
+          <a href={instagram} target="_blank" rel="noopener">Instagram<Fleche externe /></a>
+          <a href={facebook} target="_blank" rel="noopener">Facebook<Fleche externe /></a>
+        </p>
+      </div>
+      <nav class="pied__pages" aria-label="Pages du site">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </section>
+  <KywFooter base={base} />
+</body>
+</html>

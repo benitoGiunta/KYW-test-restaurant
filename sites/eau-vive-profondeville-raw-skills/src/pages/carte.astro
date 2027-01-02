@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Fleche from '../components/Fleche.astro';
+import stJacques2 from '../assets/photos/27-saint-jacques-2.jpg';
+import vueDessus from '../assets/photos/31-plat-vue-dessus.jpg';
+import viande from '../assets/photos/35-viande-fond-blanc.jpg';
+import chocolat from '../assets/photos/34-dessert-chocolat.jpg';
+import fleurs from '../assets/photos/33-dessert-fleurs.jpg';
+import { nom, carte, menus, carteNote, reserver, trouve } from '../data.js';
+const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-');
+const vedette = trouve('Saint-Jacques poêlée');
+const vignettes = [
+  { src: vueDessus, alt: 'Assiette vue du dessus, cinq pièces aux herbes sur fond sombre.' },
+  { src: viande, alt: 'Pièce de viande dressée sur assiette blanche, vue du dessus.' },
+  { src: chocolat, alt: 'Dessert au chocolat et fruits rouges.' },
+  { src: fleurs, alt: 'Dessert aux pétales de fleurs, crème versée.' },
+];
+---
+<Base titre={`La carte · ${nom}, Arbre`} description="Menus et carte d'automne-hiver de L'Eau Vive : lunch, menus quatre et six services, entrées, plats, fromages et desserts avec leurs prix." page="carte">
+  <section class="ouverture lame" aria-labelledby="titre-carte">
+    <div class="ouverture__texte">
+      <p class="surtitre" style="color: var(--lichen)">Menus et carte</p>
+      <h1 id="titre-carte" class="ouverture__titre">La carte de la saison</h1>
+      <p class="chapeau">{carteNote}</p>
+    </div>
+    <div class="ouverture__photo bief">
+      <Photo src={stJacques2} alt="Noix de Saint-Jacques sous tuile dentelle, assiette blanche." sizes="(max-width: 56rem) 100vw, 50vw" eager pos="50% 50%" />
+    </div>
+  </section>
+
+  <section class="section fond-ecume" aria-labelledby="titre-menus">
+    <div class="wrap">
+      <h2 id="titre-menus" class="titre-section">Les menus, marche après marche</h2>
+      <ol class="niveaux">
+        {menus.map((m) => (
+          <li class="niveau">
+            <h3 class="niveau__nom">{m.nom}</h3>
+            <p class="niveau__prix">{m.prix}</p>
+            <p>{m.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul>{carte.map((r) => <li><a href={`#${slug(r.categorie)}`}>{r.categorie}</a></li>)}</ul>
+  </nav>
+
+  <section class="section fond-ecume" aria-labelledby="titre-alacarte">
+    <div class="wrap">
+      <h2 id="titre-alacarte" class="sr">À la carte</h2>
+      <div class="vedette">
+        <figure class="vedette__photo bief">
+          <Photo src={stJacques2} alt="" sizes="(max-width: 56rem) 100vw, 40vw" pos="50% 50%" max={1080} />
+        </figure>
+        <div>
+          <p class="surtitre">La pièce de la saison</p>
+          <h3 class="vedette__nom">{vedette.nom}</h3>
+          <p>{vedette.description}</p>
+          <p class="vedette__prix">{vedette.prix}</p>
+        </div>
+      </div>
+      <div class="rubriques">
+        {carte.map((r) => (
+          <section class="rubrique" id={slug(r.categorie)} aria-labelledby={`t-${slug(r.categorie)}`}>
+            <h2 id={`t-${slug(r.categorie)}`}>{r.categorie}</h2>
+            {r.plats.map((p) => (
+              <div class="ligne">
+                <span class="ligne__nom">{p.nom}</span>
+                <span class="ligne__prix">{p.prix}</span>
+                {p.description && <span class="ligne__desc">{p.description}</span>}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+      <div class="vignettes">
+        {vignettes.map((v) => <figure><Photo src={v.src} alt={v.alt} sizes="(max-width: 56rem) 50vw, 22vw" pos="50% 50%" max={720} /></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-ink gradins--haut" aria-labelledby="titre-fin-carte">
+    <div class="wrap appel">
+      <h2 id="titre-fin-carte" class="titre-section">Choisir son menu à table, réserver dès maintenant</h2>
+      <a class="bouton bouton--plein" href={reserver} target="_blank" rel="noopener">Réserver une table<Fleche externe /></a>
+    </div>
+  </section>
+</Base>

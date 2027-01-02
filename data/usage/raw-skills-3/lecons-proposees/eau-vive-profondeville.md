@@ -1,0 +1,1 @@
+- 02/01/2027 (raw-skills construction-1) : `grep -c '[↗→✓…]'` hors locale UTF-8 compte aussi « € » (octets communs) : contrôler R21 par `grep -P` en LC_ALL=C.UTF-8 ou par Python ; et `@kyw/footer` écrit déjà la mention « Maquette KYW… » : ne pas l'ajouter dans la page (doublon).
