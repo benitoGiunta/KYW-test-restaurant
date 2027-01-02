@@ -38,3 +38,9 @@
 - Dépôt hors git dans cet environnement : aucun commit fait.
 - CTA collant mobile non ajouté : le D'Arville est un restaurant de réservation, pas de commande.
 - Transition de page sans ClientRouter (navigation native MPA) : Chrome/Edge seulement ; ailleurs, navigation normale.
+
+## Publication (02/01/2027, agent publication, phase test)
+- Variante raw-skills publiée (REVUE-2 PUBLIABLE) : build OK, index régénéré (ligne « Raw skills » présente), commit 5de76d0fb poussé sur claude/laughing-wozniak-vxc1fo.
+- Vérification locale (serve :4620) : footer KYW présent, lien index OK ; serveur arrêté (PID noté).
+- Reste : rien pour raw-skills. Hors périmètre : une 2e entrée « /le-d-arville/ » dans dist/index.html (ancien slug) à contrôler.
+- Piège : pull --rebase sur dist/index.html et dist/suivi/index.html → conflit généré ; résoudre en reprenant la version amont puis relancer scripts/index.mjs.
