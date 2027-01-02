@@ -18,7 +18,7 @@ Collecté le 17/12/2026. Sources : site officiel zorbajambes.be (S), flyer et pa
 - Ambiance : salle classique, nappes rouges et blanches, bar en fond (photo) ; terrasse avec parasols (photo de façade, à confirmer pour aujourd'hui).
 
 ## Offre et carte
-Voir `donnees.json` (73 lignes sur 8 catégories). Fourchettes : entrées froides 16 €, entrées chaudes 16-21 €, plats 22-30 €, grillades 24-31 €, menu junior 10-15 €, desserts 9-12 €. Plats servis avec salade mixte et accompagnement au choix (pâtes grecques, frites maison, pomme de terre au four beurre à l'ail) (C). Doggy bag 1 €. Prix moyen annoncé ≈ 25 € par personne hors boisson (TTR, à confirmer ; la carte donne plutôt 40-50 € avec entrée et boisson).
+Voir `donnees.json` (82 lignes sur 9 catégories, suppléments compris). Fourchettes : entrées froides 16 €, entrées chaudes 16-21 €, plats 22-30 €, grillades 24-31 €, menu junior 10-15 €, desserts 9-12 €. Plats servis avec salade mixte et accompagnement au choix (pâtes grecques, frites maison, pomme de terre au four beurre à l'ail) (C). Doggy bag 1 €. Prix moyen annoncé ≈ 25 € par personne hors boisson (TTR, à confirmer ; la carte donne plutôt 40-50 € avec entrée et boisson).
 
 ## Pratique
 - Avenue du Bourgmestre Jean Materne 179, 5100 Jambes (S). GPS 50.45555, 4.87495 (TTR). Tél. 081 30 31 98, info@zorbajambes.be (S).
@@ -37,10 +37,15 @@ Facebook https://www.facebook.com/LeZorbaJambes/ (lien du site ; abonnés et der
 Rien trouvé.
 
 ## Concurrence
-Non recherchée (budget sobriété) : inconnu.
+- Mykonos Restaurant, Namur : grec, 4,3/5 sur environ 1467 avis Google (rankeat.fr, consulté le 02/01/2027, à confirmer).
+- La Taverne du Grec, Sambreville (environ 18 km) : 4,68/5 Rankeat, 493 avis Google (rankeat.fr, 02/01/2027).
+- Calypso, Sambreville (environ 18 km) : 4,31/5 Rankeat, 888 avis Google (rankeat.fr, 02/01/2027).
 
 ## Ce qui manque
 Voir `manques` dans `donnees.json`.
+
+## Contrôle du 02/01/2027
+Site en ligne (HTTP 200), message « fermés jusqu'au 27/08/2026 » toujours affiché (périmé, ne pas reprendre). Prix des entrées, plats, juniors, grillades et boissons recoupés avec `carte-img/`. La vitrophanie visible sur la façade date l'affiche voisine de juillet 2014 : photo ancienne (à confirmer). Aucun avis Google ni fiche Le Zorba Jambes trouvée par les deux nouvelles recherches (les résultats « Le Zorba » d'Ath, Tournai ou Mouscron sont d'autres établissements).
 
 ## Matière à site
 1. Le Zorba, restaurant grec à Jambes, depuis 1972.
