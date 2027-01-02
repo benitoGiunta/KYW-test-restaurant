@@ -1,0 +1,1 @@
+- 02/01/2027 · construction-1 : le Socle D (5 téléchargements + lint DESIGN.md) ne tient pas dans 40 réponses avec direction, système, plan, 5 pages et build ; le placer en phase 2 ou le préinstaller dans ~/.claude/skills avant l'agent.
