@@ -1,0 +1,130 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Inscrire from '../components/Inscrire.astro';
+import Coulee from '../components/Coulee.astro';
+import Fleche from '../components/Fleche.astro';
+import meule from '../assets/photos/02-raclette-table-charcuteries.webp';
+import tablee from '../assets/photos/03-table-trinquer-vue-dessus.webp';
+import { chicanes, carte, formules, etatSaison, saison, reservation } from '../data.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const commun = carte.find((c) => c.commun)?.commun;
+const ecuries = formules.filter((f) => !f.option);
+const idRaclettes = carte.find((c) => c.genre === 'raclettes')?.id ?? '';
+---
+<Base titre="La Piste Mettet · Le Grand Prix de la Raclette au circuit de Mettet" description="Raclette à volonté en écurie, au 2e étage de la tour du circuit de Mettet. Formules par pilote, carte de brasserie, du jeudi au dimanche dès 18 h." page="accueil">
+  <section class="depart fond-encre" aria-labelledby="h1">
+    <div class="depart-photo meule">
+      <Picture src={meule} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(max-width: 860px) 100vw, 56vw" alt="Une demi-meule de raclette fond sous la résistance, au-dessus d'une table garnie de charcuteries, de verres et d'une bouteille." loading="eager" fetchpriority="high" />
+    </div>
+    <div class="cadre depart-texte">
+      <p class="sur-titre">Le Grand Prix de la Raclette · restaurant éphémère</p>
+      <h1 id="h1">La raclette <span>en écurie,</span> <em>au circuit de Mettet</em></h1>
+      <p class="depart-chapeau">Au 2e étage de la tour du circuit, chaque table court en écurie : fromage à volonté, charcuteries, grenailles.</p>
+      <div class="depart-action">
+        <Inscrire />
+        <p class="depart-saison">{etatSaison === 'apres' ? 'La saison est terminée : rendez-vous l’hiver prochain.' : <>Du jeudi au dimanche dès 18&nbsp;h<br />du {saison.debutTxt} au {saison.finTxt}</>}</p>
+      </div>
+    </div>
+  </section>
+  <div class="damier" aria-hidden="true"></div>
+
+  <section class="chicanes fond-creme" aria-labelledby="t-chicanes">
+    <div class="cadre">
+      <p class="sur-titre">Virage 2 · l’épreuve reine</p>
+      <h2 id="t-chicanes" class="titre-section">Trois fromages, <br />trois chicanes</h2>
+      <ol class="chicanes-liste">
+        {chicanes.map((c, i) => (
+          <li>
+            <a class="chicane" href={`${base}carte/#${idRaclettes}`}>
+              <span class="dossard" aria-hidden="true">{i + 1}</span>
+              <h3><span class="vh">La Chicane – </span>{c.fromage}</h3>
+              <span class="chicanes-prix">{c.prix}</span>
+              <Fleche />
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="chicanes-commun">{commun}.</p>
+    </div>
+  </section>
+
+  <Coulee couleur="var(--creme)" fond="var(--encre)" />
+  <section class="grille-accueil fond-encre" aria-labelledby="t-grille">
+    <div class="cadre grille-accueil-cadre">
+      <div>
+        <p class="sur-titre">Formules écurie</p>
+        <h2 id="t-grille" class="titre-section">La grille <br />de départ</h2>
+        <p class="chapeau">Raclette à volonté pour toute la tablée, au prix par pilote.</p>
+        <a class="btn btn-trait" href={`${base}carte/#formules`}><span>Le détail des formules</span><Fleche /></a>
+      </div>
+      <ol class="grille">
+        {ecuries.map((f, i) => (
+          <li class="case">
+            <span class="pos">P{i + 1} · {f.condition}</span>
+            <h3>{f.nom}</h3>
+            <p class="case-prix">{f.prix} <small>{f.unite}</small></p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="tablee" aria-label="La tablée">
+    <Picture src={tablee} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1200, 1800]} sizes="100vw" alt="Vue de dessus d'une longue table en bois : six mains trinquent au-dessus des assiettes de charcuteries." />
+    <p class="tablee-legende">Chaque table devient une écurie.</p>
+  </section>
+
+  <section class="arrivee fond-fromage" aria-labelledby="t-arrivee">
+    <div class="cadre arrivee-cadre">
+      <h2 id="t-arrivee">Baptisez votre écurie</h2>
+      <p>De 2 à 20 pilotes par table, inscription en ligne. Pour une entreprise, un devis sur demande en ligne.</p>
+      <Inscrire />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .depart { position: relative; min-height: calc(100svh - 78px); display: grid; overflow: hidden; }
+  .depart-photo { position: absolute; top: 0; right: 0; width: min(56vw, 800px); aspect-ratio: 1; }
+  .depart-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .depart-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(30 22 18 / .82) 0%, rgb(30 22 18 / .5) 28%, rgb(30 22 18 / 0) 52%); pointer-events: none; }
+  .depart h1 { text-shadow: 0 2px 24px rgb(30 22 18 / .55); }
+  .depart-texte { position: relative; z-index: 2; align-self: end; padding-block: 64px 56px; }
+  .depart h1 { font-size: var(--t-h1); line-height: 1.02; max-width: 9.5ch; }
+  .depart h1 span { color: var(--fromage); }
+  .depart h1 em { display: block; font: italic 400 clamp(2rem, 4.2vw, 3.75rem)/1.05 var(--lecture); text-transform: none; margin-top: 18px; }
+  .depart-chapeau { font-size: var(--t-inter); max-width: 34ch; margin-top: 24px; }
+  .depart-action { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .depart-saison { margin: 0; font: 800 1.125rem/1.2 var(--affiche); letter-spacing: .06em; text-transform: uppercase; color: var(--fromage); }
+  @media (max-width: 860px) {
+    .depart { min-height: 0; }
+    .depart-photo { position: relative; width: 100%; aspect-ratio: 3 / 2; margin-left: auto; }
+    .depart-photo :global(img) { object-position: 50% 24%; }
+    .depart-photo::after { background: linear-gradient(0deg, rgb(30 22 18 / .9) 0%, rgb(30 22 18 / 0) 34%); }
+    .depart h1 em { font-size: 1.75rem; margin-top: 12px; }
+    .depart-chapeau { font-size: var(--t-corps); margin-top: 16px; }
+    .depart .sur-titre { margin-bottom: 12px; }
+    .depart-texte { margin-top: -20px; padding-block: 0 40px; }
+    .depart h1 { font-size: clamp(3.6rem, 16.5vw, 5.5rem); }
+  }
+  .chicanes { padding-block: var(--sec); }
+  .chicanes-liste { list-style: none; margin: 56px 0 24px; padding: 0; }
+  .chicanes-liste li { border-bottom: 3px solid var(--encre); }
+  .chicanes-liste li:nth-child(2) { padding-left: 8%; }
+  .chicanes-liste li:nth-child(3) { padding-left: 16%; }
+  .chicanes-liste h3 { font-size: clamp(3rem, 7vw, 6rem); }
+  .chicanes-prix { font: 800 clamp(2rem, 3.6vw, 3rem)/1 var(--affiche); color: var(--rouge); }
+  .chicanes-commun { max-width: 52ch; font-style: italic; font-size: var(--t-inter); line-height: 1.45; }
+  .grille-accueil { padding-block: 40px calc(var(--sec) + 56px); }
+  .grille-accueil-cadre { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; align-items: start; }
+  .grille-accueil .chapeau { margin: 24px 0 32px; }
+  .grille-accueil .case h3 { font-size: var(--t-titre); margin: 12px 0 14px; }
+  .case-prix { font: 800 2rem/1 var(--affiche); margin: 0; }
+  .case-prix small { font: 400 1rem var(--lecture); }
+  @media (max-width: 860px) { .grille-accueil-cadre { grid-template-columns: 1fr; } .chicanes-liste li:nth-child(n) { padding-left: 0; } }
+  .tablee { position: relative; max-width: 1200px; margin-inline: auto; background: var(--encre); box-shadow: 0 0 0 100vmax var(--encre); clip-path: inset(0 -100vmax); }
+  .tablee :global(img) { width: 100%; height: clamp(320px, 62vh, 760px); object-fit: cover; object-position: 50% 45%; }
+  .tablee-legende { position: absolute; left: var(--gout); bottom: 24px; margin: 0; background: var(--creme); padding: 10px 16px; font: 800 1.25rem/1 var(--affiche); text-transform: uppercase; letter-spacing: .06em; }
+  .arrivee-cadre { display: grid; justify-items: start; }
+</style>

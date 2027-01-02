@@ -1,0 +1,64 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import '../styles/mouvement.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { nom, tel, adresse, geo, email, reservation, instagram, typeCuisine, avis } from '../data.js';
+interface Props { titre: string; description: string; page: string; og?: string }
+const { titre, description, page, og = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canon = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og/${og}.jpg`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: nom,
+  servesCuisine: typeCuisine, telephone: '+32 ' + tel.replace(/^0/, ''), email,
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  acceptsReservations: reservation.url, sameAs: [instagram], url: canon,
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '18:00', validFrom: '2026-11-19', validThrough: '2027-02-07' }],
+  aggregateRating: avis?.note ? { '@type': 'AggregateRating', ratingValue: avis.note, reviewCount: avis.nombre, bestRating: 5 } : undefined,
+};
+const polices = `@font-face{font-family:'Big Shoulders';src:url('${base}fonts/big-shoulders-display-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}@font-face{font-family:'Zodiak';src:url('${base}fonts/zodiak-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Zodiak';src:url('${base}fonts/zodiak-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canon} />
+  <meta name="theme-color" content="#1e1612" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canon} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/big-shoulders-display-800-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/zodiak-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={polices}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <clipPath id="coin-meule" clipPathUnits="objectBoundingBox"><path d="M0 0H1V1A1 1 0 0 1 0 0Z" /></clipPath>
+  </svg>
+  <Entete page={page} />
+  <main id="contenu">
+    <slot />
+  </main>
+  <Pied />
+  <KywFooter base={base} />
+</body>
+</html>

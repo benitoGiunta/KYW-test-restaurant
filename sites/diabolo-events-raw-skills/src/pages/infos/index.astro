@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import Inscrire from '../../components/Inscrire.astro';
+import Fleche from '../../components/Fleche.astro';
+import { horaires, etatSaison, saison, adresseLigne, tel, telHref, email, instagram, instagramNom, geo } from '../../data.js';
+const osm = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=16/${geo.lat}/${geo.lon}`;
+---
+<Base titre="Infos et accès · La Piste Mettet, circuit de Mettet" description="Calendrier de la saison, adresse au circuit de Mettet, téléphone, e-mail et inscription des écuries en ligne." page="infos" og="infos">
+  <section class="infos-ouverture fond-fromage" aria-labelledby="h1">
+    <div class="cadre">
+      <p class="sur-titre">Infos pratiques</p>
+      <h1 id="h1">Rendez-vous <span>au circuit</span></h1>
+      <p class="chapeau">{adresseLigne} · tour du circuit, 2e étage.</p>
+    </div>
+  </section>
+  <div class="damier" aria-hidden="true"></div>
+
+  <section class="calendrier fond-creme" aria-labelledby="t-cal">
+    <div class="cadre">
+      <h2 id="t-cal" class="titre-section">La grille de la semaine</h2>
+      {etatSaison === 'apres' ? (
+        <p class="chapeau">La saison du {saison.debutTxt} au {saison.finTxt} est terminée. Les prochaines dates seront annoncées sur Instagram.</p>
+      ) : (
+        <>
+          <p class="chapeau">Saison du {saison.debutTxt} au {saison.finTxt}.</p>
+          <ol class="semaine">
+            {horaires.map((h, i) => (
+              <li class:list={['jour', { ferme: !h.ouvert }]}>
+                <span class="jour-pos">P{i + 1}</span>
+                <strong>{h.jour}</strong>
+                <span>{h.texte}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="acces fond-encre" aria-labelledby="t-acces">
+    <div class="cadre acces-cadre">
+      <div>
+        <h2 id="t-acces" class="titre-section">Accès</h2>
+        <p class="chapeau">{adresseLigne}. La Piste est au 2e étage de la tour du circuit de Mettet.</p>
+        <a class="btn btn-trait" href={osm} target="_blank" rel="noopener"><span>Ouvrir le plan</span><Fleche externe /><span class="vh">(nouvel onglet)</span></a>
+      </div>
+      <figure class="plan" aria-label="Plan stylisé : le circuit et la tour">
+        <svg viewBox="0 0 400 300" role="img" aria-labelledby="plan-t">
+          <title id="plan-t">Plan stylisé du circuit de Mettet, la tour marquée d’un coin de meule</title>
+          <path d="M60 220C30 180 40 90 110 70S250 90 300 60 380 90 360 160 280 200 250 240 110 270 60 220Z" fill="none" stroke="#f3e8d2" stroke-width="14" stroke-linejoin="round" />
+          <path d="M60 220C30 180 40 90 110 70S250 90 300 60 380 90 360 160 280 200 250 240 110 270 60 220Z" fill="none" stroke="#1e1612" stroke-width="2" stroke-dasharray="10 10" />
+          <path d="M196 120H236V160A40 40 0 0 1 196 120Z" fill="#e8b54a" />
+          <text x="244" y="132" fill="#f3e8d2" font-family="Big Shoulders, sans-serif" font-weight="800" font-size="20">LA TOUR</text>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="contact fond-creme" aria-labelledby="t-contact">
+    <div class="cadre">
+      <h2 id="t-contact" class="sur-titre">Appeler la direction de course</h2>
+      <a class="tel-geant" href={telHref}>{tel}</a>
+      <div class="contact-cote">
+      <ul class="contact-liste">
+        <li><a class="lien" href={`mailto:${email}`}>{email}</a></li>
+        <li><a class="lien" href={instagram} target="_blank" rel="noopener">Instagram {instagramNom} <Fleche externe /><span class="vh">(nouvel onglet)</span></a></li>
+      </ul>
+      <div class="contact-action">
+        <p>Inscription des écuries en ligne, de 2 à 20 pilotes ; devis pour les entreprises.</p>
+        <Inscrire />
+      </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .infos-ouverture { padding-block: 56px 48px; }
+  .infos-ouverture h1 { font-size: clamp(4rem, 11vw, 10.5rem); line-height: 1.02; }
+  .infos-ouverture h1 span { display: block; color: var(--rouge-fonce); }
+  .infos-ouverture .chapeau { margin-top: 20px; }
+  .calendrier { padding-block: var(--sec); }
+  .calendrier .chapeau { margin-top: 16px; }
+  .infos-ouverture { position: relative; overflow: hidden; }
+  @media (min-width: 861px) { .infos-ouverture::after { content: ''; position: absolute; top: 0; right: 0; width: min(34vw, 460px); aspect-ratio: 1; background: var(--encre); border-radius: 0 0 0 100%; } }
+  .semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 40px 0 0; padding: 0; }
+  .jour { display: grid; gap: 8px; padding: 18px 14px 22px; border-top: 4px solid var(--encre); border-left: 4px solid var(--encre); background: var(--fromage); }
+  .jour:nth-child(even) { transform: translateY(32px); }
+  .jour.ferme { background: var(--encre); color: var(--creme); }
+  .jour-pos { font: 800 .9375rem/1 var(--affiche); letter-spacing: .1em; }
+  .jour strong { font: 800 1.5rem/1 var(--affiche); text-transform: uppercase; }
+  @media (max-width: 860px) { .semaine { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jour:nth-child(even) { transform: none; } }
+  .acces { padding-block: calc(var(--sec) + 32px) var(--sec); }
+  .acces-cadre { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .acces .chapeau { margin: 20px 0 28px; }
+  .plan { margin: 0; }
+  @media (max-width: 860px) { .acces-cadre { grid-template-columns: 1fr; } }
+  .contact { padding-block: var(--sec); }
+  .contact > .cadre { display: flex; flex-wrap: wrap; align-items: end; column-gap: 64px; }
+  .contact > .cadre > .sur-titre { flex-basis: 100%; }
+  .tel-geant { display: inline-block; font: 800 clamp(3rem, 12vw, 6rem)/1 var(--affiche); text-decoration: none; color: var(--encre); transition: color .2s, transform .2s; }
+  .tel-geant:hover { color: var(--rouge); transform: skewX(-6deg); }
+  .contact-liste { list-style: none; padding: 0; margin: 24px 0; font-size: var(--t-inter); display: grid; gap: 8px; }
+  .contact-action { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
+  .contact-action p { margin: 0; max-width: 40ch; }
+  .contact-cote { flex: 1 1 340px; }
+</style>

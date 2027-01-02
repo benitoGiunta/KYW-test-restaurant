@@ -1,0 +1,114 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Inscrire from '../../components/Inscrire.astro';
+import Coulee from '../../components/Coulee.astro';
+import photoMeule from '../../assets/photos/01-raclette-table-vertical.webp';
+import { carte, formules } from '../../data.js';
+---
+<Base titre="La carte · La Piste Mettet, raclette et brasserie au circuit" description="Formules écurie à 44, 65 et 95 € par pilote, raclettes Jura, Morbier et fumé, viandes, carte enfants et desserts." page="carte" og="carte">
+  <section class="carte-ouverture fond-creme" aria-labelledby="h1">
+    <div class="cadre">
+      <p class="sur-titre">Programme officiel de la soirée</p>
+      <h1 id="h1">La carte, <span>virage par virage</span></h1>
+    </div>
+  </section>
+
+  <nav class="virages fond-encre" aria-label="Virages de la carte">
+    <ol class="cadre">
+      <li><a href="#formules"><span class="pos">F</span>Formules</a></li>
+      {carte.map((c, i) => <li style={`--i:${i + 1}`}><a href={`#${c.id}`}><span class="pos">{c.numero}</span>{c.court}</a></li>)}
+    </ol>
+  </nav>
+
+  <section id="formules" class="formules fond-encre" aria-labelledby="t-formules">
+    <div class="cadre">
+      <p class="sur-titre">Dès 4 pilotes · raclette à volonté</p>
+      <h2 id="t-formules" class="titre-section">Les formules écurie</h2>
+      <ol class="grille formules-grille">
+        {formules.map((f, i) => (
+          <li class="case">
+            <span class="pos">{f.option ? 'En option' : `P${i + 1} · ${f.condition}`}</span>
+            <h3>{f.nom}</h3>
+            <p class="formule-prix">{f.option ? f.brut : <>{f.prix} <small>{f.unite}</small></>}</p>
+            <p>{f.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <Coulee couleur="var(--encre)" fond="var(--creme)" />
+
+  <div class="familles fond-creme">
+    {carte.map((c) => (
+      <section id={c.id} class:list={['famille', { 'famille-course': c.commun }]} aria-labelledby={`t-${c.id}`}>
+        <div class="cadre famille-cadre">
+          <header class="famille-tete">
+            <span class="dossard" aria-hidden="true">{c.numero}</span>
+            <div>
+              <h2 id={`t-${c.id}`}>{c.titre}</h2>
+              <p class="famille-genre">Virage {c.numero} · {c.genre}</p>
+            </div>
+          </header>
+          {c.commun && (
+            <div class="famille-signature">
+              <div class="famille-photo meule"><Picture src={photoMeule} formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 540, 800]} sizes="(max-width: 860px) 60vw, 360px" alt="La demi-meule fond sous l'appareil à raclette, un verre au premier plan." /></div>
+              <p>{c.commun}.</p>
+            </div>
+          )}
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li>
+                <div class="plat-ligne"><h3>{p.nom}</h3><span class="plat-prix">{p.prix}</span></div>
+                {p.description && <p>{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <div class="damier" aria-hidden="true"></div>
+  <section class="arrivee fond-fromage" aria-labelledby="t-arrivee">
+    <div class="cadre">
+      <h2 id="t-arrivee">Choisissez votre formule en vous inscrivant</h2>
+      <p>La formule se choisit avec l’inscription de l’écurie, de 2 à 20 pilotes.</p>
+      <Inscrire />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-ouverture { padding-block: 56px 48px; }
+  .carte-ouverture h1 { font-size: clamp(4rem, 11vw, 10rem); line-height: 1.02; }
+  .carte-ouverture h1 span { display: block; color: var(--rouge); }
+  .virages { position: sticky; top: 78px; z-index: 40; border-block: 2px solid var(--fromage); }
+  .virages ol { display: flex; gap: 8px 28px; list-style: none; padding-block: 12px; padding-inline: 0; margin-block: 0; overflow-x: auto; scrollbar-width: thin; }
+  .virages a { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font: 800 1.0625rem/1 var(--affiche); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; padding: 6px 0; transition: color .2s, transform .2s; }
+  .virages a:hover { color: var(--fromage); transform: translateY(-2px); }
+  .virages .pos { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fromage); color: var(--encre); }
+  @media (max-width: 860px) { .virages { top: 116px; } .virages ol { -webkit-mask: linear-gradient(90deg, #000 80%, #0000); mask: linear-gradient(90deg, #000 80%, #0000); padding-right: 48px; } }
+  .formules { padding-block: var(--sec) calc(var(--sec) + 56px); }
+  .formules-grille { margin-top: 56px; }
+  .formules h3 { font-size: var(--t-titre); margin: 12px 0; }
+  .formule-prix { font: 800 2.25rem/1 var(--affiche); color: var(--fromage); }
+  .formule-prix small { font: 400 1rem var(--lecture); color: var(--creme); }
+  .famille { padding-block: 56px; scroll-margin-top: 150px; break-inside: avoid; }
+  .famille + .famille { border-top: 3px solid var(--encre); }
+  .famille-cadre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 64px; }
+  .famille-tete { display: flex; gap: 20px; align-items: flex-start; }
+  .famille-tete h2 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
+  .famille-genre { margin: 10px 0 0; font: 800 1rem/1 var(--affiche); letter-spacing: .12em; text-transform: uppercase; color: var(--rouge); }
+  .famille-signature { grid-column: 1; display: grid; gap: 16px; font-style: italic; font-size: var(--t-inter); line-height: 1.4; }
+  .famille-photo { width: min(100%, 360px); aspect-ratio: 1; }
+  .famille-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 42%; }
+  .famille-course .plats { grid-row: 1 / span 2; grid-column: 2; }
+  .plats { list-style: none; margin: 0; padding: 0; }
+  .plats li { padding: 16px 0 14px; border-bottom: 1px solid rgb(30 22 18 / .35); }
+  .plat-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .plats h3 { font-size: var(--t-titre); line-height: 1; }
+  .plat-prix { font: 800 1.75rem/1 var(--affiche); color: var(--rouge); white-space: nowrap; }
+  .plats p { margin: 6px 0 0; max-width: 56ch; }
+  @media (max-width: 860px) { .famille-cadre { grid-template-columns: 1fr; } .famille-course .plats { grid-row: auto; grid-column: auto; } .famille-signature { grid-column: auto; } }
+</style>

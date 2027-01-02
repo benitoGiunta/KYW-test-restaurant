@@ -1,0 +1,156 @@
+/* Mouvement signé (R10) · la meule sur la grille
+   Courbes : Emil Kowalski (emil-design-eng). Tout est dans prefers-reduced-motion: no-preference ;
+   sans JS, tout est peint (animations CSS qui finissent à l'état visible, révélations en transform seul). */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html { background: var(--creme); scroll-padding-top: 150px; }
+@media (max-width: 860px) { html { scroll-padding-top: 184px; } }
+#h1 { view-transition-name: titre; }
+.entete { view-transition-name: entete; }
+
+/* Pression : retour tactile sur tout ce qui se clique */
+.btn:active { scale: .97; }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- 1. Séquence d'entrée : la demi-meule pivote sur son bras, le titre monte, la grille se pose ---------- */
+  main > section:first-child .depart-photo,
+  main > section:first-child .gp-photo {
+    transform-origin: 100% 0;
+    animation: meule-pivote .9s var(--ease-out) both;
+  }
+  main > section:first-child #h1 {
+    animation: titre-monte .7s var(--ease-out) .08s both;
+  }
+  main > section:first-child .sur-titre { animation: monte .5s var(--ease-out) both; }
+  main > section:first-child #h1 ~ p,
+  main > section:first-child .depart-action,
+  main > section:first-child .chapeau { animation: monte .55s var(--ease-out) .26s both; }
+  main > section:first-child .depart-action { animation-delay: .34s; }
+  main > .damier:nth-child(2) { animation: damier-part 1s var(--ease-out) .3s both; }
+  .virages li { animation: se-range .5s var(--ease-out) both; animation-delay: calc(.3s + var(--i, 0) * 50ms); }
+
+  @keyframes meule-pivote {
+    from { transform: rotate(-9deg) scale(1.06); }
+    to { transform: none; }
+  }
+  @keyframes titre-monte {
+    from { transform: translateY(.28em); clip-path: inset(0 -30% 100% -30%); }
+    to { transform: none; clip-path: inset(-20% -30% -20% -30%); }
+  }
+  @keyframes monte {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes damier-part {
+    from { background-position: -112px 0; }
+    to { background-position: 0 0; }
+  }
+  @keyframes se-range {
+    from { opacity: 0; translate: -24px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* ---------- 2. Révélation au défilement liée à l'objet : le fromage coule, les dossards roulent, les cases se rangent ---------- */
+  @supports (animation-timeline: view()) {
+    .coulee path {
+      transform-origin: 50% 0;
+      animation: coule linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+    }
+    .dossard:not(.chicane .dossard) {
+      animation: roule linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .grille > .case,
+    .semaine > .jour {
+      animation: grille-range linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .grille > .case:nth-child(even), .semaine > .jour:nth-child(even) { animation-range: entry 8% cover 42%; }
+  }
+  @keyframes coule {
+    from { transform: scaleY(.22); }
+    to { transform: scaleY(1); }
+  }
+  @keyframes roule {
+    from { rotate: -200deg; translate: -40px 0; }
+    to { rotate: 0deg; translate: 0 0; }
+  }
+  @keyframes grille-range {
+    from { translate: -56px 0; }
+    to { translate: 0 0; }
+  }
+
+  /* ---------- 3. Transition de page : le titre passe d'une page à l'autre, le drapeau à damier balaie ---------- */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(titre) { animation-duration: .56s; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(titre) { animation: vt-sort .2s var(--ease-out) both; }
+  ::view-transition-new(titre) { animation: vt-entre .3s var(--ease-out) .26s both; }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: vt-balaie .5s var(--ease-in-out) both; }
+  ::view-transition-group(entete), ::view-transition-old(entete), ::view-transition-new(entete) { animation: none; }
+  @keyframes vt-sort { to { opacity: 0; } }
+  @keyframes vt-entre { from { opacity: 0; } }
+  @keyframes vt-balaie {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+/* ---------- 4. Interaction signature : racler la chicane ----------
+   Au survol ou au focus d'une Chicane, la raclette coule sur la ligne (fromage de gauche à droite,
+   bord ondulé de la coulée), le dossard fait un tour de roue, le prix recule d'un cran. */
+.chicane {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 24px;
+  padding: 18px 12px 18px 0; color: inherit; text-decoration: none;
+}
+.chicane::before {
+  content: ''; position: absolute; inset: 0 0 -3px; z-index: -1;
+  background: var(--fromage);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat, radial-gradient(14px 14px at 50% 0, #000 98%, #0000) 0 100% / 56px 14px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat, radial-gradient(14px 14px at 50% 0, #000 98%, #0000) 0 100% / 56px 14px repeat-x;
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .34s var(--ease-out);
+}
+.chicane .dossard { transition: rotate .5s var(--ease-out), background-color .2s ease; }
+.chicane h3 { transition: letter-spacing .3s var(--ease-out); }
+.chicane .chicanes-prix { transition: translate .3s var(--ease-out); }
+.chicane .ico { width: 1.6rem; height: 1.6rem; opacity: 0; translate: -12px 0; transition: opacity .2s ease, translate .3s var(--ease-out); }
+.chicane:focus-visible::before { transform: scaleX(1); }
+.chicane:focus-visible .dossard { rotate: 1turn; }
+.chicane:focus-visible .ico { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .chicane:hover::before { transform: scaleX(1); }
+  .chicane:hover .dossard { rotate: 1turn; background: var(--creme); }
+  .chicane:hover h3 { letter-spacing: .03em; }
+  .chicane:hover .chicanes-prix { translate: -10px 0; }
+  .chicane:hover .ico { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- 5. Survols : au moins deux propriétés, dont la forme ---------- */
+.btn { transition: transform .2s var(--ease-out), background-color .2s ease, clip-path .2s var(--ease-out), scale .16s var(--ease-out); }
+.btn .ico { transition: translate .2s var(--ease-out); }
+.btn:hover .ico { translate: 3px 0; }
+.btn-trait:hover { transform: translateY(-2px); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+.entete .logo { display: block; transition: transform .25s var(--ease-out), filter .25s ease; }
+.entete .logo:hover { transform: rotate(-3deg) scale(1.04); filter: drop-shadow(3px 3px 0 var(--fromage)); }
+.nav a:not(.btn) { transition: background-size .25s var(--ease-out), letter-spacing .25s var(--ease-out), translate .2s var(--ease-out); }
+.nav a:not(.btn):hover { translate: 0 -2px; }
+.nav a[aria-current='page']:hover { letter-spacing: .16em; }
+.pied a.lien { transition: text-underline-offset .2s var(--ease-out), text-decoration-thickness .2s ease, translate .2s var(--ease-out); }
+.pied a.lien:hover { translate: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chicane::before, .chicane .dossard, .chicane .ico, .chicane .chicanes-prix, .chicane h3 { transition: none !important; }
+  .chicane:hover .dossard, .chicane:focus-visible .dossard { rotate: 0deg; }
+}
