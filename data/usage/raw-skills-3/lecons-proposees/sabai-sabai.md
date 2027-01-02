@@ -6,3 +6,4 @@
 - 2027-01-02 relecteur-site sabai-sabai raw-skills (passe 1) : une normalisation typographique globale (`:\s*` → « : ») abîme les heures de la carte (« 15 : 00 ») ; exclure les deux-points entre chiffres et grep `[0-9] : [0-9]` sur le dist.
 - 2027-01-02 sabai-sabai (revue passe 2) : quand le texte affiché est ligaturé (« œuf »), la recherche de carte doit replier œ en oe (NFD ne le fait pas) ; tester « oeuf »/« boeuf » en revue.
 - 02/01/2027 (publication) : si le push est refusé après un pull --rebase, les fichiers générés (data/suivi.html, dist/index.html, dist/suivi/index.html) entrent en conflit : annuler le commit, rebase, relancer build puis index.mjs, recommiter seulement les chemins du site.
+- 02/01/2027 (sabai-sabai/raw-skills, révision) : la règle « aucun compte tiré des données » doit être contrôlée dès la construction (titres « six plats », « N choix » des familles), la passe anti-slop les laisse passer.
