@@ -6,8 +6,8 @@ export const carteCategories: Categorie[] = [
   { categorie: "Soupes", plats: [
     { num: 11, nom: "Tom Yam", description: "Soupe épicée parfumée à la citronnelle.", piquant: true, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
     { num: 12, nom: "Tom Ka", description: "Soupe au lait de coco parfumée à la citronnelle.", piquant: false, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
-    { num: 13, nom: "Tom Woonsen", description: "Soupes aux légumes avec des vermicelles de soja.", piquant: false, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
-    { num: 14, nom: "Guay Tiew Nam", description: "Bouillon de nouilles de riz avec des boulettes (Boat Noodles)", piquant: false, n: {"prix": "12,50 €", "detail": null}, g: {"prix": "10 €", "detail": null} },
+    { num: 13, nom: "Tom Woonsen", description: "Soupe aux légumes avec des vermicelles de soja.", piquant: false, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
+    { num: 14, nom: "Guay Tiew Nam", description: "Bouillon de nouilles de riz avec des boulettes (Boat Noodles).", piquant: false, n: {"prix": "12,50 €", "detail": null}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
     { num: 15, nom: "Kiew Nam", description: "Potage de raviolis farcis aux scampis.", piquant: false, n: {"prix": "13,50 €", "detail": null}, g: {"prix": "13,50 €", "detail": null} },
   ] },
   { categorie: "Salades", plats: [

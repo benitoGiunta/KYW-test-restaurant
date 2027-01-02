@@ -41,9 +41,17 @@ if (liens.size && 'IntersectionObserver' in window) {
     });
   }, { rootMargin: '-25% 0px -65% 0px' });
   document.querySelectorAll('.cat').forEach((s) => io.observe(s));
+  // Remonté au-dessus du premier chapitre : aucun n'est en cours de lecture.
+  const premier = document.querySelector('.cat');
+  window.addEventListener('scroll', () => {
+    if (!premier || premier.getBoundingClientRect().top <= window.innerHeight * 0.35) return;
+    if (!document.querySelector('.jump a[aria-current]')) return;
+    liens.forEach((a) => a.removeAttribute('aria-current'));
+    document.querySelector('.jump')?.scrollTo({ left: 0 });
+  }, { passive: true });
 }
 
-// 4. Formulaire de réservation : valide au blur puis à l'input, n'envoie rien (data-endpoint vide).
+// 4. Formulaire de réservation : valide au blur puis à l'input, prépare un e-mail (mailto).
 const NBSP = '\u00a0';
 type Champ = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 function message(el: Champ): string {
@@ -64,7 +72,7 @@ function verifier(el: Champ): boolean {
   if (aide) aide.textContent = ok ? '' : message(el);
   return ok;
 }
-document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
+document.querySelectorAll<HTMLFormElement>('form[data-mailto]').forEach((form) => {
   const champs = Array.from(form.querySelectorAll<Champ>('input, select, textarea'));
   const etat = form.querySelector<HTMLElement>('[data-status]');
   champs.forEach((el) => {
@@ -81,12 +89,10 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
       invalides[0].focus();
       return;
     }
-    if (!form.dataset.endpoint) {
-      if (etat) etat.textContent = `Rien n’a été envoyé${NBSP}: ce formulaire n’est pas encore relié.`;
-      return;
-    }
-    fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
-      .then((r) => { if (etat) etat.textContent = r.ok ? 'Merci, votre message est parti.' : 'L’envoi n’a pas abouti. Réessayez dans une minute.'; })
-      .catch(() => { if (etat) etat.textContent = 'L’envoi n’a pas abouti. Réessayez dans une minute.'; });
+    const d = new FormData(form);
+    const v = (n: string) => String(d.get(n) ?? '').trim();
+    const corps = [v('message'), '', `${v('prenom')} ${v('nom')}`, v('email'), v('telephone')].join('\r\n');
+    if (etat) etat.textContent = etat.dataset.apres ?? '';
+    window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(v('motif'))}&body=${encodeURIComponent(corps)}`;
   });
 });

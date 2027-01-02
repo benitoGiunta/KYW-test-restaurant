@@ -44,9 +44,10 @@ for (const sv of sites) {
       await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(400);
       const W = D[dev].viewport.width, H = D[dev].viewport.height; const f = path.join(out, 'shots', `${id}.jpg`);
       const sel = p.cible?.selecteur; const txt = p.cible?.texte;
-      if (sel === 'header') await pg.screenshot({ path: f, quality: 78, clip: { x: 0, y: 0, width: W, height: Math.min(260, H) } });
+      if (/^(\.?header|\.entete|#header|\.site-header)$/.test(sel || '')) await pg.screenshot({ path: f, quality: 78, clip: { x: 0, y: 0, width: W, height: Math.min(260, H) } });
       else if (sel || txt) {
-        const el = sel ? pg.locator(sel).first() : pg.getByText(txt, { exact: false }).first();
+        let el = null; if (sel) { try { el = pg.locator(sel).first(); if (!(await el.count())) el = null; } catch { el = null; } }
+        if (!el) el = pg.getByText(txt || sel, { exact: false }).first();
         await el.scrollIntoViewIfNeeded({ timeout: 5000 }); await pg.evaluate(() => scrollBy(0, -140)); await pg.waitForTimeout(900);
         const bb = await el.boundingBox(); const y0 = Math.max(0, bb.y - 160), y1 = Math.min(H, bb.y + bb.height + 220);
         await pg.screenshot({ path: f, quality: 78, clip: { x: 0, y: y0, width: W, height: Math.max(200, y1 - y0) } });
