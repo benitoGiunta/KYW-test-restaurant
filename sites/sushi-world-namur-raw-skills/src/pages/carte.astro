@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Assiette from '../components/Assiette.astro';
+import Reserver from '../components/Reserver.astro';
+import site from '../data/site.json';
+import p12 from '../assets/photos/12-rolls-sesame-ardoise.jpg';
+import p06 from '../assets/photos/06-sushi-caviar-noir.jpg';
+import p17 from '../assets/photos/17-mochis-fond-rose.jpg';
+import p15 from '../assets/photos/15-rolls-baguettes-fond-noir.jpg';
+const vedette = site.familles.find((f) => f.id === 'amazing-rolls')!;
+const ouvertes = new Set<string>(); // R11 : carte mobile < 6 000 px à l'ouverture ; l'index et le filtre ouvrent les familles.
+---
+<Base titre="La carte · Sushi World Namur" description="Toute la carte de Sushi World Namur avec les prix : rolls, amazing rolls, burgers, bowls, plateaux, accompagnements, desserts et boissons." og="carte" page="carte">
+  <section class="section email ouverture" aria-labelledby="titre">
+    <div>
+      <p class="surtitre">{site.familles.length} familles, {site.nbPlats} plats</p>
+      <h1 id="titre">La carte, de la pièce au plateau</h1>
+      <p class="chapeau">Chaque famille s'ouvre d'un geste. Les prix sont ceux de la carte, par pièce ou par portion.</p>
+    </div>
+    <div class="grappe" aria-hidden="false">
+      <Assiette src={p12} alt="Rolls au sésame sur ardoise noire" largeur={300} sizes="(max-width: 860px) 46vw, 18rem" position="50% 50%" prioritaire tete />
+      <Assiette src={p06} alt="Sushi saumon surmonté de caviar noir sur ardoise noire" forme="b" largeur={230} sizes="(max-width: 860px) 36vw, 14rem" position="55% 45%" />
+      <Assiette src={p17} alt="Mochis colorés sur plateau bois, fond rose" forme="c" largeur={190} sizes="(max-width: 860px) 30vw, 12rem" position="50% 55%" />
+    </div>
+  </section>
+
+  <section class="section fond-rose" aria-labelledby="vedette">
+    <div class="service">
+      <div class="service__assiette">
+        <p class="surtitre">La sélection</p>
+        <h2 id="vedette">Les Amazing Rolls</h2>
+        <ul class="service__liste">
+          {vedette.plats.map((p) => <li><span><strong>{p.nom}</strong><br /><small>{p.desc}</small></span><span>{p.prix}</span></li>)}
+        </ul>
+      </div>
+      <Assiette src={p15} alt="Rolls sur plateau bois, fond noir, baguettes" forme="a" largeur={320} sizes="(max-width: 860px) 60vw, 20rem" position="50% 60%" ratio=".8" />
+    </div>
+  </section>
+
+  <section class="section email" aria-label="Toute la carte">
+    <div class="carte-corps">
+      <nav class="index" aria-label="Familles de la carte">
+        <ul>
+          {site.familles.map((f) => <li><a href={`#${f.id}`}>{f.nom}<span class="index__nb">{f.plats.length}</span></a></li>)}
+        </ul>
+      </nav>
+      <div>
+        {site.familles.map((f) => (
+          <details class="famille" id={f.id} open={ouvertes.has(f.id)}>
+            <summary><h2 class="h3" style="font-size:inherit">{f.nom}</h2><span class="famille__nb">{f.plats.length} plats</span></summary>
+            <ul class="plats">
+              {f.plats.map((p) => <li class="plat"><span class="plat__nom">{p.nom}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}<span class="plat__prix">{p.prix}</span></li>)}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-soja" aria-labelledby="fin">
+    <div>
+      <h2 id="fin" class="h3">Une envie précise ? Réservez votre table.</h2>
+      <span class="baguettes"></span>
+      <Reserver />
+    </div>
+  </section>
+</Base>
+<script>
+  // Carte (R11) : le filtre et l'ouverture des familles depuis l'index sont des améliorations ; sans JS, tout reste lisible.
+  const corps = document.querySelector<HTMLElement>('.carte-corps > div');
+  const familles = [...document.querySelectorAll<HTMLDetailsElement>('.famille')];
+  const ouvrir = (id: string) => { const d = document.getElementById(id); if (d instanceof HTMLDetailsElement) d.open = true; };
+  document.querySelectorAll<HTMLAnchorElement>('.index a, a[href*="#"]').forEach((a) => a.addEventListener('click', () => { const id = a.hash.slice(1); if (id) ouvrir(id); }));
+  if (location.hash) ouvrir(decodeURIComponent(location.hash.slice(1)));
+  if (corps && familles.length) {
+    const form = document.createElement('div');
+    form.className = 'filtre';
+    form.setAttribute('role', 'search');
+    form.innerHTML = '<label for="filtre-carte">Chercher un plat</label><input id="filtre-carte" type="search" autocomplete="off" placeholder="saumon, avocat, tempura…"><output for="filtre-carte" aria-live="polite"></output>';
+    corps.prepend(form);
+    const champ = form.querySelector('input')!, sortie = form.querySelector('output')!;
+    const plier = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const index = familles.map((f) => ({ f, ouvert: f.open, plats: [...f.querySelectorAll<HTMLElement>('.plat')].map((p) => ({ p, t: plier(p.textContent || '') })) }));
+    let minuterie = 0;
+    champ.addEventListener('input', () => {
+      clearTimeout(minuterie);
+      minuterie = window.setTimeout(() => {
+        const q = plier(champ.value.trim());
+        let total = 0;
+        for (const { f, ouvert, plats } of index) {
+          let n = 0;
+          for (const { p, t } of plats) { const ok = !q || t.includes(q); p.hidden = !ok; if (ok) n++; }
+          total += q ? n : 0;
+          f.hidden = !!q && n === 0;
+          f.open = q ? n > 0 : ouvert;
+        }
+        sortie.textContent = q ? (total ? `${total} plat${total > 1 ? 's' : ''}` : 'Aucun plat') : '';
+      }, 120);
+    });
+  }
+</script>
