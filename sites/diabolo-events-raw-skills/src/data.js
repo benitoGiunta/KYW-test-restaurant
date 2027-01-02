@@ -69,7 +69,8 @@ const formulesSource = d.menus.map((m, i) => {
   const mm = m.prix.match(/^([\d,]+) € \/ pilote \((.*)\)$/);
   return {
     nom: m.nom,
-    description: m.description,
+    // Condition du site actuel : le tarif préférentiel est réservé au paiement en ligne à l'avance.
+    description: m.description.replace("(dès 4, payé à l'avance)", ". Dès 4 pilotes. Le tarif de 15 € est réservé au paiement en ligne à l'avance.").replace(' . ', '. '),
     prix: mm ? `${mm[1]}${NBSP}€` : prix(m.prix),
     unite: mm ? 'par pilote' : null,
     condition: mm ? mm[2] : null,
