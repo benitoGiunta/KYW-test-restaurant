@@ -1,0 +1,139 @@
+/* Thaï Café Forest · raw-skills · mouvement (phase 2, R10).
+   Principe : le couvercle du panier vapeur se soulève. Tout état « caché » n'existe que sous html.motion,
+   posé par un script en ligne seulement si prefers-reduced-motion vaut no-preference : sans JS, ou en
+   reduced motion, le site reste statique et entièrement lisible. Aucune boucle infinie. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --couvercle-tressage:
+    radial-gradient(circle at 50% 50%, var(--bambou-fonce) 0 7%, #d2b07c 7.5% 11%, transparent 11.5%),
+    repeating-radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 11px),
+    repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.07) 0 4deg, transparent 4deg 9deg),
+    radial-gradient(circle at 45% 40%, #d8b985, var(--bambou) 55%, #9c7440);
+}
+
+/* ---------- Composant R1 : le couvercle de hublot (calque décoratif) ---------- */
+.hublot { position: relative; isolation: isolate; }
+html.motion .hublot::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+  background: var(--couvercle-tressage); pointer-events: none;
+  transform-origin: 50% 0;
+}
+
+/* ---------- Séquence d'entrée (chaque page) ---------- */
+@keyframes couvercle-leve {
+  0% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-4%) rotate(-2deg); }
+  100% { transform: translateY(-115%) rotate(-10deg); visibility: hidden; }
+}
+@keyframes monte { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+@keyframes pose { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes vapeur {
+  0% { opacity: 0; transform: translateY(10%) scale(0.9); }
+  35% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-45%) scale(1.15); }
+}
+
+/* Le panier se pose, puis son couvercle se soulève ; le dôme du titre monte en même temps. */
+html.motion .hublot--scene, html.motion .hublot--tete { animation: pose 420ms var(--ease-out) both; }
+html.motion .hublot--scene::after, html.motion .hublot--tete::after { animation: couvercle-leve 900ms var(--ease-in-out) 380ms both; }
+html.motion .couvercle-page__dome, html.motion .scene__couvercle { animation: monte 520ms var(--ease-out) 120ms both; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > * { animation: monte 480ms var(--ease-out) both; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > :nth-child(1) { animation-delay: 220ms; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > :nth-child(2) { animation-delay: 280ms; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > :nth-child(3) { animation-delay: 340ms; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > :nth-child(4) { animation-delay: 400ms; }
+html.motion :is(.scene__couvercle, .couvercle-page__dome) > :nth-child(n+5) { animation-delay: 460ms; }
+
+/* Une bouffée de vapeur, une seule fois, quand le couvercle de l'accueil est levé. */
+.scene__panier { position: relative; }
+html.motion .scene__panier::before {
+  content: ""; position: absolute; z-index: 2; left: 18%; right: 18%; top: -6%; height: 70%; pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 40% at 35% 60%, rgb(243 237 226 / 0.55), transparent 70%),
+    radial-gradient(ellipse 26% 36% at 62% 45%, rgb(243 237 226 / 0.45), transparent 70%),
+    radial-gradient(ellipse 22% 30% at 50% 25%, rgb(243 237 226 / 0.35), transparent 70%);
+  filter: blur(14px); opacity: 0;
+  animation: vapeur 1800ms var(--ease-out) 900ms both;
+}
+
+/* Arrivée par transition de page : le hublot partagé vole déjà, son couvercle reste levé. */
+html.vt-arrivee .hublot--scene::after, html.vt-arrivee .hublot--tete::after { animation: none; visibility: hidden; }
+html.vt-arrivee .hublot--scene, html.vt-arrivee .hublot--tete { animation: none; }
+
+/* ---------- Révélation au défilement : les couvercles des petits paniers se lèvent ---------- */
+html.motion .hublot--petit::after { transition: transform 700ms var(--ease-in-out), visibility 0s linear 700ms; }
+html.motion .hublot--petit.est-ouvert::after { transform: translateY(-115%) rotate(-10deg); visibility: hidden; }
+html.motion .revele { opacity: 0; transform: translateY(1.25rem); transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out); transition-delay: var(--delai, 0ms); }
+html.motion .revele.est-vu { opacity: 1; transform: none; }
+html.motion .cerclage:not(.cerclage--texte) { transform: scaleX(0.92); transition: transform 700ms var(--ease-out); }
+html.motion .cerclage.est-vu { transform: none; }
+
+/* ---------- Carte : un étage qui s'ouvre (le contenu sort du panier) ---------- */
+.etage summary::after { transition: transform 220ms var(--ease-out); }
+@keyframes etage-ouvre { from { opacity: 0; transform: translateY(-0.6rem); } to { opacity: 1; transform: none; } }
+html.motion .etage[open] .etage__plats { animation: etage-ouvre 260ms var(--ease-out); }
+
+/* ---------- Interaction signature : soulever les couvercles (filtre de la carte) ---------- */
+.filtre[hidden] { display: none; }
+.filtre-zone { background: var(--ardoise); padding: clamp(1.5rem, 3vw, 2.5rem) var(--gouttiere) 0.5rem; }
+.filtre-zone:has(.filtre[hidden]) { display: none; }
+.filtre { max-width: var(--largeur); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.25rem; padding: 0 0 0.25rem; }
+.filtre label { display: grid; gap: 0.35rem; flex: 1 1 18rem; font: 700 var(--t-petit)/1.2 var(--affiche); text-transform: uppercase; letter-spacing: 0.12em; color: var(--bambou); }
+.filtre input {
+  min-height: 3rem; padding: 0.6rem 1.1rem; border: 0; border-radius: 999px; font: 400 var(--t-corps)/1.2 var(--lecture);
+  background: var(--riz); color: var(--encre); box-shadow: inset 0 0 0 3px var(--bambou);
+  transition: box-shadow 200ms var(--ease-out), border-radius 200ms var(--ease-out);
+}
+.filtre input:focus-visible { outline: 3px solid var(--piment); outline-offset: 2px; border-radius: 0.6rem; }
+.filtre__tout {
+  min-height: 3rem; padding: 0.6rem 1.2rem; border: 0; border-radius: 0.4rem; cursor: pointer;
+  background: var(--bambou); color: var(--encre); font: 700 1rem/1 var(--affiche); text-transform: uppercase; letter-spacing: 0.08em;
+  transition: background-color 200ms var(--ease-out), border-radius 250ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.filtre__tout:hover { background: var(--riz); border-radius: 1.5rem; }
+.filtre__tout:active, .bouton:active { transform: scale(0.97); }
+.filtre__etat:empty { display: none; }
+.filtre__etat { flex-basis: 100%; font-size: var(--t-petit); color: var(--riz-doux); }
+.etage.est-filtre, .etage__plats li.est-filtre, .groupe.est-filtre { display: none; }
+.etage__plats mark { background: rgb(196 160 111 / 0.35); color: inherit; border-radius: 0.2rem; padding-inline: 0.1em; }
+
+@media (max-width: 48rem) {
+  .filtre-zone { padding-top: 1.25rem; }
+  .groupe { padding-block: 2.25rem; }
+}
+
+/* Index collant : l'étage lu est marqué (forme + couleur). */
+.index-carte a.est-lu { background: var(--piment); color: #fff; box-shadow: inset 0 0 0 2px var(--piment); border-radius: 0.5rem; }
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme ---------- */
+.entete__nom { transition: color 200ms var(--ease-out); }
+.entete__panier { transition: transform 300ms var(--ease-out), border-width 200ms var(--ease-out); }
+.entete__nom:hover { color: var(--bambou); }
+.entete__nom:hover .entete__panier { transform: rotate(90deg) scale(1.12); border-width: 3px; }
+.entete__nav a[aria-current="page"]:hover { border-color: var(--bambou); }
+.entete__nav a { transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out), padding 200ms var(--ease-out); }
+.bouton .fleche, .lien-fort .fleche { transition: transform 200ms var(--ease-out); }
+.bouton:hover .fleche { transform: translate(2px, -2px); }
+.lien-fort:hover .fleche { transform: translateX(3px); }
+.contact__numero a { transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+
+/* ---------- Transition de page avec élément partagé (navigation entre documents) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .hublot--scene, .hublot--tete { view-transition-name: hublot-tete; }
+  ::view-transition-group(hublot-tete) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(hublot-tete), ::view-transition-new(hublot-tete) { animation-duration: 560ms; height: 100%; object-fit: cover; }
+  /* Pas de fondu croisé illisible : l'ancienne page sort vite, la nouvelle entre ensuite. */
+  ::view-transition-old(root) { animation: 180ms var(--ease-out) both vt-sort; }
+  ::view-transition-new(root) { animation: 320ms var(--ease-out) 160ms both vt-entre; }
+}
+@keyframes vt-sort { to { opacity: 0; } }
+@keyframes vt-entre { from { opacity: 0; transform: translateY(0.75rem); } }
+
+/* ---------- Reduced motion : tout se coupe ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hublot::after, .scene__panier::before { content: none !important; }
+  .revele, .cerclage { opacity: 1 !important; transform: none !important; }
+}

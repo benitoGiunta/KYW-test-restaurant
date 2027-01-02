@@ -1,6 +1,7 @@
 ---
 name: Thaï Café Forest · Panier vapeur
 colors:
+  primary: "#c83428"
   ardoise: "#1a1b1d"
   ardoise-2: "#26272a"
   bambou: "#c4a06f"
@@ -17,10 +18,12 @@ typography:
     fontWeight: 400
     fontSize: 18px
 rounded:
-  hublot: 50%
-  couvercle: 50% 50% 0 0 / 100% 100% 0 0
+  hublot: 999px
+  couvercle: 144px
+  etage: 24px
 spacing:
-  gouttiere: clamp(1.25rem, 4vw, 4rem)
+  gouttiere: 64px
+  gouttiere-mobile: 20px
 ---
 
 # DESIGN · Thaï Café Forest · variante raw-skills
@@ -87,7 +90,7 @@ Aucune photo de salle ou de façade : l'accueil montre le produit (R6) ; la page
 - R7 Don't : icône SVG primitive agrandie.
 - R8 Do : Antonio + Newsreader, ≥ 15 px, un effet > 100 px par page. Don't : prix plus grand que le nom.
 - R9 Do : 3 fonds max, accent piment seul, tressage bambou comme matière, fonds alternés (≥ 2 changements sur l'accueil).
-- R10 Phase 2 : entrée, révélation liée au panier (couvercle qui se lève), interaction signature, view-transition sur le hublot de tête ; survols forme + couleur ; coupés sous reduced-motion.
+- R10 Do (phase 2, `src/styles/motion.css` + `src/scripts/motion.js`) : entrée = le panier se pose et son couvercle tressé se soulève (900 ms, une fois) + bouffée de vapeur unique (accueil) ; révélation au défilement = les couvercles des petits hublots se lèvent, cerclages qui se serrent, titres de section qui montent (IntersectionObserver, une fois, décalage 60 ms) ; signature = « Chercher sous les couvercles » sur la carte (filtre qui ouvre les étages concernés, surligne les noms, « Soulever tous les couvercles ») + index qui suit la lecture ; transition de page entre documents (`@view-transition`) avec le hublot de tête partagé (`view-transition-name: hublot-tete`, 560 ms, ancienne page sortie en 180 ms avant l'entrée de la nouvelle). Survols : 2 propriétés au moins dont une de forme (rayon, soulignement, padding, rotation du panier du logo, flèche qui glisse). Don't : état caché hors `html.motion` ; boucle infinie ; animation sous reduced motion.
 - R11 Do : 278 lignes → familles repliables (`details`), sélection illustrée en tête, index collant (mobile compris), filtre (phase 2), < 6 000 px mobile fermée ; rubriques insécables.
 - R12 Do : chaque prix sur la ligne de son plat (script de comptage).
 - R13 Do : accueil nomme Pad Thai, Dim Sum Wong, Curry Découverte, Popia Koong, Lunch avec leurs prix.
@@ -116,3 +119,9 @@ Aucune photo de salle ou de façade : l'accueil montre le produit (R6) ; la page
 | O10 Intérieures côte à côte | Écarté | Remplacé par le couvercle + hublot (forme de l'objet). |
 | O11 Une section par espace | Écarté | Aucune photo d'espace. |
 | O12 Index de carte enrichi | Retenu | 25 familles, 278 lignes : index collant en pastilles d'étage. |
+
+## Mouvement (phase 2, règles Emil Kowalski appliquées)
+- Courbes : `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` pour les entrées et survols, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` pour ce qui se déplace à l'écran (couvercle, hublot partagé). Jamais `ease-in`, jamais `transition: all`, jamais `scale(0)` (le panier se pose depuis `scale(0.96)`).
+- Durées : survols 200 ms, pression `scale(0.97)` 160 ms, ouverture d'étage 260 ms ; seuls le couvercle (900 ms) et la vapeur (1,8 s, une fois) dépassent 300 ms, parce qu'ils racontent l'objet.
+- Chorégraphie : un meneur (le couvercle qui se lève), le dôme du titre monte en même temps, ses lignes suivent à 60 ms d'écart ; listes révélées avec 60 ms d'écart, 4 crans au plus.
+- Sans JS ou en reduced motion : aucun calque de couvercle, aucun état caché, pas de transition de page ; le filtre n'apparaît qu'avec JS (les `details` restent utilisables).
