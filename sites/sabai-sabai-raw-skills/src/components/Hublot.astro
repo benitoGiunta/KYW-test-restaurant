@@ -1,0 +1,13 @@
+---
+// Composant R1 « hublot » : le panier vapeur vu de dessus, masque rond et anneau bambou.
+import { Picture } from 'astro:assets';
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.webp', { eager: true });
+interface Props { photo: string; alt: string; taille: string; prioritaire?: boolean; position?: string; class?: string }
+const { photo, alt, taille, prioritaire = false, position = '50% 50%', class: c = '' } = Astro.props;
+const src = photos[`../assets/photos/${photo}.webp`]?.default;
+if (!src) throw new Error(`Photo absente : ${photo}`);
+---
+<figure class={`hublot ${c}`}>
+  <Picture src={src} alt={alt} widths={[320, 560, 800, 1200]} sizes={taille} formats={['avif', 'webp']} fallbackFormat="webp"
+    loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : 'auto'} style={`object-position:${position}`} />
+</figure>

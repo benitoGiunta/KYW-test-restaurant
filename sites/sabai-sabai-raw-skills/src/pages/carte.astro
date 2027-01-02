@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Hublot from '../components/Hublot.astro';
+import Reserver from '../components/Reserver.astro';
+import LienExterne from '../components/LienExterne.astro';
+import { groupes, selection, lunch, nbLignes, carteEnLigne } from '../data.js';
+let n = 0;
+---
+<Base titre="La carte · Thaï Café Forest" description={`La carte complète du Thaï Café de Forest : ${nbLignes} lignes, des dim sum du chef Wong aux currys, woks, desserts et boissons, avec les prix sur place.`} og="carte" page="carte">
+
+  <section class="couvercle-page" aria-labelledby="titre-carte">
+    <div class="couvercle couvercle-page__dome">
+      <p class="surtitre">Prix sur place</p>
+      <h1 id="titre-carte">La carte, étage par étage</h1>
+      <p class="couvercle-page__geant" aria-hidden="true">{nbLignes}</p>
+      <p class="couvercle-page__chapeau">{nbLignes} lignes en {groupes.reduce((t, g) => t + g.familles.length, 0)} paniers. Ouvrez celui qui vous tente.</p>
+    </div>
+    <Hublot photo="01-pad-thai" alt="Pad Thai servi sur une assiette noire, quartier de citron et cacahuètes" taille="(max-width: 48rem) 70vw, 460px" prioritaire class="hublot--tete" position="50% 48%" />
+  </section>
+
+  <section class="selection fond-riz" aria-labelledby="titre-selection">
+    <header class="section-tete">
+      <p class="surtitre">Avant d’ouvrir les paniers</p>
+      <h2 id="titre-selection">Le lunch et six plats à reconnaître</h2>
+    </header>
+    <div class="selection__vedette">
+      <span class="pince pince--grande" aria-hidden="true"></span>
+      <p class="selection__vedette-nom">{lunch.nom}</p>
+      <p class="selection__vedette-desc">{lunch.description}</p>
+      <p class="selection__vedette-prix">{lunch.prix}</p>
+    </div>
+    <ul class="selection__grille">
+      {selection.map((s) => (
+        <li>
+          <Hublot photo={s.photo} alt={s.nom} taille="(max-width: 48rem) 42vw, 220px" class="hublot--petit" />
+          <p class="selection__nom">{s.nom}</p>
+          <p class="selection__desc">{s.description}</p>
+          <p class="selection__prix">{s.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <nav class="index-carte" aria-label="Familles de la carte">
+    <ul>
+      {groupes.map((g) => <li><a href={`#groupe-${g.familles[0].id}`}>{g.nom}</a></li>)}
+    </ul>
+  </nav>
+
+  {groupes.map((g, gi) => (
+    <section class={`groupe ${gi % 2 ? 'fond-riz' : 'fond-ardoise-2'}`} id={`groupe-${g.familles[0].id}`} aria-labelledby={`titre-${g.familles[0].id}-g`}>
+      <h2 class="groupe__titre" id={`titre-${g.familles[0].id}-g`}>{g.nom}</h2>
+      <div class="groupe__etages">
+        {g.familles.map((f) => {
+          n += 1;
+          return (
+            <details class="etage" id={f.id}>
+              <summary>
+                <span class="etage__num" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+                <span class="etage__titre">{f.titre}</span>
+                <span class="etage__compte">{f.plats.length} choix</span>
+              </summary>
+              <ul class="etage__plats">
+                {f.plats.map((p) => (
+                  <li>
+                    <p class="plat__nom">{p.nom}</p>
+                    {p.description && <p class="plat__desc">{p.description}</p>}
+                    <p class="plat__prix">{p.prix}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <section class="appel-page appel-page--bambou" aria-labelledby="titre-appel-carte">
+    <h2 id="titre-appel-carte">Une table, ou la carte en ligne pour emporter</h2>
+    <p>Les prix ci-dessus sont ceux servis sur place ; l’emporter et la livraison se commandent sur la carte en ligne de l’enseigne.</p>
+    <div class="appel-page__actions">
+      <Reserver />
+      <LienExterne href={carteEnLigne} class="lien-fort">Commander en ligne</LienExterne>
+    </div>
+  </section>
+</Base>
