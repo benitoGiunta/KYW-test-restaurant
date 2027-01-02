@@ -1,0 +1,118 @@
+/* Mouvement du 126 (R10) · emil-design-eng : propriétés nommées, ease-out en entrée, ease-in-out en déplacement,
+   survols réservés aux pointeurs fins, tout coupé sous prefers-reduced-motion. Aucune boucle infinie. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --lampe: rgb(255 218 160 / .85);
+  --chemin: #e9dcc4;
+}
+
+/* ---------- Survols : au moins deux propriétés, dont une de forme ---------- */
+.bouton { transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out), gap 240ms var(--ease-out); }
+.bouton .fleche { transition: transform 240ms var(--ease-out); }
+.bouton:active { transform: scale(.97); }
+.entete__cta { color: var(--rouge); border-color: var(--rouge); }
+.lien { transition: text-decoration-thickness 200ms ease, text-underline-offset 200ms var(--ease-out), color 200ms ease; }
+.entete__nav a { transition: border-color 200ms ease, color 200ms ease, transform 200ms var(--ease-out); }
+.entete__marque .plaque { transform-origin: 50% -40%; transition: rotate 420ms var(--ease-out), box-shadow 200ms ease; }
+.entete__nom { transition: color 200ms ease; }
+.rue__numero { transition: color 200ms ease, text-underline-offset 240ms var(--ease-out); text-underline-offset: .12em; }
+.coupe__n { display: inline-block; justify-self: start; padding: .1em .42em .14em; border-radius: .16em; transition: background-color 240ms ease, color 240ms ease, transform 300ms var(--ease-out); }
+.coupe__piece { transition: box-shadow 320ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .bouton--plein:hover { background: var(--rouge-fonce); transform: translateY(-2px); gap: .8em; }
+  .bouton--trait:hover { background: var(--rouge); color: var(--pierre); border-color: var(--rouge); transform: translateY(-2px); gap: .8em; }
+  .bouton:hover .fleche { transform: translateX(2px); }
+  .bouton:active { transform: scale(.97); }
+  .lien:hover { text-decoration-thickness: 2px; text-underline-offset: .36em; }
+  .pied .lien:hover { color: var(--sable); }
+  .entete__nav a:hover { transform: translateY(-2px); }
+  .entete__marque:hover .plaque { rotate: -7deg; box-shadow: inset 0 0 0 2px var(--rouge), inset 0 0 0 4px var(--pierre), 0 6px 14px -6px rgb(42 25 27 / .5); }
+  .entete__marque:hover .entete__nom { color: var(--rouge); }
+  .rue__numero:hover { color: var(--rouge-fonce); text-underline-offset: .2em; }
+  /* Signature, version coupe : la pièce survolée s'allume et son numéro devient plaque. */
+  .coupe__piece:hover { box-shadow: inset 0 70px 90px -50px var(--lampe); }
+  .coupe__piece--cuisine:hover { box-shadow: inset 6px 0 0 -3px var(--nuit), inset 0 70px 90px -50px var(--lampe); }
+  .coupe__piece:hover .coupe__n { background: var(--rouge); color: var(--pierre); transform: rotate(-4deg); }
+}
+
+/* ---------- Signature : « l'enfilade s'allume » ----------
+   Survoler ou atteindre au clavier une pièce allume la lampe de cette pièce, ouvre ses deux passages
+   et éclaire le chemin depuis la rue. */
+.enfilade__piece a { position: relative; isolation: isolate; transition: background-color 220ms ease, color 220ms ease, padding-inline-start 280ms var(--ease-out); }
+.enfilade__piece a::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(110% 95% at 50% 0%, var(--lampe), transparent 72%); opacity: 0; transform: scaleY(.55); transform-origin: 50% 0; transition: opacity 240ms ease, transform 320ms var(--ease-out); }
+.enfilade__piece + .enfilade__piece::before { z-index: 1; transition: height 320ms var(--ease-in-out); }
+.enfilade__piece a:is(:hover, :focus-visible) { padding-inline-start: 28px; }
+.enfilade__piece:not(.est-courante) a:is(:hover, :focus-visible) { background: var(--sable); }
+.enfilade__piece a:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+.enfilade__piece.est-courante a::after { background: radial-gradient(110% 95% at 50% 0%, rgb(255 200 150 / .35), transparent 72%); }
+.enfilade__piece:not(.est-courante):has(~ .enfilade__piece a:is(:hover, :focus-visible)) a { background: var(--chemin); }
+.enfilade__piece:has(a:is(:hover, :focus-visible))::before,
+.enfilade__piece:has(a:is(:hover, :focus-visible)) + .enfilade__piece::before { height: 78%; }
+
+/* ---------- Transition de page : la porte et la plaque passent d'une pièce à l'autre ---------- */
+@view-transition { navigation: auto; }
+.entete { view-transition-name: entete; }
+main > section:first-child .plaque:not(.facade__plaque) { view-transition-name: plaque-piece; }
+.facade__porte, .salle__arc, .ardoise { view-transition-name: porte; }
+::view-transition-group(*) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+::view-transition-old(root) { animation: vt-sort 240ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+::view-transition-new(root) { animation: vt-entre 360ms cubic-bezier(0.23, 1, 0.32, 1) 200ms both; }
+/* Pas de superposition lisible : l'ancien s'efface avant que le nouveau n'apparaisse. */
+::view-transition-old(porte), ::view-transition-old(plaque-piece) { animation: vt-efface 220ms ease-out both; }
+::view-transition-new(porte), ::view-transition-new(plaque-piece) { animation: vt-apparait 300ms ease-out 260ms both; }
+::view-transition-old(porte), ::view-transition-new(porte) { height: 100%; object-fit: cover; object-position: 50% 0; }
+::view-transition-group(porte) { overflow: clip; border-radius: 999px 999px 0 0; }
+@keyframes vt-sort { to { opacity: 0; translate: 0 -10px; } }
+@keyframes vt-entre { from { opacity: 0; translate: 0 14px; } }
+@keyframes vt-efface { to { opacity: 0; } }
+@keyframes vt-apparait { from { opacity: 0; } }
+
+/* ---------- Séquence d'entrée et révélations (seulement si le mouvement est permis) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Accueil : la porte s'ouvre sur la salle, le nom monte, la plaque s'accroche et oscille, le seuil se pose. */
+  .facade__surtitre { animation: se-pose 600ms var(--ease-out) 120ms both; }
+  .facade__mot { display: inline-block; animation: monte 900ms var(--ease-out) both; }
+  .facade__porte img { animation: s-ouvre 1400ms var(--ease-out) both; }
+  .facade__porte::after { transform-origin: 50% 0; animation: vantail 900ms var(--ease-out) 150ms both; }
+  .facade__plaque { transform-origin: 50% -40%; animation: accroche 1200ms var(--ease-out) 380ms both; }
+  .facade__seuil { animation: se-pose 700ms var(--ease-out) 520ms both; }
+  /* Pages intérieures : le titre monte, la plaque de la pièce s'accroche. */
+  main > section:first-child .titre-page { animation: monte 800ms var(--ease-out) both; }
+  main > section:first-child .etiquette .plaque { transform-origin: 50% -40%; animation: accroche 1100ms var(--ease-out) 200ms both; }
+
+  /* Révélation liée à l'objet : les rayons de chaque imposte se tracent à l'entrée dans l'écran. */
+  .imposte__rayons :is(line, path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--ease-out) calc(var(--i, 0) * 55ms); }
+  html.motion .imposte:not(.est-vue) .imposte__rayons :is(line, path) { stroke-dashoffset: 1.05; transition: none; }
+  /* La corniche se pose depuis son axe. */
+  .corniche { transition: clip-path 1000ms var(--ease-in-out); }
+  html.motion .corniche:not(.est-vue) { clip-path: inset(0 50% 0 50%); transition: none; }
+  /* La maison se bâtit pièce par pièce (accueil). */
+  html.motion .coupe__pieces:not(.est-vue) .coupe__piece { opacity: 0; }
+  html.motion .coupe__pieces.est-vue .coupe__piece { animation: batir 700ms var(--ease-out) both; }
+  .coupe__piece:nth-child(2) { animation-delay: 110ms; }
+  .coupe__piece:nth-child(3) { animation-delay: 220ms; }
+  .coupe__piece:nth-child(4) { animation-delay: 330ms; }
+  /* En bas de page, la pièce courante s'allume comme une lampe qu'on tourne. */
+  html.motion .enfilade:not(.est-vue) .est-courante a { background-color: var(--pierre); color: var(--encre); }
+  html.motion .enfilade.est-vue .est-courante a { animation: allume 900ms ease-out 200ms both; }
+}
+
+@keyframes monte { from { translate: 0 .3em; } }
+@keyframes se-pose { from { opacity: 0; translate: 0 16px; } }
+@keyframes s-ouvre { from { transform: scale(1.12); } }
+@keyframes vantail { from { transform: scaleY(.7); } }
+@keyframes accroche { 0% { rotate: -14deg; opacity: 0; } 35% { opacity: 1; } 60% { rotate: 5deg; } 82% { rotate: -1.6deg; } 100% { rotate: 0deg; } }
+@keyframes batir { from { opacity: 0; translate: 0 40px; } }
+@keyframes allume {
+  0% { background-color: var(--pierre); color: var(--encre); }
+  22% { background-color: var(--rouge); color: var(--pierre); }
+  30% { background-color: var(--pierre); color: var(--encre); }
+  44%, 100% { background-color: var(--rouge); color: var(--pierre); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
