@@ -1,4 +1,4 @@
-# ETAT · eau-vive-profondeville-raw-skills · fin de phase 2 (02/01/2027)
+# ETAT · eau-vive-profondeville-raw-skills · fin de phase 3 (02/01/2027)
 
 ## Fait en phase 1 (voir git log)
 Direction (déversoir en gradins, `06-cascade.jpg`), DESIGN.md, PLAN-SECTIONS.md, 5 pages statiques, composants Gradins / Lame d'eau / Bief / Niveaux, `verifier-livraison.mjs` (R19) branché au build.
@@ -20,12 +20,15 @@ Direction (déversoir en gradins, `06-cascade.jpg`), DESIGN.md, PLAN-SECTIONS.md
 - R22 : aucun débordement horizontal à 390 / 768 / 1440. R21 : 0 glyphe d'icône Unicode dans dist.
 - Build OK : « [R19] livraison complète : 5 pages, polices 40 Ko ».
 
-## Reste (phase 3)
-- `CONTROLE.md` (tableau R1–R22 + relecture R20) ; captures complètes par l'agent « captures ».
-- Vérifier sur captures : niveaux pendant la crue (bande « repère » au bas de chaque marche), gradins du pied, VT sur d'autres couples de pages.
-- Nav mobile : 4 liens dans une barre défilante avec masque en fondu (indice de défilement) ; « Infos et accès » touche le bord à 390.
-- DESIGN.md : le composant « logo réel » n'existe pas (voir plus haut) ; DIRECTION.md cite encore le logo.
-- Socle D non téléchargé hormis Emil Kowalski (skills copiées dans `~/.claude/skills/`).
+## Fait en phase 3
+- QA complète : CONTROLE.md (R1 à R22), RAPPORT.md (corrections, manques). Build final OK.
+
+## Reste
+- Rien de bloquant. Logo réel à obtenir. Contraste du pied KYW sur la 404 (paquet partagé).
+- Socle D non téléchargé hormis Emil Kowalski (skills copiées dans `~/.claude/skills/`) ; DESIGN.md non passé au lint.
+
+## Pièges
+- Jamais de `grid-template-columns` en style en ligne : il écrase la règle mobile.
 
 ## Décisions
 - Pas de CTA collant mobile : restaurant gastronomique à réservation, pas de commande (le « Réserver » d'en-tête est sticky).

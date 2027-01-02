@@ -106,7 +106,7 @@ Ratios : 3:2 (lieu), 4:5 (plats), 16:9 (bandeaux). Affichage max = largeur sourc
 - R13 Do : 3 menus et 3 plats chiffrés sur l'accueil.
 - R14 Don't : Gault&Millau, année d'ouverture, samedi midi (contradictoires). Do : fermeture annuelle en phrase.
 - R15 Do : horaires en tableau sur Infos seulement, pied en une ligne, format fr-BE.
-- R16 Do : bouton plein rouge « Réserver », numéro en grand une seule fois (Infos), en-tête sticky avec logo réel.
+- R16 Do : bouton plein rouge « Réserver », numéro en grand une seule fois (Infos), en-tête sticky avec le nom en texte (le fichier « logo » du dossier est celui d’une autre marque).
 - R17 Do : héros mobile composé à part (object-position explicite).
 - R18 Do : h1 des pages intérieures dans les 500 premiers px.
 - R19 Do : `verifier-livraison.mjs` fait échouer le build.

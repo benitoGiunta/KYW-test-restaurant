@@ -6,7 +6,7 @@ Skill : `website-art-direction` (appliquée à la lettre, l'étape « approbatio
 - Site vitrine de 4 pages + 404 : accueil, carte, maison, infos.
 - Public : clientèle de table gastronomique (deux étoiles Michelin), visiteurs de la vallée de la Meuse/Burnot, réservation à l'avance.
 - Décision : quel objet du lieu devient le système graphique.
-- Limites des preuves : photos du site client (`photos/`, 40 fichiers), `site-actuel/`, `dossier.md`. Pas de charte, pas de logo vectoriel (seulement `00-logo-blanc.webp`, 200 × 48 px). Les photos 37 à 40 montrent Le Comptoir (Erpent), un autre établissement : écartées.
+- Limites des preuves : photos du site client (`photos/`, 40 fichiers), `site-actuel/`, `dossier.md`. Pas de charte, pas de logo vectoriel (seulement `00-logo-blanc.webp`, 200 × 48 px). Les photos 37 à 40 montrent Le Comptoir (Erpent), un autre établissement : écartées. Constat de phase 2 : `00-logo-blanc.webp` est le logo d’une autre marque, écarté ; toute mention du logo ci-dessous est caduque.
 
 ## Audit
 Observations (photos) :
