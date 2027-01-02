@@ -228,7 +228,8 @@ async function parcourir(nom) {
   }
 
   // 3. Formulaires : remplis et envoyés, requêtes externes bloquées (rien ne part)
-  await ctx.route((u) => new URL(u.toString()).origin !== baseURL.origin, (r) => r.abort());
+  const externe = (u) => new URL(u.toString()).origin !== baseURL.origin; const bloque = (r) => r.abort();
+  await ctx.route(externe, bloque); const avantBlocage = erreursJS.length;
   for (const k of [...vues]) {
     const url = baseURL.origin + k; const pn = court(url);
     if (!A.pages.find((p) => p.page === pn && p.formulaires)) continue;
@@ -292,7 +293,9 @@ async function parcourir(nom) {
       if (navigue) await page.goBack({ waitUntil: 'networkidle' }).catch(() => {});
     }
   }
-  await ctx.unroute('**').catch(() => {});
+  await ctx.unroute(externe, bloque).catch(() => {});
+  // erreurs dues au blocage des requêtes externes pendant les formulaires (polices, cartes) : pas des défauts du site
+  erreursJS.splice(avantBlocage, erreursJS.length - avantBlocage, ...erreursJS.slice(avantBlocage).filter((e) => !/ERR_FAILED|ERR_BLOCKED|net::|Failed to load resource/i.test(e.message)));
 
   // 4. Liens externes de réservation et d'appel repérés (vérifiés hors navigateur, sans les suivre)
   const externes = new Map();
