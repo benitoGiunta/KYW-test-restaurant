@@ -49,3 +49,8 @@
 - Police de l'og:image : DejaVu Serif (PIL ne lit pas le woff2) ; à recomposer en Cinzel en phase 3 si le temps le permet.
 - Skills : les 3 skills du harnais copiées dans `~/.claude/skills/` ; `website-art-direction` appliquée (étape « stop for approval » remplacée par la consigne : décider sans question). Socle D : seul DESIGN.md (`npx @google/design.md` lint + export) utilisé ; Refero, web-typography et Modern Web Guidance non téléchargés (budget) ; Emil Kowalski téléchargé et appliqué en phase 2.
 - Alegreya Sans 700 retirée pour tenir sous 60 Ko (pas de fontTools pour sous-ensembler) : les accents de graisse passent par Cinzel.
+
+## Publication (02/01/2027)
+- Fait : raw-skills construit (build de contrôle OK, noindex et pied KYW présents), index régénéré, publié sur la branche de travail (commit d4196b7a8 puis fusion c2559d487), vérifié en local (footer 1, lien index 1).
+- Reste : REVUE-3 avait un F1 (titre des horaires) déjà corrigé dans src/pages/infos.astro et dist/ ; correction non revue par une nouvelle passe. Mise en ligne (scripts/publier.sh) non lancée : à faire après correction.
+- Piège : dist/index.html et data/suivi.html sont régénérés par scripts/index.mjs, donc conflit à chaque fusion : prendre la version distante puis relancer index.mjs.
