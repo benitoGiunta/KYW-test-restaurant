@@ -1,0 +1,30 @@
+---
+// Composant R1 « Enfilade » : les pièces de la maison, de la rue à la terrasse.
+// mode « plan » (accueil, grande coupe) ou « suite » (bas de page, pièce courante allumée).
+import { pieces } from '../data';
+import Fleche from './Fleche.astro';
+interface Props { courante: string; mode?: 'plan' | 'suite'; titre?: string }
+const { courante, mode = 'suite', titre = 'Pièce suivante' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const i = pieces.findIndex((p) => p.cle === courante);
+const suivante = pieces[(i + 1) % pieces.length];
+---
+<nav class:list={['enfilade', `enfilade--${mode}`]} aria-label="Les pièces du 126">
+  {mode === 'suite' && (
+    <p class="enfilade__suite">
+      <span class="etiquette">{titre}</span>
+      <a class="lien-fort" href={`${base}${suivante.chemin}`}>{suivante.nom}<span class="vh"> : {suivante.lieu}</span> <Fleche /></a>
+    </p>
+  )}
+  <ol class="enfilade__pieces">
+    {pieces.map((p, n) => (
+      <li class:list={['enfilade__piece', { 'est-courante': p.cle === courante }]}>
+        <a href={`${base}${p.chemin}`} aria-current={p.cle === courante ? 'page' : undefined}>
+          <span class="enfilade__n">{n + 1}</span>
+          <span class="enfilade__nom">{p.nom}</span>
+          <span class="enfilade__lieu">{p.lieu}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

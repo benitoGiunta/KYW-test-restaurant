@@ -1,0 +1,1 @@
+- 2027-01-02 · brasserie-126 · raw-skills phase 1 : <Picture> d'astro:assets émet un <img> de repli en JPEG que verifier-livraison.mjs refuse (R19) ; passer fallbackFormat="webp" dès l'écriture. Avec une photo unique de 315 px de haut, R5 impose un cadre paysage (≤ 210 px de haut) : l'objet directeur doit être dessiné.

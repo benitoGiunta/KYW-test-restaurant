@@ -1,0 +1,17 @@
+---
+// Composant R1 « Imposte » : porte à demi-lune ; les rayons de l'imposte en surimpression SVG.
+interface Props { class?: string; rayons?: number; ton?: 'clair' | 'sombre' }
+const { class: cls, rayons = 9, ton = 'clair' } = Astro.props;
+const traits = Array.from({ length: rayons }, (_, i) => {
+  const a = Math.PI - (Math.PI * (i + 1)) / (rayons + 1);
+  return { x: 100 + Math.cos(a) * 100, y: 100 - Math.sin(a) * 100 };
+});
+---
+<div class:list={['imposte', `imposte--${ton}`, cls]}>
+  <div class="imposte__baie"><slot /></div>
+  <svg class="imposte__rayons" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M2 100a98 98 0 0 1 196 0" fill="none" vector-effect="non-scaling-stroke" />
+    <path d="M60 100a40 40 0 0 1 80 0" fill="none" vector-effect="non-scaling-stroke" />
+    {traits.map((t) => <line x1="100" y1="100" x2={t.x.toFixed(2)} y2={t.y.toFixed(2)} vector-effect="non-scaling-stroke" />)}
+  </svg>
+</div>

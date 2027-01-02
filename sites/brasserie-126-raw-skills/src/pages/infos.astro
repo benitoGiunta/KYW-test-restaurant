@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Imposte from '../components/Imposte.astro';
+import Corniche from '../components/Corniche.astro';
+import Enfilade from '../components/Enfilade.astro';
+import Plaque from '../components/Plaque.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, adresse, telHref, telAffiche, email, facebook, itineraire, horaires } from '../data';
+---
+<Base titre={`Horaires et accès · ${nom}, Jambes`} description={`${nom}, ${adresse.rue} ${adresse.numero}, ${adresse.cp} Jambes. Horaires, accès et réservation par téléphone au ${telAffiche}.`} page="infos">
+  <section class="rue fond-pierre grain" aria-labelledby="titre-infos">
+    <div class="conteneur rue__grille">
+      <p class="etiquette"><Plaque taille="s" texte="4" /> La rue</p>
+      <h1 id="titre-infos" class="titre-page rue__titre">Au 126 de l’avenue, à Jambes</h1>
+      <div class="rue__tel">
+        <p class="etiquette">Réserver par téléphone</p>
+        <a class="rue__numero" href={telHref}>{telAffiche}</a>
+        <p><a class="bouton bouton--plein" href={telHref}>Appeler la brasserie <Fleche /></a></p>
+      </div>
+    </div>
+    <Corniche vers="nuit" />
+  </section>
+
+  <section class="services fond-nuit" aria-labelledby="titre-horaires">
+    <div class="conteneur services__grille">
+      <Imposte ton="sombre" class="services__arc" rayons={7}>
+        <h2 id="titre-horaires" class="titre services__titre">Les heures de la maison</h2>
+      </Imposte>
+      <table class="services__table">
+        <caption class="vh">Horaires d’ouverture par jour et par service</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((j) => (
+            <tr class:list={{ 'est-ferme': !j.midi && !j.soir }}>
+              <th scope="row"><span class="services__long">{j.jour}</span><span class="services__court" aria-hidden="true">{j.court}</span></th>
+              {!j.midi && !j.soir ? <td colspan="2" class="services__ferme">Fermé</td> : <>
+                <td>{j.midi ?? <span class="services__vide">Fermé</span>}</td>
+                <td>{j.soir ?? <span class="services__vide">Fermé</span>}</td>
+              </>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <Corniche vers="sable" />
+  </section>
+
+  <section class="acces fond-sable" aria-labelledby="titre-acces">
+    <div class="conteneur acces__grille">
+      <div class="acces__texte">
+        <h2 id="titre-acces" class="titre">Trouver la plaque</h2>
+        <address>{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</address>
+        <p><a class="lien-fort" href={itineraire} target="_blank" rel="noopener">Itinéraire <Fleche sens="externe" /><span class="vh"> (nouvel onglet)</span></a></p>
+        <p>Écrire : <a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        <p class="acces__reseau"><a class="bouton bouton--trait" href={facebook} target="_blank" rel="noopener">Suivre le 126 sur Facebook <Fleche sens="externe" /><span class="vh"> (nouvel onglet)</span></a></p>
+      </div>
+      <figure class="plan" aria-label={`Plan stylisé : ${adresse.rue}, numéro ${adresse.numero}, à Jambes`}>
+        <svg class="plan__dessin" viewBox="0 0 600 420" role="img" aria-hidden="true" focusable="false">
+          <path class="plan__ilot" d="M40 40h210v120H40zM300 40h260v120H300zM40 250h160v130H40zM250 250h310v130H250z" />
+          <path class="plan__avenue" d="M0 205h600" />
+          <path class="plan__rue" d="M275 0v420" />
+          <rect class="plan__maison" x="360" y="160" width="70" height="42" rx="4" />
+        </svg>
+        <Plaque taille="m" class="plan__plaque" />
+        <figcaption class="plan__legende">{adresse.rue}</figcaption>
+      </figure>
+    </div>
+    <Corniche vers="pierre" />
+  </section>
+  <section class="fond-pierre fin-page" aria-label="Suite de la visite">
+    <Enfilade courante="infos" />
+  </section>
+</Base>

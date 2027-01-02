@@ -1,0 +1,107 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import Plaque from '../components/Plaque.astro';
+import Fleche from '../components/Fleche.astro';
+import { nom, baseline, telInter, telAffiche, telHref, adresse, adresseLigne, geo, email, facebook, horairesPhrase, horairesSchema, pieces } from '../data';
+interface Props { titre: string; description: string; page: string }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogUrl = new URL(`${base}og.png`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: nom,
+  url: new URL(base, Astro.site).href,
+  image: ogUrl,
+  telephone: telInter,
+  email,
+  servesCuisine: ['Française', 'Méditerranéenne'],
+  address: { '@type': 'PostalAddress', streetAddress: `${adresse.rue} ${adresse.numero}`, postalCode: adresse.cp, addressLocality: 'Namur', addressRegion: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon },
+  openingHoursSpecification: horairesSchema,
+  sameAs: [facebook],
+};
+const nav = pieces.filter((p) => p.cle !== 'accueil');
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#8E1631" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom}, ${baseline}, à Jambes`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={`${base}fonts/bodoni-moda-600.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/poppins-400.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Bodoni Moda';src:url(${base}fonts/bodoni-moda-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:'Poppins';src:url(${base}fonts/poppins-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'Poppins';src:url(${base}fonts/poppins-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__marque" href={base} aria-label={`${nom}, accueil`}>
+      <Plaque taille="s" />
+      <span class="entete__nom">Brasserie</span>
+    </a>
+    <nav class="entete__nav" aria-label="Pages">
+      <ul>
+        {nav.map((p) => <li><a href={`${base}${p.chemin}`} aria-current={p.cle === page ? 'page' : undefined}>{p.cle === 'maison' ? 'La maison' : p.cle === 'carte' ? 'La carte' : 'Infos'}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bouton bouton--plein entete__cta" href={telHref}>Réserver<span class="vh"> par téléphone au {telAffiche}</span></a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="pied__grille">
+      <div class="pied__marque">
+        <Plaque taille="m" />
+        <p class="pied__nom">{nom}</p>
+        <p>{baseline}</p>
+      </div>
+      <div>
+        <p class="etiquette">Adresse</p>
+        <p>{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</p>
+      </div>
+      <div>
+        <p class="etiquette">Horaires</p>
+        <p>{horairesPhrase}</p>
+      </div>
+      <div>
+        <p class="etiquette">Réserver</p>
+        <p><a class="lien" href={telHref}>{telAffiche}</a><br /><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        <p><a class="lien" href={facebook} target="_blank" rel="noopener">Facebook <Fleche sens="externe" /><span class="vh"> (nouvel onglet)</span></a></p>
+      </div>
+      <nav aria-label="Pages du pied">
+        <p class="etiquette">Pages</p>
+        <ul class="pied__pages">
+          <li><a class="lien" href={base}>Accueil</a></li>
+          <li><a class="lien" href={`${base}maison/`}>La maison</a></li>
+          <li><a class="lien" href={`${base}carte/`}>La carte</a></li>
+          <li><a class="lien" href={`${base}infos/`}>Infos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+</body>
+</html>
